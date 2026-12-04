@@ -34,3 +34,24 @@ describe("bank change with several accounts", () => {
     expect(bankShareLabel({ isPrimary: false, fixedAmount: 500 })).toBe("500.00 each pay");
   });
 });
+
+describe("an approved split passes payroll's own allocation rules", () => {
+  it("main account gets the rest, others a fixed amount (default flags)", async () => {
+    const { bankRowsToAllocationDrafts, validatePayrollAllocations } = await import("@/src/modules/payroll/lib/payroll-allocation-validation");
+    const flags = {
+      splitDepositEnabled: true,
+      fixedAmountEnabled: true,
+      percentageEnabled: false,
+      remainderEnabled: true,
+      multipleAccountsEnabled: true,
+    };
+    // What approval passes: amount = null for the main account, the fixed amount for the others.
+    const drafts = bankRowsToAllocationDrafts([
+      { amount: null, percentage: null, isPrimary: true },
+      { amount: 250, percentage: null, isPrimary: false },
+      { amount: 100, percentage: null, isPrimary: false },
+    ]);
+    expect(validatePayrollAllocations(drafts, flags)).toEqual({ ok: true });
+    expect(drafts.filter((d) => d.receivesRemainder)).toHaveLength(1);
+  });
+});
