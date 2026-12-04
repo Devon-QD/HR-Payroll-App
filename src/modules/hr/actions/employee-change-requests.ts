@@ -1,10 +1,17 @@
 "use server";
 
+import path from "node:path";
 import { revalidatePath } from "next/cache";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import {
+  employeeStorageFolderLabel,
+  resolveStoredFileAbsolutePath,
+  safeStoredFileName,
+  storeUploadedFile,
+} from "@/src/lib/stored-file";
 import { todayIsoDate } from "@/src/lib/today";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
@@ -16,7 +23,15 @@ import { notifyWithPreferences } from "@/src/modules/communication/inbox/service
 import { findUsersWithAnyPermission } from "@/src/modules/hr/data/find-users-with-permission";
 import {
   approvalWaitBlocker,
+  BANK_DOCUMENT_MAX_BYTES,
+  BANK_DOCUMENT_MIME_TYPES,
   BANK_WAIT_WORKING_DAYS,
+  bankRequestAccounts,
+  bankShareLabel,
+  MAX_BANK_REQUEST_ACCOUNTS,
+  validateBankSplit,
+  type BankRequestAccount,
+  type BankRequestChanges,
   type BankRequestValues,
   buildPersonalChanges,
   CONTACT_FIELDS,
@@ -49,6 +64,8 @@ export type ChangeRequestFormState = {
 
 const PERSONAL_DECIDE = "people.manage";
 const BANK_DECIDE = ["payroll.bank_accounts.update", "payroll.manage"];
+/** Supporting documents for change requests live under uploads/change-requests/. */
+const CHANGE_REQUEST_FILE_PREFIX = "change-requests";
 const ACCOUNT_TYPES = ["SAVINGS", "CHEQUING", "CURRENT", "CREDIT_UNION_SHARES", "OTHER"] as const;
 
 function text(formData: FormData, key: string): string {
@@ -263,35 +280,79 @@ export async function submitBankChangeRequest(
     return { status: "error", message: "You already have a bank change waiting for payroll. Withdraw it first to send a different one." };
   }
 
+  // Several accounts: the main one gets the rest of the pay, each other a fixed amount.
+  const count = Math.min(Math.max(Number(text(formData, "accountCount")) || 1, 1), MAX_BANK_REQUEST_ACCOUNTS);
   const fieldErrors: Record<string, string> = {};
-  const institutionId = text(formData, "financialInstitutionId");
-  const institution = getTtFinancialInstitutionById(institutionId);
-  const otherName = text(formData, "otherBankName").trim();
-  if (!institution && institutionId !== OTHER_FINANCIAL_INSTITUTION_ID) fieldErrors.financialInstitutionId = "Choose your bank.";
-  if (institutionId === OTHER_FINANCIAL_INSTITUTION_ID && !otherName) fieldErrors.otherBankName = "Enter the bank's name.";
-  const holder = text(formData, "accountHolderName").trim();
-  if (!holder) fieldErrors.accountHolderName = "Enter the name on the account.";
-  const accountType = text(formData, "accountType");
-  if (!(ACCOUNT_TYPES as readonly string[]).includes(accountType)) fieldErrors.accountType = "Choose the account type.";
-  const number = validateBankAccountNumber(text(formData, "accountNumber"), text(formData, "accountNumberConfirm"));
-  if (!number.ok) fieldErrors.accountNumber = number.message;
-  if (Object.keys(fieldErrors).length || !number.ok) {
+  const accounts: BankRequestAccount[] = [];
+  for (let index = 0; index < count; index++) {
+    const f = (name: string) => text(formData, `a${index}_${name}`).trim();
+    const key = (name: string) => `a${index}_${name}`;
+    const institutionId = f("financialInstitutionId");
+    const institution = getTtFinancialInstitutionById(institutionId);
+    const otherName = f("otherBankName");
+    if (!institution && institutionId !== OTHER_FINANCIAL_INSTITUTION_ID) fieldErrors[key("financialInstitutionId")] = "Choose the bank.";
+    if (institutionId === OTHER_FINANCIAL_INSTITUTION_ID && !otherName) fieldErrors[key("otherBankName")] = "Enter the bank's name.";
+    const holder = f("accountHolderName");
+    if (!holder) fieldErrors[key("accountHolderName")] = "Enter the name on the account.";
+    const accountType = f("accountType");
+    if (!(ACCOUNT_TYPES as readonly string[]).includes(accountType)) fieldErrors[key("accountType")] = "Choose the account type.";
+    const number = validateBankAccountNumber(f("accountNumber"), f("accountNumberConfirm"));
+    if (!number.ok) fieldErrors[key("accountNumber")] = number.message;
+    const isPrimary = index === 0;
+    const amountText = f("fixedAmount").replace(/,/g, "");
+    const fixedAmount = isPrimary ? null : amountText ? Number(amountText) : NaN;
+    if (!isPrimary && (!Number.isFinite(fixedAmount) || (fixedAmount ?? 0) <= 0)) fieldErrors[key("fixedAmount")] = "Enter the amount for this account each pay.";
+    if (!number.ok || fieldErrors[key("financialInstitutionId")] || fieldErrors[key("otherBankName")]) continue;
+    const encrypted = encryptAccountNumber(number.value);
+    if (!encrypted) return { status: "error", message: "The account number could not be stored securely. Contact payroll." };
+    accounts.push({
+      financialInstitutionId: institution?.id ?? OTHER_FINANCIAL_INSTITUTION_ID,
+      bankName: institution?.name ?? otherName,
+      routingNumber: institution?.routingCode ?? null,
+      branchName: f("branchName") || null,
+      accountHolderName: holder,
+      accountType: accountType as BankRequestValues["accountType"],
+      accountNumber: encrypted,
+      accountNumberLastFour: number.value.slice(-4),
+      isPrimary,
+      fixedAmount: isPrimary ? null : fixedAmount,
+    });
+  }
+  const document = formData.get("document");
+  const documentFile = document instanceof File && document.size > 0 ? document : null;
+  if (!documentFile) fieldErrors.document = "Attach a document from your bank showing the account (a bank letter or void cheque).";
+  if (Object.keys(fieldErrors).length) {
     return { status: "error", message: "Check the highlighted fields.", fieldErrors };
   }
-
-  const encrypted = encryptAccountNumber(number.value);
-  if (!encrypted) return { status: "error", message: "The account number could not be stored securely. Contact payroll." };
-
-  const values: BankRequestValues = {
-    financialInstitutionId: institution?.id ?? OTHER_FINANCIAL_INSTITUTION_ID,
-    bankName: institution?.name ?? otherName,
-    routingNumber: institution?.routingCode ?? null,
-    branchName: text(formData, "branchName").trim() || null,
-    accountHolderName: holder,
-    accountType: accountType as BankRequestValues["accountType"],
-    accountNumber: encrypted,
-    accountNumberLastFour: number.value.slice(-4),
-  };
+  const splitProblem = validateBankSplit(accounts);
+  if (splitProblem) return { status: "error", message: splitProblem };
+  if (accounts.length > 1) {
+    const [multiple, split, fixed] = await Promise.all([
+      isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.MULTIPLE_EMPLOYEE_BANK_ACCOUNTS_ENABLED),
+      isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.SPLIT_DEPOSIT_ENABLED),
+      isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.FIXED_AMOUNT_ALLOCATION_ENABLED),
+    ]);
+    if (!multiple || !split || !fixed) return { status: "error", message: "Paying into more than one account is switched off. Ask payroll." };
+  }
+  let stored: Awaited<ReturnType<typeof storeUploadedFile>>;
+  try {
+    stored = await storeUploadedFile({
+      storageKey: path.posix.join(
+        CHANGE_REQUEST_FILE_PREFIX,
+        employeeStorageFolderLabel(employee),
+        `${Date.now()}-${safeStoredFileName(documentFile!.name || "bank-document")}`,
+      ),
+      file: documentFile!,
+      resolveAbsolutePath: (key) => resolveStoredFileAbsolutePath(key, CHANGE_REQUEST_FILE_PREFIX),
+      maxBytes: BANK_DOCUMENT_MAX_BYTES,
+      allowedMimeTypes: BANK_DOCUMENT_MIME_TYPES,
+    });
+  } catch (error) {
+    return { status: "error", message: error instanceof Error ? error.message : "The document could not be saved.", fieldErrors: { document: "Use a PDF or photo up to 10 MB." } };
+  }
+  const values = accounts[0]!;
+  const summary = accounts.map((a) => `${a.bankName} ••••${a.accountNumberLastFour} (${bankShareLabel(a)})`).join(", ");
+  const changes: BankRequestChanges = { version: 2, accounts };
 
   const current = await prisma.employeeBankAccount.findMany({
     where: { employeeId: employee.id, isActive: true },
@@ -311,7 +372,11 @@ export async function submitBankChangeRequest(
         organizationId: employee.organizationId,
         employeeId: employee.id,
         kind: "BANK",
-        changes: values as unknown as Prisma.InputJsonValue,
+        changes: changes as unknown as Prisma.InputJsonValue,
+        documentStorageKey: stored.storageKey,
+        documentFileName: stored.fileName,
+        documentMimeType: stored.mimeType,
+        documentSize: stored.fileSize,
         previousValues: current.map((row) => ({ bankName: row.bankName, last4: row.accountNumberLastFour })),
         note,
         requestedByUserId: actor.userId,
@@ -325,8 +390,12 @@ export async function submitBankChangeRequest(
       action: "CREATE",
       entityType: "EmployeeChangeRequest",
       entityId: created.id,
-      description: `Employee ${employee.employeeNumber} asked to be paid to a new account (${values.bankName} ••••${values.accountNumberLastFour}).`,
-      newValues: { bankName: values.bankName, last4: values.accountNumberLastFour, availableFrom: availableFrom.toISOString() },
+      description: `Employee ${employee.employeeNumber} asked to change their pay accounts: ${summary}.`,
+      newValues: {
+        accounts: accounts.map((a) => ({ bankName: a.bankName, last4: a.accountNumberLastFour, share: bankShareLabel(a) })),
+        availableFrom: availableFrom.toISOString(),
+        document: stored.fileName,
+      },
       ...metadata,
     });
     return created;
@@ -337,7 +406,7 @@ export async function submitBankChangeRequest(
     type: "profile_changes",
     userIds: [actor.userId],
     title: "Bank account change requested",
-    message: `A change of your pay account to ${values.bankName} ••••${values.accountNumberLastFour} was requested. If this wasn't you, withdraw it on My Profile and tell HR straight away.`,
+    message: `A change of your pay account${accounts.length > 1 ? "s" : ""} to ${summary} was requested. If this wasn't you, withdraw it on My Profile and tell HR straight away.`,
     actionUrl: "/me",
     relatedType: "EmployeeChangeRequest",
     relatedId: request.id,
@@ -355,7 +424,7 @@ export async function submitBankChangeRequest(
     exceptUserIds: [actor.userId],
     exceptEmployeeId: employee.id,
     title: "Bank account change to review",
-    message: `${employee.firstName} ${employee.lastName} asked to be paid to ${values.bankName} ••••${values.accountNumberLastFour}. It can be approved from ${availableFrom.toLocaleDateString("en-TT", { timeZone: "America/Port_of_Spain", day: "numeric", month: "short" })}.`,
+    message: `${employee.firstName} ${employee.lastName} asked to be paid to ${summary}. It can be approved from ${availableFrom.toLocaleDateString("en-TT", { timeZone: "America/Port_of_Spain", day: "numeric", month: "short" })}.`,
     actionUrl: "/payroll/bank-changes",
     requestId: request.id,
   });
@@ -487,15 +556,13 @@ export async function decideChangeRequest(
       }
 
       if (decision === "APPROVE" && request.kind === "BANK") {
-        const values = request.changes as unknown as BankRequestValues;
-        const active = await tx.employeeBankAccount.count({ where: { employeeId: employee.id, isActive: true } });
-        if (active > 1) {
-          throw new Error(
-            "This employee splits pay across several accounts. Update it on their payroll profile instead, then reject this request with a note.",
-          );
-        }
-        const plain = decryptAccountNumber(values.accountNumber);
-        if (!plain) throw new Error("The requested account number could not be read. Ask the employee to send it again.");
+        // The request lists the whole new setup (one or several accounts); it replaces the current one.
+        const requested = bankRequestAccounts(request.changes);
+        if (!requested.length) throw new Error("This request has no account to apply. Ask the employee to send it again.");
+        const splitProblem = validateBankSplit(requested);
+        if (splitProblem) throw new Error(splitProblem);
+        const plainNumbers = requested.map((account) => decryptAccountNumber(account.accountNumber));
+        if (plainNumbers.some((value) => !value)) throw new Error("A requested account number could not be read. Ask the employee to send it again.");
         const [split, fixed, percentage, remainder, multiple] = await Promise.all([
           isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.SPLIT_DEPOSIT_ENABLED),
           isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.FIXED_AMOUNT_ALLOCATION_ENABLED),
@@ -508,25 +575,23 @@ export async function decideChangeRequest(
           employeeId: employee.id,
           createdByUserId: actor.userId,
           changeReason: `Employee request approved by payroll (${request.id})`,
-          accounts: [
-            {
-              financialInstitutionId: values.financialInstitutionId === OTHER_FINANCIAL_INSTITUTION_ID ? null : values.financialInstitutionId,
-              bankName: values.bankName,
-              branchName: values.branchName,
-              routingNumber: values.routingNumber,
-              accountNumber: plain,
-              accountName: values.accountHolderName,
-              accountType: values.accountType,
-              settlementMethod: "ACH",
-              amount: null,
-              percentage: null,
-              isPrimary: true,
-              effectiveFrom: now,
-              changeReason: "Employee self-service request",
-              verificationStatus: "VERIFIED",
-              isVerified: true,
-            },
-          ],
+          accounts: requested.map((account, index) => ({
+            financialInstitutionId: account.financialInstitutionId === OTHER_FINANCIAL_INSTITUTION_ID ? null : account.financialInstitutionId,
+            bankName: account.bankName,
+            branchName: account.branchName,
+            routingNumber: account.routingNumber,
+            accountNumber: plainNumbers[index]!,
+            accountName: account.accountHolderName,
+            accountType: account.accountType,
+            settlementMethod: "ACH" as const,
+            amount: account.isPrimary ? null : account.fixedAmount,
+            percentage: null,
+            isPrimary: account.isPrimary,
+            effectiveFrom: now,
+            changeReason: "Employee self-service request",
+            verificationStatus: "VERIFIED" as const,
+            isVerified: true,
+          })),
           flags: {
             splitDepositEnabled: split,
             fixedAmountEnabled: fixed,
@@ -543,8 +608,11 @@ export async function decideChangeRequest(
           action: "UPDATE",
           entityType: "EmployeeBankAccount",
           entityId: employee.id,
-          description: `Approved ${employee.employeeNumber}'s bank change: paid to ${values.bankName} ••••${values.accountNumberLastFour} from now on.`,
-          newValues: { bankName: values.bankName, last4: values.accountNumberLastFour, requestId: request.id },
+          description: `Approved ${employee.employeeNumber}'s bank change: paid to ${requested.map((a) => `${a.bankName} ••••${a.accountNumberLastFour} (${bankShareLabel(a)})`).join(", ")} from now on.`,
+          newValues: {
+            accounts: requested.map((a) => ({ bankName: a.bankName, last4: a.accountNumberLastFour, share: bankShareLabel(a) })),
+            requestId: request.id,
+          },
           ...metadata,
         });
       }

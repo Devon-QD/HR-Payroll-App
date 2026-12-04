@@ -5995,6 +5995,11 @@ model EmployeeChangeRequest {
   decidedByUserId   String?
   decidedAt         DateTime?
   decisionNote      String?
+  /// Supporting document (bank changes: required, e.g. a bank letter or void cheque).
+  documentStorageKey String?
+  documentFileName   String?
+  documentMimeType   String?
+  documentSize       Int?
   createdAt         DateTime                    @default(now())
   updatedAt         DateTime                    @updatedAt
 

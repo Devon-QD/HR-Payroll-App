@@ -2,7 +2,8 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import {
-  type BankRequestValues,
+  bankRequestAccounts,
+  bankShareLabel,
   FIELD_LABELS,
   ID_TYPE_LABELS,
   type IdType,
@@ -23,6 +24,8 @@ export type ChangeRequestRow = {
   decisionNote: string | null;
   note: string | null;
   lines: ChangeLine[];
+  /** Supporting document's file name (opened via /change-requests/<id>/document). */
+  documentName: string | null;
   employee: { id: string; name: string; number: string };
   requestedByUserId: string;
 };
@@ -45,18 +48,22 @@ function linesFor(
       to: displayValue(field as PersonalField, change?.to ?? null, reveal),
     }));
   }
-  const values = changes as BankRequestValues;
+  const accounts = bankRequestAccounts(changes);
   const before = Array.isArray(previousValues)
     ? (previousValues as Array<{ bankName?: string; last4?: string }>)
         .map((row) => `${row.bankName ?? "Bank"} ••••${row.last4 ?? "????"}`)
         .join(", ") || null
     : null;
-  return [
-    { label: "Pay account", from: before, to: `${values.bankName} ••••${values.accountNumberLastFour}` },
-    { label: "Name on account", from: null, to: values.accountHolderName },
-    { label: "Account type", from: null, to: values.accountType.replaceAll("_", " ").toLowerCase() },
-    ...(values.branchName ? [{ label: "Branch", from: null, to: values.branchName }] : []),
-  ];
+  return accounts.flatMap((account, index) => [
+    {
+      label: account.isPrimary ? "Main pay account" : `Also pay into`,
+      from: index === 0 ? before : null,
+      to: `${account.bankName} ••••${account.accountNumberLastFour} (${bankShareLabel(account)})`,
+    },
+    { label: index === 0 ? "Name on account" : `Name on account ${index + 1}`, from: null, to: account.accountHolderName },
+    { label: index === 0 ? "Account type" : `Account type ${index + 1}`, from: null, to: account.accountType.replaceAll("_", " ").toLowerCase() },
+    ...(account.branchName ? [{ label: index === 0 ? "Branch" : `Branch ${index + 1}`, from: null, to: account.branchName }] : []),
+  ]);
 }
 
 type RequestRecord = Awaited<ReturnType<typeof prisma.employeeChangeRequest.findMany>>[number];
@@ -80,6 +87,7 @@ async function toRows(requests: RequestRecord[], reveal: boolean): Promise<Chang
       decisionNote: row.decisionNote,
       note: row.note,
       lines: linesFor(row.kind, row.changes, row.previousValues, reveal),
+      documentName: row.documentFileName,
       employee: {
         id: row.employeeId,
         name: employee ? `${employee.preferredName || employee.firstName} ${employee.lastName}` : "Employee",

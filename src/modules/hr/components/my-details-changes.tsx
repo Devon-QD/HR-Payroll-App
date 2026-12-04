@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, type ReactNode } from "react";
-import { Landmark, PencilLine } from "lucide-react";
+import { Landmark, Paperclip, PencilLine, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +27,7 @@ import {
   withdrawChangeRequest,
 } from "@/src/modules/hr/actions/employee-change-requests";
 import type { ChangeRequestRow, MyChangeRequests } from "@/src/modules/hr/data/get-employee-change-requests";
+import { MAX_BANK_REQUEST_ACCOUNTS } from "@/src/modules/hr/lib/employee-change-request";
 import { ID_TYPE_LABELS, ID_TYPES } from "@/src/modules/hr/lib/employee-change-request";
 import {
   formatTtFinancialInstitutionLabel,
@@ -206,68 +207,124 @@ function PersonalDialog({ data, open, onOpenChange }: { data: MyChangeRequests; 
   );
 }
 
+function BankAccountFields({ index, errors, onRemove }: { index: number; errors: Record<string, string>; onRemove?: () => void }) {
+  const [institution, setInstitution] = useState("");
+  const id = (name: string) => `a${index}_${name}`;
+  const main = index === 0;
+  return (
+    <fieldset className="space-y-3 rounded-xl border border-border p-3" data-testid={`bank-account-${index}`}>
+      <legend className="flex w-full items-center justify-between px-1 text-sm font-semibold text-heading">
+        {main ? "Main account (gets the rest of your pay)" : `Account ${index + 1}`}
+        {onRemove ? (
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove account ${index + 1}`} onClick={onRemove}>
+            <Trash2 />
+          </Button>
+        ) : null}
+      </legend>
+      {main ? null : (
+        <Field id={id("fixedAmount")} label="Amount each pay" error={errors[id("fixedAmount")]}>
+          <Input id={id("fixedAmount")} name={id("fixedAmount")} inputMode="decimal" placeholder="500.00" />
+        </Field>
+      )}
+      <Field id={id("financialInstitutionId")} label="Bank" error={errors[id("financialInstitutionId")]}>
+        <select
+          id={id("financialInstitutionId")}
+          name={id("financialInstitutionId")}
+          className={selectClass}
+          value={institution}
+          onChange={(event) => setInstitution(event.target.value)}
+        >
+          <option value="">Choose the bank</option>
+          {getTtFinancialInstitutionsGrouped().map((group) => (
+            <optgroup key={group.categoryId} label={group.label}>
+              {group.institutions.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {formatTtFinancialInstitutionLabel(row)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+          <option value={OTHER_FINANCIAL_INSTITUTION_ID}>Other</option>
+        </select>
+      </Field>
+      {institution === OTHER_FINANCIAL_INSTITUTION_ID ? (
+        <Field id={id("otherBankName")} label="Bank name" error={errors[id("otherBankName")]}>
+          <Input id={id("otherBankName")} name={id("otherBankName")} />
+        </Field>
+      ) : null}
+      <Field id={id("branchName")} label="Branch (optional)">
+        <Input id={id("branchName")} name={id("branchName")} />
+      </Field>
+      <Field id={id("accountHolderName")} label="Name on the account" error={errors[id("accountHolderName")]}>
+        <Input id={id("accountHolderName")} name={id("accountHolderName")} />
+      </Field>
+      <Field id={id("accountType")} label="Account type" error={errors[id("accountType")]}>
+        <select id={id("accountType")} name={id("accountType")} className={selectClass} defaultValue="SAVINGS">
+          <option value="SAVINGS">Savings</option>
+          <option value="CHEQUING">Chequing</option>
+          <option value="CURRENT">Current</option>
+          <option value="CREDIT_UNION_SHARES">Credit union shares</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </Field>
+      <Field id={id("accountNumber")} label="Account number" error={errors[id("accountNumber")]}>
+        <Input id={id("accountNumber")} name={id("accountNumber")} inputMode="numeric" autoComplete="off" />
+      </Field>
+      <Field id={id("accountNumberConfirm")} label="Account number again">
+        <Input id={id("accountNumberConfirm")} name={id("accountNumberConfirm")} inputMode="numeric" autoComplete="off" />
+      </Field>
+    </fieldset>
+  );
+}
+
 function BankDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [state, action, pending] = useActionState(submitBankChangeRequest, idle);
-  const [institution, setInstitution] = useState("");
+  // Stable keys so removing an account keeps the others' typed values.
+  const [keys, setKeys] = useState<number[]>([0]);
+  const [nextKey, setNextKey] = useState(1);
   useToastOnResult(state, () => onOpenChange(false));
   const errors = state.fieldErrors ?? {};
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Change the account you&apos;re paid into</DialogTitle>
+          <DialogTitle>Change the accounts you&apos;re paid into</DialogTitle>
           <DialogDescription>
             Payroll approves it after 3 working days, so you can stop a change you didn&apos;t make. You&apos;re paid to
-            your current account until then.
+            your current account until then. To split your pay, add another account and the amount it gets each pay; the
+            main account gets the rest.
           </DialogDescription>
         </DialogHeader>
-        <form action={action} className="space-y-3" data-testid="bank-change-form">
-          <Field id="financialInstitutionId" label="Bank" error={errors.financialInstitutionId}>
-            <select
-              id="financialInstitutionId"
-              name="financialInstitutionId"
-              className={selectClass}
-              value={institution}
-              onChange={(event) => setInstitution(event.target.value)}
+        <form action={action} className="space-y-3" data-testid="bank-change-form" encType="multipart/form-data">
+          <input type="hidden" name="accountCount" value={keys.length} />
+          {keys.map((key, index) => (
+            <BankAccountFields
+              key={key}
+              index={index}
+              errors={errors}
+              onRemove={index === 0 ? undefined : () => setKeys((list) => list.filter((k) => k !== key))}
+            />
+          ))}
+          {keys.length < MAX_BANK_REQUEST_ACCOUNTS ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setKeys((list) => [...list, nextKey]);
+                setNextKey((k) => k + 1);
+              }}
+              data-testid="add-bank-account"
             >
-              <option value="">Choose your bank</option>
-              {getTtFinancialInstitutionsGrouped().map((group) => (
-                <optgroup key={group.categoryId} label={group.label}>
-                  {group.institutions.map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {formatTtFinancialInstitutionLabel(row)}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-              <option value={OTHER_FINANCIAL_INSTITUTION_ID}>Other</option>
-            </select>
-          </Field>
-          {institution === OTHER_FINANCIAL_INSTITUTION_ID ? (
-            <Field id="otherBankName" label="Bank name" error={errors.otherBankName}>
-              <Input id="otherBankName" name="otherBankName" />
-            </Field>
+              <Plus />
+              Add another account
+            </Button>
           ) : null}
-          <Field id="branchName" label="Branch (optional)">
-            <Input id="branchName" name="branchName" />
-          </Field>
-          <Field id="accountHolderName" label="Name on the account" error={errors.accountHolderName}>
-            <Input id="accountHolderName" name="accountHolderName" />
-          </Field>
-          <Field id="accountType" label="Account type" error={errors.accountType}>
-            <select id="accountType" name="accountType" className={selectClass} defaultValue="SAVINGS">
-              <option value="SAVINGS">Savings</option>
-              <option value="CHEQUING">Chequing</option>
-              <option value="CURRENT">Current</option>
-              <option value="CREDIT_UNION_SHARES">Credit union shares</option>
-              <option value="OTHER">Other</option>
-            </select>
-          </Field>
-          <Field id="accountNumber" label="Account number" error={errors.accountNumber}>
-            <Input id="accountNumber" name="accountNumber" inputMode="numeric" autoComplete="off" />
-          </Field>
-          <Field id="accountNumberConfirm" label="Account number again">
-            <Input id="accountNumberConfirm" name="accountNumberConfirm" inputMode="numeric" autoComplete="off" />
+          <Field id="bankDocument" label="Supporting document" error={errors.document}>
+            <Input id="bankDocument" name="document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required />
+            <span className="mt-1 block text-xs text-muted-foreground">
+              A bank letter, statement header or void cheque showing your name and account number{keys.length > 1 ? " (one document can cover all the accounts)" : ""}. PDF or photo, up to 10 MB.
+            </span>
           </Field>
           <Field id="bankNote" label="Note for payroll (optional)">
             <Textarea id="bankNote" name="note" rows={2} />
@@ -297,6 +354,7 @@ function WithdrawButton({ requestId }: { requestId: string }) {
 
 export function ChangeLines({ row }: { row: ChangeRequestRow }) {
   return (
+    <div className="space-y-1">
     <ul className="space-y-0.5 text-sm">
       {row.lines.map((line) => (
         <li key={line.label}>
@@ -310,6 +368,13 @@ export function ChangeLines({ row }: { row: ChangeRequestRow }) {
         </li>
       ))}
     </ul>
+    {row.documentName ? (
+      <a href={`/change-requests/${row.id}/document`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline" data-testid="change-request-document">
+        <Paperclip className="size-3.5" aria-hidden />
+        {row.documentName}
+      </a>
+    ) : null}
+    </div>
   );
 }
 

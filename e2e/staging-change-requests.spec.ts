@@ -56,16 +56,35 @@ test("employee updates contacts and asks for a personal and a bank change", asyn
   await page.reload();
   await panel.getByRole("button", { name: "Change bank account" }).click();
   const bank = page.getByTestId("bank-change-form");
-  await bank.locator("#financialInstitutionId").selectOption({ index: 1 });
-  await bank.locator("#accountHolderName").fill("E2E Test");
-  await bank.locator("#accountNumber").fill("123456789");
-  await bank.locator("#accountNumberConfirm").fill("123456789");
+  // Main account (rest of pay) and a second account with a fixed amount.
+  await bank.locator("#a0_financialInstitutionId").selectOption({ index: 1 });
+  await bank.locator("#a0_accountHolderName").fill("E2E Test");
+  await bank.locator("#a0_accountNumber").fill("123456789");
+  await bank.locator("#a0_accountNumberConfirm").fill("123456789");
+  await bank.getByTestId("add-bank-account").click();
+  await bank.locator("#a1_fixedAmount").fill("250");
+  await bank.locator("#a1_financialInstitutionId").selectOption({ index: 2 });
+  await bank.locator("#a1_accountHolderName").fill("E2E Test");
+  await bank.locator("#a1_accountNumber").fill("987654321");
+  await bank.locator("#a1_accountNumberConfirm").fill("987654321");
+  // The supporting document is required: sending without it is refused by the browser.
+  await bank.getByRole("button", { name: "Send to payroll" }).click();
+  await expect(page.getByText("Sent to payroll.", { exact: false })).toHaveCount(0);
+  await bank.locator("#bankDocument").setInputFiles({
+    name: "bank-letter.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n", "latin1"),
+  });
   await bank.getByRole("button", { name: "Send to payroll" }).click();
   await expect(page.getByText("Sent to payroll.", { exact: false })).toBeVisible();
 
   await page.reload();
   const list = page.getByTestId("my-change-requests").filter({ visible: true }).first();
   await expect(list).toContainText("••••6789");
+  await expect(list).toContainText("rest of pay");
+  await expect(list).toContainText("••••4321");
+  await expect(list).toContainText("250.00 each pay");
+  await expect(list).toContainText("bank-letter.pdf");
   await expect(list).toContainText("payroll can approve from");
   await expect(list).not.toContainText("123456789");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/change-requests-me.png`, fullPage: true });
@@ -94,6 +113,10 @@ test("payroll can't approve a bank change during the wait, and rejects it", asyn
   const row = page.getByTestId("change-request-row").filter({ hasText: "••••6789", visible: true }).first();
   await expect(row).toBeVisible();
   await expect(row.getByRole("button", { name: "Approve and apply" })).toBeDisabled();
+  await expect(row).toContainText("250.00 each pay");
+  const doc = row.getByTestId("change-request-document");
+  await expect(doc).toContainText("bank-letter.pdf");
+  expect((await page.request.get((await doc.getAttribute("href"))!)).status()).toBe(200);
   await expect(row).toContainText("Can be approved from");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/change-requests-bank.png`, fullPage: true });
   await row.getByRole("button", { name: "Reject…" }).click();

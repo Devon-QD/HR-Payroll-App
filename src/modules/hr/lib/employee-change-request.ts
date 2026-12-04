@@ -213,3 +213,54 @@ export function approvalWaitBlocker(request: DecisionSubject, now: Date): string
     ? "Bank changes can be approved 3 working days after they're requested, so the employee can stop one they didn't make."
     : null;
 }
+
+// ---------------------------------------------------------------------------
+// Bank changes: several accounts (salary split) and a supporting document
+// ---------------------------------------------------------------------------
+
+/** Main account plus up to three more. */
+export const MAX_BANK_REQUEST_ACCOUNTS = 4;
+export const BANK_DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
+export const BANK_DOCUMENT_MIME_TYPES = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
+
+/**
+ * One account in a bank change. The main account receives the rest of the
+ * pay; every other account receives a fixed amount each pay.
+ */
+export type BankRequestAccount = BankRequestValues & { isPrimary: boolean; fixedAmount: number | null };
+
+export type BankRequestChanges = { version: 2; accounts: BankRequestAccount[] };
+
+/** Accounts in a stored request, whether sent before splits (one account) or after. */
+export function bankRequestAccounts(changes: unknown): BankRequestAccount[] {
+  if (changes && typeof changes === "object" && (changes as { version?: unknown }).version === 2) {
+    const list = (changes as { accounts?: unknown }).accounts;
+    return Array.isArray(list) ? (list as BankRequestAccount[]) : [];
+  }
+  if (changes && typeof changes === "object" && "accountNumberLastFour" in (changes as object)) {
+    return [{ ...(changes as BankRequestValues), isPrimary: true, fixedAmount: null }];
+  }
+  return [];
+}
+
+/** Problems with the split: one main account, a positive fixed amount for each other, no account twice. */
+export function validateBankSplit(accounts: { isPrimary: boolean; fixedAmount: number | null; accountNumberLastFour: string; bankName: string }[]): string | null {
+  if (accounts.length === 0) return "Add the account you want to be paid into.";
+  if (accounts.length > MAX_BANK_REQUEST_ACCOUNTS) return `Use at most ${MAX_BANK_REQUEST_ACCOUNTS} accounts.`;
+  if (accounts.filter((a) => a.isPrimary).length !== 1) return "Choose one main account to receive the rest of your pay.";
+  for (const account of accounts) {
+    if (account.isPrimary) continue;
+    if (account.fixedAmount === null || !Number.isFinite(account.fixedAmount) || account.fixedAmount <= 0) {
+      return "Enter how much goes to each extra account every pay.";
+    }
+    if (Math.round(account.fixedAmount * 100) !== account.fixedAmount * 100) return "Amounts can have at most two decimals.";
+  }
+  const keys = accounts.map((a) => `${a.bankName}|${a.accountNumberLastFour}`);
+  if (new Set(keys).size !== keys.length) return "The same account is listed twice.";
+  return null;
+}
+
+/** "Rest of pay" or "500.00 each pay". */
+export function bankShareLabel(account: { isPrimary: boolean; fixedAmount: number | null }): string {
+  return account.isPrimary ? "rest of pay" : `${(account.fixedAmount ?? 0).toFixed(2)} each pay`;
+}
