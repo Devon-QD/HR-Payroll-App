@@ -33,7 +33,6 @@ import {
   requiresEmployeeFile,
   workforceCategoryBadgeLabel,
 } from "@/src/modules/hr/lib/workforce-category";
-import { lacksSignIn } from "@/src/modules/hr/lib/employee-sign-in";
 import { getEmployeeLifecycleCases } from "@/src/modules/hr/services/employee-lifecycle-cases";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
@@ -309,15 +308,6 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
               {label(employee.employmentStatus)}
             </Badge>
             <Badge variant="outline">{label(employee.employmentType)}</Badge>
-            {access.canManage &&
-            lacksSignIn({
-              workforceCategory: employee.workforceCategory,
-              hasUser: Boolean(employee.userId),
-            }) ? (
-              <Badge variant="outline" data-testid="no-sign-in-badge">
-                No sign-in
-              </Badge>
-            ) : null}
           </div>
         }
       >

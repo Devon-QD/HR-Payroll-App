@@ -54,7 +54,6 @@ test("a second HR person approves; the record says there is no sign-in", async (
   recordPath = new URL(page.url()).pathname;
 
   await expect(page.getByTestId("no-sign-in-note")).toContainText("No sign-in yet: add an email to give them access.");
-  await expect(page.getByTestId("no-sign-in-badge")).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/no-email-record.png`, fullPage: true });
 
   await page.goto(`/people?query=${encodeURIComponent(LAST)}`);
@@ -72,7 +71,6 @@ test("HR adds the email later; the sign-in is created and the record says how to
   await page.waitForURL((url) => url.pathname === recordPath, { timeout: 30_000 });
 
   await expect(page.getByTestId("no-sign-in-note")).toHaveCount(0);
-  await expect(page.getByTestId("no-sign-in-badge")).toHaveCount(0);
   const note = page.getByTestId("first-sign-in-note");
   await expect(note).toContainText("Sign-in created");
   // Staging has no email set up.

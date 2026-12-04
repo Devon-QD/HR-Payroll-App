@@ -7,7 +7,7 @@
 | Branch | `claude/person-without-email` (from v0.46.0) |
 | Migrations | **None.** `hr.employees.personalEmail` and `workEmail` were already optional. No data is changed. |
 | Server setup | None. |
-| Verified | Typecheck ✓ · unit tests 2,248 ✓ (new: `grant-employee-sign-in.test.ts`, 10 tests) · lint ✓ (0 errors) · staging: see below |
+| Verified | Typecheck ✓ · unit tests 2,248 ✓ (new: `grant-employee-sign-in.test.ts`, 10 tests) · lint ✓ (0 errors) · guarded image build ✓ (`turhc-connect-app:no-email-staging`) · staging: `staging-no-email-person` 4/4 ✓, plus `staging-drafts` and `staging-critical` ✓; `GRANT_SIGN_IN` audit row checked |
 
 ## What's in it
 
@@ -15,7 +15,7 @@
 - **New person**: Personal email is now optional.
   - With an email: same as before. They get a sign-in, and an invite to choose a password.
   - Without one: the person is created with **no sign-in**. Their record, contracts, leave, payroll and payslips all work as normal.
-- **"No sign-in yet"**: HR sees this on the person's record (a note and a "No sign-in" tag) and in the People directory (a "No sign-in" tag). Other viewers don't see it.
+- **"No sign-in yet"**: HR sees this as a note on the person's record and in the People directory (a "No sign-in" tag). Other viewers don't see it.
 - **Self-service doesn't apply** to someone without a sign-in (My Profile, requesting their own leave, acknowledging things). HR acts for them, for example with "Request leave for this person".
 - **Adding the email later**: open the person → Edit → enter their personal email → Save. This:
   - checks the email isn't already used by another account, and refuses it with a message on the field if it is;
@@ -51,7 +51,7 @@
 
 `e2e/staging-no-email-person.spec.ts`. Run it with `E2E_SPECS=e2e/staging-no-email-person.spec.ts`; it isn't in the default list yet.
 1. The admin enters a person with no email, and the people approver approves them.
-2. The record shows the no-sign-in note and tag, and the directory row shows the tag.
+2. The record shows the no-sign-in note, and the directory row shows the tag.
 3. HR adds an email. The note changes to "Sign-in created", with the email-isn't-set-up instructions (staging has no email).
 4. The admin follows the note's link and sets a temporary password.
 5. The new person signs in, is sent to choose their own password, and gets in. The note is then gone.
