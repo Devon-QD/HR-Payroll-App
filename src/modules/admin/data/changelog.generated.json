@@ -1,5 +1,129 @@
 [
   {
+    "version": "v0.46.0",
+    "title": "Forms keep what you typed; no notifications for deleted things",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Notifications for something deleted or no longer there are hidden"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "If what a notification is about has been deleted, it no longer shows in the bell, the bell's count, the sidebar counts or the Notifications page (Archived included). This covers:",
+                "children": [
+                  {
+                    "text": "a case, help request, expense claim or policy deleted as made in error;",
+                    "children": []
+                  },
+                  {
+                    "text": "a deleted draft pay run or record draft;",
+                    "children": []
+                  },
+                  {
+                    "text": "a leave request, contract, asset or other record that has been removed;",
+                    "children": []
+                  },
+                  {
+                    "text": "a conversation you deleted for yourself.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "It's checked each time notifications are shown, so it covers deletions made before this release too.",
+                "children": []
+              },
+              {
+                "text": "**Nothing is removed from the database:** the notifications stay in the history for audit. If something is restored, its notification shows again.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "When the app refuses something you typed, the rest of the form stays as you left it"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Before: if one field was wrong (a code that's too short, a date of birth in the future, a bad share path), the error appeared but the **whole form went back to how it started**, so everything had to be typed again.",
+                "children": []
+              },
+              {
+                "text": "Worse, a **ticked box could look ticked but be saved as unticked** on the next try. This is how the Backups page saved a network copy as switched off in testing.",
+                "children": []
+              },
+              {
+                "text": "Now only the refused field needs fixing. Text, numbers, dates, dropdowns, ticked boxes and chosen files all stay as they were.",
+                "children": []
+              },
+              {
+                "text": "After a **successful** save, forms behave as before: dialogs close, \"add\" forms (case notes and stages, comments, help desk replies, uploads, prior employment) clear themselves, and edit forms show what was saved.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Where"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**My Profile**: contact details, personal details and pay account changes.",
+                "children": []
+              },
+              {
+                "text": "**Leave**: leave requests, leave decisions, leave types, entitlement rules, leave workflow settings and profiles, and the leave year setting (Settings → Leave year).",
+                "children": []
+              },
+              {
+                "text": "**People**: new and edit person, contracts (new, edit, close), assignments, positions, qualifications, training, credentials, letters and responses, letter templates, job descriptions, appraisals, offboarding, departments and positions.",
+                "children": []
+              },
+              {
+                "text": "**Cases**: open a case, add an entry, move stage, notify the employee, outcome, appeal.",
+                "children": []
+              },
+              {
+                "text": "**Help desk**: new request, replies, assign / priority, resolve, help desk settings.",
+                "children": []
+              },
+              {
+                "text": "**Expenses**: new claim, expense categories.",
+                "children": []
+              },
+              {
+                "text": "**Payroll**: payroll profile, tax profile, prior employment, PAYE, Health Surcharge and gratuity settings, ACH settings, bank export profiles, payslip appearance.",
+                "children": []
+              },
+              {
+                "text": "**Settings**: organisation, domain settings, numbering, roles, user access, allowance categories, appearance, area colours, sign-in background, notifications, messages, backups, policies, change password.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Unchanged on purpose: most one-button forms elsewhere (approve, delete with a reason, withdraw), and the two forms with more than one save button (announcement editor, email setup). They have little to lose and use a different submit path; they can follow later."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.45.0",
     "title": "Leave for permanent staff, and a leave year you choose",
     "sections": [
