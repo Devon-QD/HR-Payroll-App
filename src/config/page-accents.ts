@@ -191,6 +191,7 @@ const PAGE_ACCENT_ROUTES: Array<{
   { prefix: "/assets", id: "assets" },
   { prefix: "/reports", id: "reports" },
   { prefix: "/contracts", id: "contracts" },
+  { prefix: "/sign-off", id: "contracts" },
   { prefix: "/notifications", id: "notifications" },
   { prefix: "/me", id: "me" },
   { prefix: "/people/leave", id: "leave" },
@@ -242,6 +243,7 @@ const PAGE_AREA_ROUTES: Array<{ prefix: string; area: AppArea }> = (
     // HR / People
     { prefix: "/people", area: "hr" },
     { prefix: "/contracts", area: "hr" },
+    { prefix: "/sign-off", area: "hr" },
     { prefix: "/documents", area: "hr" },
     { prefix: "/reports/people", area: "hr" },
     // My Profile keeps the HR colour on every tab (payslips, gratuity, assets too).

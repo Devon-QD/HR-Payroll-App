@@ -11,6 +11,7 @@ import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { getEmployeeContractHistory } from "@/src/modules/hr/data/get-employment-contracts";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { contractStatusLabel } from "@/src/modules/hr/lib/contract-lifecycle";
+import { expectedSignature } from "@/src/modules/signoff/lib/sign-off";
 
 export const metadata: Metadata = {
   title: "My Contracts",
@@ -30,6 +31,11 @@ export default async function MyContractsPage() {
   }
 
   const employeeId = capabilities.employeeId;
+  const me = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: { firstName: true, lastName: true, preferredName: true },
+  });
+  const myName = me ? expectedSignature(me) : "";
 
   const [history, awaitingAcceptance] = await Promise.all([
     getEmployeeContractHistory(employeeId),
@@ -97,6 +103,7 @@ export default async function MyContractsPage() {
                   documentFileName={contract.documentFileName}
                   canManage={false}
                   isEmployeeSelf
+                  employeeName={myName}
                 />
                 <Button
                   nativeButton={false}

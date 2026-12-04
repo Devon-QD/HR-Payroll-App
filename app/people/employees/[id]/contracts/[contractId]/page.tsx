@@ -359,6 +359,8 @@ export default async function EmploymentContractPage({
         documentFileName={contract.documentFileName}
         canManage={access.canManage}
         isEmployeeSelf={isEmployeeSelf}
+        employeeName={employeeDisplayName}
+        signerName={currentUser ? `${currentUser.firstName} ${currentUser.lastName}` : ""}
       />
 
       <ContractStoredFileVersionHistory

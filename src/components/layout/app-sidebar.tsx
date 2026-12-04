@@ -77,6 +77,7 @@ const BADGE_LABEL: Record<keyof NavCounts, (n: number) => string> = {
   helpRequests: (n) => `${n} requests with new replies`,
   helpDesk: (n) => `${n} desk requests to look at`,
   announcements: (n) => `${n} announcements to acknowledge`,
+  signOff: (n) => `${n} waiting for your signature`,
 };
 
 const BADGE_TEST_ID: Record<keyof NavCounts, string> = {
@@ -85,6 +86,7 @@ const BADGE_TEST_ID: Record<keyof NavCounts, string> = {
   helpRequests: "help-requests-badge",
   helpDesk: "help-desk-badge",
   announcements: "announcements-badge",
+  signOff: "sign-off-badge",
 };
 
 function NavCountBadge({ kind, counts }: { kind: keyof NavCounts; counts: NavCounts }) {

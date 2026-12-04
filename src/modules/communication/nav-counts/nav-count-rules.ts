@@ -9,6 +9,8 @@ export type NavCounts = {
   helpRequests: number | null;
   helpDesk: number | null;
   announcements: number | null;
+  /** Sign-off: contracts and policies waiting for my signature. */
+  signOff: number | null;
 };
 
 export type NavCountKey = keyof NavCounts;
@@ -19,6 +21,7 @@ export const EMPTY_NAV_COUNTS: NavCounts = {
   helpRequests: null,
   helpDesk: null,
   announcements: null,
+  signOff: null,
 };
 
 /** Clients poll this often (and on navigation / after actions). */
@@ -33,6 +36,7 @@ export function parseNavCounts(value: unknown): NavCounts {
     helpRequests: n(v.helpRequests),
     helpDesk: n(v.helpDesk),
     announcements: n(v.announcements),
+    signOff: n(v.signOff),
   };
 }
 

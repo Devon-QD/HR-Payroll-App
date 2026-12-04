@@ -205,7 +205,7 @@ test("messages: live — A sees B's new message, the 'seen' marker and a deletio
 
   // Every sidebar count comes from one endpoint (Messages on → a number, not null).
   const counts = (await (await b.request.get("/api/nav-counts")).json()) as Record<string, number | null>;
-  expect(Object.keys(counts).sort()).toEqual(["announcements", "helpDesk", "helpRequests", "inbox", "messages", "todoExtra"]);
+  expect(Object.keys(counts).sort()).toEqual(["announcements", "helpDesk", "helpRequests", "inbox", "messages", "signOff", "todoExtra"]);
   expect(typeof counts.messages).toBe("number");
   await a.context().close();
   await b.context().close();

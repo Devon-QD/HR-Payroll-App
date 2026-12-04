@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { countWaitingSignatures } from "@/src/modules/signoff/data/get-sign-off";
 import { getAnnouncementHighlights } from "@/src/modules/communication/announcements/data/get-announcements";
 import { deskWhere, getDeskViewer } from "@/src/modules/communication/helpdesk/data/get-help-desk";
 import { DESKS } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
@@ -46,7 +47,7 @@ export async function getNavCounts(): Promise<(NavCounts & { todoExtra: number |
   const isBoard = user.employee?.workforceCategory === "BOARD";
 
   let todoExtra: number | null = null;
-  const [inbox, direct, helpRequests, helpDesk, announcements] = await Promise.all([
+  const [inbox, direct, helpRequests, helpDesk, announcements, signOff] = await Promise.all([
     safe(async () => {
       const [todo, unreadUrls] = await Promise.all([
         getInbox(),
@@ -100,10 +101,14 @@ export async function getNavCounts(): Promise<(NavCounts & { todoExtra: number |
       if (isBoard) return null;
       return (await getAnnouncementHighlights(user.id, user.organizationId)).needsAck.length;
     }),
+    safe(async () => {
+      if (isBoard) return null;
+      return countWaitingSignatures({ id: user.id, organizationId: user.organizationId, employeeId: user.employeeId ?? null });
+    }),
   ]);
 
   // Messages is one item for direct messages and help requests: one count
   // (helpRequests / helpDesk stay in the payload as its breakdown).
   const messages = combinedMessagesCount({ direct, myRequests: helpRequests, deskQueue: helpDesk });
-  return { ...EMPTY_NAV_COUNTS, inbox, todoExtra, messages, helpRequests, helpDesk, announcements };
+  return { ...EMPTY_NAV_COUNTS, inbox, todoExtra, messages, helpRequests, helpDesk, announcements, signOff };
 }

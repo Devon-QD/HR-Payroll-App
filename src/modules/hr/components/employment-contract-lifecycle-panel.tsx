@@ -15,6 +15,8 @@ import {
   type ContractLifecycleState,
 } from "@/src/modules/hr/actions/manage-employment-contract-lifecycle";
 import { contractStatusLabel } from "@/src/modules/hr/lib/contract-lifecycle";
+import { SignDialog } from "@/src/modules/signoff/components/sign-dialog";
+import { CONTRACT_AGREEMENT, ORG_AGREEMENT } from "@/src/modules/signoff/lib/sign-off";
 
 const idle: ContractLifecycleState = { status: "idle", message: "" };
 
@@ -37,6 +39,8 @@ export function EmploymentContractLifecyclePanel({
   documentFileName,
   canManage,
   isEmployeeSelf,
+  employeeName,
+  signerName,
 }: {
   contractId: string;
   employeeId: string;
@@ -46,7 +50,14 @@ export function EmploymentContractLifecyclePanel({
   documentFileName: string | null;
   canManage: boolean;
   isEmployeeSelf: boolean;
+  /** The employee's name as their signature (self-signing). */
+  employeeName?: string;
+  /** The viewer's name, when they sign for the organisation. */
+  signerName?: string;
 }) {
+  const documentHref = documentFileName
+    ? `/people/employees/${employeeId}/contracts/${contractId}/document`
+    : null;
   const [submitState, submitAction, submitPending] = useActionState(
     submitEmploymentContract,
     idle,
@@ -157,13 +168,33 @@ export function EmploymentContractLifecyclePanel({
       ) : null}
 
       {(status === "APPROVED" || status === "AWAITING_SIGNATURE") &&
-      (isEmployeeSelf || canManage) &&
+      isEmployeeSelf &&
+      !employeeSignedAt ? (
+        <SignDialog
+          title="Sign your employment contract"
+          subject="Read the contract, then type your name to sign it."
+          documentHref={documentHref}
+          agreement={CONTRACT_AGREEMENT}
+          expectedName={employeeName ?? ""}
+          fields={{ contractId, party: "employee" }}
+          action={signEmploymentContract}
+          trigger={
+            <Button type="button" data-testid="sign-contract">
+              Read and sign
+            </Button>
+          }
+        />
+      ) : null}
+
+      {(status === "APPROVED" || status === "AWAITING_SIGNATURE") &&
+      canManage &&
+      !isEmployeeSelf &&
       !employeeSignedAt ? (
         <form action={signAction}>
           <input type="hidden" name="contractId" value={contractId} />
           <input type="hidden" name="party" value="employee" />
-          <Button type="submit" disabled={signPending}>
-            {signPending ? "Recording…" : "Accept contract (employee)"}
+          <Button type="submit" variant="outline" disabled={signPending}>
+            {signPending ? "Recording…" : "Record employee's paper signature"}
           </Button>
         </form>
       ) : null}
@@ -171,13 +202,20 @@ export function EmploymentContractLifecyclePanel({
       {(status === "APPROVED" || status === "AWAITING_SIGNATURE") &&
       canManage &&
       !orgSignedAt ? (
-        <form action={signAction}>
-          <input type="hidden" name="contractId" value={contractId} />
-          <input type="hidden" name="party" value="org" />
-          <Button type="submit" variant="outline" disabled={signPending}>
-            {signPending ? "Recording…" : "Sign for organization"}
-          </Button>
-        </form>
+        <SignDialog
+          title="Sign for the organisation"
+          subject="Read the contract, then type your name to sign it for the organisation."
+          documentHref={documentHref}
+          agreement={ORG_AGREEMENT}
+          expectedName={signerName ?? ""}
+          fields={{ contractId, party: "org" }}
+          action={signEmploymentContract}
+          trigger={
+            <Button type="button" variant="outline">
+              Sign for organisation
+            </Button>
+          }
+        />
       ) : null}
 
       {canManage &&

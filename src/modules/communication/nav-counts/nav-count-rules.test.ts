@@ -18,6 +18,7 @@ describe("nav counts", () => {
       helpRequests: null,
       helpDesk: null,
       announcements: null,
+      signOff: null,
     });
     expect(parseNavCounts(null).inbox).toBeNull();
   });

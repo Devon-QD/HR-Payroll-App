@@ -652,6 +652,7 @@ model Organization {
   workflowBackupApprovers   WorkflowBackupApprover[]
   expenseCategories         ExpenseCategory[]
   expenseClaims             ExpenseClaim[]
+  policies                  Policy[]
   announcements         Announcement[]
 
   leaveRequests LeaveRequest[]
@@ -1380,6 +1381,7 @@ model Employee {
   gratuityAccrualEntries GratuityAccrualEntry[]
   payslips       Payslip[]
   expenseClaims    ExpenseClaim[]
+  policySignatures PolicySignature[]
   payrollLineItems PayrollLineItem[]
   payrollRecurringItems EmployeePayrollRecurringItem[]
   bankAccounts   EmployeeBankAccount[]
@@ -2336,6 +2338,7 @@ model EmploymentContract {
   leaveRequests LeaveRequest[]
   gratuitySettlement EmployeeGratuitySettlement?
   gratuityAccrualEntries GratuityAccrualEntry[]
+  signatures     EmploymentContractSignature[]
 
   @@index([employeeId, isCurrent])
   @@index([status])
@@ -6107,4 +6110,128 @@ model SystemHealthCheck {
   @@index([checkedAt])
   @@map("system_health_checks")
   @@schema("core")
+}
+
+// ---------------------------------------------------------------------------
+// Contract and policy sign-off
+// ---------------------------------------------------------------------------
+
+enum PolicyStatus {
+  ACTIVE
+  ARCHIVED
+
+  @@schema("hr")
+}
+
+enum ContractSignatureParty {
+  EMPLOYEE
+  ORGANIZATION
+
+  @@schema("hr")
+}
+
+/// A policy staff must read and sign (handbook, code of conduct, IT use…).
+/// Who must sign is worked out from the audience each time, so new starters
+/// are asked too.
+model Policy {
+  id                  String                   @id @default(cuid())
+  organizationId      String
+  title               String
+  summary             String?
+  status              PolicyStatus             @default(ACTIVE)
+  audienceKind        AnnouncementAudienceKind @default(ALL)
+  /// Department, location or role ids (empty for ALL).
+  audienceIds         String[]                 @default([])
+  /// Optional date everyone should have signed by.
+  signBy              DateTime?                @db.Date
+  /// Newest published version.
+  currentVersion      Int                      @default(1)
+  /// Signatures of this version or later count (raised when a new version asks everyone again).
+  signBaselineVersion Int                      @default(1)
+  createdByUserId     String?
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @default(now()) @updatedAt
+  archivedAt          DateTime?
+  archivedByUserId    String?
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  versions     PolicyVersion[]
+  signatures   PolicySignature[]
+
+  @@index([organizationId, status])
+  @@map("policies")
+  @@schema("hr")
+}
+
+/// One published file of a policy. The file's SHA-256 is kept so a
+/// signature proves which exact document was signed.
+model PolicyVersion {
+  id                String    @id @default(cuid())
+  policyId          String
+  version           Int
+  changeNote        String?
+  /// False for a small correction: earlier signatures still count.
+  asksAgain         Boolean   @default(true)
+  fileStorageKey    String
+  fileName          String
+  mimeType          String
+  fileSize          Int
+  sha256            String
+  publishedAt       DateTime  @default(now())
+  publishedByUserId String?
+
+  policy     Policy            @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  signatures PolicySignature[]
+
+  @@unique([policyId, version])
+  @@map("policy_versions")
+  @@schema("hr")
+}
+
+/// An employee's electronic signature of one policy version.
+model PolicySignature {
+  id              String   @id @default(cuid())
+  policyId        String
+  policyVersionId String
+  version         Int
+  employeeId      String
+  userId          String?
+  /// The name the employee typed to sign.
+  signedName      String
+  signedAt        DateTime @default(now())
+  documentSha256  String
+  ipAddress       String?
+  userAgent       String?
+
+  policy        Policy        @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  policyVersion PolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Cascade)
+  employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([policyVersionId, employeeId])
+  @@index([policyId, employeeId])
+  @@index([employeeId])
+  @@map("policy_signatures")
+  @@schema("hr")
+}
+
+/// Evidence for a contract signature (who, typed name, when, from where,
+/// and the filed document's SHA-256 when one was attached).
+model EmploymentContractSignature {
+  id             String                 @id @default(cuid())
+  contractId     String
+  party          ContractSignatureParty
+  userId         String?
+  signedName     String
+  /// HR recorded it for the employee (for example a paper signature).
+  onBehalf       Boolean                @default(false)
+  signedAt       DateTime               @default(now())
+  documentSha256 String?
+  ipAddress      String?
+  userAgent      String?
+
+  contract EmploymentContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@index([contractId])
+  @@map("employment_contract_signatures")
+  @@schema("hr")
 }

@@ -1,5 +1,8 @@
 "use server";
 
+import { readFile } from "node:fs/promises";
+
+import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
@@ -28,6 +31,9 @@ import {
   CONTRACT_WORKFLOW_SETTING_CODE,
   parseContractWorkflowSettings,
 } from "@/src/modules/hr/lib/contract-workflow-settings";
+import { resolveEmployeeFileAttachmentAbsolutePath } from "@/src/modules/hr/lib/store-employee-file-attachment";
+import { validateSignature } from "@/src/modules/signoff/lib/sign-off";
+import { sha256Hex } from "@/src/modules/signoff/lib/store-policy-file";
 import { activateEmploymentContractInTransaction } from "@/src/modules/hr/services/activate-employment-contract";
 import { syncAssignedEmployeeAccessRoles } from "@/src/modules/hr/services/assign-employee-to-position";
 import { revalidatePathsAfterContractActivate } from "@/src/modules/hr/lib/revalidate-after-contract-activate";
@@ -54,6 +60,26 @@ function textValue(formData: FormData, key: string): string {
 
 function revalidateContractPaths(employeeId: string, contractId: string) {
   revalidatePathsAfterContractActivate(employeeId, contractId);
+  revalidatePath("/sign-off");
+}
+
+async function signerDisplayName(userId: string): Promise<string> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { firstName: true, lastName: true },
+  });
+  return user ? `${user.firstName} ${user.lastName}` : "HR";
+}
+
+/** SHA-256 of the filed contract document, so the signature names the exact file. */
+async function contractDocumentSha256(storageKey: string | null): Promise<string | null> {
+  if (!storageKey) return null;
+  try {
+    const bytes = await readFile(resolveEmployeeFileAttachmentAbsolutePath(storageKey));
+    return sha256Hex(bytes);
+  } catch {
+    return null;
+  }
 }
 
 async function loadContractForLifecycle(contractId: string) {
@@ -75,6 +101,7 @@ async function loadContractForLifecycle(contractId: string) {
       employeeSignedAt: true,
       orgSignedAt: true,
       approvedAt: true,
+      documentStorageKey: true,
       employee: {
         select: {
           id: true,
@@ -82,6 +109,8 @@ async function loadContractForLifecycle(contractId: string) {
           employeeNumber: true,
           firstName: true,
           lastName: true,
+          preferredName: true,
+          middleName: true,
           updatedAt: true,
           user: { select: { id: true } },
         },
@@ -377,6 +406,24 @@ export async function signEmploymentContract(
       return { status: "error", message: "Employee has already accepted." };
     }
 
+    // The employee signs by ticking the agreement and typing their name; HR
+    // recording it for them (a paper signature) is kept as "on behalf".
+    let signedName: string;
+    if (isSelf) {
+      signedName = textValue(formData, "signedName").replace(/\s+/g, " ");
+      const problem = validateSignature({
+        agreed: formData.get("agree") === "on",
+        typedName: signedName,
+        person: contract.employee,
+      });
+      if (problem) {
+        return { status: "error", message: problem };
+      }
+    } else {
+      signedName = await signerDisplayName(session.user.id);
+    }
+    const documentSha256 = await contractDocumentSha256(contract.documentStorageKey);
+
     const signed = await prisma.$transaction(async (transaction) => {
       const claimed = await transaction.employmentContract.updateMany({
         where: { id: contractId, employeeSignedAt: null },
@@ -389,6 +436,19 @@ export async function signEmploymentContract(
       if (claimed.count === 0) {
         return false;
       }
+
+      await transaction.employmentContractSignature.create({
+        data: {
+          contractId,
+          party: "EMPLOYEE",
+          userId: session.user!.id,
+          signedName,
+          onBehalf: !isSelf,
+          documentSha256,
+          ipAddress: metadata.ipAddress ?? null,
+          userAgent: metadata.userAgent ?? null,
+        },
+      });
 
       await transaction.auditEvent.create({
         data: {
@@ -422,6 +482,21 @@ export async function signEmploymentContract(
       };
     }
 
+    const signedName = textValue(formData, "signedName").replace(/\s+/g, " ");
+    const signer = await prisma.user.findUnique({
+      where: { id: actor.actor.userId },
+      select: { firstName: true, lastName: true },
+    });
+    const problem = validateSignature({
+      agreed: formData.get("agree") === "on",
+      typedName: signedName,
+      person: signer ?? { firstName: "", lastName: "" },
+    });
+    if (problem) {
+      return { status: "error", message: problem };
+    }
+    const documentSha256 = await contractDocumentSha256(contract.documentStorageKey);
+
     const signed = await prisma.$transaction(async (transaction) => {
       const claimed = await transaction.employmentContract.updateMany({
         where: { id: contractId, orgSignedAt: null },
@@ -433,6 +508,18 @@ export async function signEmploymentContract(
       if (claimed.count === 0) {
         return false;
       }
+
+      await transaction.employmentContractSignature.create({
+        data: {
+          contractId,
+          party: "ORGANIZATION",
+          userId: actor.actor.userId,
+          signedName,
+          documentSha256,
+          ipAddress: metadata.ipAddress ?? null,
+          userAgent: metadata.userAgent ?? null,
+        },
+      });
 
       await transaction.auditEvent.create({
         data: {

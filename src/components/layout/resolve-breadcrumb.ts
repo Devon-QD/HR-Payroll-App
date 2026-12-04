@@ -12,6 +12,7 @@ export type BreadcrumbCrumb = {
 
 const STATIC_SEGMENT_LABELS: Record<string, string> = {
   "whats-new": "What's new",
+  "sign-off": "Sign-off",
   access: "Users and roles",
   ach: "ACH",
   allowances: "Allowances",
@@ -92,6 +93,7 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   "job-descriptions": "Job description",
   leave: "Request",
   positions: "Position",
+  policies: "Policy",
   qualifications: "Qualification",
   /** Messages → a help request (/messages/r/<id>). */
   r: "Request",
@@ -153,7 +155,7 @@ const PATH_LABELS: Record<string, string> = {
 };
 
 /** Intermediate paths with no page of their own. */
-const HIDDEN_PATHS = new Set(["/administration/notifications"]);
+const HIDDEN_PATHS = new Set(["/administration/notifications", "/sign-off/policies"]);
 
 /**
  * People-module section hubs — AppHeader crumbs stay off; PeoplePageHeader

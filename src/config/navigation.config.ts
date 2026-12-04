@@ -8,6 +8,7 @@ import {
   Package,
   Receipt,
   Settings,
+  Signature,
   Users,
   Wallet,
   UserRound,
@@ -39,7 +40,7 @@ export const REPORTS_NAV_PERMISSIONS = [
 export type NavSectionId = "platform" | "people" | "finance" | "organisation";
 
 /** Sidebar count shown beside an item (from /api/nav-counts). */
-export type NavBadge = "inbox" | "messages" | "helpRequests" | "helpDesk" | "announcements";
+export type NavBadge = "inbox" | "messages" | "helpRequests" | "helpDesk" | "announcements" | "signOff";
 
 export type NavItem = {
   title: string;
@@ -138,6 +139,15 @@ export const navigationConfig: NavSection[] = [
         href: "/me",
         icon: UserRound,
         anyOf: ["people.profile.view_own"],
+      },
+      {
+        // Contracts and policies to sign; HR also tracks everyone's progress.
+        title: "Sign-off",
+        href: "/sign-off",
+        icon: Signature,
+        badge: "signOff",
+        anyOf: ["people.profile.view_own", "people.manage", "contracts.manage"],
+        hideForBoard: true,
       },
     ],
   },
