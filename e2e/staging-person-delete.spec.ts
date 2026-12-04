@@ -100,8 +100,9 @@ test("HR deletes the staff member added in error; they are gone everywhere", asy
   await deleteFromRecord(page, "Added in error (staging test)");
   await page.waitForURL((url) => url.pathname === "/people", { timeout: SETTLE });
 
-  const gone = await page.goto(staffPath);
-  expect(gone?.status()).toBe(404);
+  // The record is gone (the not-found page streams with HTTP 200).
+  await page.goto(staffPath);
+  await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
   await page.goto(`/people?query=${encodeURIComponent(STAFF_LAST)}`);
   await expect(page.getByRole("row").filter({ hasText: STAFF_LAST })).toHaveCount(0);
 });
@@ -118,8 +119,8 @@ test("HR deletes the Board member added in error", async ({ page }) => {
   await page.getByTestId("delete-person-form").filter({ visible: true }).first().getByRole("button", { name: "Delete person" }).click();
   await page.waitForURL((url) => url.pathname === "/payroll/board", { timeout: SETTLE });
   await expect(page.getByText(BOARD_LAST)).toHaveCount(0);
-  const gone = await page.goto(`/payroll/board/${boardId}`);
-  expect(gone?.status()).toBe(404);
+  await page.goto(`/payroll/board/${boardId}`);
+  await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
 });
 
 test("someone with a posted payslip can't be deleted", async ({ page }) => {
