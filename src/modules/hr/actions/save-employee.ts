@@ -12,7 +12,10 @@ import {
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
+import {
+  employeeSequenceCodeFor,
+  formatNewEmployeeNumber,
+} from "@/src/modules/hr/lib/employee-numbering";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { normalizeLoginEmail } from "@/src/modules/auth/lib/employee-login-email";
 import {
@@ -23,7 +26,6 @@ import {
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import {
-  formatInternalBoardReference,
   isFullEmployee,
   parseWorkforceCategory,
   WorkforceCategory,
@@ -394,16 +396,23 @@ export async function createEmployee(
     } = { current: null };
 
     const employee = await prisma.$transaction(async (transaction) => {
+      // Board members draw from their own BOARD_MEMBER sequence (BRD-…);
+      // everyone else from EMPLOYEE (owner decision, 4 Dec 2026).
+      const sequenceCode = employeeSequenceCodeFor(
+        validation.values.workforceCategory,
+      );
       const sequence = await transaction.numberingSequence.findFirst({
         where: {
           organizationId: organization.id,
-          sequenceCode: "EMPLOYEE",
+          sequenceCode,
           isActive: true,
         },
       });
 
       if (!sequence) {
-        throw new Error("The EMPLOYEE numbering sequence is not configured.");
+        throw new Error(
+          `The ${sequenceCode} numbering sequence is not configured.`,
+        );
       }
 
       const updatedSequence = await transaction.numberingSequence.update({
@@ -420,21 +429,10 @@ export async function createEmployee(
         },
       });
 
-      // Payroll and audit joins require a stable identifier, but board members
-      // must not receive an employee/file number in the UI. Keep an internal
-      // BRD reference while sharing the concurrency-safe numbering counter.
-      const employeeNumber =
-        validation.values.workforceCategory === WorkforceCategory.BOARD
-          ? formatInternalBoardReference(
-              updatedSequence.currentNumber,
-              updatedSequence.minimumLength,
-            )
-          : formatSequenceReference({
-              value: updatedSequence.currentNumber,
-              minimumLength: updatedSequence.minimumLength,
-              prefix: updatedSequence.prefix,
-              suffix: updatedSequence.suffix,
-            });
+      const employeeNumber = formatNewEmployeeNumber(
+        validation.values.workforceCategory,
+        updatedSequence,
+      );
 
       const created = await transaction.employee.create({
         data: {

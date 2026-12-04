@@ -3,7 +3,8 @@ import { goneFromAvailability, type NotificationRef as Ref } from "@/src/modules
 
 /**
  * Notifications whose subject no longer exists for this person: deleted
- * (soft-deleted cases, help requests, expense claims, policies), removed (a
+ * (soft-deleted cases, help requests, expense claims, policies, people
+ * added in error, and anything about such a person), removed (a
  * deleted draft pay run, an erased conversation) or a conversation they
  * deleted for themselves. Hidden from the bell, the counts and the
  * Notifications page at read time. Nothing is deleted or changed in the
@@ -15,14 +16,16 @@ import { goneFromAvailability, type NotificationRef as Ref } from "@/src/modules
 type AvailabilityCheck = (ids: string[], userId: string) => Promise<Iterable<string>>;
 
 const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
+/** About a person who still exists: not deleted as added in error (v0.51.0). */
+const LIVE = { deletedAt: null } as const;
 const sel = { id: true } as const;
 
 
 export const AVAILABILITY_CHECKS: Record<string, AvailabilityCheck> = {
   // Soft-deleted ("made in error") records.
-  EmployeeCase: async (list) => ids(await prisma.employeeCase.findMany({ where: { id: { in: list }, deletedAt: null }, select: sel })),
+  EmployeeCase: async (list) => ids(await prisma.employeeCase.findMany({ where: { id: { in: list }, deletedAt: null, employee: LIVE }, select: sel })),
   HelpDeskTicket: async (list) => ids(await prisma.helpDeskTicket.findMany({ where: { id: { in: list }, deletedAt: null }, select: sel })),
-  ExpenseClaim: async (list) => ids(await prisma.expenseClaim.findMany({ where: { id: { in: list }, deletedAt: null }, select: sel })),
+  ExpenseClaim: async (list) => ids(await prisma.expenseClaim.findMany({ where: { id: { in: list }, deletedAt: null, employee: LIVE }, select: sel })),
   Policy: async (list) => ids(await prisma.policy.findMany({ where: { id: { in: list }, deletedAt: null }, select: sel })),
   // A conversation erased, or deleted by this person for themselves.
   MessageConversation: async (list, userId) =>
@@ -32,17 +35,23 @@ export const AVAILABILITY_CHECKS: Record<string, AvailabilityCheck> = {
     })).map((p) => p.conversationId),
   // Removed outright when deleted (e.g. a draft pay run, a discarded draft).
   PayRun: async (list) => ids(await prisma.payRun.findMany({ where: { id: { in: list } }, select: sel })),
-  Payslip: async (list) => ids(await prisma.payslip.findMany({ where: { id: { in: list } }, select: sel })),
-  LeaveRequest: async (list) => ids(await prisma.leaveRequest.findMany({ where: { id: { in: list } }, select: sel })),
-  EmploymentContract: async (list) => ids(await prisma.employmentContract.findMany({ where: { id: { in: list } }, select: sel })),
+  Payslip: async (list) => ids(await prisma.payslip.findMany({ where: { id: { in: list }, employee: LIVE }, select: sel })),
+  LeaveRequest: async (list) => ids(await prisma.leaveRequest.findMany({ where: { id: { in: list }, employee: LIVE }, select: sel })),
+  EmploymentContract: async (list) => ids(await prisma.employmentContract.findMany({ where: { id: { in: list }, employee: LIVE }, select: sel })),
   // board-allowed: existence check only (no employee data read); Board payees get notifications too
-  Employee: async (list) => ids(await prisma.employee.findMany({ where: { id: { in: list } }, select: sel })),
+  Employee: async (list) => ids(await prisma.employee.findMany({ where: { id: { in: list }, deletedAt: null }, select: sel })),
   Asset: async (list) => ids(await prisma.asset.findMany({ where: { id: { in: list } }, select: sel })),
   RecordDraft: async (list) => ids(await prisma.recordDraft.findMany({ where: { id: { in: list } }, select: sel })),
-  EmployeeChangeRequest: async (list) => ids(await prisma.employeeChangeRequest.findMany({ where: { id: { in: list } }, select: sel })),
-  EmployeeCorrespondence: async (list) => ids(await prisma.employeeCorrespondence.findMany({ where: { id: { in: list } }, select: sel })),
-  EmployeeFileUpdateRequest: async (list) => ids(await prisma.employeeFileUpdateRequest.findMany({ where: { id: { in: list } }, select: sel })),
-  EmployeePayrollStatutoryOverride: async (list) => ids(await prisma.employeePayrollStatutoryOverride.findMany({ where: { id: { in: list } }, select: sel })),
+  EmployeeChangeRequest: async (list) => {
+    // No relation to Employee on this model: check the person separately.
+    // board-allowed: existence check only (no employee data read)
+    const rows = await prisma.employeeChangeRequest.findMany({ where: { id: { in: list } }, select: { id: true, employeeId: true } });
+    const live = new Set(ids(await prisma.employee.findMany({ where: { id: { in: rows.map((r) => r.employeeId) }, deletedAt: null }, select: sel })));
+    return rows.filter((r) => live.has(r.employeeId)).map((r) => r.id);
+  },
+  EmployeeCorrespondence: async (list) => ids(await prisma.employeeCorrespondence.findMany({ where: { id: { in: list }, employee: LIVE }, select: sel })),
+  EmployeeFileUpdateRequest: async (list) => ids(await prisma.employeeFileUpdateRequest.findMany({ where: { id: { in: list }, employee: LIVE }, select: sel })),
+  EmployeePayrollStatutoryOverride: async (list) => ids(await prisma.employeePayrollStatutoryOverride.findMany({ where: { id: { in: list }, employee: LIVE }, select: sel })),
   AchPaymentBatch: async (list) => ids(await prisma.achPaymentBatch.findMany({ where: { id: { in: list } }, select: sel })),
 };
 

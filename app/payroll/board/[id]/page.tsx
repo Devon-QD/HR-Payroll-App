@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { countAssetsHeld } from "@/src/modules/assets/data/get-board-asset-holders";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { PersonDeleteSection } from "@/src/modules/hr/components/person-delete-section";
 import {
   BoardMemberPayrollTab,
   BoardMemberRecordFrame,
@@ -48,6 +49,15 @@ export default async function BoardMemberPayrollPage({
       assetsHeld={assetsHeld}
     >
       <BoardMemberPayrollTab record={record} />
+      {organizationId && capabilities.can("people.manage") ? (
+        <div className="mt-6">
+          <PersonDeleteSection
+            employeeId={id}
+            organizationId={organizationId}
+            viewer={capabilities}
+          />
+        </div>
+      ) : null}
     </BoardMemberRecordFrame>
   );
 }

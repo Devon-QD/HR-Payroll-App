@@ -114,6 +114,24 @@ board_names="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_st
 staff_active="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
   select count(*) from hr.employees where not \"isArchived\"
     and \"employmentStatus\" in ('ACTIVE', 'ON_LEAVE') and \"workforceCategory\" <> 'BOARD'")"
+# Board numbering and deleting a person (v0.51.0): the next staff and Board
+# numbers, and a staff member with a posted payslip (not the admin's own
+# record) whose delete must be refused.
+seq_next() {
+  docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+    select coalesce(prefix, '') || case when length((\"currentNumber\" + 1)::text) >= \"minimumLength\"
+      then (\"currentNumber\" + 1)::text else lpad((\"currentNumber\" + 1)::text, \"minimumLength\", '0') end
+      || coalesce(suffix, '') from core.numbering_sequences where \"sequenceCode\" = '$1' limit 1"
+}
+next_staff_number="$(seq_next EMPLOYEE)"
+next_board_number="$(seq_next BOARD_MEMBER)"
+paid_employee_id="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select e.id from hr.employees e
+  join payroll.payslips ps on ps.\"employeeId\" = e.id
+  join payroll.pay_runs r on r.id = ps.\"payRunId\" and r.status in ('POSTED', 'RECONCILED', 'CLOSED')
+  left join core.users u on u.\"employeeId\" = e.id
+  where e.\"workforceCategory\" <> 'BOARD' and not e.\"isArchived\" and coalesce(u.email, '') <> '$admin'
+  order by e.\"employeeNumber\" limit 1")"
 employee_name="$(display_name "$employee")"
 approver_name="$(display_name "$approver")"
 OUT="$HOME/hr-baselines/$(date -u +%Y%m%dT%H%M%SZ)"
@@ -128,6 +146,7 @@ playwright() {
     -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
     -e E2E_BOARD_EMAIL="$board_email" -e E2E_BOARD_IDS="$board_ids" -e E2E_BOARD_NAMES="$board_names" \
     -e E2E_STAFF_ACTIVE="$staff_active" \
+    -e E2E_NEXT_STAFF_NUMBER="${next_staff_number:-}" -e E2E_PAID_EMPLOYEE_ID="${paid_employee_id:-}" \
     -e E2E_ASSET_APPROVER_EMAIL="$asset_approver" -e E2E_PEOPLE_APPROVER_EMAIL="$people_approver" -e E2E_EMPLOYEE_ID="$employee_id" \
     -e E2E_LEAVE_YEAR_EMAIL="${ly_email:-}" -e E2E_VACATION_TYPE_ID="${ly_vac_type:-}" -e E2E_LEAVE_YEAR_PHASE="${ly_phase:-}" \
     -e E2E_CY_EMAIL="${cy_email:-}" -e E2E_CONTRACT_YEAR_PHASE="${cy_phase:-}" \
@@ -143,7 +162,31 @@ BASELINE_FLAG="${1:-}"
 
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
-playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-baseline.spec.ts}
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-baseline.spec.ts}
+
+# Board numbering and deleting a person (v0.51.0): the spec saved the ids of
+# the staff and Board member it added and then deleted. Check in the database
+# that the Board member got the next BRD number, both are soft-deleted (kept,
+# with a reason) and their sign-in, if any, is disabled.
+ids_file="$OUT/person-delete-ids.txt"
+if [ -s "$ids_file" ]; then
+  staff_id="$(sed -n 1p "$ids_file" | tr -cd 'a-z0-9')"
+  board_id="$(sed -n 2p "$ids_file" | tr -cd 'a-z0-9')"
+  got_board="$(staging_sql "select \"employeeNumber\" from hr.employees where id = '$board_id'")"
+  echo "person-delete: Board member got $got_board (expected $next_board_number)"
+  [ "$got_board" = "$next_board_number" ] || { echo "FAILED: Board number"; exit 1; }
+  got_staff="$(staging_sql "select \"employeeNumber\" from hr.employees where id = '$staff_id'")"
+  echo "person-delete: staff member got $got_staff (expected $next_staff_number)"
+  [ "$got_staff" = "$next_staff_number" ] || { echo "FAILED: staff number"; exit 1; }
+  deleted="$(staging_sql "select count(*) from hr.employees where id in ('$staff_id', '$board_id')
+    and \"deletedAt\" is not null and \"deleteReason\" is not null and \"isArchived\"")"
+  [ "$deleted" = "2" ] || { echo "FAILED: both should be soft-deleted, got $deleted"; exit 1; }
+  active_logins="$(staging_sql "select count(*) from core.users where \"employeeId\" in ('$staff_id', '$board_id') and \"isActive\"")"
+  [ "$active_logins" = "0" ] || { echo "FAILED: a deleted person can still sign in"; exit 1; }
+  audits="$(staging_sql "select count(*) from audit.audit_events where \"entityType\" = 'Employee' and action = 'DELETE' and \"entityId\" in ('$staff_id', '$board_id')")"
+  [ "$audits" = "2" ] || { echo "FAILED: expected 2 delete audit entries, got $audits"; exit 1; }
+  echo "person-delete: both soft-deleted with a reason and audited; numbers not reused"
+fi
 
 # Direct messages, phase 2 (deleting). The phase-1 spec saved its test
 # conversation's id. Make that conversation an hour old (staging test data

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { INCLUDE_DELETED_EMPLOYEES } from "@/src/lib/prisma-soft-delete";
 
 import { looksLikeOpaqueId } from "@/src/lib/audit-display";
 
@@ -128,7 +129,8 @@ export async function resolveAuditLabels(input: {
     ids("Employee").length
       ? prisma.employee.findMany({
           // board-allowed: audit labels for ids already in the log
-          where: { id: { in: ids("Employee") } },
+          // Deleted people still have a name in the audit trail.
+          where: { id: { in: ids("Employee") }, ...INCLUDE_DELETED_EMPLOYEES },
           select: {
             id: true,
             employeeNumber: true,

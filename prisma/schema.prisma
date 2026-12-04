@@ -1400,6 +1400,11 @@ model Employee {
   hireDate           DateTime
   terminationDate    DateTime?
   isArchived         Boolean           @default(false)
+  /// Added in error and deleted by HR (v0.51.0). Soft delete: hidden
+  /// everywhere, kept for the audit trail; the number is never reused.
+  deletedAt          DateTime?
+  deletedByUserId    String?
+  deleteReason       String?
   /// When set, employee file uploads/edits are blocked (offboarding freeze).
   fileFrozenAt       DateTime?
   createdAt          DateTime          @default(now())

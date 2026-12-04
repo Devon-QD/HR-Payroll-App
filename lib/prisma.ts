@@ -4,6 +4,7 @@ import {
   resolveDatabasePoolConfig,
   resolveDatabaseTransactionOptions,
 } from "@/src/lib/database-pool-config";
+import { hideDeletedEmployees } from "@/src/lib/prisma-soft-delete";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -55,12 +56,13 @@ const PRISMA_SCHEMA_CANARY = [
   Prisma.EmploymentContractScalarFieldEnum.jobDescriptionId,
   Prisma.UserRoleScalarFieldEnum.createdAt,
   Prisma.EmployeeFileChecklistItemScalarFieldEnum.storedFileId,
+  Prisma.EmployeeScalarFieldEnum.deletedAt,
   Prisma.EmployeeCredentialScalarFieldEnum.storedFileId,
   Prisma.EmployeeQualificationDocumentScalarFieldEnum.storedFileId,
 ].join("|");
 
-function createPrismaClient() {
-  return new PrismaClient({
+function createPrismaClient(): PrismaClient {
+  const client = new PrismaClient({
     adapter,
     transactionOptions: resolveDatabaseTransactionOptions(),
     log:
@@ -70,6 +72,18 @@ function createPrismaClient() {
           ? ["query", "error", "warn"]
           : ["error", "warn"],
   });
+  // Deleted people (added in error) are hidden from every Employee read.
+  // The extended client keeps the PrismaClient surface; only Employee reads
+  // gain `deletedAt: null`, so the cast is safe.
+  return client.$extends({
+    query: {
+      employee: {
+        $allOperations({ operation, args, query }) {
+          return query(hideDeletedEmployees(operation, args));
+        },
+      },
+    },
+  }) as unknown as PrismaClient;
 }
 
 /**
