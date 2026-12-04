@@ -88,6 +88,7 @@ export async function SignInShell({ children, framed = false }: { children: Reac
         className="grid min-h-svh w-full bg-card lg:grid-cols-[minmax(0,1.15fr)_minmax(26rem,1fr)]"
         style={brandStyle}
         data-testid="login-layout"
+      data-sign-in-shell=""
         data-layout="split"
       >
         <section
@@ -141,6 +142,7 @@ export async function SignInShell({ children, framed = false }: { children: Reac
         className="relative isolate flex min-h-svh w-full flex-col overflow-x-clip"
         style={brandStyle}
         data-testid="login-layout"
+      data-sign-in-shell=""
         data-layout="backdrop"
       >
         {/* Fixed, so a long form scrolls over a still background; 100vw
@@ -173,6 +175,7 @@ export async function SignInShell({ children, framed = false }: { children: Reac
       className="relative isolate flex min-h-svh w-full flex-col items-center justify-center overflow-x-clip px-4 py-10 sm:px-6"
       style={brandStyle}
       data-testid="login-layout"
+      data-sign-in-shell=""
       data-layout="gradient"
     >
       <div

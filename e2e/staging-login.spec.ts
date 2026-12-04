@@ -63,8 +63,14 @@ async function signedOut(browser: Browser, viewport: { width: number; height: nu
 }
 
 async function expectNoSidewaysScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(1);
+  const size = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    tall: document.documentElement.scrollHeight > window.innerHeight,
+    gutter: window.innerWidth - document.documentElement.clientWidth,
+  }));
+  expect(size.overflow).toBeLessThanOrEqual(1);
+  // No empty scrollbar strip at the right edge when nothing scrolls.
+  if (!size.tall) expect(size.gutter).toBe(0);
 }
 
 let original: Layout = "split";

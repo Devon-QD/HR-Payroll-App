@@ -637,6 +637,11 @@ html:has([data-print-document]) body {
     max-width: 100%;
     overflow-x: clip;
   }
+  /* Sign-in pages: no reserved gutter, so full-screen backgrounds reach
+     the window edge (nothing there toggles body overflow). */
+  html:has([data-sign-in-shell]) {
+    scrollbar-gutter: auto;
+  }
   body {
     @apply bg-canvas text-foreground antialiased;
     /* Mica: the window tint, with one faint wash of the theme colour from
