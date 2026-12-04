@@ -93,10 +93,10 @@ for (const mode of ["light", "dark"] as const) {
 }
 
 test("browser icon is the brand mark", async ({ page, request }) => {
-  const icon = await request.get("/icon.svg");
+  const icon = await request.get("/icon.png");
   expect(icon.ok()).toBe(true);
-  expect(icon.headers()["content-type"]).toContain("svg");
+  expect(icon.headers()["content-type"]).toContain("image/png");
   await page.goto("/login");
-  await expect(page.locator('link[rel="icon"][href^="/icon.svg"]')).toHaveCount(1);
-  expect(await icon.text()).toContain("<svg");
+  await expect(page.locator('link[rel="icon"][href^="/icon.png"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="apple-touch-icon"][href^="/apple-icon.png"]')).toHaveCount(1);
 });

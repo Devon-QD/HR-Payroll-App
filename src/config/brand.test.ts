@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -29,12 +30,18 @@ describe("EdgeConnect product brand", () => {
     expect(css).toMatch(/--brand-wordmark: #[0-9a-f]{6};[\s\S]*html\.dark[\s\S]*--brand-wordmark: #[0-9a-f]{6};/);
   });
 
-  it("serves the logo from /public and the favicon from the same file", () => {
+  it("serves the original logo file, with icons built from it", () => {
     const root = path.resolve(__dirname, "../..");
-    const mark = readFileSync(path.join(root, "public", productBrand.markSrc), "utf8");
-    expect(readFileSync(path.join(root, "app/icon.svg"), "utf8")).toBe(mark);
-    // The placeholder flag must match the file, so the stand-in is never shipped by mistake.
-    expect(mark.includes("PLACEHOLDER")).toBe(productBrand.markIsPlaceholder);
+    const mark = readFileSync(path.join(root, "public", productBrand.markSrc));
+    expect(productBrand.markIsPlaceholder).toBe(false);
+    // The owner's own file, byte for byte (never redrawn or re-encoded).
+    expect(createHash("sha256").update(mark).digest("hex")).toBe(
+      "1dd649f6da52b1a82b3f54bdddf6f37d3c3971be21a8c234a480ca7c6b574de5",
+    );
+    for (const icon of ["app/icon.png", "app/apple-icon.png", "app/favicon.ico"]) {
+      expect(existsSync(path.join(root, icon)), icon).toBe(true);
+    }
+    expect(existsSync(path.join(root, "app/icon.svg"))).toBe(false);
   });
 });
 

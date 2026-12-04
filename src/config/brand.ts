@@ -12,18 +12,17 @@ export const productBrand = {
   company: "Inverted Edge Solutions Limited",
   companyUrl: "https://inverted-edge.com/",
   /**
-   * Inverted Edge violet, the default application accent.
-   * PROVISIONAL: taken from the owner's mock-up; confirm against the
-   * original logo file and keep `--brand-violet` / the "edge" palette in step.
+   * Inverted Edge violet, the default application accent: the single opaque
+   * colour of the original logo file. Keep `--brand-violet` and the "edge"
+   * palette (globals.css, palettes.ts) in step; brand.test.ts checks.
    */
-  violet: "#4f1bf0",
-  /** The original Inverted Edge company logo (symbol only), served from /public. */
-  markSrc: "/brand/edgeconnect/inverted-edge-mark.svg",
+  violet: "#4808f8",
   /**
-   * True while `markSrc` is the stand-in. Replace the file with the original
-   * logo (never a redraw) and set this to false.
+   * The original Inverted Edge company logo (symbol only), the owner's own
+   * 2048×2048 transparent PNG, byte for byte. Never redrawn or recoloured.
    */
-  markIsPlaceholder: true,
+  markSrc: "/brand/edgeconnect/inverted-edge-mark.png",
+  markIsPlaceholder: false,
 } as const;
 
 /** "© 2026 Inverted Edge Solutions Limited" — year from the clock, never hardcoded. */

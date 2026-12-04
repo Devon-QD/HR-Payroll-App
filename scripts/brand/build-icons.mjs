@@ -1,18 +1,18 @@
 // Builds the app icons from the original Inverted Edge logo file.
 //   node scripts/brand/build-icons.mjs [path/to/logo.svg|png]
-// Default source: public/brand/edgeconnect/inverted-edge-mark.svg.
-// Writes (the logo is placed unchanged, centred, with even padding; never
-// redrawn, recoloured or cropped):
-//   app/icon.svg        copy of an SVG source (crisp at any size)
+// Default source: public/brand/edgeconnect/inverted-edge-mark.png (the
+// owner's 2048 px original). Writes (the logo is scaled down whole, centred,
+// with even padding; never redrawn, recoloured or cropped):
+//   app/icon.svg        copy of an SVG source, if the source is SVG
+//   app/icon.png        512 px, transparent, if the source is raster
 //   app/favicon.ico     16, 32 and 48 px (PNG-in-ICO)
 //   app/apple-icon.png  180 px on white (iOS home screen)
-//   public/brand/edgeconnect/inverted-edge-mark@{1,2,4}x.png  for raster-only places
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
-const src = path.resolve(process.argv[2] ?? path.join(root, "public/brand/edgeconnect/inverted-edge-mark.svg"));
+const src = path.resolve(process.argv[2] ?? path.join(root, "public/brand/edgeconnect/inverted-edge-mark.png"));
 const isSvg = src.toLowerCase().endsWith(".svg");
 const input = readFileSync(src);
 
@@ -50,6 +50,7 @@ function ico(pngs) {
 }
 
 if (isSvg) copyFileSync(src, path.join(root, "app/icon.svg"));
+else writeFileSync(path.join(root, "app/icon.png"), await square(512, { padding: 0 }));
 
 const sizes = [16, 32, 48];
 const pngs = [];
@@ -57,13 +58,4 @@ for (const size of sizes) pngs.push({ size, data: await square(size, { padding: 
 writeFileSync(path.join(root, "app/favicon.ico"), ico(pngs));
 writeFileSync(path.join(root, "app/apple-icon.png"), await square(180, { background: "#ffffff", padding: 0.14 }));
 
-const meta = await sharp(input, isSvg ? { density: 1200 } : {}).metadata();
-const ratio = (meta.width ?? 1) / (meta.height ?? 1);
-for (const scale of [1, 2, 4]) {
-  const h = 28 * scale;
-  await sharp(input, isSvg ? { density: 1200 } : {})
-    .resize(Math.round(h * ratio), h, { kernel: "lanczos3" })
-    .png()
-    .toFile(path.join(root, `public/brand/edgeconnect/inverted-edge-mark@${scale}x.png`));
-}
 console.log(`icons built from ${path.relative(root, src)}`);

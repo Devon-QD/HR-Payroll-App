@@ -28,11 +28,11 @@
     "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 
   /* Palette — EdgeConnect Violet (default; Inverted Edge brand colour) */
-  --palette-primary: #4f1bf0;
-  --palette-primary-hover: #4116c5;
-  --palette-tint: #ede8fe;
+  --palette-primary: #4808f8;
+  --palette-primary-hover: #3b07cb;
+  --palette-tint: #ede6fe;
   --palette-canvas: #f8f7fe;
-  --palette-heading: #1e1640;
+  --palette-heading: #1c1340;
 
   /*
    * EdgeConnect product brand (src/config/brand.ts). Fixed in every
@@ -40,7 +40,7 @@
    * company colour (the logo file carries its own colour).
    */
   --brand-wordmark: #17181c;
-  --brand-violet: #4f1bf0;
+  --brand-violet: #4808f8;
 
   /*
    * Neutral frame (owner decision, 3 Dec 2026): the canvas, top bar and
