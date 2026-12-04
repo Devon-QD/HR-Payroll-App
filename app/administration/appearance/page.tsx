@@ -4,7 +4,9 @@ import { Palette } from "lucide-react";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { AppearanceForm } from "@/src/modules/appearance/components/appearance-form";
 import { AreaColoursForm } from "@/src/modules/appearance/components/area-colours-form";
+import { LoginBackdropForm } from "@/src/modules/appearance/components/login-backdrop-form";
 import { OrgLogoForm } from "@/src/modules/appearance/components/org-logo-form";
+import { getLoginLook } from "@/src/modules/appearance/data/get-login-backdrop";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
@@ -19,11 +21,12 @@ export const dynamic = "force-dynamic";
 
 /** Settings → Appearance: organisation colour theme and area colours (administration.view). */
 export default async function AppearancePage() {
-  const [theme, areaColours, capabilities, chrome] = await Promise.all([
+  const [theme, areaColours, capabilities, chrome, loginLook] = await Promise.all([
     getOrgTheme(),
     getAreaColours(),
     getUserCapabilities(),
     getApplicationChrome(),
+    getLoginLook(),
   ]);
 
   const canEdit = Boolean(
@@ -36,11 +39,18 @@ export default async function AppearancePage() {
   return (
     <SettingsSectionChrome
       title="Appearance"
-      description="The organisation's colour theme and area colours. Everyone sees the same colours."
+      description="The organisation's logo, sign-in background, colour theme and area colours. Everyone sees the same."
       icon={Palette}
     >
       <div className="space-y-8">
         <OrgLogoForm logoVersion={chrome.logoVersion} canEdit={canEdit} />
+        <LoginBackdropForm
+          backdrop={loginLook.backdrop}
+          brandHex={loginLook.brandHex}
+          brandDeepHex={loginLook.brandDeepHex}
+          areaHexes={loginLook.areaHexes}
+          canEdit={canEdit}
+        />
         <AppearanceForm theme={theme} canEdit={canEdit} />
         <AreaColoursForm
           settings={areaColours}

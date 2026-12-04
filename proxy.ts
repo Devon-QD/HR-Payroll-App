@@ -8,7 +8,7 @@ import {
 import { legacyHelpDeskTarget } from "@/src/modules/communication/unified/lib/unified-rules"
 import { legacyInboxTarget } from "@/src/modules/notifications/lib/notifications-page"
 
-const PUBLIC_PATHS = ["/login", "/privacy", "/api/health", "/brand-logo"]
+const PUBLIC_PATHS = ["/login", "/privacy", "/api/health", "/brand-logo", "/login-backdrop"]
 const PASSWORD_CHANGE_PATH = "/account/change-password"
 
 function matchesPath(pathname: string, paths: string[]) {

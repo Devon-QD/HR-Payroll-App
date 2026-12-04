@@ -24,9 +24,12 @@ const fieldClassName =
 export function LoginForm({
   shortName: _shortName,
   organizationName: _organizationName,
+  plain = false,
 }: {
   shortName: string;
   organizationName: string;
+  /** No card (the split sign-in page already gives the form its own panel). */
+  plain?: boolean;
 }) {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") ?? "/";
@@ -49,8 +52,8 @@ export function LoginForm({
 
       <div
         className={cn(
-          UI_ELEVATION.authCard,
-          "flex flex-col gap-5 bg-white px-6 py-7 text-neutral-950 sm:px-8 sm:py-8",
+          plain ? "flex flex-col gap-5 bg-card text-foreground" : UI_ELEVATION.authCard,
+          !plain && "flex flex-col gap-5 bg-white px-6 py-7 text-neutral-950 sm:px-8 sm:py-8",
         )}
       >
         <h1 className="sr-only">Sign in</h1>
