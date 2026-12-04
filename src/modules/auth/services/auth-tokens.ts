@@ -6,6 +6,7 @@ import {
   UserAuthTokenPurpose,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { appConfig } from "@/src/config/app.config";
 import { queueEmail } from "@/src/modules/notifications/services/email-queue";
 import { wrapSystemEmailHtml } from "@/src/modules/notifications/services/render-email-template";
 
@@ -125,7 +126,7 @@ export async function sendAccountLinkEmail(input: {
   brandName?: string | null;
 }): Promise<void> {
   const url = authTokenUrl(input.rawToken);
-  const brandName = input.brandName?.trim() || "Workforce Hub";
+  const brandName = input.brandName?.trim() || appConfig.displayName;
   const isInvite = input.purpose === UserAuthTokenPurpose.INVITE;
   const heading = isInvite ? "Set up your account" : "Reset your password";
   const lead = isInvite

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { EmployeeFilePrintView } from "@/src/modules/hr/components/employee-file-print-view";
 import { getEmployeeFilePrintPack } from "@/src/modules/hr/data/get-employee-file-print-pack";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
@@ -20,11 +21,11 @@ export default async function EmployeeFilePrintPage({
   await requirePeopleManageAccess();
   const { id } = await params;
   await redirectBoardMemberRecord(id);
-  const pack = await getEmployeeFilePrintPack(id);
+  const [pack, chrome] = await Promise.all([getEmployeeFilePrintPack(id), getApplicationChrome()]);
 
   if (!pack) {
     notFound();
   }
 
-  return <EmployeeFilePrintView pack={pack} />;
+  return <EmployeeFilePrintView pack={pack} organizationName={chrome.organizationName} />;
 }

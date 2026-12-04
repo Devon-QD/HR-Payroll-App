@@ -9,11 +9,10 @@ import {
   matchNavItemPrefix,
 } from "@/src/config/navigation.config";
 import { resolvePageArea } from "@/src/config/page-accents";
-import {
-  appConfig,
-  buildDescription,
-  buildLabel,
-} from "@/src/config/app.config";
+import { productBrand } from "@/src/config/brand";
+import { EdgeConnectLockup } from "@/src/components/brand/edgeconnect-lockup";
+import { ProductSignature } from "@/src/components/brand/product-signature";
+import { EnvironmentBadge } from "@/src/components/brand/environment-badge";
 import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { cn } from "@/lib/utils";
@@ -38,15 +37,6 @@ import {
 } from "@/components/ui/sidebar";
 
 import "./nx-sidebar.css";
-
-/** Up to two letters for the brand mark, e.g. "TURHC" → "TU", "Acme Ltd" → "AL". */
-function brandInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length >= 2) {
-    return `${words[0][0]}${words[1][0]}`.toUpperCase();
-  }
-  return (words[0] ?? "?").slice(0, 2).toUpperCase();
-}
 
 function SidebarCollapseControl() {
   const { toggleSidebar, state } = useSidebar();
@@ -112,53 +102,32 @@ export function AppSidebar() {
   });
   const counts = useNavCounts();
 
-  /** Prefer live org name; fall back to product name. */
-  const brandName =
-    chrome.organizationName?.trim() ||
-    chrome.displayName?.trim() ||
-    appConfig.displayName;
+  /** "Staging" on a test server, null in production. */
+  const environment = chrome.environmentLabel;
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <div className="flex items-start gap-1 px-1 py-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center">
-              <SidebarMenuButton
-                size="lg"
-                render={<Link href="/" />}
-                className="min-w-0 flex-1 gap-2.5 hover:bg-transparent data-[slot=sidebar-menu-button]:h-auto data-[slot=sidebar-menu-button]:items-center data-[slot=sidebar-menu-button]:py-2"
-                tooltip={brandName}
-              >
-                {chrome.logoVersion ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- small versioned logo from settings
-                  <img
-                    src={`/brand-logo?v=${chrome.logoVersion}`}
-                    alt=""
-                    aria-hidden
-                    className={chrome.logoOnTile ? "nx-sidebar-mark nx-sidebar-mark--tile object-contain p-0.5" : "nx-sidebar-logo object-contain"}
-                    data-testid="org-logo"
-                  />
-                ) : (
-                  <span className="nx-sidebar-mark" aria-hidden>
-                    {brandInitials(brandName)}
-                  </span>
-                )}
-                <div className="flex min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
-                  <span className="truncate font-heading text-base font-bold tracking-tight">
-                    {brandName}
-                  </span>
-                  <span className="nx-sidebar-version" title={buildDescription()}>
-                    {buildLabel()}
-                  </span>
-                </div>
-              </SidebarMenuButton>
-              <div className="pt-1.5 group-data-[collapsible=icon]:pt-0">
-                <SidebarCollapseControl />
-              </div>
-            </div>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      <SidebarHeader className="nx-sidebar-brand">
+        {/* EdgeConnect is the only brand on app screens (owner, 4 Dec
+            2026): no organisation logo or name here. The organisation's
+            name appears on downloaded and printed documents and emails. */}
+        <div className="flex items-center justify-between gap-1 px-2 pt-2 pb-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0">
+          <Link
+            href="/"
+            className="nx-sidebar-product flex min-w-0 flex-1 items-center rounded-md px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:px-0"
+            aria-label={`${productBrand.name} home${environment ? ` (${environment})` : ""}`}
+            title={environment ? `${productBrand.name} · ${environment}` : productBrand.name}
+            data-testid="sidebar-product-brand"
+          >
+            <EdgeConnectLockup size="sm" className="min-w-0 group-data-[collapsible=icon]:hidden" />
+            <EdgeConnectLockup size="md" markOnly className="hidden group-data-[collapsible=icon]:inline-flex" />
+          </Link>
+          <EnvironmentBadge
+            label={environment}
+            className="group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:text-[8px]"
+          />
+          <SidebarCollapseControl />
+        </div>
       </SidebarHeader>
 
       <SidebarContent>
@@ -205,20 +174,10 @@ export function AppSidebar() {
       <SidebarFooter className="nx-sidebar-foot gap-2.5 p-2.5 pb-3">
         <SidebarUserCard />
         <div
-          className="nx-sidebar-footer mt-2 border-t border-sidebar-border/60 px-2.5 pt-3 pb-1 text-center text-[11px] leading-4 text-muted-foreground/80 group-data-[collapsible=icon]:hidden"
+          className="nx-sidebar-footer mt-2 border-t border-sidebar-border/60 px-2.5 pt-3 pb-1 group-data-[collapsible=icon]:hidden"
           data-testid="sidebar-footer"
         >
-          <p>
-            by{" "}
-            <a
-              href={appConfig.copyrightUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium whitespace-nowrap text-foreground/80 underline-offset-2 transition-colors hover:text-foreground hover:underline"
-            >
-              {appConfig.copyrightHolder}
-            </a>
-          </p>
+          <ProductSignature />
         </div>
       </SidebarFooter>
       <SidebarRail />

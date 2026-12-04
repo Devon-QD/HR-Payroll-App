@@ -5,13 +5,12 @@ import { SettingsSectionChrome } from "@/src/components/settings/settings-sectio
 import { AppearanceForm } from "@/src/modules/appearance/components/appearance-form";
 import { AreaColoursForm } from "@/src/modules/appearance/components/area-colours-form";
 import { LoginBackdropForm } from "@/src/modules/appearance/components/login-backdrop-form";
-import { OrgLogoForm } from "@/src/modules/appearance/components/org-logo-form";
+import { LoginLayoutForm } from "@/src/modules/appearance/components/login-layout-form";
 import { getLoginLook } from "@/src/modules/appearance/data/get-login-backdrop";
-import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
-import { getThemePalette } from "@/src/lib/theme/palettes";
+import { DEFAULT_THEME_PALETTE, getThemePalette } from "@/src/lib/theme/palettes";
 
 export const metadata: Metadata = {
   title: "Appearance",
@@ -21,11 +20,10 @@ export const dynamic = "force-dynamic";
 
 /** Settings → Appearance: organisation colour theme and area colours (administration.view). */
 export default async function AppearancePage() {
-  const [theme, areaColours, capabilities, chrome, loginLook] = await Promise.all([
+  const [theme, areaColours, capabilities, loginLook] = await Promise.all([
     getOrgTheme(),
     getAreaColours(),
     getUserCapabilities(),
-    getApplicationChrome(),
     getLoginLook(),
   ]);
 
@@ -39,11 +37,14 @@ export default async function AppearancePage() {
   return (
     <SettingsSectionChrome
       title="Appearance"
-      description="The organisation's logo, sign-in background, colour theme and area colours. Everyone sees the same."
+      description="Sign-in background and layout, colour theme and area colours. Everyone sees the same."
       icon={Palette}
     >
       <div className="space-y-8">
-        <OrgLogoForm logoVersion={chrome.logoVersion} logoOnTile={chrome.logoOnTile} canEdit={canEdit} />
+        {/* No organisation logo card: EdgeConnect is the only brand mark
+            (owner, 4 Dec 2026). A logo uploaded earlier stays stored in
+            domain_settings (organization.logo), unused; OrgLogoForm and
+            /brand-logo are kept so it can come back without data loss. */}
         <LoginBackdropForm
           backdrop={loginLook.backdrop}
           brandHex={loginLook.brandHex}
@@ -51,11 +52,12 @@ export default async function AppearancePage() {
           areaHexes={loginLook.areaHexes}
           canEdit={canEdit}
         />
+        <LoginLayoutForm layout={loginLook.layout} look={loginLook} canEdit={canEdit} />
         <AppearanceForm theme={theme} canEdit={canEdit} />
         <AreaColoursForm
           settings={areaColours}
           canEdit={canEdit}
-          brandHex={theme.palette === "custom" && theme.customHex ? theme.customHex : getThemePalette(theme.palette === "custom" ? "trust" : theme.palette).primary}
+          brandHex={theme.palette === "custom" && theme.customHex ? theme.customHex : getThemePalette(theme.palette === "custom" ? DEFAULT_THEME_PALETTE : theme.palette).primary}
         />
       </div>
     </SettingsSectionChrome>

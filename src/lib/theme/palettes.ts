@@ -9,6 +9,7 @@ import { parseBrandAccentSetting } from "@/src/lib/theme/brand-accent";
  * `palette tokens stay in sync` test keeps the two aligned.
  */
 export const THEME_PALETTE_IDS = [
+  "edge",
   "trust",
   "emerald",
   "indigo",
@@ -35,9 +36,20 @@ export type ThemePalette = {
 
 export const THEME_PALETTES: readonly ThemePalette[] = [
   {
+    // Inverted Edge brand violet (src/config/brand.ts) — the product default.
+    id: "edge",
+    label: "EdgeConnect Violet",
+    description: "Default · the EdgeConnect brand",
+    primary: "#4808f8",
+    primaryHover: "#3b07cb",
+    tint: "#ede6fe",
+    canvas: "#f8f7fe",
+    heading: "#1c1340",
+  },
+  {
     id: "trust",
     label: "Trust Blue",
-    description: "Default · calm, dependable",
+    description: "Calm, dependable",
     primary: "#3563d9",
     primaryHover: "#284fba",
     tint: "#eaf0ff",
@@ -96,7 +108,7 @@ export const THEME_PALETTES: readonly ThemePalette[] = [
   },
 ];
 
-export const DEFAULT_THEME_PALETTE: ThemePaletteId = "trust";
+export const DEFAULT_THEME_PALETTE: ThemePaletteId = "edge";
 
 /** DomainSetting code for the organisation theme (added beside the accent). */
 export const THEME_PALETTE_SETTING_CODE = "ui.theme_palette";
@@ -181,7 +193,7 @@ export function parseThemePaletteSetting(
 /**
  * Resolves the organisation theme from the two settings, read-only:
  * the stored theme wins; otherwise an existing brand accent is mapped to
- * the nearest palette (or kept as "custom"); otherwise Trust Blue.
+ * the nearest palette (or kept as "custom"); otherwise EdgeConnect Violet.
  * Nothing is written — the brand accent row is never changed.
  */
 export function resolveOrgTheme(input: {
@@ -227,7 +239,7 @@ function mixHex(hex: string, pct: number, toward: "#000000" | "#ffffff") {
 
 /** Palette token values for a custom accent (derived like the presets). */
 export function customPaletteTokens(hex: string): Record<string, string> {
-  const primary = normalizeHex(hex) ?? getThemePalette("trust").primary;
+  const primary = normalizeHex(hex) ?? getThemePalette(DEFAULT_THEME_PALETTE).primary;
   return {
     "--palette-primary": primary,
     "--palette-primary-hover": mixHex(primary, 0.18, "#000000"),

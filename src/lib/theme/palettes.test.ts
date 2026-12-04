@@ -24,8 +24,9 @@ function cssBlock(selector: string): string {
 }
 
 describe("organisation palettes", () => {
-  it("has the six palettes from the mock-up with Trust Blue first", () => {
+  it("has EdgeConnect Violet first, then the six palettes from the mock-up", () => {
     expect(THEME_PALETTES.map((palette) => palette.id)).toEqual([
+      "edge",
       "trust",
       "emerald",
       "indigo",
@@ -38,7 +39,7 @@ describe("organisation palettes", () => {
   it("palette tokens stay in sync with globals.css", () => {
     for (const palette of THEME_PALETTES) {
       const block =
-        palette.id === "trust"
+        palette.id === "edge"
           ? cssBlock(":root")
           : cssBlock(`[data-theme="${palette.id}"]`);
       expect(block).toContain(`--palette-primary: ${palette.primary};`);
@@ -77,8 +78,13 @@ describe("organisation palettes", () => {
 });
 
 describe("resolveOrgTheme", () => {
-  it("defaults to Trust Blue with no settings", () => {
+  it("defaults to EdgeConnect Violet with no settings", () => {
     expect(resolveOrgTheme({})).toEqual(DEFAULT_ORG_THEME);
+    expect(DEFAULT_ORG_THEME.palette).toBe("edge");
+  });
+
+  it("keeps an organisation that chose Trust Blue on Trust Blue", () => {
+    expect(resolveOrgTheme({ themeSetting: { palette: "trust" } }).palette).toBe("trust");
   });
 
   it("prefers the stored theme setting", () => {
@@ -110,9 +116,9 @@ describe("resolveOrgTheme", () => {
     });
   });
 
-  it("falls back to Trust Blue when custom is stored without an accent", () => {
+  it("falls back to EdgeConnect Violet when custom is stored without an accent", () => {
     expect(resolveOrgTheme({ themeSetting: { palette: "custom" } }).palette).toBe(
-      "trust",
+      "edge",
     );
   });
 

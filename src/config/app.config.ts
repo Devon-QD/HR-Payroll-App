@@ -1,3 +1,5 @@
+import { productBrand } from "@/src/config/brand";
+
 /**
  * Build-time defaults for product chrome.
  * Live sidebar/org branding resolves via getApplicationChrome()
@@ -6,25 +8,24 @@
 export const appConfig = {
   /** Internal platform codename — not typically shown to end users */
   codename: "Q-NXUS",
-  /** Primary product/software name (not the customer organization) */
-  displayName: "Workforce Hub",
+  /** Primary product/software name (not the customer organization). See src/config/brand.ts. */
+  displayName: productBrand.name,
   /** Fallback owning organization when DB org is missing */
   organizationName: "Organization",
   /** Compact fallback when org short name / code are unavailable */
   shortName: "Org",
   /** Default browser metadata description */
-  description:
-    "Modular enterprise platform for human resources, payroll, and operations.",
+  description: `${productBrand.name} — ${productBrand.tagline.toLowerCase()} by ${productBrand.company}.`,
   /** From package.json, stamped at build time by next.config.ts. */
   version: process.env.NEXT_PUBLIC_APP_VERSION ?? "dev",
   /** Short git commit of this build ("unknown" when built without git). */
   buildCommit: process.env.NEXT_PUBLIC_BUILD_COMMIT ?? "unknown",
   /** ISO timestamp of when this build was made. */
   buildTime: process.env.NEXT_PUBLIC_BUILD_TIME ?? "",
-  /** Copyright holder shown in sidebar footer. */
-  copyrightHolder: "Inverted Edge Solutions LTD",
-  /** The sidebar footer links here (opens in a new tab). */
-  copyrightUrl: "https://inverted-edge.com",
+  /** Copyright holder shown in the product footer. */
+  copyrightHolder: productBrand.company,
+  /** The product footer links here (opens in a new tab). */
+  copyrightUrl: productBrand.companyUrl,
 } as const;
 
 export type AppConfig = typeof appConfig;

@@ -2,6 +2,7 @@ import { formatReportGeneratedAt } from "@/src/modules/reports/lib/report-print"
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { AnnualPayeProjectionPrintView } from "@/src/modules/payroll/components/annual-paye-projection-print-view";
 import { getEmployeeTaxYearPage } from "@/src/modules/payroll/data/get-employee-tax-year-page";
 import { requirePayrollEmployeeYearAccess } from "@/src/modules/payroll/data/require-payroll-access";
@@ -42,7 +43,7 @@ export default async function AnnualPayeProjectionPrintPage({
   const currentYear = taxYearFromAsOfKey(toStatutoryAsOfKey(new Date()));
   const taxYear = parseYear(yearParam, currentYear);
 
-  const data = await getEmployeeTaxYearPage(id, taxYear);
+  const [data, chrome] = await Promise.all([getEmployeeTaxYearPage(id, taxYear), getApplicationChrome()]);
   if (!data?.annualProjection) {
     notFound();
   }
@@ -51,6 +52,7 @@ export default async function AnnualPayeProjectionPrintPage({
 
   return (
     <AnnualPayeProjectionPrintView
+      organizationName={chrome.organizationName}
       employee={data.employee}
       context={{
         taxYear,

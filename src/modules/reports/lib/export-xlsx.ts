@@ -1,3 +1,4 @@
+import { productBrand } from "@/src/config/brand";
 import { formatReportGeneratedAt } from "@/src/modules/reports/lib/report-print";
 import type {
   ReportExportColumn,
@@ -332,7 +333,8 @@ export async function buildStyledMultiSheetReportXlsx(
   const generatedAt = input.generatedAt ?? new Date();
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Q-NXUS";
+  workbook.creator = productBrand.name;
+  workbook.company = productBrand.company;
   workbook.created = generatedAt;
 
   const usedNames = new Set<string>();

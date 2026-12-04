@@ -1,3 +1,6 @@
+import { appConfig } from "@/src/config/app.config";
+import { productAttribution, productBrand, productCopyrightYear } from "@/src/config/brand";
+
 export type EmailTemplateVariables = Record<
   string,
   string | number | boolean | null | undefined
@@ -34,7 +37,7 @@ export function wrapSystemEmailHtml(options: {
   actionLabel?: string | null;
   actionUrl?: string | null;
 }): string {
-  const brandName = options.brandName.trim() || "Workforce Hub";
+  const brandName = options.brandName.trim() || appConfig.displayName;
   const action =
     options.actionLabel && options.actionUrl
       ? `
@@ -44,8 +47,10 @@ export function wrapSystemEmailHtml(options: {
  style="
  display:inline-block;
  padding:11px 18px;
- border:1px solid #111827;
- color:#111827;
+ border:1px solid ${productBrand.violet};
+ border-radius:6px;
+ background:${productBrand.violet};
+ color:#ffffff;
  text-decoration:none;
  font-weight:600;"
  >
@@ -67,7 +72,7 @@ export function wrapSystemEmailHtml(options: {
  cellpadding="0"
  cellspacing="0"
  role="presentation"
- style="max-width:640px;background:#ffffff;border:1px solid #d1d5db"
+ style="max-width:640px;background:#ffffff;border:1px solid #d1d5db;border-top:3px solid ${productBrand.violet}"
  >
  <tr>
  <td style="padding:22px 28px;border-bottom:1px solid #e5e7eb">
@@ -92,6 +97,12 @@ export function wrapSystemEmailHtml(options: {
  <tr>
  <td style="padding:18px 28px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280">
  This is an automated message from ${escapedHtml(brandName)}.
+ <br />
+ <span style="color:#9ca3af">
+ Sent with <strong style="color:#4b5563;font-weight:600">${productBrand.name}</strong>
+ · <a href="${productBrand.companyUrl}" style="color:#6b7280;text-decoration:underline">${productAttribution}</a>
+ · ${productCopyrightYear()}
+ </span>
  </td>
  </tr>
  </table>

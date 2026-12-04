@@ -80,9 +80,20 @@ test("People chart: one box per person, no false vacancies", async ({ page }) =>
     nodes.map((node) => node.getAttribute("title") ?? ""),
   );
   expect(vacantTitles.filter((title) => /General Manager/.test(title))).toEqual([]);
-  // The sidebar footer reads just the company name.
-  await expect(page.locator(".nx-sidebar-footer").first()).toHaveText("by Inverted Edge Solutions LTD");
-  await expect(page.locator(".nx-sidebar-footer a").first()).toHaveAttribute("href", "https://inverted-edge.com");
+  // EdgeConnect product brand: the only brand in the sidebar header (no
+  // organisation logo or name; staging has its own badge), and the product
+  // footer with the current year and version.
+  await expect(page.getByTestId("sidebar-product-brand").filter({ visible: true }).first()).toContainText("EdgeConnect");
+  const header = page.locator('[data-slot="sidebar-header"]').filter({ visible: true }).first();
+  await expect(header).not.toContainText("TURHC");
+  await expect(header.getByTestId("environment-badge")).toHaveText(/staging/i);
+  const footer = page.locator(".nx-sidebar-footer").first();
+  const attribution = footer.getByTestId("product-attribution");
+  await expect(attribution).toHaveText("A product of Inverted Edge Solutions Limited");
+  await expect(attribution).toHaveAttribute("href", "https://inverted-edge.com/");
+  await expect(attribution).toHaveAttribute("target", "_blank");
+  await expect(footer).toContainText(`© ${new Date().getFullYear()}`);
+  await expect(footer.getByTestId("build-label")).toHaveText(/^v\d+\.\d+\.\d+/);
   await shot(page, "org-people-chart");
 });
 

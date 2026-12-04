@@ -1,5 +1,6 @@
 "use client";
 
+import { DocumentBrandFooter } from "@/src/components/brand/document-brand-footer";
 import { Printer, X } from "lucide-react";
 import { useEffect } from "react";
 
@@ -29,9 +30,12 @@ function label(value: string): string {
 export function EmployeeFilePrintView({
   pack,
   closeHref = "/people",
+  organizationName,
 }: {
   pack: EmployeeFilePrintPack;
   closeHref?: string;
+  /** Documents carry the organisation's name (name only, no logo). */
+  organizationName?: string | null;
 }) {
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -69,6 +73,11 @@ export function EmployeeFilePrintView({
 
       <div className="mx-auto max-w-[210mm] space-y-8 bg-white px-6 py-8 text-sm print:max-w-none print:px-0 print:py-0">
         <header className="space-y-1 border-b border-border pb-4">
+          {organizationName ? (
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase" data-testid="document-organization">
+              {organizationName}
+            </p>
+          ) : null}
           <h1 className="text-xl font-semibold tracking-tight">
             Employee file pack
           </h1>
@@ -330,6 +339,7 @@ export function EmployeeFilePrintView({
             </table>
           )}
         </section>
+        <DocumentBrandFooter />
       </div>
     </div>
   );

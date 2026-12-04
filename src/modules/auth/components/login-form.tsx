@@ -19,7 +19,7 @@ const initialState: LoginFormState = {
 };
 
 const fieldClassName =
-  "h-10 min-h-10 bg-white text-neutral-950 md:h-10 md:text-base";
+  "h-10 min-h-10 bg-card text-foreground md:h-10 md:text-base";
 
 export function LoginForm({
   shortName: _shortName,
@@ -46,14 +46,14 @@ export function LoginForm({
   return (
     <form
       action={action}
-      className="flex w-full flex-col gap-6 text-neutral-950"
+      className="flex w-full flex-col gap-6 text-foreground"
     >
       <input type="hidden" name="next" value={nextPath} />
 
       <div
         className={cn(
           plain ? "flex flex-col gap-5 bg-card text-foreground" : UI_ELEVATION.authCard,
-          !plain && "flex flex-col gap-5 bg-white px-6 py-7 text-neutral-950 sm:px-8 sm:py-8",
+          !plain && "flex flex-col gap-5 bg-card px-6 py-7 text-foreground sm:px-8 sm:py-8",
         )}
       >
         {/* The split sign-in page shows its own visible heading. */}
@@ -69,7 +69,7 @@ export function LoginForm({
 
         <div className="space-y-4">
           <div>
-            <FieldLabel htmlFor="email" className="text-neutral-950">
+            <FieldLabel htmlFor="email" className="text-foreground">
               Email or user name
             </FieldLabel>
             <Input
@@ -90,7 +90,7 @@ export function LoginForm({
 
           <div>
             <div className="flex items-baseline justify-between gap-3">
-              <FieldLabel htmlFor="password" className="text-neutral-950">
+              <FieldLabel htmlFor="password" className="text-foreground">
                 Password
               </FieldLabel>
               <Link
@@ -113,7 +113,7 @@ export function LoginForm({
               />
               <button
                 type="button"
-                className="absolute inset-y-0 right-0 flex min-h-10 w-10 items-center justify-center text-neutral-600 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                className="absolute inset-y-0 right-0 flex min-h-10 w-10 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 aria-label={passwordVisible ? "Hide password" : "Show password"}
                 onClick={() => setPasswordVisible((visible) => !visible)}
               >

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { LoginMfaForm } from "@/src/modules/auth/components/mfa-forms";
 import { readMfaChallenge } from "@/src/modules/auth/lib/mfa-challenge-cookie";
+import { SignInShell } from "@/src/modules/auth/components/sign-in-shell";
 
 export const metadata: Metadata = {
   title: "Two-step verification",
@@ -17,10 +18,8 @@ export default async function LoginMfaPage() {
   }
 
   return (
-    <div className="flex min-h-svh w-full items-center justify-center bg-background px-4 py-10 sm:px-6">
-      <div className="w-full max-w-[420px]">
-        <LoginMfaForm />
-      </div>
-    </div>
+    <SignInShell>
+      <LoginMfaForm />
+    </SignInShell>
   );
 }
