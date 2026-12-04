@@ -60,7 +60,10 @@ export const viewport: Viewport = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { chrome } = await getSessionContext();
-  const titleBase = chrome.organizationName || chrome.displayName;
+  // App screens carry the product name only; a test server is marked.
+  const titleBase = chrome.environmentLabel
+    ? `${chrome.displayName} (${chrome.environmentLabel})`
+    : chrome.displayName;
 
   return {
     title: {

@@ -16,6 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { EdgeConnectLockup } from "@/src/components/brand/edgeconnect-lockup";
 import { productBrand } from "@/src/config/brand";
+import { EnvironmentBadge } from "@/src/components/brand/environment-badge";
+import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,6 +45,7 @@ export function AppHeader() {
   const labelOverrides = useBreadcrumbLabelOverrides();
   const { user, can, canAny } = useAuth();
   const listReturn = useListReturnContext();
+  const chrome = useApplicationChrome();
   const crumbs = applyListReturnToCrumbs(
     withCrumbAccess(
       resolveHeaderCrumbs(resolveBreadcrumb(pathname, { labelOverrides })),
@@ -94,6 +97,7 @@ export function AppHeader() {
       >
         <EdgeConnectLockup size="sm" markOnly />
       </Link>
+      <EnvironmentBadge label={chrome.environmentLabel} className="md:hidden" />
 
       {/* Left: where you are. Shares leftover space with the actions so the
           search stays centred. */}

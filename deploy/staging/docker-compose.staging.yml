@@ -38,6 +38,8 @@ services:
     env_file: ${HR_STAGING_ENV:-/home/devon/.config/hr-staging/staging.env}
     environment:
       NODE_ENV: production
+      # Marks every screen "Staging" (EnvironmentBadge); production leaves it unset.
+      APP_ENVIRONMENT: staging
       PORT: "3000"
       HOSTNAME: "0.0.0.0"
       APP_BASE_URL: https://10.1.1.40:3443

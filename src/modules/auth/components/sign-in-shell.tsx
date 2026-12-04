@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { EdgeConnectLockup } from "@/src/components/brand/edgeconnect-lockup";
+import { EnvironmentBadge } from "@/src/components/brand/environment-badge";
+import { productBrand } from "@/src/config/brand";
 import { getLoginBranding } from "@/src/modules/admin/data/get-application-chrome";
 import { getLoginLook } from "@/src/modules/appearance/data/get-login-backdrop";
 import { mixHexToward } from "@/src/modules/appearance/lib/login-colours";
@@ -27,7 +29,7 @@ const FLOATING_CARD =
  *
  * The EdgeConnect lockup sits at the top of the form panel (split) or the
  * card (`framed` content in the card layouts); other pages pass their own
- * card. The organisation's name shows only in the welcome line.
+ * card. The welcome line carries the product tagline.
  */
 export async function SignInShell({ children, framed = false }: { children: ReactNode; framed?: boolean }) {
   const [chrome, look] = await Promise.all([getLoginBranding(), getLoginLook()]);
@@ -53,12 +55,16 @@ export async function SignInShell({ children, framed = false }: { children: Reac
     />
   );
 
-  // The product brand is the only mark on the sign-in pages (owner, 4 Dec
-  // 2026): the organisation's uploaded logo is not shown; its name stays in
-  // the welcome line.
-  const logo = <EdgeConnectLockup size="md" className="sign-in-lockup" />;
+  // EdgeConnect is the only brand on the sign-in pages (owner, 4 Dec 2026):
+  // no organisation logo or name. A test server says so beside the lockup.
+  const logo = (
+    <>
+      <EdgeConnectLockup size="md" />
+      <EnvironmentBadge label={chrome.environmentLabel} />
+    </>
+  );
 
-  const welcomeName = chrome.organizationName || "People, leave and payroll in one place.";
+  const welcomeName = productBrand.tagline;
 
   if (layout === "split") {
     return (
@@ -89,7 +95,7 @@ export async function SignInShell({ children, framed = false }: { children: Reac
 
         <main className="flex items-center justify-center px-6 py-10 sm:px-10">
           <div className="w-full max-w-[400px]">
-            <div className="mb-8 flex items-center">{logo}</div>
+            <div className="mb-8 flex items-center gap-2.5">{logo}</div>
             {children}
           </div>
         </main>
@@ -99,7 +105,7 @@ export async function SignInShell({ children, framed = false }: { children: Reac
 
   const content = framed ? (
     <div className={FLOATING_CARD} data-testid="login-card">
-      <div className="mb-6 flex items-center">{logo}</div>
+      <div className="mb-6 flex items-center gap-2.5">{logo}</div>
       {children}
     </div>
   ) : (

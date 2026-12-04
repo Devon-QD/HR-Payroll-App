@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { appConfig } from "@/src/config/app.config";
-import { productAttribution, productBrand, productCopyright, productCopyrightYear } from "@/src/config/brand";
+import { environmentLabel, productAttribution, productBrand, productCopyright, productCopyrightYear } from "@/src/config/brand";
 import { getThemePalette, DEFAULT_THEME_PALETTE } from "@/src/lib/theme/palettes";
 import { wrapSystemEmailHtml } from "@/src/modules/notifications/services/render-email-template";
 
@@ -16,6 +16,14 @@ describe("EdgeConnect product brand", () => {
     expect(productBrand.companyUrl).toBe("https://inverted-edge.com/");
     expect(appConfig.displayName).toBe("EdgeConnect");
     expect(appConfig.copyrightHolder).toBe("Inverted Edge Solutions Limited");
+  });
+
+  it("marks non-production servers only", () => {
+    expect(environmentLabel(undefined)).toBeNull();
+    expect(environmentLabel("")).toBeNull();
+    expect(environmentLabel("production")).toBeNull();
+    expect(environmentLabel("staging")).toBe("Staging");
+    expect(environmentLabel(" STAGING ")).toBe("Staging");
   });
 
   it("takes the copyright year from the clock", () => {

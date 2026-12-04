@@ -25,6 +25,18 @@ export const productBrand = {
   markIsPlaceholder: false,
 } as const;
 
+/**
+ * "Staging" (or another non-production label) from the server's runtime
+ * APP_ENVIRONMENT, so a test copy is always marked on screen. Unset or
+ * "production" → null (no badge). Server only: read per request, never
+ * baked into the client bundle.
+ */
+export function environmentLabel(value: string | undefined = process.env.APP_ENVIRONMENT): string | null {
+  const v = value?.trim().toLowerCase();
+  if (!v || v === "production" || v === "prod") return null;
+  return v.charAt(0).toUpperCase() + v.slice(1);
+}
+
 /** "© 2026 Inverted Edge Solutions Limited" — year from the clock, never hardcoded. */
 export function productCopyright(now: Date = new Date()): string {
   return `© ${now.getFullYear()} ${productBrand.company}`;

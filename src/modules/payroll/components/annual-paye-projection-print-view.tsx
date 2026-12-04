@@ -19,12 +19,14 @@ export function AnnualPayeProjectionPrintView({
   projection,
   isMidYearJoiner = false,
   closeHref = "/payroll",
+  organizationName,
 }: {
   employee: AnnualPayeProjectionPrintEmployee;
   context: AnnualPayeProjectionPrintContext;
   projection: AnnualPayeProjectionResult;
   isMidYearJoiner?: boolean;
   closeHref?: string;
+  organizationName?: string | null;
 }) {
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -65,6 +67,7 @@ export function AnnualPayeProjectionPrintView({
             context={context}
             projection={projection}
             isMidYearJoiner={isMidYearJoiner}
+            organizationName={organizationName}
           />
           <DocumentBrandFooter />
         </div>

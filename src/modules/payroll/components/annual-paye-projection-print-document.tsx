@@ -94,11 +94,14 @@ export function AnnualPayeProjectionPrintDocument({
   context,
   projection,
   isMidYearJoiner = false,
+  organizationName,
 }: {
   employee: AnnualPayeProjectionPrintEmployee;
   context: AnnualPayeProjectionPrintContext;
   projection: AnnualPayeProjectionResult;
   isMidYearJoiner?: boolean;
+  /** Shown at the top of the sheet (documents carry the organisation's name). */
+  organizationName?: string | null;
 }) {
   const { currency, taxYear } = context;
   const combinedAllowance =
@@ -111,7 +114,7 @@ export function AnnualPayeProjectionPrintDocument({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-500">
-              Q-NXUS Payroll
+              {organizationName ? `${organizationName} · Payroll` : "Payroll"}
             </p>
             <h1 className="mt-1 text-lg font-bold tracking-tight">
               Employee Annual PAYE Projection

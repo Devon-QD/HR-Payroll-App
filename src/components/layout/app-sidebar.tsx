@@ -12,6 +12,7 @@ import { resolvePageArea } from "@/src/config/page-accents";
 import { productBrand } from "@/src/config/brand";
 import { EdgeConnectLockup } from "@/src/components/brand/edgeconnect-lockup";
 import { ProductSignature } from "@/src/components/brand/product-signature";
+import { EnvironmentBadge } from "@/src/components/brand/environment-badge";
 import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { cn } from "@/lib/utils";
@@ -101,26 +102,30 @@ export function AppSidebar() {
   });
   const counts = useNavCounts();
 
-  /** The organisation's name, shown quietly under the wordmark. */
-  const orgName = chrome.organizationName?.trim() || null;
+  /** "Staging" on a test server, null in production. */
+  const environment = chrome.environmentLabel;
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
       <SidebarHeader className="nx-sidebar-brand">
-        {/* EdgeConnect is the only brand mark (owner, 4 Dec 2026). The
-            organisation's uploaded logo is not shown; its name stays as a
-            quiet caption so people know which organisation they're in. */}
+        {/* EdgeConnect is the only brand on app screens (owner, 4 Dec
+            2026): no organisation logo or name here. The organisation's
+            name appears on downloaded and printed documents and emails. */}
         <div className="flex items-center justify-between gap-1 px-2 pt-2 pb-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0">
           <Link
             href="/"
             className="nx-sidebar-product flex min-w-0 flex-1 items-center rounded-md px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:px-0"
-            aria-label={`${productBrand.name} home${orgName ? ` · ${orgName}` : ""}`}
-            title={orgName ? `${productBrand.name} · ${orgName}` : productBrand.name}
+            aria-label={`${productBrand.name} home${environment ? ` (${environment})` : ""}`}
+            title={environment ? `${productBrand.name} · ${environment}` : productBrand.name}
             data-testid="sidebar-product-brand"
           >
-            <EdgeConnectLockup size="sm" caption={orgName} className="min-w-0 group-data-[collapsible=icon]:hidden" />
+            <EdgeConnectLockup size="md" className="min-w-0 group-data-[collapsible=icon]:hidden" />
             <EdgeConnectLockup size="md" markOnly className="hidden group-data-[collapsible=icon]:inline-flex" />
           </Link>
+          <EnvironmentBadge
+            label={environment}
+            className="group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:text-[8px]"
+          />
           <SidebarCollapseControl />
         </div>
       </SidebarHeader>

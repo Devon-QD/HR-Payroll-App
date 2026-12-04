@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { DocumentBrandFooter } from "@/src/components/brand/document-brand-footer";
 import { formatDisplayDate } from "@/src/lib/format";
+import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { AppraisalPrintToolbar } from "@/src/modules/appraisals/components/appraisal-print-toolbar";
 import { getAppraisalDetail, type CriterionView } from "@/src/modules/appraisals/data/get-appraisals";
 import { STAGE_LABEL } from "@/src/modules/appraisals/lib/appraisal-flow";
@@ -27,7 +29,7 @@ const n = (v: number | null, places = 0) => (v == null ? "—" : places ? v.toFi
 export default async function AppraisalPrintPage({ params }: { params: Promise<{ id: string }> }) {
   const capabilities = await requireAuthenticatedCapabilities();
   const { id } = await params;
-  const d = await getAppraisalDetail(id, capabilities);
+  const [d, chrome] = await Promise.all([getAppraisalDetail(id, capabilities), getApplicationChrome()]);
   if (!d) notFound();
 
   const rows: [string, string][] = [
@@ -44,7 +46,9 @@ export default async function AppraisalPrintPage({ params }: { params: Promise<{
       <AppraisalPrintToolbar closeHref={`/appraisals/${d.id}`} />
       <article className="mx-auto max-w-[210mm] space-y-6 bg-card p-10 text-sm text-foreground shadow-sm print:p-0 print:shadow-none" data-testid="appraisal-print-document">
         <header className="border-b border-border pb-4">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Performance appraisal · Confidential</p>
+          <p className="text-xs uppercase tracking-wide text-muted-foreground" data-testid="document-organization">
+            {chrome.organizationName ? `${chrome.organizationName} · ` : ""}Performance appraisal · Confidential
+          </p>
           <h1 className="mt-1 text-xl font-semibold">{d.title}</h1>
           {d.stage !== "APPROVED" ? <p className="mt-2 font-medium text-destructive">Not yet approved: this is a working copy, not the file copy.</p> : null}
         </header>
@@ -128,6 +132,7 @@ export default async function AppraisalPrintPage({ params }: { params: Promise<{
             <p className="mt-1">{d.gmApproval ? `${d.gmApproval.by ?? ""} · ${formatDisplayDate(d.gmApproval.at)}` : "—"}</p>
           </div>
         </section>
+        <DocumentBrandFooter />
       </article>
     </div>
   );

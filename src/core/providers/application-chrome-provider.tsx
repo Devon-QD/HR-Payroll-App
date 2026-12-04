@@ -15,6 +15,7 @@ const ApplicationChromeContext = createContext<ApplicationChrome>({
   brandAccent: DEFAULT_BRAND_ACCENT,
   logoVersion: null,
   logoOnTile: false,
+  environmentLabel: null,
 });
 
 const OrgThemeContext = createContext<OrgTheme>(DEFAULT_ORG_THEME);

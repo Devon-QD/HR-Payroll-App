@@ -6,27 +6,33 @@
 |---|---|
 | Branch | `claude/edgeconnect-brand`: on the release line `claude/record-tabs-steady` (v0.50.0 in progress, appraisals merged) **with `claude/login-layouts` merged in**, so it releases after v0.51.0 and the sign-in shell already carries the brand. |
 | Migrations | **None.** No database, permission or workflow change. No setting is written. |
-| Server setup | None. (`SMTP_FROM_NAME` still wins over the default sender name if set.) |
+| Server setup | **Production: none.** Leave `APP_ENVIRONMENT` unset (or `production`). Staging sets `APP_ENVIRONMENT=staging` in its compose file (included). `SMTP_FROM_NAME` still wins over the default sender name if set. |
 | Logo | The owner's original Inverted Edge logo: a 2048×2048 transparent PNG, the same file uploaded as the organisation logo in production on 4 Dec 2026 (sha256 `1dd649f6…74de5`). It is committed byte for byte as `public/brand/edgeconnect/inverted-edge-mark.png`, and the icons are built from it. The violet `#4808f8` is the file's single opaque colour. |
 | Verified | Typecheck ✓ · unit tests 2,309 ✓ (incl. new `src/config/brand.test.ts`, 6 tests, which pins the logo file hash; `palettes.test.ts` updated) · lint ✓ (0 errors; the 43 existing warnings, none in these files) · guarded image build ✓ (`turhc-connect-app:edgeconnect-staging`) · staging (4 Dec 2026): new `staging-brand` 7/7 (light + dark) ✓, `staging-organization` 5/5 ✓ (footer check updated), `staging-login` 2/2 ✓, `staging-logo` 1/1 ✓. Screenshots: `~/hr-baselines/edgeconnect-20261204T174908Z/brand-*.png` (sign-in desktop/phone, app, sidebar expanded/collapsed, phone top bar, loading, headcount report, favicon), all light and dark. |
 | Known, not from this change | In dark mode the v0.49 sign-in form shows dark labels on its always-white panel; `claude/login-layouts` (v0.51.0) fixes that. Staging TURHC has a stored colour theme, so it stays teal there; violet shows only for organisations that never picked a theme. |
 
 ## What's in it
 
-**The app is now EdgeConnect, a product of Inverted Edge Solutions Limited** (owner request, 4 Dec 2026: "only my brand will be shown as the brand of the software, sleekly placed")
+**The app is now EdgeConnect, a product of Inverted Edge Solutions Limited** (owner, 4 Dec 2026: "only my brand will be shown as the brand of the software, sleekly placed"; "adding the organization name will be for forms and documents downloaded from the app")
 
-- **EdgeConnect is the only brand mark.** The organisation's uploaded logo (Settings → Appearance) is no longer shown anywhere: sidebar, phone top bar, sign-in pages, loading screen, emails and printed reports.
-- **The organisation's name stays, quietly**, so people know which organisation they're in (and staging stays recognisable): a small grey line under the wordmark in the sidebar, the welcome line on the sign-in page, the heading of reports and the top of emails.
-- **Sidebar.** One lockup at the top, the Inverted Edge mark beside "EdgeConnect" with the organisation's name under it, and the collapse button on the right. There is no second logo row. Collapsed, only the mark shows.
-- **Sidebar footer.** "A product of Inverted Edge Solutions Limited" (opens inverted-edge.com in a new tab), then "EdgeConnect v0.x.y · © 2026". The year and version update themselves. The version moved here from the header.
+*App screens show only EdgeConnect*
+- **No organisation logo or name** on the sidebar, top bar, sign-in pages or loading screen. The browser tab reads "EdgeConnect" (it used to be the organisation's name).
+- **Sidebar.** One lockup at the top: the Inverted Edge mark beside "EdgeConnect", with the collapse button on the right. Collapsed, only the mark shows.
+- **Sidebar footer.** "A product of Inverted Edge Solutions Limited" (opens inverted-edge.com in a new tab), then "EdgeConnect v0.x.y · © 2026". The year and version update themselves.
 - **Phones.** The top bar shows the mark next to the menu button.
-- **Sign-in pages.** The lockup appears once, at the top of the form panel (Split) or the card (Full background, Minimal), in all three layouts. Below the form: the privacy link, "A product of Inverted Edge Solutions Limited" and "EdgeConnect v0.x.y · © 2026". In the Split layout, Forgot password, Set password and Two-step verification show the lockup at the top too. In the card layouts those pages keep their own card without it, because the wordmark would sit on the photo.
+- **Sign-in pages.** The lockup appears once, at the top of the form panel (Split) or the card (Full background, Minimal). The welcome line reads "Welcome back · Intelligent Workforce Management". Below the form: the privacy link and the same two footer lines. In the Split layout, Forgot password, Set password and Two-step verification show the lockup at the top too. In the card layouts those pages keep their own card without it, because the wordmark would sit on the photo.
 - **Loading screen.** The first load shows the lockup above the page outline. No animation.
+- **Staging is always marked.** A small amber "STAGING" badge sits beside the lockup (sidebar, phone top bar, sign-in), and the tab reads "EdgeConnect (Staging)". It comes from the server setting `APP_ENVIRONMENT=staging` (set in `deploy/staging/docker-compose.staging.yml`), not from the organisation's name. Production leaves it unset, so production shows no badge.
 - **Browser tab icon.** The Inverted Edge mark: `app/icon.png` (512 px), `favicon.ico` (16/32/48 px) and the iPhone home-screen icon, all scaled down from the 2048 px original.
-- **Emails.** System emails (invites, password resets, inbox digests, notifications) keep the organisation's name at the top. They gain a thin violet top edge, a violet action button and a footer line: "Sent with EdgeConnect · A product of Inverted Edge Solutions Limited · © 2026". The default sender name is EdgeConnect when none is set in Settings (a saved sender name is unchanged).
-- **Printed reports and documents.** Every report print view, the single payslip, the annual PAYE projection and the employee file end with one small grey line: the lockup, then "Generated with EdgeConnect v0.x.y · A product of Inverted Edge Solutions Limited · © 2026". Batch payslip sheets are unchanged so they still fit two or three to a page. Excel exports name EdgeConnect / Inverted Edge Solutions Limited as the workbook's author.
+
+*Documents and emails keep the organisation's name (name only, never a logo)*
+- **Printed and downloaded documents** show the organisation's name in their heading, as before: payslips ("Employer"), payroll registers and every report print view, Excel exports, the annual PAYE projection (its header used to say "Q-NXUS Payroll"; it now says "<organisation> · Payroll"), the employee file (newly shows the name) and appraisal print copies (newly show the name).
+- They all end with one small grey line: the lockup, then "Generated with EdgeConnect v0.x.y · A product of Inverted Edge Solutions Limited · © 2026". Batch payslip sheets are unchanged so they still fit two or three to a page. Excel exports name EdgeConnect / Inverted Edge Solutions Limited as the workbook's author.
+- **Emails** (invites, password resets, inbox digests, notifications) keep the organisation's name at the top. They gain a thin violet top edge, a violet action button and a footer: "Sent with EdgeConnect · A product of Inverted Edge Solutions Limited · © 2026". The default sender name is EdgeConnect when none is set in Settings (a saved sender name is unchanged).
+
+*Settings*
 - **Settings → Appearance no longer has the Logo card.** **Nothing is deleted:** a logo uploaded earlier stays stored (`core.domain_settings`, `organization.logo`), unused, and `/brand-logo` still serves it, so it can be brought back without data loss.
-- **Payslip watermark: unchanged, on purpose.** Payroll → Settings → Payslip appearance is a separate setting (default / custom / none). Its default is TURHC's crest. Set it to **None** there to remove it from payslips, or ask for the default to change.
+- **Payslip watermark: unchanged, on purpose.** Payroll → Settings → Payslip appearance is a separate setting (default / custom / none), and its default is TURHC's crest. Set it to **None** there to remove it from payslips, or ask for the default to change.
 
 **Violet is the default accent**
 

@@ -12,10 +12,12 @@ import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 
 export async function generateMetadata(): Promise<Metadata> {
   const chrome = await getLoginBranding();
-  const name = chrome.organizationName.trim();
+  const product = chrome.environmentLabel
+    ? `${chrome.displayName} (${chrome.environmentLabel})`
+    : chrome.displayName;
   return {
     title: {
-      absolute: name ? `Sign in · ${name}` : "Sign in",
+      absolute: `Sign in · ${product}`,
     },
   };
 }

@@ -3,8 +3,8 @@ import { expect, test, type BrowserContext, type Page } from "playwright/test";
 /**
  * EdgeConnect product brand on STAGING, light and dark: sidebar lockup and
  * footer, phone top bar, sign-in, loading screen, a printed report and the
- * browser icon. EdgeConnect is the only brand mark; the organisation's name
- * stays as quiet text.
+ * browser icon. App screens show only EdgeConnect (plus a STAGING badge
+ * here); printed documents keep the organisation's name, without a logo.
  * Read-only. Screenshots go to E2E_BASELINE_DIR when set.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
@@ -44,6 +44,10 @@ for (const mode of ["light", "dark"] as const) {
       await expect(page.getByTestId("edgeconnect-lockup").filter({ visible: true })).toHaveCount(1);
       await expect(page.getByTestId("edgeconnect-lockup").filter({ visible: true })).toContainText("EdgeConnect");
       await expect(page.locator('img[src^="/brand-logo"]')).toHaveCount(0);
+      // App screens: no organisation name; staging has its own badge.
+      await expect(page.locator("body")).not.toContainText("TURHC");
+      await expect(page.getByTestId("environment-badge").filter({ visible: true })).toHaveText(/staging/i);
+      await expect(page).toHaveTitle(/EdgeConnect \(Staging\)/);
       const attribution = page.getByTestId("product-attribution");
       await expect(attribution).toHaveText("A product of Inverted Edge Solutions Limited");
       await expect(attribution).toHaveAttribute("href", "https://inverted-edge.com/");
@@ -54,12 +58,15 @@ for (const mode of ["light", "dark"] as const) {
       await shot(page, `${mode}-signin-phone`, { fullPage: true });
     });
 
-    test("sidebar: one EdgeConnect lockup with the organisation as a caption, footer below", async ({ page }) => {
+    test("sidebar: one EdgeConnect lockup, staging badge, footer below", async ({ page }) => {
       await signIn(page);
       const brand = page.getByTestId("sidebar-product-brand").filter({ visible: true }).first();
       await expect(brand).toContainText("EdgeConnect", { timeout: SETTLE_MS });
       await expect(page.locator('img[src^="/brand-logo"]')).toHaveCount(0);
-      await expect(page.getByTestId("edgeconnect-caption").filter({ visible: true }).first()).not.toHaveText("");
+      // App screens: no organisation name; staging is marked by its own badge.
+      const header = page.locator('[data-slot="sidebar-header"]').filter({ visible: true }).first();
+      await expect(header).not.toContainText("TURHC");
+      await expect(header.getByTestId("environment-badge")).toHaveText(/staging/i);
       await expect(page.getByTestId("sidebar-footer").getByTestId("product-attribution")).toBeVisible();
       await shot(page, `${mode}-app`);
       const sidebar = page.locator('[data-slot="sidebar-container"]').first();
@@ -74,6 +81,7 @@ for (const mode of ["light", "dark"] as const) {
       // Phone: the top bar carries the mark.
       await page.setViewportSize({ width: 390, height: 844 });
       await expect(page.getByTestId("header-product-brand")).toBeVisible();
+      await expect(page.getByTestId("environment-badge").filter({ visible: true }).first()).toBeVisible();
       await shot(page, `${mode}-phone`);
     });
 
@@ -92,6 +100,8 @@ for (const mode of ["light", "dark"] as const) {
       const footer = page.getByTestId("document-brand-footer").filter({ visible: true }).first();
       await expect(footer).toContainText("Generated with EdgeConnect", { timeout: SETTLE_MS });
       await expect(footer).toContainText(`© ${YEAR}`);
+      // Printed documents keep the organisation's name (name only, no logo).
+      await expect(page.locator(".report-print-header").filter({ visible: true }).first()).toContainText("TURHC");
       // The logo must have loaded (it prints with the page).
       await expect
         .poll(() => footer.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { timeout: 10_000 })

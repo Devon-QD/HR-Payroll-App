@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { appConfig } from "@/src/config/app.config";
+import { environmentLabel } from "@/src/config/brand";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_BRAND_ACCENT } from "@/src/lib/theme/brand-accent";
 import { loadBrandAccent } from "@/src/modules/admin/data/get-brand-accent";
@@ -28,6 +29,8 @@ export type ApplicationChrome = {
   logoVersion: number | null;
   /** Show the logo on a white tile (off = transparent, as uploaded). */
   logoOnTile: boolean;
+  /** "Staging" etc. from APP_ENVIRONMENT; null in production (no badge). */
+  environmentLabel: string | null;
 };
 
 const organizationIdentitySelect = {
@@ -81,6 +84,7 @@ function chromeFromOrganization(
     brandAccent,
     logoVersion: logo.version,
     logoOnTile: logo.tile,
+    environmentLabel: environmentLabel(),
   };
 }
 
