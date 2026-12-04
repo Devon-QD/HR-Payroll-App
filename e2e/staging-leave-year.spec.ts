@@ -43,25 +43,29 @@ test("setup: HR chooses a calendar leave year and caps vacation carry-over", asy
   await signIn(page, HR);
 
   await page.goto("/people/leave/year");
-  const form = page.getByTestId("leave-year-form");
+  const form = page.getByTestId("leave-year-form").filter({ visible: true }).first();
   await expect(form).toBeVisible();
   await form.getByTestId("leave-year-CALENDAR_YEAR").check();
   await form.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText(/Leave year saved/)).toBeVisible();
   await page.reload();
-  await expect(page.getByTestId("leave-year-CALENDAR_YEAR")).toBeChecked();
+  await expect(
+    page.getByTestId("leave-year-CALENDAR_YEAR").filter({ visible: true }).first(),
+  ).toBeChecked();
 
   await page.goto(`/people/leave/types/${VACATION_TYPE_ID}/edit`);
-  const yearEnd = page.getByTestId("leave-type-year-end");
+  const yearEnd = page.getByTestId("leave-type-year-end").filter({ visible: true }).first();
   await expect(yearEnd.getByText("Leave above this is lost at year end.", { exact: false })).toBeVisible();
   await yearEnd.getByLabel("Most days carried into the next year").fill("5");
   await yearEnd.getByLabel("Carried leave must be used within (days)").fill("90");
   await yearEnd.getByLabel("Unused leave carries over to the next year").check();
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save" }).filter({ visible: true }).first().click();
   await page.waitForURL((url) => !url.pathname.endsWith("/edit"), { timeout: 30_000 });
 
   await page.goto("/people/leave/types");
-  await expect(page.locator("main")).toContainText("Up to 5 days, use within 90 days");
+  await expect(
+    page.getByText("Up to 5 days, use within 90 days").filter({ visible: true }).first(),
+  ).toBeVisible();
 });
 
 test("check: a permanent employee gets a calendar-year balance and sees the year-end loss", async ({ page }) => {
@@ -72,10 +76,12 @@ test("check: a permanent employee gets a calendar-year balance and sees the year
   // Opening the request page generates the balances for the new contract.
   const response = await page.goto("/me/leave/new");
   expect(response?.status()).toBeLessThan(400);
-  await expect(page.getByText("No leave balances available")).toHaveCount(0);
+  await expect(
+    page.getByText("No leave balances available").filter({ visible: true }),
+  ).toHaveCount(0);
 
   await page.goto("/me/leave");
-  const yearEnd = page.getByTestId("leave-year-end");
+  const yearEnd = page.getByTestId("leave-year-end").filter({ visible: true }).first();
   await expect(yearEnd).toBeVisible();
   const vacation = yearEnd.getByTestId("leave-year-end-row").filter({ hasText: /Vacation/i });
   // 15 days a year, joined 1 April: 9/12 = 11.25 days for 2026.
