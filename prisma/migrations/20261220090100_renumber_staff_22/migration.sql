@@ -1,4 +1,4 @@
--- One-off renumbering (v0.51.0), approved by the owner on 4 Dec 2026.
+-- One-off renumbering (v0.49.0), approved by the owner on 4 Dec 2026.
 --
 -- Staff and Board members shared one EMPLOYEE counter. Staff used 11-21 and
 -- the Board used 22-29 (BRD-0022 to BRD-0029), so the next staff member,
@@ -6,7 +6,9 @@
 -- BOARD_MEMBER sequence (previous migration). This step:
 --   1. renumbers Kimba Anderson 30 -> 22, and
 --   2. sets the staff (EMPLOYEE) counter to 22, so the next staff member
---      gets 23.
+--      gets 23. This holds whatever the counter was before (production's was
+--      changed by hand from 30 to 21 at 13:43 on 4 Dec; left at 21 it would
+--      hand out 22 again and collide with her).
 --
 -- It changes nothing unless ALL of these still hold:
 --   - employee cmx90b3sm000801kn3k01buei is staff number 30, not deleted,
@@ -87,14 +89,14 @@ BEGIN
     'UPDATE',
     'Employee',
     target."id",
-    'Renumbering (v0.51.0, approved by the owner 4 Dec 2026): staff number 30 changed to 22. Board members now have their own numbering, so staff numbers continue from 21.',
+    'Renumbering (v0.49.0, approved by the owner 4 Dec 2026): staff number 30 changed to 22. Board members now have their own numbering, so staff numbers continue from 21.',
     jsonb_build_object('employeeNumber', '30'),
     jsonb_build_object('employeeNumber', '22'),
     CURRENT_TIMESTAMP
   )
   ON CONFLICT ("id") DO NOTHING;
 
-  IF staff_seq."id" IS NOT NULL AND staff_seq."currentNumber" > 22 THEN
+  IF staff_seq."id" IS NOT NULL AND staff_seq."currentNumber" <> 22 THEN
     INSERT INTO "audit"."audit_events" ("id", "userId", "organizationId", "moduleKey", "action", "entityType", "entityId", "description", "oldValues", "newValues", "createdAt")
     VALUES (
       'audit_' || substr(md5('renumber-staff-22:sequence:' || staff_seq."id"), 1, 24),
@@ -104,7 +106,7 @@ BEGIN
       'UPDATE',
       'NumberingSequence',
       staff_seq."id",
-      'Renumbering (v0.51.0, approved by the owner 4 Dec 2026): staff (EMPLOYEE) counter set to 22, so the next staff member gets 23. Board members use the new BOARD_MEMBER sequence.',
+      'Renumbering (v0.49.0, approved by the owner 4 Dec 2026): staff (EMPLOYEE) counter set to 22, so the next staff member gets 23. Board members use the new BOARD_MEMBER sequence.',
       jsonb_build_object('currentNumber', staff_seq."currentNumber"::text),
       jsonb_build_object('currentNumber', '22'),
       CURRENT_TIMESTAMP
@@ -117,7 +119,7 @@ BEGIN
   SET "employeeNumber" = '22', "updatedAt" = CURRENT_TIMESTAMP
   WHERE "id" = target."id" AND "employeeNumber" = '30';
 
-  IF staff_seq."id" IS NOT NULL AND staff_seq."currentNumber" > 22 THEN
+  IF staff_seq."id" IS NOT NULL AND staff_seq."currentNumber" <> 22 THEN
     UPDATE "core"."numbering_sequences"
     SET "currentNumber" = 22, "version" = "version" + 1, "updatedAt" = CURRENT_TIMESTAMP
     WHERE "id" = staff_seq."id" AND "currentNumber" = staff_seq."currentNumber";
