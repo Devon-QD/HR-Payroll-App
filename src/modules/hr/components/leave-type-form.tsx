@@ -118,7 +118,10 @@ export function LeaveTypeForm({
               name="code"
               value={code}
               onChange={(event) => setCode(event.target.value)}
-              disabled={leaveType?.isSystem}
+              // readOnly, not disabled: a disabled field is not submitted, so
+              // saving a system leave type (VAC, SICK) failed on "Code".
+              readOnly={leaveType?.isSystem}
+              aria-readonly={leaveType?.isSystem}
               required
             />
             {state.fieldErrors?.code && (
