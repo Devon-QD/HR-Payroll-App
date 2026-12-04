@@ -55,3 +55,38 @@ describe("an approved split passes payroll's own allocation rules", () => {
     expect(drafts.filter((d) => d.receivesRemainder)).toHaveLength(1);
   });
 });
+
+describe("change an account, or add another", async () => {
+  const { planBankChange } = await import("@/src/modules/hr/lib/employee-change-request");
+  const main = { id: "m", bankName: "RBC", last4: "1111", isPrimary: true, fixedAmount: null };
+  const extra = { id: "x", bankName: "FCB", last4: "2222", isPrimary: false, fixedAmount: 300 };
+
+  it("replacing the main account keeps the extra one", () => {
+    const plan = planBankChange([main, extra], { mode: "REPLACE", target: main, account: { fixedAmount: null } });
+    expect(plan).toEqual({ ok: true, accounts: [{ source: "new", isPrimary: true, fixedAmount: null }, { source: "existing", id: "x", isPrimary: false, fixedAmount: 300 }] });
+  });
+
+  it("replacing an extra account keeps its amount unless a new one is given", () => {
+    const same = planBankChange([main, extra], { mode: "REPLACE", target: extra, account: { fixedAmount: null } });
+    expect(same.ok && same.accounts[1]).toEqual({ source: "new", isPrimary: false, fixedAmount: 300 });
+    const changed = planBankChange([main, extra], { mode: "REPLACE", target: extra, account: { fixedAmount: 450 } });
+    expect(changed.ok && changed.accounts[1]).toEqual({ source: "new", isPrimary: false, fixedAmount: 450 });
+  });
+
+  it("adding keeps everything and appends the new account with its amount", () => {
+    const plan = planBankChange([main], { mode: "ADD", target: null, account: { fixedAmount: 250 } });
+    expect(plan).toEqual({ ok: true, accounts: [{ source: "existing", id: "m", isPrimary: true, fixedAmount: null }, { source: "new", isPrimary: false, fixedAmount: 250 }] });
+    expect(planBankChange([main], { mode: "ADD", target: null, account: { fixedAmount: null } }).ok).toBe(false);
+  });
+
+  it("with nothing on file, either action sets up the main account", () => {
+    expect(planBankChange([], { mode: "ADD", target: null, account: { fixedAmount: 100 } })).toEqual({ ok: true, accounts: [{ source: "new", isPrimary: true, fixedAmount: null }] });
+    expect(planBankChange([], { mode: "REPLACE", target: null, account: { fixedAmount: null } }).ok).toBe(true);
+  });
+
+  it("refuses when the changed account is gone, or there are already four", () => {
+    expect(planBankChange([main], { mode: "REPLACE", target: extra, account: { fixedAmount: null } }).ok).toBe(false);
+    const four = [main, extra, { ...extra, id: "y" }, { ...extra, id: "z" }];
+    expect(planBankChange(four, { mode: "ADD", target: null, account: { fixedAmount: 10 } }).ok).toBe(false);
+  });
+});

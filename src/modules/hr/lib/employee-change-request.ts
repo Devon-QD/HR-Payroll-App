@@ -264,3 +264,70 @@ export function validateBankSplit(accounts: { isPrimary: boolean; fixedAmount: n
 export function bankShareLabel(account: { isPrimary: boolean; fixedAmount: number | null }): string {
   return account.isPrimary ? "rest of pay" : `${(account.fixedAmount ?? 0).toFixed(2)} each pay`;
 }
+
+// ---------------------------------------------------------------------------
+// Bank changes, two clear actions (v0.43.0): change one account, or add one
+// ---------------------------------------------------------------------------
+
+export type BankChangeMode = "REPLACE" | "ADD";
+
+/** An account the employee is paid into now (display data only). */
+export type CurrentPayAccount = {
+  id: string;
+  bankName: string;
+  last4: string;
+  isPrimary: boolean;
+  /** Fixed amount each pay for extra accounts; null for the main account. */
+  fixedAmount: number | null;
+};
+
+export type BankChangeRequest = {
+  version: 3;
+  mode: BankChangeMode;
+  /** REPLACE: the account being changed (null when there was none on file). */
+  target: CurrentPayAccount | null;
+  account: BankRequestAccount;
+};
+
+export function isBankChangeRequest(changes: unknown): changes is BankChangeRequest {
+  return Boolean(changes && typeof changes === "object" && (changes as { version?: unknown }).version === 3);
+}
+
+export type PlannedAccount =
+  | { source: "existing"; id: string; isPrimary: boolean; fixedAmount: number | null }
+  | { source: "new"; isPrimary: boolean; fixedAmount: number | null };
+
+/**
+ * The full set of accounts after applying a change to what is on file now.
+ * REPLACE: the new account takes the target's place (main stays main; an
+ * extra keeps its amount unless a new one was given). ADD: the new account
+ * is appended with its fixed amount. Errors when the target is gone.
+ */
+export function planBankChange(
+  current: readonly CurrentPayAccount[],
+  change: Pick<BankChangeRequest, "mode" | "target"> & { account: { fixedAmount: number | null } },
+): { ok: true; accounts: PlannedAccount[] } | { ok: false; message: string } {
+  const existing: PlannedAccount[] = current.map((a) => ({ source: "existing", id: a.id, isPrimary: a.isPrimary, fixedAmount: a.isPrimary ? null : a.fixedAmount }));
+  if (change.mode === "ADD") {
+    if (current.length === 0) return { ok: true, accounts: [{ source: "new", isPrimary: true, fixedAmount: null }] };
+    if (change.account.fixedAmount === null || !(change.account.fixedAmount > 0)) {
+      return { ok: false, message: "Enter how much goes to the new account each pay." };
+    }
+    if (current.length >= MAX_BANK_REQUEST_ACCOUNTS) return { ok: false, message: `You can be paid into at most ${MAX_BANK_REQUEST_ACCOUNTS} accounts.` };
+    return { ok: true, accounts: [...existing, { source: "new", isPrimary: false, fixedAmount: change.account.fixedAmount }] };
+  }
+  if (!change.target) {
+    if (current.length > 0) return { ok: false, message: "Choose the account you want to change." };
+    return { ok: true, accounts: [{ source: "new", isPrimary: true, fixedAmount: null }] };
+  }
+  const index = current.findIndex((a) => a.id === change.target!.id);
+  if (index < 0) return { ok: false, message: "The account being changed is no longer on file. Ask the employee to send the change again." };
+  const target = current[index]!;
+  const accounts = [...existing];
+  accounts[index] = {
+    source: "new",
+    isPrimary: target.isPrimary,
+    fixedAmount: target.isPrimary ? null : (change.account.fixedAmount ?? target.fixedAmount),
+  };
+  return { ok: true, accounts };
+}

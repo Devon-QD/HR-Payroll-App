@@ -21,6 +21,7 @@ import { addWorkingDays } from "@/src/modules/communication/helpdesk/lib/help-de
 import { loadHolidaySet } from "@/src/modules/communication/helpdesk/services/help-desk-directory";
 import { notifyWithPreferences } from "@/src/modules/communication/inbox/services/notification-preference-service";
 import { findUsersWithAnyPermission } from "@/src/modules/hr/data/find-users-with-permission";
+import { loadCurrentPayAccounts } from "@/src/modules/hr/data/get-employee-change-requests";
 import {
   approvalWaitBlocker,
   BANK_DOCUMENT_MAX_BYTES,
@@ -28,10 +29,12 @@ import {
   BANK_WAIT_WORKING_DAYS,
   bankRequestAccounts,
   bankShareLabel,
-  MAX_BANK_REQUEST_ACCOUNTS,
   validateBankSplit,
+  isBankChangeRequest,
+  planBankChange,
+  type BankChangeMode,
+  type BankChangeRequest,
   type BankRequestAccount,
-  type BankRequestChanges,
   type BankRequestValues,
   buildPersonalChanges,
   CONTACT_FIELDS,
@@ -50,10 +53,7 @@ import {
   isPayrollBankingFeatureEnabled,
   PAYROLL_BANKING_FEATURE_FLAGS,
 } from "@/src/modules/payroll/lib/payroll-banking-flags";
-import {
-  getTtFinancialInstitutionById,
-  OTHER_FINANCIAL_INSTITUTION_ID,
-} from "@/src/modules/payroll/lib/tt-financial-institutions";
+import { OTHER_FINANCIAL_INSTITUTION_ID } from "@/src/modules/payroll/lib/tt-financial-institutions";
 import { replaceEmployeeBankSetup } from "@/src/modules/payroll/services/replace-employee-bank-setup";
 
 export type ChangeRequestFormState = {
@@ -280,53 +280,42 @@ export async function submitBankChangeRequest(
     return { status: "error", message: "You already have a bank change waiting for payroll. Withdraw it first to send a different one." };
   }
 
-  // Several accounts: the main one gets the rest of the pay, each other a fixed amount.
-  const count = Math.min(Math.max(Number(text(formData, "accountCount")) || 1, 1), MAX_BANK_REQUEST_ACCOUNTS);
+  // Two clear actions: change one of your accounts, or add another one.
+  const mode: BankChangeMode = text(formData, "mode") === "ADD" ? "ADD" : "REPLACE";
+  const current = await loadCurrentPayAccounts(employee.id);
+  const targetId = text(formData, "targetAccountId");
+  const target = mode === "REPLACE" ? (current.find((a) => a.id === targetId) ?? (current.length ? null : null)) : null;
   const fieldErrors: Record<string, string> = {};
-  const accounts: BankRequestAccount[] = [];
-  for (let index = 0; index < count; index++) {
-    const f = (name: string) => text(formData, `a${index}_${name}`).trim();
-    const key = (name: string) => `a${index}_${name}`;
-    const institutionId = f("financialInstitutionId");
-    const institution = getTtFinancialInstitutionById(institutionId);
-    const otherName = f("otherBankName");
-    if (!institution && institutionId !== OTHER_FINANCIAL_INSTITUTION_ID) fieldErrors[key("financialInstitutionId")] = "Choose the bank.";
-    if (institutionId === OTHER_FINANCIAL_INSTITUTION_ID && !otherName) fieldErrors[key("otherBankName")] = "Enter the bank's name.";
-    const holder = f("accountHolderName");
-    if (!holder) fieldErrors[key("accountHolderName")] = "Enter the name on the account.";
-    const accountType = f("accountType");
-    if (!(ACCOUNT_TYPES as readonly string[]).includes(accountType)) fieldErrors[key("accountType")] = "Choose the account type.";
-    const number = validateBankAccountNumber(f("accountNumber"), f("accountNumberConfirm"));
-    if (!number.ok) fieldErrors[key("accountNumber")] = number.message;
-    const isPrimary = index === 0;
-    const amountText = f("fixedAmount").replace(/,/g, "");
-    const fixedAmount = isPrimary ? null : amountText ? Number(amountText) : NaN;
-    if (!isPrimary && (!Number.isFinite(fixedAmount) || (fixedAmount ?? 0) <= 0)) fieldErrors[key("fixedAmount")] = "Enter the amount for this account each pay.";
-    if (!number.ok || fieldErrors[key("financialInstitutionId")] || fieldErrors[key("otherBankName")]) continue;
-    const encrypted = encryptAccountNumber(number.value);
-    if (!encrypted) return { status: "error", message: "The account number could not be stored securely. Contact payroll." };
-    accounts.push({
-      financialInstitutionId: institution?.id ?? OTHER_FINANCIAL_INSTITUTION_ID,
-      bankName: institution?.name ?? otherName,
-      routingNumber: institution?.routingCode ?? null,
-      branchName: f("branchName") || null,
-      accountHolderName: holder,
-      accountType: accountType as BankRequestValues["accountType"],
-      accountNumber: encrypted,
-      accountNumberLastFour: number.value.slice(-4),
-      isPrimary,
-      fixedAmount: isPrimary ? null : fixedAmount,
-    });
+  if (mode === "REPLACE" && current.length > 0 && !target) fieldErrors.targetAccountId = "Choose the account you want to change.";
+  const f = (name: string) => text(formData, `a0_${name}`).trim();
+  // Only banks with a routing code can be paid by bank transfer.
+  const institution = await prisma.financialInstitution.findFirst({
+    where: { id: f("financialInstitutionId"), isActive: true, archivedAt: null, isSelectableForEmployees: true, routingCode: { not: null } },
+    select: { id: true, displayName: true, routingCode: true },
+  });
+  if (!institution?.routingCode) fieldErrors.a0_financialInstitutionId = "Choose the bank.";
+  const holder = f("accountHolderName");
+  if (!holder) fieldErrors.a0_accountHolderName = "Enter the name on the account.";
+  const accountType = f("accountType");
+  if (!(ACCOUNT_TYPES as readonly string[]).includes(accountType)) fieldErrors.a0_accountType = "Choose the account type.";
+  const number = validateBankAccountNumber(f("accountNumber"), f("accountNumberConfirm"));
+  if (!number.ok) fieldErrors.a0_accountNumber = number.message;
+  // Amount: required to add an account; optional when changing an extra account (keeps its amount).
+  const amountText = f("fixedAmount").replace(/,/g, "");
+  const fixedAmount = amountText ? Number(amountText) : null;
+  const needsAmount = mode === "ADD" && current.length > 0;
+  if ((needsAmount && fixedAmount === null) || (fixedAmount !== null && (!Number.isFinite(fixedAmount) || fixedAmount <= 0 || Math.round(fixedAmount * 100) !== fixedAmount * 100))) {
+    fieldErrors.a0_fixedAmount = "Enter the amount each pay (for example 250.00).";
   }
   const document = formData.get("document");
   const documentFile = document instanceof File && document.size > 0 ? document : null;
   if (!documentFile) fieldErrors.document = "Attach a document from your bank showing the account (a bank letter or void cheque).";
-  if (Object.keys(fieldErrors).length) {
+  if (Object.keys(fieldErrors).length || !number.ok || !institution) {
     return { status: "error", message: "Check the highlighted fields.", fieldErrors };
   }
-  const splitProblem = validateBankSplit(accounts);
-  if (splitProblem) return { status: "error", message: splitProblem };
-  if (accounts.length > 1) {
+  const plan = planBankChange(current, { mode, target, account: { fixedAmount: target?.isPrimary ? null : fixedAmount } });
+  if (!plan.ok) return { status: "error", message: plan.message };
+  if (plan.accounts.length > 1) {
     const [multiple, split, fixed] = await Promise.all([
       isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.MULTIPLE_EMPLOYEE_BANK_ACCOUNTS_ENABLED),
       isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.SPLIT_DEPOSIT_ENABLED),
@@ -334,6 +323,20 @@ export async function submitBankChangeRequest(
     ]);
     if (!multiple || !split || !fixed) return { status: "error", message: "Paying into more than one account is switched off. Ask payroll." };
   }
+  const encrypted = encryptAccountNumber(number.value);
+  if (!encrypted) return { status: "error", message: "The account number could not be stored securely. Contact payroll." };
+  const newAccount: BankRequestAccount = {
+    financialInstitutionId: institution.id,
+    bankName: institution.displayName,
+    routingNumber: institution.routingCode,
+    branchName: f("branchName") || null,
+    accountHolderName: holder,
+    accountType: accountType as BankRequestValues["accountType"],
+    accountNumber: encrypted,
+    accountNumberLastFour: number.value.slice(-4),
+    isPrimary: mode === "REPLACE" ? (target?.isPrimary ?? true) : current.length === 0,
+    fixedAmount: mode === "REPLACE" ? (target?.isPrimary ? null : (fixedAmount ?? target?.fixedAmount ?? null)) : current.length === 0 ? null : fixedAmount,
+  };
   let stored: Awaited<ReturnType<typeof storeUploadedFile>>;
   try {
     stored = await storeUploadedFile({
@@ -350,15 +353,13 @@ export async function submitBankChangeRequest(
   } catch (error) {
     return { status: "error", message: error instanceof Error ? error.message : "The document could not be saved.", fieldErrors: { document: "Use a PDF or photo up to 10 MB." } };
   }
-  const values = accounts[0]!;
-  const summary = accounts.map((a) => `${a.bankName} ••••${a.accountNumberLastFour} (${bankShareLabel(a)})`).join(", ");
-  const changes: BankRequestChanges = { version: 2, accounts };
-
-  const current = await prisma.employeeBankAccount.findMany({
-    where: { employeeId: employee.id, isActive: true },
-    select: { bankName: true, accountNumberLastFour: true, isPrimary: true },
-    orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
-  });
+  const values = newAccount;
+  const share = bankShareLabel(newAccount);
+  const summary =
+    mode === "ADD"
+      ? `add ${newAccount.bankName} ••••${newAccount.accountNumberLastFour} (${share})`
+      : `${target ? `replace ${target.bankName} ••••${target.last4} with` : "use"} ${newAccount.bankName} ••••${newAccount.accountNumberLastFour} (${share})`;
+  const changes: BankChangeRequest = { version: 3, mode, target, account: newAccount };
 
   const now = new Date();
   const holidays = await loadHolidaySet(employee.organizationId, now);
@@ -377,7 +378,7 @@ export async function submitBankChangeRequest(
         documentFileName: stored.fileName,
         documentMimeType: stored.mimeType,
         documentSize: stored.fileSize,
-        previousValues: current.map((row) => ({ bankName: row.bankName, last4: row.accountNumberLastFour })),
+        previousValues: current.map((row) => ({ bankName: row.bankName, last4: row.last4, share: bankShareLabel(row) })),
         note,
         requestedByUserId: actor.userId,
         availableFrom,
@@ -390,9 +391,11 @@ export async function submitBankChangeRequest(
       action: "CREATE",
       entityType: "EmployeeChangeRequest",
       entityId: created.id,
-      description: `Employee ${employee.employeeNumber} asked to change their pay accounts: ${summary}.`,
+      description: `Employee ${employee.employeeNumber} asked to ${summary}.`,
       newValues: {
-        accounts: accounts.map((a) => ({ bankName: a.bankName, last4: a.accountNumberLastFour, share: bankShareLabel(a) })),
+        mode,
+        account: { bankName: values.bankName, last4: values.accountNumberLastFour, share },
+        replaces: target ? { bankName: target.bankName, last4: target.last4 } : null,
         availableFrom: availableFrom.toISOString(),
         document: stored.fileName,
       },
@@ -406,7 +409,7 @@ export async function submitBankChangeRequest(
     type: "profile_changes",
     userIds: [actor.userId],
     title: "Bank account change requested",
-    message: `A change of your pay account${accounts.length > 1 ? "s" : ""} to ${summary} was requested. If this wasn't you, withdraw it on My Profile and tell HR straight away.`,
+    message: `A request to ${summary} was sent. If this wasn't you, withdraw it on My Profile and tell HR straight away.`,
     actionUrl: "/me",
     relatedType: "EmployeeChangeRequest",
     relatedId: request.id,
@@ -424,7 +427,7 @@ export async function submitBankChangeRequest(
     exceptUserIds: [actor.userId],
     exceptEmployeeId: employee.id,
     title: "Bank account change to review",
-    message: `${employee.firstName} ${employee.lastName} asked to be paid to ${summary}. It can be approved from ${availableFrom.toLocaleDateString("en-TT", { timeZone: "America/Port_of_Spain", day: "numeric", month: "short" })}.`,
+    message: `${employee.firstName} ${employee.lastName} asked to ${summary}. It can be approved from ${availableFrom.toLocaleDateString("en-TT", { timeZone: "America/Port_of_Spain", day: "numeric", month: "short" })}.`,
     actionUrl: "/payroll/bank-changes",
     requestId: request.id,
   });
@@ -466,6 +469,17 @@ export async function withdrawChangeRequest(
   if (updated !== 1) return { status: "error", message: "This request can no longer be withdrawn." };
   revalidateAll(employee.id);
   return { status: "success", message: "Request withdrawn." };
+}
+
+/** Institution ids for bank accounts: an id as-is, a catalogue key looked up, "other" as none. */
+async function resolveInstitutionIds(tx: Prisma.TransactionClient, values: string[]): Promise<(string | null)[]> {
+  const wanted = values.filter((v) => v && v !== OTHER_FINANCIAL_INSTITUTION_ID);
+  if (!wanted.length) return values.map(() => null);
+  const rows = await tx.financialInstitution.findMany({
+    where: { OR: [{ id: { in: wanted } }, { catalogKey: { in: wanted } }] },
+    select: { id: true, catalogKey: true },
+  });
+  return values.map((v) => rows.find((r) => r.id === v || r.catalogKey === v)?.id ?? null);
 }
 
 /** HR (personal) or payroll (bank) approves or rejects. */
@@ -556,13 +570,62 @@ export async function decideChangeRequest(
       }
 
       if (decision === "APPROVE" && request.kind === "BANK") {
-        // The request lists the whole new setup (one or several accounts); it replaces the current one.
-        const requested = bankRequestAccounts(request.changes);
+        // Build the full new setup. Change-or-add requests (v3) apply to the
+        // accounts on file now; older requests list the whole setup.
+        type SetupRow = BankRequestAccount & { plainNumber: string };
+        let requested: SetupRow[];
+        if (isBankChangeRequest(request.changes)) {
+          const change = request.changes;
+          const onFile = await tx.employeeBankAccount.findMany({
+            where: { employeeId: employee.id, isActive: true },
+            orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+            include: { allocations: { where: { isActive: true }, select: { fixedAmount: true, receivesRemainder: true }, take: 1 } },
+          });
+          const current = onFile.map((row) => {
+            const allocation = row.allocations[0];
+            const isPrimary = row.isPrimary || Boolean(allocation?.receivesRemainder);
+            return { id: row.id, bankName: row.bankName, last4: row.accountNumberLastFour, isPrimary, fixedAmount: isPrimary || allocation?.fixedAmount == null ? null : Number(allocation.fixedAmount) };
+          });
+          const plan = planBankChange(current, { mode: change.mode, target: change.target, account: { fixedAmount: change.account.fixedAmount } });
+          if (!plan.ok) throw new Error(plan.message);
+          requested = plan.accounts.map((planned) => {
+            if (planned.source === "new") {
+              const plain = decryptAccountNumber(change.account.accountNumber);
+              if (!plain) throw new Error("The requested account number could not be read. Ask the employee to send it again.");
+              return { ...change.account, isPrimary: planned.isPrimary, fixedAmount: planned.fixedAmount, plainNumber: plain };
+            }
+            const row = onFile.find((r) => r.id === planned.id)!;
+            const plain = decryptAccountNumber(row.accountNumber);
+            if (!plain) throw new Error(`The saved account ${row.bankName} ••••${row.accountNumberLastFour} could not be read. Update it on the payroll profile.`);
+            return {
+              financialInstitutionId: row.financialInstitutionId ?? OTHER_FINANCIAL_INSTITUTION_ID,
+              bankName: row.bankName,
+              routingNumber: row.routingNumber,
+              branchName: row.branchName,
+              accountHolderName: row.accountHolderName ?? "",
+              accountType: row.accountType as BankRequestValues["accountType"],
+              accountNumber: row.accountNumber,
+              accountNumberLastFour: row.accountNumberLastFour,
+              isPrimary: planned.isPrimary,
+              fixedAmount: planned.fixedAmount,
+              plainNumber: plain,
+            };
+          });
+        } else {
+          requested = bankRequestAccounts(request.changes).map((account) => {
+            const plain = decryptAccountNumber(account.accountNumber);
+            if (!plain) throw new Error("A requested account number could not be read. Ask the employee to send it again.");
+            return { ...account, plainNumber: plain };
+          });
+        }
         if (!requested.length) throw new Error("This request has no account to apply. Ask the employee to send it again.");
         const splitProblem = validateBankSplit(requested);
         if (splitProblem) throw new Error(splitProblem);
-        const plainNumbers = requested.map((account) => decryptAccountNumber(account.accountNumber));
-        if (plainNumbers.some((value) => !value)) throw new Error("A requested account number could not be read. Ask the employee to send it again.");
+        // Older requests carry the bank's catalogue key ("fcb"); accounts link by the institution's id.
+        const institutionIds = await resolveInstitutionIds(
+          tx,
+          requested.map((a) => a.financialInstitutionId),
+        );
         const [split, fixed, percentage, remainder, multiple] = await Promise.all([
           isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.SPLIT_DEPOSIT_ENABLED),
           isPayrollBankingFeatureEnabled(PAYROLL_BANKING_FEATURE_FLAGS.FIXED_AMOUNT_ALLOCATION_ENABLED),
@@ -576,11 +639,11 @@ export async function decideChangeRequest(
           createdByUserId: actor.userId,
           changeReason: `Employee request approved by payroll (${request.id})`,
           accounts: requested.map((account, index) => ({
-            financialInstitutionId: account.financialInstitutionId === OTHER_FINANCIAL_INSTITUTION_ID ? null : account.financialInstitutionId,
+            financialInstitutionId: institutionIds[index] ?? null,
             bankName: account.bankName,
             branchName: account.branchName,
             routingNumber: account.routingNumber,
-            accountNumber: plainNumbers[index]!,
+            accountNumber: account.plainNumber,
             accountName: account.accountHolderName,
             accountType: account.accountType,
             settlementMethod: "ACH" as const,

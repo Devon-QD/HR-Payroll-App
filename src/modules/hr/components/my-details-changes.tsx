@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, type ReactNode } from "react";
-import { Landmark, Paperclip, PencilLine, Plus, Trash2 } from "lucide-react";
+import { Landmark, Paperclip, PencilLine, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -27,13 +27,7 @@ import {
   withdrawChangeRequest,
 } from "@/src/modules/hr/actions/employee-change-requests";
 import type { ChangeRequestRow, MyChangeRequests } from "@/src/modules/hr/data/get-employee-change-requests";
-import { MAX_BANK_REQUEST_ACCOUNTS } from "@/src/modules/hr/lib/employee-change-request";
-import { ID_TYPE_LABELS, ID_TYPES } from "@/src/modules/hr/lib/employee-change-request";
-import {
-  formatTtFinancialInstitutionLabel,
-  getTtFinancialInstitutionsGrouped,
-  OTHER_FINANCIAL_INSTITUTION_ID,
-} from "@/src/modules/payroll/lib/tt-financial-institutions";
+import { ID_TYPE_LABELS, ID_TYPES, MAX_BANK_REQUEST_ACCOUNTS } from "@/src/modules/hr/lib/employee-change-request";
 
 const idle: ChangeRequestFormState = { status: "idle", message: "" };
 const selectClass =
@@ -207,123 +201,111 @@ function PersonalDialog({ data, open, onOpenChange }: { data: MyChangeRequests; 
   );
 }
 
-function BankAccountFields({ index, errors, onRemove }: { index: number; errors: Record<string, string>; onRemove?: () => void }) {
-  const [institution, setInstitution] = useState("");
-  const id = (name: string) => `a${index}_${name}`;
-  const main = index === 0;
-  return (
-    <fieldset className="space-y-3 rounded-xl border border-border p-3" data-testid={`bank-account-${index}`}>
-      <legend className="flex w-full items-center justify-between px-1 text-sm font-semibold text-heading">
-        {main ? "Main account (gets the rest of your pay)" : `Account ${index + 1}`}
-        {onRemove ? (
-          <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove account ${index + 1}`} onClick={onRemove}>
-            <Trash2 />
-          </Button>
-        ) : null}
-      </legend>
-      {main ? null : (
-        <Field id={id("fixedAmount")} label="Amount each pay" error={errors[id("fixedAmount")]}>
-          <Input id={id("fixedAmount")} name={id("fixedAmount")} inputMode="decimal" placeholder="500.00" />
-        </Field>
-      )}
-      <Field id={id("financialInstitutionId")} label="Bank" error={errors[id("financialInstitutionId")]}>
-        <select
-          id={id("financialInstitutionId")}
-          name={id("financialInstitutionId")}
-          className={selectClass}
-          value={institution}
-          onChange={(event) => setInstitution(event.target.value)}
-        >
-          <option value="">Choose the bank</option>
-          {getTtFinancialInstitutionsGrouped().map((group) => (
-            <optgroup key={group.categoryId} label={group.label}>
-              {group.institutions.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {formatTtFinancialInstitutionLabel(row)}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-          <option value={OTHER_FINANCIAL_INSTITUTION_ID}>Other</option>
-        </select>
-      </Field>
-      {institution === OTHER_FINANCIAL_INSTITUTION_ID ? (
-        <Field id={id("otherBankName")} label="Bank name" error={errors[id("otherBankName")]}>
-          <Input id={id("otherBankName")} name={id("otherBankName")} />
-        </Field>
-      ) : null}
-      <Field id={id("branchName")} label="Branch (optional)">
-        <Input id={id("branchName")} name={id("branchName")} />
-      </Field>
-      <Field id={id("accountHolderName")} label="Name on the account" error={errors[id("accountHolderName")]}>
-        <Input id={id("accountHolderName")} name={id("accountHolderName")} />
-      </Field>
-      <Field id={id("accountType")} label="Account type" error={errors[id("accountType")]}>
-        <select id={id("accountType")} name={id("accountType")} className={selectClass} defaultValue="SAVINGS">
-          <option value="SAVINGS">Savings</option>
-          <option value="CHEQUING">Chequing</option>
-          <option value="CURRENT">Current</option>
-          <option value="CREDIT_UNION_SHARES">Credit union shares</option>
-          <option value="OTHER">Other</option>
-        </select>
-      </Field>
-      <Field id={id("accountNumber")} label="Account number" error={errors[id("accountNumber")]}>
-        <Input id={id("accountNumber")} name={id("accountNumber")} inputMode="numeric" autoComplete="off" />
-      </Field>
-      <Field id={id("accountNumberConfirm")} label="Account number again">
-        <Input id={id("accountNumberConfirm")} name={id("accountNumberConfirm")} inputMode="numeric" autoComplete="off" />
-      </Field>
-    </fieldset>
-  );
-}
-
-function BankDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function BankDialog({
+  mode,
+  data,
+  open,
+  onOpenChange,
+}: {
+  mode: "REPLACE" | "ADD";
+  data: MyChangeRequests;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [state, action, pending] = useActionState(submitBankChangeRequest, idle);
-  // Stable keys so removing an account keeps the others' typed values.
-  const [keys, setKeys] = useState<number[]>([0]);
-  const [nextKey, setNextKey] = useState(1);
+  const accounts = data.payAccounts;
+  const [targetId, setTargetId] = useState(accounts[0]?.id ?? "");
   useToastOnResult(state, () => onOpenChange(false));
   const errors = state.fieldErrors ?? {};
+  const target = accounts.find((a) => a.id === targetId) ?? null;
+  const adding = mode === "ADD" && accounts.length > 0;
+  const setUp = accounts.length === 0;
+  const groups = [...new Set(data.banks.map((b) => b.group))];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Change the accounts you&apos;re paid into</DialogTitle>
+          <DialogTitle>{setUp ? "Set up the account you're paid into" : adding ? "Add another account" : "Change an account"}</DialogTitle>
           <DialogDescription>
-            Payroll approves it after 3 working days, so you can stop a change you didn&apos;t make. You&apos;re paid to
-            your current account until then. To split your pay, add another account and the amount it gets each pay; the
-            main account gets the rest.
+            {adding
+              ? "Keep your current accounts and send a fixed amount to a new one each pay. Your main account still gets the rest."
+              : setUp
+                ? "Your whole pay goes to this account."
+                : "Replace one of your accounts with a new one. Your other accounts stay as they are."}{" "}
+            Payroll approves it after 3 working days, so you can stop a change you didn&apos;t make.
           </DialogDescription>
         </DialogHeader>
         <form action={action} className="space-y-3" data-testid="bank-change-form" encType="multipart/form-data">
-          <input type="hidden" name="accountCount" value={keys.length} />
-          {keys.map((key, index) => (
-            <BankAccountFields
-              key={key}
-              index={index}
-              errors={errors}
-              onRemove={index === 0 ? undefined : () => setKeys((list) => list.filter((k) => k !== key))}
-            />
-          ))}
-          {keys.length < MAX_BANK_REQUEST_ACCOUNTS ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setKeys((list) => [...list, nextKey]);
-                setNextKey((k) => k + 1);
-              }}
-              data-testid="add-bank-account"
-            >
-              <Plus />
-              Add another account
-            </Button>
+          <input type="hidden" name="mode" value={mode} />
+          {mode === "REPLACE" && accounts.length > 0 ? (
+            <fieldset className="space-y-2" data-testid="bank-change-target">
+              <legend className="text-sm font-medium">Which account are you changing?</legend>
+              {accounts.map((a) => (
+                <label key={a.id} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm">
+                  <input type="radio" name="targetAccountId" value={a.id} checked={targetId === a.id} onChange={() => setTargetId(a.id)} className="size-4" />
+                  <span>
+                    {a.bankName} ••••{a.last4}{" "}
+                    <span className="text-muted-foreground">({a.isPrimary ? "main account, rest of pay" : `${(a.fixedAmount ?? 0).toFixed(2)} each pay`})</span>
+                  </span>
+                </label>
+              ))}
+              {errors.targetAccountId ? <p className="text-xs text-destructive">{errors.targetAccountId}</p> : null}
+            </fieldset>
           ) : null}
+          {adding || (mode === "REPLACE" && target && !target.isPrimary) ? (
+            <Field id="a0_fixedAmount" label={adding ? "Amount each pay" : "Amount each pay (leave empty to keep the same)"} error={errors.a0_fixedAmount}>
+              <Input
+                id="a0_fixedAmount"
+                name="a0_fixedAmount"
+                inputMode="decimal"
+                placeholder={adding ? "250.00" : (target?.fixedAmount ?? 0).toFixed(2)}
+                required={adding}
+              />
+            </Field>
+          ) : null}
+          <p className="text-sm font-medium text-heading">{adding ? "The new account" : setUp ? "Your account" : "The new account"}</p>
+          <Field id="a0_financialInstitutionId" label="Bank" error={errors.a0_financialInstitutionId}>
+            <select id="a0_financialInstitutionId" name="a0_financialInstitutionId" className={selectClass} defaultValue="" required>
+              <option value="">Choose the bank</option>
+              {groups.map((group) => (
+                <optgroup key={group} label={group}>
+                  {data.banks
+                    .filter((b) => b.group === group)
+                    .map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+            <span className="mt-1 block text-xs text-muted-foreground">Only banks payroll can pay by transfer are listed. Bank not here? Ask payroll.</span>
+          </Field>
+          <Field id="a0_branchName" label="Branch (optional)">
+            <Input id="a0_branchName" name="a0_branchName" />
+          </Field>
+          <Field id="a0_accountHolderName" label="Name on the account" error={errors.a0_accountHolderName}>
+            <Input id="a0_accountHolderName" name="a0_accountHolderName" />
+          </Field>
+          <Field id="a0_accountType" label="Account type" error={errors.a0_accountType}>
+            <select id="a0_accountType" name="a0_accountType" className={selectClass} defaultValue="SAVINGS">
+              <option value="SAVINGS">Savings</option>
+              <option value="CHEQUING">Chequing</option>
+              <option value="CURRENT">Current</option>
+              <option value="CREDIT_UNION_SHARES">Credit union shares</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </Field>
+          <Field id="a0_accountNumber" label="Account number" error={errors.a0_accountNumber}>
+            <Input id="a0_accountNumber" name="a0_accountNumber" inputMode="numeric" autoComplete="off" />
+          </Field>
+          <Field id="a0_accountNumberConfirm" label="Account number again">
+            <Input id="a0_accountNumberConfirm" name="a0_accountNumberConfirm" inputMode="numeric" autoComplete="off" />
+          </Field>
           <Field id="bankDocument" label="Supporting document" error={errors.document}>
             <Input id="bankDocument" name="document" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required />
             <span className="mt-1 block text-xs text-muted-foreground">
-              A bank letter, statement header or void cheque showing your name and account number{keys.length > 1 ? " (one document can cover all the accounts)" : ""}. PDF or photo, up to 10 MB.
+              A bank letter, statement header or void cheque showing your name and the new account number. PDF or photo, up to 10 MB.
             </span>
           </Field>
           <Field id="bankNote" label="Note for payroll (optional)">
@@ -380,7 +362,7 @@ export function ChangeLines({ row }: { row: ChangeRequestRow }) {
 
 /** My Profile: update contacts, ask for personal or bank changes, follow your requests. */
 export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
-  const [openDialog, setOpenDialog] = useState<"contacts" | "personal" | "bank" | null>(null);
+  const [openDialog, setOpenDialog] = useState<"contacts" | "personal" | "bank-change" | "bank-add" | null>(null);
   const pendingKinds = new Set(data.requests.filter((row) => row.status === "PENDING").map((row) => row.kind));
   const primary = data.payAccounts.find((row) => row.isPrimary) ?? data.payAccounts[0];
 
@@ -403,19 +385,48 @@ export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setOpenDialog("bank")}
+            onClick={() => setOpenDialog("bank-change")}
             disabled={pendingKinds.has("BANK")}
             title={pendingKinds.has("BANK") ? "You already have a bank change waiting for payroll." : undefined}
+            data-testid="bank-change-account"
           >
-            Change bank account
+            <Landmark />
+            {data.payAccounts.length ? "Change an account" : "Set up pay account"}
           </Button>
+          {data.payAccounts.length ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setOpenDialog("bank-add")}
+              disabled={pendingKinds.has("BANK") || data.payAccounts.length >= MAX_BANK_REQUEST_ACCOUNTS}
+              title={
+                pendingKinds.has("BANK")
+                  ? "You already have a bank change waiting for payroll."
+                  : data.payAccounts.length >= MAX_BANK_REQUEST_ACCOUNTS
+                    ? `You can be paid into at most ${MAX_BANK_REQUEST_ACCOUNTS} accounts.`
+                    : undefined
+              }
+              data-testid="bank-add-account"
+            >
+              <Plus />
+              Add another account
+            </Button>
+          ) : null}
         </div>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Landmark className="size-4" aria-hidden />
           {primary ? (
-            <span>
-              Paid to <span className="font-medium text-foreground">{primary.bankName} ••••{primary.last4}</span>
-              {data.payAccounts.length > 1 ? ` and ${data.payAccounts.length - 1} more account${data.payAccounts.length > 2 ? "s" : ""}` : ""}
+            <span data-testid="my-pay-accounts">
+              Paid to{" "}
+              {data.payAccounts.map((a, i) => (
+                <span key={a.id}>
+                  {i > 0 ? ", " : ""}
+                  <span className="font-medium text-foreground">
+                    {a.bankName} ••••{a.last4}
+                  </span>{" "}
+                  ({a.isPrimary ? "rest of pay" : `${(a.fixedAmount ?? 0).toFixed(2)} each pay`})
+                </span>
+              ))}
             </span>
           ) : (
             <span>No pay account on file.</span>
@@ -461,7 +472,8 @@ export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
 
       <ContactDialog data={data} open={openDialog === "contacts"} onOpenChange={(open) => setOpenDialog(open ? "contacts" : null)} />
       <PersonalDialog data={data} open={openDialog === "personal"} onOpenChange={(open) => setOpenDialog(open ? "personal" : null)} />
-      <BankDialog open={openDialog === "bank"} onOpenChange={(open) => setOpenDialog(open ? "bank" : null)} />
+      <BankDialog key="bank-change" mode="REPLACE" data={data} open={openDialog === "bank-change"} onOpenChange={(open) => setOpenDialog(open ? "bank-change" : null)} />
+      <BankDialog key="bank-add" mode="ADD" data={data} open={openDialog === "bank-add"} onOpenChange={(open) => setOpenDialog(open ? "bank-add" : null)} />
     </CalmCard>
   );
 }

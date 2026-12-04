@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import {
   bankRequestAccounts,
   bankShareLabel,
+  isBankChangeRequest,
+  type CurrentPayAccount,
   FIELD_LABELS,
   ID_TYPE_LABELS,
   type IdType,
@@ -47,6 +49,22 @@ function linesFor(
       from: displayValue(field as PersonalField, change?.from ?? null, reveal),
       to: displayValue(field as PersonalField, change?.to ?? null, reveal),
     }));
+  }
+  if (isBankChangeRequest(changes)) {
+    const account = changes.account;
+    const share = changes.mode === "ADD" ? bankShareLabel({ isPrimary: false, fixedAmount: account.fixedAmount }) : changes.target ? bankShareLabel({ isPrimary: changes.target.isPrimary, fixedAmount: account.fixedAmount ?? changes.target.fixedAmount }) : "rest of pay";
+    return [
+      changes.mode === "ADD"
+        ? { label: "Add an account", from: null, to: `${account.bankName} ••••${account.accountNumberLastFour} (${share})` }
+        : {
+            label: "Change an account",
+            from: changes.target ? `${changes.target.bankName} ••••${changes.target.last4}` : null,
+            to: `${account.bankName} ••••${account.accountNumberLastFour} (${share})`,
+          },
+      { label: "Name on account", from: null, to: account.accountHolderName },
+      { label: "Account type", from: null, to: account.accountType.replaceAll("_", " ").toLowerCase() },
+      ...(account.branchName ? [{ label: "Branch", from: null, to: account.branchName }] : []),
+    ];
   }
   const accounts = bankRequestAccounts(changes);
   const before = Array.isArray(previousValues)
@@ -100,7 +118,9 @@ async function toRows(requests: RequestRecord[], reveal: boolean): Promise<Chang
 
 export type MyChangeRequests = {
   requests: ChangeRequestRow[];
-  payAccounts: Array<{ bankName: string; last4: string; isPrimary: boolean }>;
+  payAccounts: CurrentPayAccount[];
+  /** Banks staff can choose: active, selectable, and with a routing code (added later = listed later). */
+  banks: PayBankOption[];
   contacts: {
     phone: string | null;
     emergencyContactName: string | null;
@@ -120,17 +140,15 @@ export async function getMyChangeRequests(employeeId: string): Promise<MyChangeR
       orderBy: [{ createdAt: "desc" }],
       take: 10,
     }),
-    prisma.employeeBankAccount.findMany({
-      where: { employeeId, isActive: true },
-      orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
-      select: { bankName: true, accountNumberLastFour: true, isPrimary: true },
-    }),
+    loadCurrentPayAccounts(employeeId),
   ]);
+  const banks = await loadPayBankOptions();
   const rows = await toRows(requests, false);
   rows.sort((a, b) => Number(b.status === "PENDING") - Number(a.status === "PENDING"));
   return {
     requests: rows,
-    payAccounts: accounts.map((row) => ({ bankName: row.bankName, last4: row.accountNumberLastFour, isPrimary: row.isPrimary })),
+    payAccounts: accounts,
+    banks,
     contacts: {
       phone: employee.phone,
       emergencyContactName: employee.emergencyContactName,
@@ -174,4 +192,49 @@ export async function getChangeRequestQueue(organizationId: string, kind: "PERSO
 
 export async function countPendingChangeRequests(organizationId: string, kind: "PERSONAL" | "BANK"): Promise<number> {
   return prisma.employeeChangeRequest.count({ where: { organizationId, kind, status: "PENDING" } });
+}
+
+export type PayBankOption = { id: string; name: string; group: string };
+
+const INSTITUTION_GROUP: Record<string, string> = {
+  COMMERCIAL_BANK: "Banks",
+  CREDIT_UNION: "Credit unions",
+};
+
+/** Banks with a routing code (ACH needs it), for the bank change form. */
+export async function loadPayBankOptions(): Promise<PayBankOption[]> {
+  const rows = await prisma.financialInstitution.findMany({
+    where: { isActive: true, archivedAt: null, isSelectableForEmployees: true, routingCode: { not: null } },
+    select: { id: true, displayName: true, institutionType: true, routingCode: true },
+    orderBy: { displayName: "asc" },
+  });
+  return rows
+    .filter((row) => row.routingCode && row.routingCode.trim())
+    .map((row) => ({ id: row.id, name: row.displayName, group: INSTITUTION_GROUP[row.institutionType] ?? "Other institutions" }));
+}
+
+/** The accounts the employee is paid into now, with each extra account's fixed amount. */
+export async function loadCurrentPayAccounts(employeeId: string): Promise<CurrentPayAccount[]> {
+  const accounts = await prisma.employeeBankAccount.findMany({
+    where: { employeeId, isActive: true },
+    orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+    select: {
+      id: true,
+      bankName: true,
+      accountNumberLastFour: true,
+      isPrimary: true,
+      allocations: { where: { isActive: true }, select: { fixedAmount: true, receivesRemainder: true }, take: 1 },
+    },
+  });
+  return accounts.map((row) => {
+    const allocation = row.allocations[0];
+    const isPrimary = row.isPrimary || Boolean(allocation?.receivesRemainder);
+    return {
+      id: row.id,
+      bankName: row.bankName,
+      last4: row.accountNumberLastFour,
+      isPrimary,
+      fixedAmount: isPrimary || allocation?.fixedAmount == null ? null : Number(allocation.fixedAmount),
+    };
+  });
 }
