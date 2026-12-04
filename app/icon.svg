@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!--
+    PLACEHOLDER — not the Inverted Edge logo.
+    Replace this file with the original Inverted Edge company logo (SVG),
+    unchanged, then set productBrand.markIsPlaceholder = false
+    (src/config/brand.ts) and re-run scripts/brand/build-icons.sh.
+  -->
+  <title>Logo placeholder</title>
+  <rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#8a8f98" stroke-width="3" stroke-dasharray="6 5"/>
+  <text x="32" y="37" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#8a8f98">LOGO</text>
+</svg>

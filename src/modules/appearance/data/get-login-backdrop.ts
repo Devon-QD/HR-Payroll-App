@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { mixHexToward } from "@/src/modules/appearance/lib/login-colours";
 import { APP_AREAS, matchAreaColour, type AppArea } from "@/src/lib/theme/area-colours";
-import { getThemePalette } from "@/src/lib/theme/palettes";
+import { DEFAULT_THEME_PALETTE, getThemePalette } from "@/src/lib/theme/palettes";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { loadAreaColours } from "@/src/modules/appearance/data/get-area-colours";
 import { loadOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
@@ -46,7 +46,7 @@ export type LoginLook = {
  * before anyone signs in: its colour, matched area colours and backdrop.
  */
 export async function getLoginLook(): Promise<LoginLook> {
-  const fallbackBrand = getThemePalette("trust").primary;
+  const fallbackBrand = getThemePalette(DEFAULT_THEME_PALETTE).primary;
   const organizationId = await resolvePublicOrganizationId().catch(() => null);
   if (!organizationId) {
     return {

@@ -5,7 +5,8 @@ import { headers } from "next/headers";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
-import { buildDescription, buildLabel } from "@/src/config/app.config";
+import { EdgeConnectLockup } from "@/src/components/brand/edgeconnect-lockup";
+import { ProductSignature } from "@/src/components/brand/product-signature";
 import { LoginForm } from "@/src/modules/auth/components/login-form";
 import { LoginIllustration } from "@/src/modules/auth/components/login-illustration";
 import { getLoginBranding } from "@/src/modules/admin/data/get-application-chrome";
@@ -141,13 +142,11 @@ export default async function LoginPage() {
               Privacy notice
             </Link>
           </p>
-          <p
-            className="mt-2 text-center font-mono text-xs text-muted-foreground"
-            title={buildDescription()}
-            data-testid="build-label"
-          >
-            {buildLabel()}
-          </p>
+          {/* EdgeConnect product brand + footer (the organisation's own logo stays above). */}
+          <div className="ec-on-light ec-rule-light mt-8 flex flex-col items-center gap-3 border-t pt-6">
+            <EdgeConnectLockup size="sm" />
+            <ProductSignature />
+          </div>
         </div>
       </main>
     </div>

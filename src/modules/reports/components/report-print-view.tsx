@@ -4,6 +4,7 @@ import { Printer, X } from "lucide-react";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DocumentBrandFooter } from "@/src/components/brand/document-brand-footer";
 import { closePrintView } from "@/src/lib/close-print-view";
 
 type ReportPrintViewProps = {
@@ -88,6 +89,8 @@ export function ReportPrintView({
         </header>
 
         {children}
+
+        <DocumentBrandFooter />
       </div>
     </div>
   );

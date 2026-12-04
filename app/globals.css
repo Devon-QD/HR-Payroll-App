@@ -27,12 +27,20 @@
   --font-heading: "Segoe UI Variable Display", "Segoe UI Variable", var(--font-inter),
     "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 
-  /* Palette — Trust Blue (default) */
-  --palette-primary: #3563d9;
-  --palette-primary-hover: #284fba;
-  --palette-tint: #eaf0ff;
-  --palette-canvas: #f6f8fc;
-  --palette-heading: #172b4d;
+  /* Palette — EdgeConnect Violet (default; Inverted Edge brand colour) */
+  --palette-primary: #4f1bf0;
+  --palette-primary-hover: #4116c5;
+  --palette-tint: #ede8fe;
+  --palette-canvas: #f8f7fe;
+  --palette-heading: #1e1640;
+
+  /*
+   * EdgeConnect product brand (src/config/brand.ts). Fixed in every
+   * organisation theme: the wordmark is one neutral ink, the violet is the
+   * company colour (the logo file carries its own colour).
+   */
+  --brand-wordmark: #17181c;
+  --brand-violet: #4f1bf0;
 
   /*
    * Neutral frame (owner decision, 3 Dec 2026): the canvas, top bar and
@@ -220,7 +228,14 @@
   }
 }
 
-/* Organisation palettes (light only). Trust Blue is the :root default. */
+/* Organisation palettes (light only). EdgeConnect Violet is the :root default. */
+[data-theme="trust"] {
+  --palette-primary: #3563d9;
+  --palette-primary-hover: #284fba;
+  --palette-tint: #eaf0ff;
+  --palette-canvas: #f6f8fc;
+  --palette-heading: #172b4d;
+}
 [data-theme="emerald"] {
   --palette-primary: #28785b;
   --palette-primary-hover: #206047;
@@ -411,6 +426,7 @@ html:has([data-print-document]) body {
     --mica-wash: transparent;
     --layer: color-mix(in srgb, #ffffff 3%, var(--background));
     --foreground: #e8eaed;
+    --brand-wordmark: #f1f2f4;
     --card: #26272b;
     --card-foreground: #e8eaed;
     --popover: #2c2d31;

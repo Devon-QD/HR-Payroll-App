@@ -1,5 +1,6 @@
 "use client";
 
+import { DocumentBrandFooter } from "@/src/components/brand/document-brand-footer";
 import { Printer, X } from "lucide-react";
 import { useEffect } from "react";
 
@@ -65,6 +66,7 @@ export function AnnualPayeProjectionPrintView({
             projection={projection}
             isMidYearJoiner={isMidYearJoiner}
           />
+          <DocumentBrandFooter />
         </div>
       </div>
     </div>

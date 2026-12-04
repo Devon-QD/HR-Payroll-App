@@ -40,7 +40,7 @@ export async function loadOrgTheme(organizationId: string): Promise<OrgTheme> {
   });
 }
 
-/** Session-scoped theme for the root layout (no session → Trust Blue). */
+/** Session-scoped theme for the root layout (no session → EdgeConnect Violet). */
 export const getOrgTheme = cache(async (): Promise<OrgTheme> => {
   try {
     const organizationId = await getSessionOrganizationId();
@@ -92,7 +92,7 @@ export async function saveOrgThemePalette(input: {
       moduleKey: "ui",
       name: "Colour theme",
       description:
-        "Organisation colour theme (light). One of the six palettes, or custom to keep the existing brand accent.",
+        "Organisation colour theme (light). One of the preset palettes, or custom to keep the existing brand accent.",
       dataType: SettingDataType.JSON,
       value: { palette: input.palette },
       status: ConfigurationStatus.ACTIVE,

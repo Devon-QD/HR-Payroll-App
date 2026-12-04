@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { EdgeConnectLockup } from "@/src/components/brand/edgeconnect-lockup";
+import { productBrand } from "@/src/config/brand";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,6 +84,16 @@ export function AppHeader() {
       <SidebarTrigger
         className="text-foreground -ml-1 size-10 rounded-lg border border-border bg-card opacity-100 shadow-none hover:bg-canvas md:hidden [&_svg]:size-5"
       />
+      {/* Phones: the sidebar (and its brand) is off-screen, so the top bar
+          carries the EdgeConnect mark. */}
+      <Link
+        href="/"
+        className="-mx-1 flex shrink-0 items-center rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] md:hidden"
+        aria-label={`${productBrand.name} home`}
+        data-testid="header-product-brand"
+      >
+        <EdgeConnectLockup size="sm" markOnly />
+      </Link>
 
       {/* Left: where you are. Shares leftover space with the actions so the
           search stays centred. */}

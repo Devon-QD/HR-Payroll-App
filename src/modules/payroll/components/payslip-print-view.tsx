@@ -1,5 +1,6 @@
 "use client";
 
+import { DocumentBrandFooter } from "@/src/components/brand/document-brand-footer";
 import { Download, Printer, X } from "lucide-react";
 import Link from "next/link";
 
@@ -136,6 +137,7 @@ export function PayslipPrintView({
             isOfficial={isOfficial}
           />
         </div>
+        <DocumentBrandFooter className="mt-4 print:mt-2" />
       </div>
     </div>
   );

@@ -2,6 +2,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { cn } from "@/lib/utils";
 import { UI_ELEVATION } from "@/src/config/ui-elevation";
+import { productBrand } from "@/src/config/brand";
+import { EdgeConnectLockup } from "@/src/components/brand/edgeconnect-lockup";
 
 type PageLoadingProps = {
   /** `md` for detail/forms, `lg` for directories/workspaces. */
@@ -12,6 +14,11 @@ type PageLoadingProps = {
   rows?: number;
   /** Metric tile count in the hub summary strip. */
   metrics?: number;
+  /**
+   * Show the EdgeConnect lockup above the skeleton (the app-wide loading
+   * screen). Static on purpose: the skeleton already shows progress.
+   */
+  brand?: boolean;
 };
 
 /**
@@ -23,11 +30,22 @@ export function PageLoading({
   showNav = true,
   rows = 6,
   metrics = 4,
+  brand = false,
 }: PageLoadingProps) {
   const metricCount = Math.min(Math.max(metrics, 1), 6);
 
   return (
     <PageShell size={size}>
+      {brand ? (
+        <div
+          role="status"
+          aria-label={`Loading ${productBrand.name}`}
+          className="flex justify-center py-1 opacity-90"
+          data-testid="loading-brand"
+        >
+          <EdgeConnectLockup size="xs" />
+        </div>
+      ) : null}
       {showNav ? (
         <div className="-mt-1 flex flex-wrap gap-2">
           <Skeleton className="h-8 w-24" />

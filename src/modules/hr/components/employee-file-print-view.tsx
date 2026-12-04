@@ -1,5 +1,6 @@
 "use client";
 
+import { DocumentBrandFooter } from "@/src/components/brand/document-brand-footer";
 import { Printer, X } from "lucide-react";
 import { useEffect } from "react";
 
@@ -330,6 +331,7 @@ export function EmployeeFilePrintView({
             </table>
           )}
         </section>
+        <DocumentBrandFooter />
       </div>
     </div>
   );
