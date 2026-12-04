@@ -7,8 +7,9 @@ import {
   FolderOpen,
   History,
   Package,
-  UsersRound,
+  Receipt,
   UserRound,
+  UsersRound,
   Wallet,
 } from "lucide-react";
 
@@ -24,6 +25,7 @@ export type MeProfileTabId =
   | "contracts"
   | "assets"
   | "payslips"
+  | "expenses"
   | "history";
 
 export type MeProfileTab = {
@@ -101,6 +103,15 @@ export const meProfileTabs: readonly MeProfileTab[] = [
     label: "Payslips",
     icon: Wallet,
     anyOf: ["people.profile.view_own"],
+  },
+  {
+    id: "expenses",
+    href: "/me/expenses",
+    label: "Expenses",
+    icon: Receipt,
+    anyOf: ["people.profile.view_own"],
+    requiresEmployeeFile: true,
+    hideForBoard: true,
   },
   {
     id: "history",

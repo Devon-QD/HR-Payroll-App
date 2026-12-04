@@ -37,6 +37,11 @@ const HUB_META: Record<string, { section: string; description: string }> = {
     description:
       "Monthly payroll periods and pay runs. Draft runs snapshot current calc; posting freezes amounts.",
   },
+  "/payroll/expenses": {
+    section: "Expenses",
+    description:
+      "Expense claims to approve and to pay. Add approved claims to a draft pay run; they are paid tax-free with salary. Staff claim from My Profile.",
+  },
   "/payroll/salaries": {
     section: "Salaries",
     description:

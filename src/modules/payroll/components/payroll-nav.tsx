@@ -8,6 +8,7 @@ import {
   CircleDollarSign,
   Gift,
   Landmark,
+  Receipt,
   Users,
 } from "lucide-react";
 
@@ -29,6 +30,13 @@ const items = [
     href: "/payroll/runs",
     icon: CalendarRange,
     anyOf: payrollAccess,
+  },
+  {
+    title: "Expenses",
+    href: "/payroll/expenses",
+    icon: Receipt,
+    // Same as the page guard (expense admins: payroll or HR).
+    anyOf: ["payroll.manage", "people.manage"] as const,
   },
   {
     title: "Salaries",

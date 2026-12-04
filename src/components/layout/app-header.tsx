@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   PackagePlus,
   Plus,
+  Receipt,
   Scale,
   Search,
   UserPlus,
@@ -59,6 +60,9 @@ export function AppHeader() {
       : null,
     can("leave.manage")
       ? { href: "/people/leave/new", label: "Leave for an employee", icon: CalendarPlus }
+      : null,
+    user?.employeeId && user.employee?.workforceCategory !== "BOARD"
+      ? { href: "/me/expenses?new=claim", label: "New expense claim", icon: Receipt }
       : null,
     user?.employeeId && user.employee?.workforceCategory !== "BOARD"
       ? { href: "/messages/r/new?desk=HR&category=CONFIDENTIAL_GRIEVANCE", label: "Raise a grievance", icon: Scale }

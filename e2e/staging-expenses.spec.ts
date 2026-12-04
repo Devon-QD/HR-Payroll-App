@@ -41,7 +41,7 @@ async function signIn(browser: Browser, email: string): Promise<Page> {
 
 test("HR adds a category with a limit", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
-  await page.goto("/expenses");
+  await page.goto("/payroll/expenses");
   await page.getByRole("button", { name: "Add category" }).click();
   await page.getByLabel("Name").fill(CATEGORY);
   await page.getByLabel(/Limit per claim/).fill("300");
@@ -51,7 +51,7 @@ test("HR adds a category with a limit", async ({ browser }) => {
 
 test("an employee claims with a receipt; over the limit is refused", async ({ browser }) => {
   const page = await signIn(browser, EMPLOYEE);
-  await page.goto("/expenses");
+  await page.goto("/me/expenses");
   await page.getByTestId("new-expense-claim").click();
   await page.getByLabel("Category").selectOption({ label: `${CATEGORY} (up to 300.00)` });
   await page.getByLabel("Amount").fill("450");
@@ -67,7 +67,7 @@ test("an employee claims with a receipt; over the limit is refused", async ({ br
 
 test("an employee deletes a claim made in error", async ({ browser }) => {
   const page = await signIn(browser, EMPLOYEE);
-  await page.goto("/expenses");
+  await page.goto("/me/expenses");
   await page.getByTestId("new-expense-claim").click();
   await page.getByLabel("Category").selectOption({ label: `${CATEGORY} (up to 300.00)` });
   await page.getByLabel("Amount").fill("12.00");
@@ -81,14 +81,14 @@ test("an employee deletes a claim made in error", async ({ browser }) => {
   await page.getByTestId("delete-expense").click();
   await page.getByTestId("delete-expense-form").getByLabel(/Why delete/).fill("Entered twice by mistake");
   await page.getByTestId("delete-expense-form").getByRole("button", { name: "Delete claim" }).click();
-  await page.waitForURL(/\/expenses$/, { timeout: SETTLE });
+  await page.waitForURL(/\/me\/expenses$/, { timeout: SETTLE });
   await expect(page.getByTestId("expenses-mine")).not.toContainText("E2E entered twice by mistake");
   await expectNotFound(page, url);
 });
 
 test("the approver approves; it waits for payroll", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
-  await page.goto("/expenses");
+  await page.goto("/payroll/expenses");
   const row = page.getByTestId("expenses-to-approve").getByRole("link").filter({ hasText: "E2E fuel for the site visit" }).first();
   await expect(row).toBeVisible({ timeout: SETTLE });
   await row.click();
@@ -99,7 +99,7 @@ test("the approver approves; it waits for payroll", async ({ browser }) => {
   expect(response.status()).toBe(200);
   await page.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText(/approved\./)).toBeVisible({ timeout: SETTLE });
-  await page.goto("/expenses");
+  await page.goto("/payroll/expenses");
   await expect(page.getByTestId("expenses-payroll")).toContainText("E2E fuel for the site visit", { timeout: SETTLE });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/expenses-admin.png`, fullPage: true });
 });
@@ -131,14 +131,14 @@ test("payroll adds it to a draft pay run as a tax-free line", async ({ browser }
   await add.click();
   await expect(page.getByText(/expense claims? added to/)).toBeVisible({ timeout: 60_000 });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/expenses-pay-run.png`, fullPage: true });
-  await page.goto("/expenses");
+  await page.goto("/payroll/expenses");
   const row = page.getByTestId("expenses-payroll").getByRole("link").filter({ hasText: "E2E fuel for the site visit" }).first();
   await expect(row).toContainText("In a pay run", { timeout: SETTLE });
 });
 
 test("deleting the draft pay run puts the claim back to waiting for payroll", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
-  await page.goto("/expenses");
+  await page.goto("/payroll/expenses");
   const row = page.getByTestId("expenses-payroll").getByRole("link").filter({ hasText: "E2E fuel for the site visit" }).first();
   await expect(row).toContainText("In a pay run", { timeout: SETTLE });
   // Open the draft run the claim is on (staging only: the run is a test run).
@@ -148,7 +148,7 @@ test("deleting the draft pay run puts the claim back to waiting for payroll", as
   await page.getByRole("menuitem", { name: "Delete draft" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete pay run" }).click();
   await page.waitForURL((url) => url.pathname === "/payroll/runs", { timeout: SETTLE });
-  await page.goto("/expenses");
+  await page.goto("/payroll/expenses");
   const again = page.getByTestId("expenses-payroll").getByRole("link").filter({ hasText: "E2E fuel for the site visit" }).first();
   await expect(again).toContainText("Approved", { timeout: SETTLE });
 });
@@ -156,4 +156,15 @@ test("deleting the draft pay run puts the claim back to waiting for payroll", as
 test("a signed-out visitor cannot open a receipt", async ({ request }) => {
   const response = await request.get("/expenses/does-not-exist/receipt", { maxRedirects: 0 });
   expect([302, 303, 307, 401, 404]).toContain(response.status());
+});
+
+test("Expenses lives in Payroll and My Profile; the old address redirects", async ({ browser }) => {
+  const admin = await signIn(browser, ADMIN);
+  await admin.goto("/expenses");
+  await admin.waitForURL(/\/payroll\/expenses$/, { timeout: SETTLE });
+  await expect(admin.getByRole("link", { name: "Expenses", exact: true }).first()).toBeVisible();
+  const employee = await signIn(browser, EMPLOYEE);
+  await employee.goto("/expenses");
+  await employee.waitForURL(/\/me\/expenses$/, { timeout: SETTLE });
+  await expect(employee.getByTestId("new-expense-claim").filter({ visible: true }).first()).toBeVisible();
 });

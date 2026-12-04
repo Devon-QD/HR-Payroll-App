@@ -46,8 +46,8 @@ export default async function ExpenseClaimPage({ params }: { params: Promise<{ i
         icon={Receipt}
         status={<Badge variant={BADGE[EXPENSE_STATUS_TONE[claim.status]]}>{EXPENSE_STATUS_LABEL[claim.status]}</Badge>}
         actions={
-          <Button nativeButton={false} variant="outline" size="sm" render={<Link href="/expenses" />}>
-            All expenses
+          <Button nativeButton={false} variant="outline" size="sm" render={<Link href={claim.isOwn ? "/me/expenses" : "/payroll/expenses"} />}>
+            {claim.isOwn ? "My expenses" : "All expenses"}
           </Button>
         }
       />

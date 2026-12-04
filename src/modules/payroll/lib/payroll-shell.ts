@@ -19,6 +19,7 @@ export const PAYROLL_HEADER_ACTIONS_SLOT_CLASS =
 export const PAYROLL_HUB_PATHS = [
   "/payroll",
   "/payroll/runs",
+  "/payroll/expenses",
   "/payroll/salaries",
   "/payroll/board",
   "/payroll/gratuity",

@@ -30,13 +30,15 @@ export function ExpenseClaimDrawer({
   today,
   draft,
   trigger,
+  defaultOpen = false,
 }: {
   categories: ExpenseCategoryRow[];
   today: string;
   draft?: ClaimDraft;
   trigger?: React.ReactElement;
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const active = categories.filter((c) => c.isActive || c.id === draft?.categoryId);
   const [categoryId, setCategoryId] = useState(draft?.categoryId ?? "");
   const [amount, setAmount] = useState(draft ? draft.amount.toFixed(2) : "");

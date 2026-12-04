@@ -6,7 +6,6 @@ import {
   Megaphone,
   MessageSquare,
   Package,
-  Receipt,
   Scale,
   Settings,
   Users,
@@ -184,12 +183,6 @@ export const navigationConfig: NavSection[] = [
         icon: Wallet,
         module: "payroll",
         anyOf: ["payroll.view", "payroll.setup", "payroll.manage"],
-      },
-      {
-        title: "Expenses",
-        href: "/expenses",
-        icon: Receipt,
-        anyOf: ["people.profile.view_own", "payroll.manage", "people.manage"],
       },
       {
         title: "Assets",

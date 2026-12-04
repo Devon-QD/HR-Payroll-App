@@ -42,7 +42,7 @@ function money(value: string): number {
 
 function refresh() {
   revalidatePath("/me/expenses");
-  revalidatePath("/expenses");
+  revalidatePath("/payroll/expenses");
   revalidatePath("/payroll/runs");
 }
 
