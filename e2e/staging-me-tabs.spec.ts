@@ -27,12 +27,23 @@ test("My Profile: no Gratuity, Job description last, Appraisals hidden without o
   await expect(nav).toBeVisible({ timeout: 30_000 });
   const labels = (await nav.getByRole("link").allInnerTexts()).map((text) => text.trim()).filter(Boolean);
   expect(labels).not.toContain("Gratuity");
-  expect(labels.at(-1)).toBe("Job description");
-  await expect(nav.getByRole("button", { name: /more/i })).toHaveCount(0);
+  const more = nav.getByRole("button", { name: /more/i });
+  let appraisalsInMore = false;
+  if (await more.count()) {
+    // Someone with an appraisal (the appraisals spec runs first on staging) has
+    // one tab too many for the strip: the last ones move under More, and
+    // Job description is still the last of them.
+    await more.click();
+    await expect(page.getByRole("menuitem").last()).toHaveText(/Job description/, { timeout: 10_000 });
+    appraisalsInMore = (await page.getByRole("menuitem", { name: "Appraisals" }).count()) > 0;
+    await page.keyboard.press("Escape");
+  } else {
+    expect(labels.at(-1)).toBe("Job description");
+  }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/me-tabs.png` });
 
   // Appraisals shows only when the page itself has something to show.
-  const hasAppraisalsTab = labels.includes("Appraisals");
+  const hasAppraisalsTab = labels.includes("Appraisals") || appraisalsInMore;
   await page.goto("/me/appraisals");
   if (hasAppraisalsTab) await expect(page).toHaveURL(/\/me\/appraisals/);
   else await expect(page).toHaveURL(/\/me$/);
