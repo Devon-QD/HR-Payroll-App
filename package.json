@@ -13,6 +13,7 @@
     "check:custody": "npx tsx --env-file=.env scripts/check-asset-custody-integrity.ts",
     "check:leave-routing": "npx tsx --env-file=.env scripts/compare-leave-routing.ts",
     "jobs:run": "npx tsx scripts/run-scheduled-jobs.ts",
+    "jobs:leave-year": "npx tsx scripts/run-leave-year-jobs.ts",
     "smoke:hr": "npx tsx scripts/smoke-hr-contract-spine.ts",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test e2e/smoke.spec.ts",

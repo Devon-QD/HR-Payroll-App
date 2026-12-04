@@ -11,7 +11,8 @@ export type RebuildLeaveBalancesResult = {
 };
 
 /**
- * Recomputes leave entitlements for current contracts with an end date,
+ * Recomputes leave entitlements for current contracts (open-ended ones get
+ * any missing leave-year cycles; existing leave-year cycles are never changed),
  * preserving taken / reserved / adjustments via createContractLeaveBalances.
  * Contract vacation/sick day overrides are re-applied automatically.
  */
@@ -22,7 +23,6 @@ export async function rebuildCurrentContractLeaveBalances(options: {
   const contracts = await prisma.employmentContract.findMany({
     where: {
       isCurrent: true,
-      endDate: { not: null },
       // Board members are payroll-only: never rebuild their leave balances.
       employee: {
         organizationId: options.organizationId,

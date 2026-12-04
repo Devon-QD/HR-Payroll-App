@@ -202,7 +202,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
   {
     id: "leave",
     label: "Leave",
-    description: "Leave categories and holidays.",
+    description: "Leave categories, the leave year and holidays.",
     items: [
       {
         label: "Leave types",
@@ -210,6 +210,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
           "Leave categories, balance rules, and supporting-document requirements.",
         href: "/people/leave/types",
         icon: Layers,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Leave year",
+        description:
+          "Calendar year, each employee's anniversary, or the contract period.",
+        href: "/people/leave/year",
+        icon: CalendarDays,
         anyOf: LEAVE_MANAGE,
       },
       {

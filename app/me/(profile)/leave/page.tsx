@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarDays, ClipboardList, Plus } from "lucide-react";
+import { CalendarDays, ClipboardList, Hourglass, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,10 @@ import {
 import { getMyLeaveRequests } from "@/src/modules/hr/data/get-leave-requests";
 import { getMyLeaveYearUsage } from "@/src/modules/hr/data/get-my-leave-year-usage";
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
+import {
+  getYearEndLeavePreview,
+  type YearEndLeavePreviewRow,
+} from "@/src/modules/hr/data/get-year-end-leave-preview";
 import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-year-leave-display";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
 import {
@@ -140,14 +144,21 @@ export default async function MyLeavePage({
   const params = await searchParams;
   const focusForfeiture = params.focus === "forfeiture";
 
-  const [requests, balances, entitlementData, forfeitureWarning, yearUsage] =
-    await Promise.all([
-      getMyLeaveRequests(),
-      getContractLeaveBalances({ employeeId }),
-      getCurrentContractLeaveEntitlementData(employeeId),
-      getVacationForfeitureWarningForEmployee(employeeId),
-      getMyLeaveYearUsage(employeeId),
-    ]);
+  const [
+    requests,
+    balances,
+    entitlementData,
+    forfeitureWarning,
+    yearUsage,
+    yearEnd,
+  ] = await Promise.all([
+    getMyLeaveRequests(),
+    getContractLeaveBalances({ employeeId }),
+    getCurrentContractLeaveEntitlementData(employeeId),
+    getVacationForfeitureWarningForEmployee(employeeId),
+    getMyLeaveYearUsage(employeeId),
+    getYearEndLeavePreview(employeeId),
+  ]);
 
   const leaveYears = entitlementData?.leaveYears ?? [];
   const currentYear =
@@ -347,6 +358,8 @@ export default async function MyLeavePage({
         )}
       </section>
 
+      {yearEnd.length > 0 ? <YearEndSection rows={yearEnd} /> : null}
+
       <section className="mt-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -419,5 +432,65 @@ export default async function MyLeavePage({
         )}
       </section>
     </>
+  );
+}
+
+function days(value: number): string {
+  return `${formatQuantity(value)} ${value === 1 ? "day" : "days"}`;
+}
+
+/** What happens to unused leave when the current leave year ends. */
+function YearEndSection({ rows }: { rows: YearEndLeavePreviewRow[] }) {
+  return (
+    <section className="mt-8" data-testid="leave-year-end">
+      <div className="mb-2 flex items-center gap-2">
+        <Hourglass className="size-4 text-muted-foreground" />
+        <SectionHeading>At the end of this leave year</SectionHeading>
+      </div>
+      <ul className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-card">
+        {rows.map((row) => (
+          <li
+            key={row.balanceId}
+            className="grid gap-1 px-4 py-3 text-sm md:grid-cols-[12rem_1fr]"
+            data-testid="leave-year-end-row"
+          >
+            <p className="font-medium">{row.leaveTypeName}</p>
+            <div className="space-y-0.5">
+              <p>
+                {days(row.available)} left; the year ends{" "}
+                {formatDate(row.cycleEnd)}.
+              </p>
+              {row.lost > 0 ? (
+                <p
+                  className="font-medium text-destructive"
+                  data-testid="leave-year-end-lost"
+                >
+                  {days(row.lost)} will be lost if not used by{" "}
+                  {formatDate(row.cycleEnd)}.
+                </p>
+              ) : null}
+              {row.carried > 0 ? (
+                <p className="text-muted-foreground">
+                  {days(row.carried)} will carry into next year
+                  {row.carryUseBy
+                    ? ` and must be used by ${formatDate(row.carryUseBy)}, or they are lost`
+                    : ""}
+                  .
+                </p>
+              ) : row.lost > 0 && row.contractEnds ? (
+                <p className="text-muted-foreground">
+                  Your contract ends with this leave year, so nothing carries
+                  over.
+                </p>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Based on your balance today. Leave you book and take before the year
+        ends reduces what is lost.
+      </p>
+    </section>
   );
 }

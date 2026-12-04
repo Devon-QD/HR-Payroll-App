@@ -15,6 +15,7 @@ import { notifyProbationEndingReminders } from "@/src/modules/hr/services/notify
 import { notifyVacationForfeitureReminders } from "@/src/modules/hr/services/notify-vacation-forfeiture";
 import { postLeaveAccruals } from "@/src/modules/hr/services/post-leave-accruals";
 import { postLeaveCarryForwards } from "@/src/modules/hr/services/post-leave-carry-forward";
+import { rollLeaveCycles } from "@/src/modules/hr/services/rolling-leave-cycles";
 import {
   archiveExpiredStoredFileRetention,
   purgeArchivedStoredFileBinaries,
@@ -92,6 +93,13 @@ const jobs: ScheduledJob[] = [
   {
     name: "vacation-forfeiture-reminders",
     run: () => notifyVacationForfeitureReminders(),
+  },
+  {
+    // Opens each new leave year (permanent staff; calendar / anniversary
+    // leave years). Before accruals and carry-forward, so the year that just
+    // ended has a successor to carry into.
+    name: "leave-year-cycles",
+    run: () => rollLeaveCycles(),
   },
   {
     name: "leave-accruals",

@@ -314,14 +314,13 @@ export async function promoteEmploymentContractToCurrentInTransaction(
 
   // Always rebuild (create or update) so leave overrides / period changes on
   // re-activation stay in sync. Taken and reserved days are preserved.
-  if (contract.endDate) {
-    await createContractLeaveBalances(
-      contract.id,
-      input.actorUserId,
-      entitlementOverrides.length > 0 ? { entitlementOverrides } : undefined,
-      transaction,
-    );
-  }
+  // Open-ended contracts get leave-year cycles (rolling-leave-cycles.ts).
+  await createContractLeaveBalances(
+    contract.id,
+    input.actorUserId,
+    entitlementOverrides.length > 0 ? { entitlementOverrides } : undefined,
+    transaction,
+  );
 
   const action = input.action ?? "ACTIVATE";
 
@@ -554,14 +553,12 @@ export async function activateEmploymentContractInTransaction(
     const entitlementOverrides: LeaveEntitlementOverride[] =
       entitlementOverridesFromContractFields(contract);
 
-    if (contract.endDate) {
-      await createContractLeaveBalances(
-        contract.id,
-        input.actorUserId,
-        entitlementOverrides.length > 0 ? { entitlementOverrides } : undefined,
-        transaction,
-      );
-    }
+    await createContractLeaveBalances(
+      contract.id,
+      input.actorUserId,
+      entitlementOverrides.length > 0 ? { entitlementOverrides } : undefined,
+      transaction,
+    );
 
     await transaction.auditEvent.create({
       data: {

@@ -214,16 +214,14 @@ export async function updateCurrentContractLeaveEntitlements(
 
       await upsertContractLeaveYears(transaction, contract.id, leaveYearRows);
 
-      if (contract.endDate) {
-        await createContractLeaveBalances(
-          contract.id,
-          actor.actor.userId,
-          entitlementOverrides.length > 0
-            ? { entitlementOverrides }
-            : undefined,
-          transaction,
-        );
-      }
+      await createContractLeaveBalances(
+        contract.id,
+        actor.actor.userId,
+        entitlementOverrides.length > 0
+          ? { entitlementOverrides }
+          : undefined,
+        transaction,
+      );
 
       await transaction.auditEvent.create({
         data: {
@@ -274,7 +272,7 @@ export async function updateCurrentContractLeaveEntitlements(
       return {
         status: "success",
         message:
-          "Leave entitlements saved. Leave balances were not generated because the contract has no end date.",
+          "Leave entitlements saved. This contract has no end date, so they apply to each new leave year; leave years already open keep their balances.",
       };
     }
 

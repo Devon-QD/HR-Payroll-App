@@ -580,11 +580,7 @@ export function LeaveRequestForm({
                 ? isOnBehalf
                   ? "This employee needs a current employment contract first."
                   : "Create a current employment contract first."
-                : !data.currentContract.hasEndDate
-                  ? isOnBehalf
-                    ? "This employee’s current contract needs an end date before leave balances can be generated."
-                    : "Your current contract needs an end date before leave balances can be generated."
-                  : "Leave entitlement rules may be missing, or balances could not be generated for this contract."}
+                : "Leave entitlement rules may be missing, or balances could not be generated for this contract."}
             </p>
           </div>
         ) : (

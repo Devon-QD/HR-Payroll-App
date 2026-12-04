@@ -9,6 +9,7 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { isLeaveTypeCategory } from "@/src/modules/hr/lib/infer-leave-type-category";
+import { isLeaveYearBasis } from "@/src/modules/hr/lib/leave-year";
 
 export type LeaveTypeFormState = {
   status: "idle" | "error";
@@ -58,6 +59,11 @@ function validateLeaveType(formData: FormData) {
     "maximumConsecutiveDays",
   );
   const carryForwardLimitRaw = nullableText(formData, "carryForwardLimit");
+  const carryForwardExpiryDaysRaw = nullableText(
+    formData,
+    "carryForwardExpiryDays",
+  );
+  const leaveYearBasisRaw = nullableText(formData, "leaveYearBasis");
   const minimumNoticeDays = Number.parseInt(
     textValue(formData, "minimumNoticeDays") || "0",
     10,
@@ -110,6 +116,25 @@ function validateLeaveType(formData: FormData) {
       "Enter a valid non-negative carry-forward limit.";
   }
 
+  const carryForwardExpiryDays =
+    carryForwardExpiryDaysRaw == null
+      ? null
+      : Number(carryForwardExpiryDaysRaw);
+  if (
+    carryForwardExpiryDays != null &&
+    (!Number.isInteger(carryForwardExpiryDays) || carryForwardExpiryDays < 1)
+  ) {
+    fieldErrors.carryForwardExpiryDays =
+      "Enter a whole number of days (1 or more), or leave it blank.";
+  }
+
+  if (leaveYearBasisRaw != null && !isLeaveYearBasis(leaveYearBasisRaw)) {
+    fieldErrors.leaveYearBasis = "Choose a valid leave year.";
+  }
+  const leaveYearBasis = isLeaveYearBasis(leaveYearBasisRaw)
+    ? leaveYearBasisRaw
+    : null;
+
   const category = isLeaveTypeCategory(categoryRaw)
     ? categoryRaw
     : LeaveTypeCategory.OTHER;
@@ -132,6 +157,13 @@ function validateLeaveType(formData: FormData) {
       allowsNegativeBalance: formData.get("allowsNegativeBalance") === "on",
       carryForwardAllowed: formData.get("carryForwardAllowed") === "on",
       carryForwardLimit,
+      carryForwardExpiryDays:
+        carryForwardExpiryDays != null &&
+        Number.isInteger(carryForwardExpiryDays) &&
+        carryForwardExpiryDays >= 1
+          ? carryForwardExpiryDays
+          : null,
+      leaveYearBasis,
       colour: nullableText(formData, "colour"),
       sortOrder: Number.isInteger(sortOrder) ? sortOrder : 0,
       isActive: formData.get("isActive") === "on",

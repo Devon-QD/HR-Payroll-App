@@ -168,13 +168,19 @@ export default async function LeaveTypesPage({
             },
             {
               id: "carry",
-              header: "Carry forward",
+              header: "Carried into next year",
               cell: (leaveType) =>
                 leaveType.carryForwardAllowed
-                  ? leaveType.carryForwardLimit
-                    ? `Up to ${leaveType.carryForwardLimit}`
-                    : "Allowed"
-                  : "Not allowed",
+                  ? `${
+                      leaveType.carryForwardLimit
+                        ? `Up to ${leaveType.carryForwardLimit} days`
+                        : "All unused"
+                    }${
+                      leaveType.carryForwardExpiryDays
+                        ? `, use within ${leaveType.carryForwardExpiryDays} days`
+                        : ""
+                    }`
+                  : "None (lost at year end)",
             },
             {
               id: "balances",
