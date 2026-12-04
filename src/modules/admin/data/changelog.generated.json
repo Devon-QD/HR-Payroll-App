@@ -1,5 +1,74 @@
 [
   {
+    "version": "v0.38.0",
+    "title": "Disciplinary and grievance cases",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Cases (People → Cases), confidential"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Only HR officers holding **cases.manage** see cases (the HR Officer role gets it; administrators do not, automatically). Nobody sees a case they are part of, even if they hold the permission.",
+                "children": []
+              },
+              {
+                "text": "**Disciplinary:** employee, category, how serious, what happened. The employee sees nothing until HR uses **Tell the employee**; then they see only what HR shares.",
+                "children": []
+              },
+              {
+                "text": "**Grievance:** staff raise one from **New → Raise a grievance** (optionally about someone, with a document). It goes to HR in confidence; the person it is about never sees it.",
+                "children": []
+              },
+              {
+                "text": "**Timeline:** notes, meetings and documents, each HR-only or shared with the employee; stages Reported → Investigation → Hearing (date and time, can tell the employee) → Outcome → Appeal → Closed, or Withdrawn.",
+                "children": []
+              },
+              {
+                "text": "**Outcome:** no action, verbal / first written / final written warning (live for 6 / 6 / 12 months, date editable) or dismissal; for grievances upheld, partly upheld or not upheld. The employee is always told and can appeal within 14 days; HR decides the appeal (stands, changed or overturned) and the case closes.",
+                "children": []
+              },
+              {
+                "text": "**Live warnings** show on the list (filter) and on any other case for the same employee. Notifications are in-app only (never email). The audit trail records actions without names or details.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Delete what was made in error"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Expense claims:** Delete claim (with a reason) on the claim page. The claimant can delete until it is approved; HR and payroll can delete any claim not yet on a pay run (take it off the draft run first). Paid claims can't be deleted.",
+                "children": []
+              },
+              {
+                "text": "**Policies:** Delete policy (with a reason) on the policy page. Nobody is asked to sign it any more; signatures already given are kept.",
+                "children": []
+              },
+              {
+                "text": "Both are hidden, not erased: the record, files, number and audit entry stay.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.37.0",
     "title": "Contract and policy sign-off",
     "sections": [
