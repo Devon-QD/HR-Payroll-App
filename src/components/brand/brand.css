@@ -33,6 +33,27 @@
   user-select: none;
 }
 
+/* With a caption: wordmark over a quiet line, the mark spanning both. */
+.ec-lockup__row--caption .ec-mark {
+  height: calc(var(--ec-mark) * 1.36);
+}
+.ec-lockup__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+.ec-caption {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .ec-wordmark {
   font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
   font-size: var(--ec-text);

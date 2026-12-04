@@ -9,7 +9,6 @@ import {
   matchNavItemPrefix,
 } from "@/src/config/navigation.config";
 import { resolvePageArea } from "@/src/config/page-accents";
-import { appConfig } from "@/src/config/app.config";
 import { productBrand } from "@/src/config/brand";
 import { EdgeConnectLockup } from "@/src/components/brand/edgeconnect-lockup";
 import { ProductSignature } from "@/src/components/brand/product-signature";
@@ -37,15 +36,6 @@ import {
 } from "@/components/ui/sidebar";
 
 import "./nx-sidebar.css";
-
-/** Up to two letters for the brand mark, e.g. "TURHC" → "TU", "Acme Ltd" → "AL". */
-function brandInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length >= 2) {
-    return `${words[0][0]}${words[1][0]}`.toUpperCase();
-  }
-  return (words[0] ?? "?").slice(0, 2).toUpperCase();
-}
 
 function SidebarCollapseControl() {
   const { toggleSidebar, state } = useSidebar();
@@ -111,58 +101,28 @@ export function AppSidebar() {
   });
   const counts = useNavCounts();
 
-  /** Prefer live org name; fall back to product name. */
-  const brandName =
-    chrome.organizationName?.trim() ||
-    chrome.displayName?.trim() ||
-    appConfig.displayName;
+  /** The organisation's name, shown quietly under the wordmark. */
+  const orgName = chrome.organizationName?.trim() || null;
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
-      <SidebarHeader className="gap-1">
-        {/* Product brand (permanent): EdgeConnect, beside the collapse control. */}
-        <div className="flex items-center justify-between gap-1 px-2 pt-1.5 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-0">
+      <SidebarHeader className="nx-sidebar-brand">
+        {/* EdgeConnect is the only brand mark (owner, 4 Dec 2026). The
+            organisation's uploaded logo is not shown; its name stays as a
+            quiet caption so people know which organisation they're in. */}
+        <div className="flex items-center justify-between gap-1 px-2 pt-2 pb-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0">
           <Link
             href="/"
-            className="nx-sidebar-product flex min-w-0 items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-            aria-label={`${productBrand.name} home`}
-            title={productBrand.name}
+            className="nx-sidebar-product flex min-w-0 flex-1 items-center rounded-md px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:px-0"
+            aria-label={`${productBrand.name} home${orgName ? ` · ${orgName}` : ""}`}
+            title={orgName ? `${productBrand.name} · ${orgName}` : productBrand.name}
             data-testid="sidebar-product-brand"
           >
-            <EdgeConnectLockup size="sm" className="group-data-[collapsible=icon]:hidden" />
-            <EdgeConnectLockup size="sm" markOnly className="hidden group-data-[collapsible=icon]:inline-flex" />
+            <EdgeConnectLockup size="sm" caption={orgName} className="min-w-0 group-data-[collapsible=icon]:hidden" />
+            <EdgeConnectLockup size="md" markOnly className="hidden group-data-[collapsible=icon]:inline-flex" />
           </Link>
           <SidebarCollapseControl />
         </div>
-        {/* Customer organisation: its own uploaded logo and name, as before. */}
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              render={<Link href="/" />}
-              className="nx-sidebar-org min-w-0 gap-2.5 hover:bg-transparent data-[slot=sidebar-menu-button]:h-auto data-[slot=sidebar-menu-button]:items-center data-[slot=sidebar-menu-button]:py-2"
-              tooltip={brandName}
-            >
-              {chrome.logoVersion ? (
-                // eslint-disable-next-line @next/next/no-img-element -- small versioned logo from settings
-                <img
-                  src={`/brand-logo?v=${chrome.logoVersion}`}
-                  alt=""
-                  aria-hidden
-                  className={chrome.logoOnTile ? "nx-sidebar-mark nx-sidebar-mark--tile object-contain p-0.5" : "nx-sidebar-logo object-contain"}
-                  data-testid="org-logo"
-                />
-              ) : (
-                <span className="nx-sidebar-mark" aria-hidden>
-                  {brandInitials(brandName)}
-                </span>
-              )}
-              <span className="min-w-0 truncate font-heading text-[0.9375rem] font-semibold tracking-tight group-data-[collapsible=icon]:hidden" data-testid="sidebar-org-name">
-                {brandName}
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
       </SidebarHeader>
 
       <SidebarContent>

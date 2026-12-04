@@ -2,8 +2,9 @@ import { expect, test, type BrowserContext, type Page } from "playwright/test";
 
 /**
  * EdgeConnect product brand on STAGING, light and dark: sidebar lockup and
- * footer, phone top bar, sign-in footer, loading screen, a printed report
- * and the browser icon. The organisation's own logo/name must stay.
+ * footer, phone top bar, sign-in, loading screen, a printed report and the
+ * browser icon. EdgeConnect is the only brand mark; the organisation's name
+ * stays as quiet text.
  * Read-only. Screenshots go to E2E_BASELINE_DIR when set.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
@@ -37,9 +38,12 @@ for (const mode of ["light", "dark"] as const) {
   test.describe(`${mode} mode`, () => {
     test.beforeEach(async ({ context }) => scheme(context, mode));
 
-    test("sign-in keeps the organisation logo and adds the EdgeConnect footer", async ({ page }) => {
+    test("sign-in: the EdgeConnect lockup once at the top, product footer below", async ({ page }) => {
       await page.goto("/login");
-      await expect(page.getByTestId("edgeconnect-lockup").first()).toContainText("EdgeConnect");
+      // Exactly one lockup (top of the form panel), no organisation logo.
+      await expect(page.getByTestId("edgeconnect-lockup").filter({ visible: true })).toHaveCount(1);
+      await expect(page.getByTestId("edgeconnect-lockup").filter({ visible: true })).toContainText("EdgeConnect");
+      await expect(page.locator('img[src^="/brand-logo"]')).toHaveCount(0);
       const attribution = page.getByTestId("product-attribution");
       await expect(attribution).toHaveText("A product of Inverted Edge Solutions Limited");
       await expect(attribution).toHaveAttribute("href", "https://inverted-edge.com/");
@@ -50,11 +54,12 @@ for (const mode of ["light", "dark"] as const) {
       await shot(page, `${mode}-signin-phone`, { fullPage: true });
     });
 
-    test("sidebar: EdgeConnect above the organisation, footer below", async ({ page }) => {
+    test("sidebar: one EdgeConnect lockup with the organisation as a caption, footer below", async ({ page }) => {
       await signIn(page);
       const brand = page.getByTestId("sidebar-product-brand").filter({ visible: true }).first();
       await expect(brand).toContainText("EdgeConnect", { timeout: SETTLE_MS });
-      await expect(page.getByTestId("sidebar-org-name").filter({ visible: true }).first()).not.toHaveText("");
+      await expect(page.locator('img[src^="/brand-logo"]')).toHaveCount(0);
+      await expect(page.getByTestId("edgeconnect-caption").filter({ visible: true }).first()).not.toHaveText("");
       await expect(page.getByTestId("sidebar-footer").getByTestId("product-attribution")).toBeVisible();
       await shot(page, `${mode}-app`);
       const sidebar = page.locator('[data-slot="sidebar-container"]').first();

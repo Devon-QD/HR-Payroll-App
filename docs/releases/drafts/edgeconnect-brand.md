@@ -4,27 +4,29 @@
 
 | | |
 |---|---|
-| Branch | `claude/edgeconnect-brand` (from v0.49.0, `claude/record-tabs-steady`) |
+| Branch | `claude/edgeconnect-brand`: on the release line `claude/record-tabs-steady` (v0.50.0 in progress, appraisals merged) **with `claude/login-layouts` merged in**, so it releases after v0.51.0 and the sign-in shell already carries the brand. |
 | Migrations | **None.** No database, permission or workflow change. No setting is written. |
 | Server setup | None. (`SMTP_FROM_NAME` still wins over the default sender name if set.) |
 | Logo | The owner's original Inverted Edge logo: a 2048×2048 transparent PNG, the same file uploaded as the organisation logo in production on 4 Dec 2026 (sha256 `1dd649f6…74de5`). It is committed byte for byte as `public/brand/edgeconnect/inverted-edge-mark.png`, and the icons are built from it. The violet `#4808f8` is the file's single opaque colour. |
 | Verified | Typecheck ✓ · unit tests 2,309 ✓ (incl. new `src/config/brand.test.ts`, 6 tests, which pins the logo file hash; `palettes.test.ts` updated) · lint ✓ (0 errors; the 43 existing warnings, none in these files) · guarded image build ✓ (`turhc-connect-app:edgeconnect-staging`) · staging (4 Dec 2026): new `staging-brand` 7/7 (light + dark) ✓, `staging-organization` 5/5 ✓ (footer check updated), `staging-login` 2/2 ✓, `staging-logo` 1/1 ✓. Screenshots: `~/hr-baselines/edgeconnect-20261204T174908Z/brand-*.png` (sign-in desktop/phone, app, sidebar expanded/collapsed, phone top bar, loading, headcount report, favicon), all light and dark. |
-| Note | The owner also uploaded this logo as TURHC's organisation logo, so until TURHC's own logo goes back in Settings → Appearance the sidebar shows the mark twice (EdgeConnect lockup, then the organisation logo). No code change needed. |
 | Known, not from this change | In dark mode the v0.49 sign-in form shows dark labels on its always-white panel; `claude/login-layouts` (v0.51.0) fixes that. Staging TURHC has a stored colour theme, so it stays teal there; violet shows only for organisations that never picked a theme. |
 
 ## What's in it
 
-**The app is now EdgeConnect, a product of Inverted Edge Solutions Limited** (owner request, Dec 2026)
+**The app is now EdgeConnect, a product of Inverted Edge Solutions Limited** (owner request, 4 Dec 2026: "only my brand will be shown as the brand of the software, sleekly placed")
 
-- **Your organisation's own logo and name stay.** The logo uploaded in Settings → Appearance (for example TURHC's) shows exactly as before. EdgeConnect is added beside it as the permanent product brand; it can't be changed or hidden in settings.
-- **Sidebar.** The EdgeConnect lockup (the Inverted Edge logo beside the word "EdgeConnect") sits at the top, with the collapse button. Your organisation's logo and name are directly underneath. Collapsed, the sidebar shows the Inverted Edge logo above your organisation's logo.
-- **Sidebar footer.** "A product of Inverted Edge Solutions Limited" (opens inverted-edge.com in a new tab), then "EdgeConnect v0.x.y · © 2026". The year and version update themselves. The version moved here from under the organisation name.
-- **Phones.** The top bar shows the Inverted Edge logo next to the menu button (the sidebar is off-screen on phones).
-- **Sign-in page.** Your organisation's logo stays above the form. Under it, the EdgeConnect lockup and the same footer line replace the bare version number.
-- **Loading screen.** The first load shows the EdgeConnect lockup above the page outline. No animation.
-- **Browser tab icon.** The Inverted Edge logo: `app/icon.png` (512 px), `favicon.ico` (16/32/48 px) and the iPhone home-screen icon, all scaled down from the 2048 px original.
-- **Emails.** System emails (invites, password resets, inbox digests, notifications) keep your organisation's name at the top. They gain a thin violet top edge, a violet action button and a footer line: "Sent with EdgeConnect · A product of Inverted Edge Solutions Limited · © 2026". The default sender name is EdgeConnect when none is set in Settings (a saved sender name is unchanged).
-- **Printed reports and documents.** Every report print view, the single payslip, the annual PAYE projection, the employee file and job descriptions end with one small grey line: the EdgeConnect lockup, "Generated with EdgeConnect v0.x.y · A product of Inverted Edge Solutions Limited · © 2026". The organisation stays the document's heading. Batch payslip sheets (two or three to a page with cut guides) are unchanged so they still fit. Excel exports name EdgeConnect / Inverted Edge Solutions Limited as the workbook's author.
+- **EdgeConnect is the only brand mark.** The organisation's uploaded logo (Settings → Appearance) is no longer shown anywhere: sidebar, phone top bar, sign-in pages, loading screen, emails and printed reports.
+- **The organisation's name stays, quietly**, so people know which organisation they're in (and staging stays recognisable): a small grey line under the wordmark in the sidebar, the welcome line on the sign-in page, the heading of reports and the top of emails.
+- **Sidebar.** One lockup at the top, the Inverted Edge mark beside "EdgeConnect" with the organisation's name under it, and the collapse button on the right. There is no second logo row. Collapsed, only the mark shows.
+- **Sidebar footer.** "A product of Inverted Edge Solutions Limited" (opens inverted-edge.com in a new tab), then "EdgeConnect v0.x.y · © 2026". The year and version update themselves. The version moved here from the header.
+- **Phones.** The top bar shows the mark next to the menu button.
+- **Sign-in pages.** The lockup appears once, at the top of the form panel (Split) or the card (Full background, Minimal), in all three layouts. Below the form: the privacy link, "A product of Inverted Edge Solutions Limited" and "EdgeConnect v0.x.y · © 2026". In the Split layout, Forgot password, Set password and Two-step verification show the lockup at the top too. In the card layouts those pages keep their own card without it, because the wordmark would sit on the photo.
+- **Loading screen.** The first load shows the lockup above the page outline. No animation.
+- **Browser tab icon.** The Inverted Edge mark: `app/icon.png` (512 px), `favicon.ico` (16/32/48 px) and the iPhone home-screen icon, all scaled down from the 2048 px original.
+- **Emails.** System emails (invites, password resets, inbox digests, notifications) keep the organisation's name at the top. They gain a thin violet top edge, a violet action button and a footer line: "Sent with EdgeConnect · A product of Inverted Edge Solutions Limited · © 2026". The default sender name is EdgeConnect when none is set in Settings (a saved sender name is unchanged).
+- **Printed reports and documents.** Every report print view, the single payslip, the annual PAYE projection and the employee file end with one small grey line: the lockup, then "Generated with EdgeConnect v0.x.y · A product of Inverted Edge Solutions Limited · © 2026". Batch payslip sheets are unchanged so they still fit two or three to a page. Excel exports name EdgeConnect / Inverted Edge Solutions Limited as the workbook's author.
+- **Settings → Appearance no longer has the Logo card.** **Nothing is deleted:** a logo uploaded earlier stays stored (`core.domain_settings`, `organization.logo`), unused, and `/brand-logo` still serves it, so it can be brought back without data loss.
+- **Payslip watermark: unchanged, on purpose.** Payroll → Settings → Payslip appearance is a separate setting (default / custom / none). Its default is TURHC's crest. Set it to **None** there to remove it from payslips, or ask for the default to change.
 
 **Violet is the default accent**
 
@@ -43,11 +45,11 @@
 2. Run `node scripts/brand/build-icons.mjs` to rebuild `app/icon.png` (or `app/icon.svg`), `app/favicon.ico` and `app/apple-icon.png`.
 3. Update the file hash in `src/config/brand.test.ts`, and the violet in `brand.ts`, `globals.css` and `palettes.ts` if it changes.
 
-## Merging with v0.51.0 (sign-in layouts)
+## Sign-in layouts (v0.51.0)
 
-`claude/login-layouts` rewrites `app/login/page.tsx` into `sign-in-shell.tsx` and makes the sign-in pages follow dark mode. When merging, keep its version and place `<EdgeConnectLockup size="sm" />` and `<ProductSignature />` where it shows the build label, **without** the `ec-on-light` / `ec-rule-light` classes (those only exist because today's form panel is always white).
+This branch already contains `claude/login-layouts`. The lockup sits in `SignInShell` (`src/modules/auth/components/sign-in-shell.tsx`), and `app/login/page.tsx` uses the product footer. When the release line merges login-layouts first, merging this branch afterwards brings no sign-in conflicts.
 
 ## Changed files
 
 - New: `src/config/brand.ts`, `src/components/brand/*` (lockup, footer signature, document footer, CSS), `public/brand/edgeconnect/inverted-edge-mark.png` (original logo), `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico` (rebuilt), `scripts/brand/build-icons.mjs`, `src/config/brand.test.ts`.
-- Changed: sidebar, top bar, root loading screen, sign-in footer, system email wrapper, print views, xlsx author, theme palettes (+ CSS tokens), app config (`displayName` "EdgeConnect", copyright holder "Inverted Edge Solutions Limited"), `e2e/staging-organization.spec.ts` (footer check).
+- Changed: sidebar (one lockup, organisation name as caption, no org logo row), Settings → Appearance (logo card removed), sign-in shell, top bar, root loading screen, sign-in footer, system email wrapper, print views, xlsx author, theme palettes (+ CSS tokens), app config (`displayName` "EdgeConnect", copyright holder "Inverted Edge Solutions Limited"), `e2e/staging-organization.spec.ts` (footer check).

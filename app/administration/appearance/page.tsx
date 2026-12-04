@@ -6,9 +6,7 @@ import { AppearanceForm } from "@/src/modules/appearance/components/appearance-f
 import { AreaColoursForm } from "@/src/modules/appearance/components/area-colours-form";
 import { LoginBackdropForm } from "@/src/modules/appearance/components/login-backdrop-form";
 import { LoginLayoutForm } from "@/src/modules/appearance/components/login-layout-form";
-import { OrgLogoForm } from "@/src/modules/appearance/components/org-logo-form";
 import { getLoginLook } from "@/src/modules/appearance/data/get-login-backdrop";
-import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -22,11 +20,10 @@ export const dynamic = "force-dynamic";
 
 /** Settings → Appearance: organisation colour theme and area colours (administration.view). */
 export default async function AppearancePage() {
-  const [theme, areaColours, capabilities, chrome, loginLook] = await Promise.all([
+  const [theme, areaColours, capabilities, loginLook] = await Promise.all([
     getOrgTheme(),
     getAreaColours(),
     getUserCapabilities(),
-    getApplicationChrome(),
     getLoginLook(),
   ]);
 
@@ -40,11 +37,14 @@ export default async function AppearancePage() {
   return (
     <SettingsSectionChrome
       title="Appearance"
-      description="The organisation's logo, sign-in background and layout, colour theme and area colours. Everyone sees the same."
+      description="Sign-in background and layout, colour theme and area colours. Everyone sees the same."
       icon={Palette}
     >
       <div className="space-y-8">
-        <OrgLogoForm logoVersion={chrome.logoVersion} logoOnTile={chrome.logoOnTile} canEdit={canEdit} />
+        {/* No organisation logo card: EdgeConnect is the only brand mark
+            (owner, 4 Dec 2026). A logo uploaded earlier stays stored in
+            domain_settings (organization.logo), unused; OrgLogoForm and
+            /brand-logo are kept so it can come back without data loss. */}
         <LoginBackdropForm
           backdrop={loginLook.backdrop}
           brandHex={loginLook.brandHex}

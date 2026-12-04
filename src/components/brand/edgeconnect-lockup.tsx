@@ -19,14 +19,21 @@ export function EdgeConnectLockup({
   size = "sm",
   markOnly = false,
   tagline = false,
+  caption,
   className,
 }: {
   size?: LockupSize;
   markOnly?: boolean;
   /** Adds "Intelligent Workforce Management" under the lockup. */
   tagline?: boolean;
+  /**
+   * Quiet secondary line under the wordmark, beside the mark (the sidebar
+   * uses it for the organisation's name). The mark grows to span both lines.
+   */
+  caption?: string | null;
   className?: string;
 }) {
+  const hasCaption = Boolean(caption?.trim()) && !markOnly;
   return (
     <span
       className={cn("ec-lockup inline-flex flex-col items-start gap-1", tagline && "items-center", className)}
@@ -34,7 +41,7 @@ export function EdgeConnectLockup({
       data-testid="edgeconnect-lockup"
       data-placeholder-mark={productBrand.markIsPlaceholder ? "" : undefined}
     >
-      <span className="ec-lockup__row">
+      <span className={cn("ec-lockup__row", hasCaption && "ec-lockup__row--caption")}>
         {/* eslint-disable-next-line @next/next/no-img-element -- vector brand mark, shown exactly as supplied */}
         <img
           src={productBrand.markSrc}
@@ -43,7 +50,16 @@ export function EdgeConnectLockup({
           className="ec-mark"
           draggable={false}
         />
-        {markOnly ? null : <span className="ec-wordmark">{productBrand.name}</span>}
+        {markOnly ? null : hasCaption ? (
+          <span className="ec-lockup__text">
+            <span className="ec-wordmark">{productBrand.name}</span>
+            <span className="ec-caption" data-testid="edgeconnect-caption">
+              {caption}
+            </span>
+          </span>
+        ) : (
+          <span className="ec-wordmark">{productBrand.name}</span>
+        )}
       </span>
       {tagline && !markOnly ? <span className="ec-tagline">{productBrand.tagline}</span> : null}
     </span>

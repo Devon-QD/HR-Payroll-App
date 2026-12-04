@@ -80,11 +80,11 @@ test("People chart: one box per person, no false vacancies", async ({ page }) =>
     nodes.map((node) => node.getAttribute("title") ?? ""),
   );
   expect(vacantTitles.filter((title) => /General Manager/.test(title))).toEqual([]);
-  // EdgeConnect product brand: lockup in the sidebar header, the
-  // organisation's own name below it, and the product footer with the
-  // current year and version.
+  // EdgeConnect product brand: the only mark in the sidebar header, the
+  // organisation's name as a quiet caption under the wordmark, and the
+  // product footer with the current year and version.
   await expect(page.getByTestId("sidebar-product-brand").filter({ visible: true }).first()).toContainText("EdgeConnect");
-  await expect(page.getByTestId("sidebar-org-name").filter({ visible: true }).first()).not.toHaveText("");
+  await expect(page.getByTestId("edgeconnect-caption").filter({ visible: true }).first()).not.toHaveText("");
   const footer = page.locator(".nx-sidebar-footer").first();
   const attribution = footer.getByTestId("product-attribution");
   await expect(attribution).toHaveText("A product of Inverted Edge Solutions Limited");
