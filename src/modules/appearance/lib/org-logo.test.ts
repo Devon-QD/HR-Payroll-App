@@ -12,7 +12,9 @@ describe("organisation logo", () => {
   });
 
   it("reads only a complete setting", () => {
-    expect(parseOrgLogoSetting({ mime: "image/png", data: "AAA", version: 2 })).toEqual({ mime: "image/png", data: "AAA", version: 2 });
+    // Logos saved before v0.49.0 have no tile flag: shown as uploaded (transparent).
+    expect(parseOrgLogoSetting({ mime: "image/png", data: "AAA", version: 2 })).toEqual({ mime: "image/png", data: "AAA", version: 2, tile: false });
+    expect(parseOrgLogoSetting({ mime: "image/png", data: "AAA", version: 3, tile: true })?.tile).toBe(true);
     expect(parseOrgLogoSetting({ mime: "image/svg+xml", data: "AAA", version: 2 })).toBeNull();
     expect(parseOrgLogoSetting(null)).toBeNull();
   });

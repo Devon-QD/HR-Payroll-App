@@ -10,7 +10,12 @@ export const ORG_LOGO_MAX_BYTES = 200 * 1024;
 
 export type OrgLogoMime = "image/png" | "image/jpeg" | "image/webp";
 
-export type OrgLogoSetting = { mime: OrgLogoMime; data: string; version: number };
+/**
+ * `tile`: show the logo on a white tile. Off by default, so a transparent
+ * PNG sits cleanly on the sidebar; turn it on for logos with dark lettering
+ * that would vanish on a dark sidebar.
+ */
+export type OrgLogoSetting = { mime: OrgLogoMime; data: string; version: number; tile: boolean };
 
 export function detectLogoType(bytes: Uint8Array): OrgLogoMime | null {
   const at = (i: number) => bytes[i] ?? -1;
@@ -34,7 +39,7 @@ export function parseOrgLogoSetting(value: unknown): OrgLogoSetting | null {
     row.data.length > 0 &&
     typeof row.version === "number"
   ) {
-    return { mime: row.mime, data: row.data, version: row.version };
+    return { mime: row.mime, data: row.data, version: row.version, tile: row.tile === true };
   }
   return null;
 }

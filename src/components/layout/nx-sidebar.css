@@ -74,6 +74,23 @@
   letter-spacing: 0.02em;
 }
 
+/* Uploaded logo, shown as uploaded: a transparent PNG sits straight on the
+   sidebar. Wide logos may run wider than the square mark. */
+.nx-sidebar-logo {
+  flex-shrink: 0;
+  width: auto;
+  height: 2.125rem;
+  max-width: 6.5rem;
+  background: transparent;
+}
+[data-collapsible="icon"] .nx-sidebar-logo {
+  max-width: 2.125rem;
+}
+/* Optional white tile (Settings → Appearance) for dark-lettered logos. */
+.nx-sidebar-mark--tile {
+  background: #fff;
+}
+
 .nx-sidebar-version {
   color: var(--muted-foreground);
   font-size: 11px;

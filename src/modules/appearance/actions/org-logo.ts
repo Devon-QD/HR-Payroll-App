@@ -45,8 +45,10 @@ export async function uploadOrgLogo(_previous: OrgLogoState, formData: FormData)
     where: { organizationId_settingCode: { organizationId: who.organizationId, settingCode: ORG_LOGO_SETTING_CODE } },
     select: { id: true, version: true, value: true },
   });
-  const version = (parseOrgLogoSetting(existing?.value)?.version ?? 0) + 1;
-  const value = { mime, data: Buffer.from(bytes).toString("base64"), version } as unknown as Prisma.InputJsonValue;
+  const previous = parseOrgLogoSetting(existing?.value);
+  const version = (previous?.version ?? 0) + 1;
+  // A replaced logo keeps the tile choice; a first logo shows as uploaded.
+  const value = { mime, data: Buffer.from(bytes).toString("base64"), version, tile: previous?.tile ?? false } as unknown as Prisma.InputJsonValue;
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
     if (existing) {
@@ -107,4 +109,35 @@ export async function removeOrgLogo(_previous: OrgLogoState, formData: FormData)
   });
   revalidatePath("/", "layout");
   return { status: "success", message: "Logo removed; the initials show instead." };
+}
+
+/** Show the logo on a white tile, or as uploaded (transparent). Audited. */
+export async function setOrgLogoTile(_previous: OrgLogoState, formData: FormData): Promise<OrgLogoState> {
+  const who = await editor();
+  if (!who.ok) return { status: "error", message: who.message };
+  const tile = formData.get("tile") === "on";
+  const existing = await prisma.domainSetting.findUnique({
+    where: { organizationId_settingCode: { organizationId: who.organizationId, settingCode: ORG_LOGO_SETTING_CODE } },
+    select: { id: true, version: true, value: true },
+  });
+  const logo = parseOrgLogoSetting(existing?.value);
+  if (!existing || !logo) return { status: "error", message: "Upload a logo first." };
+  if (logo.tile === tile) return { status: "success", message: "No change." };
+  const value = { ...logo, tile } as unknown as Prisma.InputJsonValue;
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    await tx.domainSetting.update({ where: { id: existing.id }, data: { value, version: existing.version + 1 } });
+    await recordAuditEvent(tx, {
+      userId: who.actor.userId,
+      organizationId: who.organizationId,
+      moduleKey: "administration",
+      action: "UPDATE",
+      entityType: "DomainSetting",
+      entityId: ORG_LOGO_SETTING_CODE,
+      description: tile ? "Logo now shown on a white tile." : "Logo now shown as uploaded (transparent).",
+      ...metadata,
+    });
+  });
+  revalidatePath("/", "layout");
+  return { status: "success", message: tile ? "The logo shows on a white tile." : "The logo shows as uploaded." };
 }

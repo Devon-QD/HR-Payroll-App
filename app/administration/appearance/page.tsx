@@ -43,7 +43,7 @@ export default async function AppearancePage() {
       icon={Palette}
     >
       <div className="space-y-8">
-        <OrgLogoForm logoVersion={chrome.logoVersion} canEdit={canEdit} />
+        <OrgLogoForm logoVersion={chrome.logoVersion} logoOnTile={chrome.logoOnTile} canEdit={canEdit} />
         <LoginBackdropForm
           backdrop={loginLook.backdrop}
           brandHex={loginLook.brandHex}

@@ -26,6 +26,8 @@ export type ApplicationChrome = {
   brandAccent: string;
   /** Version of the uploaded organisation logo (served at /brand-logo?v=), or null. */
   logoVersion: number | null;
+  /** Show the logo on a white tile (off = transparent, as uploaded). */
+  logoOnTile: boolean;
 };
 
 const organizationIdentitySelect = {
@@ -42,21 +44,22 @@ type OrganizationIdentity = {
   code: string;
 };
 
-/** Logo presence and version only (the image itself is served by /brand-logo). */
-async function loadLogoVersion(organizationId: string): Promise<number | null> {
-  const rows = await prisma.$queryRaw<Array<{ version: number | null }>>`
-    SELECT CASE WHEN (value ? 'data') THEN (value->>'version')::int ELSE NULL END AS version
+/** Logo presence, version and tile choice only (the image itself is served by /brand-logo). */
+async function loadLogoVersion(organizationId: string): Promise<{ version: number | null; tile: boolean }> {
+  const rows = await prisma.$queryRaw<Array<{ version: number | null; tile: boolean | null }>>`
+    SELECT CASE WHEN (value ? 'data') THEN (value->>'version')::int ELSE NULL END AS version,
+           COALESCE((value->>'tile')::boolean, false) AS tile
     FROM "core"."domain_settings"
     WHERE "organizationId" = ${organizationId} AND "settingCode" = ${ORG_LOGO_SETTING_CODE}
     LIMIT 1
   `;
-  return rows[0]?.version ?? null;
+  return { version: rows[0]?.version ?? null, tile: rows[0]?.tile ?? false };
 }
 
 function chromeFromOrganization(
   organization: OrganizationIdentity | null,
   brandAccent: string,
-  logoVersion: number | null = null,
+  logo: { version: number | null; tile: boolean } = { version: null, tile: false },
 ): ApplicationChrome {
   const organizationName =
     organization?.name?.trim() ||
@@ -76,14 +79,15 @@ function chromeFromOrganization(
     organizationName,
     organizationCode,
     brandAccent,
-    logoVersion,
+    logoVersion: logo.version,
+    logoOnTile: logo.tile,
   };
 }
 
 export const getApplicationChrome = cache(
   async (): Promise<ApplicationChrome> => {
     const organizationId = await getSessionOrganizationId();
-    const [organization, brandAccent, logoVersion] = await Promise.all([
+    const [organization, brandAccent, logo] = await Promise.all([
       organizationId
         ? prisma.organization.findFirst({
             where: { id: organizationId },
@@ -93,10 +97,10 @@ export const getApplicationChrome = cache(
       organizationId
         ? loadBrandAccent(organizationId)
         : Promise.resolve(DEFAULT_BRAND_ACCENT),
-      organizationId ? loadLogoVersion(organizationId) : Promise.resolve(null),
+      organizationId ? loadLogoVersion(organizationId) : Promise.resolve({ version: null, tile: false }),
     ]);
 
-    return chromeFromOrganization(organization, brandAccent, logoVersion);
+    return chromeFromOrganization(organization, brandAccent, logo);
   },
 );
 
@@ -121,7 +125,7 @@ export const getLoginBranding = cache(
     return chromeFromOrganization(
       organization,
       DEFAULT_BRAND_ACCENT,
-      organization ? await loadLogoVersion(organization.id) : null,
+      organization ? await loadLogoVersion(organization.id) : undefined,
     );
   },
 );

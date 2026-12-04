@@ -136,7 +136,7 @@ export function AppSidebar() {
                     src={`/brand-logo?v=${chrome.logoVersion}`}
                     alt=""
                     aria-hidden
-                    className="nx-sidebar-mark bg-white object-contain p-0.5"
+                    className={chrome.logoOnTile ? "nx-sidebar-mark nx-sidebar-mark--tile object-contain p-0.5" : "nx-sidebar-logo object-contain"}
                     data-testid="org-logo"
                   />
                 ) : (
