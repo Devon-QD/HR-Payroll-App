@@ -1,5 +1,129 @@
 [
   {
+    "version": "v0.50.0",
+    "title": "Appraisal rounds and uploaded job descriptions",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Performance appraisals by round"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Templates (HR):** sections and questions, each rated 1 to 5. Every rating has a name and a description. Sections carry a weight, questions a weight within their section. A comment box per question is optional, and a rating of 1 or 5 can require a comment.",
+                "children": []
+              },
+              {
+                "text": "**Rounds (HR):** title, period, template and due dates. A round goes to all staff, one department, or selected people. **Board members are never included.**",
+                "children": [
+                  {
+                    "text": "The supervisor comes from the reporting line. HR can change it, with a reason, while rating is still open.",
+                    "children": []
+                  },
+                  {
+                    "text": "A template change never alters appraisals already sent: each appraisal keeps its own copy of the questions.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Blind rating:** the employee and the supervisor rate separately. Neither sees the other's ratings until both have submitted.",
+                "children": []
+              },
+              {
+                "text": "**Final ratings:** the supervisor sees both sets side by side. Gaps of 2 or more are highlighted.",
+                "children": [
+                  {
+                    "text": "Each final rating is pre-filled with 70% of the supervisor's rating plus 30% of the employee's. The supervisor can change it.",
+                    "children": []
+                  },
+                  {
+                    "text": "The overall score is the weighted average, with bands: 4.5+ Outstanding, 3.5+ Exceeds, 2.5+ Meets, 1.5+ Needs improvement, below that Unsatisfactory.",
+                    "children": []
+                  },
+                  {
+                    "text": "The supervisor can also add overall comments, a development plan and goals for the next period.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Employee review:** the employee accepts the ratings, or raises **one** query with a reason. The supervisor answers it, either adjusting the ratings or keeping them, with a comment.",
+                "children": []
+              },
+              {
+                "text": "**Sign-off:** the employee *acknowledges* with a typed-name signature (acknowledging is not agreeing) and can add comments. The supervisor signs too.",
+                "children": []
+              },
+              {
+                "text": "**Approval:** HR review, then the General Manager. Either can return it to the supervisor, which clears both signatures.",
+                "children": [
+                  {
+                    "text": "The route is set in **Settings → Approval policies → Performance appraisal**. Defaults: HR review by anyone with *people.manage*; the General Manager position for final approval.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Locked when approved.** A printable copy (\"Print or save as PDF\") opens from the appraisal, the employee's Appraisals tab and My Profile → Appraisals.",
+                "children": []
+              },
+              {
+                "text": "**Confidential:** only the employee, their supervisor, HR (people.manage), and the HR reviewer and General Manager on the route can open it. Anyone else gets \"not found\".",
+                "children": []
+              },
+              {
+                "text": "**To do and notifications at every step**, plus reminders 7, 3 and 1 days before each due date and once when it is overdue. A new sidebar item, **Appraisals**, shows To do, My appraisals, As supervisor, Approvals, and for HR: Rounds, Templates and the Report.",
+                "children": []
+              },
+              {
+                "text": "**HR report:** approved scores by department (count, average, band spread), for one round or all.",
+                "children": []
+              },
+              {
+                "text": "Older appraisals still open on their old pages. \"New appraisal\" on an employee now starts a round; one person is a round with \"Selected people\".",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Job descriptions are uploaded documents"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "HR uploads a job description (PDF or Word, up to 15 MB, virus-scanned) on the position page or in the Structure position panel.",
+                "children": []
+              },
+              {
+                "text": "Every upload is a new version. The newest is the current one; earlier versions are kept and visible to HR.",
+                "children": []
+              },
+              {
+                "text": "The current version shows on the position, on the employee's record and in My Profile → Job description. Employees can open their own position's current job description only.",
+                "children": []
+              },
+              {
+                "text": "The typed job description pages (list, editor, import, print, attach to contract) are retired. Old links redirect. Contracts take the job title directly, following the position title.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.49.0",
     "title": "Board numbering, deleting a person added in error, transparent logos",
     "sections": [
