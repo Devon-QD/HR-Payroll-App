@@ -1,5 +1,143 @@
 [
   {
+    "version": "v0.44.0",
+    "title": "Go-live readiness: backups, roles, polish",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Settings → Backups (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Choose where the nightly encrypted backup is copied off the server:",
+                "children": [
+                  {
+                    "text": "a **USB drive** (on or off, and its label);",
+                    "children": []
+                  },
+                  {
+                    "text": "a **network folder**: a Windows share or NAS such as `\\\\nas\\backups`, with a folder inside it, a user name, a password and an optional domain. The password is stored encrypted and never shown again.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Test drive and share** and **Back up now**: the server picks these up within 5 minutes.",
+                "children": []
+              },
+              {
+                "text": "**Recent backups** lists each nightly or requested run: the result, whether the USB and network copies worked, and the size.",
+                "children": []
+              },
+              {
+                "text": "Network copies are read back and checked. Old copies are pruned with the same retention as the server (14 daily, 8 weekly, 12 monthly), and only the backup's own files are ever removed.",
+                "children": []
+              },
+              {
+                "text": "Administrators get an in-app alert if a copy fails.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Roles tidied up (owner-approved, applied by the migration)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Ryan (General Manager): **Executive + Supervisor**. Removed: System Administrator, Administrator and Leave Approver, an old duplicate of Supervisor.",
+                "children": []
+              },
+              {
+                "text": "Kathy Ann (Senior HR Officer): keeps HR Officer. Removed: HR Administrator, whose only extra was managing assets; Jaden is the Asset Officer.",
+                "children": []
+              },
+              {
+                "text": "The second Devon account, not linked to an employee, is **disabled**: its roles are revoked and its sign-ins ended. It is kept for audit. The main Devon account is unchanged.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "My Profile → Update your details"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "One **Update pay account** button. The dialog asks **Change an account** or **Add another account**, side by side, clearly marked.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Notes on records"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Notify…** opens a dialog to pick people (search, tick boxes) instead of a Ctrl-click list. **Attach file** is a proper button showing the file's name.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Exports and printouts"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The payroll register, other report exports and print headers show **Trinidad time** (\"Generated 4 Dec 2026, 4:44 am\"). They used to show the server's UTC time, 4 hours ahead.",
+                "children": []
+              },
+              {
+                "text": "The register writes the run type in words (\"Regular run\"). All header values come from the pay run itself: period, status, currency and the count included.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Polish"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Phone dashboard tiles no longer break words (\"Novemb-er\").",
+                "children": []
+              },
+              {
+                "text": "Staff photos that can't load show initials, not a broken-image icon.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.43.0",
     "title": "Clear bank actions, insights, own-grievance delete",
     "sections": [
