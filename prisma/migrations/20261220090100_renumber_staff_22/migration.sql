@@ -14,8 +14,9 @@
 --     copy, so the name test is skipped only in a database named *staging*);
 --   - she is the only staff member numbered above 21;
 --   - nobody in the organisation is numbered 22;
---   - she has never been on a pay run (no pay line, payslip or ACH row, the
---     only places that copy the number), so no stored document keeps 30.
+--   - she has never been on a pay run (no pay line, payslip, payment or ACH
+--     row numbered 30; payslips and ACH rows are the only places that copy
+--     the number), so no stored document keeps 30.
 -- Audit entries are written first. Safe to run again: once she is 22 the
 -- guard no longer matches and nothing changes.
 
@@ -64,7 +65,9 @@ BEGIN
 
   IF EXISTS (SELECT 1 FROM "payroll"."payroll_line_items" WHERE "employeeId" = target."id")
      OR EXISTS (SELECT 1 FROM "payroll"."payslips" WHERE "employeeId" = target."id")
-     OR EXISTS (SELECT 1 FROM "payroll"."ach_payment_batch_details" WHERE "employeeId" = target."id") THEN
+     OR EXISTS (SELECT 1 FROM "payroll"."payroll_payments" WHERE "employeeId" = target."id")
+     -- ACH detail rows keep only the number (no employee id).
+     OR EXISTS (SELECT 1 FROM "payroll"."ach_payment_batch_details" WHERE "employeeNumber" = '30') THEN
     RAISE NOTICE 'renumber_staff_22: employee 30 has pay history; nothing changed.';
     RETURN;
   END IF;
