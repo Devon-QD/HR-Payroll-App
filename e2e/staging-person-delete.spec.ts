@@ -89,7 +89,13 @@ test("approved, the staff member gets the next staff number", async ({ page }) =
   // The delete prompt names the staff number (it is not shown for Board members).
   await page.goto(staffPath);
   await page.getByTestId("person-delete-panel").filter({ visible: true }).first().getByTestId("delete-person").click();
-  await expect(page.getByTestId("delete-person-form").filter({ visible: true }).first()).toContainText(`Why delete E2E ${STAFF_LAST} (${NEXT_STAFF})?`);
+  // A plain staff number (no BRD- prefix), at least the next one when the run
+  // started: other specs may add staff first. run-e2e.sh checks in the
+  // database that it is exactly one more than the highest staff number before it.
+  const prompt = (await page.getByTestId("delete-person-form").filter({ visible: true }).first().textContent()) ?? "";
+  const got = prompt.match(new RegExp(`Why delete E2E ${STAFF_LAST} \\((\\d+)\\)\\?`))?.[1];
+  expect(got, prompt).toBeTruthy();
+  expect(Number(got)).toBeGreaterThanOrEqual(Number(NEXT_STAFF));
 });
 
 test("HR deletes the staff member added in error; they are gone everywhere", async ({ page }) => {

@@ -177,8 +177,13 @@ if [ -s "$ids_file" ]; then
   echo "person-delete: Board member got $got_board (expected $next_board_number)"
   [ "$got_board" = "$next_board_number" ] || { echo "FAILED: Board number"; exit 1; }
   got_staff="$(staging_sql "select \"employeeNumber\" from hr.employees where id = '$staff_id'")"
-  echo "person-delete: staff member got $got_staff (expected $next_staff_number)"
-  [ "$got_staff" = "$next_staff_number" ] || { echo "FAILED: staff number"; exit 1; }
+  # Other specs may add staff first, so the rule is checked, not a fixed number:
+  # one more than the highest staff number given out before this person.
+  prev_staff="$(staging_sql "select coalesce(max(\"employeeNumber\"::bigint), 0) from hr.employees
+    where \"employeeNumber\" ~ '^[0-9]+$' and id <> '$staff_id'
+      and \"createdAt\" < (select \"createdAt\" from hr.employees where id = '$staff_id')")"
+  echo "person-delete: staff member got $got_staff (previous highest staff number $prev_staff; run started at $next_staff_number)"
+  [ "$got_staff" = "$((prev_staff + 1))" ] || { echo "FAILED: staff number"; exit 1; }
   deleted="$(staging_sql "select count(*) from hr.employees where id in ('$staff_id', '$board_id')
     and \"deletedAt\" is not null and \"deleteReason\" is not null and \"isArchived\"")"
   [ "$deleted" = "2" ] || { echo "FAILED: both should be soft-deleted, got $deleted"; exit 1; }
