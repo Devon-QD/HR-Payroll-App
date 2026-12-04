@@ -135,6 +135,7 @@ for (const layout of LAYOUTS) {
       expect(card).not.toBeNull();
       expect(Math.abs(card!.x + card!.width / 2 - DESKTOP.width / 2)).toBeLessThan(40);
       if (layout === "backdrop") {
+        // Fills the whole window, the reserved scrollbar gutter included.
         const box = await backdrop.boundingBox();
         expect(box!.width).toBeGreaterThanOrEqual(DESKTOP.width - 1);
         expect(box!.height).toBeGreaterThanOrEqual(DESKTOP.height - 1);

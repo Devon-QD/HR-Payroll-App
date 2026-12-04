@@ -138,14 +138,15 @@ export async function SignInShell({ children, framed = false }: { children: Reac
   if (layout === "backdrop") {
     return (
       <div
-        className="relative isolate flex min-h-svh w-full flex-col overflow-x-hidden"
+        className="relative isolate flex min-h-svh w-full flex-col overflow-x-clip"
         style={brandStyle}
         data-testid="login-layout"
         data-layout="backdrop"
       >
-        {/* Fixed, so a long form scrolls over a still background. */}
+        {/* Fixed, so a long form scrolls over a still background; 100vw
+            also covers the page's reserved scrollbar gutter. */}
         <div
-          className="fixed inset-0 -z-10 isolate overflow-hidden"
+          className="fixed inset-y-0 left-0 -z-10 isolate w-screen overflow-hidden"
           style={{ background: backdropWash(look.brandDeepHex) }}
           aria-hidden
           data-testid="login-backdrop"
@@ -169,13 +170,13 @@ export async function SignInShell({ children, framed = false }: { children: Reac
 
   return (
     <div
-      className="relative isolate flex min-h-svh w-full flex-col items-center justify-center overflow-x-hidden px-4 py-10 sm:px-6"
+      className="relative isolate flex min-h-svh w-full flex-col items-center justify-center overflow-x-clip px-4 py-10 sm:px-6"
       style={brandStyle}
       data-testid="login-layout"
       data-layout="gradient"
     >
       <div
-        className="absolute inset-0 -z-10"
+        className="fixed inset-y-0 left-0 -z-10 w-screen"
         style={{ background: gradientWash(look.brandHex, look.areaHexes) }}
         aria-hidden
         data-testid="login-backdrop"
