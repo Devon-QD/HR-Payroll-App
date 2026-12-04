@@ -94,6 +94,14 @@ export function ReportsHub({
         <HubPanel className="text-sm text-muted-foreground">
           {capabilities.canAny("reports.view", "administration.view") ? (
             <p className="mb-2">
+              <a href="/reports/insights" className="font-medium text-primary underline-offset-2 hover:underline" data-testid="insights-link">
+                People and payroll insights
+              </a>{" "}
+              — 12-month trends: headcount, starters and leavers, turnover, leave, payroll cost and expenses, and what ends soon.
+            </p>
+          ) : null}
+          {capabilities.canAny("reports.view", "administration.view") ? (
+            <p className="mb-2">
               <a href="/reports/overview" className="font-medium text-primary underline-offset-2 hover:underline" data-testid="overview-link">
                 Organisation overview
               </a>{" "}
