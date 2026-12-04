@@ -426,33 +426,35 @@ export async function resolveRollingLeaveTypes(
   modeByType: Map<string, LeaveCycleMode>;
   existingRows: ExistingCycleRow[];
 }> {
-  const [organizationBasis, leaveTypes, existingRows] = await Promise.all([
-    loadOrganizationLeaveYearBasis(db, contract.employee.organizationId),
-    db.leaveType.findMany({
-      where: {
-        organizationId: contract.employee.organizationId,
-        isActive: true,
-        requiresBalance: true,
-      },
-      select: {
-        id: true,
-        code: true,
-        name: true,
-        category: true,
-        leaveYearBasis: true,
-      },
-      orderBy: [{ sortOrder: "asc" }, { code: "asc" }],
-    }),
-    db.employeeLeaveBalance.findMany({
-      where: { contractId: contract.id },
-      select: {
-        leaveTypeId: true,
-        cycleStart: true,
-        cycleEnd: true,
-        leaveYearBasis: true,
-      },
-    }),
-  ]);
+  // Sequential: this may run on an interactive transaction client.
+  const organizationBasis = await loadOrganizationLeaveYearBasis(
+    db,
+    contract.employee.organizationId,
+  );
+  const leaveTypes = await db.leaveType.findMany({
+    where: {
+      organizationId: contract.employee.organizationId,
+      isActive: true,
+      requiresBalance: true,
+    },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      category: true,
+      leaveYearBasis: true,
+    },
+    orderBy: [{ sortOrder: "asc" }, { code: "asc" }],
+  });
+  const existingRows = await db.employeeLeaveBalance.findMany({
+    where: { contractId: contract.id },
+    select: {
+      leaveTypeId: true,
+      cycleStart: true,
+      cycleEnd: true,
+      leaveYearBasis: true,
+    },
+  });
 
   const modeByType = new Map<string, LeaveCycleMode>();
   const rolling: RollingLeaveType[] = [];
