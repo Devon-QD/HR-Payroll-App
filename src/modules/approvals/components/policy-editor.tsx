@@ -34,6 +34,13 @@ import type { Simulation } from "@/src/modules/approvals/services/simulate-route
 
 const idle: PolicyFormState = { status: "idle", message: "" };
 const SELECT = "h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm";
+/** Name a step gets when its "Who" changes (the person can rename it). */
+const DEFAULT_STEP_LABEL: Record<AssigneeKind, string | null> = {
+  IMMEDIATE_SUPERVISOR: "Supervisor",
+  REPORTING_LINE_MANAGER: "Next level up",
+  POSITION: null,
+  CAPABILITY: "HR verification",
+};
 const STATUS_BADGE = { DRAFT: "warning", SCHEDULED: "info", ACTIVE: "success", SUPERSEDED: "secondary", DISCARDED: "outline" } as const;
 
 function StepEditor({
@@ -54,7 +61,10 @@ function StepEditor({
         <select
           className={SELECT}
           value={step.assigneeKind}
-          onChange={(e) => onChange({ assigneeKind: e.target.value as AssigneeKind, label: step.label })}
+          onChange={(e) => {
+            const kind = e.target.value as AssigneeKind;
+            onChange({ assigneeKind: kind, label: DEFAULT_STEP_LABEL[kind], capabilityCode: kind === "CAPABILITY" ? "leave.manage" : null });
+          }}
           aria-label={`Step ${index + 1}: who`}
         >
           {ASSIGNEE_KINDS.map((kind) => (

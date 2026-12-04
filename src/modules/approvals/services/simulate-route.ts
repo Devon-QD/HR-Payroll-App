@@ -81,7 +81,12 @@ export async function simulateRoute(input: {
     const config = routeSteps[index]!;
     const label = config.label || step.label || `Step ${index + 1}`;
     if (!step.assignee) {
-      return { label, who: namesWith(step.capabilityCode), note: "Any of them can act." };
+      const fallback = step.routeSource === "HR_FALLBACK";
+      return {
+        label,
+        who: namesWith(step.capabilityCode),
+        note: fallback ? "Nobody at that level for this person: goes to HR, any of them can act." : "Any of them can act.",
+      };
     }
     const fallback = step.routeSource === "HR_FALLBACK" ? "Nobody above them: goes to HR." : null;
     const notes = [fallback, ...step.notes].filter(Boolean).join(" ");
