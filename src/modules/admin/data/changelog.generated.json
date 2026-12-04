@@ -1,5 +1,22 @@
 [
   {
+    "version": "v0.38.1",
+    "title": "Expense claims on a deleted draft pay run",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "Since v0.36.0, deleting a draft pay run left its expense claims marked \"In a pay run\" for a run that no longer existed: they were hidden from **Add approved expenses** and could not be deleted, so they would never be paid. Now deleting a pay run puts its claims back to **Approved · waiting for payroll**, ready for the next run, and the repair fixes the claim already affected."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.38.0",
     "title": "Disciplinary and grievance cases",
     "sections": [

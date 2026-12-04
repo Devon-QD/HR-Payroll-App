@@ -20,6 +20,7 @@ const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64",
 );
+let runPath = "";
 const CATEGORY = `E2E Fuel ${Date.now().toString().slice(-6)}`;
 
 async function expectNotFound(page: Page, url: string) {
@@ -124,6 +125,7 @@ test("payroll adds it to a draft pay run as a tax-free line", async ({ browser }
     await page.getByRole("link", { name: new RegExp(runNumber) }).first().click();
     await page.waitForURL((url) => /^\/payroll\/runs\/(?!new$)[^/]+/.test(url.pathname), { timeout: SETTLE });
   }
+  runPath = new URL(page.url()).pathname;
   const add = page.getByTestId("add-expenses-to-pay-run");
   await expect(add).toBeVisible({ timeout: SETTLE });
   await add.click();
@@ -132,6 +134,23 @@ test("payroll adds it to a draft pay run as a tax-free line", async ({ browser }
   await page.goto("/expenses");
   const row = page.getByTestId("expenses-payroll").getByRole("link").filter({ hasText: "E2E fuel for the site visit" }).first();
   await expect(row).toContainText("In a pay run", { timeout: SETTLE });
+});
+
+test("deleting the draft pay run puts the claim back to waiting for payroll", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  await page.goto("/expenses");
+  const row = page.getByTestId("expenses-payroll").getByRole("link").filter({ hasText: "E2E fuel for the site visit" }).first();
+  await expect(row).toContainText("In a pay run", { timeout: SETTLE });
+  // Open the draft run the claim is on (staging only: the run is a test run).
+  expect(runPath).toMatch(/^\/payroll\/runs\//);
+  await page.goto(runPath);
+  await page.getByRole("button", { name: "More pay run actions" }).first().click();
+  await page.getByRole("menuitem", { name: "Delete draft" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete pay run" }).click();
+  await page.waitForURL((url) => url.pathname === "/payroll/runs", { timeout: SETTLE });
+  await page.goto("/expenses");
+  const again = page.getByTestId("expenses-payroll").getByRole("link").filter({ hasText: "E2E fuel for the site visit" }).first();
+  await expect(again).toContainText("Approved", { timeout: SETTLE });
 });
 
 test("a signed-out visitor cannot open a receipt", async ({ request }) => {
