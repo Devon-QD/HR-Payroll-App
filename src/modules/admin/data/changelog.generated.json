@@ -1,5 +1,153 @@
 [
   {
+    "version": "v0.48.1",
+    "title": "Book leave in a later contract year (hotfix)",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "A later year opens when leave is booked in it"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When someone books leave dated in a later leave year or contract year of the **same contract**, that year's balances are created then, instead of on its first day. This covers every leave type, and every year in between that is missing.",
+                "children": []
+              },
+              {
+                "text": "Each year gets its own allowance: from the contract's leave-year table (vacation includes additional days), else the contract's days, else the entitlement rule. A part last year is pro-rated as before.",
+                "children": []
+              },
+              {
+                "text": "**Never past the contract end.** Leave after the contract end is still refused (\"must fall entirely within the selected contract period\"). No year beyond the end is opened.",
+                "children": []
+              },
+              {
+                "text": "**Only missing rows are added.** No existing balance, request or history entry is changed. Each row opened before its year starts writes an audit event, `LEAVE_YEAR_OPENED_EARLY`, recording:",
+                "children": [
+                  {
+                    "text": "the leave type, year, allowance and the leave date that needed it;",
+                    "children": []
+                  },
+                  {
+                    "text": "who was booking;",
+                    "children": []
+                  },
+                  {
+                    "text": "\"No existing balance was changed.\"",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Carry-over stays with the year-end job.** Vacation left at the end of the current year is added to the next year when the current year closes, as before:",
+                "children": [
+                  {
+                    "text": "Added once. Running the job again adds nothing.",
+                    "children": []
+                  },
+                  {
+                    "text": "Leave already booked in the next year stays booked.",
+                    "children": []
+                  },
+                  {
+                    "text": "Sick and personal leave still do not carry.",
+                    "children": []
+                  },
+                  {
+                    "text": "Until then, a later year can be booked up to its own allowance. Asking for more says so: \"… for the year starting ‹date›. Leave carried over from the current year is added to it when the current year ends.\"",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "The request form names the year"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "On the Particulars step, the form shows: \"These dates fall in contract year 2 (‹start› to ‹end›). That year allows 20 days; 20 available to book.\" For vacation in a later year it adds that this year's unused vacation is added when this year ends.",
+                "children": []
+              },
+              {
+                "text": "\"Available that year\" and \"After this request\" use that year's figures. For personal leave, the vacation part also uses that year's vacation.",
+                "children": []
+              },
+              {
+                "text": "The leave type cards still show this year's balance (not a later year opened early).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "My Profile → Leave"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each request shows the year it falls in (\"Contract year 2\", or the leave-year dates).",
+                "children": []
+              },
+              {
+                "text": "A new section, **\"Later years with leave booked\"**, lists each later year already opened, showing:",
+                "children": [
+                  {
+                    "text": "its allowance;",
+                    "children": []
+                  },
+                  {
+                    "text": "any leave carried in;",
+                    "children": []
+                  },
+                  {
+                    "text": "what is booked;",
+                    "children": []
+                  },
+                  {
+                    "text": "what is left.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Balances on a leave-year or contract-year row now show that row's own figures (allowance, carry, booked), not a share worked out from the whole contract. HR's balances page does the same.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Also kept on this year"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The vacation use-or-lose warning, the HR forfeiture queue and its notification ignore later years opened early.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.48.0",
     "title": "Add a person without an email",
     "sections": [
