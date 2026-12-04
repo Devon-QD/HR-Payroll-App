@@ -31,6 +31,11 @@ import {
 import { redactIdentityForAudit } from "@/src/modules/hr/lib/redact-identity";
 import { sendAccountLinkEmail } from "@/src/modules/auth/services/auth-tokens";
 import { syncHireAccessRoles } from "@/src/modules/hr/services/sync-hire-access-roles";
+import {
+  grantEmployeeSignInIfEmailAdded,
+  type GrantedEmployeeSignIn,
+} from "@/src/modules/hr/services/grant-employee-sign-in";
+import { planEmployeeSignIn } from "@/src/modules/hr/lib/employee-sign-in";
 import { alertBoardAssetReturnsAfterChange } from "@/src/modules/assets/services/notify-board-asset-returns";
 
 export type EmployeeFormState = {
@@ -101,10 +106,7 @@ function parseDate(value: string): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function validateEmployee(
-  formData: FormData,
-  options?: { requirePersonalEmail?: boolean },
-) {
+function validateEmployee(formData: FormData) {
   const firstName = textValue(formData, "firstName");
   const lastName = textValue(formData, "lastName");
   const workforceCategoryValue = textValue(formData, "workforceCategory");
@@ -185,10 +187,9 @@ function validateEmployee(
     fieldErrors.workEmail = "Enter a valid work email address.";
   }
 
-  if (options?.requirePersonalEmail && !personalEmail) {
-    fieldErrors.personalEmail =
-      "Personal email is required — it becomes the employee's login email.";
-  } else if (personalEmail && !emailPattern.test(personalEmail)) {
+  // Optional (owner decision, 4 Dec 2026): a person may be added without an
+  // email. They get a sign-in once HR adds one.
+  if (personalEmail && !emailPattern.test(personalEmail)) {
     fieldErrors.personalEmail = "Enter a valid personal email address.";
   }
 
@@ -299,15 +300,7 @@ export async function createEmployee(
     };
   }
 
-  const workforceCategoryHint =
-    parseWorkforceCategory(textValue(formData, "workforceCategory")) ??
-    WorkforceCategory.EMPLOYEE;
-  const requiresLoginEmail =
-    workforceCategoryHint !== WorkforceCategory.BOARD;
-
-  const validation = validateEmployee(formData, {
-    requirePersonalEmail: requiresLoginEmail,
-  });
+  const validation = validateEmployee(formData);
 
   if (!validation.valid) {
     return {
@@ -351,10 +344,14 @@ export async function createEmployee(
 
   const personalEmail = validation.values.personalEmail;
   // Board members are payroll-only: their personal email is kept as contact
-  // detail but never becomes a login (owner decision, 2 Dec 2026).
+  // detail but never becomes a login (owner decision, 2 Dec 2026). No email
+  // means no sign-in yet; HR adds one later from Edit (4 Dec 2026).
   const loginEmail =
-    personalEmail &&
-    validation.values.workforceCategory !== WorkforceCategory.BOARD
+    planEmployeeSignIn({
+      workforceCategory: validation.values.workforceCategory,
+      personalEmail,
+      hasUser: false,
+    }) === "create" && personalEmail
       ? normalizeLoginEmail(personalEmail)
       : null;
 
@@ -705,6 +702,11 @@ export async function updateEmployee(
   try {
     const metadata = await getAuditRequestMetadata(formData);
 
+    // Mutable holder: TS doesn't track assignments made inside the callback.
+    const grantHolder: { current: GrantedEmployeeSignIn | null } = {
+      current: null,
+    };
+
     const result = await prisma.$transaction(async (transaction) => {
       const updateResult = await transaction.employee.updateMany({
         where: {
@@ -765,6 +767,29 @@ export async function updateEmployee(
             .email
         : null;
 
+      // Added without an email and HR has now added one: create the sign-in.
+      const granted = linkedUser
+        ? null
+        : await grantEmployeeSignInIfEmailAdded(id, transaction);
+
+      if (granted) {
+        grantHolder.current = granted;
+        await recordAuditEvent(transaction, {
+          userId: actor.actor.userId,
+          organizationId: current.organizationId,
+          moduleKey: "hr",
+          action: "GRANT_SIGN_IN",
+          entityType: "Employee",
+          entityId: updated.id,
+          description: `Created a sign-in for ${updated.employeeNumber} — ${updated.firstName} ${updated.lastName} (${granted.email}) after their email was added.`,
+          newValues: {
+            userId: granted.userId,
+            loginEmail: granted.email,
+          },
+          ...metadata,
+        });
+      }
+
       await recordAuditEvent(transaction, {
         userId: actor.actor.userId,
         organizationId: current.organizationId,
@@ -824,7 +849,7 @@ export async function updateEmployee(
           departmentId: updated.departmentId,
           positionId: updated.positionId,
           leaveWorkflowProfileId: updated.leaveWorkflowProfileId,
-          loginEmail,
+          loginEmail: loginEmail ?? grantHolder.current?.email ?? null,
         },
         ...metadata,
       });
@@ -843,6 +868,17 @@ export async function updateEmployee(
     // assets: alert the Asset Officer. No-op for staff.
     await alertBoardAssetReturnsAfterChange(id);
 
+    if (grantHolder.current) {
+      // Roles from their position, then the invite (post-commit, like hire).
+      await syncHireAccessRoles(id);
+      await sendAccountLinkEmail({
+        ...grantHolder.current,
+        purpose: UserAuthTokenPurpose.INVITE,
+      }).catch((error: unknown) => {
+        console.error("Employee invite email failed:", error);
+      });
+    }
+
     revalidatePath("/people");
     revalidatePath(`/people/employees/${id}`);
     redirect(`/people/employees/${id}`);
@@ -854,7 +890,9 @@ export async function updateEmployee(
     if (
       error instanceof EmployeeLoginEmailConflictError ||
       (error instanceof Error &&
-        /personal email is required|employee login email/i.test(error.message))
+        /personal email is required|employee login email|already linked to another employee|already belongs to an existing user/i.test(
+          error.message,
+        ))
     ) {
       const message = mapEmployeeWriteError(
         error,

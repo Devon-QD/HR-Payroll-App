@@ -29,6 +29,7 @@ import {
   staffOnlyEmployeeWhere,
 } from "@/src/modules/hr/lib/staff-only";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { lacksSignIn } from "@/src/modules/hr/lib/employee-sign-in";
 
 /** Only HR may search by personal email (personal tier). */
 async function viewerCanSearchPersonalEmail(): Promise<boolean> {
@@ -50,6 +51,7 @@ const directoryEmployeeSelect = {
   employmentStatus: true,
   employmentType: true,
   hireDate: true,
+  user: { select: { id: true } },
   department: {
     select: {
       id: true,
@@ -94,6 +96,7 @@ function toDirectoryItem(employee: {
   employmentStatus: string;
   employmentType: string;
   hireDate: Date;
+  user?: { id: string } | null;
   department: { id: string; name: string } | null;
   position: {
     id: string;
@@ -133,6 +136,13 @@ function toDirectoryItem(employee: {
     employmentStatus: employee.employmentStatus,
     employmentType: employee.employmentType,
     hireDate: employee.hireDate.toISOString(),
+    noSignIn:
+      employee.user === undefined
+        ? undefined
+        : lacksSignIn({
+            workforceCategory: employee.workforceCategory,
+            hasUser: Boolean(employee.user),
+          }),
     department: employee.department,
     position:
       employee.position || title
@@ -185,6 +195,8 @@ export type EmployeeDirectoryItem = {
   } | null;
   /** Profile photo URL (record page v2); absent in live-search results. */
   photoSrc?: string | null;
+  /** Staff with no sign-in account. Only set for HR viewers. */
+  noSignIn?: boolean;
 };
 
 export type EmployeeDirectoryData = {
@@ -386,13 +398,20 @@ export async function getEmployees(
     0,
   );
 
-  const photos = await getProfilePhotoSrcMap(employees.map((row) => row.id));
+  const [photos, showSignIn] = await Promise.all([
+    getProfilePhotoSrcMap(employees.map((row) => row.id)),
+    viewerCanSearchPersonalEmail(),
+  ]);
 
   return {
-    employees: employees.map((row) => ({
-      ...toDirectoryItem(row),
-      photoSrc: photos.get(row.id) ?? null,
-    })),
+    employees: employees.map((row) => {
+      const item = toDirectoryItem(row);
+      return {
+        ...item,
+        noSignIn: showSignIn ? item.noSignIn : undefined,
+        photoSrc: photos.get(row.id) ?? null,
+      };
+    }),
     total,
     page,
     pageSize: PAGE_SIZE,
@@ -438,18 +457,22 @@ export async function searchEmployeeDirectoryLive(
   // members are found under Payroll → Board members.
   const category =
     search.category && !isBoardMember(search.category) ? search.category : null;
+  const viewerIsHr = await viewerCanSearchPersonalEmail();
   const employees = await prisma.employee.findMany({
     where: {
       organizationId: organization.id,
       isArchived: false,
       ...staffOnlyEmployeeWhere(),
       ...(category ? { workforceCategory: category } : {}),
-      ...(search.text ? directoryTextSearchWhere(search.text, { includePersonalEmail: await viewerCanSearchPersonalEmail() }) : {}),
+      ...(search.text ? directoryTextSearchWhere(search.text, { includePersonalEmail: viewerIsHr }) : {}),
     },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     take: LIVE_SEARCH_LIMIT,
     select: directoryEmployeeSelect,
   });
 
-  return employees.map(toDirectoryItem);
+  return employees.map((row) => {
+    const item = toDirectoryItem(row);
+    return viewerIsHr ? item : { ...item, noSignIn: undefined };
+  });
 }

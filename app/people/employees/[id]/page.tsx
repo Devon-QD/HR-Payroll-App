@@ -10,6 +10,7 @@ import { EmployeeOverviewAttention } from "@/src/modules/hr/components/employee-
 import { buildEmployeeOverviewAttentionItems } from "@/src/modules/hr/components/employee-overview-attention-items";
 import { EmployeeOverviewMoreActions } from "@/src/modules/hr/components/employee-overview-more-actions";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
+import { EmployeeSignInNotice } from "@/src/modules/hr/components/employee-sign-in-notice";
 import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -257,6 +258,15 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
       ) : null}
 
       <EmployeeOverviewAttention items={attentionItems} />
+
+      {access.canManage ? (
+        <EmployeeSignInNotice
+          employeeId={employee.id}
+          workforceCategory={employee.workforceCategory}
+          userId={employee.userId}
+          organizationId={organizationId}
+        />
+      ) : null}
 
       <EmployeeProfile
         employee={employee}

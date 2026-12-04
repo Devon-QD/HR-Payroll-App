@@ -5,6 +5,7 @@ import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate } from "@/src/lib/format";
 import { personInitials } from "@/src/lib/person-initials";
 import type { EmployeeDirectoryItem } from "@/src/modules/hr/data/get-employees";
+import { NO_SIGN_IN_NOTE } from "@/src/modules/hr/lib/employee-sign-in";
 
 import {
   HighlightedCategoryBadge,
@@ -57,6 +58,15 @@ export function directoryColumns(
               category={employee.workforceCategory}
               tokens={highlightTokens}
             />
+            {employee.noSignIn ? (
+              <Badge
+                variant="outline"
+                title={NO_SIGN_IN_NOTE}
+                data-testid="directory-no-sign-in"
+              >
+                No sign-in
+              </Badge>
+            ) : null}
             <p className="text-xs text-muted-foreground">
               {employee.workEmail ? (
                 <HighlightedQueryText
