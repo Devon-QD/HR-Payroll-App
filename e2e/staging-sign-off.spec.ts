@@ -59,7 +59,7 @@ async function signIn(browser: Browser, email: string): Promise<Page> {
 test("HR publishes a policy for all staff", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
   await page.goto("/announcements?view=policies");
-  await expect(page.getByTestId("policies-tab")).toBeVisible();
+  await expect(page.getByTestId("policies-tab").filter({ visible: true }).first()).toBeVisible();
   await page.getByTestId("new-policy").filter({ visible: true }).first().click();
   await page.getByLabel("Title").fill(TITLE);
   await page.getByTestId("policy-file").setInputFiles({ name: "code-of-conduct.pdf", mimeType: "application/pdf", buffer: pdf("Version 1") });
@@ -138,6 +138,6 @@ test("the old Sign-off address opens Announcements → Policies, and the sidebar
   const page = await signIn(browser, EMPLOYEE);
   await page.goto("/sign-off");
   await page.waitForURL(/\/announcements\?view=policies$/, { timeout: SETTLE });
-  await expect(page.getByTestId("policies-tab")).toBeVisible();
+  await expect(page.getByTestId("policies-tab").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign-off", exact: true })).toHaveCount(0);
 });

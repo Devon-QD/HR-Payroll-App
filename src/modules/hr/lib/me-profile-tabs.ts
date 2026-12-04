@@ -7,7 +7,6 @@ import {
   FolderOpen,
   History,
   Package,
-  Receipt,
   UserRound,
   UsersRound,
   Wallet,
@@ -25,7 +24,6 @@ export type MeProfileTabId =
   | "contracts"
   | "assets"
   | "payslips"
-  | "expenses"
   | "history";
 
 export type MeProfileTab = {
@@ -100,18 +98,10 @@ export const meProfileTabs: readonly MeProfileTab[] = [
   {
     id: "payslips",
     href: "/me/payslips",
-    label: "Payslips",
+    // Payslips and expense claims together (switch inside the tab).
+    label: "Pay & expenses",
     icon: Wallet,
     anyOf: ["people.profile.view_own"],
-  },
-  {
-    id: "expenses",
-    href: "/me/expenses",
-    label: "Expenses",
-    icon: Receipt,
-    anyOf: ["people.profile.view_own"],
-    requiresEmployeeFile: true,
-    hideForBoard: true,
   },
   {
     id: "history",
@@ -182,9 +172,14 @@ export function filterMeProfileTabs(
     return true;
   });
 
+  // Board members are paid fees only and never claim expenses.
+  const labelled = visible.map((tab) =>
+    tab.id === "payslips" && options.workforceCategory === "BOARD" ? { ...tab, label: "Payslips" } : tab,
+  );
+
   return {
-    primary: visible.filter((tab) => !tab.more),
-    more: visible.filter((tab) => tab.more),
+    primary: labelled.filter((tab) => !tab.more),
+    more: labelled.filter((tab) => tab.more),
   };
 }
 
@@ -205,7 +200,9 @@ export function isMeProfileTabActive(pathname: string, href: string): boolean {
       pathname === "/me/payslips" ||
       pathname.startsWith("/me/payslips/") ||
       pathname === "/me/payslip" ||
-      pathname.startsWith("/me/payslip/")
+      pathname.startsWith("/me/payslip/") ||
+      pathname === "/me/expenses" ||
+      pathname.startsWith("/me/expenses/")
     );
   }
   return pathname === href || pathname.startsWith(`${href}/`);

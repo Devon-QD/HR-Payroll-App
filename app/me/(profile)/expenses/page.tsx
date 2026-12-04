@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { MePaySwitch } from "@/src/modules/hr/components/me-pay-switch";
 import { PageSection } from "@/src/components/layout/page-section";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
@@ -22,6 +23,7 @@ export default async function MyExpensesPage({ searchParams }: { searchParams: P
 
   return (
     <div className="space-y-6">
+      <MePaySwitch current="expenses" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted-foreground">
           Claim money you spent for work. Your approver approves it and payroll pays it with your salary, with no tax taken.

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { prisma } from "@/lib/prisma";
+import { MePaySwitch } from "@/src/modules/hr/components/me-pay-switch";
 import { SelfServicePayslipHistory } from "@/src/modules/payroll/components/self-service-payslip-history";
 import { getEmployeePostedPayslipHistory } from "@/src/modules/payroll/data/get-pay-runs";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
@@ -22,16 +24,21 @@ export default async function MyPayslipHistoryPage() {
     redirect("/me");
   }
 
+  const me = await prisma.employee.findUnique({ where: { id: capabilities.employeeId }, select: { workforceCategory: true } });
+  const isBoard = me?.workforceCategory === "BOARD";
   const history = await getEmployeePostedPayslipHistory(
     capabilities.employeeId,
     { all: true },
   );
 
   return (
-    <SelfServicePayslipHistory
-      items={history.items}
-      emptyMessage="No posted payslips yet. Official history appears here after payroll posts a run."
-      heading="Payslips"
-    />
+    <div className="space-y-4">
+      {isBoard ? null : <MePaySwitch current="payslips" />}
+      <SelfServicePayslipHistory
+        items={history.items}
+        emptyMessage="No posted payslips yet. Official history appears here after payroll posts a run."
+        heading="Payslips"
+      />
+    </div>
   );
 }
