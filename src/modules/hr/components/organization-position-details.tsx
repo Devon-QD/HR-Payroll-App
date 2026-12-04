@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Pencil, Route, UserPlus, Users } from "lucide-react";
+import { ArrowRight, FileText, Pencil, Route, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,8 @@ import {
   type PositionReportingFormState,
 } from "@/src/modules/hr/actions/update-position-reporting";
 import { DeletePositionButton } from "@/src/modules/hr/components/delete-position-button";
+import { JobDescriptionFileLink, JobDescriptionUploadForm } from "@/src/modules/hr/components/job-description-files-panel";
+import type { JobDescriptionFileView } from "@/src/modules/hr/data/get-position-job-description-files";
 import { LeaveRoutingPreviewPanel } from "@/src/modules/hr/components/leave-routing-preview-panel";
 import type { OrganizationChartPosition } from "@/src/modules/hr/data/get-organization-chart";
 import type { LeaveRoutingPreview } from "@/src/modules/hr/lib/leave-routing-preview";
@@ -161,6 +163,8 @@ export type OrganizationPositionDetailsProps = {
   directory: CoverDirectory;
   canManage: boolean;
   leaveRoutingPreview: LeaveRoutingPreview | null;
+  /** Current uploaded job description for this position, if any. */
+  jobDescription?: JobDescriptionFileView | null;
   onAssign: () => void;
   onEditPosition: () => void;
   onDeleted: () => void;
@@ -178,6 +182,7 @@ export function OrganizationPositionDetails({
   directory,
   canManage,
   leaveRoutingPreview,
+  jobDescription = null,
   onAssign,
   onEditPosition,
   onDeleted,
@@ -231,6 +236,21 @@ export function OrganizationPositionDetails({
         </p>
       ) : (
         <>
+          <Section title="Job description" icon={FileText} testId="org-job-description">
+            {jobDescription ? (
+              <p className="flex flex-wrap items-center gap-2 text-sm">
+                <JobDescriptionFileLink file={jobDescription} />
+                <span className="text-xs text-muted-foreground">Version {jobDescription.versionNumber}</span>
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">None uploaded yet.</p>
+            )}
+            {canManage ? <JobDescriptionUploadForm key={position.id} positionId={position.id} compact /> : null}
+            <Link href={`/people/structure/positions/${position.id}`} className="text-xs font-medium text-primary hover:underline">
+              Earlier versions and the position page
+            </Link>
+          </Section>
+
           <Section
             title="Reports to"
             icon={ArrowRight}

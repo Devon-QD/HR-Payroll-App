@@ -9,7 +9,6 @@ import {
   getEmployeeContractHistory,
   getEmploymentContractProfile,
 } from "@/src/modules/hr/data/get-employment-contracts";
-import { getAttachableJobDescriptions } from "@/src/modules/hr/data/get-job-descriptions";
 import { requireContractManageAccess } from "@/src/modules/hr/data/require-people-access";
 import {
   getGratuityFallbackPolicyInput,
@@ -55,9 +54,6 @@ export default async function AmendEmploymentContractPage({
     notFound();
   }
 
-  const jobDescriptions = await getAttachableJobDescriptions(
-    sourceContract.jobDescriptionId ? [sourceContract.jobDescriptionId] : [],
-  );
 
   const gratuityPolicy = gratuityPolicyRecord
     ? toGratuityPolicyInput(gratuityPolicyRecord)
@@ -70,7 +66,6 @@ export default async function AmendEmploymentContractPage({
       allowanceCategories={allowanceCategories}
       leaveEntitlementDefaults={leaveEntitlementDefaults}
       departments={departments}
-      jobDescriptions={jobDescriptions}
       mode="amend"
       gratuityPolicy={gratuityPolicy}
     />

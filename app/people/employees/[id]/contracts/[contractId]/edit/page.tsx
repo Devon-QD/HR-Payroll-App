@@ -9,7 +9,6 @@ import {
   getEmployeeContractHistory,
   getEmploymentContractProfile,
 } from "@/src/modules/hr/data/get-employment-contracts";
-import { getAttachableJobDescriptions } from "@/src/modules/hr/data/get-job-descriptions";
 import { requireContractManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { canEditEmploymentContractInPlace } from "@/src/modules/hr/lib/can-edit-employment-contract-in-place";
 import {
@@ -66,9 +65,6 @@ export default async function EditEmploymentContractPage({
     notFound();
   }
 
-  const jobDescriptions = await getAttachableJobDescriptions(
-    sourceContract.jobDescriptionId ? [sourceContract.jobDescriptionId] : [],
-  );
 
   const gratuityPolicy = gratuityPolicyRecord
     ? toGratuityPolicyInput(gratuityPolicyRecord)
@@ -81,7 +77,6 @@ export default async function EditEmploymentContractPage({
       allowanceCategories={allowanceCategories}
       leaveEntitlementDefaults={leaveEntitlementDefaults}
       departments={departments}
-      jobDescriptions={jobDescriptions}
       mode="edit"
       gratuityPolicy={gratuityPolicy}
     />

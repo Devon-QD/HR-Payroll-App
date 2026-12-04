@@ -1,5 +1,6 @@
 "use client";
 
+import type { JobDescriptionFileView } from "@/src/modules/hr/data/get-position-job-description-files";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
@@ -82,6 +83,8 @@ type PeopleOrganizationWorkspaceProps = {
   hierarchyHealth: OrganizationHierarchyHealth;
   coverDirectory: CoverDirectory;
   leaveRoutingPreview?: LeaveRoutingPreview | null;
+  /** Current uploaded job description per position id. */
+  jobDescriptions?: Record<string, JobDescriptionFileView>;
 };
 
 const reportingInitialState: PositionReportingFormState = { status: "idle", message: "" };
@@ -125,6 +128,7 @@ export function PeopleOrganizationWorkspace({
   hierarchyHealth,
   coverDirectory,
   leaveRoutingPreview = null,
+  jobDescriptions = {},
 }: PeopleOrganizationWorkspaceProps) {
   const router = useRouter();
   const [tab, setTab] = useState<OrganizationTab>(initialTab);
@@ -405,7 +409,6 @@ export function PeopleOrganizationWorkspace({
     ...(canManage
       ? ([
           { key: "new-position", label: "New position", disabled: departments.length === 0, onSelect: () => openNewPosition() },
-          { key: "job-descriptions", label: "Job descriptions", href: "/people/structure/job-descriptions" },
         ] satisfies OverflowMenuItem[])
       : []),
     { key: "print", label: "Print chart", onSelect: printOrganizationChart },
@@ -732,6 +735,7 @@ export function PeopleOrganizationWorkspace({
             directory={coverDirectory}
             canManage={canManage}
             leaveRoutingPreview={leaveRoutingPreview}
+            jobDescription={jobDescriptions[selectedChartPosition.id] ?? null}
             onAssign={() => {
               setPanelOpen(false);
               setAssignDialogOpen(true);
