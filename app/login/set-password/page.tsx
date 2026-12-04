@@ -4,6 +4,7 @@ import Link from "next/link";
 import { UserAuthTokenPurpose } from "@/generated/prisma/client";
 import { SetPasswordForm } from "@/src/modules/auth/components/password-link-forms";
 import { peekAuthToken } from "@/src/modules/auth/services/auth-tokens";
+import { SignInShell } from "@/src/modules/auth/components/sign-in-shell";
 
 export const metadata: Metadata = {
   title: { absolute: "Set password" },
@@ -22,33 +23,31 @@ export default async function SetPasswordPage({
   const link = await peekAuthToken(token);
 
   return (
-    <div className="flex min-h-svh w-full items-center justify-center bg-background px-4 py-10 sm:px-6">
-      <div className="w-full max-w-[420px]">
-        {link ? (
-          <SetPasswordForm
-            token={token}
-            email={link.user.email}
-            firstName={link.user.firstName}
-            isInvite={link.purpose === UserAuthTokenPurpose.INVITE}
-          />
-        ) : (
-          <div className="flex flex-col gap-4 rounded-xl border bg-card px-6 py-7 shadow-sm sm:px-8">
-            <h1 className="font-heading text-lg font-semibold">
-              This link has expired
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Set-password links work once and expire after a short time. Request
-              a fresh one and use the newest email.
-            </p>
-            <Link
-              href="/login/forgot"
-              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Send me a new link
-            </Link>
-          </div>
-        )}
-      </div>
-    </div>
+    <SignInShell>
+      {link ? (
+        <SetPasswordForm
+          token={token}
+          email={link.user.email}
+          firstName={link.user.firstName}
+          isInvite={link.purpose === UserAuthTokenPurpose.INVITE}
+        />
+      ) : (
+        <div className="flex flex-col gap-4 rounded-2xl border bg-card px-6 py-7 shadow-sm sm:px-8">
+          <h1 className="font-heading text-lg font-semibold">
+            This link has expired
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Set-password links work once and expire after a short time. Request
+            a fresh one and use the newest email.
+          </p>
+          <Link
+            href="/login/forgot"
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Send me a new link
+          </Link>
+        </div>
+      )}
+    </SignInShell>
   );
 }

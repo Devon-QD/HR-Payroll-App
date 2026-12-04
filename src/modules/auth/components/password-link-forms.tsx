@@ -18,11 +18,11 @@ import { cn } from "@/lib/utils";
 const initialState: PasswordLinkFormState = { status: "idle", message: "" };
 
 const fieldClassName =
-  "h-10 min-h-10 bg-white text-neutral-950 md:h-10 md:text-base";
+  "h-10 min-h-10 bg-card text-foreground md:h-10 md:text-base";
 
 const cardClassName = cn(
   UI_ELEVATION.authCard,
-  "flex flex-col gap-5 bg-white px-6 py-7 text-neutral-950 sm:px-8 sm:py-8",
+  "flex flex-col gap-5 bg-card px-6 py-7 text-foreground sm:px-8 sm:py-8",
 );
 
 function BackToSignIn() {
@@ -156,7 +156,7 @@ export function SetPasswordForm({
             />
             <button
               type="button"
-              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-neutral-600 hover:text-neutral-950"
+              className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
               aria-label={visible ? "Hide password" : "Show password"}
               onClick={() => setVisible((value) => !value)}
             >

@@ -29,7 +29,7 @@ const DARK_VARIANT = /(?<=[\s"'`])dark:[^\s"'`]+/g;
  * - Categorical maps: per-module accents and workforce categories need
  *   several distinct hues; they move to chart/category tokens with the
  *   Overview and Record templates (Phase B L5/L7).
- * - Sign-in: white card on the branded backdrop.
+ * The sign-in pages use tokens since the sign-in layouts (so they follow dark mode).
  */
 const RAW_PALETTE_ALLOWANCE: Record<string, number> = {
   // categorical maps
@@ -43,10 +43,6 @@ const RAW_PALETTE_ALLOWANCE: Record<string, number> = {
   "src/modules/payroll/components/print/pay-run-paysheet-print-content.tsx": 6,
   "src/modules/reports/components/report-print-view.tsx": 5,
   "src/modules/reports/components/print/phase1-report-print-content.tsx": 3,
-  // sign-in
-  "src/modules/auth/components/login-form.tsx": 7,
-  "src/modules/auth/components/password-link-forms.tsx": 4,
-  "app/login/page.tsx": 1,
 };
 
 function collectSourceFiles(dir: string, out: string[] = []): string[] {

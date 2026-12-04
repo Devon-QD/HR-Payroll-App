@@ -1,36 +1,194 @@
-import { expect, test } from "playwright/test";
+import { expect, test, type Browser, type Page } from "playwright/test";
 
 /**
- * Sign-in page on STAGING: split layout with the backdrop panel (the
- * illustration, or the organisation's image), the form, and the image
- * route reachable while signed out. Read-only.
+ * Sign-in page on STAGING, in each layout from Settings → Appearance →
+ * Sign-in layout: Split (default), Full background, Minimal. For each one:
+ * desktop and phone, light and dark, the forgotten-password page in the
+ * same layout, no sideways scrolling, and screenshots. The admin picks each
+ * layout through the Settings form (with its live preview), and the layout
+ * the run found is put back at the end. Staging test data only: the
+ * setting row and its audit lines.
+ *
+ * Staging sometimes renders the backdrop twice while warming up, so the
+ * backdrop is always looked up as `.filter({ visible: true }).first()`.
  */
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const SETTLE = 30_000;
+const LAYOUTS = ["split", "backdrop", "gradient"] as const;
+type Layout = (typeof LAYOUTS)[number];
+const NAMES: Record<Layout, string> = { split: "Split", backdrop: "Full background", gradient: "Minimal" };
+const DESKTOP = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 844 };
 
-test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? ""), "staging only");
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true });
+test.describe.configure({ mode: "serial" });
 
-test("desktop: backdrop beside the form", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/login");
-  const backdrop = page.getByTestId("login-backdrop");
-  await expect(backdrop).toBeVisible();
-  const kind = await backdrop.getAttribute("data-kind");
-  if (kind === "illustration") await expect(page.getByTestId("login-illustration")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
-  await expect(page.locator('input[type="password"]')).toBeVisible();
-  // The image route is public: 200 with an image, or 404 when none is set.
-  const response = await page.request.get("/login-backdrop");
-  expect([200, 404]).toContain(response.status());
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/login-desktop.png` });
-});
+const shot = (page: Page, name: string) =>
+  SHOTS ? page.screenshot({ path: `${SHOTS}/login-${name}.png`, fullPage: true }) : Promise.resolve();
 
-test("phone: backdrop is a short banner, no sideways scrolling", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+const visible = (page: Page, testId: string) => page.getByTestId(testId).filter({ visible: true }).first();
+
+async function signIn(page: Page) {
   await page.goto("/login");
-  const box = await page.getByTestId("login-backdrop").boundingBox();
-  expect(box?.height ?? 0).toBeLessThan(260);
+  await page.locator('input[name="email"]').first().fill(ADMIN);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE });
+}
+
+/** Pick a layout in Settings → Appearance: the preview follows before saving, then save. */
+async function chooseLayout(page: Page, layout: Layout) {
+  await page.goto("/administration/appearance");
+  const form = page.getByTestId("login-layout-form");
+  await expect(form).toBeVisible({ timeout: SETTLE });
+  const option = form.getByTestId(`login-layout-option-${layout}`);
+  await option.locator('input[type="radio"]').check();
+  await expect(form.getByTestId("login-layout-preview")).toHaveAttribute("data-layout", layout);
+  const save = form.getByRole("button", { name: "Save layout" });
+  if (await save.isEnabled()) await save.click();
+  await expect(option).toContainText("(in use)", { timeout: SETTLE });
+}
+
+/** A signed-out browser, optionally with the dark colour scheme cookie. */
+async function signedOut(browser: Browser, viewport: { width: number; height: number }, dark = false) {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport });
+  if (dark) {
+    const base = process.env.PLAYWRIGHT_BASE_URL!;
+    await context.addCookies([{ name: "nx-color-scheme", value: "dark", url: base }]);
+  }
+  return context;
+}
+
+async function expectNoSidewaysScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/login-phone.png` });
+}
+
+let original: Layout = "split";
+let admin: Page;
+
+test.beforeAll(async ({ browser }) => {
+  const look = await browser.newContext({ ignoreHTTPSErrors: true, viewport: DESKTOP });
+  const page = await look.newPage();
+  await page.goto("/login");
+  const found = await visible(page, "login-layout").getAttribute("data-layout");
+  original = (LAYOUTS as readonly string[]).includes(found ?? "") ? (found as Layout) : "split";
+  await look.close();
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: DESKTOP });
+  admin = await context.newPage();
+  await signIn(admin);
 });
+
+test.afterAll(async () => {
+  if (admin) {
+    await chooseLayout(admin, original);
+    await admin.context().close();
+  }
+});
+
+test("the image route is public", async ({ page }) => {
+  // 200 with an image, or 404 when none is set.
+  const response = await page.request.get("/login-backdrop");
+  expect([200, 404]).toContain(response.status());
+});
+
+test("Settings shows a live preview of every layout", async () => {
+  await admin.goto("/administration/appearance");
+  const form = admin.getByTestId("login-layout-form");
+  await expect(form).toBeVisible({ timeout: SETTLE });
+  for (const layout of LAYOUTS) {
+    await expect(form.getByTestId(`login-layout-option-${layout}`)).toContainText(NAMES[layout]);
+    await form.getByTestId(`login-layout-option-${layout}`).locator('input[type="radio"]').check();
+    await expect(form.getByTestId("login-layout-preview")).toHaveAttribute("data-layout", layout);
+  }
+  await expect(form.getByTestId("login-layout-preview")).toContainText("not saved yet");
+  if (SHOTS) await form.screenshot({ path: `${SHOTS}/login-settings-preview.png` });
+  // Leave the form as it was (nothing saved yet).
+  await admin.reload();
+});
+
+for (const layout of LAYOUTS) {
+  test(`${NAMES[layout]}: desktop, phone, dark, and the password pages`, async ({ browser }) => {
+    await chooseLayout(admin, layout);
+
+    // Desktop, light.
+    const desktop = await signedOut(browser, DESKTOP);
+    const page = await desktop.newPage();
+    await page.goto("/login");
+    await expect(visible(page, "login-layout")).toHaveAttribute("data-layout", layout);
+    const backdrop = visible(page, "login-backdrop");
+    await expect(backdrop).toBeVisible();
+    const kind = await backdrop.getAttribute("data-kind");
+    if (kind === "illustration") await expect(page.getByTestId("login-illustration").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.locator('input[type="password"]')).toBeVisible();
+    await expect(page.locator('input[name="email"]')).toBeFocused();
+    if (layout === "split") {
+      const box = await backdrop.boundingBox();
+      expect(box!.width).toBeLessThan(DESKTOP.width * 0.7);
+    } else {
+      // The form floats on a card in the middle of the screen.
+      const card = await visible(page, "login-card").boundingBox();
+      expect(card).not.toBeNull();
+      expect(Math.abs(card!.x + card!.width / 2 - DESKTOP.width / 2)).toBeLessThan(40);
+      if (layout === "backdrop") {
+        const box = await backdrop.boundingBox();
+        expect(box!.width).toBeGreaterThanOrEqual(DESKTOP.width - 1);
+        expect(box!.height).toBeGreaterThanOrEqual(DESKTOP.height - 1);
+      }
+    }
+    // Keyboard: Tab from the email reaches the forgotten-password link, then the password.
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Forgot password?" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator('input[type="password"]')).toBeFocused();
+    await expectNoSidewaysScroll(page);
+    await shot(page, `${layout}-desktop`);
+
+    // The forgotten-password page uses the same layout.
+    await page.goto("/login/forgot");
+    await expect(visible(page, "login-layout")).toHaveAttribute("data-layout", layout);
+    await expect(page.getByRole("heading", { name: "Forgot your password?" })).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await shot(page, `${layout}-forgot-desktop`);
+    await desktop.close();
+
+    // Phone, light.
+    const phone = await signedOut(browser, PHONE);
+    const small = await phone.newPage();
+    await small.goto("/login");
+    await expect(visible(small, "login-layout")).toHaveAttribute("data-layout", layout);
+    await expect(small.locator('input[type="password"]')).toBeInViewport();
+    if (layout === "split") {
+      const box = await visible(small, "login-backdrop").boundingBox();
+      expect(box?.height ?? 0).toBeLessThan(260);
+    } else {
+      const card = await visible(small, "login-card").boundingBox();
+      expect(card!.x).toBeGreaterThanOrEqual(0);
+      expect(card!.x + card!.width).toBeLessThanOrEqual(PHONE.width);
+    }
+    await expectNoSidewaysScroll(small);
+    await shot(small, `${layout}-phone`);
+    await phone.close();
+
+    // Dark mode (the colour scheme cookie a signed-in person may have left).
+    for (const viewport of [DESKTOP, PHONE]) {
+      const dark = await signedOut(browser, viewport, true);
+      const night = await dark.newPage();
+      await night.goto("/login");
+      await expect(night.locator("html")).toHaveClass(/\bdark\b/);
+      await expect(visible(night, "login-layout")).toHaveAttribute("data-layout", layout);
+      // The label reads light on the dark card, not black on dark grey.
+      const label = night.locator('label[for="email"]');
+      const colour = await label.evaluate((el) => getComputedStyle(el).color);
+      const [r, g, b] = (colour.match(/\d+(\.\d+)?/g) ?? []).map(Number);
+      expect((r + g + b) / 3).toBeGreaterThan(150);
+      await expectNoSidewaysScroll(night);
+      await shot(night, `${layout}-${viewport === PHONE ? "phone" : "desktop"}-dark`);
+      await dark.close();
+    }
+  });
+}
