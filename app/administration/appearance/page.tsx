@@ -5,6 +5,7 @@ import { SettingsSectionChrome } from "@/src/components/settings/settings-sectio
 import { AppearanceForm } from "@/src/modules/appearance/components/appearance-form";
 import { AreaColoursForm } from "@/src/modules/appearance/components/area-colours-form";
 import { LoginBackdropForm } from "@/src/modules/appearance/components/login-backdrop-form";
+import { LoginLayoutForm } from "@/src/modules/appearance/components/login-layout-form";
 import { OrgLogoForm } from "@/src/modules/appearance/components/org-logo-form";
 import { getLoginLook } from "@/src/modules/appearance/data/get-login-backdrop";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
@@ -39,7 +40,7 @@ export default async function AppearancePage() {
   return (
     <SettingsSectionChrome
       title="Appearance"
-      description="The organisation's logo, sign-in background, colour theme and area colours. Everyone sees the same."
+      description="The organisation's logo, sign-in background and layout, colour theme and area colours. Everyone sees the same."
       icon={Palette}
     >
       <div className="space-y-8">
@@ -51,6 +52,7 @@ export default async function AppearancePage() {
           areaHexes={loginLook.areaHexes}
           canEdit={canEdit}
         />
+        <LoginLayoutForm layout={loginLook.layout} look={loginLook} canEdit={canEdit} />
         <AppearanceForm theme={theme} canEdit={canEdit} />
         <AreaColoursForm
           settings={areaColours}

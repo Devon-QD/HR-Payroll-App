@@ -11,6 +11,12 @@ import {
   type LoginBackdrop,
   type LoginBackdropSetting,
 } from "@/src/modules/appearance/lib/login-backdrop";
+import {
+  DEFAULT_LOGIN_LAYOUT,
+  LOGIN_LAYOUT_SETTING_CODE,
+  parseLoginLayoutSetting,
+  type LoginLayout,
+} from "@/src/modules/appearance/lib/login-layout";
 
 /** The organisation the sign-in page belongs to (signed out: the first active one). */
 export async function resolvePublicOrganizationId(): Promise<string | null> {
@@ -32,8 +38,18 @@ export async function loadLoginBackdropSetting(organizationId: string): Promise<
   return parseLoginBackdropSetting(row?.value);
 }
 
+export async function loadLoginLayout(organizationId: string): Promise<LoginLayout> {
+  const row = await prisma.domainSetting.findUnique({
+    where: { organizationId_settingCode: { organizationId, settingCode: LOGIN_LAYOUT_SETTING_CODE } },
+    select: { value: true },
+  });
+  return parseLoginLayoutSetting(row?.value).layout;
+}
+
 export type LoginLook = {
   backdrop: LoginBackdrop;
+  /** Split (the default), full background with a card, or minimal. */
+  layout: LoginLayout;
   /** Organisation colour (the theme) and a darker shade for the panel. */
   brandHex: string;
   brandDeepHex: string;
@@ -51,15 +67,18 @@ export async function getLoginLook(): Promise<LoginLook> {
   if (!organizationId) {
     return {
       backdrop: { overlay: "light", tone: "brand", focus: "center", imageVersion: null },
+      layout: DEFAULT_LOGIN_LAYOUT,
       brandHex: fallbackBrand,
       brandDeepHex: mixHexToward(fallbackBrand, "#0b1220", 0.55),
       areaHexes: Object.fromEntries(APP_AREAS.map((a) => [a, matchAreaColour("#000000", a, fallbackBrand)])) as Record<AppArea, string>,
     };
   }
-  const [theme, areas, setting] = await Promise.all([
+  const [theme, areas, setting, layout] = await Promise.all([
     loadOrgTheme(organizationId),
     loadAreaColours(organizationId),
     loadLoginBackdropSetting(organizationId),
+    // A layout that can't be read must never stop anyone signing in.
+    loadLoginLayout(organizationId).catch(() => DEFAULT_LOGIN_LAYOUT),
   ]);
   const brandHex =
     theme.palette === "custom"
@@ -72,6 +91,7 @@ export async function getLoginLook(): Promise<LoginLook> {
       focus: setting.focus,
       imageVersion: setting.image ? setting.version : null,
     },
+    layout,
     brandHex,
     brandDeepHex: mixHexToward(brandHex, "#0b1220", 0.55),
     areaHexes: Object.fromEntries(
