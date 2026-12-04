@@ -1,4 +1,4 @@
--- v0.47.0: appraisal templates and rounds, round appraisal flow columns, uploaded job description files. Additive only.
+-- v0.50.0: appraisal templates and rounds, round appraisal flow columns, uploaded job description files. Additive only.
 -- CreateEnum
 CREATE TYPE "hr"."AppraisalStage" AS ENUM ('RATING', 'FINALISING', 'EMPLOYEE_REVIEW', 'QUERIED', 'SIGN_OFF', 'HR_REVIEW', 'GM_APPROVAL', 'APPROVED', 'CANCELLED');
 
