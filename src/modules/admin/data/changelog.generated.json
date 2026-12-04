@@ -1,5 +1,74 @@
 [
   {
+    "version": "v0.35.0",
+    "title": "New sign-in page, easier reading",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Sign-in page"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Split layout: \"Welcome back\" and the organisation name on a backdrop panel, a clean sign-in form beside it.",
+                "children": []
+              },
+              {
+                "text": "The backdrop is an original illustration of what the app does (team, payslip, leave calendar, pay trend) in the organisation's matched colours. The page takes the organisation colour before anyone signs in.",
+                "children": []
+              },
+              {
+                "text": "**Settings → Appearance → Sign-in background:** use your own image instead (JPEG, PNG or WebP up to 2 MB, virus-scanned), with an overlay (none, light, strong; organisation colour or dark grey) and a \"Keep in view\" point, and a live preview. \"Use the illustration\" switches back.",
+                "children": []
+              },
+              {
+                "text": "On phones the backdrop is a short banner above the form.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Easier reading and tidier pages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Body and secondary text are darker across the app.",
+                "children": []
+              },
+              {
+                "text": "Contract notices (probation ended or ending, amendment after collection) are coloured text, not a yellow bar.",
+                "children": []
+              },
+              {
+                "text": "Account menu: Settings, Notifications and Help & requests removed (still in the sidebar; Ctrl+, still opens Settings).",
+                "children": []
+              },
+              {
+                "text": "Employee record → Manager: \"If [manager] is away\" is its own row showing the backup approver, with \"Change approval path\" on its own line.",
+                "children": []
+              },
+              {
+                "text": "Sidebar footer: \"Inverted Edge Solutions\" links to https://inverted-edge.com (new tab).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.34.0",
     "title": "Neutral frame, matched colours",
     "sections": [
