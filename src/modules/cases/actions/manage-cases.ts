@@ -17,6 +17,7 @@ import {
   APPEAL_RESULT_LABEL,
   canAppeal,
   canRecordOutcome,
+  canDeleteCase,
   caseRole,
   CASE_OUTCOME_LABEL,
   CASE_STAGE_LABEL,
@@ -554,7 +555,9 @@ export async function deleteCase(_previous: CaseFormState, formData: FormData): 
   const who = await viewer();
   if (!who.ok) return { status: "error", message: who.message };
   const found = await loadCase(formData, who);
-  if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
+  if (!found || !canDeleteCase(found.role, { userId: who.actor.userId, canManage: who.canManage }, found.item.raisedByUserId)) {
+    return { status: "error", message: "Case not found." };
+  }
   const { item } = found;
   if (!(await isRecordDeletionAllowed(who.organizationId))) return { status: "error", message: RECORD_DELETION_OFF_MESSAGE };
   const reason = text(formData, "reason");

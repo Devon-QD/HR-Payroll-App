@@ -266,6 +266,12 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                 <p className="text-sm text-muted-foreground">Only HR sees this case. Your manager and anyone named in it do not.</p>
               </Panel>
             )}
+            {!manager && item.canDelete && deletionAllowed ? (
+              <Panel title="Made in error?" testId="case-delete-own">
+                <p className="text-sm text-muted-foreground">You raised this case, so you can delete it.</p>
+                <DeleteCaseForm caseId={item.id} caseNumber={item.caseNumber} />
+              </Panel>
+            ) : null}
           </aside>
         </div>
       </PageShell>

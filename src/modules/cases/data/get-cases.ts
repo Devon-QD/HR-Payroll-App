@@ -4,6 +4,7 @@ import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabili
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   canAppeal,
+  canDeleteCase,
   caseRole,
   CASES_PERMISSION,
   isLiveWarning,
@@ -238,6 +239,8 @@ export type CaseDetail = CaseRow & {
   closedAt: string | null;
   raisedByName: string | null;
   canAppeal: boolean;
+  /** HR handler, or an HR officer who raised this case themselves. */
+  canDelete: boolean;
   entries: CaseEntryRow[];
   handlers: { id: string; name: string }[];
   /** Other live warnings this employee has (HR only). */
@@ -316,6 +319,7 @@ export async function getCaseDetail(id: string, capabilities: UserCapabilities):
     employeeNotifiedAt: iso(item.employeeNotifiedAt),
     closedAt: iso(item.closedAt),
     raisedByName: item.raisedByUserId ? (userNames.get(item.raisedByUserId) ?? null) : null,
+    canDelete: canDeleteCase(role, { userId: capabilities.userId, canManage: canManageCases(capabilities) }, item.raisedByUserId),
     canAppeal: role === "employee" && canAppeal({ stage: row.stage, outcome: row.outcome, outcomeAt: iso(item.outcomeAt) }, today),
     entries: entries.map((e) => ({
       id: e.id,

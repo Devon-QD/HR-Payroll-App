@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   canAppeal,
+  canDeleteCase,
   canRecordOutcome,
   caseRole,
   formatCaseNumber,
@@ -105,5 +106,21 @@ describe("new case form", () => {
     expect(validateNewCase({ ...ok, severity: "" })[0]).toMatch(/serious/);
     expect(validateNewCase({ ...ok, details: "late" })[0]).toMatch(/Describe/);
     expect(validateNewCase({ ...ok, incidentDate: "2026-12-05" })[0]).toMatch(/future/);
+  });
+});
+
+describe("canDeleteCase", () => {
+  it("lets the HR handler side delete any case", () => {
+    expect(canDeleteCase("manager", { userId: "hr", canManage: true }, "someone")).toBe(true);
+  });
+  it("lets an HR officer delete a case they raised about themselves", () => {
+    expect(canDeleteCase("employee", { userId: "kathy", canManage: true }, "kathy")).toBe(true);
+  });
+  it("never lets an employee without case access delete, even their own", () => {
+    expect(canDeleteCase("employee", { userId: "emp", canManage: false }, "emp")).toBe(false);
+  });
+  it("doesn't let an HR officer delete their own case raised by someone else", () => {
+    expect(canDeleteCase("employee", { userId: "kathy", canManage: true }, "other")).toBe(false);
+    expect(canDeleteCase("employee", { userId: "kathy", canManage: true }, null)).toBe(false);
   });
 });

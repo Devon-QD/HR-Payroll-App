@@ -82,7 +82,9 @@ export function MonthColumns({
   const [active, setActive] = useState<number | null>(null);
   const width = 640;
   const height = 180;
-  const pad = { top: 16, right: 8, bottom: 22, left: 44 };
+  const allZero = series.every((s) => s.values.every((v) => !v));
+  // Room for the widest axis label (e.g. "$250,000").
+  const pad = { top: 16, right: 8, bottom: 22, left: Math.max(36, 8 + 6 * format(niceMax(Math.max(0, ...series.flatMap((s) => s.values)))).length) };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
   const max = niceMax(Math.max(0, ...series.flatMap((s) => s.values)));
@@ -90,6 +92,15 @@ export function MonthColumns({
   const barW = Math.min(24, (band - 6) / series.length - (series.length > 1 ? 2 : 0));
   const y = (v: number) => pad.top + plotH - (v / max) * plotH;
   const last = months.length - 1;
+
+  if (allZero) {
+    return (
+      <figure className="space-y-2" data-testid={testId}>
+        <figcaption className="text-sm font-semibold text-heading">{title}</figcaption>
+        <p className="text-sm text-muted-foreground">Nothing in the last {months.length} months yet.</p>
+      </figure>
+    );
+  }
 
   return (
     <figure className="space-y-2" data-testid={testId}>

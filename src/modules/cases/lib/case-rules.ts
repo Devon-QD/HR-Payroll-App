@@ -181,6 +181,21 @@ export function caseRole(
   return null;
 }
 
+/**
+ * Who may delete a case made in error: the HR handler side, or an HR officer
+ * (cases.manage) deleting a case they raised themselves, e.g. their own
+ * grievance filed by mistake or for testing. An employee without case access
+ * can never delete one.
+ */
+export function canDeleteCase(
+  role: "manager" | "employee",
+  viewer: { userId: string; canManage: boolean },
+  raisedByUserId: string | null,
+): boolean {
+  if (role === "manager") return true;
+  return viewer.canManage && Boolean(raisedByUserId) && raisedByUserId === viewer.userId;
+}
+
 export type NewCaseInput = {
   type: string;
   employeeId: string;
