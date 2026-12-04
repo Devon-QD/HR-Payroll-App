@@ -59,7 +59,7 @@ async function approve(page: Page, last: string) {
 }
 
 async function deleteFromRecord(page: Page, reason: string) {
-  const panel = page.getByTestId("person-delete-panel");
+  const panel = page.getByTestId("person-delete-panel").filter({ visible: true }).first();
   await expect(panel).toBeVisible({ timeout: SETTLE });
   await panel.getByTestId("delete-person").click();
   const form = panel.getByTestId("delete-person-form");
@@ -79,16 +79,17 @@ test("approved, the staff member gets the next staff number", async ({ page }) =
   await page.waitForURL(/\/people\/employees\/[^/?#]+$/, { timeout: SETTLE });
   staffPath = new URL(page.url()).pathname;
 
+  // Approving a Board member opens their new engagement (contract) form.
   await approve(page, BOARD_LAST);
-  await page.waitForURL(/\/payroll\/board\/[^/?#]+$/, { timeout: SETTLE });
-  boardId = new URL(page.url()).pathname.split("/").pop() ?? "";
+  await page.waitForURL(/\/(?:people\/employees|payroll\/board)\/[^/?#]+/, { timeout: SETTLE });
+  boardId = /\/(?:people\/employees|payroll\/board)\/([^/?#]+)/.exec(new URL(page.url()).pathname)?.[1] ?? "";
   expect(boardId).not.toBe("");
   if (OUT) writeFileSync(`${OUT}/person-delete-ids.txt`, `${staffPath.split("/").pop()}\n${boardId}\n`);
 
   // The delete prompt names the staff number (it is not shown for Board members).
   await page.goto(staffPath);
-  await page.getByTestId("person-delete-panel").getByTestId("delete-person").click();
-  await expect(page.getByTestId("delete-person-form")).toContainText(`Why delete E2E ${STAFF_LAST} (${NEXT_STAFF})?`);
+  await page.getByTestId("person-delete-panel").filter({ visible: true }).first().getByTestId("delete-person").click();
+  await expect(page.getByTestId("delete-person-form").filter({ visible: true }).first()).toContainText(`Why delete E2E ${STAFF_LAST} (${NEXT_STAFF})?`);
 });
 
 test("HR deletes the staff member added in error; they are gone everywhere", async ({ page }) => {
@@ -109,12 +110,12 @@ test("HR deletes the Board member added in error", async ({ page }) => {
   expect(boardId).not.toBe("");
   await signIn(page, ADMIN);
   await page.goto(`/payroll/board/${boardId}`);
-  await expect(page.getByTestId("delete-person")).toBeVisible({ timeout: SETTLE });
-  await page.getByTestId("delete-person").click();
+  await expect(page.getByTestId("delete-person").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
+  await page.getByTestId("delete-person").filter({ visible: true }).first().click();
   // No Board number in the prompt.
-  await expect(page.getByTestId("delete-person-form")).toContainText(`Why delete E2E ${BOARD_LAST}?`);
-  await page.getByTestId("delete-person-form").locator('textarea[name="reason"]').fill("Added in error (staging test)");
-  await page.getByTestId("delete-person-form").getByRole("button", { name: "Delete person" }).click();
+  await expect(page.getByTestId("delete-person-form").filter({ visible: true }).first()).toContainText(`Why delete E2E ${BOARD_LAST}?`);
+  await page.getByTestId("delete-person-form").filter({ visible: true }).first().locator('textarea[name="reason"]').fill("Added in error (staging test)");
+  await page.getByTestId("delete-person-form").filter({ visible: true }).first().getByRole("button", { name: "Delete person" }).click();
   await page.waitForURL((url) => url.pathname === "/payroll/board", { timeout: SETTLE });
   await expect(page.getByText(BOARD_LAST)).toHaveCount(0);
   const gone = await page.goto(`/payroll/board/${boardId}`);
@@ -125,7 +126,7 @@ test("someone with a posted payslip can't be deleted", async ({ page }) => {
   test.skip(!PAID_EMPLOYEE, "no paid employee on staging");
   await signIn(page, ADMIN);
   await page.goto(`/people/employees/${PAID_EMPLOYEE}`);
-  const panel = page.getByTestId("person-delete-panel");
+  const panel = page.getByTestId("person-delete-panel").filter({ visible: true }).first();
   await expect(panel).toBeVisible({ timeout: SETTLE });
   await expect(panel.getByTestId("person-delete-blocked")).toContainText("posted pay run");
   await expect(panel.getByTestId("delete-person")).toHaveCount(0);
