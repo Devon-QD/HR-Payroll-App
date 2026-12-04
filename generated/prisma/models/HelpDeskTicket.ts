@@ -64,6 +64,9 @@ export type HelpDeskTicketMinAggregateOutputType = {
   closedAt: Date | null
   closeReason: string | null
   reopenCount: number | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   lastActivityAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -92,6 +95,9 @@ export type HelpDeskTicketMaxAggregateOutputType = {
   closedAt: Date | null
   closeReason: string | null
   reopenCount: number | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   lastActivityAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -120,6 +126,9 @@ export type HelpDeskTicketCountAggregateOutputType = {
   closedAt: number
   closeReason: number
   reopenCount: number
+  deletedAt: number
+  deletedByUserId: number
+  deleteReason: number
   lastActivityAt: number
   createdAt: number
   updatedAt: number
@@ -162,6 +171,9 @@ export type HelpDeskTicketMinAggregateInputType = {
   closedAt?: true
   closeReason?: true
   reopenCount?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   lastActivityAt?: true
   createdAt?: true
   updatedAt?: true
@@ -190,6 +202,9 @@ export type HelpDeskTicketMaxAggregateInputType = {
   closedAt?: true
   closeReason?: true
   reopenCount?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   lastActivityAt?: true
   createdAt?: true
   updatedAt?: true
@@ -218,6 +233,9 @@ export type HelpDeskTicketCountAggregateInputType = {
   closedAt?: true
   closeReason?: true
   reopenCount?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   lastActivityAt?: true
   createdAt?: true
   updatedAt?: true
@@ -333,6 +351,9 @@ export type HelpDeskTicketGroupByOutputType = {
   closedAt: Date | null
   closeReason: string | null
   reopenCount: number
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   lastActivityAt: Date
   createdAt: Date
   updatedAt: Date
@@ -384,6 +405,9 @@ export type HelpDeskTicketWhereInput = {
   closedAt?: Prisma.DateTimeNullableFilter<"HelpDeskTicket"> | Date | string | null
   closeReason?: Prisma.StringNullableFilter<"HelpDeskTicket"> | string | null
   reopenCount?: Prisma.IntFilter<"HelpDeskTicket"> | number
+  deletedAt?: Prisma.DateTimeNullableFilter<"HelpDeskTicket"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"HelpDeskTicket"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"HelpDeskTicket"> | string | null
   lastActivityAt?: Prisma.DateTimeFilter<"HelpDeskTicket"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"HelpDeskTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HelpDeskTicket"> | Date | string
@@ -414,6 +438,9 @@ export type HelpDeskTicketOrderByWithRelationInput = {
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   closeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   reopenCount?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deleteReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -448,6 +475,9 @@ export type HelpDeskTicketWhereUniqueInput = Prisma.AtLeast<{
   closedAt?: Prisma.DateTimeNullableFilter<"HelpDeskTicket"> | Date | string | null
   closeReason?: Prisma.StringNullableFilter<"HelpDeskTicket"> | string | null
   reopenCount?: Prisma.IntFilter<"HelpDeskTicket"> | number
+  deletedAt?: Prisma.DateTimeNullableFilter<"HelpDeskTicket"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"HelpDeskTicket"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"HelpDeskTicket"> | string | null
   lastActivityAt?: Prisma.DateTimeFilter<"HelpDeskTicket"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"HelpDeskTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HelpDeskTicket"> | Date | string
@@ -478,6 +508,9 @@ export type HelpDeskTicketOrderByWithAggregationInput = {
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   closeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   reopenCount?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deleteReason?: Prisma.SortOrderInput | Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -514,6 +547,9 @@ export type HelpDeskTicketScalarWhereWithAggregatesInput = {
   closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"HelpDeskTicket"> | Date | string | null
   closeReason?: Prisma.StringNullableWithAggregatesFilter<"HelpDeskTicket"> | string | null
   reopenCount?: Prisma.IntWithAggregatesFilter<"HelpDeskTicket"> | number
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"HelpDeskTicket"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableWithAggregatesFilter<"HelpDeskTicket"> | string | null
+  deleteReason?: Prisma.StringNullableWithAggregatesFilter<"HelpDeskTicket"> | string | null
   lastActivityAt?: Prisma.DateTimeWithAggregatesFilter<"HelpDeskTicket"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"HelpDeskTicket"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"HelpDeskTicket"> | Date | string
@@ -542,6 +578,9 @@ export type HelpDeskTicketCreateInput = {
   closedAt?: Date | string | null
   closeReason?: string | null
   reopenCount?: number
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -572,6 +611,9 @@ export type HelpDeskTicketUncheckedCreateInput = {
   closedAt?: Date | string | null
   closeReason?: string | null
   reopenCount?: number
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -602,6 +644,9 @@ export type HelpDeskTicketUpdateInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reopenCount?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -632,6 +677,9 @@ export type HelpDeskTicketUncheckedUpdateInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reopenCount?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -662,6 +710,9 @@ export type HelpDeskTicketCreateManyInput = {
   closedAt?: Date | string | null
   closeReason?: string | null
   reopenCount?: number
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -690,6 +741,9 @@ export type HelpDeskTicketUpdateManyMutationInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reopenCount?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -718,6 +772,9 @@ export type HelpDeskTicketUncheckedUpdateManyInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reopenCount?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -751,6 +808,9 @@ export type HelpDeskTicketCountOrderByAggregateInput = {
   closedAt?: Prisma.SortOrder
   closeReason?: Prisma.SortOrder
   reopenCount?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -785,6 +845,9 @@ export type HelpDeskTicketMaxOrderByAggregateInput = {
   closedAt?: Prisma.SortOrder
   closeReason?: Prisma.SortOrder
   reopenCount?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -813,6 +876,9 @@ export type HelpDeskTicketMinOrderByAggregateInput = {
   closedAt?: Prisma.SortOrder
   closeReason?: Prisma.SortOrder
   reopenCount?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -892,6 +958,9 @@ export type HelpDeskTicketCreateWithoutMessagesInput = {
   closedAt?: Date | string | null
   closeReason?: string | null
   reopenCount?: number
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -921,6 +990,9 @@ export type HelpDeskTicketUncheckedCreateWithoutMessagesInput = {
   closedAt?: Date | string | null
   closeReason?: string | null
   reopenCount?: number
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -966,6 +1038,9 @@ export type HelpDeskTicketUpdateWithoutMessagesInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reopenCount?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -995,6 +1070,9 @@ export type HelpDeskTicketUncheckedUpdateWithoutMessagesInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reopenCount?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1024,6 +1102,9 @@ export type HelpDeskTicketCreateWithoutReadsInput = {
   closedAt?: Date | string | null
   closeReason?: string | null
   reopenCount?: number
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1053,6 +1134,9 @@ export type HelpDeskTicketUncheckedCreateWithoutReadsInput = {
   closedAt?: Date | string | null
   closeReason?: string | null
   reopenCount?: number
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1098,6 +1182,9 @@ export type HelpDeskTicketUpdateWithoutReadsInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reopenCount?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1127,6 +1214,9 @@ export type HelpDeskTicketUncheckedUpdateWithoutReadsInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reopenCount?: Prisma.IntFieldUpdateOperationsInput | number
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1196,6 +1286,9 @@ export type HelpDeskTicketSelect<ExtArgs extends runtime.Types.Extensions.Intern
   closedAt?: boolean
   closeReason?: boolean
   reopenCount?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   lastActivityAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1227,6 +1320,9 @@ export type HelpDeskTicketSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   closedAt?: boolean
   closeReason?: boolean
   reopenCount?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   lastActivityAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1255,6 +1351,9 @@ export type HelpDeskTicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   closedAt?: boolean
   closeReason?: boolean
   reopenCount?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   lastActivityAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1283,12 +1382,15 @@ export type HelpDeskTicketSelectScalar = {
   closedAt?: boolean
   closeReason?: boolean
   reopenCount?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   lastActivityAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type HelpDeskTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "number" | "desk" | "category" | "confidential" | "subject" | "requesterUserId" | "requesterEmployeeId" | "assigneeUserId" | "priority" | "status" | "firstReplyTargetDays" | "resolutionTargetDays" | "firstReplyDueAt" | "resolutionDueAt" | "firstRepliedAt" | "resolvedAt" | "resolvedByUserId" | "closedAt" | "closeReason" | "reopenCount" | "lastActivityAt" | "createdAt" | "updatedAt", ExtArgs["result"]["helpDeskTicket"]>
+export type HelpDeskTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "number" | "desk" | "category" | "confidential" | "subject" | "requesterUserId" | "requesterEmployeeId" | "assigneeUserId" | "priority" | "status" | "firstReplyTargetDays" | "resolutionTargetDays" | "firstReplyDueAt" | "resolutionDueAt" | "firstRepliedAt" | "resolvedAt" | "resolvedByUserId" | "closedAt" | "closeReason" | "reopenCount" | "deletedAt" | "deletedByUserId" | "deleteReason" | "lastActivityAt" | "createdAt" | "updatedAt", ExtArgs["result"]["helpDeskTicket"]>
 export type HelpDeskTicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   messages?: boolean | Prisma.HelpDeskTicket$messagesArgs<ExtArgs>
   reads?: boolean | Prisma.HelpDeskTicket$readsArgs<ExtArgs>
@@ -1341,6 +1443,12 @@ export type $HelpDeskTicketPayload<ExtArgs extends runtime.Types.Extensions.Inte
      */
     closeReason: string | null
     reopenCount: number
+    /**
+     * Soft delete: made in error or for testing (hidden everywhere, kept for audit).
+     */
+    deletedAt: Date | null
+    deletedByUserId: string | null
+    deleteReason: string | null
     lastActivityAt: Date
     createdAt: Date
     updatedAt: Date
@@ -1791,6 +1899,9 @@ export interface HelpDeskTicketFieldRefs {
   readonly closedAt: Prisma.FieldRef<"HelpDeskTicket", 'DateTime'>
   readonly closeReason: Prisma.FieldRef<"HelpDeskTicket", 'String'>
   readonly reopenCount: Prisma.FieldRef<"HelpDeskTicket", 'Int'>
+  readonly deletedAt: Prisma.FieldRef<"HelpDeskTicket", 'DateTime'>
+  readonly deletedByUserId: Prisma.FieldRef<"HelpDeskTicket", 'String'>
+  readonly deleteReason: Prisma.FieldRef<"HelpDeskTicket", 'String'>
   readonly lastActivityAt: Prisma.FieldRef<"HelpDeskTicket", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"HelpDeskTicket", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"HelpDeskTicket", 'DateTime'>

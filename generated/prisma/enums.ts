@@ -241,6 +241,15 @@ export const LeaveTypeCategory = {
 export type LeaveTypeCategory = (typeof LeaveTypeCategory)[keyof typeof LeaveTypeCategory]
 
 
+export const LeaveYearBasis = {
+  CONTRACT_PERIOD: 'CONTRACT_PERIOD',
+  CALENDAR_YEAR: 'CALENDAR_YEAR',
+  ANNIVERSARY: 'ANNIVERSARY'
+} as const
+
+export type LeaveYearBasis = (typeof LeaveYearBasis)[keyof typeof LeaveYearBasis]
+
+
 export const LeaveAccrualMethod = {
   ANNUAL_GRANT: 'ANNUAL_GRANT',
   MONTHLY: 'MONTHLY',
@@ -317,6 +326,39 @@ export const PerformanceAppraisalStatus = {
 } as const
 
 export type PerformanceAppraisalStatus = (typeof PerformanceAppraisalStatus)[keyof typeof PerformanceAppraisalStatus]
+
+
+export const AppraisalStage = {
+  RATING: 'RATING',
+  FINALISING: 'FINALISING',
+  EMPLOYEE_REVIEW: 'EMPLOYEE_REVIEW',
+  QUERIED: 'QUERIED',
+  SIGN_OFF: 'SIGN_OFF',
+  HR_REVIEW: 'HR_REVIEW',
+  GM_APPROVAL: 'GM_APPROVAL',
+  APPROVED: 'APPROVED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type AppraisalStage = (typeof AppraisalStage)[keyof typeof AppraisalStage]
+
+
+export const AppraisalTemplateStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type AppraisalTemplateStatus = (typeof AppraisalTemplateStatus)[keyof typeof AppraisalTemplateStatus]
+
+
+export const AppraisalRoundStatus = {
+  OPEN: 'OPEN',
+  CLOSED: 'CLOSED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type AppraisalRoundStatus = (typeof AppraisalRoundStatus)[keyof typeof AppraisalRoundStatus]
 
 
 export const PerformanceRatingScale = {
@@ -1310,6 +1352,20 @@ export const WorkflowDelegationKind = {
 export type WorkflowDelegationKind = (typeof WorkflowDelegationKind)[keyof typeof WorkflowDelegationKind]
 
 
+export const ExpenseClaimStatus = {
+  SUBMITTED: 'SUBMITTED',
+  RETURNED: 'RETURNED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED',
+  IN_PAY_RUN: 'IN_PAY_RUN',
+  PAID: 'PAID',
+  DELETED: 'DELETED'
+} as const
+
+export type ExpenseClaimStatus = (typeof ExpenseClaimStatus)[keyof typeof ExpenseClaimStatus]
+
+
 export const AnnouncementStatus = {
   DRAFT: 'DRAFT',
   SCHEDULED: 'SCHEDULED',
@@ -1445,3 +1501,88 @@ export const RecordCommentVisibility = {
 } as const
 
 export type RecordCommentVisibility = (typeof RecordCommentVisibility)[keyof typeof RecordCommentVisibility]
+
+
+export const PolicyStatus = {
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+  DELETED: 'DELETED'
+} as const
+
+export type PolicyStatus = (typeof PolicyStatus)[keyof typeof PolicyStatus]
+
+
+export const ContractSignatureParty = {
+  EMPLOYEE: 'EMPLOYEE',
+  ORGANIZATION: 'ORGANIZATION'
+} as const
+
+export type ContractSignatureParty = (typeof ContractSignatureParty)[keyof typeof ContractSignatureParty]
+
+
+export const EmployeeCaseType = {
+  DISCIPLINARY: 'DISCIPLINARY',
+  GRIEVANCE: 'GRIEVANCE'
+} as const
+
+export type EmployeeCaseType = (typeof EmployeeCaseType)[keyof typeof EmployeeCaseType]
+
+
+export const EmployeeCaseStage = {
+  REPORTED: 'REPORTED',
+  INVESTIGATION: 'INVESTIGATION',
+  HEARING: 'HEARING',
+  OUTCOME: 'OUTCOME',
+  APPEAL: 'APPEAL',
+  CLOSED: 'CLOSED',
+  WITHDRAWN: 'WITHDRAWN'
+} as const
+
+export type EmployeeCaseStage = (typeof EmployeeCaseStage)[keyof typeof EmployeeCaseStage]
+
+
+export const EmployeeCaseOutcome = {
+  NO_ACTION: 'NO_ACTION',
+  VERBAL_WARNING: 'VERBAL_WARNING',
+  FIRST_WRITTEN_WARNING: 'FIRST_WRITTEN_WARNING',
+  FINAL_WRITTEN_WARNING: 'FINAL_WRITTEN_WARNING',
+  DISMISSAL: 'DISMISSAL',
+  UPHELD: 'UPHELD',
+  PARTLY_UPHELD: 'PARTLY_UPHELD',
+  NOT_UPHELD: 'NOT_UPHELD'
+} as const
+
+export type EmployeeCaseOutcome = (typeof EmployeeCaseOutcome)[keyof typeof EmployeeCaseOutcome]
+
+
+export const EmployeeCaseAppealResult = {
+  UPHELD: 'UPHELD',
+  VARIED: 'VARIED',
+  OVERTURNED: 'OVERTURNED'
+} as const
+
+export type EmployeeCaseAppealResult = (typeof EmployeeCaseAppealResult)[keyof typeof EmployeeCaseAppealResult]
+
+
+export const EmployeeCaseEntryKind = {
+  NOTE: 'NOTE',
+  MEETING: 'MEETING',
+  STAGE: 'STAGE',
+  OUTCOME: 'OUTCOME',
+  APPEAL: 'APPEAL',
+  DOCUMENT: 'DOCUMENT',
+  EMPLOYEE: 'EMPLOYEE'
+} as const
+
+export type EmployeeCaseEntryKind = (typeof EmployeeCaseEntryKind)[keyof typeof EmployeeCaseEntryKind]
+
+
+export const ApprovalPolicyStatus = {
+  DRAFT: 'DRAFT',
+  SCHEDULED: 'SCHEDULED',
+  ACTIVE: 'ACTIVE',
+  SUPERSEDED: 'SUPERSEDED',
+  DISCARDED: 'DISCARDED'
+} as const
+
+export type ApprovalPolicyStatus = (typeof ApprovalPolicyStatus)[keyof typeof ApprovalPolicyStatus]

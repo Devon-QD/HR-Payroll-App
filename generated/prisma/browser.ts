@@ -113,6 +113,13 @@ export type FeatureControl = Prisma.FeatureControlModel
  */
 export type DomainSetting = Prisma.DomainSettingModel
 /**
+ * Model BackupRun
+ * One nightly or on-demand backup, or a test of the off-site targets.
+ * Written by the backup scripts on the server (deploy/backup); requested
+ * from Settings → Backups. Rows are only ever added and updated by status.
+ */
+export type BackupRun = Prisma.BackupRunModel
+/**
  * Model NumberingSequence
  * 
  */
@@ -620,6 +627,23 @@ export type WorkflowDelegation = Prisma.WorkflowDelegationModel
  */
 export type WorkflowApproverOverride = Prisma.WorkflowApproverOverrideModel
 /**
+ * Model WorkflowBackupApprover
+ * Per-person backup approver: who handles this employee's approvals while
+ * their usual approver (reporting line) is away. Set in the person's
+ * approval path on the Organization page. One active row per employee.
+ */
+export type WorkflowBackupApprover = Prisma.WorkflowBackupApproverModel
+/**
+ * Model ExpenseCategory
+ * 
+ */
+export type ExpenseCategory = Prisma.ExpenseCategoryModel
+/**
+ * Model ExpenseClaim
+ * 
+ */
+export type ExpenseClaim = Prisma.ExpenseClaimModel
+/**
  * Model Announcement
  * Organisation-wide announcement. Board members are never in the audience.
  * The body lives on versions; editing after publishing creates a new one.
@@ -759,3 +783,75 @@ export type AssetCountSnapshot = Prisma.AssetCountSnapshotModel
  * Kept 30 days. Written only by the system-health job.
  */
 export type SystemHealthCheck = Prisma.SystemHealthCheckModel
+/**
+ * Model Policy
+ * A policy staff must read and sign (handbook, code of conduct, IT use…).
+ * Who must sign is worked out from the audience each time, so new starters
+ * are asked too.
+ */
+export type Policy = Prisma.PolicyModel
+/**
+ * Model PolicyVersion
+ * One published file of a policy. The file's SHA-256 is kept so a
+ * signature proves which exact document was signed.
+ */
+export type PolicyVersion = Prisma.PolicyVersionModel
+/**
+ * Model PolicySignature
+ * An employee's electronic signature of one policy version.
+ */
+export type PolicySignature = Prisma.PolicySignatureModel
+/**
+ * Model EmploymentContractSignature
+ * Evidence for a contract signature (who, typed name, when, from where,
+ * and the filed document's SHA-256 when one was attached).
+ */
+export type EmploymentContractSignature = Prisma.EmploymentContractSignatureModel
+/**
+ * Model EmployeeCase
+ * A disciplinary case about an employee, or a grievance an employee raised.
+ * Confidential: only holders of cases.manage see it; the employee sees what
+ * HR shares with them (and always their own grievance).
+ */
+export type EmployeeCase = Prisma.EmployeeCaseModel
+/**
+ * Model EmployeeCaseEntry
+ * One line on a case's timeline: a note, meeting, stage change, outcome,
+ * appeal, document or a message from the employee.
+ */
+export type EmployeeCaseEntry = Prisma.EmployeeCaseEntryModel
+/**
+ * Model ApprovalPolicyVersion
+ * One version of the route for a business process (e.g. leave:sick,
+ * expense:claim, contract:employment). Activating a version writes it to the
+ * setting the module routes by; versions are never edited once active, so
+ * history and comparisons stay exact. Requests in progress keep the route
+ * they started with.
+ */
+export type ApprovalPolicyVersion = Prisma.ApprovalPolicyVersionModel
+/**
+ * Model AppraisalTemplate
+ * HR's appraisal form: sections of questions rated 1–5.
+ */
+export type AppraisalTemplate = Prisma.AppraisalTemplateModel
+/**
+ * Model AppraisalTemplateSection
+ * 
+ */
+export type AppraisalTemplateSection = Prisma.AppraisalTemplateSectionModel
+/**
+ * Model AppraisalTemplateQuestion
+ * 
+ */
+export type AppraisalTemplateQuestion = Prisma.AppraisalTemplateQuestionModel
+/**
+ * Model AppraisalRound
+ * One appraisal exercise: a template, a period and due dates, sent to staff.
+ */
+export type AppraisalRound = Prisma.AppraisalRoundModel
+/**
+ * Model PositionJobDescriptionFile
+ * A position's job description as an uploaded document. Every upload is a
+ * new version; earlier versions are kept.
+ */
+export type PositionJobDescriptionFile = Prisma.PositionJobDescriptionFileModel

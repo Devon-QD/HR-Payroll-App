@@ -264,6 +264,7 @@ export type PositionWhereInput = {
   assignments?: Prisma.EmployeeAssignmentListRelationFilter
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentListRelationFilter
   jobDescriptions?: Prisma.PositionJobDescriptionListRelationFilter
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileListRelationFilter
   userRoleGrants?: Prisma.UserRoleListRelationFilter
   defaultLeaveWorkflowProfile?: Prisma.XOR<Prisma.LeaveWorkflowProfileNullableScalarRelationFilter, Prisma.LeaveWorkflowProfileWhereInput> | null
   leaveApprovalSteps?: Prisma.LeaveApprovalStepListRelationFilter
@@ -297,6 +298,7 @@ export type PositionOrderByWithRelationInput = {
   assignments?: Prisma.EmployeeAssignmentOrderByRelationAggregateInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentOrderByRelationAggregateInput
   jobDescriptions?: Prisma.PositionJobDescriptionOrderByRelationAggregateInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileOrderByRelationAggregateInput
   userRoleGrants?: Prisma.UserRoleOrderByRelationAggregateInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileOrderByWithRelationInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepOrderByRelationAggregateInput
@@ -334,6 +336,7 @@ export type PositionWhereUniqueInput = Prisma.AtLeast<{
   assignments?: Prisma.EmployeeAssignmentListRelationFilter
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentListRelationFilter
   jobDescriptions?: Prisma.PositionJobDescriptionListRelationFilter
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileListRelationFilter
   userRoleGrants?: Prisma.UserRoleListRelationFilter
   defaultLeaveWorkflowProfile?: Prisma.XOR<Prisma.LeaveWorkflowProfileNullableScalarRelationFilter, Prisma.LeaveWorkflowProfileWhereInput> | null
   leaveApprovalSteps?: Prisma.LeaveApprovalStepListRelationFilter
@@ -402,6 +405,7 @@ export type PositionCreateInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -431,6 +435,7 @@ export type PositionUncheckedCreateInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -458,6 +463,7 @@ export type PositionUpdateInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -487,6 +493,7 @@ export type PositionUncheckedUpdateInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -1004,6 +1011,20 @@ export type PositionUpdateOneWithoutContractApprovalStepsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PositionUpdateToOneWithWhereWithoutContractApprovalStepsInput, Prisma.PositionUpdateWithoutContractApprovalStepsInput>, Prisma.PositionUncheckedUpdateWithoutContractApprovalStepsInput>
 }
 
+export type PositionCreateNestedOneWithoutJobDescriptionFilesInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutJobDescriptionFilesInput, Prisma.PositionUncheckedCreateWithoutJobDescriptionFilesInput>
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutJobDescriptionFilesInput
+  connect?: Prisma.PositionWhereUniqueInput
+}
+
+export type PositionUpdateOneRequiredWithoutJobDescriptionFilesNestedInput = {
+  create?: Prisma.XOR<Prisma.PositionCreateWithoutJobDescriptionFilesInput, Prisma.PositionUncheckedCreateWithoutJobDescriptionFilesInput>
+  connectOrCreate?: Prisma.PositionCreateOrConnectWithoutJobDescriptionFilesInput
+  upsert?: Prisma.PositionUpsertWithoutJobDescriptionFilesInput
+  connect?: Prisma.PositionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PositionUpdateToOneWithWhereWithoutJobDescriptionFilesInput, Prisma.PositionUpdateWithoutJobDescriptionFilesInput>, Prisma.PositionUncheckedUpdateWithoutJobDescriptionFilesInput>
+}
+
 export type PositionCreateWithoutUserRoleGrantsInput = {
   id?: string
   title: string
@@ -1024,6 +1045,7 @@ export type PositionCreateWithoutUserRoleGrantsInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutPositionInput
@@ -1052,6 +1074,7 @@ export type PositionUncheckedCreateWithoutUserRoleGrantsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutPositionInput
@@ -1094,6 +1117,7 @@ export type PositionUpdateWithoutUserRoleGrantsInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutPositionNestedInput
@@ -1122,6 +1146,7 @@ export type PositionUncheckedUpdateWithoutUserRoleGrantsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutPositionNestedInput
@@ -1147,6 +1172,7 @@ export type PositionCreateWithoutDepartmentInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -1175,6 +1201,7 @@ export type PositionUncheckedCreateWithoutDepartmentInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -1211,6 +1238,7 @@ export type PositionCreateWithoutSubDepartmentInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -1239,6 +1267,7 @@ export type PositionUncheckedCreateWithoutSubDepartmentInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -1327,6 +1356,7 @@ export type PositionCreateWithoutDirectReportsInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -1355,6 +1385,7 @@ export type PositionUncheckedCreateWithoutDirectReportsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -1386,6 +1417,7 @@ export type PositionCreateWithoutReportsToPositionInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -1414,6 +1446,7 @@ export type PositionUncheckedCreateWithoutReportsToPositionInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -1450,6 +1483,7 @@ export type PositionCreateWithoutHeadedPositionsInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -1478,6 +1512,7 @@ export type PositionUncheckedCreateWithoutHeadedPositionsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -1509,6 +1544,7 @@ export type PositionCreateWithoutHeadOfDepartmentPositionInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -1537,6 +1573,7 @@ export type PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -1584,6 +1621,7 @@ export type PositionUpdateWithoutDirectReportsInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -1612,6 +1650,7 @@ export type PositionUncheckedUpdateWithoutDirectReportsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -1665,6 +1704,7 @@ export type PositionUpdateWithoutHeadedPositionsInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -1693,6 +1733,7 @@ export type PositionUncheckedUpdateWithoutHeadedPositionsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -1735,6 +1776,7 @@ export type PositionCreateWithoutEmployeesInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -1763,6 +1805,7 @@ export type PositionUncheckedCreateWithoutEmployeesInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -1805,6 +1848,7 @@ export type PositionUpdateWithoutEmployeesInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -1833,6 +1877,7 @@ export type PositionUncheckedUpdateWithoutEmployeesInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -1860,6 +1905,7 @@ export type PositionCreateWithoutDefaultLeaveWorkflowProfileInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutPositionInput
@@ -1887,6 +1933,7 @@ export type PositionUncheckedCreateWithoutDefaultLeaveWorkflowProfileInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -1939,6 +1986,7 @@ export type PositionCreateWithoutJobDescriptionsInput = {
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -1967,6 +2015,7 @@ export type PositionUncheckedCreateWithoutJobDescriptionsInput = {
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -2009,6 +2058,7 @@ export type PositionUpdateWithoutJobDescriptionsInput = {
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -2037,6 +2087,7 @@ export type PositionUncheckedUpdateWithoutJobDescriptionsInput = {
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -2063,6 +2114,7 @@ export type PositionCreateWithoutAssignmentsInput = {
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -2091,6 +2143,7 @@ export type PositionUncheckedCreateWithoutAssignmentsInput = {
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -2122,6 +2175,7 @@ export type PositionCreateWithoutAssignmentReportingOverridesInput = {
   employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -2150,6 +2204,7 @@ export type PositionUncheckedCreateWithoutAssignmentReportingOverridesInput = {
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -2192,6 +2247,7 @@ export type PositionUpdateWithoutAssignmentsInput = {
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -2220,6 +2276,7 @@ export type PositionUncheckedUpdateWithoutAssignmentsInput = {
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -2257,6 +2314,7 @@ export type PositionUpdateWithoutAssignmentReportingOverridesInput = {
   employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -2285,6 +2343,7 @@ export type PositionUncheckedUpdateWithoutAssignmentReportingOverridesInput = {
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -2312,6 +2371,7 @@ export type PositionCreateWithoutLeaveApprovalStepsInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutPositionInput
@@ -2340,6 +2400,7 @@ export type PositionUncheckedCreateWithoutLeaveApprovalStepsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutPositionInput
@@ -2382,6 +2443,7 @@ export type PositionUpdateWithoutLeaveApprovalStepsInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutPositionNestedInput
@@ -2410,6 +2472,7 @@ export type PositionUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutPositionNestedInput
@@ -2436,6 +2499,7 @@ export type PositionCreateWithoutLeaveAcknowledgementsInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -2464,6 +2528,7 @@ export type PositionUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutPositionInput
@@ -2506,6 +2571,7 @@ export type PositionUpdateWithoutLeaveAcknowledgementsInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -2534,6 +2600,7 @@ export type PositionUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutPositionNestedInput
@@ -2560,6 +2627,7 @@ export type PositionCreateWithoutEmploymentContractsInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -2588,6 +2656,7 @@ export type PositionUncheckedCreateWithoutEmploymentContractsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -2630,6 +2699,7 @@ export type PositionUpdateWithoutEmploymentContractsInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -2658,6 +2728,7 @@ export type PositionUncheckedUpdateWithoutEmploymentContractsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -2684,6 +2755,7 @@ export type PositionCreateWithoutContractApprovalStepsInput = {
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
@@ -2712,6 +2784,7 @@ export type PositionUncheckedCreateWithoutContractApprovalStepsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutPositionInput
   userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
@@ -2754,6 +2827,7 @@ export type PositionUpdateWithoutContractApprovalStepsInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -2782,10 +2856,139 @@ export type PositionUncheckedUpdateWithoutContractApprovalStepsInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutPositionNestedInput
+}
+
+export type PositionCreateWithoutJobDescriptionFilesInput = {
+  id?: string
+  title: string
+  code?: string | null
+  description?: string | null
+  systemRoleCode?: string | null
+  chartGroup?: $Enums.PositionChartGroup | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  department: Prisma.DepartmentCreateNestedOneWithoutPositionsInput
+  subDepartment?: Prisma.DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput
+  reportsToPosition?: Prisma.PositionCreateNestedOneWithoutDirectReportsInput
+  directReports?: Prisma.PositionCreateNestedManyWithoutReportsToPositionInput
+  headOfDepartmentPosition?: Prisma.PositionCreateNestedOneWithoutHeadedPositionsInput
+  headedPositions?: Prisma.PositionCreateNestedManyWithoutHeadOfDepartmentPositionInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutPositionInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutPositionInput
+  assignmentReportingOverrides?: Prisma.EmployeeAssignmentCreateNestedManyWithoutReportsToPositionInput
+  jobDescriptions?: Prisma.PositionJobDescriptionCreateNestedManyWithoutPositionInput
+  userRoleGrants?: Prisma.UserRoleCreateNestedManyWithoutSourcePositionInput
+  defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutDefaultForPositionsInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverPositionInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutPositionInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutPositionInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverPositionInput
+}
+
+export type PositionUncheckedCreateWithoutJobDescriptionFilesInput = {
+  id?: string
+  departmentId: string
+  reportsToPositionId?: string | null
+  subDepartmentId?: string | null
+  headOfDepartmentPositionId?: string | null
+  title: string
+  code?: string | null
+  description?: string | null
+  systemRoleCode?: string | null
+  defaultLeaveWorkflowProfileId?: string | null
+  chartGroup?: $Enums.PositionChartGroup | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  directReports?: Prisma.PositionUncheckedCreateNestedManyWithoutReportsToPositionInput
+  headedPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutPositionInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutPositionInput
+  assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutReportsToPositionInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUncheckedCreateNestedManyWithoutPositionInput
+  userRoleGrants?: Prisma.UserRoleUncheckedCreateNestedManyWithoutSourcePositionInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutPositionInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutPositionInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverPositionInput
+}
+
+export type PositionCreateOrConnectWithoutJobDescriptionFilesInput = {
+  where: Prisma.PositionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PositionCreateWithoutJobDescriptionFilesInput, Prisma.PositionUncheckedCreateWithoutJobDescriptionFilesInput>
+}
+
+export type PositionUpsertWithoutJobDescriptionFilesInput = {
+  update: Prisma.XOR<Prisma.PositionUpdateWithoutJobDescriptionFilesInput, Prisma.PositionUncheckedUpdateWithoutJobDescriptionFilesInput>
+  create: Prisma.XOR<Prisma.PositionCreateWithoutJobDescriptionFilesInput, Prisma.PositionUncheckedCreateWithoutJobDescriptionFilesInput>
+  where?: Prisma.PositionWhereInput
+}
+
+export type PositionUpdateToOneWithWhereWithoutJobDescriptionFilesInput = {
+  where?: Prisma.PositionWhereInput
+  data: Prisma.XOR<Prisma.PositionUpdateWithoutJobDescriptionFilesInput, Prisma.PositionUncheckedUpdateWithoutJobDescriptionFilesInput>
+}
+
+export type PositionUpdateWithoutJobDescriptionFilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chartGroup?: Prisma.NullableEnumPositionChartGroupFieldUpdateOperationsInput | $Enums.PositionChartGroup | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  department?: Prisma.DepartmentUpdateOneRequiredWithoutPositionsNestedInput
+  subDepartment?: Prisma.DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput
+  reportsToPosition?: Prisma.PositionUpdateOneWithoutDirectReportsNestedInput
+  directReports?: Prisma.PositionUpdateManyWithoutReportsToPositionNestedInput
+  headOfDepartmentPosition?: Prisma.PositionUpdateOneWithoutHeadedPositionsNestedInput
+  headedPositions?: Prisma.PositionUpdateManyWithoutHeadOfDepartmentPositionNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutPositionNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
+  assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
+  defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutPositionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutPositionNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverPositionNestedInput
+}
+
+export type PositionUncheckedUpdateWithoutJobDescriptionFilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultLeaveWorkflowProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  chartGroup?: Prisma.NullableEnumPositionChartGroupFieldUpdateOperationsInput | $Enums.PositionChartGroup | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  directReports?: Prisma.PositionUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  headedPositions?: Prisma.PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutPositionNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
+  assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
+  jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutPositionNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
 }
 
 export type PositionCreateManyDepartmentInput = {
@@ -2839,6 +3042,7 @@ export type PositionUpdateWithoutDepartmentInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -2867,6 +3071,7 @@ export type PositionUncheckedUpdateWithoutDepartmentInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -2909,6 +3114,7 @@ export type PositionUpdateWithoutSubDepartmentInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -2937,6 +3143,7 @@ export type PositionUncheckedUpdateWithoutSubDepartmentInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -3011,6 +3218,7 @@ export type PositionUpdateWithoutReportsToPositionInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -3039,6 +3247,7 @@ export type PositionUncheckedUpdateWithoutReportsToPositionInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -3081,6 +3290,7 @@ export type PositionUpdateWithoutHeadOfDepartmentPositionInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   defaultLeaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutDefaultForPositionsNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
@@ -3109,6 +3319,7 @@ export type PositionUncheckedUpdateWithoutHeadOfDepartmentPositionInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -3168,6 +3379,7 @@ export type PositionUpdateWithoutDefaultLeaveWorkflowProfileInput = {
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutPositionNestedInput
@@ -3195,6 +3407,7 @@ export type PositionUncheckedUpdateWithoutDefaultLeaveWorkflowProfileInput = {
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutPositionNestedInput
   assignmentReportingOverrides?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionNestedInput
   jobDescriptions?: Prisma.PositionJobDescriptionUncheckedUpdateManyWithoutPositionNestedInput
+  jobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutPositionNestedInput
   userRoleGrants?: Prisma.UserRoleUncheckedUpdateManyWithoutSourcePositionNestedInput
   leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionNestedInput
   leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionNestedInput
@@ -3230,6 +3443,7 @@ export type PositionCountOutputType = {
   assignments: number
   assignmentReportingOverrides: number
   jobDescriptions: number
+  jobDescriptionFiles: number
   userRoleGrants: number
   leaveApprovalSteps: number
   leaveAcknowledgements: number
@@ -3244,6 +3458,7 @@ export type PositionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   assignments?: boolean | PositionCountOutputTypeCountAssignmentsArgs
   assignmentReportingOverrides?: boolean | PositionCountOutputTypeCountAssignmentReportingOverridesArgs
   jobDescriptions?: boolean | PositionCountOutputTypeCountJobDescriptionsArgs
+  jobDescriptionFiles?: boolean | PositionCountOutputTypeCountJobDescriptionFilesArgs
   userRoleGrants?: boolean | PositionCountOutputTypeCountUserRoleGrantsArgs
   leaveApprovalSteps?: boolean | PositionCountOutputTypeCountLeaveApprovalStepsArgs
   leaveAcknowledgements?: boolean | PositionCountOutputTypeCountLeaveAcknowledgementsArgs
@@ -3301,6 +3516,13 @@ export type PositionCountOutputTypeCountAssignmentReportingOverridesArgs<ExtArgs
  */
 export type PositionCountOutputTypeCountJobDescriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PositionJobDescriptionWhereInput
+}
+
+/**
+ * PositionCountOutputType without action
+ */
+export type PositionCountOutputTypeCountJobDescriptionFilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PositionJobDescriptionFileWhereInput
 }
 
 /**
@@ -3364,6 +3586,7 @@ export type PositionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   assignments?: boolean | Prisma.Position$assignmentsArgs<ExtArgs>
   assignmentReportingOverrides?: boolean | Prisma.Position$assignmentReportingOverridesArgs<ExtArgs>
   jobDescriptions?: boolean | Prisma.Position$jobDescriptionsArgs<ExtArgs>
+  jobDescriptionFiles?: boolean | Prisma.Position$jobDescriptionFilesArgs<ExtArgs>
   userRoleGrants?: boolean | Prisma.Position$userRoleGrantsArgs<ExtArgs>
   defaultLeaveWorkflowProfile?: boolean | Prisma.Position$defaultLeaveWorkflowProfileArgs<ExtArgs>
   leaveApprovalSteps?: boolean | Prisma.Position$leaveApprovalStepsArgs<ExtArgs>
@@ -3446,6 +3669,7 @@ export type PositionInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   assignments?: boolean | Prisma.Position$assignmentsArgs<ExtArgs>
   assignmentReportingOverrides?: boolean | Prisma.Position$assignmentReportingOverridesArgs<ExtArgs>
   jobDescriptions?: boolean | Prisma.Position$jobDescriptionsArgs<ExtArgs>
+  jobDescriptionFiles?: boolean | Prisma.Position$jobDescriptionFilesArgs<ExtArgs>
   userRoleGrants?: boolean | Prisma.Position$userRoleGrantsArgs<ExtArgs>
   defaultLeaveWorkflowProfile?: boolean | Prisma.Position$defaultLeaveWorkflowProfileArgs<ExtArgs>
   leaveApprovalSteps?: boolean | Prisma.Position$leaveApprovalStepsArgs<ExtArgs>
@@ -3485,6 +3709,10 @@ export type $PositionPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      */
     assignmentReportingOverrides: Prisma.$EmployeeAssignmentPayload<ExtArgs>[]
     jobDescriptions: Prisma.$PositionJobDescriptionPayload<ExtArgs>[]
+    /**
+     * Uploaded job description documents (PDF / Word), newest version current.
+     */
+    jobDescriptionFiles: Prisma.$PositionJobDescriptionFilePayload<ExtArgs>[]
     userRoleGrants: Prisma.$UserRolePayload<ExtArgs>[]
     defaultLeaveWorkflowProfile: Prisma.$LeaveWorkflowProfilePayload<ExtArgs> | null
     leaveApprovalSteps: Prisma.$LeaveApprovalStepPayload<ExtArgs>[]
@@ -3927,6 +4155,7 @@ export interface Prisma__PositionClient<T, Null = never, ExtArgs extends runtime
   assignments<T extends Prisma.Position$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignmentReportingOverrides<T extends Prisma.Position$assignmentReportingOverridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$assignmentReportingOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   jobDescriptions<T extends Prisma.Position$jobDescriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$jobDescriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionJobDescriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  jobDescriptionFiles<T extends Prisma.Position$jobDescriptionFilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$jobDescriptionFilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionJobDescriptionFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userRoleGrants<T extends Prisma.Position$userRoleGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$userRoleGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   defaultLeaveWorkflowProfile<T extends Prisma.Position$defaultLeaveWorkflowProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$defaultLeaveWorkflowProfileArgs<ExtArgs>>): Prisma.Prisma__LeaveWorkflowProfileClient<runtime.Types.Result.GetResult<Prisma.$LeaveWorkflowProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   leaveApprovalSteps<T extends Prisma.Position$leaveApprovalStepsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Position$leaveApprovalStepsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaveApprovalStepPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4575,6 +4804,30 @@ export type Position$jobDescriptionsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.PositionJobDescriptionScalarFieldEnum | Prisma.PositionJobDescriptionScalarFieldEnum[]
+}
+
+/**
+ * Position.jobDescriptionFiles
+ */
+export type Position$jobDescriptionFilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PositionJobDescriptionFile
+   */
+  select?: Prisma.PositionJobDescriptionFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PositionJobDescriptionFile
+   */
+  omit?: Prisma.PositionJobDescriptionFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PositionJobDescriptionFileInclude<ExtArgs> | null
+  where?: Prisma.PositionJobDescriptionFileWhereInput
+  orderBy?: Prisma.PositionJobDescriptionFileOrderByWithRelationInput | Prisma.PositionJobDescriptionFileOrderByWithRelationInput[]
+  cursor?: Prisma.PositionJobDescriptionFileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PositionJobDescriptionFileScalarFieldEnum | Prisma.PositionJobDescriptionFileScalarFieldEnum[]
 }
 
 /**

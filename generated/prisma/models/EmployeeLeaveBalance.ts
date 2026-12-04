@@ -66,6 +66,7 @@ export type EmployeeLeaveBalanceMinAggregateOutputType = {
   taken: runtime.Decimal | null
   expired: runtime.Decimal | null
   availableBalance: runtime.Decimal | null
+  leaveYearBasis: $Enums.LeaveYearBasis | null
   lastCalculatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -87,6 +88,7 @@ export type EmployeeLeaveBalanceMaxAggregateOutputType = {
   taken: runtime.Decimal | null
   expired: runtime.Decimal | null
   availableBalance: runtime.Decimal | null
+  leaveYearBasis: $Enums.LeaveYearBasis | null
   lastCalculatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -108,6 +110,7 @@ export type EmployeeLeaveBalanceCountAggregateOutputType = {
   taken: number
   expired: number
   availableBalance: number
+  leaveYearBasis: number
   lastCalculatedAt: number
   createdAt: number
   updatedAt: number
@@ -155,6 +158,7 @@ export type EmployeeLeaveBalanceMinAggregateInputType = {
   taken?: true
   expired?: true
   availableBalance?: true
+  leaveYearBasis?: true
   lastCalculatedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -176,6 +180,7 @@ export type EmployeeLeaveBalanceMaxAggregateInputType = {
   taken?: true
   expired?: true
   availableBalance?: true
+  leaveYearBasis?: true
   lastCalculatedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -197,6 +202,7 @@ export type EmployeeLeaveBalanceCountAggregateInputType = {
   taken?: true
   expired?: true
   availableBalance?: true
+  leaveYearBasis?: true
   lastCalculatedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -305,6 +311,7 @@ export type EmployeeLeaveBalanceGroupByOutputType = {
   taken: runtime.Decimal
   expired: runtime.Decimal
   availableBalance: runtime.Decimal
+  leaveYearBasis: $Enums.LeaveYearBasis | null
   lastCalculatedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -349,6 +356,7 @@ export type EmployeeLeaveBalanceWhereInput = {
   taken?: Prisma.DecimalFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"EmployeeLeaveBalance"> | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.DateTimeNullableFilter<"EmployeeLeaveBalance"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
@@ -375,6 +383,7 @@ export type EmployeeLeaveBalanceOrderByWithRelationInput = {
   taken?: Prisma.SortOrder
   expired?: Prisma.SortOrder
   availableBalance?: Prisma.SortOrder
+  leaveYearBasis?: Prisma.SortOrderInput | Prisma.SortOrder
   lastCalculatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -405,6 +414,7 @@ export type EmployeeLeaveBalanceWhereUniqueInput = Prisma.AtLeast<{
   taken?: Prisma.DecimalFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"EmployeeLeaveBalance"> | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.DateTimeNullableFilter<"EmployeeLeaveBalance"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
@@ -431,6 +441,7 @@ export type EmployeeLeaveBalanceOrderByWithAggregationInput = {
   taken?: Prisma.SortOrder
   expired?: Prisma.SortOrder
   availableBalance?: Prisma.SortOrder
+  leaveYearBasis?: Prisma.SortOrderInput | Prisma.SortOrder
   lastCalculatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -460,6 +471,7 @@ export type EmployeeLeaveBalanceScalarWhereWithAggregatesInput = {
   taken?: Prisma.DecimalWithAggregatesFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalWithAggregatesFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalWithAggregatesFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableWithAggregatesFilter<"EmployeeLeaveBalance"> | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeLeaveBalance"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeLeaveBalance"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeLeaveBalance"> | Date | string
@@ -478,6 +490,7 @@ export type EmployeeLeaveBalanceCreateInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -504,6 +517,7 @@ export type EmployeeLeaveBalanceUncheckedCreateInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -524,6 +538,7 @@ export type EmployeeLeaveBalanceUpdateInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -550,6 +565,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -573,6 +589,7 @@ export type EmployeeLeaveBalanceCreateManyInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -591,6 +608,7 @@ export type EmployeeLeaveBalanceUpdateManyMutationInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -612,6 +630,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateManyInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -650,6 +669,7 @@ export type EmployeeLeaveBalanceCountOrderByAggregateInput = {
   taken?: Prisma.SortOrder
   expired?: Prisma.SortOrder
   availableBalance?: Prisma.SortOrder
+  leaveYearBasis?: Prisma.SortOrder
   lastCalculatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -683,6 +703,7 @@ export type EmployeeLeaveBalanceMaxOrderByAggregateInput = {
   taken?: Prisma.SortOrder
   expired?: Prisma.SortOrder
   availableBalance?: Prisma.SortOrder
+  leaveYearBasis?: Prisma.SortOrder
   lastCalculatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -704,6 +725,7 @@ export type EmployeeLeaveBalanceMinOrderByAggregateInput = {
   taken?: Prisma.SortOrder
   expired?: Prisma.SortOrder
   availableBalance?: Prisma.SortOrder
+  leaveYearBasis?: Prisma.SortOrder
   lastCalculatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -897,6 +919,7 @@ export type EmployeeLeaveBalanceCreateWithoutEmployeeInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -921,6 +944,7 @@ export type EmployeeLeaveBalanceUncheckedCreateWithoutEmployeeInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -973,6 +997,7 @@ export type EmployeeLeaveBalanceScalarWhereInput = {
   taken?: Prisma.DecimalFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFilter<"EmployeeLeaveBalance"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.EnumLeaveYearBasisNullableFilter<"EmployeeLeaveBalance"> | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.DateTimeNullableFilter<"EmployeeLeaveBalance"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLeaveBalance"> | Date | string
@@ -991,6 +1016,7 @@ export type EmployeeLeaveBalanceCreateWithoutLeaveTypeInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1015,6 +1041,7 @@ export type EmployeeLeaveBalanceUncheckedCreateWithoutLeaveTypeInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1061,6 +1088,7 @@ export type EmployeeLeaveBalanceCreateWithoutTransactionsInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1086,6 +1114,7 @@ export type EmployeeLeaveBalanceUncheckedCreateWithoutTransactionsInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1121,6 +1150,7 @@ export type EmployeeLeaveBalanceUpdateWithoutTransactionsInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1146,6 +1176,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutTransactionsInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1165,6 +1196,7 @@ export type EmployeeLeaveBalanceCreateWithoutRequestsInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1190,6 +1222,7 @@ export type EmployeeLeaveBalanceUncheckedCreateWithoutRequestsInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1225,6 +1258,7 @@ export type EmployeeLeaveBalanceUpdateWithoutRequestsInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1250,6 +1284,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutRequestsInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1269,6 +1304,7 @@ export type EmployeeLeaveBalanceCreateWithoutContractInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1293,6 +1329,7 @@ export type EmployeeLeaveBalanceUncheckedCreateWithoutContractInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1341,6 +1378,7 @@ export type EmployeeLeaveBalanceCreateManyEmployeeInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1359,6 +1397,7 @@ export type EmployeeLeaveBalanceUpdateWithoutEmployeeInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1383,6 +1422,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutEmployeeInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1405,6 +1445,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1425,6 +1466,7 @@ export type EmployeeLeaveBalanceCreateManyLeaveTypeInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1443,6 +1485,7 @@ export type EmployeeLeaveBalanceUpdateWithoutLeaveTypeInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1467,6 +1510,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutLeaveTypeInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1489,6 +1533,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateManyWithoutLeaveTypeInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1509,6 +1554,7 @@ export type EmployeeLeaveBalanceCreateManyContractInput = {
   taken?: runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1527,6 +1573,7 @@ export type EmployeeLeaveBalanceUpdateWithoutContractInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1551,6 +1598,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateWithoutContractInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1573,6 +1621,7 @@ export type EmployeeLeaveBalanceUncheckedUpdateManyWithoutContractInput = {
   taken?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   expired?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   availableBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  leaveYearBasis?: Prisma.NullableEnumLeaveYearBasisFieldUpdateOperationsInput | $Enums.LeaveYearBasis | null
   lastCalculatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1634,6 +1683,7 @@ export type EmployeeLeaveBalanceSelect<ExtArgs extends runtime.Types.Extensions.
   taken?: boolean
   expired?: boolean
   availableBalance?: boolean
+  leaveYearBasis?: boolean
   lastCalculatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1661,6 +1711,7 @@ export type EmployeeLeaveBalanceSelectCreateManyAndReturn<ExtArgs extends runtim
   taken?: boolean
   expired?: boolean
   availableBalance?: boolean
+  leaveYearBasis?: boolean
   lastCalculatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1685,6 +1736,7 @@ export type EmployeeLeaveBalanceSelectUpdateManyAndReturn<ExtArgs extends runtim
   taken?: boolean
   expired?: boolean
   availableBalance?: boolean
+  leaveYearBasis?: boolean
   lastCalculatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1709,12 +1761,13 @@ export type EmployeeLeaveBalanceSelectScalar = {
   taken?: boolean
   expired?: boolean
   availableBalance?: boolean
+  leaveYearBasis?: boolean
   lastCalculatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeLeaveBalanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "contractId" | "leaveTypeId" | "cycleStart" | "cycleEnd" | "openingBalance" | "entitlement" | "accrued" | "carriedForward" | "adjustments" | "reserved" | "taken" | "expired" | "availableBalance" | "lastCalculatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeLeaveBalance"]>
+export type EmployeeLeaveBalanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "contractId" | "leaveTypeId" | "cycleStart" | "cycleEnd" | "openingBalance" | "entitlement" | "accrued" | "carriedForward" | "adjustments" | "reserved" | "taken" | "expired" | "availableBalance" | "leaveYearBasis" | "lastCalculatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeLeaveBalance"]>
 export type EmployeeLeaveBalanceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
@@ -1759,6 +1812,11 @@ export type $EmployeeLeaveBalancePayload<ExtArgs extends runtime.Types.Extension
     taken: runtime.Decimal
     expired: runtime.Decimal
     availableBalance: runtime.Decimal
+    /**
+     * Leave year this cycle was cut by. Null = the original single
+     * contract-period cycle (rows created before leave years existed).
+     */
+    leaveYearBasis: $Enums.LeaveYearBasis | null
     lastCalculatedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -2205,6 +2263,7 @@ export interface EmployeeLeaveBalanceFieldRefs {
   readonly taken: Prisma.FieldRef<"EmployeeLeaveBalance", 'Decimal'>
   readonly expired: Prisma.FieldRef<"EmployeeLeaveBalance", 'Decimal'>
   readonly availableBalance: Prisma.FieldRef<"EmployeeLeaveBalance", 'Decimal'>
+  readonly leaveYearBasis: Prisma.FieldRef<"EmployeeLeaveBalance", 'LeaveYearBasis'>
   readonly lastCalculatedAt: Prisma.FieldRef<"EmployeeLeaveBalance", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"EmployeeLeaveBalance", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeLeaveBalance", 'DateTime'>
