@@ -27,6 +27,7 @@ import {
   resolveLeaveYearBasis,
   usesRollingLeaveCycles,
   utcDay,
+  type LeaveCycleWindow,
   type LeaveYearBasis,
 } from "@/src/modules/hr/lib/leave-year";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -135,13 +136,30 @@ export type RollingLeaveType = {
   basis: LeaveYearBasis;
 };
 
+export type PlannedLeaveCycleGrant = {
+  leaveType: RollingLeaveType;
+  cycle: LeaveCycleWindow;
+  /** Contract year number (1-based) when the basis is CONTRACT_YEAR; else null. */
+  contractYear: number | null;
+  entitlementDays: number;
+};
+
+export type LeaveYearOpenedEarlyAudit = {
+  /** The leave date that needed the year (what was being booked or looked up). */
+  requestedFor: Date;
+  actorUserId?: string | null;
+};
+
+/** Audit action for a later leave year opened before it starts. */
+export const LEAVE_YEAR_OPENED_EARLY_ACTION = "LEAVE_YEAR_OPENED_EARLY";
+
 /**
- * Create the leave-year cycles that are due (the first one, then each year
- * that has started by `asOf`) for the given leave types. Only ever creates
- * missing cycles: an existing row — or any row overlapping the new window,
- * such as a hand-entered one — is never changed.
+ * The leave-year cycles that are missing for the given leave types (the first
+ * one, then each year that has started by `asOf`), with the allowance each
+ * would be granted. Read-only. An existing row — or any row overlapping the
+ * window, such as a hand-entered one — means that year is not missing.
  */
-export async function createRollingLeaveCycles(
+export async function planRollingLeaveCycleGrants(
   db: DbClient,
   input: {
     contract: RollingCycleContract;
@@ -150,13 +168,12 @@ export async function createRollingLeaveCycles(
     /** Contract overrides by upper-case code (per leave year, not pro-rated). */
     overrides: Map<string, number>;
     asOf: Date;
-    createdByUserId?: string | null;
     /** Contract leave-year rows (allowance per contract year). */
     yearRows?: ContractYearRowDays[];
   },
-): Promise<{ created: number }> {
+): Promise<PlannedLeaveCycleGrant[]> {
   if (input.leaveTypes.length === 0) {
-    return { created: 0 };
+    return [];
   }
 
   const { contract } = input;
@@ -187,7 +204,7 @@ export async function createRollingLeaveCycles(
     },
   });
 
-  let created = 0;
+  const grants: PlannedLeaveCycleGrant[] = [];
 
   for (const leaveType of input.leaveTypes) {
     const rows = input.existingRows.filter(
@@ -264,75 +281,144 @@ export async function createRollingLeaveCycles(
                 prorateFinalYear: rule.prorateFinalYear,
               })
             : 0;
-      const entitlement = new Prisma.Decimal(entitlementDays);
 
-      const write = async (tx: Prisma.TransactionClient) => {
-        const duplicate = await tx.employeeLeaveBalance.findFirst({
-          where: {
-            contractId: contract.id,
-            leaveTypeId: leaveType.id,
-            cycleStart: { lte: cycle.end },
-            cycleEnd: { gte: cycle.start },
-            supersededAt: null,
-          },
-          select: { id: true },
-        });
-        if (duplicate) {
-          return false;
-        }
+      grants.push({
+        leaveType,
+        cycle,
+        contractYear: isContractYear ? yearIndex : null,
+        entitlementDays,
+      });
+    }
+  }
 
-        const balance = await tx.employeeLeaveBalance.create({
-          data: {
-            employeeId: contract.employeeId,
-            contractId: contract.id,
-            leaveTypeId: leaveType.id,
-            cycleStart: cycle.start,
-            cycleEnd: cycle.end,
-            entitlement,
-            availableBalance: entitlement,
-            leaveYearBasis: leaveType.basis as PrismaLeaveYearBasis,
-            lastCalculatedAt: new Date(),
-          },
-        });
+  return grants;
+}
 
-        await tx.leaveBalanceTransaction.create({
-          data: {
-            employeeId: contract.employeeId,
-            contractId: contract.id,
-            leaveTypeId: leaveType.id,
-            leaveBalanceId: balance.id,
-            transactionType: LeaveBalanceTransactionType.ENTITLEMENT,
-            quantity: entitlement,
-            balanceBefore: new Prisma.Decimal(0),
-            balanceAfter: entitlement,
-            effectiveDate: cycle.start,
-            referenceType: "EMPLOYMENT_CONTRACT",
-            referenceId: contract.id,
-            description:
-              `${leaveType.name} entitlement for ` +
-              (isContractYear ? `contract year ${yearIndex}, ` : "leave year ") +
-              `${isoDay(cycle.start)} to ${isoDay(cycle.end)}` +
-              (cycle.partialStart || cycle.partialEnd ? " (part year)." : "."),
-            createdByUserId: input.createdByUserId ?? null,
-          },
-        });
-        return true;
-      };
+/**
+ * Create the leave-year cycles that are due (the first one, then each year
+ * that has started by `asOf`) for the given leave types. Only ever creates
+ * missing cycles: an existing row — or any row overlapping the new window,
+ * such as a hand-entered one — is never changed. With `openedEarly`, each
+ * row that starts after today is recorded in the audit log.
+ */
+export async function createRollingLeaveCycles(
+  db: DbClient,
+  input: {
+    contract: RollingCycleContract;
+    leaveTypes: RollingLeaveType[];
+    existingRows: ExistingCycleRow[];
+    /** Contract overrides by upper-case code (per leave year, not pro-rated). */
+    overrides: Map<string, number>;
+    asOf: Date;
+    createdByUserId?: string | null;
+    /** Contract leave-year rows (allowance per contract year). */
+    yearRows?: ContractYearRowDays[];
+    openedEarly?: LeaveYearOpenedEarlyAudit;
+  },
+): Promise<{ created: number }> {
+  const { contract } = input;
+  const grants = await planRollingLeaveCycleGrants(db, input);
+  const today = utcDay(new Date()).getTime();
 
-      const wrote =
-        "$transaction" in db
-          ? await db.$transaction(write)
-          : await write(db);
+  let created = 0;
 
-      if (wrote) {
-        created += 1;
-        rows.push({
+  for (const grant of grants) {
+    const { leaveType, cycle } = grant;
+    const isContractYear = grant.contractYear != null;
+    const entitlement = new Prisma.Decimal(grant.entitlementDays);
+    const auditEarly =
+      input.openedEarly != null && cycle.start.getTime() > today;
+
+    const write = async (tx: Prisma.TransactionClient) => {
+      const duplicate = await tx.employeeLeaveBalance.findFirst({
+        where: {
+          contractId: contract.id,
+          leaveTypeId: leaveType.id,
+          cycleStart: { lte: cycle.end },
+          cycleEnd: { gte: cycle.start },
+          supersededAt: null,
+        },
+        select: { id: true },
+      });
+      if (duplicate) {
+        return false;
+      }
+
+      const balance = await tx.employeeLeaveBalance.create({
+        data: {
+          employeeId: contract.employeeId,
+          contractId: contract.id,
           leaveTypeId: leaveType.id,
           cycleStart: cycle.start,
           cycleEnd: cycle.end,
-          leaveYearBasis: leaveType.basis,
+          entitlement,
+          availableBalance: entitlement,
+          leaveYearBasis: leaveType.basis as PrismaLeaveYearBasis,
+          lastCalculatedAt: new Date(),
+        },
+      });
+
+      const yearLabel =
+        (isContractYear
+          ? `contract year ${grant.contractYear}, `
+          : "leave year ") +
+        `${isoDay(cycle.start)} to ${isoDay(cycle.end)}`;
+
+      await tx.leaveBalanceTransaction.create({
+        data: {
+          employeeId: contract.employeeId,
+          contractId: contract.id,
+          leaveTypeId: leaveType.id,
+          leaveBalanceId: balance.id,
+          transactionType: LeaveBalanceTransactionType.ENTITLEMENT,
+          quantity: entitlement,
+          balanceBefore: new Prisma.Decimal(0),
+          balanceAfter: entitlement,
+          effectiveDate: cycle.start,
+          referenceType: "EMPLOYMENT_CONTRACT",
+          referenceId: contract.id,
+          description:
+            `${leaveType.name} entitlement for ${yearLabel}` +
+            (cycle.partialStart || cycle.partialEnd ? " (part year)." : "."),
+          createdByUserId: input.createdByUserId ?? null,
+        },
+      });
+
+      if (auditEarly && input.openedEarly) {
+        await tx.auditEvent.create({
+          data: {
+            userId: input.openedEarly.actorUserId ?? null,
+            organizationId: contract.employee.organizationId,
+            moduleKey: "hr",
+            action: LEAVE_YEAR_OPENED_EARLY_ACTION,
+            entityType: "EmploymentContract",
+            entityId: contract.id,
+            description:
+              `${leaveType.name} balance for ${yearLabel} opened before it starts, ` +
+              `for leave dated ${isoDay(input.openedEarly.requestedFor)}. ` +
+              "No existing balance was changed.",
+            oldValues: Prisma.JsonNull,
+            newValues: {
+              balanceId: balance.id,
+              leaveTypeCode: leaveType.code,
+              leaveYearBasis: leaveType.basis,
+              contractYear: grant.contractYear,
+              cycleStart: isoDay(cycle.start),
+              cycleEnd: isoDay(cycle.end),
+              entitlement: grant.entitlementDays,
+              requestedFor: isoDay(input.openedEarly.requestedFor),
+            } as Prisma.InputJsonValue,
+          },
         });
       }
+      return true;
+    };
+
+    const wrote =
+      "$transaction" in db ? await db.$transaction(write) : await write(db);
+
+    if (wrote) {
+      created += 1;
     }
   }
 
@@ -391,44 +477,44 @@ export async function rollLeaveCycles(input?: {
   return { contracts: contracts.length, created, errors };
 }
 
-/** Create any due leave-year cycles for one contract (no-op for single-cycle types). */
-export async function ensureRollingLeaveCyclesForContract(
-  contractId: string,
-  options?: {
-    asOf?: Date;
-    createdByUserId?: string | null;
-    overrides?: Map<string, number>;
-    db?: DbClient;
+const rollingContractSelect = {
+  id: true,
+  employeeId: true,
+  startDate: true,
+  endDate: true,
+  vacationLeaveDaysOverride: true,
+  sickLeaveDaysOverride: true,
+  employee: {
+    select: {
+      organizationId: true,
+      employmentType: true,
+      hireDate: true,
+      workforceCategory: true,
+    },
   },
-): Promise<{ created: number }> {
-  const db = options?.db ?? prisma;
+} as const;
+
+/**
+ * Everything needed to plan one contract's leave-year cycles, or null when
+ * the contract has none to roll (single contract-period cycle, Board, …).
+ */
+async function loadRollingCycleInput(
+  db: DbClient,
+  contractId: string,
+  overrides?: Map<string, number>,
+) {
   const contract = await db.employmentContract.findUnique({
     where: { id: contractId },
-    select: {
-      id: true,
-      employeeId: true,
-      startDate: true,
-      endDate: true,
-      vacationLeaveDaysOverride: true,
-      sickLeaveDaysOverride: true,
-      employee: {
-        select: {
-          organizationId: true,
-          employmentType: true,
-          hireDate: true,
-          workforceCategory: true,
-        },
-      },
-    },
+    select: rollingContractSelect,
   });
 
   if (!contract || !isHrManagedWorkforce(contract.employee.workforceCategory)) {
-    return { created: 0 };
+    return null;
   }
 
   const rollingTypes = await resolveRollingLeaveTypes(db, contract);
   if (rollingTypes.leaveTypes.length === 0) {
-    return { created: 0 };
+    return null;
   }
 
   const yearRows = await db.employmentContractLeaveYear.findMany({
@@ -442,23 +528,101 @@ export async function ensureRollingLeaveCyclesForContract(
     },
   });
 
-  return createRollingLeaveCycles(db, {
+  return {
     contract,
     yearRows: yearRows.map(contractYearRowDays),
     leaveTypes: rollingTypes.leaveTypes,
     existingRows: rollingTypes.existingRows,
     // Contract VAC / SICK overrides apply to every leave year.
     overrides:
-      options?.overrides ??
+      overrides ??
       new Map(
         entitlementOverridesFromContractFields(contract).map((override) => [
           override.leaveTypeCode.toUpperCase(),
           override.entitlementDays,
         ]),
       ),
+  };
+}
+
+/** Create any due leave-year cycles for one contract (no-op for single-cycle types). */
+export async function ensureRollingLeaveCyclesForContract(
+  contractId: string,
+  options?: {
+    asOf?: Date;
+    createdByUserId?: string | null;
+    overrides?: Map<string, number>;
+    db?: DbClient;
+    /** Record rows that start after today in the audit log. */
+    openedEarly?: LeaveYearOpenedEarlyAudit;
+  },
+): Promise<{ created: number }> {
+  const db = options?.db ?? prisma;
+  const loaded = await loadRollingCycleInput(db, contractId, options?.overrides);
+  if (!loaded) {
+    return { created: 0 };
+  }
+
+  return createRollingLeaveCycles(db, {
+    ...loaded,
     asOf: options?.asOf ?? new Date(),
     createdByUserId: options?.createdByUserId,
+    openedEarly: options?.openedEarly,
   });
+}
+
+/**
+ * Leave dated in a later leave year (or contract year) of this contract: open
+ * that year's balances now instead of when the year starts, so it can be
+ * booked. Only missing rows are added (with the year's own allowance); no
+ * existing balance is changed, and nothing past the contract end is opened.
+ * Leave carried over from the year before is added later, when that year
+ * closes (the year-end job). Each row opened ahead is audited.
+ */
+export async function openLeaveYearForDate(
+  contractId: string,
+  leaveDate: Date,
+  options?: { actorUserId?: string | null; db?: DbClient },
+): Promise<{ created: number }> {
+  const db = options?.db ?? prisma;
+  const day = utcDay(leaveDate);
+  const contract = await db.employmentContract.findUnique({
+    where: { id: contractId },
+    select: { startDate: true, endDate: true },
+  });
+  if (
+    !contract ||
+    day.getTime() < utcDay(contract.startDate).getTime() ||
+    (contract.endDate != null &&
+      day.getTime() > utcDay(contract.endDate).getTime())
+  ) {
+    return { created: 0 };
+  }
+
+  const today = utcDay(new Date());
+  return ensureRollingLeaveCyclesForContract(contractId, {
+    db,
+    asOf: day.getTime() > today.getTime() ? day : today,
+    createdByUserId: options?.actorUserId ?? null,
+    openedEarly: { requestedFor: day, actorUserId: options?.actorUserId },
+  });
+}
+
+/**
+ * Leave years not opened yet, through `through` (clipped to the contract
+ * end), with the allowance each will get. Read-only: for showing a later
+ * year on the request form before anything is booked in it.
+ */
+export async function projectUnopenedLeaveYears(
+  contractId: string,
+  through: Date,
+  db: DbClient = prisma,
+): Promise<PlannedLeaveCycleGrant[]> {
+  const loaded = await loadRollingCycleInput(db, contractId);
+  if (!loaded) {
+    return [];
+  }
+  return planRollingLeaveCycleGrants(db, { ...loaded, asOf: through });
 }
 
 type DecimalLike = { toString(): string } | null;

@@ -135,6 +135,8 @@ export async function notifyVacationForfeitureReminders(
   const balances = await prisma.employeeLeaveBalance.findMany({
     where: {
       supersededAt: null,
+      // Not a later leave year opened early for leave booked ahead.
+      cycleStart: { lte: today },
       ...(options.employeeId ? { employeeId: options.employeeId } : {}),
       availableBalance: {
         gt: 0,

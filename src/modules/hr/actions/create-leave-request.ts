@@ -268,6 +268,7 @@ export async function createLeaveRequest(
       startDate: startDate!,
       endDate: endDate!,
       skipNotice: historicalRecord,
+      actorUserId: actorUser.id,
     });
   } catch (error) {
     return {

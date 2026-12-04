@@ -180,6 +180,28 @@ export function LeaveRequestForm({
   );
   const category = selectedBalance?.leaveTypeCategory ?? null;
   const isPersonal = category === "PERSONAL";
+
+  // The leave year (or contract year) the first day of leave falls in. A later
+  // year has its own allowance; it opens when leave is booked in it.
+  const requestYear = useMemo(
+    () =>
+      selectedBalance && startDate
+        ? leaveYearWindowFor(
+            data.leaveYearWindows,
+            selectedBalance.leaveTypeId,
+            startDate,
+          )
+        : null,
+    [data.leaveYearWindows, selectedBalance, startDate],
+  );
+  const requestYearIsLater =
+    requestYear != null &&
+    selectedBalance != null &&
+    requestYear.start !== selectedBalance.cycleStart.slice(0, 10);
+  const availableForDates =
+    requestYearIsLater && requestYear
+      ? requestYear.available
+      : (selectedBalance?.availableBalance ?? "0");
   const isSick = category === "SICK";
 
   const chargeableDays = useMemo(
@@ -225,7 +247,16 @@ export function LeaveRequestForm({
       leaveYears,
     });
 
+    const vacationLaterYear =
+      requestYearIsLater && data.vacationBalance
+        ? leaveYearWindowFor(
+            data.leaveYearWindows,
+            data.vacationBalance.leaveTypeId,
+            startDate,
+          )
+        : null;
     const vacationAvailable =
+      vacationLaterYear?.available ??
       data.vacationBalance?.availableBalance ??
       data.balances.find((b) => b.leaveTypeCategory === "VACATION")
         ?.availableBalance ??
@@ -233,13 +264,13 @@ export function LeaveRequestForm({
 
     const sliceApplies = plan.vacationSliceQuantity != null;
     const effectiveAvailable = availablePersonalLeave({
-      personalRemaining: selectedBalance.availableBalance,
+      personalRemaining: availableForDates,
       vacationRemaining: vacationAvailable,
       sliceApplies,
     });
 
     const remainings = applyPersonalLeaveSliceToRemainings({
-      personalRemaining: selectedBalance.availableBalance,
+      personalRemaining: availableForDates,
       vacationRemaining: vacationAvailable,
       personalDeduction: plan.personalDeduction,
       vacationSliceQuantity: plan.vacationSliceQuantity,
@@ -267,6 +298,9 @@ export function LeaveRequestForm({
     data.leaveYears,
     data.vacationBalance,
     data.balances,
+    data.leaveYearWindows,
+    availableForDates,
+    requestYearIsLater,
   ]);
 
   const balanceForecast = useMemo(() => {
@@ -280,7 +314,7 @@ export function LeaveRequestForm({
         shortfall: personalPreview.shortfall,
       };
     }
-    const available = Number(selectedBalance.availableBalance);
+    const available = Number(availableForDates);
     if (!Number.isFinite(available)) {
       return null;
     }
@@ -297,6 +331,7 @@ export function LeaveRequestForm({
     workingDays,
     isPersonal,
     personalPreview,
+    availableForDates,
   ]);
 
   const documentRequired = Boolean(
@@ -799,6 +834,14 @@ export function LeaveRequestForm({
                   </p>
                 </div>
 
+                {requestYear ? (
+                  <RequestYearNote
+                    year={requestYear}
+                    later={requestYearIsLater}
+                    category={category}
+                  />
+                ) : null}
+
                 {sandwichCallout ? (
                   <div className="rounded-xl border border-border bg-muted/20 px-3 py-3 text-sm">
                     <p className="font-medium">Sick sandwich weekend</p>
@@ -827,15 +870,19 @@ export function LeaveRequestForm({
                   />
                   <HubMetricTile
                     label={
-                      isPersonal
-                        ? "Personal available this year"
-                        : "Available this year"
+                      requestYearIsLater
+                        ? isPersonal
+                          ? "Personal available that year"
+                          : "Available that year"
+                        : isPersonal
+                          ? "Personal available this year"
+                          : "Available this year"
                     }
                     value={
                       isPersonal && personalPreview
                         ? formatQuantity(personalPreview.effectiveAvailable)
                         : selectedBalance
-                          ? formatQuantity(selectedBalance.availableBalance)
+                          ? formatQuantity(availableForDates)
                           : "—"
                     }
                     hint={
@@ -1354,5 +1401,58 @@ export function LeaveRequestForm({
         )}
       </PageShell>
     </form>
+  );
+}
+
+type LeaveYearWindowRow = NewLeaveRequestData["leaveYearWindows"][number];
+
+function leaveYearWindowFor(
+  windows: LeaveYearWindowRow[],
+  leaveTypeId: string,
+  isoDate: string,
+): LeaveYearWindowRow | null {
+  return (
+    windows.find(
+      (window) =>
+        window.leaveTypeId === leaveTypeId &&
+        window.start <= isoDate &&
+        window.end >= isoDate,
+    ) ?? null
+  );
+}
+
+/** The year these dates fall in and its allowance, in plain words. */
+function RequestYearNote({
+  year,
+  later,
+  category,
+}: {
+  year: LeaveYearWindowRow;
+  later: boolean;
+  category: string | null;
+}) {
+  const allowance = Number(year.allowance);
+  const carriedIn = Number(year.carriedIn);
+  return (
+    <div
+      className="rounded-xl border border-border bg-muted/20 px-3 py-3 text-sm"
+      data-testid="leave-request-year"
+    >
+      <p className="font-medium">
+        These dates fall in {year.label.charAt(0).toLowerCase()}
+        {year.label.slice(1)} ({year.start} to {year.end}).
+      </p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        That year allows {formatQuantity(allowance)}{" "}
+        {allowance === 1 ? "day" : "days"}
+        {carriedIn > 0 ? `, plus ${formatQuantity(carriedIn)} carried in` : ""};{" "}
+        {formatQuantity(year.available)} available to book.
+        {later && category === "VACATION"
+          ? " Vacation you have not used by the end of the current year is added to it when the current year ends."
+          : later
+            ? " Each year has its own allowance."
+            : ""}
+      </p>
+    </div>
   );
 }

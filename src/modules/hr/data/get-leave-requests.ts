@@ -356,6 +356,7 @@ const requestSelect = {
 /** List/card rows — omit approval/ack graphs until the detail page. */
 const listRequestSelect = {
   id: true,
+  leaveBalanceId: true,
   requestNumber: true,
   startDate: true,
   endDate: true,

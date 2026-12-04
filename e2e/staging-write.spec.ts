@@ -21,10 +21,16 @@ async function signIn(page: Page, email: string) {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 }
 
-/** The nth weekday from 1 Mar 2027, n changing every minute, so reruns never pick the same day. */
+/**
+ * The nth weekday from 45 days ahead, n changing every minute, so reruns never
+ * pick the same day. Relative to today so it stays inside the employee's
+ * contract (a later leave/contract year is opened when leave is booked in it);
+ * the other write specs use later windows, so they never clash.
+ */
 function uniqueWeekday(): string {
-  let n = Math.floor(Date.now() / 60_000) % 400;
-  const d = new Date(Date.UTC(2027, 2, 1));
+  let n = Math.floor(Date.now() / 60_000) % 100;
+  const now = new Date();
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 45));
   while (true) {
     if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && n-- === 0) break;
     d.setUTCDate(d.getUTCDate() + 1);

@@ -12,6 +12,7 @@ import {
   findContractVacationLeaveBalance,
   resolveVacationLeaveTypeId,
 } from "@/src/modules/hr/services/apply-vacation-slice-movement";
+import { openLeaveYearForDate } from "@/src/modules/hr/services/rolling-leave-cycles";
 
 export type ValidatedContractLeaveRequest = {
   employeeId: string;
@@ -82,6 +83,14 @@ async function loadContractLeaveYears(
 
 function isoDay(value: Date): string {
   return value.toISOString().slice(0, 10);
+}
+
+function isLaterYear(cycleStart: Date): boolean {
+  const now = new Date();
+  return (
+    cycleStart.getTime() >
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  );
 }
 
 /** Leave may not straddle two leave years: each year has its own balance. */
@@ -181,6 +190,7 @@ export async function validateContractLeaveRequest({
   startDate,
   endDate,
   skipNotice = false,
+  actorUserId = null,
 }: {
   employeeId: string;
   contractId: string;
@@ -189,6 +199,8 @@ export async function validateContractLeaveRequest({
   endDate: Date;
   /** When true, bypass minimumNoticeDays (historical / cutover entry). */
   skipNotice?: boolean;
+  /** Who is booking (audit of a later leave year opened for this request). */
+  actorUserId?: string | null;
 }): Promise<ValidatedContractLeaveRequest> {
   const contract = await prisma.employmentContract.findFirst({
     where: {
@@ -294,6 +306,10 @@ export async function validateContractLeaveRequest({
     requestedQuantity: calculation.requestedQuantity.toString(),
   });
 
+  // Leave dated in a later leave/contract year of this contract: that year's
+  // balances are opened now (only missing rows; audited) so it can be booked.
+  await openLeaveYearForDate(contractId, startDate, { actorUserId });
+
   const balance = await findLeaveBalanceForDates({
     contractId,
     leaveTypeId,
@@ -319,7 +335,11 @@ export async function validateContractLeaveRequest({
     calculation.requestedQuantity.gt(balance.availableBalance)
   ) {
     throw new Error(
-      `The requested leave exceeds the available balance of ${balance.availableBalance.toString()} days.`,
+      `The requested leave exceeds the available balance of ${balance.availableBalance.toString()} days` +
+        (isLaterYear(balance.cycleStart)
+          ? ` for the year starting ${isoDay(balance.cycleStart)}. ` +
+            "Leave carried over from the current year is added to it when the current year ends."
+          : "."),
     );
   }
 
