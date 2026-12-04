@@ -1,5 +1,7 @@
 "use server";
 
+import { RECORD_DELETION_OFF_MESSAGE } from "@/src/modules/admin/lib/record-deletion";
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -421,6 +423,7 @@ export async function signPolicy(_previous: SignOffFormState, formData: FormData
 export async function deletePolicy(_previous: SignOffFormState, formData: FormData): Promise<SignOffFormState> {
   const who = await admin();
   if (!who.ok) return { status: "error", message: who.message };
+  if (!(await isRecordDeletionAllowed(who.organizationId))) return { status: "error", message: RECORD_DELETION_OFF_MESSAGE };
   const reason = text(formData, "reason");
   if (reason.length < 3) return { status: "error", message: "Say why the policy is being deleted." };
   const policy = await prisma.policy.findFirst({

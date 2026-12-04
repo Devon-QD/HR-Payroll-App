@@ -1,3 +1,5 @@
+import { RECORD_DELETION_OFF_MESSAGE } from "@/src/modules/admin/lib/record-deletion";
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { NotificationSeverity, type Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -608,6 +610,7 @@ export async function deleteTicket(actor: DeskActor, ticketId: string): Promise<
 export async function deleteTicketAsDesk(actor: DeskActor, ticketId: string, reason: string): Promise<ServiceResult<{ number: string }>> {
   const why = clean(reason, 500);
   if (why.length < 3) return { ok: false, error: "Say why the request is being deleted." };
+  if (!(await isRecordDeletionAllowed(actor.organizationId))) return { ok: false, error: RECORD_DELETION_OFF_MESSAGE };
   return prisma.$transaction(async (tx) => {
     const loaded = await loadForActor(tx, actor, ticketId);
     if (!loaded || !loaded.access.handle) return { ok: false as const, error: NOT_FOUND };

@@ -1,3 +1,4 @@
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -202,7 +203,9 @@ export async function getExpenseClaim(id: string, capabilities: UserCapabilities
     receiptFileName: claim.receiptFileName,
     canDecide: claim.status === "SUBMITTED" && canDecideClaim(claim, viewer),
     isOwn: claim.employeeId === capabilities.employeeId,
-    canDelete: canDeleteClaim(claim.status as ExpenseStatus, { own: claim.employeeId === capabilities.employeeId, admin: isAdmin }),
+    canDelete:
+      canDeleteClaim(claim.status as ExpenseStatus, { own: claim.employeeId === capabilities.employeeId, admin: isAdmin }) &&
+      (await isRecordDeletionAllowed(organizationId)),
   };
 }
 

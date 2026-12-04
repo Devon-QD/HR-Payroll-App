@@ -28,6 +28,7 @@ import {
   ShieldCheck,
   Sparkles,
   Tags,
+  Trash2,
   UserCog,
   Wallet,
   Workflow,
@@ -412,6 +413,13 @@ export const settingsGroups: readonly SettingsGroup[] = [
         description: "Whether the app, virus scanner and storage are healthy, and when it was last down.",
         href: "/administration/health",
         icon: HeartPulse,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "Deleting records",
+        description: "On while testing; switch off when you go live so nothing can be deleted.",
+        href: "/settings/deletion",
+        icon: Trash2,
         anyOf: ADMINISTRATION_VIEW,
       },
       {

@@ -1,3 +1,4 @@
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { cache } from "react";
 
 import type { Prisma } from "@/generated/prisma/client";
@@ -276,6 +277,8 @@ export type TicketDetail = TicketListItem & {
   formalCase: { id: string; caseNumber: string } | null;
   /** Desk side: this confidential grievance can become a formal case. */
   canOpenCase: boolean;
+  /** Desk side: may delete it (made in error or testing), while deleting is switched on. */
+  canDeskDelete: boolean;
 };
 
 function initialsOf(name: string | null): string {
@@ -410,6 +413,7 @@ export async function getTicketDetail(viewer: DeskViewer, ticketId: string): Pro
     assigneeOptions: options.filter((o) => o.id !== ticket.requesterUserId),
     suggestsLetter: access.handle && (CATEGORY_BY_CODE.get(ticket.category)?.suggestsLetter ?? false),
     formalCase,
+    canDeskDelete: access.handle && (await isRecordDeletionAllowed(viewer.organizationId)),
     canOpenCase:
       !formalCase &&
       access.handle &&

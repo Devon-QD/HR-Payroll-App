@@ -1,3 +1,5 @@
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AlertTriangle, EyeOff, Lock, Paperclip, Users } from "lucide-react";
@@ -74,6 +76,8 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const [{ id }, capabilities] = await Promise.all([params, requireAuthenticatedCapabilities()]);
   const item = await getCaseDetail(id, capabilities);
   if (!item) notFound();
+  const organizationId = await getSessionOrganizationId();
+  const deletionAllowed = organizationId ? await isRecordDeletionAllowed(organizationId) : false;
   const manager = item.role === "manager";
   const open = isOpen(item.stage);
   const stages = nextStages(item.stage);
@@ -240,9 +244,11 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                     <AppealForm caseId={item.id} role="manager" />
                   </Panel>
                 ) : null}
-                <Panel title="Made in error?">
-                  <DeleteCaseForm caseId={item.id} caseNumber={item.caseNumber} />
-                </Panel>
+                {deletionAllowed ? (
+                  <Panel title="Made in error?">
+                    <DeleteCaseForm caseId={item.id} caseNumber={item.caseNumber} />
+                  </Panel>
+                ) : null}
                 {item.stage === "APPEAL" ? (
                   <Panel title="Appeal decision">
                     {item.appealReason ? <p className="text-sm text-muted-foreground">“{item.appealReason}”</p> : null}

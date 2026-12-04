@@ -1,5 +1,7 @@
 "use server";
 
+import { RECORD_DELETION_OFF_MESSAGE } from "@/src/modules/admin/lib/record-deletion";
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { revalidatePath } from "next/cache";
 
 import { Prisma } from "@/generated/prisma/client";
@@ -449,6 +451,7 @@ export async function saveExpenseCategory(_previous: ExpenseFormState, formData:
 export async function deleteExpenseClaim(_previous: ExpenseFormState, formData: FormData): Promise<ExpenseFormState> {
   const who = await session();
   if (!who.ok) return { status: "error", message: who.message };
+  if (!(await isRecordDeletionAllowed(who.organizationId))) return { status: "error", message: RECORD_DELETION_OFF_MESSAGE };
   const reason = text(formData, "reason");
   if (reason.length < 3) return { status: "error", message: "Say why the claim is being deleted." };
   const claim = await prisma.expenseClaim.findFirst({ where: { id: text(formData, "id"), organizationId: who.organizationId } });

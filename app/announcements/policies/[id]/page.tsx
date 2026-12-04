@@ -1,3 +1,5 @@
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Download } from "lucide-react";
@@ -44,6 +46,8 @@ export default async function PolicyPage({
   ]);
   const policy = await getPolicyDetail(id, capabilities);
   if (!policy) notFound();
+  const organizationId = await getSessionOrganizationId();
+  const deletionAllowed = organizationId ? await isRecordDeletionAllowed(organizationId) : false;
 
   const current = policy.versions[0]!;
   const fileHref = `/announcements/policies/${policy.id}/file?version=${current.version}`;
@@ -267,7 +271,7 @@ export default async function PolicyPage({
             ))}
           </ul>
         </PageSection>
-        {policy.isAdmin ? (
+        {policy.isAdmin && deletionAllowed ? (
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <DeletePolicyButton policyId={policy.id} title={policy.title} signed={signedCount} />
           </div>

@@ -186,6 +186,7 @@ export function DeskTicketControls({
   options,
   confidential,
   closed,
+  canDelete = false,
 }: {
   ticketId: string;
   assigneeUserId: string | null;
@@ -193,6 +194,8 @@ export function DeskTicketControls({
   options: { id: string; name: string }[];
   confidential: boolean;
   closed: boolean;
+  /** Deleting is switched on and the viewer handles this request. */
+  canDelete?: boolean;
 }) {
   const [assignState, assignAction, assignPending] = useActionState(assignHelpRequest, idle);
   const [priorityState, priorityAction, priorityPending] = useActionState(setHelpRequestPriority, idle);
@@ -245,7 +248,7 @@ export function DeskTicketControls({
           ))}
         </select>
       </form>
-      <DeskDeleteRequest ticketId={ticketId} />
+      {canDelete ? <DeskDeleteRequest ticketId={ticketId} /> : null}
     </div>
   );
 }

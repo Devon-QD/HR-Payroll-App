@@ -142,6 +142,7 @@ export async function RequestPane({ t, viewer }: { t: TicketDetail; viewer: Desk
           options={t.assigneeOptions.map((o) => ({ id: o.id, name: o.name }))}
           confidential={t.confidential}
           closed={t.status === "CLOSED"}
+          canDelete={t.canDeskDelete}
         />
       </section>
       {templates ? (

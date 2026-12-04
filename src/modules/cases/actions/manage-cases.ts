@@ -1,5 +1,7 @@
 "use server";
 
+import { RECORD_DELETION_OFF_MESSAGE } from "@/src/modules/admin/lib/record-deletion";
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
 
@@ -554,6 +556,7 @@ export async function deleteCase(_previous: CaseFormState, formData: FormData): 
   const found = await loadCase(formData, who);
   if (!found || found.role !== "manager") return { status: "error", message: "Case not found." };
   const { item } = found;
+  if (!(await isRecordDeletionAllowed(who.organizationId))) return { status: "error", message: RECORD_DELETION_OFF_MESSAGE };
   const reason = text(formData, "reason");
   if (reason.length < 3) return { status: "error", message: "Say why the case is being deleted." };
   const metadata = await getAuditRequestMetadata(formData);
