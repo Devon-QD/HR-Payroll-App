@@ -18,6 +18,9 @@ export type LeaveTypeListRecord = {
   allowsNegativeBalance: boolean;
   carryForwardAllowed: boolean;
   carryForwardLimit: string | null;
+  carryForwardExpiryDays: number | null;
+  /** Null = follows the organisation's leave year. */
+  leaveYearBasis: string | null;
   isSystem: boolean;
   isActive: boolean;
   entitlementRuleCount: number;
@@ -63,6 +66,8 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
       allowsNegativeBalance: true,
       carryForwardAllowed: true,
       carryForwardLimit: true,
+      carryForwardExpiryDays: true,
+      leaveYearBasis: true,
       isSystem: true,
       isActive: true,
       _count: {
@@ -92,6 +97,8 @@ export async function getLeaveTypes(): Promise<LeaveTypeListRecord[]> {
     allowsNegativeBalance: leaveType.allowsNegativeBalance,
     carryForwardAllowed: leaveType.carryForwardAllowed,
     carryForwardLimit: leaveType.carryForwardLimit?.toString() ?? null,
+    carryForwardExpiryDays: leaveType.carryForwardExpiryDays,
+    leaveYearBasis: leaveType.leaveYearBasis,
     isSystem: leaveType.isSystem,
     isActive: leaveType.isActive,
     entitlementRuleCount: leaveType._count.entitlementRules,
@@ -115,6 +122,9 @@ export type LeaveTypeDetailRecord = LeaveTypeListRecord & {
     effectiveTo: string | null;
     priority: number;
     isActive: boolean;
+    maximumBalance: string | null;
+    prorateFirstYear: boolean;
+    prorateFinalYear: boolean;
   }[];
 };
 
@@ -158,6 +168,8 @@ export async function getLeaveTypeDetail(
     allowsNegativeBalance: leaveType.allowsNegativeBalance,
     carryForwardAllowed: leaveType.carryForwardAllowed,
     carryForwardLimit: leaveType.carryForwardLimit?.toString() ?? null,
+    carryForwardExpiryDays: leaveType.carryForwardExpiryDays,
+    leaveYearBasis: leaveType.leaveYearBasis,
     isSystem: leaveType.isSystem,
     isActive: leaveType.isActive,
     colour: leaveType.colour,
@@ -177,6 +189,9 @@ export async function getLeaveTypeDetail(
       effectiveTo: rule.effectiveTo?.toISOString().slice(0, 10) ?? null,
       priority: rule.priority,
       isActive: rule.isActive,
+      maximumBalance: rule.maximumBalance?.toString() ?? null,
+      prorateFirstYear: rule.prorateFirstYear,
+      prorateFinalYear: rule.prorateFinalYear,
     })),
   };
 }

@@ -86,6 +86,11 @@ export async function saveLeaveEntitlementRule(
     : null;
   const priority = Number.parseInt(textValue(formData, "priority") || "0", 10);
   const isActive = formData.get("isActive") === "on";
+  const maximumBalanceRaw = nullableText(formData, "maximumBalance");
+  // Older forms without these fields keep the stored values.
+  const hasYearFields = formData.get("yearFields") === "1";
+  const prorateFirstYear = formData.get("prorateFirstYear") === "on";
+  const prorateFinalYear = formData.get("prorateFinalYear") === "on";
   const rebuildBalances = formData.get("rebuildBalances") === "on";
 
   const fieldErrors: Record<string, string> = {};
@@ -140,6 +145,18 @@ export async function saveLeaveEntitlementRule(
       "Maximum service months must be a non-negative integer.";
   }
 
+  let maximumBalance: Prisma.Decimal | null = null;
+  if (maximumBalanceRaw) {
+    try {
+      maximumBalance = new Prisma.Decimal(maximumBalanceRaw);
+      if (maximumBalance.isNeg()) {
+        fieldErrors.maximumBalance = "Most leave held cannot be negative.";
+      }
+    } catch {
+      fieldErrors.maximumBalance = "Enter a number of days, or leave it blank.";
+    }
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
@@ -172,6 +189,9 @@ export async function saveLeaveEntitlementRule(
     effectiveTo,
     priority: Number.isInteger(priority) ? priority : 0,
     isActive,
+    ...(hasYearFields
+      ? { maximumBalance, prorateFirstYear, prorateFinalYear }
+      : {}),
   };
 
   try {

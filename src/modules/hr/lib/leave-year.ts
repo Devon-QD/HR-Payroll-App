@@ -1,0 +1,345 @@
+/**
+ * Leave year: how leave cycles (EmployeeLeaveBalance.cycleStart/cycleEnd) are
+ * cut. Organisation-wide DomainSetting `leave.year`, optionally overridden per
+ * leave type (LeaveType.leaveYearBasis). Client-safe (no Prisma).
+ *
+ * - CONTRACT_PERIOD (default): fixed-term contracts keep one cycle for the
+ *   whole contract (unchanged behaviour). Open-ended contracts have no end,
+ *   so they roll yearly from the contract start date.
+ * - CALENDAR_YEAR: 1 January to 31 December.
+ * - ANNIVERSARY: yearly from the employee's hire date.
+ *
+ * Every cycle is clipped to the contract (it never starts before the contract
+ * starts or ends after it ends).
+ */
+
+import { inclusiveContractMonths } from "@/src/modules/payroll/lib/calculate-gratuity";
+
+export const LEAVE_YEAR_SETTING_CODE = "leave.year";
+
+export const LEAVE_YEAR_BASES = [
+  "CONTRACT_PERIOD",
+  "CALENDAR_YEAR",
+  "ANNIVERSARY",
+] as const;
+
+export type LeaveYearBasis = (typeof LEAVE_YEAR_BASES)[number];
+
+export const DEFAULT_LEAVE_YEAR_BASIS: LeaveYearBasis = "CONTRACT_PERIOD";
+
+export const LEAVE_YEAR_BASIS_LABELS: Record<LeaveYearBasis, string> = {
+  CONTRACT_PERIOD: "Contract period",
+  CALENDAR_YEAR: "Calendar year (1 January to 31 December)",
+  ANNIVERSARY: "Employee's anniversary (from hire date)",
+};
+
+export const LEAVE_YEAR_BASIS_HINTS: Record<LeaveYearBasis, string> = {
+  CONTRACT_PERIOD:
+    "Fixed-term staff get one leave cycle for the whole contract. Permanent staff (no end date) get a new leave year on each anniversary of their contract start.",
+  CALENDAR_YEAR:
+    "Everyone's leave year runs 1 January to 31 December. Someone who starts mid-year gets a part year first.",
+  ANNIVERSARY:
+    "Each person's leave year starts on the anniversary of their hire date.",
+};
+
+export function isLeaveYearBasis(value: unknown): value is LeaveYearBasis {
+  return (
+    typeof value === "string" &&
+    (LEAVE_YEAR_BASES as readonly string[]).includes(value)
+  );
+}
+
+export type LeaveYearSettings = { basis: LeaveYearBasis };
+
+/** A missing or unreadable setting means today's behaviour (contract period). */
+export function parseLeaveYearSettings(value: unknown): LeaveYearSettings {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const basis = (value as { basis?: unknown }).basis;
+    if (isLeaveYearBasis(basis)) {
+      return { basis };
+    }
+  }
+  return { basis: DEFAULT_LEAVE_YEAR_BASIS };
+}
+
+/** Per-leave-type override wins; null/undefined uses the organisation setting. */
+export function resolveLeaveYearBasis(
+  organizationBasis: LeaveYearBasis,
+  leaveTypeBasis: string | null | undefined,
+): LeaveYearBasis {
+  return isLeaveYearBasis(leaveTypeBasis) ? leaveTypeBasis : organizationBasis;
+}
+
+export type LeaveCycleWindow = {
+  /** First day of the cycle (UTC midnight). */
+  start: Date;
+  /** Last day of the cycle, inclusive (UTC midnight). */
+  end: Date;
+  /** The full leave year this cycle sits in (before clipping to the contract). */
+  yearStart: Date;
+  yearEnd: Date;
+  /** Cycle starts after its leave year starts (joined mid-year). */
+  partialStart: boolean;
+  /** Cycle ends before its leave year ends (contract ends mid-year). */
+  partialEnd: boolean;
+};
+
+export function utcDay(value: Date): Date {
+  return new Date(
+    Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()),
+  );
+}
+
+export function addUtcDays(value: Date, days: number): Date {
+  const next = utcDay(value);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next;
+}
+
+function daysInMonth(year: number, monthIndex: number): number {
+  return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+}
+
+/**
+ * The anchor's month/day in `year`. A 29 February anchor falls on
+ * 28 February in non-leap years.
+ */
+export function anniversaryInYear(anchor: Date, year: number): Date {
+  const month = anchor.getUTCMonth();
+  const day = Math.min(anchor.getUTCDate(), daysInMonth(year, month));
+  return new Date(Date.UTC(year, month, day));
+}
+
+/** The leave year (unclipped) that contains `date`. */
+export function leaveYearContaining(input: {
+  basis: "CALENDAR_YEAR" | "ANNIVERSARY";
+  date: Date;
+  /** Anniversary anchor (hire date). Ignored for calendar years. */
+  anchor?: Date | null;
+}): { start: Date; end: Date } {
+  const date = utcDay(input.date);
+  const year = date.getUTCFullYear();
+
+  if (input.basis === "CALENDAR_YEAR" || !input.anchor) {
+    if (input.basis === "ANNIVERSARY" && !input.anchor) {
+      throw new Error("An anniversary leave year needs a start date.");
+    }
+    return {
+      start: new Date(Date.UTC(year, 0, 1)),
+      end: new Date(Date.UTC(year, 11, 31)),
+    };
+  }
+
+  const anchor = utcDay(input.anchor);
+  let start = anniversaryInYear(anchor, year);
+  if (start.getTime() > date.getTime()) {
+    start = anniversaryInYear(anchor, year - 1);
+  }
+  const nextStart = anniversaryInYear(anchor, start.getUTCFullYear() + 1);
+  return { start, end: addUtcDays(nextStart, -1) };
+}
+
+/** True when the contract needs more than one leave cycle (rolling years). */
+export function usesRollingLeaveCycles(
+  basis: LeaveYearBasis,
+  contractEnd: Date | null | undefined,
+): boolean {
+  return basis !== "CONTRACT_PERIOD" || !contractEnd;
+}
+
+/**
+ * Leave cycles for one contract, in order, from the contract start up to and
+ * including the cycle that contains `through` (or the whole contract when it
+ * ends first). The first cycle is always included, even for a contract that
+ * starts after `through`.
+ */
+export function planLeaveCycles(input: {
+  basis: LeaveYearBasis;
+  contractStart: Date;
+  contractEnd: Date | null | undefined;
+  /** Employee hire date; anniversary anchor. Falls back to contract start. */
+  hireDate?: Date | null;
+  through: Date;
+  /** Safety stop for very old contracts. */
+  maxCycles?: number;
+}): LeaveCycleWindow[] {
+  const contractStart = utcDay(input.contractStart);
+  const contractEnd = input.contractEnd ? utcDay(input.contractEnd) : null;
+  const through = utcDay(input.through);
+  const maxCycles = input.maxCycles ?? 200;
+
+  if (contractEnd && contractEnd.getTime() < contractStart.getTime()) {
+    throw new Error("Contract end date cannot be before its start date.");
+  }
+
+  if (input.basis === "CONTRACT_PERIOD" && contractEnd) {
+    return [
+      {
+        start: contractStart,
+        end: contractEnd,
+        yearStart: contractStart,
+        yearEnd: contractEnd,
+        partialStart: false,
+        partialEnd: false,
+      },
+    ];
+  }
+
+  const yearBasis: "CALENDAR_YEAR" | "ANNIVERSARY" =
+    input.basis === "CALENDAR_YEAR" ? "CALENDAR_YEAR" : "ANNIVERSARY";
+  // Open-ended "contract period" rolls from the contract start.
+  const anchor =
+    input.basis === "ANNIVERSARY"
+      ? utcDay(input.hireDate ?? input.contractStart)
+      : contractStart;
+
+  const cycles: LeaveCycleWindow[] = [];
+  let cursor = contractStart;
+
+  while (cycles.length < maxCycles) {
+    const year = leaveYearContaining({ basis: yearBasis, date: cursor, anchor });
+    const start = cursor;
+    const end =
+      contractEnd && contractEnd.getTime() < year.end.getTime()
+        ? contractEnd
+        : year.end;
+
+    cycles.push({
+      start,
+      end,
+      yearStart: year.start,
+      yearEnd: year.end,
+      partialStart: start.getTime() > year.start.getTime(),
+      partialEnd: end.getTime() < year.end.getTime(),
+    });
+
+    if (contractEnd && end.getTime() >= contractEnd.getTime()) {
+      break;
+    }
+    if (end.getTime() >= through.getTime()) {
+      break;
+    }
+    cursor = addUtcDays(end, 1);
+  }
+
+  return cycles;
+}
+
+function roundLeaveDays(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/**
+ * Entitlement granted up front for one cycle. A full leave year gets the
+ * annual entitlement; a part year is pro-rated by months (a part month counts
+ * as a month, as for contract-period entitlement) when the rule says so:
+ * `prorateFirstYear` for joining mid-year, `prorateFinalYear` for a contract
+ * that ends mid-year.
+ */
+export function cycleEntitlementDays(input: {
+  annualEntitlement: number | string;
+  cycle: Pick<LeaveCycleWindow, "start" | "end" | "partialStart" | "partialEnd">;
+  prorateFirstYear: boolean;
+  prorateFinalYear: boolean;
+}): number {
+  const annual = Number(input.annualEntitlement);
+  if (!Number.isFinite(annual) || annual < 0) {
+    throw new Error(
+      "Annual leave entitlement must be a valid non-negative number.",
+    );
+  }
+
+  const prorate =
+    (input.cycle.partialStart && input.prorateFirstYear) ||
+    (input.cycle.partialEnd && input.prorateFinalYear);
+
+  if (!prorate) {
+    return roundLeaveDays(annual);
+  }
+
+  const months = Math.min(
+    12,
+    inclusiveContractMonths(input.cycle.start, input.cycle.end),
+  );
+  return roundLeaveDays((annual * months) / 12);
+}
+
+/** The cycle that contains `date`, if any. */
+export function cycleContaining<T extends { start: Date; end: Date }>(
+  cycles: T[],
+  date: Date,
+): T | null {
+  const day = utcDay(date).getTime();
+  return (
+    cycles.find(
+      (cycle) =>
+        utcDay(cycle.start).getTime() <= day &&
+        utcDay(cycle.end).getTime() >= day,
+    ) ?? null
+  );
+}
+
+export type YearEndLossPreview = {
+  /** Day the cycle ends; loss applies the day after. */
+  cycleEnd: Date;
+  available: number;
+  /** Days that will move into the next leave year. */
+  carried: number;
+  /** Days lost when the leave year ends. */
+  lost: number;
+  /** Carried days must be used within this many days of the new year. */
+  carryExpiryDays: number | null;
+  /** Last day carried days can be used (null when they do not expire). */
+  carryUseBy: Date | null;
+};
+
+/**
+ * What happens to the unused balance at the end of this cycle, using the same
+ * rules as the carry-forward job (see planCarryForward). `hasNextCycle` is
+ * false when the contract ends with this cycle: nothing can be carried.
+ */
+export function previewYearEndLoss(input: {
+  cycleEnd: Date;
+  availableBalance: number | string;
+  carryForwardAllowed: boolean;
+  carryForwardLimit: number | string | null | undefined;
+  carryForwardExpiryDays: number | null | undefined;
+  hasNextCycle: boolean;
+}): YearEndLossPreview {
+  const available = Math.max(0, Number(input.availableBalance) || 0);
+  let carried = 0;
+
+  if (input.hasNextCycle && input.carryForwardAllowed) {
+    const limit =
+      input.carryForwardLimit == null ||
+      String(input.carryForwardLimit).trim() === ""
+        ? null
+        : Number(input.carryForwardLimit);
+    carried =
+      limit == null || !Number.isFinite(limit)
+        ? available
+        : Math.min(available, Math.max(0, limit));
+  }
+
+  carried = roundLeaveDays(carried);
+  const lost = roundLeaveDays(available - carried);
+  const cycleEnd = utcDay(input.cycleEnd);
+  const expiryDays =
+    carried > 0 &&
+    input.carryForwardExpiryDays != null &&
+    input.carryForwardExpiryDays > 0
+      ? input.carryForwardExpiryDays
+      : null;
+
+  return {
+    cycleEnd,
+    available: roundLeaveDays(available),
+    carried,
+    lost,
+    carryExpiryDays: expiryDays,
+    // isCarryForwardExpired: expired once asOf >= newCycleStart + expiryDays,
+    // so the last usable day is cycleEnd + expiryDays.
+    carryUseBy:
+      expiryDays == null ? null : addUtcDays(cycleEnd, expiryDays),
+  };
+}

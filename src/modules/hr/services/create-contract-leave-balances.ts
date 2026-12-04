@@ -14,11 +14,20 @@ import { usesUpfrontEntitlementGrant } from "@/src/modules/hr/lib/leave-accrual"
 import { isHrManagedWorkforce } from "@/src/modules/hr/lib/hr-managed-workforce";
 import { calculateContractLeaveEntitlement } from "@/src/modules/hr/services/calculate-contract-leave-entitlement";
 import { ensurePersonalLeaveType } from "@/src/modules/hr/services/ensure-personal-leave-type";
+import {
+  createRollingLeaveCycles,
+  resolveRollingLeaveTypes,
+} from "@/src/modules/hr/services/rolling-leave-cycles";
 
 export type { LeaveEntitlementOverride };
 
 export type CreateContractLeaveBalancesOptions = {
   entitlementOverrides?: LeaveEntitlementOverride[];
+  /**
+   * Leave-year cycles (open-ended contracts, calendar / anniversary leave
+   * years) are created up to the one containing this date. Default: now.
+   */
+  asOf?: Date;
 };
 
 export type CreateContractLeaveBalancesResult = {
@@ -77,15 +86,12 @@ export async function createContractLeaveBalances(
     };
   }
 
-  if (!contract.endDate) {
-    throw new Error(
-      "A contract end date is required before leave balances can be generated.",
-    );
-  }
-
-  // Leave cycle window = employment contract period only.
-  // Never use probationEndDate (or any shorter HR milestone) as cycleEnd —
-  // probation does not shorten payable or leave-entitlement coverage.
+  // Single cycle (fixed-term, contract-period leave year): the window is the
+  // employment contract period only. Never use probationEndDate (or any
+  // shorter HR milestone) as cycleEnd — probation does not shorten payable or
+  // leave-entitlement coverage. Open-ended contracts and calendar /
+  // anniversary leave years get one cycle per leave year instead
+  // (rolling-leave-cycles.ts); a single cycle always has an end date.
   const contractEndDate = contract.endDate;
   const overrideByCode = new Map(
     entitlementOverridesFromContractFields(contract).map((override) => [
@@ -130,6 +136,14 @@ export async function createContractLeaveBalances(
   if (overrideByCode.has("PERSONAL") || overrideByCode.has("PERS")) {
     await ensurePersonalLeaveType(contract.employee.organizationId, db);
   }
+
+  // Which leave types roll by leave year for this contract (see
+  // resolveContractLeaveCycleMode). Rolling types skip the single-cycle path.
+  const rolling = await resolveRollingLeaveTypes(db, contract);
+  const isSingleCycle = (leaveTypeId: string) =>
+    Boolean(contractEndDate) &&
+    rolling.modeByType.get(leaveTypeId)?.mode !== "rolling";
+  const allOverrides = new Map(overrideByCode);
 
   const rules = await db.leaveEntitlementRule.findMany({
     where: {
@@ -215,6 +229,9 @@ export async function createContractLeaveBalances(
   const plannedTypeIds = new Set<string>();
 
   for (const rule of selectedRules) {
+    if (!contractEndDate || !isSingleCycle(rule.leaveTypeId)) {
+      continue;
+    }
     const overrideDays = overrideByCode.get(rule.leaveType.code.toUpperCase());
     // MONTHLY / PER_PAY_PERIOD: entitlement stays 0; scheduled accrual job posts.
     // Contract overrides still grant upfront (explicit HR override wins).
@@ -278,7 +295,7 @@ export async function createContractLeaveBalances(
     const consumedCodes = new Set<string>();
 
     for (const leaveType of leaveTypes) {
-      if (plannedTypeIds.has(leaveType.id)) {
+      if (plannedTypeIds.has(leaveType.id) || !isSingleCycle(leaveType.id)) {
         continue;
       }
 
@@ -318,6 +335,9 @@ export async function createContractLeaveBalances(
   let updated = 0;
 
   for (const plan of plans) {
+    if (!contractEndDate) {
+      continue;
+    }
     // One active balance row per contract+type; cycle window may be updated in place.
     const existing = await db.employeeLeaveBalance.findFirst({
       where: {
@@ -450,6 +470,16 @@ export async function createContractLeaveBalances(
 
     created += 1;
   }
+
+  const rollingResult = await createRollingLeaveCycles(db, {
+    contract,
+    leaveTypes: rolling.leaveTypes,
+    existingRows: rolling.existingRows,
+    overrides: allOverrides,
+    asOf: options?.asOf ?? new Date(),
+    createdByUserId,
+  });
+  created += rollingResult.created;
 
   return {
     contractId: contract.id,

@@ -17,6 +17,7 @@ import {
 } from "@/src/modules/hr/lib/contract-year-leave-display";
 import type { LeaveRequestMode } from "@/src/modules/hr/lib/leave-request-mode";
 import { createContractLeaveBalances } from "@/src/modules/hr/services/create-contract-leave-balances";
+import { ensureRollingLeaveCyclesForContract } from "@/src/modules/hr/services/rolling-leave-cycles";
 import {
   reconcileEmploymentContractsForEmployee,
   liveEmploymentContractWhere,
@@ -120,20 +121,28 @@ export async function getNewLeaveRequestData(
     });
   }
 
-  let balances = await loadBalances();
-
   const liveContract = await prisma.employmentContract.findFirst({
     where: {
       employeeId: employee.id,
       ...liveEmploymentContractWhere,
-      endDate: {
-        not: null,
-      },
     },
     select: {
       id: true,
     },
   });
+
+  // A new leave year may have started since the scheduled job last ran.
+  if (liveContract) {
+    try {
+      await ensureRollingLeaveCyclesForContract(liveContract.id, {
+        createdByUserId: options.actingUserId,
+      });
+    } catch (error) {
+      console.error("Unable to open the current leave year:", error);
+    }
+  }
+
+  let balances = await loadBalances();
 
   if (balances.length === 0 && liveContract) {
     try {

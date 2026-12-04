@@ -1109,8 +1109,8 @@ export async function createEmploymentContract(
           // Keep leave ledgers aligned with leave overrides / period changes.
           // Activate-only paths previously skipped rebuild when balances already
           // existed, so in-place edits left profile leave showing stale days.
-          // Open-ended contracts skip balance generation (no end date).
-          if (finalStatus === "ACTIVE" && endDate) {
+          // Open-ended contracts get one leave cycle per leave year.
+          if (finalStatus === "ACTIVE") {
             await createContractLeaveBalances(
               updated.id,
               actor.actor.userId,
@@ -1413,7 +1413,6 @@ export async function createEmploymentContract(
             // rows supply VAC/SICK/PERSONAL sums, re-apply those for this contract.
             if (
               finalStatus === "ACTIVE" &&
-              endDate &&
               yearEntitlementOverrides.length > 0
             ) {
               await createContractLeaveBalances(

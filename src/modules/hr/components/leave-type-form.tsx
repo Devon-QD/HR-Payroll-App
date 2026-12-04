@@ -23,6 +23,10 @@ import {
   isLeaveTypeCategory,
 } from "@/src/modules/hr/lib/infer-leave-type-category";
 import { leaveTypeUsesPipelineLabel } from "@/src/modules/hr/lib/leave-category-pipeline-api";
+import {
+  LEAVE_YEAR_BASES,
+  LEAVE_YEAR_BASIS_LABELS,
+} from "@/src/modules/hr/lib/leave-year";
 
 const initialState: LeaveTypeFormState = {
   status: "idle",
@@ -251,16 +255,6 @@ export function LeaveTypeForm({
             </p>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="carryForwardLimit">
-              Carry-forward limit
-            </label>
-            <Input
-              id="carryForwardLimit"
-              name="carryForwardLimit"
-              defaultValue={leaveType?.carryForwardLimit ?? ""}
-            />
-          </div>
 
           <div className="space-y-2">
             <label className="text-sm font-medium" htmlFor="sortOrder">
@@ -287,6 +281,102 @@ export function LeaveTypeForm({
           </div>
         </div>
 
+        <fieldset
+          className="mt-6 space-y-4 rounded-xl border border-border p-4"
+          data-testid="leave-type-year-end"
+        >
+          <legend className="px-1 text-sm font-semibold text-heading">
+            Leave year and year end
+          </legend>
+          <div className="grid gap-6 md:grid-cols-3">
+            <div className="space-y-2">
+              <label className="text-sm font-medium" htmlFor="leaveYearBasis">
+                Leave year
+              </label>
+              <select
+                id="leaveYearBasis"
+                name="leaveYearBasis"
+                defaultValue={leaveType?.leaveYearBasis ?? ""}
+                className="flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
+              >
+                <option value="">Same as the organisation</option>
+                {LEAVE_YEAR_BASES.map((basis) => (
+                  <option key={basis} value={basis}>
+                    {LEAVE_YEAR_BASIS_LABELS[basis]}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground">
+                When this leave&apos;s year starts and ends.{" "}
+                <Link
+                  href="/people/leave/year"
+                  className="font-medium underline underline-offset-2 hover:text-foreground"
+                >
+                  Organisation leave year
+                </Link>
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                className="text-sm font-medium"
+                htmlFor="carryForwardLimit"
+              >
+                Most days carried into the next year
+              </label>
+              <Input
+                id="carryForwardLimit"
+                name="carryForwardLimit"
+                inputMode="decimal"
+                defaultValue={leaveType?.carryForwardLimit ?? ""}
+                placeholder="No limit"
+              />
+              {state.fieldErrors?.carryForwardLimit && (
+                <p className="text-xs text-destructive">
+                  {state.fieldErrors.carryForwardLimit}
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Leave above this is lost at year end. Blank: all unused leave
+                carries over. Only applies when &ldquo;Unused leave carries
+                over&rdquo; is ticked; otherwise all unused leave is lost.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                className="text-sm font-medium"
+                htmlFor="carryForwardExpiryDays"
+              >
+                Carried leave must be used within (days)
+              </label>
+              <Input
+                id="carryForwardExpiryDays"
+                name="carryForwardExpiryDays"
+                type="number"
+                min={1}
+                defaultValue={leaveType?.carryForwardExpiryDays ?? ""}
+                placeholder="No time limit"
+              />
+              {state.fieldErrors?.carryForwardExpiryDays && (
+                <p className="text-xs text-destructive">
+                  {state.fieldErrors.carryForwardExpiryDays}
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Days carried over are lost if not used this many days into the
+                new leave year (for example 90 = by the end of March for a
+                calendar year). Blank: they last the whole year.
+              </p>
+            </div>
+          </div>
+          <CheckboxField
+            name="carryForwardAllowed"
+            label="Unused leave carries over to the next year"
+            defaultChecked={leaveType?.carryForwardAllowed ?? false}
+          />
+        </fieldset>
+
         <div className="grid gap-3 border-b border-border py-6 sm:grid-cols-2 lg:grid-cols-3">
           <CheckboxField
             name="isPaid"
@@ -312,11 +402,6 @@ export function LeaveTypeForm({
             name="allowsNegativeBalance"
             label="Allows negative balance"
             defaultChecked={leaveType?.allowsNegativeBalance ?? false}
-          />
-          <CheckboxField
-            name="carryForwardAllowed"
-            label="Carry forward allowed"
-            defaultChecked={leaveType?.carryForwardAllowed ?? false}
           />
           <CheckboxField
             name="isActive"

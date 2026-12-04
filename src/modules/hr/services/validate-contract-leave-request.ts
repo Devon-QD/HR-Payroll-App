@@ -8,7 +8,10 @@ import {
 } from "@/src/modules/hr/lib/personal-leave-from-vacation";
 import { isLeaveDocumentRequired } from "@/src/modules/hr/lib/leave-document-requirement";
 import { calculateLeaveDays } from "@/src/modules/hr/services/calculate-leave-days";
-import { findContractVacationLeaveBalance } from "@/src/modules/hr/services/apply-vacation-slice-movement";
+import {
+  findContractVacationLeaveBalance,
+  resolveVacationLeaveTypeId,
+} from "@/src/modules/hr/services/apply-vacation-slice-movement";
 
 export type ValidatedContractLeaveRequest = {
   employeeId: string;
@@ -77,6 +80,99 @@ async function loadContractLeaveYears(
   });
 }
 
+function isoDay(value: Date): string {
+  return value.toISOString().slice(0, 10);
+}
+
+/** Leave may not straddle two leave years: each year has its own balance. */
+export function leaveYearCrossingMessage(cycleEnd: Date): string {
+  const nextStart = new Date(cycleEnd);
+  nextStart.setUTCDate(nextStart.getUTCDate() + 1);
+  return (
+    `This leave crosses into the next leave year, which starts ${isoDay(nextStart)}. ` +
+    `Book it as two requests: one ending ${isoDay(cycleEnd)} and one starting ${isoDay(nextStart)}.`
+  );
+}
+
+/**
+ * The balance a request draws from. A fixed-term contract on the original
+ * single contract-period cycle matches that window exactly (unchanged);
+ * otherwise the leave-year cycle containing the first day of leave.
+ */
+async function findLeaveBalanceForDates(input: {
+  contractId: string;
+  leaveTypeId: string;
+  contractStart: Date;
+  contractEnd: Date | null;
+  startDate: Date;
+}): Promise<{
+  id: string;
+  availableBalance: Prisma.Decimal;
+  cycleStart: Date;
+  cycleEnd: Date;
+} | null> {
+  const select = {
+    id: true,
+    availableBalance: true,
+    cycleStart: true,
+    cycleEnd: true,
+  } as const;
+
+  if (input.contractEnd) {
+    const exact = await prisma.employeeLeaveBalance.findFirst({
+      where: leaveBalanceCycleKey({
+        contractId: input.contractId,
+        leaveTypeId: input.leaveTypeId,
+        cycleStart: input.contractStart,
+        cycleEnd: input.contractEnd,
+      }),
+      select,
+    });
+    if (exact) {
+      return exact;
+    }
+  }
+
+  return prisma.employeeLeaveBalance.findFirst({
+    where: {
+      contractId: input.contractId,
+      leaveTypeId: input.leaveTypeId,
+      cycleStart: { lte: input.startDate },
+      cycleEnd: { gte: input.startDate },
+    },
+    orderBy: { cycleStart: "desc" },
+    select,
+  });
+}
+
+/** Cycle window of the vacation balance that personal leave draws from. */
+async function findVacationCycleForDates(input: {
+  organizationId: string;
+  contractId: string;
+  contractStart: Date;
+  contractEnd: Date | null;
+  startDate: Date;
+}): Promise<{ cycleStart: Date; cycleEnd: Date }> {
+  const vacationType = await resolveVacationLeaveTypeId(
+    prisma,
+    input.organizationId,
+  );
+  if (vacationType) {
+    const row = await findLeaveBalanceForDates({
+      ...input,
+      leaveTypeId: vacationType.id,
+    });
+    if (row) {
+      return { cycleStart: row.cycleStart, cycleEnd: row.cycleEnd };
+    }
+  }
+  // Falls through to findContractVacationLeaveBalance's clear error.
+  return {
+    cycleStart: input.contractStart,
+    cycleEnd: input.contractEnd ?? input.contractStart,
+  };
+}
+
 export async function validateContractLeaveRequest({
   employeeId,
   contractId,
@@ -114,11 +210,12 @@ export async function validateContractLeaveRequest({
     throw new Error("The selected employment contract is invalid.");
   }
 
-  if (!contract.endDate) {
-    throw new Error("The selected contract does not have an end date.");
-  }
-
-  if (startDate < contract.startDate || endDate > contract.endDate) {
+  // Open-ended (permanent) contracts have no end date: leave is booked
+  // against the leave-year cycle that contains it.
+  if (
+    startDate < contract.startDate ||
+    (contract.endDate != null && endDate > contract.endDate)
+  ) {
     throw new Error(
       "The leave request must fall entirely within the selected contract period.",
     );
@@ -196,18 +293,17 @@ export async function validateContractLeaveRequest({
     requestedQuantity: calculation.requestedQuantity.toString(),
   });
 
-  const balance = await prisma.employeeLeaveBalance.findFirst({
-    where: leaveBalanceCycleKey({
-      contractId,
-      leaveTypeId,
-      cycleStart: contract.startDate,
-      cycleEnd: contract.endDate,
-    }),
-    select: {
-      id: true,
-      availableBalance: true,
-    },
+  const balance = await findLeaveBalanceForDates({
+    contractId,
+    leaveTypeId,
+    contractStart: contract.startDate,
+    contractEnd: contract.endDate,
+    startDate,
   });
+
+  if (balance && endDate > balance.cycleEnd) {
+    throw new Error(leaveYearCrossingMessage(balance.cycleEnd));
+  }
 
   if (leaveType.requiresBalance && !balance) {
     throw new Error(
@@ -247,11 +343,18 @@ export async function validateContractLeaveRequest({
 
   if (slicePlan.vacationSliceQuantity != null) {
     // Fail clearly when vacation balance is missing — never invent one.
+    const vacationCycle = await findVacationCycleForDates({
+      organizationId: contract.employee.organizationId,
+      contractId,
+      contractStart: contract.startDate,
+      contractEnd: contract.endDate,
+      startDate,
+    });
     const vacationBalance = await findContractVacationLeaveBalance(prisma, {
       organizationId: contract.employee.organizationId,
       contractId,
-      cycleStart: contract.startDate,
-      cycleEnd: contract.endDate,
+      cycleStart: vacationCycle.cycleStart,
+      cycleEnd: vacationCycle.cycleEnd,
     });
 
     assertPersonalLeaveSliceFits({

@@ -129,6 +129,7 @@ playwright() {
     -e E2E_BOARD_EMAIL="$board_email" -e E2E_BOARD_IDS="$board_ids" -e E2E_BOARD_NAMES="$board_names" \
     -e E2E_STAFF_ACTIVE="$staff_active" \
     -e E2E_ASSET_APPROVER_EMAIL="$asset_approver" -e E2E_PEOPLE_APPROVER_EMAIL="$people_approver" -e E2E_EMPLOYEE_ID="$employee_id" \
+    -e E2E_LEAVE_YEAR_EMAIL="${ly_email:-}" -e E2E_VACATION_TYPE_ID="${ly_vac_type:-}" -e E2E_LEAVE_YEAR_PHASE="${ly_phase:-}" \
     -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${BASELINE_FLAG}" -e E2E_LOAD="${E2E_LOAD:-}" \
     mcr.microsoft.com/playwright:v1.65.1-noble \
     node node_modules/playwright/cli.js test "$@" --output /out/test-results --reporter=list
@@ -173,5 +174,69 @@ fi
 # users start a fresh conversation of their own. Part of the default run.
 if [ -z "${E2E_SPECS:-}" ] || [ "${E2E_NOTIFICATIONS:-}" = "1" ]; then
   playwright e2e/staging-notifications.spec.ts
+fi
+# Leave year and permanent staff (calendar year, carry-over capped at 5).
+# Part of the default run, or E2E_LEAVE_YEAR=1. Staging test data only:
+# one employee-only user gets an open-ended permanent contract from
+# 1 Apr 2026 (their old contract is marked superseded); the leave-year jobs
+# then run as of 1 Jan 2027 against the staging database.
+if [ -z "${E2E_SPECS:-}" ] || [ "${E2E_LEAVE_YEAR:-}" = "1" ]; then
+  ly_email="$(staging_sql "
+    select u.email from core.users u
+    join core.user_roles ur on ur.\"userId\" = u.id and ur.status = 'ACTIVE'
+    join core.roles r on r.id = ur.\"roleId\"
+    join hr.employees e on e.id = u.\"employeeId\" and e.\"workforceCategory\" <> 'BOARD' and not e.\"isArchived\"
+    join hr.employment_contracts c on c.\"employeeId\" = e.id and c.\"isCurrent\" and c.status = 'ACTIVE'
+    where u.\"isActive\" and u.email not in ('$employee', '$approver', '$hr', '$admin')
+    group by u.id, u.email having bool_and(r.code = 'EMPLOYEE')
+    order by exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE'), u.email
+    limit 1")"
+  ly_vac_type="$(staging_sql "select id from hr.leave_types where category = 'VACATION' and \"isActive\" order by \"sortOrder\" limit 1")"
+  [ -n "$ly_email" ] && [ -n "$ly_vac_type" ] || { echo "leave-year: no suitable employee or vacation type"; exit 1; }
+  # Fingerprint of every existing balance window (must never change).
+  ly_marker="$(staging_sql "select to_char(now() at time zone 'utc', 'YYYY-MM-DD HH24:MI:SS.MS')")"
+  ly_before="$(staging_sql "select md5(coalesce(string_agg(id || \"cycleStart\"::text || \"cycleEnd\"::text || entitlement::text || coalesce(\"leaveYearBasis\"::text, '-'), ',' order by id), '')) from hr.employee_leave_balances")"
+
+  ly_phase=setup playwright e2e/staging-leave-year.spec.ts
+
+  ly_contract="$(staging_sql "
+    create temp table ly_c as
+      select c.* from hr.employment_contracts c join core.users u on u.\"employeeId\" = c.\"employeeId\"
+      where u.email = '$ly_email' and c.\"isCurrent\";
+    update hr.employment_contracts set \"isCurrent\" = false, status = 'SUPERSEDED' where id = (select id from ly_c);
+    update ly_c set id = 'e2e-ly-' || substr(md5(random()::text), 1, 16), \"contractType\" = 'PERMANENT',
+      \"startDate\" = '2026-04-01', \"endDate\" = null, \"probationEndDate\" = null,
+      \"contractNumber\" = coalesce(\"contractNumber\", 'C') || '-PERM', \"vacationLeaveDaysOverride\" = null,
+      \"sickLeaveDaysOverride\" = null, \"createdAt\" = now(), \"updatedAt\" = now();
+    insert into hr.employment_contracts select * from ly_c;
+    select id from ly_c;" | tail -1)"
+  echo "leave-year: $ly_email now on open-ended permanent contract $ly_contract"
+
+  ly_phase=check playwright e2e/staging-leave-year.spec.ts
+
+  ly_jobs() {
+    docker run --rm --network hr-staging_internal --env-file "$HOME/.config/hr-staging/staging.env" \
+      --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$REPO":/repo:ro -w /repo node:22-bookworm \
+      node_modules/.bin/tsx scripts/run-leave-year-jobs.ts --as-of 2027-01-01
+  }
+  ly_jobs > "$OUT/leave-year-jobs-1.json"
+  ly_jobs > "$OUT/leave-year-jobs-2.json"   # idempotent: must add nothing
+  ly_rows="$(staging_sql "
+    select b.\"cycleStart\"::date || '..' || b.\"cycleEnd\"::date || ' ' || b.\"leaveYearBasis\" || ' ent=' || b.entitlement
+      || ' cf=' || b.\"carriedForward\" || ' exp=' || b.expired
+    from hr.employee_leave_balances b where b.\"contractId\" = '$ly_contract' and b.\"leaveTypeId\" = '$ly_vac_type'
+    order by b.\"cycleStart\"")"
+  echo "leave-year: vacation cycles:"; echo "$ly_rows"
+  expected="2026-04-01..2026-12-31 CALENDAR_YEAR ent=11.25 cf=0.00 exp=6.25
+2027-01-01..2027-12-31 CALENDAR_YEAR ent=15.00 cf=5.00 exp=0.00"
+  [ "$ly_rows" = "$expected" ] || { echo "FAILED: leave-year cycles differ from expected"; echo "$expected"; exit 1; }
+  ly_expiry="$(staging_sql "
+    select count(*) || ' ' || coalesce(sum(quantity), 0) from hr.leave_balance_transactions t
+    join hr.employee_leave_balances b on b.id = t.\"leaveBalanceId\"
+    where b.\"contractId\" = '$ly_contract' and b.\"leaveTypeId\" = '$ly_vac_type' and t.\"transactionType\" = 'EXPIRY'")"
+  [ "$ly_expiry" = "1 6.25" ] || { echo "FAILED: expected one EXPIRY of 6.25 in history, got '$ly_expiry'"; exit 1; }
+  ly_after="$(staging_sql "select md5(coalesce(string_agg(id || \"cycleStart\"::text || \"cycleEnd\"::text || entitlement::text || coalesce(\"leaveYearBasis\"::text, '-'), ',' order by id), '')) from hr.employee_leave_balances where \"createdAt\" < '$ly_marker'")"
+  [ "$ly_before" = "$ly_after" ] || { echo "FAILED: an existing leave balance window or entitlement changed"; exit 1; }
+  echo "leave-year: calendar-year balance, 5 days carried (cap), 6.25 expired in history; existing balances unchanged"
 fi
 echo "results and screenshots: $OUT"

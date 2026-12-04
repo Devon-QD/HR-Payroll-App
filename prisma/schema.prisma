@@ -225,6 +225,16 @@ enum LeaveTypeCategory {
   @@schema("hr")
 }
 
+/// How leave cycles are cut (organisation setting `leave.year`, optionally
+/// overridden per leave type). Null on a leave type = use the organisation's.
+enum LeaveYearBasis {
+  CONTRACT_PERIOD
+  CALENDAR_YEAR
+  ANNIVERSARY
+
+  @@schema("hr")
+}
+
 enum LeaveAccrualMethod {
   ANNUAL_GRANT
   MONTHLY
@@ -1569,6 +1579,8 @@ model LeaveType {
   carryForwardAllowed    Boolean           @default(false)
   carryForwardLimit      Decimal?          @db.Decimal(9, 2)
   carryForwardExpiryDays Int?
+  /// Null = follow the organisation's leave year setting.
+  leaveYearBasis         LeaveYearBasis?
   colour                 String?
   sortOrder              Int               @default(0)
   isSystem               Boolean           @default(false)
@@ -1640,6 +1652,9 @@ model EmployeeLeaveBalance {
   taken            Decimal   @default(0) @db.Decimal(9, 2)
   expired          Decimal   @default(0) @db.Decimal(9, 2)
   availableBalance Decimal   @default(0) @db.Decimal(9, 2)
+  /// Leave year this cycle was cut by. Null = the original single
+  /// contract-period cycle (rows created before leave years existed).
+  leaveYearBasis   LeaveYearBasis?
   lastCalculatedAt DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
