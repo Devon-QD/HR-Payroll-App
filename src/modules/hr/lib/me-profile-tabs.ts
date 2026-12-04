@@ -99,7 +99,7 @@ export const meProfileTabs: readonly MeProfileTab[] = [
     id: "payslips",
     href: "/me/payslips",
     // Payslips and expense claims together (switch inside the tab).
-    label: "Pay & expenses",
+    label: "Pay",
     icon: Wallet,
     anyOf: ["people.profile.view_own"],
   },

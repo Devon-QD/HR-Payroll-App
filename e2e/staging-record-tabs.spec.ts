@@ -85,7 +85,7 @@ test("My Profile: band stays and HR colour holds across tabs", async ({ page }) 
   await watchBand(page);
 
   await openTab(page, /^leave$/i, /\/me\/leave$/);
-  await openTab(page, /^payslips$/i, /\/me\/payslips$/);
+  await openTab(page, /^pay$/i, /\/me\/payslips$/);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/record-tabs-me-payslips.png` });
 
   const state = await bandState(page);
