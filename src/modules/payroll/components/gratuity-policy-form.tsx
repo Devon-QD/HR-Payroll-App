@@ -1,7 +1,7 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { Copy, Gift, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
   type GratuityPolicyFormState,
 } from "@/src/modules/payroll/actions/manage-gratuity-policy";
 import type { GratuityPolicyRecord } from "@/src/modules/payroll/data/get-gratuity-policy";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: GratuityPolicyFormState = {
   status: "idle",
@@ -57,7 +58,7 @@ export function GratuityPolicyForm({
   sourceId?: string | null;
   canManage: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     saveGratuityPolicy,
     initialState,
   );
@@ -71,7 +72,7 @@ export function GratuityPolicyForm({
   const isCopy = Boolean(sourceId);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <SettingsSectionChrome
           title={
             policy && !sourceId ? "Edit Gratuity Policy" : "New Gratuity Policy"

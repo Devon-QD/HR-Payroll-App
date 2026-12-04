@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,7 @@ import {
 } from "@/src/modules/payroll/lib/ach/fcb-legacy-format";
 import type { AchExportSettings } from "@/src/modules/payroll/lib/ach/ach-settings";
 import { isLegacyTransactionOverrideActive } from "@/src/modules/payroll/lib/ach/ach-settings";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: AchSettingsFormState = { status: "idle", message: "" };
 
@@ -29,7 +30,7 @@ export function AchSettingsForm({
   nextTraceSequence: number;
   canManage: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     updateAchExportSettings,
     idle,
   );
@@ -45,7 +46,7 @@ export function AchSettingsForm({
   const overrideActive = isLegacyTransactionOverrideActive(settings);
 
   return (
-    <form action={formAction} className="grid max-w-2xl gap-5">
+    <form onSubmit={formAction} className="grid max-w-2xl gap-5">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={settings.enabled ? "success" : "secondary"}>
           ACH {settings.enabled ? "On" : "Off"}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileSignature, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ import {
   contractWorkflowRequiresFinalApprover,
   type ContractWorkflowMode,
 } from "@/src/modules/hr/lib/contract-workflow-settings";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: ContractWorkflowFormState = {
   status: "idle",
@@ -32,7 +33,7 @@ export function ContractWorkflowSettingsForm({
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<ContractWorkflowMode>(data.settings.mode);
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     saveContractWorkflowSettings,
     initialState,
   );
@@ -64,7 +65,7 @@ export function ContractWorkflowSettingsForm({
     >
       <form
         id="contract-workflow-settings-form"
-        action={formAction}
+        onSubmit={formAction}
         className="space-y-8"
       >
         {state.status === "error" ? (

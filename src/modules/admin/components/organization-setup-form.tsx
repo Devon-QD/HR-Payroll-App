@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,14 +8,15 @@ import {
   completeOrganizationSetup,
   type OrganizationSetupState,
 } from "@/src/modules/admin/actions/complete-organization-setup";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: OrganizationSetupState = { status: "idle", message: "" };
 
 export function OrganizationSetupForm() {
-  const [state, action, pending] = useActionState(completeOrganizationSetup, initialState);
+  const [state, action, pending] = useKeepValuesFormAction(completeOrganizationSetup, initialState);
 
   return (
-    <form action={action} className="flex flex-col gap-5" data-testid="organization-setup">
+    <form onSubmit={action} className="flex flex-col gap-5" data-testid="organization-setup">
       {state.status === "error" && state.message ? (
         <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {state.message}

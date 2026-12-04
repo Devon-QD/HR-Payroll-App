@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save, Workflow } from "lucide-react";
 import { toast } from "sonner";
@@ -31,6 +31,7 @@ import {
   leaveWorkflowRequiresFinalApprover,
   type LeaveWorkflowMode,
 } from "@/src/modules/hr/lib/leave-workflow-settings";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 const initialPipelineState: LeaveCategoryPipelinesFormState = {
   status: "idle",
   message: "",
@@ -55,11 +56,11 @@ export function LeaveWorkflowSettingsForm({
   const [showLegacy, setShowLegacy] = useState(false);
   const [mode, setMode] = useState<LeaveWorkflowMode>(data.settings.mode);
 
-  const [pipelineState, pipelineAction, pipelinePending] = useActionState(
+  const [pipelineState, pipelineAction, pipelinePending] = useKeepValuesFormAction(
     saveLeaveCategoryPipelinesAction,
     initialPipelineState,
   );
-  const [legacyState, legacyAction, legacyPending] = useActionState(
+  const [legacyState, legacyAction, legacyPending] = useKeepValuesFormAction(
     saveLeaveWorkflowSettings,
     initialLegacyState,
   );
@@ -130,7 +131,7 @@ export function LeaveWorkflowSettingsForm({
         </p>
       ) : null}
 
-      <form action={pipelineAction} className="space-y-6">
+      <form onSubmit={pipelineAction} className="space-y-6">
         {pipelineState.status === "error" ? (
           <p className="text-sm text-destructive">{pipelineState.message}</p>
         ) : null}
@@ -161,7 +162,7 @@ export function LeaveWorkflowSettingsForm({
       <LeaveWorkflowProfilesPanel profiles={data.leaveWorkflowProfiles} />
 
       {showLegacy ? (
-        <form action={legacyAction} className="space-y-8 border-t border-border/70 pt-8">
+        <form onSubmit={legacyAction} className="space-y-8 border-t border-border/70 pt-8">
           {legacyState.status === "error" ? (
             <p className="text-sm text-destructive">{legacyState.message}</p>
           ) : null}

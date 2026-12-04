@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BriefcaseBusiness, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +24,7 @@ import {
   toStructureDepartments,
   type CreatedPositionEntity,
 } from "@/src/modules/hr/lib/department-position-options";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: EmployeeAssignmentFormState = {
   status: "idle",
@@ -38,7 +39,7 @@ export function EmployeeAssignmentForm({
   departments: EmployeeFormDepartment[];
 }) {
   const router = useRouter();
-  const [state, action, pending] = useActionState(
+  const [state, action, pending] = useKeepValuesFormAction(
     createEmployeeAssignment,
     initialState,
   );
@@ -117,7 +118,7 @@ export function EmployeeAssignmentForm({
 
   return (
     <>
-      <form action={action}>
+      <form onSubmit={action}>
         <PageShell>
           <input type="hidden" name="employeeId" value={history.employee.id} />
 

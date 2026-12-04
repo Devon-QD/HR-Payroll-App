@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Save, WalletCards } from "lucide-react";
 import { toast } from "sonner";
 
@@ -15,6 +15,7 @@ import {
   type AllowanceCategoryFormState,
 } from "@/src/modules/admin/actions/manage-allowance-category";
 import type { AllowanceCategoryAdminRecord } from "@/src/modules/admin/data/get-allowance-categories";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: AllowanceCategoryFormState = {
   status: "idle",
@@ -28,7 +29,7 @@ export function AllowanceCategoryForm({
 }) {
   const action = category ? updateAllowanceCategory : createAllowanceCategory;
 
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
 
   useEffect(() => {
     if (state.status === "error") {
@@ -41,7 +42,7 @@ export function AllowanceCategoryForm({
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
 
       {category && (
         <>

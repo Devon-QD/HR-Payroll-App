@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ import {
   type LeaveCategoryPipelineKey,
   type LeaveCategoryPipelines,
 } from "@/src/modules/hr/lib/leave-category-pipeline-api";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: LeaveWorkflowProfileFormState = {
   status: "idle",
@@ -35,7 +36,7 @@ export function LeaveWorkflowProfileForm({
   const router = useRouter();
   const isEdit = Boolean(data.profile);
   const action = isEdit ? updateLeaveWorkflowProfile : createLeaveWorkflowProfile;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
 
   const [activeCategory, setActiveCategory] =
     useState<LeaveCategoryPipelineKey>("SICK");
@@ -64,7 +65,7 @@ export function LeaveWorkflowProfileForm({
   }, [state, router]);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <SettingsSectionChrome
         title={isEdit ? data.profile!.name : "New workflow profile"}
         description={

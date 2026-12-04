@@ -1,7 +1,7 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Save, Send } from "lucide-react";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import {
   isRestrictedCategory,
 } from "@/src/modules/hr/lib/correspondence-visibility";
 import { defaultAllowsEmployeeResponse } from "@/src/modules/hr/lib/correspondence-response";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: CorrespondenceFormState = {
   status: "idle",
@@ -73,7 +74,7 @@ export function CorrespondenceForm({
     mode === "create"
       ? createEmployeeCorrespondence
       : updateEmployeeCorrespondence;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
 
   const [category, setCategory] = useState<CorrespondenceCategory>(
     (initial?.category as CorrespondenceCategory) ?? "GENERAL",
@@ -114,7 +115,7 @@ export function CorrespondenceForm({
       : `/people/employees/${employee.id}/documents`;
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="employeeId" value={employee.id} />
       {mode === "edit" && initial?.id ? (
         <input type="hidden" name="correspondenceId" value={initial.id} />

@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Drawer } from "@/src/components/app/overlays/drawer";
-import { useToastAction } from "@/src/lib/use-toast-action";
+import { useToastFormAction } from "@/src/lib/use-toast-action";
 import { formatMoney } from "@/src/lib/format";
 import { saveExpenseCategory, type ExpenseFormState } from "@/src/modules/expenses/actions/manage-expense-claims";
 import type { ExpenseCategoryRow } from "@/src/modules/expenses/data/get-expenses";
@@ -22,7 +22,7 @@ function receiptRule(value: number | null): string {
 
 function CategoryDrawer({ category }: { category?: ExpenseCategoryRow }) {
   const [open, setOpen] = useState(false);
-  const [run, pending] = useToastAction(saveExpenseCategory, idle, () => setOpen(false));
+  const [run, pending] = useToastFormAction(saveExpenseCategory, idle, () => setOpen(false));
   const formId = `expense-category-${category?.id ?? "new"}`;
   const receiptMode = category?.receiptRequiredAbove === null ? "never" : category?.receiptRequiredAbove ? "above" : "always";
   const [mode, setMode] = useState(category ? receiptMode : "always");
@@ -54,7 +54,7 @@ function CategoryDrawer({ category }: { category?: ExpenseCategoryRow }) {
         </>
       }
     >
-      <form id={formId} action={run} className="space-y-4">
+      <form id={formId} onSubmit={run} className="space-y-4">
         {category ? <input type="hidden" name="id" value={category.id} /> : null}
         <label className="block text-sm font-medium">
           Name

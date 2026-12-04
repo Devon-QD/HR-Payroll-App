@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, MessageSquareText, Paperclip, Search, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,16 +11,17 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
-import { useToastAction } from "@/src/lib/use-toast-action";
+import { useToastFormAction } from "@/src/lib/use-toast-action";
 import { addRecordComment, type CommentFormState, removeRecordComment } from "@/src/modules/admin/actions/record-comments";
 import type { RecordCommentsData } from "@/src/modules/admin/data/get-record-comments";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: CommentFormState = { status: "idle", message: "" };
 
 function RemoveButton({ id }: { id: string }) {
-  const [action, pending] = useToastAction(removeRecordComment, idle);
+  const [action, pending] = useToastFormAction(removeRecordComment, idle);
   return (
-    <form action={action}>
+    <form onSubmit={action}>
       <input type="hidden" name="commentId" value={id} />
       <Button type="submit" variant="ghost" size="sm" disabled={pending} className="h-6 px-2 text-xs">
         Remove
@@ -153,7 +154,7 @@ export function RecordComments({
   title?: string;
   selfService?: boolean;
 }) {
-  const [state, action, pending] = useActionState(addRecordComment, idle);
+  const [state, action, pending] = useKeepValuesFormAction(addRecordComment, idle);
   const [visibility, setVisibility] = useState(data.writable[0] ?? "INTERNAL");
   const [notify, setNotify] = useState<string[]>([]);
   const [resetKey, setResetKey] = useState(0);
@@ -213,7 +214,7 @@ export function RecordComments({
         )}
 
         {data.writable.length > 0 ? (
-          <form ref={formRef} action={action} className="flex flex-col gap-2" data-testid="record-comment-form">
+          <form ref={formRef} onSubmit={action} className="flex flex-col gap-2" data-testid="record-comment-form">
             <input type="hidden" name="entity" value={data.entity} />
             <input type="hidden" name="entityId" value={data.entityId} />
             <Textarea name="body" rows={2} aria-label="New note" placeholder={selfService ? "Write to HR" : "Add a note"} maxLength={4000} />

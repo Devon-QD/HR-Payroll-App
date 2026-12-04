@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Save, UserRound, Users } from "lucide-react";
 import { toast } from "sonner";
 
@@ -28,6 +28,7 @@ import {
   WorkforceCategory,
   WORKFORCE_CATEGORY_OPTIONS,
 } from "@/src/modules/hr/lib/workforce-category";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 type LeaveWorkflowProfileOption = {
   id: string;
@@ -74,7 +75,7 @@ export function EmployeeForm({
   const action = employee
     ? updateEmployee
     : (submitRecordDraft as unknown as typeof updateEmployee);
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
 
   const [departmentId, setDepartmentId] = useState(
     employee?.departmentId ?? "",
@@ -113,7 +114,7 @@ export function EmployeeForm({
   }, [state]);
 
   return (
-    <form action={formAction} data-testid="employee-form">
+    <form onSubmit={formAction} data-testid="employee-form">
       {employee ? null : <input type="hidden" name="draftKind" value="EMPLOYEE" />}
       {!employee && draftId ? <input type="hidden" name="draftId" value={draftId} /> : null}
       <PageShell>

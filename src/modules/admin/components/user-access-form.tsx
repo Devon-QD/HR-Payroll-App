@@ -1,7 +1,7 @@
 "use client";
 
 import { humanizeEnum } from "@/src/lib/format";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, Save, ShieldOff, UserRound } from "lucide-react";
 import { toast } from "sonner";
@@ -34,6 +34,7 @@ import type {
   UserAccessRecord,
 } from "@/src/modules/admin/data/get-user-access";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 type UserAccessFormProps = {
   user: UserAccessRecord;
@@ -62,12 +63,12 @@ export function UserAccessForm({
 }: UserAccessFormProps) {
   const router = useRouter();
   const { user: actor } = useAuth();
-  const [userState, userAction, userPending] = useActionState(
+  const [userState, userAction, userPending] = useKeepValuesFormAction(
     saveUserAccess,
     initialUserState,
   );
 
-  const [revokeState, revokeAction, revokePending] = useActionState(
+  const [revokeState, revokeAction, revokePending] = useKeepValuesFormAction(
     revokeUserRole,
     initialAssignmentState,
   );
@@ -128,7 +129,7 @@ export function UserAccessForm({
 
       <form
         id="user-access-account-form"
-        action={userAction}
+        onSubmit={userAction}
         className="flex flex-col gap-8"
       >
         <input type="hidden" name="id" value={user.id} />
@@ -335,7 +336,7 @@ export function UserAccessForm({
                     <td className="px-3 py-3">
                       {assignment.status === "ACTIVE" ||
                       assignment.status === "PENDING" ? (
-                        <form action={revokeAction}>
+                        <form onSubmit={revokeAction}>
                           <input
                             type="hidden"
                             name="assignmentId"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -28,6 +28,7 @@ import {
   type PermissionGroupKey,
 } from "@/src/modules/admin/lib/permission-groups";
 import { slugifyRoleCode } from "@/src/modules/admin/lib/role-code";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 type RoleFormProps = {
   role?: RoleRecord | null;
@@ -51,7 +52,7 @@ export function RoleForm({
   initialTemplate = null,
 }: RoleFormProps) {
   const router = useRouter();
-  const [state, formAction, isPending] = useActionState(saveRole, initialState);
+  const [state, formAction, isPending] = useKeepValuesFormAction(saveRole, initialState);
 
   const [name, setName] = useState(
     role?.name ??
@@ -158,7 +159,7 @@ export function RoleForm({
   }
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <input type="hidden" name="id" value={role?.id ?? ""} />
       <input
         type="hidden"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckIcon, SaveIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -16,6 +16,7 @@ import {
   saveOrgTheme,
   type SaveOrgThemeState,
 } from "@/src/modules/appearance/actions/save-org-theme";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 type Swatches = [string, string, string, string];
 
@@ -68,7 +69,7 @@ export function AppearanceForm({
 }) {
   const options = buildOptions(theme);
   const [selected, setSelected] = useState<OrgThemePalette>(theme.palette);
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useKeepValuesFormAction(
     saveOrgTheme,
     initialState,
   );
@@ -86,7 +87,7 @@ export function AppearanceForm({
   return (
     // The theme picker always shows the organisation colour, even though
     // Settings itself wears the Assets & Settings area colour.
-    <form action={formAction} className="space-y-6" data-area="none">
+    <form onSubmit={formAction} className="space-y-6" data-area="none">
       <section
         aria-labelledby="org-theme-heading"
         className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-card"

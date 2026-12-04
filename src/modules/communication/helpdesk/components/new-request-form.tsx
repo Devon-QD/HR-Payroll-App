@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Briefcase, Lock, Package, Send, Wallet } from "lucide-react";
@@ -19,6 +19,7 @@ import {
   TICKET_SUBJECT_MAX,
 } from "@/src/modules/communication/helpdesk/lib/help-desk-catalogue";
 import { notifyInboxChanged } from "@/src/modules/communication/inbox/hooks/use-inbox-badge";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: DeskFormState = { status: "idle", message: "" };
 
@@ -52,7 +53,7 @@ export function NewRequestForm({
   const [category, setCategory] = useState<string>(
     categories.some((c) => c.code === initialCategory) ? initialCategory! : (categories[0]?.code ?? ""),
   );
-  const [state, action, pending] = useActionState(createHelpRequest, idle);
+  const [state, action, pending] = useKeepValuesFormAction(createHelpRequest, idle);
   const selected = categories.find((c) => c.code === category) ?? null;
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export function NewRequestForm({
   }, [state, router]);
 
   return (
-    <form action={action} className="space-y-6" data-testid="new-request-form">
+    <form onSubmit={action} className="space-y-6" data-testid="new-request-form">
       <fieldset className="space-y-2">
         <legend className="text-sm font-semibold text-heading">Who do you need?</legend>
         <div className="grid gap-2 sm:grid-cols-3">

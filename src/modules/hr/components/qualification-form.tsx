@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -34,6 +34,7 @@ import {
   QUALIFICATION_SEARCHABLE_OPTION_THRESHOLD,
   usesCxcGradeSelect,
 } from "@/src/modules/hr/lib/qualification-document-labels";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: QualificationFormState = {
   status: "idle",
@@ -149,7 +150,7 @@ export function QualificationForm({
     mode === "create"
       ? createEmployeeQualificationDocument
       : updateEmployeeQualificationDocument;
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
   const confirmSubmit = useConfirmSubmit();
   const [formKey, setFormKey] = useState(0);
   const [documentType, setDocumentType] = useState(
@@ -341,7 +342,7 @@ export function QualificationForm({
 
   return (
     <PageShell>
-      <form key={formKey} action={formAction}>
+      <form key={formKey} onSubmit={formAction}>
         <input type="hidden" name="employeeId" value={employee.id} />
         {mode === "edit" && initial ? (
           <input type="hidden" name="documentId" value={initial.id} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import {
   decideLeaveRequest,
   type LeaveDecisionFormState,
 } from "@/src/modules/hr/actions/decide-leave-request";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: LeaveDecisionFormState = {
   status: "idle",
@@ -31,7 +32,7 @@ export function LeaveDecisionForm({
   const router = useRouter();
   const [comment, setComment] = useState("");
   const [overrideReason, setOverrideReason] = useState("");
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     decideLeaveRequest,
     initialState,
   );
@@ -86,7 +87,7 @@ export function LeaveDecisionForm({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <form action={formAction}>
+        <form onSubmit={formAction}>
           <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
           <input type="hidden" name="decision" value="APPROVE" />
           <input type="hidden" name="decisionComment" value={comment} />
@@ -99,7 +100,7 @@ export function LeaveDecisionForm({
           </Button>
         </form>
 
-        <form action={formAction}>
+        <form onSubmit={formAction}>
           <input type="hidden" name="leaveRequestId" value={leaveRequestId} />
           <input type="hidden" name="decision" value="REJECT" />
           <input type="hidden" name="decisionComment" value={comment} />

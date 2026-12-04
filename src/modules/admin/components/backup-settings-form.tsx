@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HardDrive, Network, Play, PlugZap } from "lucide-react";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { requestBackupRun, saveBackupSettings, type BackupFormState } from "@/src/modules/admin/actions/backup-settings";
 import type { BackupPageData, BackupRunRow } from "@/src/modules/admin/data/backup-settings";
 import { copyStateLabel, displayShare } from "@/src/modules/admin/lib/backup-settings";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: BackupFormState = { status: "idle", message: "" };
 
@@ -63,7 +64,7 @@ function Toggle({ name, checked, onChange, disabled, title, description, icon: I
 
 export function BackupSettingsForm({ data, canChange }: { data: BackupPageData; canChange: boolean }) {
   const router = useRouter();
-  const [state, action, pending] = useActionState(saveBackupSettings, idle);
+  const [state, onSubmit, pending] = useKeepValuesFormAction(saveBackupSettings, idle);
   const [usb, setUsb] = useState(data.usb.enabled);
   const [network, setNetwork] = useState(data.network.enabled);
   useResultToast(state, () => router.refresh());
@@ -71,13 +72,9 @@ export function BackupSettingsForm({ data, canChange }: { data: BackupPageData; 
   const disabled = !canChange || pending;
   return (
     <form
-      // Submit by hand: a plain form action resets every field afterwards, which
+      // Not a plain form action: that resets every field afterwards, which
       // would wipe what was typed when a field is refused.
-      onSubmit={(event) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        startTransition(() => action(formData));
-      }}
+      onSubmit={onSubmit}
       className="space-y-5"
       data-testid="backup-settings-form"
     >

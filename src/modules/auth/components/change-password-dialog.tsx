@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 
@@ -20,6 +20,7 @@ import {
   changePassword,
   type ChangePasswordFormState,
 } from "@/src/modules/auth/actions/change-password";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: ChangePasswordFormState = {
   status: "idle",
@@ -29,7 +30,7 @@ const initialState: ChangePasswordFormState = {
 function ChangePasswordDialogForm({ onSuccess }: { onSuccess: () => void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const formId = useId();
-  const [state, action, pending] = useActionState(changePassword, initialState);
+  const [state, action, pending] = useKeepValuesFormAction(changePassword, initialState);
 
   useEffect(() => {
     if (state.status === "success") {
@@ -47,7 +48,7 @@ function ChangePasswordDialogForm({ onSuccess }: { onSuccess: () => void }) {
     <form
       ref={formRef}
       id={formId}
-      action={action}
+      onSubmit={action}
       className="flex flex-col gap-5"
     >
       <input type="hidden" name="mode" value="inplace" />

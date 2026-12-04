@@ -1,7 +1,7 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { Copy, HeartPulse, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
   type HealthSurchargeFormState,
 } from "@/src/modules/payroll/actions/manage-health-surcharge-config";
 import type { HealthSurchargeConfigRecord } from "@/src/modules/payroll/lib/health-surcharge";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: HealthSurchargeFormState = {
   status: "idle",
@@ -33,7 +34,7 @@ export function HealthSurchargeConfigForm({
   sourceId?: string | null;
   canManage: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, pending] = useKeepValuesFormAction(
     saveHealthSurchargeConfig,
     initialState,
   );
@@ -45,7 +46,7 @@ export function HealthSurchargeConfigForm({
   }, [state]);
 
   return (
-    <form action={formAction}>
+    <form onSubmit={formAction}>
       <SettingsSectionChrome
           title={
             config && !sourceId
