@@ -94,7 +94,7 @@ export default async function MyAppraisalsPage() {
             {history.appraisals.map((appraisal) => (
               <Link
                 key={appraisal.id}
-                href={`/me/appraisals/${appraisal.id}`}
+                href={appraisal.roundStage ? `/appraisals/${appraisal.id}` : `/me/appraisals/${appraisal.id}`}
                 className="grid gap-5 py-5 hover:bg-muted/20 md:grid-cols-[1fr_11rem_10rem]"
               >
                 <div>

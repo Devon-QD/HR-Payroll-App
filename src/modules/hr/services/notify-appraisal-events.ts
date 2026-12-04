@@ -175,6 +175,8 @@ export async function notifyAppraisalDueReminders(): Promise<AppraisalDueReminde
       },
       // Board members are not appraised.
       employee: staffOnlyEmployeeWhere(),
+      // Round appraisals have their own reminders (appraisal-round-reminders).
+      stage: null,
     },
     select: {
       id: true,

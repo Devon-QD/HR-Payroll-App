@@ -1,0 +1,172 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Lock, Send } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FieldError } from "@/src/components/ui/field";
+import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { closeAppraisalRound, createAppraisalRound, type AppraisalFormState } from "@/src/modules/appraisals/actions/appraisal-actions";
+
+const idle: AppraisalFormState = { status: "idle", message: "" };
+
+type Option = { id: string; name: string };
+type Person = { id: string; name: string; number: string; department: string | null };
+
+function DateField({ name, label, error, required = true }: { name: string; label: string; error?: string; required?: boolean }) {
+  return (
+    <label className="block text-sm font-medium">
+      {label}
+      <Input type="date" name={name} required={required} className="mt-1" aria-invalid={error ? true : undefined} data-testid={`round-${name}`} />
+      {error ? <FieldError>{error}</FieldError> : null}
+    </label>
+  );
+}
+
+export function RoundForm({ templates, departments, employees }: { templates: Option[]; departments: Option[]; employees: Person[] }) {
+  const [state, onSubmit, pending] = useKeepValuesFormAction(createAppraisalRound, idle);
+  const [audience, setAudience] = useState<"ALL" | "DEPARTMENT" | "SELECTED">("ALL");
+  const [filter, setFilter] = useState("");
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const errors = state.fieldErrors ?? {};
+  useEffect(() => {
+    if (state.status === "error") toast.error(state.message);
+  }, [state]);
+  const shown = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    return q ? employees.filter((e) => `${e.name} ${e.number} ${e.department ?? ""}`.toLowerCase().includes(q)) : employees;
+  }, [employees, filter]);
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-6" data-testid="appraisal-round-form">
+      <section className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-5">
+        <label className="block text-sm font-medium sm:col-span-2">
+          Title
+          <Input name="title" required maxLength={160} placeholder="e.g. 2026 annual appraisal" className="mt-1" aria-invalid={errors.title ? true : undefined} data-testid="round-title" />
+          {errors.title ? <FieldError>{errors.title}</FieldError> : null}
+        </label>
+        <label className="block text-sm font-medium sm:col-span-2">
+          Template
+          <select name="templateId" required defaultValue="" className="mt-1 block h-9 w-full rounded-lg border border-input bg-card px-3 text-sm" data-testid="round-template">
+            <option value="" disabled>
+              {templates.length ? "Choose an active template…" : "No active templates: create one first"}
+            </option>
+            {templates.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          {errors.templateId ? <FieldError>{errors.templateId}</FieldError> : null}
+        </label>
+        <DateField name="periodStart" label="Period from" error={errors.periodStart} />
+        <DateField name="periodEnd" label="Period to" error={errors.periodEnd} />
+        <DateField name="selfDueDate" label="Self-ratings due" error={errors.selfDueDate} />
+        <DateField name="supervisorDueDate" label="Supervisor ratings due" error={errors.supervisorDueDate} />
+        <DateField name="completeByDate" label="Signed off by (optional)" error={errors.completeByDate} required={false} />
+      </section>
+
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5">
+        <h2 className="text-[0.9375rem] font-semibold text-heading">Who is appraised</h2>
+        <p className="text-sm text-muted-foreground">Current staff only. Board members are never included. Each person&apos;s supervisor comes from their reporting line; HR can change it on the appraisal.</p>
+        <div role="radiogroup" className="flex flex-wrap gap-4 text-sm">
+          {(
+            [
+              ["ALL", "All staff"],
+              ["DEPARTMENT", "A department"],
+              ["SELECTED", "Selected people"],
+            ] as const
+          ).map(([value, label]) => (
+            <label key={value} className="flex items-center gap-2">
+              <input type="radio" name="audience" value={value} checked={audience === value} onChange={() => setAudience(value)} data-testid={`round-audience-${value}`} />
+              {label}
+            </label>
+          ))}
+        </div>
+        {errors.audience ? <FieldError>{errors.audience}</FieldError> : null}
+        {audience === "DEPARTMENT" ? (
+          <label className="block text-sm font-medium">
+            Department
+            <select name="departmentId" required defaultValue="" className="mt-1 block h-9 w-full max-w-md rounded-lg border border-input bg-card px-3 text-sm">
+              <option value="" disabled>
+                Choose…
+              </option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            {errors.departmentId ? <FieldError>{errors.departmentId}</FieldError> : null}
+          </label>
+        ) : null}
+        {audience === "SELECTED" ? (
+          <div className="space-y-2">
+            <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter by name, number or department" className="max-w-md" aria-label="Filter people" />
+            <p className="text-xs text-muted-foreground">{picked.size} selected</p>
+            {[...picked].map((id) => (
+              <input key={id} type="hidden" name="employeeIds" value={id} />
+            ))}
+            <ul className="max-h-72 divide-y divide-border/60 overflow-y-auto rounded-lg border border-border" data-testid="round-people">
+              {shown.map((e) => (
+                <li key={e.id}>
+                  <label className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-muted/30">
+                    <input
+                      type="checkbox"
+                      checked={picked.has(e.id)}
+                      onChange={(ev) =>
+                        setPicked((p) => {
+                          const next = new Set(p);
+                          if (ev.target.checked) next.add(e.id);
+                          else next.delete(e.id);
+                          return next;
+                        })
+                      }
+                      aria-label={e.name}
+                    />
+                    <span className="font-medium">{e.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {e.number}
+                      {e.department ? ` · ${e.department}` : ""}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            {errors.employeeIds ? <FieldError>{errors.employeeIds}</FieldError> : null}
+          </div>
+        ) : null}
+      </section>
+
+      <div className="flex justify-end">
+        <Button type="submit" disabled={pending} data-testid="round-create">
+          <Send />
+          {pending ? "Starting…" : "Start round"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function CloseRoundButton({ roundId }: { roundId: string }) {
+  const router = useRouter();
+  const [state, onSubmit, pending] = useKeepValuesFormAction(closeAppraisalRound, idle);
+  useEffect(() => {
+    if (state.status === "success") {
+      toast.success(state.message);
+      router.refresh();
+    } else if (state.status === "error") toast.error(state.message);
+  }, [state, router]);
+  return (
+    <form onSubmit={onSubmit}>
+      <input type="hidden" name="roundId" value={roundId} />
+      <Button type="submit" variant="outline" disabled={pending}>
+        <Lock />
+        Close round
+      </Button>
+    </form>
+  );
+}

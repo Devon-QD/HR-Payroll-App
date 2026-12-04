@@ -30,6 +30,11 @@ export default async function EditPerformanceAppraisalPage({
     notFound();
   }
 
+  // Round appraisals have their own page (confidential, role-aware).
+  if (appraisal.roundStage) {
+    redirect(`/appraisals/${appraisal.id}`);
+  }
+
   if (appraisal.status !== "DRAFT" && appraisal.status !== "IN_PROGRESS") {
     redirect(`/people/employees/${id}/appraisals/${appraisalId}`);
   }

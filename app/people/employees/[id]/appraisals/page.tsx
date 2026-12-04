@@ -59,7 +59,7 @@ export default async function EmployeeAppraisalsPage({
           nativeButton={false}
           render={
             <Link
-              href={`/people/employees/${history.employee.id}/appraisals/new`}
+              href="/appraisals/rounds/new"
             />
           }
         >
@@ -124,7 +124,7 @@ export default async function EmployeeAppraisalsPage({
                 nativeButton={false}
                 render={
                   <Link
-                    href={`/people/employees/${history.employee.id}/appraisals/new`}
+                    href="/appraisals/rounds/new"
                   />
                 }
               >
@@ -138,7 +138,7 @@ export default async function EmployeeAppraisalsPage({
             {history.appraisals.map((appraisal) => (
               <Link
                 key={appraisal.id}
-                href={`/people/employees/${history.employee.id}/appraisals/${appraisal.id}`}
+                href={appraisal.roundStage ? `/appraisals/${appraisal.id}` : `/people/employees/${history.employee.id}/appraisals/${appraisal.id}`}
                 className="grid gap-5 py-5 hover:bg-muted/20 md:grid-cols-[1fr_11rem_11rem_10rem]"
               >
                 <div>
