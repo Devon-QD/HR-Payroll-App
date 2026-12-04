@@ -1,0 +1,471 @@
+import { prisma } from "@/lib/prisma";
+import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
+import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import {
+  findBottlenecks,
+  findSeparationOfDutiesRisks,
+  findUnresolvablePermissionSteps,
+  findVacantPositionSteps,
+  sortFindings,
+  summarise,
+  type HealthFinding,
+  type PermissionHolders,
+  type PolicyStep,
+  type PolicySummary,
+  type PolicyView,
+} from "@/src/modules/approvals/lib/policy-model";
+import { CONTRACT_WORKFLOW_SETTING_CODE, parseContractWorkflowSettings } from "@/src/modules/hr/lib/contract-workflow-settings";
+import type { LeaveCategoryPipeline, LeaveCategoryPipelineKey } from "@/src/modules/hr/lib/leave-category-pipeline";
+import { LEAVE_WORKFLOW_SETTING_CODE, parseLeaveWorkflowSettings } from "@/src/modules/hr/lib/leave-workflow-settings";
+import { isBoardWorkforce, resolveRoute } from "@/src/modules/workflow/lib/route-resolver";
+import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
+import { parseWorkflowEngineSettings, WORKFLOW_ENGINE_SETTING_CODE } from "@/src/modules/workflow/lib/workflow-engine-settings";
+import { staffOnlyEmployeeWhere, staffOnlyUserWhere } from "@/src/modules/hr/lib/staff-only";
+
+const LEAVE_WAITING = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"] as const;
+const BOTTLENECK_DAYS = 5;
+
+const LEAVE_NAMES: Record<LeaveCategoryPipelineKey, string> = {
+  SICK: "Sick leave",
+  VACATION: "Vacation leave",
+  PERSONAL: "Personal leave",
+  OTHER: "Other leave",
+};
+
+/** Leave pipeline steps → the shared step shape. */
+function leaveSteps(pipeline: LeaveCategoryPipeline): PolicyStep[] {
+  return pipeline.steps.map((step, index) => {
+    const label = step.label?.trim() || (step.assigneeKind === "CAPABILITY" ? "HR" : "Supervisor");
+    const verifies = /verif/i.test(label) || (index > 0 && step.assigneeKind === "CAPABILITY");
+    const kind = pipeline.kind === "ACKNOWLEDGE" ? (index === 0 ? "ACKNOWLEDGE" : "VERIFY") : verifies ? "VERIFY" : "APPROVE";
+    const authority =
+      step.assigneeKind === "IMMEDIATE_SUPERVISOR"
+        ? ("SUPERVISOR" as const)
+        : step.assigneeKind === "REPORTING_LINE_MANAGER"
+          ? ("REPORTING_LINE" as const)
+          : step.assigneeKind === "POSITION"
+            ? ("POSITION" as const)
+            : ("PERMISSION" as const);
+    return {
+      kind,
+      label: step.assigneeKind === "CAPABILITY" && step.capabilityCode === "leave.manage" ? "HR" : label.replace(/^Authorized manager or eligible officer$/i, "Supervisor"),
+      authority,
+      permission: step.capabilityCode ?? null,
+      positionId: step.positionId ?? null,
+      detail: label,
+    };
+  });
+}
+
+async function permissionHolders(organizationId: string) {
+  const users = await prisma.user.findMany({
+    where: { organizationId, isActive: true, roles: { some: effectiveUserRoleWhere() }, ...staffOnlyUserWhere() },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      employee: { select: { workforceCategory: true } },
+      roles: {
+        where: effectiveUserRoleWhere(),
+        select: { role: { select: { isActive: true, permissions: { select: { permission: { select: { code: true, isActive: true } } } } } } },
+      },
+    },
+  });
+  return users
+    .filter((u) => !isBoardWorkforce(u.employee?.workforceCategory ?? null))
+    .map((u) => ({
+      id: u.id,
+      name: `${u.firstName} ${u.lastName}`,
+      codes: new Set(
+        u.roles
+          .filter((r) => r.role.isActive)
+          .flatMap((r) => r.role.permissions.filter((p) => p.permission.isActive).map((p) => p.permission.code)),
+      ),
+    }));
+}
+
+async function setting(organizationId: string, code: string) {
+  const row = await prisma.domainSetting.findFirst({ where: { organizationId, settingCode: code }, select: { value: true, updatedAt: true } });
+  return row;
+}
+
+type Waiting = { count: number; oldest: Date | null };
+type GroupRow = { _count?: true | { _all?: number }; _min?: { createdAt?: Date | null; submittedAt?: Date | null } };
+function waiting(rows: GroupRow[]): Waiting {
+  let count = 0;
+  let oldest: Date | null = null;
+  for (const row of rows) {
+    count += typeof row._count === "object" ? (row._count._all ?? 0) : 0;
+    const first = row._min?.createdAt ?? row._min?.submittedAt ?? null;
+    if (first && (!oldest || first < oldest)) oldest = first;
+  }
+  return { count, oldest };
+}
+
+export type ApprovalPoliciesPage = {
+  policies: PolicyView[];
+  findings: HealthFinding[];
+  summary: PolicySummary;
+  /** Staff whose first step has nobody above them (falls back to HR). */
+  noApprover: { id: string; name: string }[];
+};
+
+/** Every approval / sign-off process, as configured today, with health findings. Read-only. */
+export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null> {
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId) return null;
+  const now = new Date();
+
+  const [leaveRow, engineRow, contractRow, holders, profiles, leaveWaiting, expenseWaiting, contractApproval, contractSignature, achWaiting, changeWaiting, draftWaiting, appraisalWaiting, staff] =
+    await Promise.all([
+      setting(organizationId, LEAVE_WORKFLOW_SETTING_CODE),
+      setting(organizationId, WORKFLOW_ENGINE_SETTING_CODE),
+      setting(organizationId, CONTRACT_WORKFLOW_SETTING_CODE),
+      permissionHolders(organizationId),
+      prisma.leaveWorkflowProfile.findMany({
+        where: { organizationId, isActive: true },
+        select: { id: true, name: true },
+      }),
+      prisma.leaveRequest.findMany({
+        where: { employee: { organizationId, ...staffOnlyEmployeeWhere() }, status: { in: [...LEAVE_WAITING] } },
+        select: { createdAt: true, leaveType: { select: { category: true } } },
+      }),
+      prisma.expenseClaim.groupBy({ by: ["organizationId"], where: { organizationId, status: "SUBMITTED" }, _count: { _all: true }, _min: { submittedAt: true } }),
+      prisma.employmentContract.groupBy({
+        by: ["status"],
+        where: { status: "PENDING_APPROVAL", employee: { organizationId, ...staffOnlyEmployeeWhere() } },
+        _count: { _all: true },
+        _min: { createdAt: true },
+      }),
+      prisma.employmentContract.groupBy({
+        by: ["status"],
+        where: { status: { in: ["APPROVED", "AWAITING_SIGNATURE"] }, employee: { organizationId, ...staffOnlyEmployeeWhere() } },
+        _count: { _all: true },
+        _min: { createdAt: true },
+      }),
+      prisma.achPaymentBatch.groupBy({
+        by: ["organizationId"],
+        where: { organizationId, status: { in: ["READY_FOR_APPROVAL", "PENDING_APPROVAL"] } },
+        _count: { _all: true },
+        _min: { createdAt: true },
+      }),
+      prisma.employeeChangeRequest.groupBy({
+        by: ["status"],
+        where: { status: "PENDING", organizationId },
+        _count: { _all: true },
+        _min: { createdAt: true },
+      }),
+      prisma.recordDraft.groupBy({ by: ["status"], where: { organizationId, status: "SUBMITTED" }, _count: { _all: true }, _min: { createdAt: true } }),
+      prisma.performanceAppraisal.groupBy({
+        by: ["status"],
+        where: { status: { in: ["SUBMITTED", "SUPERVISOR_REVIEWED"] }, employee: { organizationId, ...staffOnlyEmployeeWhere() } },
+        _count: { _all: true },
+        _min: { createdAt: true },
+      }),
+      prisma.employee.findMany({
+        where: { organizationId, isArchived: false, ...staffOnlyEmployeeWhere() },
+        select: { id: true, firstName: true, lastName: true, preferredName: true },
+      }),
+    ]);
+
+  const leave = parseLeaveWorkflowSettings(leaveRow?.value);
+  const engine = parseWorkflowEngineSettings(engineRow?.value);
+  const contract = parseContractWorkflowSettings(contractRow?.value);
+  const profileNote = profiles.length
+    ? ` ${profiles.length} workflow ${profiles.length === 1 ? "profile changes" : "profiles change"} this for some people or positions.`
+    : "";
+
+  const leaveByCategory = new Map<string, { count: number; oldest: Date | null }>();
+  for (const row of leaveWaiting) {
+    const key = row.leaveType?.category ?? "OTHER";
+    const current = leaveByCategory.get(key) ?? { count: 0, oldest: null };
+    current.count += 1;
+    if (!current.oldest || row.createdAt < current.oldest) current.oldest = row.createdAt;
+    leaveByCategory.set(key, current);
+  }
+
+  const policies: PolicyView[] = [];
+  const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
+
+  for (const key of ["SICK", "VACATION", "PERSONAL", "OTHER"] as const) {
+    const pipeline = leave.categoryPipelines[key];
+    const w = leaveByCategory.get(key) ?? { count: 0, oldest: null };
+    policies.push({
+      key: `leave:${key.toLowerCase()}`,
+      name: LEAVE_NAMES[key],
+      module: "Leave",
+      trigger: pipeline.kind === "ACKNOWLEDGE" ? "An employee reports leave" : "An employee requests leave",
+      appliesTo: `All staff${profileNote ? `.${profileNote}` : ""}`,
+      steps: leaveSteps(pipeline),
+      source: leave.categoryPipelinesSource === "default" ? "BUILT_IN" : "CONFIGURED",
+      status: engine.leaveMode === "AUTHORITATIVE" ? "ACTIVE" : "SHADOW",
+      rules: [
+        "Nobody approves their own leave.",
+        "When the approver is away: their backup for this person, then their alternate, then the next person up.",
+        "Each request keeps the route it started with.",
+        ...(engine.remindersEnabled ? [`Reminder after ${engine.reminderAfterHours} hours.`] : []),
+        ...(engine.escalationEnabled ? [`Escalates after ${engine.escalateAfterHours} hours.`] : []),
+      ],
+      editHref: "/people/leave/workflow",
+      editLabel: "Leave approval & forfeiture",
+      pending: w.count,
+      oldestPendingAt: iso(w.oldest),
+      lastChangedAt: iso(leaveRow?.updatedAt),
+    });
+  }
+
+  const expense = waiting(expenseWaiting);
+  policies.push({
+    key: "expense:claim",
+    name: "Expense claim",
+    module: "Expenses",
+    trigger: "An employee claims an expense",
+    appliesTo: "All staff",
+    steps: [
+      { kind: "APPROVE", label: "Approver", authority: "REPORTING_LINE", detail: "The person's approval path (reporting line)" },
+      { kind: "PREPARE", label: "Payroll", authority: "PERMISSION", permission: "payroll.manage", detail: "Adds it to a draft pay run" },
+    ],
+    source: "BUILT_IN",
+    status: "ACTIVE",
+    rules: ["Nobody approves their own claim.", "Backup approver when the approver is away.", "HR and payroll can approve when nobody is above."],
+    editHref: null,
+    editLabel: null,
+    pending: expense.count,
+    oldestPendingAt: iso(expense.oldest),
+    lastChangedAt: null,
+  });
+
+  const finalPosition = contract.finalApproverPositionId
+    ? await prisma.position.findFirst({
+        where: { id: contract.finalApproverPositionId },
+        select: { id: true, title: true, assignments: { where: { isCurrent: true }, select: { employee: { select: { firstName: true, lastName: true } } }, take: 1 } },
+      })
+    : null;
+  const contractSteps: PolicyStep[] = [{ kind: "PREPARE", label: "HR", authority: "PERMISSION", permission: "contracts.manage", detail: "Drafts and submits the contract" }];
+  if (contract.mode === "FINAL_APPROVER_POSITION" && contract.finalApproverPositionId) {
+    contractSteps.push({ kind: "APPROVE", label: finalPosition?.title ?? "Final approver", authority: "POSITION", positionId: contract.finalApproverPositionId });
+  }
+  contractSteps.push({ kind: "SIGN", label: "Employee", authority: "SUBJECT", detail: "Typed-name signature" });
+  if (contract.requireDualSignature) contractSteps.push({ kind: "SIGN", label: "Organisation", authority: "PERMISSION", permission: "contracts.manage", detail: "Typed-name signature" });
+  const approvalWait = waiting(contractApproval);
+  const signatureWait = waiting(contractSignature);
+  policies.push({
+    key: "contract:employment",
+    name: "Employment contract",
+    module: "People",
+    trigger: "HR submits a new or changed contract",
+    appliesTo: "All staff",
+    steps: contractSteps,
+    source: contractRow ? "CONFIGURED" : "BUILT_IN",
+    status: "ACTIVE",
+    rules: [
+      contract.mode === "FINAL_APPROVER_POSITION" ? "Waits for the final approver before signing." : "Approved when HR submits it (no separate approver).",
+      contract.requireDualSignature ? "Both the employee and the organisation sign before it starts." : "The employee's signature is enough.",
+    ],
+    editHref: "/contracts/workflow",
+    editLabel: "Contract approval workflow",
+    pending: approvalWait.count + signatureWait.count,
+    oldestPendingAt: iso([approvalWait.oldest, signatureWait.oldest].filter((d): d is Date => Boolean(d)).sort((a, b) => a.getTime() - b.getTime())[0] ?? null),
+    lastChangedAt: iso(contractRow?.updatedAt),
+  });
+
+  const payrollBuiltIn = (key: string, name: string, trigger: string, approve: string, extra: Partial<PolicyView> = {}): PolicyView => ({
+    key,
+    name,
+    module: "Payroll",
+    trigger,
+    appliesTo: "Payroll",
+    steps: [
+      { kind: "PREPARE", label: "Payroll", authority: "PERMISSION", permission: "payroll.manage" },
+      { kind: "AUTHORISE", label: "Finance approver", authority: "PERMISSION", permission: approve },
+    ],
+    source: "BUILT_IN",
+    status: "ACTIVE",
+    rules: ["Payroll officers with the preparer-only role can't approve.", "Approved by permission, not by reporting line."],
+    editHref: "/administration/access?tab=roles",
+    editLabel: "Roles & permissions",
+    pending: 0,
+    oldestPendingAt: null,
+    lastChangedAt: null,
+    ...extra,
+  });
+  const ach = waiting(achWaiting);
+  policies.push(
+    payrollBuiltIn("payroll:run", "Pay run", "Payroll prepares a pay run", "payroll.pay_runs.approve"),
+    payrollBuiltIn("payroll:payment_batch", "Salary payment file (ACH)", "Payroll prepares a payment batch", "payroll.payment_batches.approve", {
+      pending: ach.count,
+      oldestPendingAt: iso(ach.oldest),
+    }),
+    payrollBuiltIn("payroll:statutory_override", "Statutory override", "Payroll overrides NIS / PAYE for a person", "payroll.statutory_override.approve"),
+    payrollBuiltIn("payroll:tax_adjustment", "Tax-year adjustment", "Payroll records a tax adjustment", "payroll.tax_adjustments.approve"),
+    payrollBuiltIn("payroll:tax_projection", "Annual PAYE projection", "Payroll projects annual PAYE", "payroll.tax_projection.approve"),
+  );
+
+  const change = waiting(changeWaiting);
+  const drafts = waiting(draftWaiting);
+  const appraisals = waiting(appraisalWaiting);
+  policies.push(
+    {
+      key: "people:change_request",
+      name: "Change to my details",
+      module: "People",
+      trigger: "An employee asks to change their record",
+      appliesTo: "All staff",
+      steps: [{ kind: "APPROVE", label: "HR", authority: "PERMISSION", permission: "people.manage" }],
+      source: "BUILT_IN",
+      status: "ACTIVE",
+      rules: ["Nobody approves their own change."],
+      editHref: null,
+      editLabel: null,
+      pending: change.count,
+      oldestPendingAt: iso(change.oldest),
+      lastChangedAt: null,
+    },
+    {
+      key: "people:record_draft",
+      name: "Record changes for review",
+      module: "People",
+      trigger: "An intake clerk submits a record change",
+      appliesTo: "Records entered by intake clerks",
+      steps: [
+        { kind: "PREPARE", label: "Intake clerk", authority: "PERMISSION", permission: "people.intake.submit" },
+        { kind: "APPROVE", label: "HR", authority: "PERMISSION", permission: "people.manage" },
+      ],
+      source: "BUILT_IN",
+      status: "ACTIVE",
+      rules: ["The submitter can't approve their own draft."],
+      editHref: null,
+      editLabel: null,
+      pending: drafts.count,
+      oldestPendingAt: iso(drafts.oldest),
+      lastChangedAt: null,
+    },
+    {
+      key: "people:appraisal",
+      name: "Performance appraisal",
+      module: "People",
+      trigger: "HR starts an appraisal",
+      appliesTo: "People HR starts an appraisal for",
+      steps: [
+        { kind: "PREPARE", label: "Employee", authority: "SUBJECT", detail: "Self-assessment" },
+        { kind: "REVIEW", label: "Supervisor", authority: "SUPERVISOR" },
+        { kind: "ACKNOWLEDGE", label: "Employee", authority: "SUBJECT" },
+      ],
+      source: "BUILT_IN",
+      status: "ACTIVE",
+      rules: [],
+      editHref: null,
+      editLabel: null,
+      pending: appraisals.count,
+      oldestPendingAt: iso(appraisals.oldest),
+      lastChangedAt: null,
+    },
+    {
+      key: "signoff:policy",
+      name: "Policy sign-off",
+      module: "Sign-off",
+      trigger: "HR publishes a policy",
+      appliesTo: "The policy's audience",
+      steps: [
+        { kind: "PREPARE", label: "HR", authority: "PERMISSION", permission: "people.manage", detail: "Publishes the policy" },
+        { kind: "SIGN", label: "Employee", authority: "SUBJECT", detail: "Typed-name signature" },
+      ],
+      source: "BUILT_IN",
+      status: "ACTIVE",
+      rules: ["Each version can ask everyone to sign again."],
+      editHref: "/sign-off",
+      editLabel: "Sign-off",
+      pending: 0,
+      oldestPendingAt: null,
+      lastChangedAt: null,
+    },
+  );
+
+  // --- Health ---------------------------------------------------------------
+  const holderMap: PermissionHolders = {};
+  for (const person of holders) {
+    for (const code of person.codes) (holderMap[code] ??= []).push({ id: person.id, name: person.name, isActive: true });
+  }
+  const positionIds = [...new Set(policies.flatMap((p) => p.steps.map((s) => s.positionId)).filter((v): v is string => Boolean(v)))];
+  const positions = positionIds.length
+    ? await prisma.position.findMany({
+        where: { id: { in: positionIds } },
+        select: { id: true, title: true, isActive: true, assignments: { where: { isCurrent: true }, select: { employee: { select: { firstName: true, lastName: true } } }, take: 1 } },
+      })
+    : [];
+  const positionMap = Object.fromEntries(
+    positions
+      .filter((p) => p.isActive)
+      .map((p) => {
+        const e = p.assignments[0]?.employee;
+        return [p.id, { title: p.title, holderName: e ? `${e.firstName} ${e.lastName}` : null }];
+      }),
+  );
+
+  const preparers = holders.filter((h) => h.codes.has("payroll.manage"));
+  const canApprove = (code: Parameters<typeof canApprovePayroll>[1]) =>
+    holders.filter((h) => canApprovePayroll([...h.codes], code)).map((h) => ({ id: h.id, name: h.name }));
+
+  const findings: HealthFinding[] = [
+    ...findUnresolvablePermissionSteps(policies, holderMap),
+    ...findVacantPositionSteps(policies, positionMap),
+    ...findSeparationOfDutiesRisks([
+      { key: "payroll:run", name: "Pay run", prepare: preparers, approve: canApprove("payroll.pay_runs.approve") },
+      { key: "payroll:payment_batch", name: "Salary payment file (ACH)", prepare: preparers, approve: canApprove("payroll.payment_batches.approve") },
+    ]),
+    ...findBottlenecks(policies, now, BOTTLENECK_DAYS),
+  ];
+
+  if (contract.mode !== "FINAL_APPROVER_POSITION" && contract.finalApproverPositionId) {
+    findings.push({
+      id: "contract:final-approver-unused",
+      severity: "info",
+      title: "Employment contract: a final approver is set but not used",
+      detail: `${finalPosition?.title ?? "A position"} is saved as the final approver, but contracts are approved when HR submits them, so it is skipped.`,
+      policyKey: "contract:employment",
+      fixHref: "/contracts/workflow",
+      fixLabel: "Contract approval workflow",
+    });
+  }
+  if (engine.leaveMode !== "AUTHORITATIVE") {
+    findings.push({
+      id: "leave:shadow",
+      severity: "info",
+      title: "Leave routes run in shadow",
+      detail: "The workflow engine works out routes beside the older routing but doesn't act on them yet.",
+      policyKey: null,
+      fixHref: "/people/leave/workflow/routing",
+      fixLabel: "Leave approval routing",
+    });
+  }
+
+  // Staff with nobody above them for the first step (falls back to HR).
+  const noApprover: { id: string; name: string }[] = [];
+  for (const person of staff) {
+    const directory = await loadRoutingDirectory({ organizationId, subjectEmployeeId: person.id, workflowKey: "leave" });
+    if (!directory) continue;
+    const route = resolveRoute(
+      [{ sequence: 1, action: "APPROVE", assigneeRule: "REPORTING_LINE", positionId: null, capabilityCode: null, label: "Approver" }],
+      directory,
+    );
+    const step = route.ok ? route.steps[0] : null;
+    if (!step?.assignee?.userId || step.routeSource === "HR_FALLBACK") {
+      noApprover.push({ id: person.id, name: `${person.preferredName || person.firstName} ${person.lastName}` });
+    }
+  }
+  if (noApprover.length) {
+    findings.push({
+      id: "people:no-approver",
+      severity: noApprover.length > 2 ? "warning" : "info",
+      title: `${noApprover.length} ${noApprover.length === 1 ? "person has" : "people have"} nobody above them to approve`,
+      detail: `Their leave and expense claims go straight to HR: ${noApprover.map((p) => p.name).join(", ")}.`,
+      policyKey: null,
+      fixHref: "/people/organization",
+      fixLabel: "Organization",
+    });
+  }
+
+  const sorted = sortFindings(findings);
+  return { policies, findings: sorted, summary: summarise(policies, sorted), noApprover };
+}

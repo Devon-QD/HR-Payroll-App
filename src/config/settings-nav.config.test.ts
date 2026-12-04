@@ -25,6 +25,7 @@ describe("settings hub catalog", () => {
   it("lists groups in the agreed order", () => {
     expect(settingsGroups.map((group) => group.id)).toEqual([
       "organization",
+      "workflows",
       "people",
       "leave",
       "payroll",
@@ -60,8 +61,8 @@ describe("settings hub catalog", () => {
 });
 
 describe("filterSettingsGroups", () => {
-  it("shows only Leave to a leave manager", () => {
-    expect(groupIds(["leave.manage"])).toEqual(["leave", "about"]);
+  it("shows Leave and its approval routes to a leave manager", () => {
+    expect(groupIds(["leave.manage"])).toEqual(["workflows", "leave", "about"]);
   });
 
   it("shows payroll and banking to payroll viewers", () => {
@@ -70,7 +71,7 @@ describe("filterSettingsGroups", () => {
 
   it("shows only the contract workflow to a contracts manager", () => {
     const groups = filterSettingsGroups(viewer(["contracts.manage"]));
-    expect(groups.map((group) => group.id)).toEqual(["people", "about"]);
+    expect(groups.map((group) => group.id)).toEqual(["workflows", "about"]);
     expect(groups[0]?.items.map((item) => item.href)).toEqual([
       "/contracts/workflow",
     ]);

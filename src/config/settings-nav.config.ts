@@ -37,6 +37,7 @@ import { PAYROLL_VIEW_CAPABILITIES } from "@/src/modules/auth/lib/capability-che
 
 export type SettingsGroupId =
   | "organization"
+  | "workflows"
   | "people"
   | "leave"
   | "payroll"
@@ -73,6 +74,8 @@ const PAYROLL_VIEW = PAYROLL_VIEW_CAPABILITIES;
 const LEAVE_MANAGE = ["leave.manage"] as const;
 const PEOPLE_MANAGE = ["people.manage"] as const;
 const CONTRACTS_MANAGE = ["contracts.manage", "people.manage"] as const;
+/** Same as the guard on /settings/approvals. */
+export const APPROVAL_POLICIES_VIEW = ["administration.view", "people.manage"] as const;
 
 /**
  * Settings hub catalog. Items keep their existing routes; the hub only
@@ -119,61 +122,17 @@ export const settingsGroups: readonly SettingsGroup[] = [
     ],
   },
   {
-    id: "people",
-    label: "People & HR",
-    description: "Catalogs and workflows used on employee records.",
+    id: "workflows",
+    label: "Workflows & Approvals",
+    description: "Who approves, signs and acknowledges what, across the app.",
     items: [
       {
-        label: "Allowance categories",
+        label: "Approval policies",
         description:
-          "Allowance types offered when writing employment contracts.",
-        href: "/administration/allowances",
-        icon: Tags,
-        anyOf: ADMINISTRATION_VIEW,
-      },
-      {
-        label: "Contract approval workflow",
-        description:
-          "Who reviews and approves new and changed employment contracts.",
-        href: "/contracts/workflow",
-        icon: Workflow,
-        anyOf: CONTRACTS_MANAGE,
-      },
-      {
-        label: "Letter templates",
-        description: "Standard letters generated for employees.",
-        href: "/people/documents/templates",
-        icon: FileText,
-        anyOf: PEOPLE_MANAGE,
-      },
-      {
-        label: "Job description library",
-        description: "Catalog of job descriptions attached to positions.",
-        href: "/people/structure/job-descriptions",
-        icon: ClipboardList,
-        anyOf: PEOPLE_MANAGE,
-      },
-    ],
-  },
-  {
-    id: "leave",
-    label: "Leave",
-    description: "Leave categories, holidays, and approvals.",
-    items: [
-      {
-        label: "Leave types",
-        description:
-          "Leave categories, balance rules, and supporting-document requirements.",
-        href: "/people/leave/types",
-        icon: Layers,
-        anyOf: LEAVE_MANAGE,
-      },
-      {
-        label: "Public holidays",
-        description: "Days excluded when counting leave.",
-        href: "/people/leave/holidays",
-        icon: CalendarDays,
-        anyOf: LEAVE_MANAGE,
+          "Every approval and sign-off route in one place, with health checks for gaps and risks.",
+        href: "/settings/approvals",
+        icon: ShieldCheck,
+        anyOf: APPROVAL_POLICIES_VIEW,
       },
       {
         label: "Leave approval & forfeiture",
@@ -197,6 +156,65 @@ export const settingsGroups: readonly SettingsGroup[] = [
           "Named pipeline sets for employees who need a different chain than org defaults.",
         href: "/people/leave/workflow/profiles",
         icon: Route,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Contract approval workflow",
+        description:
+          "Who reviews and approves new and changed employment contracts.",
+        href: "/contracts/workflow",
+        icon: Workflow,
+        anyOf: CONTRACTS_MANAGE,
+      },
+    ],
+  },
+  {
+    id: "people",
+    label: "People & HR",
+    description: "Catalogs and workflows used on employee records.",
+    items: [
+      {
+        label: "Allowance categories",
+        description:
+          "Allowance types offered when writing employment contracts.",
+        href: "/administration/allowances",
+        icon: Tags,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "Letter templates",
+        description: "Standard letters generated for employees.",
+        href: "/people/documents/templates",
+        icon: FileText,
+        anyOf: PEOPLE_MANAGE,
+      },
+      {
+        label: "Job description library",
+        description: "Catalog of job descriptions attached to positions.",
+        href: "/people/structure/job-descriptions",
+        icon: ClipboardList,
+        anyOf: PEOPLE_MANAGE,
+      },
+    ],
+  },
+  {
+    id: "leave",
+    label: "Leave",
+    description: "Leave categories and holidays.",
+    items: [
+      {
+        label: "Leave types",
+        description:
+          "Leave categories, balance rules, and supporting-document requirements.",
+        href: "/people/leave/types",
+        icon: Layers,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Public holidays",
+        description: "Days excluded when counting leave.",
+        href: "/people/leave/holidays",
+        icon: CalendarDays,
         anyOf: LEAVE_MANAGE,
       },
     ],
