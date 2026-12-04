@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.37.0",
+    "title": "Contract and policy sign-off",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Sign-off (sidebar, under My Profile), one page for everyone"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Waiting for your signature:** your contract (when it is approved and waiting for you) and the policies that apply to you, with sign-by dates and Overdue. The sidebar shows how many are waiting.",
+                "children": []
+              },
+              {
+                "text": "**Signing:** open the document, tick \"I have read it and agree\" and type your name. The name must match your record (first or preferred name and last name; case, accents and middle names don't matter). Kept with each signature: the typed name, date and time, device and address, and the SHA-256 fingerprint of the exact file signed.",
+                "children": []
+              },
+              {
+                "text": "**Signed by you:** everything you have signed, with the date.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Policies (HR)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**New policy:** title, summary, a PDF (up to 15 MB, virus-scanned), who must sign (all staff, or chosen departments, locations or roles) and an optional sign-by date. Board members are never asked; people who join later are asked automatically. Everyone asked gets an in-app notification (no email).",
+                "children": []
+              },
+              {
+                "text": "**Each policy:** read it in the page, see who has signed, who is waiting and who is overdue, **Remind** the people still waiting, **Edit details** (anyone newly included is asked), and **Archive** (nobody is asked any more; signatures are kept).",
+                "children": []
+              },
+              {
+                "text": "**New version:** upload the new PDF and say what changed; choose \"everyone signs again\" or \"small correction, keep signatures\". Every version and its fingerprint stays listed.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Contracts"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Employees accept their contract with the same sign dialog (on Sign-off or My Profile → Contracts). HR signs for the organisation the same way, from Sign-off or the contract page. HR can still record an employee's paper signature; it is kept as \"on behalf\".",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.36.0",
     "title": "Expense claims",
     "sections": [
