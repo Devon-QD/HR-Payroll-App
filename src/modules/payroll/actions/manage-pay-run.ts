@@ -1876,6 +1876,11 @@ export async function deletePayrollLineItem(
 
   try {
     await prisma.payrollLineItem.delete({ where: { id: line.id } });
+    // An expense claim paid by this line goes back to "waiting for payroll".
+    await prisma.expenseClaim.updateMany({
+      where: { payrollLineItemId: line.id, status: "IN_PAY_RUN" },
+      data: { status: "APPROVED", payRunId: null, payrollLineItemId: null },
+    });
     const recalculated = await recalculateDraftPayslipWithLineItems({
       payRunId: line.payRunId,
       payslipId: line.payslipId,

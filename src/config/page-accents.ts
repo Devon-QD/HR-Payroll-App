@@ -187,6 +187,7 @@ const PAGE_ACCENT_ROUTES: Array<{
   { prefix: "/administration", id: "admin" },
   { prefix: "/settings", id: "admin" },
   { prefix: "/payroll", id: "payroll" },
+  { prefix: "/expenses", id: "payroll" },
   { prefix: "/assets", id: "assets" },
   { prefix: "/reports", id: "reports" },
   { prefix: "/contracts", id: "contracts" },
@@ -247,6 +248,7 @@ const PAGE_AREA_ROUTES: Array<{ prefix: string; area: AppArea }> = (
     { prefix: "/me", area: "hr" },
     // Payroll & Finance (Board members live under /payroll/board)
     { prefix: "/payroll", area: "payroll" },
+    { prefix: "/expenses", area: "payroll" },
     { prefix: "/reports/payroll", area: "payroll" },
     // Assets & Settings
     { prefix: "/assets", area: "assets" },

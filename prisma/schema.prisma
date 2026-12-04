@@ -650,6 +650,8 @@ model Organization {
   workflowDelegations   WorkflowDelegation[]
   workflowApproverOverrides WorkflowApproverOverride[]
   workflowBackupApprovers   WorkflowBackupApprover[]
+  expenseCategories         ExpenseCategory[]
+  expenseClaims             ExpenseClaim[]
   announcements         Announcement[]
 
   leaveRequests LeaveRequest[]
@@ -1377,6 +1379,7 @@ model Employee {
   gratuitySettlements EmployeeGratuitySettlement[]
   gratuityAccrualEntries GratuityAccrualEntry[]
   payslips       Payslip[]
+  expenseClaims    ExpenseClaim[]
   payrollLineItems PayrollLineItem[]
   payrollRecurringItems EmployeePayrollRecurringItem[]
   bankAccounts   EmployeeBankAccount[]
@@ -5375,6 +5378,84 @@ model WorkflowBackupApprover {
   @@index([backupUserId])
   @@map("workflow_backup_approvers")
   @@schema("core")
+}
+
+/// Expense claims (owner decision, 4 Dec 2026): an employee claims a
+/// reimbursement with a receipt; their approver (approval path) approves;
+/// payroll adds it to a draft pay run as a non-taxable earning line.
+enum ExpenseClaimStatus {
+  SUBMITTED
+  RETURNED
+  APPROVED
+  REJECTED
+  CANCELLED
+  IN_PAY_RUN
+  PAID
+
+  @@schema("payroll")
+}
+
+model ExpenseCategory {
+  id                   String   @id @default(cuid())
+  organizationId       String
+  name                 String
+  /// Largest amount one claim may be; null = no limit.
+  limitAmount          Decimal? @db.Decimal(14, 2)
+  /// A receipt is required above this amount; 0 = always; null = never.
+  receiptRequiredAbove Decimal? @db.Decimal(14, 2)
+  isActive             Boolean  @default(true)
+  sortOrder            Int      @default(0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  claims       ExpenseClaim[]
+
+  @@unique([organizationId, name])
+  @@map("expense_categories")
+  @@schema("payroll")
+}
+
+model ExpenseClaim {
+  id                String             @id @default(cuid())
+  organizationId    String
+  claimNumber       String
+  employeeId        String
+  categoryId        String
+  amount            Decimal            @db.Decimal(14, 2)
+  incurredOn        DateTime           @db.Date
+  description       String
+  status            ExpenseClaimStatus @default(SUBMITTED)
+  /// Who approves (resolved from the approval path when submitted); null = HR.
+  approverUserId    String?
+  routeNote         String?
+  submittedAt       DateTime           @default(now())
+  decidedAt         DateTime?
+  decidedByUserId   String?
+  decisionNote      String?
+  /// Set when payroll adds it to a draft pay run (no FK: a deleted run frees it).
+  payRunId          String?
+  payrollLineItemId String?
+  paidAt            DateTime?
+  receiptStorageKey String?
+  receiptFileName   String?
+  receiptMimeType   String?
+  receiptSize       Int?
+  createdByUserId   String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee        @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  category     ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, claimNumber])
+  @@index([organizationId, status])
+  @@index([employeeId])
+  @@index([approverUserId])
+  @@index([payRunId])
+  @@map("expense_claims")
+  @@schema("payroll")
 }
 
 // ── Communication (Phase F steps 1–2): unified inbox and announcements ──

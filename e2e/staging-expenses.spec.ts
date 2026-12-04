@@ -1,0 +1,83 @@
+import { expect, test, type Browser, type Page } from "playwright/test";
+
+/**
+ * Expense claims on STAGING: HR adds a category; an employee claims with a
+ * receipt; an approver (HR) approves; the claim waits for payroll. Writes
+ * staging data only.
+ */
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+const SETTLE = 30_000;
+
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !PASSWORD, "staging only");
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
+test.describe.configure({ mode: "serial" });
+
+// 1×1 PNG.
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+const CATEGORY = `E2E Fuel ${Date.now().toString().slice(-6)}`;
+
+async function signIn(browser: Browser, email: string): Promise<Page> {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto("/login");
+  await page.locator('input[name="email"], input[type="email"], input[type="text"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE });
+  return page;
+}
+
+test("HR adds a category with a limit", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  await page.goto("/expenses");
+  await page.getByRole("button", { name: "Add category" }).click();
+  await page.getByLabel("Name").fill(CATEGORY);
+  await page.getByLabel(/Limit per claim/).fill("300");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("expense-categories")).toContainText(CATEGORY, { timeout: SETTLE });
+});
+
+test("an employee claims with a receipt; over the limit is refused", async ({ browser }) => {
+  const page = await signIn(browser, EMPLOYEE);
+  await page.goto("/expenses");
+  await page.getByTestId("new-expense-claim").click();
+  await page.getByLabel("Category").selectOption({ label: `${CATEGORY} (up to 300.00)` });
+  await page.getByLabel("Amount").fill("450");
+  await expect(page.getByText(/limited to 300\.00/)).toBeVisible();
+  await page.getByLabel("Amount").fill("125.50");
+  await page.getByLabel("What was it for?").fill("E2E fuel for the site visit");
+  await page.locator('input[name="receipt"]').setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: PNG });
+  await page.getByRole("button", { name: "Send for approval" }).click();
+  await expect(page.getByText(/sent for approval/)).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByTestId("expenses-mine")).toContainText("E2E fuel for the site visit");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/expenses-employee.png`, fullPage: true });
+});
+
+test("the approver approves; it waits for payroll", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  await page.goto("/expenses");
+  const row = page.getByTestId("expenses-to-approve").getByRole("link").filter({ hasText: "E2E fuel for the site visit" }).first();
+  await expect(row).toBeVisible({ timeout: SETTLE });
+  await row.click();
+  await expect(page.getByTestId("expense-claim-details")).toContainText("125.50");
+  const receipt = page.getByRole("link", { name: /receipt/i }).first();
+  const href = await receipt.getAttribute("href");
+  const response = await page.request.get(href!);
+  expect(response.status()).toBe(200);
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText(/approved\./)).toBeVisible({ timeout: SETTLE });
+  await page.goto("/expenses");
+  await expect(page.getByTestId("expenses-payroll")).toContainText("E2E fuel for the site visit", { timeout: SETTLE });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/expenses-admin.png`, fullPage: true });
+});
+
+test("a signed-out visitor cannot open a receipt", async ({ request }) => {
+  const response = await request.get("/expenses/does-not-exist/receipt", { maxRedirects: 0 });
+  expect([302, 303, 307, 401, 404]).toContain(response.status());
+});

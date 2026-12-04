@@ -1,5 +1,6 @@
 "use client";
 
+import { AddExpensesToPayRunButton } from "@/src/modules/expenses/components/add-expenses-to-pay-run";
 import { humanizeEnum } from "@/src/lib/format";
 import {
   useActionState,
@@ -1642,8 +1643,11 @@ export function PayRunDetailView({
   canApproveRun = canManage,
   paymentSummary = null,
   remittanceComplete = false,
+  pendingExpenseCount = 0,
 }: {
   run: PayRunDetail;
+  /** Approved expense claims for people on this draft run. */
+  pendingExpenseCount?: number;
   canManage: boolean;
   /** Approve (checker) — Finance Manager, or legacy payroll.manage holders. */
   canApproveRun?: boolean;
@@ -1868,6 +1872,9 @@ export function PayRunDetailView({
                     {postPending ? "Posting…" : "Post paysheet"}
                   </Button>
                 </form>
+              ) : null}
+              {canManage && run.status === "DRAFT" && run.runKind !== "CORRECTION" && pendingExpenseCount > 0 ? (
+                <AddExpensesToPayRunButton payRunId={run.id} count={pendingExpenseCount} />
               ) : null}
               {canRecalculate ? (
                 <RecalculatePayRunButton

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { countApprovedExpensesForPayRun } from "@/src/modules/expenses/data/get-expenses";
 import { PayRunDetailView } from "@/src/modules/payroll/components/pay-run-detail";
 import { getPayRunPaymentStatusSummary } from "@/src/modules/payroll/data/get-payroll-payments";
 import { getPayRunDetail } from "@/src/modules/payroll/data/get-pay-runs";
@@ -23,9 +24,10 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
     params,
     requirePayrollViewAccess(),
   ]);
-  const [run, paymentSummary] = await Promise.all([
+  const [run, paymentSummary, pendingExpenseCount] = await Promise.all([
     getPayRunDetail(id, { actorUserId: capabilities.userId }),
     getPayRunPaymentStatusSummary(id),
+    countApprovedExpensesForPayRun(id),
   ]);
 
   if (!run) {
@@ -48,6 +50,7 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
       )}
       paymentSummary={paymentSummary}
       remittanceComplete={remittanceComplete}
+      pendingExpenseCount={pendingExpenseCount}
     />
   );
 }

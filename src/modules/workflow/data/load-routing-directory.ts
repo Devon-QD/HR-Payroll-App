@@ -153,7 +153,7 @@ export async function loadRoutingDirectory(input: {
           organizationId: input.organizationId,
           subjectEmployeeId: subject.id,
           revokedAt: null,
-          OR: [{ workflowKey: null }, { workflowKey: input.workflowKey }],
+          // A person's backup covers every approval (leave, expense claims).
         },
         orderBy: { createdAt: "desc" },
         select: { backupUserId: true },

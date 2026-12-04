@@ -126,6 +126,22 @@ export async function postPayRunInTransaction(
     });
   }
 
+  // Expense claims on included payslips are now paid; claims on excluded
+  // payslips go back to "waiting for payroll" for a later run.
+  if (transaction.expenseClaim) {
+    const paidEmployeeIds = includedPayslips
+      .map((slip) => slip.employeeId)
+      .filter((id): id is string => Boolean(id));
+    await transaction.expenseClaim.updateMany({
+      where: { payRunId: input.payRun.id, status: "IN_PAY_RUN", employeeId: { in: paidEmployeeIds } },
+      data: { status: "PAID", paidAt: input.postedAt },
+    });
+    await transaction.expenseClaim.updateMany({
+      where: { payRunId: input.payRun.id, status: "IN_PAY_RUN" },
+      data: { status: "APPROVED", payRunId: null, payrollLineItemId: null },
+    });
+  }
+
   await recordAuditEvent(transaction, {
     userId: input.actorUserId,
     moduleKey: "payroll",
