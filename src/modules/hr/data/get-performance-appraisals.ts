@@ -3,6 +3,8 @@ import { staffOnlyUserWhere } from "@/src/modules/hr/lib/staff-only";
 
 export type PerformanceAppraisalListRecord = {
   id: string;
+  /** Set for round appraisals (v0.47.0), which open on /appraisals/<id>. */
+  roundStage: string | null;
   appraisalNumber: string | null;
   title: string;
   periodStart: string;
@@ -69,6 +71,7 @@ export async function getEmployeeAppraisalHistory(
           periodEnd: true,
           reviewDueDate: true,
           status: true,
+          stage: true,
           ratingScale: true,
           overallScore: true,
           maximumScore: true,
@@ -112,6 +115,8 @@ export async function getEmployeeAppraisalHistory(
       reviewDueDate:
         appraisal.reviewDueDate?.toISOString().slice(0, 10) ?? null,
       status: appraisal.status,
+      // Round appraisals (v0.47.0) open on /appraisals/<id>.
+      roundStage: appraisal.stage,
       ratingScale: appraisal.ratingScale,
       overallScore: appraisal.overallScore?.toString() ?? null,
       maximumScore: appraisal.maximumScore.toString(),
@@ -279,6 +284,8 @@ export async function getAppraisalCreationData(
 
 export type PerformanceAppraisalProfile = {
   id: string;
+  /** Set for round appraisals (v0.47.0), which open on /appraisals/<id>. */
+  roundStage: string | null;
   appraisalNumber: string | null;
   title: string;
   periodStart: string;
@@ -351,6 +358,7 @@ export async function getPerformanceAppraisalProfile(
       periodEnd: true,
       reviewDueDate: true,
       status: true,
+      stage: true,
       ratingScale: true,
       overallScore: true,
       maximumScore: true,
@@ -440,6 +448,7 @@ export async function getPerformanceAppraisalProfile(
     periodEnd: appraisal.periodEnd.toISOString().slice(0, 10),
     reviewDueDate: appraisal.reviewDueDate?.toISOString().slice(0, 10) ?? null,
     status: appraisal.status,
+    roundStage: appraisal.stage,
     ratingScale: appraisal.ratingScale,
     overallScore: appraisal.overallScore?.toString() ?? null,
     maximumScore: appraisal.maximumScore.toString(),

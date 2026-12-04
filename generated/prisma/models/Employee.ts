@@ -410,6 +410,10 @@ export type EmployeeWhereInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementListRelationFilter
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryListRelationFilter
   payslips?: Prisma.PayslipListRelationFilter
+  expenseClaims?: Prisma.ExpenseClaimListRelationFilter
+  policySignatures?: Prisma.PolicySignatureListRelationFilter
+  cases?: Prisma.EmployeeCaseListRelationFilter
+  casesAgainst?: Prisma.EmployeeCaseListRelationFilter
   payrollLineItems?: Prisma.PayrollLineItemListRelationFilter
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemListRelationFilter
   bankAccounts?: Prisma.EmployeeBankAccountListRelationFilter
@@ -485,6 +489,10 @@ export type EmployeeOrderByWithRelationInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementOrderByRelationAggregateInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryOrderByRelationAggregateInput
   payslips?: Prisma.PayslipOrderByRelationAggregateInput
+  expenseClaims?: Prisma.ExpenseClaimOrderByRelationAggregateInput
+  policySignatures?: Prisma.PolicySignatureOrderByRelationAggregateInput
+  cases?: Prisma.EmployeeCaseOrderByRelationAggregateInput
+  casesAgainst?: Prisma.EmployeeCaseOrderByRelationAggregateInput
   payrollLineItems?: Prisma.PayrollLineItemOrderByRelationAggregateInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemOrderByRelationAggregateInput
   bankAccounts?: Prisma.EmployeeBankAccountOrderByRelationAggregateInput
@@ -564,6 +572,10 @@ export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementListRelationFilter
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryListRelationFilter
   payslips?: Prisma.PayslipListRelationFilter
+  expenseClaims?: Prisma.ExpenseClaimListRelationFilter
+  policySignatures?: Prisma.PolicySignatureListRelationFilter
+  cases?: Prisma.EmployeeCaseListRelationFilter
+  casesAgainst?: Prisma.EmployeeCaseListRelationFilter
   payrollLineItems?: Prisma.PayrollLineItemListRelationFilter
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemListRelationFilter
   bankAccounts?: Prisma.EmployeeBankAccountListRelationFilter
@@ -709,6 +721,10 @@ export type EmployeeCreateInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -780,6 +796,10 @@ export type EmployeeUncheckedCreateInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -851,6 +871,10 @@ export type EmployeeUpdateInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -922,6 +946,10 @@ export type EmployeeUncheckedUpdateInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -1882,6 +1910,64 @@ export type EmployeeUpdateOneRequiredWithoutAssetEssReportsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutAssetEssReportsInput, Prisma.EmployeeUpdateWithoutAssetEssReportsInput>, Prisma.EmployeeUncheckedUpdateWithoutAssetEssReportsInput>
 }
 
+export type EmployeeCreateNestedOneWithoutExpenseClaimsInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutExpenseClaimsInput, Prisma.EmployeeUncheckedCreateWithoutExpenseClaimsInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutExpenseClaimsInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+}
+
+export type EmployeeUpdateOneRequiredWithoutExpenseClaimsNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutExpenseClaimsInput, Prisma.EmployeeUncheckedCreateWithoutExpenseClaimsInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutExpenseClaimsInput
+  upsert?: Prisma.EmployeeUpsertWithoutExpenseClaimsInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutExpenseClaimsInput, Prisma.EmployeeUpdateWithoutExpenseClaimsInput>, Prisma.EmployeeUncheckedUpdateWithoutExpenseClaimsInput>
+}
+
+export type EmployeeCreateNestedOneWithoutPolicySignaturesInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutPolicySignaturesInput, Prisma.EmployeeUncheckedCreateWithoutPolicySignaturesInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutPolicySignaturesInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+}
+
+export type EmployeeUpdateOneRequiredWithoutPolicySignaturesNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutPolicySignaturesInput, Prisma.EmployeeUncheckedCreateWithoutPolicySignaturesInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutPolicySignaturesInput
+  upsert?: Prisma.EmployeeUpsertWithoutPolicySignaturesInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutPolicySignaturesInput, Prisma.EmployeeUpdateWithoutPolicySignaturesInput>, Prisma.EmployeeUncheckedUpdateWithoutPolicySignaturesInput>
+}
+
+export type EmployeeCreateNestedOneWithoutCasesInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutCasesInput, Prisma.EmployeeUncheckedCreateWithoutCasesInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutCasesInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+}
+
+export type EmployeeCreateNestedOneWithoutCasesAgainstInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutCasesAgainstInput, Prisma.EmployeeUncheckedCreateWithoutCasesAgainstInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutCasesAgainstInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+}
+
+export type EmployeeUpdateOneRequiredWithoutCasesNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutCasesInput, Prisma.EmployeeUncheckedCreateWithoutCasesInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutCasesInput
+  upsert?: Prisma.EmployeeUpsertWithoutCasesInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutCasesInput, Prisma.EmployeeUpdateWithoutCasesInput>, Prisma.EmployeeUncheckedUpdateWithoutCasesInput>
+}
+
+export type EmployeeUpdateOneWithoutCasesAgainstNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutCasesAgainstInput, Prisma.EmployeeUncheckedCreateWithoutCasesAgainstInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutCasesAgainstInput
+  upsert?: Prisma.EmployeeUpsertWithoutCasesAgainstInput
+  disconnect?: Prisma.EmployeeWhereInput | boolean
+  delete?: Prisma.EmployeeWhereInput | boolean
+  connect?: Prisma.EmployeeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutCasesAgainstInput, Prisma.EmployeeUpdateWithoutCasesAgainstInput>, Prisma.EmployeeUncheckedUpdateWithoutCasesAgainstInput>
+}
+
 export type EmployeeCreateWithoutOrganizationInput = {
   id?: string
   employeeNumber: string
@@ -1927,6 +2013,10 @@ export type EmployeeCreateWithoutOrganizationInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -1997,6 +2087,10 @@ export type EmployeeUncheckedCreateWithoutOrganizationInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2131,6 +2225,10 @@ export type EmployeeCreateWithoutUserInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -2201,6 +2299,10 @@ export type EmployeeUncheckedCreateWithoutUserInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2287,6 +2389,10 @@ export type EmployeeUpdateWithoutUserInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -2357,6 +2463,10 @@ export type EmployeeUncheckedUpdateWithoutUserInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -2426,6 +2536,10 @@ export type EmployeeCreateWithoutDepartmentInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -2496,6 +2610,10 @@ export type EmployeeUncheckedCreateWithoutDepartmentInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2592,6 +2710,10 @@ export type EmployeeCreateWithoutPositionInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -2662,6 +2784,10 @@ export type EmployeeUncheckedCreateWithoutPositionInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2758,6 +2884,10 @@ export type EmployeeCreateWithoutLeaveWorkflowProfileInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -2828,6 +2958,10 @@ export type EmployeeUncheckedCreateWithoutLeaveWorkflowProfileInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2924,6 +3058,10 @@ export type EmployeeCreateWithoutAssignmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -2994,6 +3132,10 @@ export type EmployeeUncheckedCreateWithoutAssignmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3080,6 +3222,10 @@ export type EmployeeUpdateWithoutAssignmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -3150,6 +3296,10 @@ export type EmployeeUncheckedUpdateWithoutAssignmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -3221,6 +3371,10 @@ export type EmployeeCreateWithoutLeaveBalancesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -3291,6 +3445,10 @@ export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3377,6 +3535,10 @@ export type EmployeeUpdateWithoutLeaveBalancesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -3447,6 +3609,10 @@ export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -3517,6 +3683,10 @@ export type EmployeeCreateWithoutLeaveTransactionsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -3587,6 +3757,10 @@ export type EmployeeUncheckedCreateWithoutLeaveTransactionsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3673,6 +3847,10 @@ export type EmployeeUpdateWithoutLeaveTransactionsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -3743,6 +3921,10 @@ export type EmployeeUncheckedUpdateWithoutLeaveTransactionsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -3813,6 +3995,10 @@ export type EmployeeCreateWithoutLeaveRequestsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -3883,6 +4069,10 @@ export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3969,6 +4159,10 @@ export type EmployeeUpdateWithoutLeaveRequestsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -4039,6 +4233,10 @@ export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -4109,6 +4307,10 @@ export type EmployeeCreateWithoutLeaveAcknowledgementsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -4179,6 +4381,10 @@ export type EmployeeUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4265,6 +4471,10 @@ export type EmployeeUpdateWithoutLeaveAcknowledgementsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -4335,6 +4545,10 @@ export type EmployeeUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -4405,6 +4619,10 @@ export type EmployeeCreateWithoutCorrespondencesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -4475,6 +4693,10 @@ export type EmployeeUncheckedCreateWithoutCorrespondencesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4561,6 +4783,10 @@ export type EmployeeUpdateWithoutCorrespondencesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -4631,6 +4857,10 @@ export type EmployeeUncheckedUpdateWithoutCorrespondencesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -4701,6 +4931,10 @@ export type EmployeeCreateWithoutCredentialsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -4771,6 +5005,10 @@ export type EmployeeUncheckedCreateWithoutCredentialsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4857,6 +5095,10 @@ export type EmployeeUpdateWithoutCredentialsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -4927,6 +5169,10 @@ export type EmployeeUncheckedUpdateWithoutCredentialsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -4997,6 +5243,10 @@ export type EmployeeCreateWithoutTrainingRecordsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -5067,6 +5317,10 @@ export type EmployeeUncheckedCreateWithoutTrainingRecordsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5153,6 +5407,10 @@ export type EmployeeUpdateWithoutTrainingRecordsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -5223,6 +5481,10 @@ export type EmployeeUncheckedUpdateWithoutTrainingRecordsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -5293,6 +5555,10 @@ export type EmployeeCreateWithoutQualificationDocumentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -5363,6 +5629,10 @@ export type EmployeeUncheckedCreateWithoutQualificationDocumentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5449,6 +5719,10 @@ export type EmployeeUpdateWithoutQualificationDocumentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -5519,6 +5793,10 @@ export type EmployeeUncheckedUpdateWithoutQualificationDocumentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -5589,6 +5867,10 @@ export type EmployeeCreateWithoutFileChecklistItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -5659,6 +5941,10 @@ export type EmployeeUncheckedCreateWithoutFileChecklistItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5745,6 +6031,10 @@ export type EmployeeUpdateWithoutFileChecklistItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -5815,6 +6105,10 @@ export type EmployeeUncheckedUpdateWithoutFileChecklistItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -5885,6 +6179,10 @@ export type EmployeeCreateWithoutFileUpdateRequestsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -5955,6 +6253,10 @@ export type EmployeeUncheckedCreateWithoutFileUpdateRequestsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6041,6 +6343,10 @@ export type EmployeeUpdateWithoutFileUpdateRequestsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -6111,6 +6417,10 @@ export type EmployeeUncheckedUpdateWithoutFileUpdateRequestsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -6181,6 +6491,10 @@ export type EmployeeCreateWithoutCorrespondenceResponsesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -6251,6 +6565,10 @@ export type EmployeeUncheckedCreateWithoutCorrespondenceResponsesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6337,6 +6655,10 @@ export type EmployeeUpdateWithoutCorrespondenceResponsesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -6407,6 +6729,10 @@ export type EmployeeUncheckedUpdateWithoutCorrespondenceResponsesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -6476,6 +6802,10 @@ export type EmployeeCreateWithoutAppraisalsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -6546,6 +6876,10 @@ export type EmployeeUncheckedCreateWithoutAppraisalsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6632,6 +6966,10 @@ export type EmployeeUpdateWithoutAppraisalsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -6702,6 +7040,10 @@ export type EmployeeUncheckedUpdateWithoutAppraisalsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -6772,6 +7114,10 @@ export type EmployeeCreateWithoutContractsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -6842,6 +7188,10 @@ export type EmployeeUncheckedCreateWithoutContractsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6928,6 +7278,10 @@ export type EmployeeUpdateWithoutContractsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -6998,6 +7352,10 @@ export type EmployeeUncheckedUpdateWithoutContractsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7069,6 +7427,10 @@ export type EmployeeCreateWithoutProfilePhotoInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -7139,6 +7501,10 @@ export type EmployeeUncheckedCreateWithoutProfilePhotoInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7225,6 +7591,10 @@ export type EmployeeUpdateWithoutProfilePhotoInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -7295,6 +7665,10 @@ export type EmployeeUncheckedUpdateWithoutProfilePhotoInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7365,6 +7739,10 @@ export type EmployeeCreateWithoutOnboardingCasesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -7435,6 +7813,10 @@ export type EmployeeUncheckedCreateWithoutOnboardingCasesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7521,6 +7903,10 @@ export type EmployeeUpdateWithoutOnboardingCasesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -7591,6 +7977,10 @@ export type EmployeeUncheckedUpdateWithoutOnboardingCasesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7661,6 +8051,10 @@ export type EmployeeCreateWithoutOffboardingCasesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -7731,6 +8125,10 @@ export type EmployeeUncheckedCreateWithoutOffboardingCasesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7817,6 +8215,10 @@ export type EmployeeUpdateWithoutOffboardingCasesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -7887,6 +8289,10 @@ export type EmployeeUncheckedUpdateWithoutOffboardingCasesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7956,6 +8362,10 @@ export type EmployeeCreateWithoutTaxProfilesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -8026,6 +8436,10 @@ export type EmployeeUncheckedCreateWithoutTaxProfilesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8112,6 +8526,10 @@ export type EmployeeUpdateWithoutTaxProfilesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -8182,6 +8600,10 @@ export type EmployeeUncheckedUpdateWithoutTaxProfilesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8252,6 +8674,10 @@ export type EmployeeCreateWithoutPriorEmploymentYtdsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -8322,6 +8748,10 @@ export type EmployeeUncheckedCreateWithoutPriorEmploymentYtdsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8408,6 +8838,10 @@ export type EmployeeUpdateWithoutPriorEmploymentYtdsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -8478,6 +8912,10 @@ export type EmployeeUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8548,6 +8986,10 @@ export type EmployeeCreateWithoutOpeningYtdBalancesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -8618,6 +9060,10 @@ export type EmployeeUncheckedCreateWithoutOpeningYtdBalancesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8704,6 +9150,10 @@ export type EmployeeUpdateWithoutOpeningYtdBalancesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -8774,6 +9224,10 @@ export type EmployeeUncheckedUpdateWithoutOpeningYtdBalancesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8844,6 +9298,10 @@ export type EmployeeCreateWithoutStatutoryOverridesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -8914,6 +9372,10 @@ export type EmployeeUncheckedCreateWithoutStatutoryOverridesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9000,6 +9462,10 @@ export type EmployeeUpdateWithoutStatutoryOverridesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -9070,6 +9536,10 @@ export type EmployeeUncheckedUpdateWithoutStatutoryOverridesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9140,6 +9610,10 @@ export type EmployeeCreateWithoutAnnualPayrollProjectionsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -9210,6 +9684,10 @@ export type EmployeeUncheckedCreateWithoutAnnualPayrollProjectionsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9296,6 +9774,10 @@ export type EmployeeUpdateWithoutAnnualPayrollProjectionsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -9366,6 +9848,10 @@ export type EmployeeUncheckedUpdateWithoutAnnualPayrollProjectionsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9436,6 +9922,10 @@ export type EmployeeCreateWithoutTaxYearAdjustmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -9506,6 +9996,10 @@ export type EmployeeUncheckedCreateWithoutTaxYearAdjustmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9592,6 +10086,10 @@ export type EmployeeUpdateWithoutTaxYearAdjustmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -9662,6 +10160,10 @@ export type EmployeeUncheckedUpdateWithoutTaxYearAdjustmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9732,6 +10234,10 @@ export type EmployeeCreateWithoutEarningTreatmentOverridesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -9802,6 +10308,10 @@ export type EmployeeUncheckedCreateWithoutEarningTreatmentOverridesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9888,6 +10398,10 @@ export type EmployeeUpdateWithoutEarningTreatmentOverridesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -9958,6 +10472,10 @@ export type EmployeeUncheckedUpdateWithoutEarningTreatmentOverridesInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10028,6 +10546,10 @@ export type EmployeeCreateWithoutPayrollProfileInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -10098,6 +10620,10 @@ export type EmployeeUncheckedCreateWithoutPayrollProfileInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -10184,6 +10710,10 @@ export type EmployeeUpdateWithoutPayrollProfileInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -10254,6 +10784,10 @@ export type EmployeeUncheckedUpdateWithoutPayrollProfileInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10325,6 +10859,10 @@ export type EmployeeCreateWithoutBankAccountsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
@@ -10395,6 +10933,10 @@ export type EmployeeUncheckedCreateWithoutBankAccountsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
@@ -10481,6 +11023,10 @@ export type EmployeeUpdateWithoutBankAccountsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
@@ -10551,6 +11097,10 @@ export type EmployeeUncheckedUpdateWithoutBankAccountsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10621,6 +11171,10 @@ export type EmployeeCreateWithoutPayrollAllocationsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -10691,6 +11245,10 @@ export type EmployeeUncheckedCreateWithoutPayrollAllocationsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -10777,6 +11335,10 @@ export type EmployeeUpdateWithoutPayrollAllocationsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -10847,6 +11409,10 @@ export type EmployeeUncheckedUpdateWithoutPayrollAllocationsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10917,6 +11483,10 @@ export type EmployeeCreateWithoutPayrollPaymentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -10987,6 +11557,10 @@ export type EmployeeUncheckedCreateWithoutPayrollPaymentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11073,6 +11647,10 @@ export type EmployeeUpdateWithoutPayrollPaymentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -11143,6 +11721,10 @@ export type EmployeeUncheckedUpdateWithoutPayrollPaymentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11212,6 +11794,10 @@ export type EmployeeCreateWithoutGratuitySettlementsInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -11282,6 +11868,10 @@ export type EmployeeUncheckedCreateWithoutGratuitySettlementsInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11368,6 +11958,10 @@ export type EmployeeUpdateWithoutGratuitySettlementsInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -11438,6 +12032,10 @@ export type EmployeeUncheckedUpdateWithoutGratuitySettlementsInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11508,6 +12106,10 @@ export type EmployeeCreateWithoutGratuityAccrualEntriesInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -11578,6 +12180,10 @@ export type EmployeeUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11664,6 +12270,10 @@ export type EmployeeUpdateWithoutGratuityAccrualEntriesInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -11734,6 +12344,10 @@ export type EmployeeUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11804,6 +12418,10 @@ export type EmployeeCreateWithoutPayslipsInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -11874,6 +12492,10 @@ export type EmployeeUncheckedCreateWithoutPayslipsInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11960,6 +12582,10 @@ export type EmployeeUpdateWithoutPayslipsInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -12030,6 +12656,10 @@ export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12101,6 +12731,10 @@ export type EmployeeCreateWithoutPayrollLineItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
@@ -12171,6 +12805,10 @@ export type EmployeeUncheckedCreateWithoutPayrollLineItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
@@ -12257,6 +12895,10 @@ export type EmployeeUpdateWithoutPayrollLineItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
@@ -12327,6 +12969,10 @@ export type EmployeeUncheckedUpdateWithoutPayrollLineItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12397,6 +13043,10 @@ export type EmployeeCreateWithoutPayrollRecurringItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
@@ -12467,6 +13117,10 @@ export type EmployeeUncheckedCreateWithoutPayrollRecurringItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
@@ -12553,6 +13207,10 @@ export type EmployeeUpdateWithoutPayrollRecurringItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
@@ -12623,6 +13281,10 @@ export type EmployeeUncheckedUpdateWithoutPayrollRecurringItemsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12693,6 +13355,10 @@ export type EmployeeCreateWithoutAssignedAssetsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -12763,6 +13429,10 @@ export type EmployeeUncheckedCreateWithoutAssignedAssetsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -12849,6 +13519,10 @@ export type EmployeeUpdateWithoutAssignedAssetsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -12919,6 +13593,10 @@ export type EmployeeUncheckedUpdateWithoutAssignedAssetsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12989,6 +13667,10 @@ export type EmployeeCreateWithoutAssetAssignmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -13059,6 +13741,10 @@ export type EmployeeUncheckedCreateWithoutAssetAssignmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -13145,6 +13831,10 @@ export type EmployeeUpdateWithoutAssetAssignmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -13215,6 +13905,10 @@ export type EmployeeUncheckedUpdateWithoutAssetAssignmentsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13285,6 +13979,10 @@ export type EmployeeCreateWithoutAssetEssReportsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
@@ -13355,6 +14053,10 @@ export type EmployeeUncheckedCreateWithoutAssetEssReportsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
   payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
@@ -13441,6 +14143,10 @@ export type EmployeeUpdateWithoutAssetEssReportsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -13511,6 +14217,10 @@ export type EmployeeUncheckedUpdateWithoutAssetEssReportsInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13532,6 +14242,1254 @@ export type EmployeeUncheckedUpdateWithoutAssetEssReportsInput = {
   offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeCreateWithoutExpenseClaimsInput = {
+  id?: string
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
+  position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
+  contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeUncheckedCreateWithoutExpenseClaimsInput = {
+  id?: string
+  organizationId: string
+  departmentId?: string | null
+  positionId?: string | null
+  leaveWorkflowProfileId?: string | null
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeCreateOrConnectWithoutExpenseClaimsInput = {
+  where: Prisma.EmployeeWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutExpenseClaimsInput, Prisma.EmployeeUncheckedCreateWithoutExpenseClaimsInput>
+}
+
+export type EmployeeUpsertWithoutExpenseClaimsInput = {
+  update: Prisma.XOR<Prisma.EmployeeUpdateWithoutExpenseClaimsInput, Prisma.EmployeeUncheckedUpdateWithoutExpenseClaimsInput>
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutExpenseClaimsInput, Prisma.EmployeeUncheckedCreateWithoutExpenseClaimsInput>
+  where?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeUpdateToOneWithWhereWithoutExpenseClaimsInput = {
+  where?: Prisma.EmployeeWhereInput
+  data: Prisma.XOR<Prisma.EmployeeUpdateWithoutExpenseClaimsInput, Prisma.EmployeeUncheckedUpdateWithoutExpenseClaimsInput>
+}
+
+export type EmployeeUpdateWithoutExpenseClaimsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
+  position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
+  contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeUncheckedUpdateWithoutExpenseClaimsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveWorkflowProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeCreateWithoutPolicySignaturesInput = {
+  id?: string
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
+  position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
+  contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeUncheckedCreateWithoutPolicySignaturesInput = {
+  id?: string
+  organizationId: string
+  departmentId?: string | null
+  positionId?: string | null
+  leaveWorkflowProfileId?: string | null
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeCreateOrConnectWithoutPolicySignaturesInput = {
+  where: Prisma.EmployeeWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutPolicySignaturesInput, Prisma.EmployeeUncheckedCreateWithoutPolicySignaturesInput>
+}
+
+export type EmployeeUpsertWithoutPolicySignaturesInput = {
+  update: Prisma.XOR<Prisma.EmployeeUpdateWithoutPolicySignaturesInput, Prisma.EmployeeUncheckedUpdateWithoutPolicySignaturesInput>
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutPolicySignaturesInput, Prisma.EmployeeUncheckedCreateWithoutPolicySignaturesInput>
+  where?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeUpdateToOneWithWhereWithoutPolicySignaturesInput = {
+  where?: Prisma.EmployeeWhereInput
+  data: Prisma.XOR<Prisma.EmployeeUpdateWithoutPolicySignaturesInput, Prisma.EmployeeUncheckedUpdateWithoutPolicySignaturesInput>
+}
+
+export type EmployeeUpdateWithoutPolicySignaturesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
+  position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
+  contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeUncheckedUpdateWithoutPolicySignaturesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveWorkflowProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeCreateWithoutCasesInput = {
+  id?: string
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
+  position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
+  contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeUncheckedCreateWithoutCasesInput = {
+  id?: string
+  organizationId: string
+  departmentId?: string | null
+  positionId?: string | null
+  leaveWorkflowProfileId?: string | null
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeCreateOrConnectWithoutCasesInput = {
+  where: Prisma.EmployeeWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutCasesInput, Prisma.EmployeeUncheckedCreateWithoutCasesInput>
+}
+
+export type EmployeeCreateWithoutCasesAgainstInput = {
+  id?: string
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
+  position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
+  contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeUncheckedCreateWithoutCasesAgainstInput = {
+  id?: string
+  organizationId: string
+  departmentId?: string | null
+  positionId?: string | null
+  leaveWorkflowProfileId?: string | null
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeCreateOrConnectWithoutCasesAgainstInput = {
+  where: Prisma.EmployeeWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutCasesAgainstInput, Prisma.EmployeeUncheckedCreateWithoutCasesAgainstInput>
+}
+
+export type EmployeeUpsertWithoutCasesInput = {
+  update: Prisma.XOR<Prisma.EmployeeUpdateWithoutCasesInput, Prisma.EmployeeUncheckedUpdateWithoutCasesInput>
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutCasesInput, Prisma.EmployeeUncheckedCreateWithoutCasesInput>
+  where?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeUpdateToOneWithWhereWithoutCasesInput = {
+  where?: Prisma.EmployeeWhereInput
+  data: Prisma.XOR<Prisma.EmployeeUpdateWithoutCasesInput, Prisma.EmployeeUncheckedUpdateWithoutCasesInput>
+}
+
+export type EmployeeUpdateWithoutCasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
+  position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
+  contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeUncheckedUpdateWithoutCasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveWorkflowProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeUpsertWithoutCasesAgainstInput = {
+  update: Prisma.XOR<Prisma.EmployeeUpdateWithoutCasesAgainstInput, Prisma.EmployeeUncheckedUpdateWithoutCasesAgainstInput>
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutCasesAgainstInput, Prisma.EmployeeUncheckedCreateWithoutCasesAgainstInput>
+  where?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeUpdateToOneWithWhereWithoutCasesAgainstInput = {
+  where?: Prisma.EmployeeWhereInput
+  data: Prisma.XOR<Prisma.EmployeeUpdateWithoutCasesAgainstInput, Prisma.EmployeeUncheckedUpdateWithoutCasesAgainstInput>
+}
+
+export type EmployeeUpdateWithoutCasesAgainstInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
+  position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
+  contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeUncheckedUpdateWithoutCasesAgainstInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveWorkflowProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
 }
 
@@ -13613,6 +15571,10 @@ export type EmployeeUpdateWithoutOrganizationInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -13683,6 +15645,10 @@ export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13819,6 +15785,10 @@ export type EmployeeUpdateWithoutDepartmentInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -13889,6 +15859,10 @@ export type EmployeeUncheckedUpdateWithoutDepartmentInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -14025,6 +15999,10 @@ export type EmployeeUpdateWithoutPositionInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -14095,6 +16073,10 @@ export type EmployeeUncheckedUpdateWithoutPositionInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -14231,6 +16213,10 @@ export type EmployeeUpdateWithoutLeaveWorkflowProfileInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
@@ -14301,6 +16287,10 @@ export type EmployeeUncheckedUpdateWithoutLeaveWorkflowProfileInput = {
   gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
   payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -14378,6 +16368,10 @@ export type EmployeeCountOutputType = {
   gratuitySettlements: number
   gratuityAccrualEntries: number
   payslips: number
+  expenseClaims: number
+  policySignatures: number
+  cases: number
+  casesAgainst: number
   payrollLineItems: number
   payrollRecurringItems: number
   bankAccounts: number
@@ -14415,6 +16409,10 @@ export type EmployeeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   gratuitySettlements?: boolean | EmployeeCountOutputTypeCountGratuitySettlementsArgs
   gratuityAccrualEntries?: boolean | EmployeeCountOutputTypeCountGratuityAccrualEntriesArgs
   payslips?: boolean | EmployeeCountOutputTypeCountPayslipsArgs
+  expenseClaims?: boolean | EmployeeCountOutputTypeCountExpenseClaimsArgs
+  policySignatures?: boolean | EmployeeCountOutputTypeCountPolicySignaturesArgs
+  cases?: boolean | EmployeeCountOutputTypeCountCasesArgs
+  casesAgainst?: boolean | EmployeeCountOutputTypeCountCasesAgainstArgs
   payrollLineItems?: boolean | EmployeeCountOutputTypeCountPayrollLineItemsArgs
   payrollRecurringItems?: boolean | EmployeeCountOutputTypeCountPayrollRecurringItemsArgs
   bankAccounts?: boolean | EmployeeCountOutputTypeCountBankAccountsArgs
@@ -14537,6 +16535,34 @@ export type EmployeeCountOutputTypeCountGratuityAccrualEntriesArgs<ExtArgs exten
  */
 export type EmployeeCountOutputTypeCountPayslipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PayslipWhereInput
+}
+
+/**
+ * EmployeeCountOutputType without action
+ */
+export type EmployeeCountOutputTypeCountExpenseClaimsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExpenseClaimWhereInput
+}
+
+/**
+ * EmployeeCountOutputType without action
+ */
+export type EmployeeCountOutputTypeCountPolicySignaturesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PolicySignatureWhereInput
+}
+
+/**
+ * EmployeeCountOutputType without action
+ */
+export type EmployeeCountOutputTypeCountCasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeeCaseWhereInput
+}
+
+/**
+ * EmployeeCountOutputType without action
+ */
+export type EmployeeCountOutputTypeCountCasesAgainstArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeeCaseWhereInput
 }
 
 /**
@@ -14737,6 +16763,10 @@ export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   gratuitySettlements?: boolean | Prisma.Employee$gratuitySettlementsArgs<ExtArgs>
   gratuityAccrualEntries?: boolean | Prisma.Employee$gratuityAccrualEntriesArgs<ExtArgs>
   payslips?: boolean | Prisma.Employee$payslipsArgs<ExtArgs>
+  expenseClaims?: boolean | Prisma.Employee$expenseClaimsArgs<ExtArgs>
+  policySignatures?: boolean | Prisma.Employee$policySignaturesArgs<ExtArgs>
+  cases?: boolean | Prisma.Employee$casesArgs<ExtArgs>
+  casesAgainst?: boolean | Prisma.Employee$casesAgainstArgs<ExtArgs>
   payrollLineItems?: boolean | Prisma.Employee$payrollLineItemsArgs<ExtArgs>
   payrollRecurringItems?: boolean | Prisma.Employee$payrollRecurringItemsArgs<ExtArgs>
   bankAccounts?: boolean | Prisma.Employee$bankAccountsArgs<ExtArgs>
@@ -14893,6 +16923,10 @@ export type EmployeeInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   gratuitySettlements?: boolean | Prisma.Employee$gratuitySettlementsArgs<ExtArgs>
   gratuityAccrualEntries?: boolean | Prisma.Employee$gratuityAccrualEntriesArgs<ExtArgs>
   payslips?: boolean | Prisma.Employee$payslipsArgs<ExtArgs>
+  expenseClaims?: boolean | Prisma.Employee$expenseClaimsArgs<ExtArgs>
+  policySignatures?: boolean | Prisma.Employee$policySignaturesArgs<ExtArgs>
+  cases?: boolean | Prisma.Employee$casesArgs<ExtArgs>
+  casesAgainst?: boolean | Prisma.Employee$casesAgainstArgs<ExtArgs>
   payrollLineItems?: boolean | Prisma.Employee$payrollLineItemsArgs<ExtArgs>
   payrollRecurringItems?: boolean | Prisma.Employee$payrollRecurringItemsArgs<ExtArgs>
   bankAccounts?: boolean | Prisma.Employee$bankAccountsArgs<ExtArgs>
@@ -14952,6 +16986,10 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     gratuitySettlements: Prisma.$EmployeeGratuitySettlementPayload<ExtArgs>[]
     gratuityAccrualEntries: Prisma.$GratuityAccrualEntryPayload<ExtArgs>[]
     payslips: Prisma.$PayslipPayload<ExtArgs>[]
+    expenseClaims: Prisma.$ExpenseClaimPayload<ExtArgs>[]
+    policySignatures: Prisma.$PolicySignaturePayload<ExtArgs>[]
+    cases: Prisma.$EmployeeCasePayload<ExtArgs>[]
+    casesAgainst: Prisma.$EmployeeCasePayload<ExtArgs>[]
     payrollLineItems: Prisma.$PayrollLineItemPayload<ExtArgs>[]
     payrollRecurringItems: Prisma.$EmployeePayrollRecurringItemPayload<ExtArgs>[]
     bankAccounts: Prisma.$EmployeeBankAccountPayload<ExtArgs>[]
@@ -15438,6 +17476,10 @@ export interface Prisma__EmployeeClient<T, Null = never, ExtArgs extends runtime
   gratuitySettlements<T extends Prisma.Employee$gratuitySettlementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$gratuitySettlementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeGratuitySettlementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   gratuityAccrualEntries<T extends Prisma.Employee$gratuityAccrualEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$gratuityAccrualEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GratuityAccrualEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payslips<T extends Prisma.Employee$payslipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$payslipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayslipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  expenseClaims<T extends Prisma.Employee$expenseClaimsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$expenseClaimsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpenseClaimPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  policySignatures<T extends Prisma.Employee$policySignaturesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$policySignaturesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PolicySignaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  cases<T extends Prisma.Employee$casesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$casesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  casesAgainst<T extends Prisma.Employee$casesAgainstArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$casesAgainstArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeCasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payrollLineItems<T extends Prisma.Employee$payrollLineItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$payrollLineItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PayrollLineItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payrollRecurringItems<T extends Prisma.Employee$payrollRecurringItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$payrollRecurringItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePayrollRecurringItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bankAccounts<T extends Prisma.Employee$bankAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$bankAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeBankAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -16307,6 +18349,102 @@ export type Employee$payslipsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.PayslipScalarFieldEnum | Prisma.PayslipScalarFieldEnum[]
+}
+
+/**
+ * Employee.expenseClaims
+ */
+export type Employee$expenseClaimsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExpenseClaim
+   */
+  select?: Prisma.ExpenseClaimSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExpenseClaim
+   */
+  omit?: Prisma.ExpenseClaimOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExpenseClaimInclude<ExtArgs> | null
+  where?: Prisma.ExpenseClaimWhereInput
+  orderBy?: Prisma.ExpenseClaimOrderByWithRelationInput | Prisma.ExpenseClaimOrderByWithRelationInput[]
+  cursor?: Prisma.ExpenseClaimWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExpenseClaimScalarFieldEnum | Prisma.ExpenseClaimScalarFieldEnum[]
+}
+
+/**
+ * Employee.policySignatures
+ */
+export type Employee$policySignaturesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PolicySignature
+   */
+  select?: Prisma.PolicySignatureSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PolicySignature
+   */
+  omit?: Prisma.PolicySignatureOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PolicySignatureInclude<ExtArgs> | null
+  where?: Prisma.PolicySignatureWhereInput
+  orderBy?: Prisma.PolicySignatureOrderByWithRelationInput | Prisma.PolicySignatureOrderByWithRelationInput[]
+  cursor?: Prisma.PolicySignatureWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PolicySignatureScalarFieldEnum | Prisma.PolicySignatureScalarFieldEnum[]
+}
+
+/**
+ * Employee.cases
+ */
+export type Employee$casesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeCase
+   */
+  select?: Prisma.EmployeeCaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeCase
+   */
+  omit?: Prisma.EmployeeCaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeCaseInclude<ExtArgs> | null
+  where?: Prisma.EmployeeCaseWhereInput
+  orderBy?: Prisma.EmployeeCaseOrderByWithRelationInput | Prisma.EmployeeCaseOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeeCaseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeeCaseScalarFieldEnum | Prisma.EmployeeCaseScalarFieldEnum[]
+}
+
+/**
+ * Employee.casesAgainst
+ */
+export type Employee$casesAgainstArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeCase
+   */
+  select?: Prisma.EmployeeCaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeCase
+   */
+  omit?: Prisma.EmployeeCaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeCaseInclude<ExtArgs> | null
+  where?: Prisma.EmployeeCaseWhereInput
+  orderBy?: Prisma.EmployeeCaseOrderByWithRelationInput | Prisma.EmployeeCaseOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeeCaseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeeCaseScalarFieldEnum | Prisma.EmployeeCaseScalarFieldEnum[]
 }
 
 /**

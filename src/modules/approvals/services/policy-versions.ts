@@ -10,6 +10,7 @@ import {
   sameConfig,
   type CheckFacts,
   type EditableProcess,
+  type AppraisalConfig,
   type ExpenseConfig,
   type PayrollConfig,
   type PolicyConfig,
@@ -35,6 +36,37 @@ export function defaultPayrollConfig(processKey: string): PayrollConfig {
   };
 }
 
+/** Performance appraisals route by this setting (default: HR, then the General Manager). */
+export const APPRAISAL_WORKFLOW_SETTING_CODE = "appraisal.workflow";
+
+/**
+ * The General Manager's seat: the active position titled General Manager,
+ * else the seat that reports to the Board (or to nobody) with the most below it.
+ */
+export async function findGeneralManagerPositionId(organizationId: string): Promise<string | null> {
+  const positions = await prisma.position.findMany({
+    where: { isActive: true, department: { organizationId } },
+    select: { id: true, title: true, chartGroup: true, reportsToPositionId: true, reportsToPosition: { select: { chartGroup: true } }, _count: { select: { directReports: true } } },
+  });
+  const named = positions.find((p) => /^general manager$/i.test(p.title.trim()));
+  if (named) return named.id;
+  const top = positions
+    .filter((p) => p.chartGroup !== "GOVERNANCE" && (!p.reportsToPositionId || p.reportsToPosition?.chartGroup === "GOVERNANCE"))
+    .sort((a, b) => b._count.directReports - a._count.directReports)[0];
+  return top?.id ?? null;
+}
+
+export async function defaultAppraisalConfig(organizationId: string): Promise<AppraisalConfig> {
+  const gm = await findGeneralManagerPositionId(organizationId);
+  return {
+    type: "appraisal",
+    hrReviewer: { assigneeKind: "CAPABILITY", capabilityCode: "people.manage", label: "HR" },
+    finalApprover: gm
+      ? { assigneeKind: "POSITION", positionId: gm, label: "General Manager" }
+      : { assigneeKind: "CAPABILITY", capabilityCode: "people.manage", label: "General Manager" },
+  };
+}
+
 export const DEFAULT_EXPENSE_CONFIG: ExpenseConfig = { type: "expense", approver: { assigneeKind: "IMMEDIATE_SUPERVISOR", label: "Approver" } };
 
 type AuditMeta = { ipAddress?: string | null; userAgent?: string | null; clientHostName?: string | null };
@@ -56,6 +88,10 @@ export async function readLiveConfig(organizationId: string, process: EditablePr
   if (process.type === "expense") {
     const row = await setting(organizationId, EXPENSE_WORKFLOW_SETTING_CODE);
     return (row?.status === "ACTIVE" ? parseConfig(process, row.value) : null) ?? DEFAULT_EXPENSE_CONFIG;
+  }
+  if (process.type === "appraisal") {
+    const row = await setting(organizationId, APPRAISAL_WORKFLOW_SETTING_CODE);
+    return (row?.status === "ACTIVE" ? parseConfig(process, row.value) : null) ?? (await defaultAppraisalConfig(organizationId));
   }
   if (process.type === "payroll") {
     const row = await setting(organizationId, PAYROLL_APPROVAL_SETTING_CODE[process.key]!);
@@ -90,6 +126,15 @@ async function applyConfig(organizationId: string, process: EditableProcess, con
       PAYROLL_APPROVAL_SETTING_CODE[process.key]!,
       { approver: config.approver, separateFromPreparer: config.separateFromPreparer } as Prisma.InputJsonValue,
       { moduleKey: "payroll", name: `${process.name} approval`, description: "Who approves, and whether the preparer is barred from approving (Settings → Approval policies)." },
+    );
+    return;
+  }
+  if (config.type === "appraisal") {
+    await upsertSetting(
+      organizationId,
+      APPRAISAL_WORKFLOW_SETTING_CODE,
+      { hrReviewer: config.hrReviewer, finalApprover: config.finalApprover } as Prisma.InputJsonValue,
+      { moduleKey: "hr", name: "Performance appraisal approval", description: "Who reviews for HR and who gives final approval (Settings → Approval policies)." },
     );
     return;
   }

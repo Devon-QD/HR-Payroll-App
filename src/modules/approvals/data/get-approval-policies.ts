@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { permissionHolders } from "@/src/modules/approvals/data/permission-holders";
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
-import { editableProcess, type PayrollConfig } from "@/src/modules/approvals/lib/editable-policies";
-import { PAYROLL_APPROVAL_SETTING_CODE, readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
+import { editableProcess, type AppraisalConfig, type PayrollConfig, type RouteStep } from "@/src/modules/approvals/lib/editable-policies";
+import { APPRAISAL_WORKFLOW_SETTING_CODE, PAYROLL_APPROVAL_SETTING_CODE, readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   findBottlenecks,
@@ -135,7 +135,13 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       prisma.recordDraft.groupBy({ by: ["status"], where: { organizationId, status: "SUBMITTED" }, _count: { _all: true }, _min: { createdAt: true } }),
       prisma.performanceAppraisal.groupBy({
         by: ["status"],
-        where: { status: { in: ["SUBMITTED", "SUPERVISOR_REVIEWED"] }, employee: { organizationId, ...staffOnlyEmployeeWhere() } },
+        where: {
+          OR: [
+            { stage: null, status: { in: ["SUBMITTED", "SUPERVISOR_REVIEWED"] } },
+            { stage: { in: ["RATING", "FINALISING", "EMPLOYEE_REVIEW", "QUERIED", "SIGN_OFF", "HR_REVIEW", "GM_APPROVAL"] } },
+          ],
+          employee: { organizationId, ...staffOnlyEmployeeWhere() },
+        },
         _count: { _all: true },
         _min: { createdAt: true },
       }),
@@ -308,6 +314,14 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
     payrollBuiltIn("payroll:tax_projection", "Annual PAYE projection", "Payroll projects annual PAYE", "payroll.tax_projection.approve"),
   );
 
+  const [appraisalRow, appraisalRoute] = await Promise.all([
+    setting(organizationId, APPRAISAL_WORKFLOW_SETTING_CODE),
+    readLiveConfig(organizationId, editableProcess("people:appraisal")!) as Promise<AppraisalConfig>,
+  ]);
+  const appraisalStep = (step: RouteStep, kind: PolicyStep["kind"], fallback: string): PolicyStep =>
+    step.assigneeKind === "POSITION"
+      ? { kind, label: step.label || fallback, authority: "POSITION", positionId: step.positionId ?? null }
+      : { kind, label: step.label || fallback, authority: "PERMISSION", permission: step.capabilityCode ?? null };
   const change = waiting(changeWaiting);
   const drafts = waiting(draftWaiting);
   const appraisals = waiting(appraisalWaiting);
@@ -351,21 +365,28 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       key: "people:appraisal",
       name: "Performance appraisal",
       module: "People",
-      trigger: "HR starts an appraisal",
-      appliesTo: "People HR starts an appraisal for",
+      trigger: "HR sends an appraisal round",
+      appliesTo: "Staff in the round (never Board members)",
       steps: [
-        { kind: "PREPARE", label: "Employee", authority: "SUBJECT", detail: "Self-assessment" },
-        { kind: "REVIEW", label: "Supervisor", authority: "SUPERVISOR" },
-        { kind: "ACKNOWLEDGE", label: "Employee", authority: "SUBJECT" },
+        { kind: "PREPARE", label: "Employee", authority: "SUBJECT", detail: "Self-rating (blind)" },
+        { kind: "REVIEW", label: "Supervisor", authority: "SUPERVISOR", detail: "Rates (blind), then sets the final ratings" },
+        { kind: "SIGN", label: "Employee and supervisor", authority: "SUBJECT", detail: "Employee accepts or queries once, then both sign" },
+        appraisalStep(appraisalRoute.hrReviewer, "REVIEW", "HR"),
+        appraisalStep(appraisalRoute.finalApprover, "APPROVE", "General Manager"),
       ],
-      source: "BUILT_IN",
+      source: appraisalRow ? "CONFIGURED" : "BUILT_IN",
       status: "ACTIVE",
-      rules: [],
+      rules: [
+        "Confidential: only the employee, the supervisor, HR and the final approver see it.",
+        "Neither side sees the other's ratings until both have submitted.",
+        "Nobody reviews or approves their own appraisal; HR can't review an appraisal they finalised as supervisor.",
+        "Locked once approved.",
+      ],
       editHref: null,
       editLabel: null,
       pending: appraisals.count,
       oldestPendingAt: iso(appraisals.oldest),
-      lastChangedAt: null,
+      lastChangedAt: iso(appraisalRow?.updatedAt),
     },
     {
       key: "signoff:policy",

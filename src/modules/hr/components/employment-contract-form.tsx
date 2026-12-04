@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FileSignature, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -40,14 +39,6 @@ import type {
   EmploymentContractProfile,
   AllowanceCategoryRecord,
 } from "@/src/modules/hr/data/get-employment-contracts";
-import type { AttachableJobDescriptionOption } from "@/src/modules/hr/data/get-job-descriptions";
-import { formatJobDescriptionOptionLabel } from "@/src/modules/hr/lib/attached-job-description";
-import {
-  defaultJobDescriptionSelection,
-  groupAttachableJobDescriptions,
-  isManualJobDescriptionSelection,
-  MANUAL_JOB_DESCRIPTION_VALUE,
-} from "@/src/modules/hr/lib/contract-job-description";
 import {
   calculateContractGratuity,
   type GratuityPolicyInput,
@@ -273,7 +264,6 @@ export function EmploymentContractForm({
   allowanceCategories,
   leaveEntitlementDefaults = [],
   departments: initialDepartments = [],
-  jobDescriptions = [],
   mode = "create",
   gratuityPolicy,
 }: {
@@ -282,7 +272,6 @@ export function EmploymentContractForm({
   allowanceCategories: AllowanceCategoryRecord[];
   leaveEntitlementDefaults?: ContractLeaveEntitlementDefault[];
   departments?: EmployeeFormDepartment[];
-  jobDescriptions?: AttachableJobDescriptionOption[];
   mode?: EmploymentContractFormMode;
   /** Org policy from Payroll → Settings → Gratuity (rate + tax). */
   gratuityPolicy: GratuityPolicyInput;
@@ -355,15 +344,6 @@ export function EmploymentContractForm({
     isInPlaceEdit || isFollowOn
       ? (sourceContract?.positionId ?? history.employee.positionId ?? "")
       : (history.employee.positionId ?? ""),
-  );
-  const [jobDescriptionId, setJobDescriptionId] = useState(
-    defaultJobDescriptionSelection(
-      jobDescriptions,
-      isInPlaceEdit || isFollowOn
-        ? (sourceContract?.positionId ?? history.employee.positionId ?? "")
-        : (history.employee.positionId ?? ""),
-      sourceContract?.jobDescriptionId ?? null,
-    ),
   );
   const [manualJobTitle, setManualJobTitle] = useState(
     sourceContract?.jobTitle ?? history.employee.positionTitle ?? "",
@@ -703,48 +683,6 @@ export function EmploymentContractForm({
   const selectedPosition = positionsForDepartment.find(
     (position) => position.id === positionId,
   );
-  const selectedJobDescription = jobDescriptions.find(
-    (option) => option.id === jobDescriptionId,
-  );
-  const isManualJobTitle = isManualJobDescriptionSelection(jobDescriptionId);
-  const jobDescriptionGroups = useMemo(
-    () => groupAttachableJobDescriptions(jobDescriptions, positionId),
-    [jobDescriptions, positionId],
-  );
-  const newJobDescriptionHref = positionId
-    ? `/people/structure/positions/${positionId}/job-descriptions/new`
-    : "/people/structure/job-descriptions";
-
-  function applyJobDescriptionId(nextJobDescriptionId: string) {
-    setJobDescriptionId(nextJobDescriptionId);
-
-    if (isManualJobDescriptionSelection(nextJobDescriptionId)) {
-      if (!manualJobTitle && selectedPosition?.title) {
-        setManualJobTitle(selectedPosition.title);
-      }
-      return;
-    }
-
-    const option = jobDescriptions.find(
-      (item) => item.id === nextJobDescriptionId,
-    );
-    if (!option) {
-      return;
-    }
-
-    setManualJobTitle(option.title);
-    if (option.positionId !== positionId) {
-      const nextDepartmentId = departmentIdForPosition(
-        departments,
-        option.positionId,
-      );
-      if (nextDepartmentId) {
-        setDepartmentId(nextDepartmentId);
-      }
-      setPositionId(option.positionId);
-    }
-  }
-
   function handleDepartmentCreated(
     entityId?: string,
     createdEntity?: CreatedDepartmentEntity | { id: string; name?: string },
@@ -761,7 +699,6 @@ export function EmploymentContractForm({
     );
     setDepartmentId(entityId);
     setPositionId("");
-    setJobDescriptionId("");
     setManualJobTitle("");
     router.refresh();
   }
@@ -791,9 +728,6 @@ export function EmploymentContractForm({
     setDepartments((current) => appendPositionToDepartments(current, created));
     setDepartmentId(created.departmentId);
     setPositionId(entityId);
-    setJobDescriptionId(
-      defaultJobDescriptionSelection(jobDescriptions, entityId),
-    );
     setManualJobTitle(created.title);
     router.refresh();
   }
@@ -833,14 +767,6 @@ export function EmploymentContractForm({
       <input type="hidden" name="employeeId" value={employee.id} />
       <input type="hidden" name="employeeUpdatedAt" value={employee.updatedAt} />
       <input type="hidden" name="positionId" value={positionId} />
-      <input type="hidden" name="jobDescriptionId" value={jobDescriptionId} />
-      {!isManualJobTitle ? (
-        <input
-          type="hidden"
-          name="jobTitle"
-          value={selectedJobDescription?.title ?? ""}
-        />
-      ) : null}
 
       {sourceContract && (
         <input
@@ -1087,12 +1013,7 @@ export function EmploymentContractForm({
                 if (
                   !nextPositions.some((position) => position.id === positionId)
                 ) {
-                  setJobDescriptionId(
-                    defaultJobDescriptionSelection(
-                      jobDescriptions,
-                      nextPositions[0]?.id ?? "",
-                    ),
-                  );
+                  setManualJobTitle(nextPositions[0]?.title ?? "");
                 }
               }}
               className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
@@ -1142,17 +1063,10 @@ export function EmploymentContractForm({
               onChange={(event) => {
                 const nextPositionId = event.target.value;
                 setPositionId(nextPositionId);
-                const nextJobDescriptionId = defaultJobDescriptionSelection(
-                  jobDescriptions,
-                  nextPositionId,
-                );
-                setJobDescriptionId(nextJobDescriptionId);
                 const nextPosition = positionsForDepartment.find(
                   (position) => position.id === nextPositionId,
                 );
-                if (isManualJobDescriptionSelection(nextJobDescriptionId)) {
-                  setManualJobTitle(nextPosition?.title ?? "");
-                }
+                setManualJobTitle(nextPosition?.title ?? "");
               }}
               className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               required
@@ -1184,7 +1098,7 @@ export function EmploymentContractForm({
                     : "Saving will attach the employee to this position (same assignment path as Organization)."
                 : isBoardMember
                   ? "Choose Chairman, Deputy Chairman, Director — or add a new board role."
-                  : "Choose the catalog position. The job title comes from the job description you attach."}
+                  : "Choose the catalog position. The job title below starts as the position's title."}
             </p>
             {state.fieldErrors?.positionId ? (
               <FieldError>{state.fieldErrors.positionId}</FieldError>
@@ -1195,84 +1109,18 @@ export function EmploymentContractForm({
           </div>
 
           <div>
-            <div className="flex items-center justify-between gap-3">
-              <label htmlFor="jobDescriptionSelect" className="text-sm font-medium">
-                Job description
-              </label>
-              <Button
-                nativeButton={false}
-                variant="ghost"
-                size="sm"
-                className="h-auto px-2 py-1 text-xs"
-                render={<Link href={newJobDescriptionHref} />}
-              >
-                <Plus />
-                Add job description
-              </Button>
-            </div>
-            <select
-              id="jobDescriptionSelect"
-              value={jobDescriptionId}
-              onChange={(event) => applyJobDescriptionId(event.target.value)}
-              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
-              disabled={!positionId}
-            >
-              <option value="">
-                {positionId
-                  ? "No job description attached"
-                  : "Select a position first"}
-              </option>
-              <option value={MANUAL_JOB_DESCRIPTION_VALUE}>
-                Add a job title until a job description is available
-              </option>
-              {jobDescriptionGroups.forPosition.length > 0 ? (
-                <optgroup label="For this position">
-                  {jobDescriptionGroups.forPosition.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {formatJobDescriptionOptionLabel(option)}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null}
-              {jobDescriptionGroups.other.length > 0 ? (
-                <optgroup label="Other job descriptions">
-                  {jobDescriptionGroups.other.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {formatJobDescriptionOptionLabel(option)}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null}
-            </select>
-            {isManualJobTitle ? (
-              <div className="mt-3">
-                <FieldLabel htmlFor="jobTitle">Job title</FieldLabel>
-                <Input
-                  id="jobTitle"
-                  name="jobTitle"
-                  value={manualJobTitle}
-                  onChange={(event) => setManualJobTitle(event.target.value)}
-                  placeholder={
-                    selectedPosition?.title || "Enter the job title"
-                  }
-                  className="mt-2"
-                />
-                <FieldHint>
-                  This title is saved as a job description for the position so
-                  it can be chosen again, and it becomes the employee’s profile
-                  title for this contract.
-                </FieldHint>
-              </div>
-            ) : (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {selectedJobDescription
-                  ? `Attached for this contract period as ${selectedJobDescription.title}. The same description can be used by more than one employee.`
-                  : "Choose a catalog job description, or add a job title until one is available."}
-              </p>
-            )}
-            {state.fieldErrors?.jobDescriptionId ? (
-              <FieldError>{state.fieldErrors.jobDescriptionId}</FieldError>
-            ) : null}
+            <FieldLabel htmlFor="jobTitle">Job title</FieldLabel>
+            <Input
+              id="jobTitle"
+              name="jobTitle"
+              value={manualJobTitle}
+              onChange={(event) => setManualJobTitle(event.target.value)}
+              placeholder={selectedPosition?.title || "Enter the job title"}
+              className="mt-2"
+            />
+            <FieldHint>
+              The employee&apos;s title for this contract. The job description is the document uploaded on the position.
+            </FieldHint>
           </div>
 
           <div>

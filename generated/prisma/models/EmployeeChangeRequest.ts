@@ -26,8 +26,18 @@ export type EmployeeChangeRequestModel = runtime.Types.Result.DefaultSelection<P
 
 export type AggregateEmployeeChangeRequest = {
   _count: EmployeeChangeRequestCountAggregateOutputType | null
+  _avg: EmployeeChangeRequestAvgAggregateOutputType | null
+  _sum: EmployeeChangeRequestSumAggregateOutputType | null
   _min: EmployeeChangeRequestMinAggregateOutputType | null
   _max: EmployeeChangeRequestMaxAggregateOutputType | null
+}
+
+export type EmployeeChangeRequestAvgAggregateOutputType = {
+  documentSize: number | null
+}
+
+export type EmployeeChangeRequestSumAggregateOutputType = {
+  documentSize: number | null
 }
 
 export type EmployeeChangeRequestMinAggregateOutputType = {
@@ -42,6 +52,10 @@ export type EmployeeChangeRequestMinAggregateOutputType = {
   decidedByUserId: string | null
   decidedAt: Date | null
   decisionNote: string | null
+  documentStorageKey: string | null
+  documentFileName: string | null
+  documentMimeType: string | null
+  documentSize: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +72,10 @@ export type EmployeeChangeRequestMaxAggregateOutputType = {
   decidedByUserId: string | null
   decidedAt: Date | null
   decisionNote: string | null
+  documentStorageKey: string | null
+  documentFileName: string | null
+  documentMimeType: string | null
+  documentSize: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -76,11 +94,23 @@ export type EmployeeChangeRequestCountAggregateOutputType = {
   decidedByUserId: number
   decidedAt: number
   decisionNote: number
+  documentStorageKey: number
+  documentFileName: number
+  documentMimeType: number
+  documentSize: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type EmployeeChangeRequestAvgAggregateInputType = {
+  documentSize?: true
+}
+
+export type EmployeeChangeRequestSumAggregateInputType = {
+  documentSize?: true
+}
 
 export type EmployeeChangeRequestMinAggregateInputType = {
   id?: true
@@ -94,6 +124,10 @@ export type EmployeeChangeRequestMinAggregateInputType = {
   decidedByUserId?: true
   decidedAt?: true
   decisionNote?: true
+  documentStorageKey?: true
+  documentFileName?: true
+  documentMimeType?: true
+  documentSize?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -110,6 +144,10 @@ export type EmployeeChangeRequestMaxAggregateInputType = {
   decidedByUserId?: true
   decidedAt?: true
   decisionNote?: true
+  documentStorageKey?: true
+  documentFileName?: true
+  documentMimeType?: true
+  documentSize?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -128,6 +166,10 @@ export type EmployeeChangeRequestCountAggregateInputType = {
   decidedByUserId?: true
   decidedAt?: true
   decisionNote?: true
+  documentStorageKey?: true
+  documentFileName?: true
+  documentMimeType?: true
+  documentSize?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -171,6 +213,18 @@ export type EmployeeChangeRequestAggregateArgs<ExtArgs extends runtime.Types.Ext
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: EmployeeChangeRequestAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: EmployeeChangeRequestSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: EmployeeChangeRequestMinAggregateInputType
@@ -201,6 +255,8 @@ export type EmployeeChangeRequestGroupByArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   _count?: EmployeeChangeRequestCountAggregateInputType | true
+  _avg?: EmployeeChangeRequestAvgAggregateInputType
+  _sum?: EmployeeChangeRequestSumAggregateInputType
   _min?: EmployeeChangeRequestMinAggregateInputType
   _max?: EmployeeChangeRequestMaxAggregateInputType
 }
@@ -219,9 +275,15 @@ export type EmployeeChangeRequestGroupByOutputType = {
   decidedByUserId: string | null
   decidedAt: Date | null
   decisionNote: string | null
+  documentStorageKey: string | null
+  documentFileName: string | null
+  documentMimeType: string | null
+  documentSize: number | null
   createdAt: Date
   updatedAt: Date
   _count: EmployeeChangeRequestCountAggregateOutputType | null
+  _avg: EmployeeChangeRequestAvgAggregateOutputType | null
+  _sum: EmployeeChangeRequestSumAggregateOutputType | null
   _min: EmployeeChangeRequestMinAggregateOutputType | null
   _max: EmployeeChangeRequestMaxAggregateOutputType | null
 }
@@ -258,6 +320,10 @@ export type EmployeeChangeRequestWhereInput = {
   decidedByUserId?: Prisma.StringNullableFilter<"EmployeeChangeRequest"> | string | null
   decidedAt?: Prisma.DateTimeNullableFilter<"EmployeeChangeRequest"> | Date | string | null
   decisionNote?: Prisma.StringNullableFilter<"EmployeeChangeRequest"> | string | null
+  documentStorageKey?: Prisma.StringNullableFilter<"EmployeeChangeRequest"> | string | null
+  documentFileName?: Prisma.StringNullableFilter<"EmployeeChangeRequest"> | string | null
+  documentMimeType?: Prisma.StringNullableFilter<"EmployeeChangeRequest"> | string | null
+  documentSize?: Prisma.IntNullableFilter<"EmployeeChangeRequest"> | number | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeChangeRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeChangeRequest"> | Date | string
 }
@@ -276,6 +342,10 @@ export type EmployeeChangeRequestOrderByWithRelationInput = {
   decidedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   decidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   decisionNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentStorageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentFileName?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentMimeType?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentSize?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -297,6 +367,10 @@ export type EmployeeChangeRequestWhereUniqueInput = Prisma.AtLeast<{
   decidedByUserId?: Prisma.StringNullableFilter<"EmployeeChangeRequest"> | string | null
   decidedAt?: Prisma.DateTimeNullableFilter<"EmployeeChangeRequest"> | Date | string | null
   decisionNote?: Prisma.StringNullableFilter<"EmployeeChangeRequest"> | string | null
+  documentStorageKey?: Prisma.StringNullableFilter<"EmployeeChangeRequest"> | string | null
+  documentFileName?: Prisma.StringNullableFilter<"EmployeeChangeRequest"> | string | null
+  documentMimeType?: Prisma.StringNullableFilter<"EmployeeChangeRequest"> | string | null
+  documentSize?: Prisma.IntNullableFilter<"EmployeeChangeRequest"> | number | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeChangeRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeChangeRequest"> | Date | string
 }, "id">
@@ -315,11 +389,17 @@ export type EmployeeChangeRequestOrderByWithAggregationInput = {
   decidedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   decidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   decisionNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentStorageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentFileName?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentMimeType?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentSize?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EmployeeChangeRequestCountOrderByAggregateInput
+  _avg?: Prisma.EmployeeChangeRequestAvgOrderByAggregateInput
   _max?: Prisma.EmployeeChangeRequestMaxOrderByAggregateInput
   _min?: Prisma.EmployeeChangeRequestMinOrderByAggregateInput
+  _sum?: Prisma.EmployeeChangeRequestSumOrderByAggregateInput
 }
 
 export type EmployeeChangeRequestScalarWhereWithAggregatesInput = {
@@ -339,6 +419,10 @@ export type EmployeeChangeRequestScalarWhereWithAggregatesInput = {
   decidedByUserId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeChangeRequest"> | string | null
   decidedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeChangeRequest"> | Date | string | null
   decisionNote?: Prisma.StringNullableWithAggregatesFilter<"EmployeeChangeRequest"> | string | null
+  documentStorageKey?: Prisma.StringNullableWithAggregatesFilter<"EmployeeChangeRequest"> | string | null
+  documentFileName?: Prisma.StringNullableWithAggregatesFilter<"EmployeeChangeRequest"> | string | null
+  documentMimeType?: Prisma.StringNullableWithAggregatesFilter<"EmployeeChangeRequest"> | string | null
+  documentSize?: Prisma.IntNullableWithAggregatesFilter<"EmployeeChangeRequest"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeChangeRequest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeChangeRequest"> | Date | string
 }
@@ -357,6 +441,10 @@ export type EmployeeChangeRequestCreateInput = {
   decidedByUserId?: string | null
   decidedAt?: Date | string | null
   decisionNote?: string | null
+  documentStorageKey?: string | null
+  documentFileName?: string | null
+  documentMimeType?: string | null
+  documentSize?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -375,6 +463,10 @@ export type EmployeeChangeRequestUncheckedCreateInput = {
   decidedByUserId?: string | null
   decidedAt?: Date | string | null
   decisionNote?: string | null
+  documentStorageKey?: string | null
+  documentFileName?: string | null
+  documentMimeType?: string | null
+  documentSize?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -393,6 +485,10 @@ export type EmployeeChangeRequestUpdateInput = {
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -411,6 +507,10 @@ export type EmployeeChangeRequestUncheckedUpdateInput = {
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -429,6 +529,10 @@ export type EmployeeChangeRequestCreateManyInput = {
   decidedByUserId?: string | null
   decidedAt?: Date | string | null
   decisionNote?: string | null
+  documentStorageKey?: string | null
+  documentFileName?: string | null
+  documentMimeType?: string | null
+  documentSize?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -447,6 +551,10 @@ export type EmployeeChangeRequestUpdateManyMutationInput = {
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -465,6 +573,10 @@ export type EmployeeChangeRequestUncheckedUpdateManyInput = {
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -483,8 +595,16 @@ export type EmployeeChangeRequestCountOrderByAggregateInput = {
   decidedByUserId?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   decisionNote?: Prisma.SortOrder
+  documentStorageKey?: Prisma.SortOrder
+  documentFileName?: Prisma.SortOrder
+  documentMimeType?: Prisma.SortOrder
+  documentSize?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EmployeeChangeRequestAvgOrderByAggregateInput = {
+  documentSize?: Prisma.SortOrder
 }
 
 export type EmployeeChangeRequestMaxOrderByAggregateInput = {
@@ -499,6 +619,10 @@ export type EmployeeChangeRequestMaxOrderByAggregateInput = {
   decidedByUserId?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   decisionNote?: Prisma.SortOrder
+  documentStorageKey?: Prisma.SortOrder
+  documentFileName?: Prisma.SortOrder
+  documentMimeType?: Prisma.SortOrder
+  documentSize?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -515,8 +639,16 @@ export type EmployeeChangeRequestMinOrderByAggregateInput = {
   decidedByUserId?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   decisionNote?: Prisma.SortOrder
+  documentStorageKey?: Prisma.SortOrder
+  documentFileName?: Prisma.SortOrder
+  documentMimeType?: Prisma.SortOrder
+  documentSize?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EmployeeChangeRequestSumOrderByAggregateInput = {
+  documentSize?: Prisma.SortOrder
 }
 
 export type EnumEmployeeChangeRequestKindFieldUpdateOperationsInput = {
@@ -543,6 +675,10 @@ export type EmployeeChangeRequestSelect<ExtArgs extends runtime.Types.Extensions
   decidedByUserId?: boolean
   decidedAt?: boolean
   decisionNote?: boolean
+  documentStorageKey?: boolean
+  documentFileName?: boolean
+  documentMimeType?: boolean
+  documentSize?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["employeeChangeRequest"]>
@@ -561,6 +697,10 @@ export type EmployeeChangeRequestSelectCreateManyAndReturn<ExtArgs extends runti
   decidedByUserId?: boolean
   decidedAt?: boolean
   decisionNote?: boolean
+  documentStorageKey?: boolean
+  documentFileName?: boolean
+  documentMimeType?: boolean
+  documentSize?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["employeeChangeRequest"]>
@@ -579,6 +719,10 @@ export type EmployeeChangeRequestSelectUpdateManyAndReturn<ExtArgs extends runti
   decidedByUserId?: boolean
   decidedAt?: boolean
   decisionNote?: boolean
+  documentStorageKey?: boolean
+  documentFileName?: boolean
+  documentMimeType?: boolean
+  documentSize?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["employeeChangeRequest"]>
@@ -597,11 +741,15 @@ export type EmployeeChangeRequestSelectScalar = {
   decidedByUserId?: boolean
   decidedAt?: boolean
   decisionNote?: boolean
+  documentStorageKey?: boolean
+  documentFileName?: boolean
+  documentMimeType?: boolean
+  documentSize?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeChangeRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "kind" | "status" | "changes" | "previousValues" | "note" | "requestedByUserId" | "availableFrom" | "decidedByUserId" | "decidedAt" | "decisionNote" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeChangeRequest"]>
+export type EmployeeChangeRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "kind" | "status" | "changes" | "previousValues" | "note" | "requestedByUserId" | "availableFrom" | "decidedByUserId" | "decidedAt" | "decisionNote" | "documentStorageKey" | "documentFileName" | "documentMimeType" | "documentSize" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeChangeRequest"]>
 
 export type $EmployeeChangeRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "EmployeeChangeRequest"
@@ -623,6 +771,13 @@ export type $EmployeeChangeRequestPayload<ExtArgs extends runtime.Types.Extensio
     decidedByUserId: string | null
     decidedAt: Date | null
     decisionNote: string | null
+    /**
+     * Supporting document (bank changes: required, e.g. a bank letter or void cheque).
+     */
+    documentStorageKey: string | null
+    documentFileName: string | null
+    documentMimeType: string | null
+    documentSize: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["employeeChangeRequest"]>
@@ -1061,6 +1216,10 @@ export interface EmployeeChangeRequestFieldRefs {
   readonly decidedByUserId: Prisma.FieldRef<"EmployeeChangeRequest", 'String'>
   readonly decidedAt: Prisma.FieldRef<"EmployeeChangeRequest", 'DateTime'>
   readonly decisionNote: Prisma.FieldRef<"EmployeeChangeRequest", 'String'>
+  readonly documentStorageKey: Prisma.FieldRef<"EmployeeChangeRequest", 'String'>
+  readonly documentFileName: Prisma.FieldRef<"EmployeeChangeRequest", 'String'>
+  readonly documentMimeType: Prisma.FieldRef<"EmployeeChangeRequest", 'String'>
+  readonly documentSize: Prisma.FieldRef<"EmployeeChangeRequest", 'Int'>
   readonly createdAt: Prisma.FieldRef<"EmployeeChangeRequest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeChangeRequest", 'DateTime'>
 }

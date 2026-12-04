@@ -312,6 +312,36 @@ enum PerformanceAppraisalStatus {
   @@schema("hr")
 }
 
+enum AppraisalStage {
+  RATING
+  FINALISING
+  EMPLOYEE_REVIEW
+  QUERIED
+  SIGN_OFF
+  HR_REVIEW
+  GM_APPROVAL
+  APPROVED
+  CANCELLED
+
+  @@schema("hr")
+}
+
+enum AppraisalTemplateStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+
+  @@schema("hr")
+}
+
+enum AppraisalRoundStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+
+  @@schema("hr")
+}
+
 enum PerformanceRatingScale {
   ONE_TO_FIVE
   ONE_TO_TEN
@@ -720,6 +750,9 @@ model Organization {
 
   employeePriorEmploymentDocuments EmployeePriorEmploymentDocument[] @relation("EmployeePriorEmploymentDocumentOrganization")
   employeeProfilePhotos EmployeeProfilePhoto[]
+  appraisalTemplates    AppraisalTemplate[]
+  appraisalRounds       AppraisalRound[]
+  positionJobDescriptionFiles PositionJobDescriptionFile[]
 
   @@index([status])
   @@map("organizations")
@@ -1345,6 +1378,8 @@ model Position {
   /// Current assignments that override their seat’s default reports-to to this position.
   assignmentReportingOverrides EmployeeAssignment[] @relation("AssignmentReportingOverride")
   jobDescriptions          PositionJobDescription[]
+  /// Uploaded job description documents (PDF / Word), newest version current.
+  jobDescriptionFiles      PositionJobDescriptionFile[]
   userRoleGrants           UserRole[]
   defaultLeaveWorkflowProfile LeaveWorkflowProfile? @relation("PositionDefaultLeaveWorkflowProfile", fields: [defaultLeaveWorkflowProfileId], references: [id], onDelete: SetNull)
 
@@ -2278,6 +2313,54 @@ model PerformanceAppraisal {
   createdAt              DateTime                   @default(now())
   updatedAt              DateTime                   @updatedAt
 
+  // --- Appraisal rounds (v0.47.0). Null on older, job-description appraisals.
+  roundId                  String?
+  templateId               String?
+  /// Where a round appraisal is in its flow; null for older appraisals.
+  stage                    AppraisalStage?
+  /// The 1–5 point descriptions copied from the template.
+  ratingLabels             Json?
+  /// REPORTING_LINE (resolved) or HR_OVERRIDE.
+  supervisorSource         String?
+  supervisorOverrideReason String?
+  selfDueDate              DateTime?
+  supervisorDueDate        DateTime?
+  employeeSubmittedAt      DateTime?
+  supervisorSubmittedAt    DateTime?
+  finalisedAt              DateTime?
+  finalisedByUserId        String?
+  overallBand              String?
+  employeeAcceptedAt       DateTime?
+  queryReason              String?
+  queryRaisedAt            DateTime?
+  /// ADJUSTED or KEPT.
+  queryOutcome             String?
+  queryResponse            String?
+  queryAnsweredAt          DateTime?
+  employeeSignedName       String?
+  supervisorSignedName     String?
+  supervisorSignedAt       DateTime?
+  /// HR review and General Manager steps, resolved from Settings → Approval policies.
+  approvalRoute            Json?
+  hrReviewedByUserId       String?
+  hrReviewedAt             DateTime?
+  hrComment                String?
+  gmApproverUserId         String?
+  gmApprovedByUserId       String?
+  gmApprovedAt             DateTime?
+  gmComment                String?
+  returnedAt               DateTime?
+  returnedReason           String?
+  /// Goals for the next period (the development plan uses developmentPlan).
+  nextPeriodGoals          String?
+  lockedAt                 DateTime?
+  cancelledAt              DateTime?
+  cancelReason             String?
+  /// Last reminder sent, e.g. "self:3" (stage and days before due).
+  lastReminderKey          String?
+
+  round          AppraisalRound?                 @relation(fields: [roundId], references: [id], onDelete: SetNull)
+  template       AppraisalTemplate?              @relation(fields: [templateId], references: [id], onDelete: SetNull)
   employee       Employee                        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   assignment     EmployeeAssignment?             @relation(fields: [assignmentId], references: [id])
   jobDescription PositionJobDescription?         @relation(fields: [jobDescriptionId], references: [id])
@@ -2291,6 +2374,8 @@ model PerformanceAppraisal {
   @@index([status])
   @@index([periodStart, periodEnd])
   @@index([reviewDueDate])
+  @@index([roundId])
+  @@index([stage])
   @@map("performance_appraisals")
   @@schema("hr")
 }
@@ -2314,6 +2399,15 @@ model PerformanceAppraisalCriterion {
   evidence           String?
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
+
+  // --- Template questions (v0.47.0).
+  templateQuestionId String?
+  sectionTitle       String?
+  sectionWeight      Decimal?         @db.Decimal(7, 2)
+  sectionSortOrder   Int?
+  allowComment       Boolean          @default(true)
+  /// 70% supervisor + 30% employee, before the supervisor edits it.
+  suggestedRating    Decimal?         @db.Decimal(7, 2)
 
   appraisal PerformanceAppraisal @relation(fields: [appraisalId], references: [id], onDelete: Cascade)
 
@@ -2540,6 +2634,7 @@ model StoredFile {
   priorEmploymentDocuments EmployeePriorEmploymentDocument[]
   assetDocuments AssetDocument[]
   employeeProfilePhotos EmployeeProfilePhoto[]
+  positionJobDescriptionFiles PositionJobDescriptionFile[]
 
   @@unique([organizationId, storageKey])
   @@index([uploadedByUserId])
@@ -6498,4 +6593,122 @@ model ApprovalPolicyVersion {
   @@index([status, effectiveFrom])
   @@map("approval_policy_versions")
   @@schema("core")
+}
+
+/// HR's appraisal form: sections of questions rated 1–5.
+model AppraisalTemplate {
+  id                       String                  @id @default(cuid())
+  organizationId           String
+  name                     String
+  description              String?
+  status                   AppraisalTemplateStatus @default(DRAFT)
+  /// [{ value: 1..5, label, description }]
+  ratingLabels             Json
+  /// A comment is required with a rating of 1 or 5.
+  requireCommentAtExtremes Boolean                 @default(true)
+  createdByUserId          String?
+  createdAt                DateTime                @default(now())
+  updatedAt                DateTime                @updatedAt
+
+  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sections     AppraisalTemplateSection[]
+  rounds       AppraisalRound[]
+  appraisals   PerformanceAppraisal[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, status])
+  @@map("appraisal_templates")
+  @@schema("hr")
+}
+
+model AppraisalTemplateSection {
+  id          String   @id @default(cuid())
+  templateId  String
+  title       String
+  description String?
+  /// Relative weight among the template's sections.
+  weight      Decimal  @default(1) @db.Decimal(7, 2)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  template  AppraisalTemplate           @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  questions AppraisalTemplateQuestion[]
+
+  @@index([templateId])
+  @@map("appraisal_template_sections")
+  @@schema("hr")
+}
+
+model AppraisalTemplateQuestion {
+  id           String   @id @default(cuid())
+  sectionId    String
+  prompt       String
+  guidance     String?
+  /// Relative weight among the section's questions.
+  weight       Decimal  @default(1) @db.Decimal(7, 2)
+  allowComment Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  section AppraisalTemplateSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@index([sectionId])
+  @@map("appraisal_template_questions")
+  @@schema("hr")
+}
+
+/// One appraisal exercise: a template, a period and due dates, sent to staff.
+model AppraisalRound {
+  id                String               @id @default(cuid())
+  organizationId    String
+  title             String
+  periodStart       DateTime
+  periodEnd         DateTime
+  templateId        String
+  selfDueDate       DateTime
+  supervisorDueDate DateTime
+  /// When HR wants the whole round signed off.
+  completeByDate    DateTime?
+  status            AppraisalRoundStatus @default(OPEN)
+  /// Who it went to, in words ("All staff", "Finance department", "4 people").
+  audience          String
+  createdByUserId   String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  template     AppraisalTemplate      @relation(fields: [templateId], references: [id])
+  appraisals   PerformanceAppraisal[]
+
+  @@index([organizationId, status])
+  @@index([templateId])
+  @@map("appraisal_rounds")
+  @@schema("hr")
+}
+
+/// A position's job description as an uploaded document. Every upload is a
+/// new version; earlier versions are kept.
+model PositionJobDescriptionFile {
+  id               String   @id @default(cuid())
+  organizationId   String
+  positionId       String
+  versionNumber    Int
+  storedFileId     String
+  note             String?
+  isCurrent        Boolean  @default(false)
+  uploadedByUserId String?
+  uploadedAt       DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  position     Position     @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  storedFile   StoredFile   @relation(fields: [storedFileId], references: [id])
+
+  @@unique([positionId, versionNumber])
+  @@index([positionId, isCurrent])
+  @@index([organizationId])
+  @@index([storedFileId])
+  @@map("position_job_description_files")
+  @@schema("hr")
 }

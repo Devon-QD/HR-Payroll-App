@@ -169,6 +169,23 @@ function RouteBuilder({ config, onChange, data }: { config: PolicyConfig; onChan
       </div>
     );
   }
+  if (config.type === "appraisal") {
+    const keep = (next: RouteStep, previous: RouteStep) =>
+      next.assigneeKind === "CAPABILITY" && !next.capabilityCode ? { ...next, capabilityCode: previous.capabilityCode ?? "people.manage" } : next;
+    return (
+      <div className="space-y-3 rounded-lg border border-border bg-card p-3 text-sm" data-testid="appraisal-route">
+        <p className="text-xs text-muted-foreground">
+          1. The employee and their supervisor rate (blind); the supervisor sets the final ratings. 2. The employee accepts or queries, and
+          both sign (fixed).
+        </p>
+        <p className="font-semibold text-heading">3. HR review</p>
+        <StepEditor step={config.hrReviewer} index={0} data={data} kinds={["CAPABILITY", "POSITION"]} onChange={(next) => onChange({ ...config, hrReviewer: keep(next, config.hrReviewer) })} />
+        <p className="font-semibold text-heading">4. Final approval</p>
+        <StepEditor step={config.finalApprover} index={1} data={data} kinds={["CAPABILITY", "POSITION"]} onChange={(next) => onChange({ ...config, finalApprover: keep(next, config.finalApprover) })} />
+        <p className="text-xs text-muted-foreground">Once approved the appraisal is locked and a printable copy is on the employee file.</p>
+      </div>
+    );
+  }
   if (config.type === "payroll") {
     return (
       <div className="space-y-3 rounded-lg border border-border bg-card p-3 text-sm" data-testid="payroll-route">

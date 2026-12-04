@@ -38,7 +38,6 @@ const RAW_PALETTE_ALLOWANCE: Record<string, number> = {
   // print documents
   "src/modules/payroll/components/annual-paye-projection-print-document.tsx": 17,
   "src/modules/reports/components/report-print-table.tsx": 9,
-  "src/modules/hr/components/job-description-document-view.tsx": 8,
   "src/modules/payroll/components/print/payroll-report-print-content.tsx": 7,
   "src/modules/payroll/components/print/pay-run-paysheet-print-content.tsx": 6,
   "src/modules/reports/components/report-print-view.tsx": 5,

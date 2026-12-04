@@ -59,6 +59,11 @@ export default async function MyAppraisalDetailPage({
     notFound();
   }
 
+  // Round appraisals have their own page (confidential, role-aware).
+  if (appraisal.roundStage) {
+    redirect(`/appraisals/${appraisal.id}`);
+  }
+
   const aclActor = {
     userId: capabilities.userId,
     employeeId: capabilities.employeeId,

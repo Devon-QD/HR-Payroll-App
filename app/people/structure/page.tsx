@@ -5,6 +5,7 @@ import { PeopleOrganizationWorkspace } from "@/src/modules/hr/components/people-
 import { getOrganizationCover } from "@/src/modules/hr/data/get-organization-cover";
 import { getLeaveRoutingPreviewForPosition } from "@/src/modules/hr/data/get-leave-routing-preview";
 import { getOrganizationChart } from "@/src/modules/hr/data/get-organization-chart";
+import { getCurrentJobDescriptionFiles } from "@/src/modules/hr/data/get-position-job-description-files";
 import { getPeopleStructure } from "@/src/modules/hr/data/get-people-structure";
 import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
 import { buildOrganizationHierarchyHealth } from "@/src/modules/hr/lib/organization-hierarchy-health";
@@ -69,6 +70,9 @@ export default async function PeopleStructurePage({
       ? await getLeaveRoutingPreviewForPosition(initialSelection.positionId)
       : null;
   const canManage = capabilities.can("people.manage");
+  const jobDescriptions = Object.fromEntries(
+    await getCurrentJobDescriptionFiles(departments.flatMap((department) => department.positions.map((position) => position.id))),
+  );
 
   return (
     <PeopleOrganizationWorkspace
@@ -80,6 +84,7 @@ export default async function PeopleStructurePage({
       hierarchyHealth={hierarchyHealth}
       coverDirectory={coverDirectory ?? EMPTY_COVER_DIRECTORY}
       leaveRoutingPreview={leaveRoutingPreview}
+      jobDescriptions={jobDescriptions}
     />
   );
 }

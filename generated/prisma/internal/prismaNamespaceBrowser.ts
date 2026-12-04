@@ -69,6 +69,7 @@ export const ModelName = {
   ReferenceDataValue: 'ReferenceDataValue',
   FeatureControl: 'FeatureControl',
   DomainSetting: 'DomainSetting',
+  BackupRun: 'BackupRun',
   NumberingSequence: 'NumberingSequence',
   ModuleStatus: 'ModuleStatus',
   Department: 'Department',
@@ -166,6 +167,9 @@ export const ModelName = {
   WorkflowEvent: 'WorkflowEvent',
   WorkflowDelegation: 'WorkflowDelegation',
   WorkflowApproverOverride: 'WorkflowApproverOverride',
+  WorkflowBackupApprover: 'WorkflowBackupApprover',
+  ExpenseCategory: 'ExpenseCategory',
+  ExpenseClaim: 'ExpenseClaim',
   Announcement: 'Announcement',
   AnnouncementVersion: 'AnnouncementVersion',
   AnnouncementAttachment: 'AnnouncementAttachment',
@@ -188,7 +192,19 @@ export const ModelName = {
   RecordDraft: 'RecordDraft',
   RecordComment: 'RecordComment',
   AssetCountSnapshot: 'AssetCountSnapshot',
-  SystemHealthCheck: 'SystemHealthCheck'
+  SystemHealthCheck: 'SystemHealthCheck',
+  Policy: 'Policy',
+  PolicyVersion: 'PolicyVersion',
+  PolicySignature: 'PolicySignature',
+  EmploymentContractSignature: 'EmploymentContractSignature',
+  EmployeeCase: 'EmployeeCase',
+  EmployeeCaseEntry: 'EmployeeCaseEntry',
+  ApprovalPolicyVersion: 'ApprovalPolicyVersion',
+  AppraisalTemplate: 'AppraisalTemplate',
+  AppraisalTemplateSection: 'AppraisalTemplateSection',
+  AppraisalTemplateQuestion: 'AppraisalTemplateQuestion',
+  AppraisalRound: 'AppraisalRound',
+  PositionJobDescriptionFile: 'PositionJobDescriptionFile'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -513,6 +529,27 @@ export const DomainSettingScalarFieldEnum = {
 export type DomainSettingScalarFieldEnum = (typeof DomainSettingScalarFieldEnum)[keyof typeof DomainSettingScalarFieldEnum]
 
 
+export const BackupRunScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  trigger: 'trigger',
+  status: 'status',
+  requestedByUserId: 'requestedByUserId',
+  requestedAt: 'requestedAt',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  fileName: 'fileName',
+  bytes: 'bytes',
+  usbState: 'usbState',
+  networkState: 'networkState',
+  detail: 'detail',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BackupRunScalarFieldEnum = (typeof BackupRunScalarFieldEnum)[keyof typeof BackupRunScalarFieldEnum]
+
+
 export const NumberingSequenceScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -718,6 +755,7 @@ export const LeaveTypeScalarFieldEnum = {
   carryForwardAllowed: 'carryForwardAllowed',
   carryForwardLimit: 'carryForwardLimit',
   carryForwardExpiryDays: 'carryForwardExpiryDays',
+  leaveYearBasis: 'leaveYearBasis',
   colour: 'colour',
   sortOrder: 'sortOrder',
   isSystem: 'isSystem',
@@ -770,6 +808,7 @@ export const EmployeeLeaveBalanceScalarFieldEnum = {
   taken: 'taken',
   expired: 'expired',
   availableBalance: 'availableBalance',
+  leaveYearBasis: 'leaveYearBasis',
   lastCalculatedAt: 'lastCalculatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1133,7 +1172,44 @@ export const PerformanceAppraisalScalarFieldEnum = {
   supervisorReviewedAt: 'supervisorReviewedAt',
   completedAt: 'completedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  roundId: 'roundId',
+  templateId: 'templateId',
+  stage: 'stage',
+  ratingLabels: 'ratingLabels',
+  supervisorSource: 'supervisorSource',
+  supervisorOverrideReason: 'supervisorOverrideReason',
+  selfDueDate: 'selfDueDate',
+  supervisorDueDate: 'supervisorDueDate',
+  employeeSubmittedAt: 'employeeSubmittedAt',
+  supervisorSubmittedAt: 'supervisorSubmittedAt',
+  finalisedAt: 'finalisedAt',
+  finalisedByUserId: 'finalisedByUserId',
+  overallBand: 'overallBand',
+  employeeAcceptedAt: 'employeeAcceptedAt',
+  queryReason: 'queryReason',
+  queryRaisedAt: 'queryRaisedAt',
+  queryOutcome: 'queryOutcome',
+  queryResponse: 'queryResponse',
+  queryAnsweredAt: 'queryAnsweredAt',
+  employeeSignedName: 'employeeSignedName',
+  supervisorSignedName: 'supervisorSignedName',
+  supervisorSignedAt: 'supervisorSignedAt',
+  approvalRoute: 'approvalRoute',
+  hrReviewedByUserId: 'hrReviewedByUserId',
+  hrReviewedAt: 'hrReviewedAt',
+  hrComment: 'hrComment',
+  gmApproverUserId: 'gmApproverUserId',
+  gmApprovedByUserId: 'gmApprovedByUserId',
+  gmApprovedAt: 'gmApprovedAt',
+  gmComment: 'gmComment',
+  returnedAt: 'returnedAt',
+  returnedReason: 'returnedReason',
+  nextPeriodGoals: 'nextPeriodGoals',
+  lockedAt: 'lockedAt',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  lastReminderKey: 'lastReminderKey'
 } as const
 
 export type PerformanceAppraisalScalarFieldEnum = (typeof PerformanceAppraisalScalarFieldEnum)[keyof typeof PerformanceAppraisalScalarFieldEnum]
@@ -1157,7 +1233,13 @@ export const PerformanceAppraisalCriterionScalarFieldEnum = {
   supervisorComments: 'supervisorComments',
   evidence: 'evidence',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  templateQuestionId: 'templateQuestionId',
+  sectionTitle: 'sectionTitle',
+  sectionWeight: 'sectionWeight',
+  sectionSortOrder: 'sectionSortOrder',
+  allowComment: 'allowComment',
+  suggestedRating: 'suggestedRating'
 } as const
 
 export type PerformanceAppraisalCriterionScalarFieldEnum = (typeof PerformanceAppraisalCriterionScalarFieldEnum)[keyof typeof PerformanceAppraisalCriterionScalarFieldEnum]
@@ -2733,6 +2815,70 @@ export const WorkflowApproverOverrideScalarFieldEnum = {
 export type WorkflowApproverOverrideScalarFieldEnum = (typeof WorkflowApproverOverrideScalarFieldEnum)[keyof typeof WorkflowApproverOverrideScalarFieldEnum]
 
 
+export const WorkflowBackupApproverScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  subjectEmployeeId: 'subjectEmployeeId',
+  backupUserId: 'backupUserId',
+  workflowKey: 'workflowKey',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  revokedAt: 'revokedAt',
+  revokedByUserId: 'revokedByUserId'
+} as const
+
+export type WorkflowBackupApproverScalarFieldEnum = (typeof WorkflowBackupApproverScalarFieldEnum)[keyof typeof WorkflowBackupApproverScalarFieldEnum]
+
+
+export const ExpenseCategoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  limitAmount: 'limitAmount',
+  receiptRequiredAbove: 'receiptRequiredAbove',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseCategoryScalarFieldEnum = (typeof ExpenseCategoryScalarFieldEnum)[keyof typeof ExpenseCategoryScalarFieldEnum]
+
+
+export const ExpenseClaimScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  claimNumber: 'claimNumber',
+  employeeId: 'employeeId',
+  categoryId: 'categoryId',
+  amount: 'amount',
+  incurredOn: 'incurredOn',
+  description: 'description',
+  status: 'status',
+  approverUserId: 'approverUserId',
+  routeNote: 'routeNote',
+  submittedAt: 'submittedAt',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  decisionNote: 'decisionNote',
+  payRunId: 'payRunId',
+  payrollLineItemId: 'payrollLineItemId',
+  paidAt: 'paidAt',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  deleteReason: 'deleteReason',
+  receiptStorageKey: 'receiptStorageKey',
+  receiptFileName: 'receiptFileName',
+  receiptMimeType: 'receiptMimeType',
+  receiptSize: 'receiptSize',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseClaimScalarFieldEnum = (typeof ExpenseClaimScalarFieldEnum)[keyof typeof ExpenseClaimScalarFieldEnum]
+
+
 export const AnnouncementScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -2893,6 +3039,9 @@ export const HelpDeskTicketScalarFieldEnum = {
   closedAt: 'closedAt',
   closeReason: 'closeReason',
   reopenCount: 'reopenCount',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  deleteReason: 'deleteReason',
   lastActivityAt: 'lastActivityAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3016,6 +3165,10 @@ export const EmployeeChangeRequestScalarFieldEnum = {
   decidedByUserId: 'decidedByUserId',
   decidedAt: 'decidedAt',
   decisionNote: 'decisionNote',
+  documentStorageKey: 'documentStorageKey',
+  documentFileName: 'documentFileName',
+  documentMimeType: 'documentMimeType',
+  documentSize: 'documentSize',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3089,6 +3242,236 @@ export const SystemHealthCheckScalarFieldEnum = {
 } as const
 
 export type SystemHealthCheckScalarFieldEnum = (typeof SystemHealthCheckScalarFieldEnum)[keyof typeof SystemHealthCheckScalarFieldEnum]
+
+
+export const PolicyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  title: 'title',
+  summary: 'summary',
+  status: 'status',
+  audienceKind: 'audienceKind',
+  audienceIds: 'audienceIds',
+  signBy: 'signBy',
+  currentVersion: 'currentVersion',
+  signBaselineVersion: 'signBaselineVersion',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  archivedAt: 'archivedAt',
+  archivedByUserId: 'archivedByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  deleteReason: 'deleteReason'
+} as const
+
+export type PolicyScalarFieldEnum = (typeof PolicyScalarFieldEnum)[keyof typeof PolicyScalarFieldEnum]
+
+
+export const PolicyVersionScalarFieldEnum = {
+  id: 'id',
+  policyId: 'policyId',
+  version: 'version',
+  changeNote: 'changeNote',
+  asksAgain: 'asksAgain',
+  fileStorageKey: 'fileStorageKey',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  sha256: 'sha256',
+  publishedAt: 'publishedAt',
+  publishedByUserId: 'publishedByUserId'
+} as const
+
+export type PolicyVersionScalarFieldEnum = (typeof PolicyVersionScalarFieldEnum)[keyof typeof PolicyVersionScalarFieldEnum]
+
+
+export const PolicySignatureScalarFieldEnum = {
+  id: 'id',
+  policyId: 'policyId',
+  policyVersionId: 'policyVersionId',
+  version: 'version',
+  employeeId: 'employeeId',
+  userId: 'userId',
+  signedName: 'signedName',
+  signedAt: 'signedAt',
+  documentSha256: 'documentSha256',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent'
+} as const
+
+export type PolicySignatureScalarFieldEnum = (typeof PolicySignatureScalarFieldEnum)[keyof typeof PolicySignatureScalarFieldEnum]
+
+
+export const EmploymentContractSignatureScalarFieldEnum = {
+  id: 'id',
+  contractId: 'contractId',
+  party: 'party',
+  userId: 'userId',
+  signedName: 'signedName',
+  onBehalf: 'onBehalf',
+  signedAt: 'signedAt',
+  documentSha256: 'documentSha256',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent'
+} as const
+
+export type EmploymentContractSignatureScalarFieldEnum = (typeof EmploymentContractSignatureScalarFieldEnum)[keyof typeof EmploymentContractSignatureScalarFieldEnum]
+
+
+export const EmployeeCaseScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  caseNumber: 'caseNumber',
+  type: 'type',
+  stage: 'stage',
+  employeeId: 'employeeId',
+  respondentEmployeeId: 'respondentEmployeeId',
+  category: 'category',
+  severity: 'severity',
+  summary: 'summary',
+  details: 'details',
+  incidentDate: 'incidentDate',
+  handlerUserId: 'handlerUserId',
+  hearingAt: 'hearingAt',
+  outcome: 'outcome',
+  outcomeNote: 'outcomeNote',
+  outcomeAt: 'outcomeAt',
+  warningExpiresOn: 'warningExpiresOn',
+  appealedAt: 'appealedAt',
+  appealReason: 'appealReason',
+  appealResult: 'appealResult',
+  appealNote: 'appealNote',
+  appealDecidedAt: 'appealDecidedAt',
+  employeeNotifiedAt: 'employeeNotifiedAt',
+  closedAt: 'closedAt',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  deleteReason: 'deleteReason',
+  sourceTicketId: 'sourceTicketId',
+  raisedByUserId: 'raisedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeCaseScalarFieldEnum = (typeof EmployeeCaseScalarFieldEnum)[keyof typeof EmployeeCaseScalarFieldEnum]
+
+
+export const EmployeeCaseEntryScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  kind: 'kind',
+  body: 'body',
+  occurredAt: 'occurredAt',
+  sharedWithEmployee: 'sharedWithEmployee',
+  authorUserId: 'authorUserId',
+  fileStorageKey: 'fileStorageKey',
+  fileName: 'fileName',
+  fileMimeType: 'fileMimeType',
+  fileSize: 'fileSize',
+  createdAt: 'createdAt'
+} as const
+
+export type EmployeeCaseEntryScalarFieldEnum = (typeof EmployeeCaseEntryScalarFieldEnum)[keyof typeof EmployeeCaseEntryScalarFieldEnum]
+
+
+export const ApprovalPolicyVersionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  processKey: 'processKey',
+  version: 'version',
+  status: 'status',
+  config: 'config',
+  changeNote: 'changeNote',
+  effectiveFrom: 'effectiveFrom',
+  createdByUserId: 'createdByUserId',
+  activatedByUserId: 'activatedByUserId',
+  activatedAt: 'activatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ApprovalPolicyVersionScalarFieldEnum = (typeof ApprovalPolicyVersionScalarFieldEnum)[keyof typeof ApprovalPolicyVersionScalarFieldEnum]
+
+
+export const AppraisalTemplateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  description: 'description',
+  status: 'status',
+  ratingLabels: 'ratingLabels',
+  requireCommentAtExtremes: 'requireCommentAtExtremes',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalTemplateScalarFieldEnum = (typeof AppraisalTemplateScalarFieldEnum)[keyof typeof AppraisalTemplateScalarFieldEnum]
+
+
+export const AppraisalTemplateSectionScalarFieldEnum = {
+  id: 'id',
+  templateId: 'templateId',
+  title: 'title',
+  description: 'description',
+  weight: 'weight',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalTemplateSectionScalarFieldEnum = (typeof AppraisalTemplateSectionScalarFieldEnum)[keyof typeof AppraisalTemplateSectionScalarFieldEnum]
+
+
+export const AppraisalTemplateQuestionScalarFieldEnum = {
+  id: 'id',
+  sectionId: 'sectionId',
+  prompt: 'prompt',
+  guidance: 'guidance',
+  weight: 'weight',
+  allowComment: 'allowComment',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalTemplateQuestionScalarFieldEnum = (typeof AppraisalTemplateQuestionScalarFieldEnum)[keyof typeof AppraisalTemplateQuestionScalarFieldEnum]
+
+
+export const AppraisalRoundScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  title: 'title',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  templateId: 'templateId',
+  selfDueDate: 'selfDueDate',
+  supervisorDueDate: 'supervisorDueDate',
+  completeByDate: 'completeByDate',
+  status: 'status',
+  audience: 'audience',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppraisalRoundScalarFieldEnum = (typeof AppraisalRoundScalarFieldEnum)[keyof typeof AppraisalRoundScalarFieldEnum]
+
+
+export const PositionJobDescriptionFileScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  positionId: 'positionId',
+  versionNumber: 'versionNumber',
+  storedFileId: 'storedFileId',
+  note: 'note',
+  isCurrent: 'isCurrent',
+  uploadedByUserId: 'uploadedByUserId',
+  uploadedAt: 'uploadedAt'
+} as const
+
+export type PositionJobDescriptionFileScalarFieldEnum = (typeof PositionJobDescriptionFileScalarFieldEnum)[keyof typeof PositionJobDescriptionFileScalarFieldEnum]
 
 
 export const SortOrder = {

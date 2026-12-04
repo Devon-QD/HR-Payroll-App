@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   CheckCircle2,
   Pencil,
@@ -57,6 +57,11 @@ export default async function PerformanceAppraisalPage({
 
   if (!appraisal) {
     notFound();
+  }
+
+  // Round appraisals have their own page (confidential, role-aware).
+  if (appraisal.roundStage) {
+    redirect(`/appraisals/${appraisal.id}`);
   }
 
   const editable =

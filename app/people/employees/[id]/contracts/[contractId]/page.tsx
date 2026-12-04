@@ -26,7 +26,6 @@ import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { ContractVersionHistoryTabs } from "@/src/modules/hr/components/contract-version-history-tabs";
 import { EmploymentContractDetailActions } from "@/src/modules/hr/components/employment-contract-detail-actions";
 import { EmploymentContractLifecyclePanel } from "@/src/modules/hr/components/employment-contract-lifecycle-panel";
-import { JobDescriptionAttachForm } from "@/src/modules/hr/components/job-description-attach-form";
 import { ContractGratuityPanel } from "@/src/modules/hr/components/contract-gratuity-panel";
 import { ContractLeaveYearSummary } from "@/src/modules/hr/components/contract-leave-year-summary";
 import { ContractStoredFileVersionHistory } from "@/src/modules/hr/components/stored-file-version-history";
@@ -35,8 +34,6 @@ import {
   getEmploymentContractProfile,
 } from "@/src/modules/hr/data/get-employment-contracts";
 import { getStoredFileVersionChain } from "@/src/modules/hr/lib/stored-file-version-chain";
-import { getAttachableJobDescriptions } from "@/src/modules/hr/data/get-job-descriptions";
-import { formatJobDescriptionOptionLabel } from "@/src/modules/hr/lib/attached-job-description";
 import { canEditEmploymentContractInPlace } from "@/src/modules/hr/lib/can-edit-employment-contract-in-place";
 import {
   resolveProbationStatus,
@@ -111,16 +108,6 @@ export default async function EmploymentContractPage({
   }
 
   const documentVersions = await getStoredFileVersionChain(contract.storedFileId);
-
-  const jobDescriptions = await getAttachableJobDescriptions(
-    contract.jobDescriptionId ? [contract.jobDescriptionId] : [],
-  );
-  const attachedJobDescription = jobDescriptions.find(
-    (option) => option.id === contract.jobDescriptionId,
-  );
-  const attachedJobDescriptionLabel = attachedJobDescription
-    ? formatJobDescriptionOptionLabel(attachedJobDescription)
-    : "No job description attached";
 
   const compensation = await calculateContractCompensation(contract);
   const gratuitySettlement = contract.gratuityEligible
@@ -378,28 +365,10 @@ export default async function EmploymentContractPage({
       <CalmCard icon={ScrollText} title="Contract">
         <DetailList>
           <DetailItem label="Contract action" value={label(contract.changeType)} />
-          <DetailItem label="Job description" value={attachedJobDescriptionLabel} />
+          <DetailItem label="Job title" value={contract.jobTitle} />
           <DetailItem label="Document reference" value={contract.documentReference} />
           <DetailItem label="Notes" value={contract.notes} span="full" />
         </DetailList>
-        {access.canManage ? (
-          // Facts read first; editing sits in a clearly labelled disclosure.
-          <details className="mt-4 rounded-lg border border-border px-4 py-3">
-            <summary className="cursor-pointer text-sm font-medium">
-              Change job description
-            </summary>
-            <div className="mt-3">
-              <JobDescriptionAttachForm
-                employeeId={id}
-                contractId={contract.id}
-                currentJobDescriptionId={contract.jobDescriptionId}
-                positionId={contract.positionId}
-                currentJobTitle={contract.jobTitle}
-                options={jobDescriptions}
-              />
-            </div>
-          </details>
-        ) : null}
         <SpanBar
           start={contract.startDate}
           end={contract.endDate}

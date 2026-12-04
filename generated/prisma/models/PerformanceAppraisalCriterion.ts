@@ -33,6 +33,9 @@ export type PerformanceAppraisalCriterionAvgAggregateOutputType = {
   supervisorRating: runtime.Decimal | null
   finalRating: runtime.Decimal | null
   weightedScore: runtime.Decimal | null
+  sectionWeight: runtime.Decimal | null
+  sectionSortOrder: number | null
+  suggestedRating: runtime.Decimal | null
 }
 
 export type PerformanceAppraisalCriterionSumAggregateOutputType = {
@@ -42,6 +45,9 @@ export type PerformanceAppraisalCriterionSumAggregateOutputType = {
   supervisorRating: runtime.Decimal | null
   finalRating: runtime.Decimal | null
   weightedScore: runtime.Decimal | null
+  sectionWeight: runtime.Decimal | null
+  sectionSortOrder: number | null
+  suggestedRating: runtime.Decimal | null
 }
 
 export type PerformanceAppraisalCriterionMinAggregateOutputType = {
@@ -63,6 +69,12 @@ export type PerformanceAppraisalCriterionMinAggregateOutputType = {
   evidence: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  templateQuestionId: string | null
+  sectionTitle: string | null
+  sectionWeight: runtime.Decimal | null
+  sectionSortOrder: number | null
+  allowComment: boolean | null
+  suggestedRating: runtime.Decimal | null
 }
 
 export type PerformanceAppraisalCriterionMaxAggregateOutputType = {
@@ -84,6 +96,12 @@ export type PerformanceAppraisalCriterionMaxAggregateOutputType = {
   evidence: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  templateQuestionId: string | null
+  sectionTitle: string | null
+  sectionWeight: runtime.Decimal | null
+  sectionSortOrder: number | null
+  allowComment: boolean | null
+  suggestedRating: runtime.Decimal | null
 }
 
 export type PerformanceAppraisalCriterionCountAggregateOutputType = {
@@ -105,6 +123,12 @@ export type PerformanceAppraisalCriterionCountAggregateOutputType = {
   evidence: number
   createdAt: number
   updatedAt: number
+  templateQuestionId: number
+  sectionTitle: number
+  sectionWeight: number
+  sectionSortOrder: number
+  allowComment: number
+  suggestedRating: number
   _all: number
 }
 
@@ -116,6 +140,9 @@ export type PerformanceAppraisalCriterionAvgAggregateInputType = {
   supervisorRating?: true
   finalRating?: true
   weightedScore?: true
+  sectionWeight?: true
+  sectionSortOrder?: true
+  suggestedRating?: true
 }
 
 export type PerformanceAppraisalCriterionSumAggregateInputType = {
@@ -125,6 +152,9 @@ export type PerformanceAppraisalCriterionSumAggregateInputType = {
   supervisorRating?: true
   finalRating?: true
   weightedScore?: true
+  sectionWeight?: true
+  sectionSortOrder?: true
+  suggestedRating?: true
 }
 
 export type PerformanceAppraisalCriterionMinAggregateInputType = {
@@ -146,6 +176,12 @@ export type PerformanceAppraisalCriterionMinAggregateInputType = {
   evidence?: true
   createdAt?: true
   updatedAt?: true
+  templateQuestionId?: true
+  sectionTitle?: true
+  sectionWeight?: true
+  sectionSortOrder?: true
+  allowComment?: true
+  suggestedRating?: true
 }
 
 export type PerformanceAppraisalCriterionMaxAggregateInputType = {
@@ -167,6 +203,12 @@ export type PerformanceAppraisalCriterionMaxAggregateInputType = {
   evidence?: true
   createdAt?: true
   updatedAt?: true
+  templateQuestionId?: true
+  sectionTitle?: true
+  sectionWeight?: true
+  sectionSortOrder?: true
+  allowComment?: true
+  suggestedRating?: true
 }
 
 export type PerformanceAppraisalCriterionCountAggregateInputType = {
@@ -188,6 +230,12 @@ export type PerformanceAppraisalCriterionCountAggregateInputType = {
   evidence?: true
   createdAt?: true
   updatedAt?: true
+  templateQuestionId?: true
+  sectionTitle?: true
+  sectionWeight?: true
+  sectionSortOrder?: true
+  allowComment?: true
+  suggestedRating?: true
   _all?: true
 }
 
@@ -296,6 +344,12 @@ export type PerformanceAppraisalCriterionGroupByOutputType = {
   evidence: string | null
   createdAt: Date
   updatedAt: Date
+  templateQuestionId: string | null
+  sectionTitle: string | null
+  sectionWeight: runtime.Decimal | null
+  sectionSortOrder: number | null
+  allowComment: boolean
+  suggestedRating: runtime.Decimal | null
   _count: PerformanceAppraisalCriterionCountAggregateOutputType | null
   _avg: PerformanceAppraisalCriterionAvgAggregateOutputType | null
   _sum: PerformanceAppraisalCriterionSumAggregateOutputType | null
@@ -340,6 +394,12 @@ export type PerformanceAppraisalCriterionWhereInput = {
   evidence?: Prisma.StringNullableFilter<"PerformanceAppraisalCriterion"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PerformanceAppraisalCriterion"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PerformanceAppraisalCriterion"> | Date | string
+  templateQuestionId?: Prisma.StringNullableFilter<"PerformanceAppraisalCriterion"> | string | null
+  sectionTitle?: Prisma.StringNullableFilter<"PerformanceAppraisalCriterion"> | string | null
+  sectionWeight?: Prisma.DecimalNullableFilter<"PerformanceAppraisalCriterion"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.IntNullableFilter<"PerformanceAppraisalCriterion"> | number | null
+  allowComment?: Prisma.BoolFilter<"PerformanceAppraisalCriterion"> | boolean
+  suggestedRating?: Prisma.DecimalNullableFilter<"PerformanceAppraisalCriterion"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   appraisal?: Prisma.XOR<Prisma.PerformanceAppraisalScalarRelationFilter, Prisma.PerformanceAppraisalWhereInput>
 }
 
@@ -362,6 +422,12 @@ export type PerformanceAppraisalCriterionOrderByWithRelationInput = {
   evidence?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  templateQuestionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  sectionTitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  sectionWeight?: Prisma.SortOrderInput | Prisma.SortOrder
+  sectionSortOrder?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowComment?: Prisma.SortOrder
+  suggestedRating?: Prisma.SortOrderInput | Prisma.SortOrder
   appraisal?: Prisma.PerformanceAppraisalOrderByWithRelationInput
 }
 
@@ -387,6 +453,12 @@ export type PerformanceAppraisalCriterionWhereUniqueInput = Prisma.AtLeast<{
   evidence?: Prisma.StringNullableFilter<"PerformanceAppraisalCriterion"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PerformanceAppraisalCriterion"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PerformanceAppraisalCriterion"> | Date | string
+  templateQuestionId?: Prisma.StringNullableFilter<"PerformanceAppraisalCriterion"> | string | null
+  sectionTitle?: Prisma.StringNullableFilter<"PerformanceAppraisalCriterion"> | string | null
+  sectionWeight?: Prisma.DecimalNullableFilter<"PerformanceAppraisalCriterion"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.IntNullableFilter<"PerformanceAppraisalCriterion"> | number | null
+  allowComment?: Prisma.BoolFilter<"PerformanceAppraisalCriterion"> | boolean
+  suggestedRating?: Prisma.DecimalNullableFilter<"PerformanceAppraisalCriterion"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   appraisal?: Prisma.XOR<Prisma.PerformanceAppraisalScalarRelationFilter, Prisma.PerformanceAppraisalWhereInput>
 }, "id">
 
@@ -409,6 +481,12 @@ export type PerformanceAppraisalCriterionOrderByWithAggregationInput = {
   evidence?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  templateQuestionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  sectionTitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  sectionWeight?: Prisma.SortOrderInput | Prisma.SortOrder
+  sectionSortOrder?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowComment?: Prisma.SortOrder
+  suggestedRating?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PerformanceAppraisalCriterionCountOrderByAggregateInput
   _avg?: Prisma.PerformanceAppraisalCriterionAvgOrderByAggregateInput
   _max?: Prisma.PerformanceAppraisalCriterionMaxOrderByAggregateInput
@@ -438,6 +516,12 @@ export type PerformanceAppraisalCriterionScalarWhereWithAggregatesInput = {
   evidence?: Prisma.StringNullableWithAggregatesFilter<"PerformanceAppraisalCriterion"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PerformanceAppraisalCriterion"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PerformanceAppraisalCriterion"> | Date | string
+  templateQuestionId?: Prisma.StringNullableWithAggregatesFilter<"PerformanceAppraisalCriterion"> | string | null
+  sectionTitle?: Prisma.StringNullableWithAggregatesFilter<"PerformanceAppraisalCriterion"> | string | null
+  sectionWeight?: Prisma.DecimalNullableWithAggregatesFilter<"PerformanceAppraisalCriterion"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.IntNullableWithAggregatesFilter<"PerformanceAppraisalCriterion"> | number | null
+  allowComment?: Prisma.BoolWithAggregatesFilter<"PerformanceAppraisalCriterion"> | boolean
+  suggestedRating?: Prisma.DecimalNullableWithAggregatesFilter<"PerformanceAppraisalCriterion"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionCreateInput = {
@@ -458,6 +542,12 @@ export type PerformanceAppraisalCriterionCreateInput = {
   evidence?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  templateQuestionId?: string | null
+  sectionTitle?: string | null
+  sectionWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: number | null
+  allowComment?: boolean
+  suggestedRating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   appraisal: Prisma.PerformanceAppraisalCreateNestedOneWithoutCriteriaInput
 }
 
@@ -480,6 +570,12 @@ export type PerformanceAppraisalCriterionUncheckedCreateInput = {
   evidence?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  templateQuestionId?: string | null
+  sectionTitle?: string | null
+  sectionWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: number | null
+  allowComment?: boolean
+  suggestedRating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionUpdateInput = {
@@ -500,6 +596,12 @@ export type PerformanceAppraisalCriterionUpdateInput = {
   evidence?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  templateQuestionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowComment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suggestedRating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   appraisal?: Prisma.PerformanceAppraisalUpdateOneRequiredWithoutCriteriaNestedInput
 }
 
@@ -522,6 +624,12 @@ export type PerformanceAppraisalCriterionUncheckedUpdateInput = {
   evidence?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  templateQuestionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowComment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suggestedRating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionCreateManyInput = {
@@ -543,6 +651,12 @@ export type PerformanceAppraisalCriterionCreateManyInput = {
   evidence?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  templateQuestionId?: string | null
+  sectionTitle?: string | null
+  sectionWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: number | null
+  allowComment?: boolean
+  suggestedRating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionUpdateManyMutationInput = {
@@ -563,6 +677,12 @@ export type PerformanceAppraisalCriterionUpdateManyMutationInput = {
   evidence?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  templateQuestionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowComment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suggestedRating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionUncheckedUpdateManyInput = {
@@ -584,6 +704,12 @@ export type PerformanceAppraisalCriterionUncheckedUpdateManyInput = {
   evidence?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  templateQuestionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowComment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suggestedRating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionListRelationFilter = {
@@ -615,6 +741,12 @@ export type PerformanceAppraisalCriterionCountOrderByAggregateInput = {
   evidence?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  templateQuestionId?: Prisma.SortOrder
+  sectionTitle?: Prisma.SortOrder
+  sectionWeight?: Prisma.SortOrder
+  sectionSortOrder?: Prisma.SortOrder
+  allowComment?: Prisma.SortOrder
+  suggestedRating?: Prisma.SortOrder
 }
 
 export type PerformanceAppraisalCriterionAvgOrderByAggregateInput = {
@@ -624,6 +756,9 @@ export type PerformanceAppraisalCriterionAvgOrderByAggregateInput = {
   supervisorRating?: Prisma.SortOrder
   finalRating?: Prisma.SortOrder
   weightedScore?: Prisma.SortOrder
+  sectionWeight?: Prisma.SortOrder
+  sectionSortOrder?: Prisma.SortOrder
+  suggestedRating?: Prisma.SortOrder
 }
 
 export type PerformanceAppraisalCriterionMaxOrderByAggregateInput = {
@@ -645,6 +780,12 @@ export type PerformanceAppraisalCriterionMaxOrderByAggregateInput = {
   evidence?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  templateQuestionId?: Prisma.SortOrder
+  sectionTitle?: Prisma.SortOrder
+  sectionWeight?: Prisma.SortOrder
+  sectionSortOrder?: Prisma.SortOrder
+  allowComment?: Prisma.SortOrder
+  suggestedRating?: Prisma.SortOrder
 }
 
 export type PerformanceAppraisalCriterionMinOrderByAggregateInput = {
@@ -666,6 +807,12 @@ export type PerformanceAppraisalCriterionMinOrderByAggregateInput = {
   evidence?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  templateQuestionId?: Prisma.SortOrder
+  sectionTitle?: Prisma.SortOrder
+  sectionWeight?: Prisma.SortOrder
+  sectionSortOrder?: Prisma.SortOrder
+  allowComment?: Prisma.SortOrder
+  suggestedRating?: Prisma.SortOrder
 }
 
 export type PerformanceAppraisalCriterionSumOrderByAggregateInput = {
@@ -675,6 +822,9 @@ export type PerformanceAppraisalCriterionSumOrderByAggregateInput = {
   supervisorRating?: Prisma.SortOrder
   finalRating?: Prisma.SortOrder
   weightedScore?: Prisma.SortOrder
+  sectionWeight?: Prisma.SortOrder
+  sectionSortOrder?: Prisma.SortOrder
+  suggestedRating?: Prisma.SortOrder
 }
 
 export type PerformanceAppraisalCriterionCreateNestedManyWithoutAppraisalInput = {
@@ -737,6 +887,12 @@ export type PerformanceAppraisalCriterionCreateWithoutAppraisalInput = {
   evidence?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  templateQuestionId?: string | null
+  sectionTitle?: string | null
+  sectionWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: number | null
+  allowComment?: boolean
+  suggestedRating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionUncheckedCreateWithoutAppraisalInput = {
@@ -757,6 +913,12 @@ export type PerformanceAppraisalCriterionUncheckedCreateWithoutAppraisalInput = 
   evidence?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  templateQuestionId?: string | null
+  sectionTitle?: string | null
+  sectionWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: number | null
+  allowComment?: boolean
+  suggestedRating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionCreateOrConnectWithoutAppraisalInput = {
@@ -807,6 +969,12 @@ export type PerformanceAppraisalCriterionScalarWhereInput = {
   evidence?: Prisma.StringNullableFilter<"PerformanceAppraisalCriterion"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PerformanceAppraisalCriterion"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PerformanceAppraisalCriterion"> | Date | string
+  templateQuestionId?: Prisma.StringNullableFilter<"PerformanceAppraisalCriterion"> | string | null
+  sectionTitle?: Prisma.StringNullableFilter<"PerformanceAppraisalCriterion"> | string | null
+  sectionWeight?: Prisma.DecimalNullableFilter<"PerformanceAppraisalCriterion"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.IntNullableFilter<"PerformanceAppraisalCriterion"> | number | null
+  allowComment?: Prisma.BoolFilter<"PerformanceAppraisalCriterion"> | boolean
+  suggestedRating?: Prisma.DecimalNullableFilter<"PerformanceAppraisalCriterion"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionCreateManyAppraisalInput = {
@@ -827,6 +995,12 @@ export type PerformanceAppraisalCriterionCreateManyAppraisalInput = {
   evidence?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  templateQuestionId?: string | null
+  sectionTitle?: string | null
+  sectionWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: number | null
+  allowComment?: boolean
+  suggestedRating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionUpdateWithoutAppraisalInput = {
@@ -847,6 +1021,12 @@ export type PerformanceAppraisalCriterionUpdateWithoutAppraisalInput = {
   evidence?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  templateQuestionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowComment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suggestedRating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionUncheckedUpdateWithoutAppraisalInput = {
@@ -867,6 +1047,12 @@ export type PerformanceAppraisalCriterionUncheckedUpdateWithoutAppraisalInput = 
   evidence?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  templateQuestionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowComment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suggestedRating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalInput = {
@@ -887,6 +1073,12 @@ export type PerformanceAppraisalCriterionUncheckedUpdateManyWithoutAppraisalInpu
   evidence?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  templateQuestionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sectionWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sectionSortOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  allowComment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suggestedRating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 
@@ -910,6 +1102,12 @@ export type PerformanceAppraisalCriterionSelect<ExtArgs extends runtime.Types.Ex
   evidence?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  templateQuestionId?: boolean
+  sectionTitle?: boolean
+  sectionWeight?: boolean
+  sectionSortOrder?: boolean
+  allowComment?: boolean
+  suggestedRating?: boolean
   appraisal?: boolean | Prisma.PerformanceAppraisalDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["performanceAppraisalCriterion"]>
 
@@ -932,6 +1130,12 @@ export type PerformanceAppraisalCriterionSelectCreateManyAndReturn<ExtArgs exten
   evidence?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  templateQuestionId?: boolean
+  sectionTitle?: boolean
+  sectionWeight?: boolean
+  sectionSortOrder?: boolean
+  allowComment?: boolean
+  suggestedRating?: boolean
   appraisal?: boolean | Prisma.PerformanceAppraisalDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["performanceAppraisalCriterion"]>
 
@@ -954,6 +1158,12 @@ export type PerformanceAppraisalCriterionSelectUpdateManyAndReturn<ExtArgs exten
   evidence?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  templateQuestionId?: boolean
+  sectionTitle?: boolean
+  sectionWeight?: boolean
+  sectionSortOrder?: boolean
+  allowComment?: boolean
+  suggestedRating?: boolean
   appraisal?: boolean | Prisma.PerformanceAppraisalDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["performanceAppraisalCriterion"]>
 
@@ -976,9 +1186,15 @@ export type PerformanceAppraisalCriterionSelectScalar = {
   evidence?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  templateQuestionId?: boolean
+  sectionTitle?: boolean
+  sectionWeight?: boolean
+  sectionSortOrder?: boolean
+  allowComment?: boolean
+  suggestedRating?: boolean
 }
 
-export type PerformanceAppraisalCriterionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "appraisalId" | "sourceCriterionId" | "criterionType" | "title" | "description" | "measurement" | "weight" | "sortOrder" | "employeeRating" | "supervisorRating" | "finalRating" | "weightedScore" | "employeeComments" | "supervisorComments" | "evidence" | "createdAt" | "updatedAt", ExtArgs["result"]["performanceAppraisalCriterion"]>
+export type PerformanceAppraisalCriterionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "appraisalId" | "sourceCriterionId" | "criterionType" | "title" | "description" | "measurement" | "weight" | "sortOrder" | "employeeRating" | "supervisorRating" | "finalRating" | "weightedScore" | "employeeComments" | "supervisorComments" | "evidence" | "createdAt" | "updatedAt" | "templateQuestionId" | "sectionTitle" | "sectionWeight" | "sectionSortOrder" | "allowComment" | "suggestedRating", ExtArgs["result"]["performanceAppraisalCriterion"]>
 export type PerformanceAppraisalCriterionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   appraisal?: boolean | Prisma.PerformanceAppraisalDefaultArgs<ExtArgs>
 }
@@ -1013,6 +1229,15 @@ export type $PerformanceAppraisalCriterionPayload<ExtArgs extends runtime.Types.
     evidence: string | null
     createdAt: Date
     updatedAt: Date
+    templateQuestionId: string | null
+    sectionTitle: string | null
+    sectionWeight: runtime.Decimal | null
+    sectionSortOrder: number | null
+    allowComment: boolean
+    /**
+     * 70% supervisor + 30% employee, before the supervisor edits it.
+     */
+    suggestedRating: runtime.Decimal | null
   }, ExtArgs["result"]["performanceAppraisalCriterion"]>
   composites: {}
 }
@@ -1455,6 +1680,12 @@ export interface PerformanceAppraisalCriterionFieldRefs {
   readonly evidence: Prisma.FieldRef<"PerformanceAppraisalCriterion", 'String'>
   readonly createdAt: Prisma.FieldRef<"PerformanceAppraisalCriterion", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PerformanceAppraisalCriterion", 'DateTime'>
+  readonly templateQuestionId: Prisma.FieldRef<"PerformanceAppraisalCriterion", 'String'>
+  readonly sectionTitle: Prisma.FieldRef<"PerformanceAppraisalCriterion", 'String'>
+  readonly sectionWeight: Prisma.FieldRef<"PerformanceAppraisalCriterion", 'Decimal'>
+  readonly sectionSortOrder: Prisma.FieldRef<"PerformanceAppraisalCriterion", 'Int'>
+  readonly allowComment: Prisma.FieldRef<"PerformanceAppraisalCriterion", 'Boolean'>
+  readonly suggestedRating: Prisma.FieldRef<"PerformanceAppraisalCriterion", 'Decimal'>
 }
     
 

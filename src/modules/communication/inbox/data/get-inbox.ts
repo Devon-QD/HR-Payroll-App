@@ -8,6 +8,8 @@ import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
 import { getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
+import { getMyAppraisals } from "@/src/modules/appraisals/data/get-appraisals";
+import { ACTION_LABEL, TODO_ACTIONS } from "@/src/modules/appraisals/lib/appraisal-flow";
 import { getSignOffPage } from "@/src/modules/signoff/data/get-sign-off";
 import { deskInboxItems } from "@/src/modules/communication/helpdesk/data/desk-inbox-items";
 import {
@@ -462,6 +464,34 @@ async function signatureItems(): Promise<InboxItem[]> {
   return [...mine, ...forOrganisation];
 }
 
+/** Round appraisals waiting for the viewer's step (rating, review, signing, approval). */
+async function appraisalItems(): Promise<InboxItem[]> {
+  const data = await getMyAppraisals();
+  if (!data) return [];
+  const today = new Date().toISOString().slice(0, 10);
+  const items: InboxItem[] = [];
+  for (const a of [...data.mine, ...data.toAct]) {
+    const action = a.myActions.find((x) => TODO_ACTIONS.includes(x));
+    if (!action) continue;
+    const overdue = Boolean(a.dueDate && a.dueDate < today);
+    items.push({
+      key: `appraisal:${a.id}:${a.stage}`,
+      type: "appraisal" as const,
+      tab: "todo" as const,
+      title: a.roles.includes("employee") ? `Appraisal · ${ACTION_LABEL[action]}` : `Appraisal · ${a.employeeName} · ${ACTION_LABEL[action]}`,
+      subtitle: `${a.title}${a.dueDate ? ` · due ${formatDisplayDate(a.dueDate)}` : ""}`,
+      at: `${a.dueDate ?? today}T00:00:00.000Z`,
+      href: `/appraisals/${a.id}`,
+      urgency: overdue ? ("high" as const) : ("medium" as const),
+      badge: overdue ? { label: "Overdue", tone: "warning" as const } : { label: ACTION_LABEL[action], tone: "info" as const },
+      unread: true,
+      canMarkDone: false,
+      ref: { appraisalId: a.id },
+    });
+  }
+  return items;
+}
+
 export type InboxData = {
   userId: string;
   items: InboxItem[];
@@ -486,6 +516,7 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
     deskInboxItems(),
     expenseItems(),
     signatureItems(),
+    appraisalItems(),
   ]);
   const raw: InboxItem[] = [];
   for (const result of settled) {

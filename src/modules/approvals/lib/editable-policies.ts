@@ -31,7 +31,12 @@ export type ContractConfig = {
 };
 /** Payroll approvals: who may approve, and whether the preparer is barred. */
 export type PayrollConfig = { type: "payroll"; approver: RouteStep; separateFromPreparer: boolean };
-export type PolicyConfig = LeaveConfig | ExpenseConfig | ContractConfig | PayrollConfig;
+/**
+ * Performance appraisals: after the employee and supervisor sign, HR reviews
+ * and a final approver (the General Manager) approves.
+ */
+export type AppraisalConfig = { type: "appraisal"; hrReviewer: RouteStep; finalApprover: RouteStep };
+export type PolicyConfig = LeaveConfig | ExpenseConfig | ContractConfig | PayrollConfig | AppraisalConfig;
 
 export type EditableProcess = {
   key: string;
@@ -53,6 +58,7 @@ export const EDITABLE_PROCESSES: readonly EditableProcess[] = [
   { key: "contract:employment", name: "Employment contract", module: "People", type: "contract", editPermissions: ["contracts.manage", "people.manage"] },
   { key: "payroll:run", name: "Pay run", module: "Payroll", type: "payroll", editPermissions: ["payroll.setup", "administration.manage"] },
   { key: "payroll:payment_batch", name: "Salary payment file (ACH)", module: "Payroll", type: "payroll", editPermissions: ["payroll.setup", "administration.manage"] },
+  { key: "people:appraisal", name: "Performance appraisal", module: "People", type: "appraisal", editPermissions: ["people.manage"] },
 ];
 
 /** Built-in approver permission for each payroll process (used until someone edits the route). */
@@ -94,6 +100,14 @@ export function parseConfig(process: EditableProcess, value: unknown): PolicyCon
   if (process.type === "expense") {
     const approver = parseStep(v.approver);
     return approver ? { type: "expense", approver } : null;
+  }
+  if (process.type === "appraisal") {
+    const hrReviewer = parseStep(v.hrReviewer);
+    const finalApprover = parseStep(v.finalApprover);
+    // Both steps go to a permission or a named position, never a reporting line.
+    const fixed = (step: RouteStep | null) => step && (step.assigneeKind === "CAPABILITY" || step.assigneeKind === "POSITION");
+    if (!fixed(hrReviewer) || !fixed(finalApprover)) return null;
+    return { type: "appraisal", hrReviewer: hrReviewer!, finalApprover: finalApprover! };
   }
   if (process.type === "payroll") {
     const approver = parseStep(v.approver);
@@ -158,6 +172,11 @@ export function checkConfig(config: PolicyConfig, facts: CheckFacts): CheckResul
     }
   } else if (config.type === "expense") {
     checkStep(config.approver, "Approver", facts, out);
+  } else if (config.type === "appraisal") {
+    checkStep(config.hrReviewer, "HR review", facts, out);
+    checkStep(config.finalApprover, "Final approval", facts, out);
+    const same = (a: RouteStep, b: RouteStep) => a.assigneeKind === b.assigneeKind && a.capabilityCode === b.capabilityCode && a.positionId === b.positionId;
+    if (same(config.hrReviewer, config.finalApprover)) out.warnings.push("HR review and final approval go to the same people; the second adds nothing.");
   } else if (config.type === "payroll") {
     checkStep(config.approver, "Approver", facts, out);
     const count =
@@ -186,6 +205,14 @@ export function describeConfig(config: PolicyConfig, facts: CheckFacts): string[
     return config.steps.map((s, i) => `${i + 1}. ${stepName(s, facts)} ${config.kind === "ACKNOWLEDGE" && i === 0 ? "acknowledges" : i === 0 ? "approves" : "verifies"}`);
   }
   if (config.type === "expense") return [`1. ${stepName(config.approver, facts)} approves`, "2. Payroll adds it to a pay run"];
+  if (config.type === "appraisal") {
+    return [
+      "1. Employee and supervisor rate (blind); the supervisor sets the final ratings",
+      "2. Employee accepts or queries; both sign",
+      `3. ${stepName(config.hrReviewer, facts)} reviews`,
+      `4. ${stepName(config.finalApprover, facts)} approves`,
+    ];
+  }
   if (config.type === "payroll") {
     return [
       "1. Payroll prepares",
@@ -235,6 +262,7 @@ function canonicalStep(step: RouteStep) {
 export function canonicalConfig(config: PolicyConfig): PolicyConfig {
   if (config.type === "leave") return { type: "leave", kind: config.kind, steps: config.steps.map(canonicalStep) };
   if (config.type === "expense") return { type: "expense", approver: canonicalStep(config.approver) };
+  if (config.type === "appraisal") return { type: "appraisal", hrReviewer: canonicalStep(config.hrReviewer), finalApprover: canonicalStep(config.finalApprover) };
   if (config.type === "payroll") return { type: "payroll", approver: canonicalStep(config.approver), separateFromPreparer: config.separateFromPreparer };
   return {
     type: "contract",

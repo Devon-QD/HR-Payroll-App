@@ -49,45 +49,6 @@ export type AssignEmployeeToPositionResult = {
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
-async function resolveJobDescriptionId(
-  client: DbClient,
-  positionId: string | null,
-  startDate: Date,
-): Promise<string | null> {
-  if (!positionId) {
-    return null;
-  }
-
-  const currentJobDescription = await client.positionJobDescription.findFirst({
-    where: {
-      positionId,
-      isCurrent: true,
-      status: "ACTIVE",
-      effectiveFrom: {
-        lte: startDate,
-      },
-      OR: [
-        {
-          effectiveUntil: null,
-        },
-        {
-          effectiveUntil: {
-            gte: startDate,
-          },
-        },
-      ],
-    },
-    orderBy: {
-      versionNumber: "desc",
-    },
-    select: {
-      id: true,
-    },
-  });
-
-  return currentJobDescription?.id ?? null;
-}
-
 /**
  * Best-effort access-role sync for an employee's linked user account.
  * Non-transactional — call after the seat change has committed.
@@ -274,14 +235,9 @@ export async function assignEmployeeToPosition(
       );
     }
 
-    const jobDescriptionId =
-      input.jobDescriptionId !== undefined
-        ? input.jobDescriptionId
-        : await resolveJobDescriptionId(
-            transaction,
-            input.positionId,
-            input.startDate,
-          );
+    // Typed job descriptions were retired in v0.47.0 (the position holds an
+    // uploaded document), so assignments no longer link one by default.
+    const jobDescriptionId = input.jobDescriptionId ?? null;
 
     if (sameDaySeatUpdate && currentAssignment) {
       const assignment = await transaction.employeeAssignment.update({

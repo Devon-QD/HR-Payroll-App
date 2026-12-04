@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   BadgeCheck,
   CalendarCheck,
+  ClipboardCheck,
   CircleDollarSign,
   FileClock,
   Headset,
@@ -28,6 +29,7 @@ export const INBOX_TYPE_ICON: Record<InboxItemType, typeof CalendarCheck> = {
   desk: Headset,
   expense: Receipt,
   signature: Signature,
+  appraisal: ClipboardCheck,
 };
 
 export function inboxHref(params: { tab: InboxTab; type: InboxItemType | null; item?: string | null }): string {

@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Briefcase,
+  ClipboardCheck,
   ClipboardList,
   LayoutDashboard,
   Megaphone,
@@ -168,6 +169,16 @@ export const navigationConfig: NavSection[] = [
         href: "/cases",
         icon: Scale,
         anyOf: ["cases.manage"],
+        hideForBoard: true,
+      },
+      {
+        // Round appraisals: the viewer's own, the ones they supervise or
+        // approve, and (HR) rounds, templates and the report.
+        title: "Appraisals",
+        href: "/appraisals",
+        icon: ClipboardCheck,
+        module: "hr",
+        anyOf: ["people.profile.view_own", "people.manage"],
         hideForBoard: true,
       },
     ],

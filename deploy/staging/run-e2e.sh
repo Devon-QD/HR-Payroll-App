@@ -92,6 +92,30 @@ approver_for() {
 asset_approver="$(approver_for assets.manage)"
 employee_id="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "select \"employeeId\" from core.users where email = '$employee'")"
 people_approver="$(approver_for people.manage)"
+# Appraisals: the General Manager's login (the default final approver is the
+# "General Manager" position), someone outside the appraisal (an employee-only
+# login other than the test employee and supervisor), and the employee's
+# position (current assignment first) for the job description upload.
+gm_email="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select u.email from hr.positions p
+  join hr.employees e on (e.\"positionId\" = p.id or exists (select 1 from hr.employee_assignments a
+       where a.\"employeeId\" = e.id and a.\"isCurrent\" and a.\"positionId\" = p.id))
+   and not e.\"isArchived\" and e.\"workforceCategory\" <> 'BOARD'
+  join core.users u on u.\"employeeId\" = e.id and u.\"isActive\"
+  where p.\"isActive\" and lower(trim(p.title)) = 'general manager'
+  order by exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE'), u.email
+  limit 1")"
+appraisal_outsider="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select u.email from core.users u join core.user_roles ur on ur.\"userId\" = u.id and ur.status = 'ACTIVE'
+  join core.roles r on r.id = ur.\"roleId\"
+  join hr.employees e on e.id = u.\"employeeId\" and e.\"workforceCategory\" <> 'BOARD' and not e.\"isArchived\"
+  where u.\"isActive\" and u.email not in ('$employee', '$approver', '$admin', '$gm_email')
+  group by u.id, u.email having bool_and(r.code = 'EMPLOYEE')
+  order by exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE'), u.email desc
+  limit 1")"
+employee_position_id="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select coalesce((select a.\"positionId\" from hr.employee_assignments a where a.\"employeeId\" = e.id and a.\"isCurrent\"
+    and a.\"positionId\" is not null limit 1), e.\"positionId\") from hr.employees e where e.id = '$employee_id'")"
 # Display names (as Messages shows them) for the messages spec.
 display_name() {
   docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
@@ -148,6 +172,7 @@ playwright() {
     -e E2E_STAFF_ACTIVE="$staff_active" \
     -e E2E_NEXT_STAFF_NUMBER="${next_staff_number:-}" -e E2E_PAID_EMPLOYEE_ID="${paid_employee_id:-}" \
     -e E2E_ASSET_APPROVER_EMAIL="$asset_approver" -e E2E_PEOPLE_APPROVER_EMAIL="$people_approver" -e E2E_EMPLOYEE_ID="$employee_id" \
+    -e E2E_GM_EMAIL="$gm_email" -e E2E_APPRAISAL_OUTSIDER_EMAIL="$appraisal_outsider" -e E2E_EMPLOYEE_POSITION_ID="$employee_position_id" \
     -e E2E_LEAVE_YEAR_EMAIL="${ly_email:-}" -e E2E_VACATION_TYPE_ID="${ly_vac_type:-}" -e E2E_LEAVE_YEAR_PHASE="${ly_phase:-}" \
     -e E2E_CY_EMAIL="${cy_email:-}" -e E2E_CONTRACT_YEAR_PHASE="${cy_phase:-}" \
     -e E2E_CY_YEAR_END="${cy_year_end:-}" -e E2E_CY_CONTRACT_END="${cy_contract_end:-}" \
@@ -163,7 +188,7 @@ BASELINE_FLAG="${1:-}"
 
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
-playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-baseline.spec.ts}
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-baseline.spec.ts}
 
 # Board numbering and deleting a person (v0.51.0): the spec saved the ids of
 # the staff and Board member it added and then deleted. Check in the database

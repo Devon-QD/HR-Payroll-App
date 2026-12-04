@@ -26,14 +26,7 @@ import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-seque
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
-import {
-  isManualJobDescriptionSelection,
-  normalizeJobTitle,
-  resolveSubmittedJobDescriptionId,
-} from "@/src/modules/hr/lib/contract-job-description";
-import { findOrCreatePositionJobDescriptionStub } from "@/src/modules/hr/lib/find-or-create-job-description-stub";
-import { hydrateStubJobDescriptions } from "@/src/modules/hr/lib/hydrate-stub-job-descriptions";
-import { resolveCompleteJobDescription } from "@/src/modules/hr/lib/resolve-complete-job-description";
+import { normalizeJobTitle } from "@/src/modules/hr/lib/contract-job-description";
 import { isNonEmployeePayee } from "@/src/modules/hr/lib/workforce-category";
 import {
   activateEmploymentContractInTransaction,
@@ -211,13 +204,9 @@ export async function createEmploymentContract(
   const employeeId = textValue(formData, "employeeId");
   const sourceContractId = nullableText(formData, "sourceContractId");
   const positionId = nullableText(formData, "positionId");
-  const submittedJobDescriptionId = textValue(formData, "jobDescriptionId");
-  const wantsManualJobDescription = isManualJobDescriptionSelection(
-    submittedJobDescriptionId,
-  );
-  let jobDescriptionId = resolveSubmittedJobDescriptionId(
-    submittedJobDescriptionId,
-  );
+  // Job descriptions are uploaded documents on the position (v0.47.0): new
+  // contracts no longer link a typed description; edits leave the link alone.
+  const jobDescriptionId: string | null = null;
   const submittedJobTitle = normalizeJobTitle(textValue(formData, "jobTitle"));
   const employeeUpdatedAt = nullableText(formData, "employeeUpdatedAt");
   const expectedUpdatedAt = parseExpectedUpdatedAt(
@@ -684,83 +673,7 @@ export async function createEmploymentContract(
     }
   }
 
-  let selectedJobDescriptionTitle: string | null = null;
-  let createJobDescriptionStub = false;
-
-  if (jobDescriptionId) {
-    await prisma.$transaction((transaction) =>
-      hydrateStubJobDescriptions(transaction, employee.organizationId),
-    );
-
-    const selectedJobDescription = await resolveCompleteJobDescription(
-      prisma,
-      employee.organizationId,
-      jobDescriptionId,
-    );
-
-    if (!selectedJobDescription) {
-      return {
-        status: "error",
-        message: "Review the contract information.",
-        fieldErrors: {
-          jobDescriptionId: "Select a valid job description.",
-        },
-      };
-    }
-
-    jobDescriptionId = selectedJobDescription.id;
-    selectedJobDescriptionTitle = selectedJobDescription.title;
-  } else if (wantsManualJobDescription) {
-    const stubTitle = submittedJobTitle || selectedPosition?.title || null;
-
-    if (!selectedPosition) {
-      return {
-        status: "error",
-        message: "Review the contract information.",
-        fieldErrors: {
-          positionId:
-            "Select a position before adding a job title for this contract.",
-        },
-      };
-    }
-
-    if (!normalizeJobTitle(stubTitle)) {
-      return {
-        status: "error",
-        message: "Review the contract information.",
-        fieldErrors: {
-          jobTitle: "Enter a job title until a catalog job description is available.",
-        },
-      };
-    }
-
-    selectedJobDescriptionTitle = stubTitle;
-    createJobDescriptionStub = true;
-  } else if (selectedPosition) {
-    await prisma.$transaction((transaction) =>
-      hydrateStubJobDescriptions(transaction, employee.organizationId),
-    );
-
-    const currentJobDescription =
-      await prisma.positionJobDescription.findFirst({
-        where: {
-          positionId: selectedPosition.id,
-          isCurrent: true,
-          status: "ACTIVE",
-        },
-        select: { id: true, title: true },
-      });
-    const resolved = await resolveCompleteJobDescription(
-      prisma,
-      employee.organizationId,
-      currentJobDescription?.id ?? null,
-    );
-    jobDescriptionId = resolved?.id ?? null;
-    selectedJobDescriptionTitle = resolved?.title ?? null;
-  }
-
-  let jobTitle =
-    selectedJobDescriptionTitle?.trim() ||
+  const jobTitle =
     submittedJobTitle ||
     selectedPosition?.title ||
     resolveEmployeePositionTitle({
@@ -856,30 +769,6 @@ export async function createEmploymentContract(
     if (updateSourceInPlace && sourceContractId) {
       const contract = await prisma.$transaction(
         async (transaction) => {
-          if (createJobDescriptionStub && selectedPosition && jobTitle) {
-            const stub = await findOrCreatePositionJobDescriptionStub(
-              transaction,
-              {
-                positionId: selectedPosition.id,
-                title: jobTitle,
-                effectiveFrom: startDate!,
-              },
-            );
-            await hydrateStubJobDescriptions(
-              transaction,
-              employee.organizationId,
-            );
-            const resolved = await resolveCompleteJobDescription(
-              transaction,
-              employee.organizationId,
-              stub.id,
-            );
-            jobDescriptionId = resolved?.id ?? stub.id;
-            if (resolved?.title) {
-              jobTitle = resolved.title;
-            }
-          }
-
           const contractUpdateData = {
             ...(isInPlaceEdit && contractNumber
               ? { contractNumber }
@@ -903,7 +792,6 @@ export async function createEmploymentContract(
             positionId: selectedPosition?.id ?? employee.positionId,
             departmentId:
               selectedPosition?.departmentId ?? employee.departmentId,
-            jobDescriptionId,
             fte,
             standardHoursPerWeek,
             probationEndDate,
@@ -1214,7 +1102,7 @@ export async function createEmploymentContract(
 
       revalidatePathsAfterContractActivate(employeeId, contract.id);
       revalidatePath("/people/structure");
-      revalidatePath("/people/structure/job-descriptions");
+      revalidatePath("/people/structure");
 
       if (positionId) {
         revalidatePath(`/people/structure/positions/${positionId}`);
@@ -1230,30 +1118,6 @@ export async function createEmploymentContract(
             employee.organizationId,
             transaction,
           );
-        }
-
-        if (createJobDescriptionStub && selectedPosition && jobTitle) {
-          const stub = await findOrCreatePositionJobDescriptionStub(
-            transaction,
-            {
-              positionId: selectedPosition.id,
-              title: jobTitle,
-              effectiveFrom: startDate!,
-            },
-          );
-          await hydrateStubJobDescriptions(
-            transaction,
-            employee.organizationId,
-          );
-          const resolved = await resolveCompleteJobDescription(
-            transaction,
-            employee.organizationId,
-            stub.id,
-          );
-          jobDescriptionId = resolved?.id ?? stub.id;
-          if (resolved?.title) {
-            jobTitle = resolved.title;
-          }
         }
 
         // INITIAL contract start is the hire-date SoT — keep employee.hireDate aligned.
@@ -1576,7 +1440,7 @@ export async function createEmploymentContract(
 
     revalidatePathsAfterContractActivate(employeeId, contract.id);
     revalidatePath("/people/structure");
-    revalidatePath("/people/structure/job-descriptions");
+    revalidatePath("/people/structure");
 
     if (positionId) {
       revalidatePath(`/people/structure/positions/${positionId}`);

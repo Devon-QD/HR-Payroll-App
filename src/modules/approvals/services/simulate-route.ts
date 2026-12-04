@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { permissionHolders } from "@/src/modules/approvals/data/permission-holders";
 import type { EditableProcess, PolicyConfig, RouteStep } from "@/src/modules/approvals/lib/editable-policies";
 import { loadCheckFacts } from "@/src/modules/approvals/services/policy-versions";
+import { resolveAppraisalSupervisor } from "@/src/modules/appraisals/services/appraisal-routing";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { assigneeKindToRule } from "@/src/modules/workflow/leave/leave-definitions";
 import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
@@ -81,6 +82,27 @@ export async function simulateRoute(input: {
           who,
           note: input.config.separateFromPreparer ? "Except whoever prepared that run or file." : "The preparer may also approve.",
         },
+      ],
+    };
+  }
+
+  if (input.config.type === "appraisal") {
+    const facts = await loadCheckFacts(input.organizationId);
+    const who = (step: RouteStep) =>
+      step.assigneeKind === "POSITION" ? (facts.positions[step.positionId ?? ""]?.holderName ?? "Nobody (vacant)") : namesWith(step.capabilityCode);
+    const supervisor = await resolveAppraisalSupervisor(input.organizationId, employee.id);
+    return {
+      ok: true,
+      employeeName,
+      steps: [
+        { label: "Employee rates themself", who: employeeName, note: "Blind: the supervisor's ratings are hidden until both have submitted." },
+        {
+          label: "Supervisor rates, then sets the final ratings",
+          who: supervisor ? `${supervisor.name ?? "Someone"}${supervisor.positionTitle ? ` (${supervisor.positionTitle})` : ""}` : "Set by HR (nobody found on the reporting line)",
+          note: "From the reporting line; HR can change it on the appraisal.",
+        },
+        { label: input.config.hrReviewer.label || "HR review", who: who(input.config.hrReviewer), note: "Not the person's own supervisor." },
+        { label: input.config.finalApprover.label || "Final approval", who: who(input.config.finalApprover), note: "Then it is locked." },
       ],
     };
   }

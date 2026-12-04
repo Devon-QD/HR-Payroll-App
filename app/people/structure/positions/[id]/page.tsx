@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   FileText,
-  Plus,
   UserPlus,
   UsersRound,
 } from "lucide-react";
@@ -23,6 +22,8 @@ import {
   activeStateBadgeVariant,
   employmentStatusBadgeVariant,
 } from "@/src/config/ui-colors";
+import { JobDescriptionFilesPanel } from "@/src/modules/hr/components/job-description-files-panel";
+import { getPositionJobDescriptionFiles } from "@/src/modules/hr/data/get-position-job-description-files";
 import { PositionLeaveWorkflowPanel } from "@/src/modules/hr/components/position-leave-workflow-panel";
 import { getPositionLeaveWorkflowAssignment } from "@/src/modules/hr/data/get-leave-workflow-profiles";
 import { getPositionProfile } from "@/src/modules/hr/data/get-people-structure";
@@ -46,18 +47,17 @@ export default async function PositionPage({
   const canManage = capabilities.can("people.manage");
 
   const { id } = await params;
-  const [position, leaveWorkflowAssignment] = await Promise.all([
+  const [position, leaveWorkflowAssignment, jobDescriptionFiles] = await Promise.all([
     getPositionProfile(id),
     getPositionLeaveWorkflowAssignment(id),
+    getPositionJobDescriptionFiles(id),
   ]);
 
   if (!position) {
     notFound();
   }
 
-  const currentJobDescription = position.jobDescriptions.find(
-    (jobDescription) => jobDescription.isCurrent,
-  );
+  const currentJobDescription = jobDescriptionFiles.find((file) => file.isCurrent);
 
   return (
     <>
@@ -75,27 +75,9 @@ export default async function PositionPage({
           }
           actions={
             <>
-              {canManage ? (
-                <Button
-                  nativeButton={false}
-                  render={
-                    <Link
-                      href={`/people/structure/positions/${position.id}/job-descriptions/new`}
-                    />
-                  }
-                >
-                  <Plus />
-                  New job description
-                </Button>
-              ) : null}
               <OverflowMenu
                 label="Position actions"
                 items={[
-                  {
-                    key: "job-descriptions",
-                    label: "Job descriptions",
-                    href: `/people/structure/positions/${position.id}/job-descriptions`,
-                  },
                   ...(canManage
                     ? [
                         {
@@ -129,8 +111,8 @@ export default async function PositionPage({
             icon={UsersRound}
           />
           <HubMetricTile
-            label="Job-description versions"
-            value={position.jobDescriptions.length}
+            label="Job description versions"
+            value={jobDescriptionFiles.length}
             icon={FileText}
           />
           <HubMetricTile
@@ -138,7 +120,7 @@ export default async function PositionPage({
             value={
               currentJobDescription
                 ? `v${currentJobDescription.versionNumber}`
-                : "None"
+                : "None uploaded"
             }
             icon={FileText}
           />
@@ -152,6 +134,8 @@ export default async function PositionPage({
             </Link>
           </HubPanel>
         </HubMetricGrid>
+
+        <JobDescriptionFilesPanel positionId={position.id} files={jobDescriptionFiles} canManage={canManage} />
 
         {leaveWorkflowAssignment ? (
           <PositionLeaveWorkflowPanel

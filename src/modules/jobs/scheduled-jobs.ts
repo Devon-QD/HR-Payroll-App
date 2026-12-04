@@ -6,6 +6,7 @@ import { notifyAssetWarrantyExpiryReminders } from "@/src/modules/assets/service
 import { notifyBoardAssetReturns } from "@/src/modules/assets/services/notify-board-asset-returns";
 import { archiveExpiredCorrespondenceRetention } from "@/src/modules/hr/services/archive-correspondence-retention";
 import { notifyAppraisalDueReminders } from "@/src/modules/hr/services/notify-appraisal-events";
+import { notifyAppraisalRoundReminders } from "@/src/modules/appraisals/services/appraisal-reminders";
 import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire-ended-employment-contracts";
 import { commenceScheduledEmploymentContracts } from "@/src/modules/hr/services/commence-scheduled-employment-contracts";
 import { notifyContractExpiryReminders } from "@/src/modules/hr/services/notify-contract-expiry";
@@ -89,6 +90,11 @@ const jobs: ScheduledJob[] = [
   {
     name: "appraisal-due-reminders",
     run: () => notifyAppraisalDueReminders(),
+  },
+  {
+    // Round appraisals: 7, 3 and 1 days before each step is due, and overdue.
+    name: "appraisal-round-reminders",
+    run: () => notifyAppraisalRoundReminders(),
   },
   {
     name: "vacation-forfeiture-reminders",
