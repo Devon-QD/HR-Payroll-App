@@ -119,7 +119,7 @@ export function AppSidebar() {
             title={environment ? `${productBrand.name} · ${environment}` : productBrand.name}
             data-testid="sidebar-product-brand"
           >
-            <EdgeConnectLockup size="md" className="min-w-0 group-data-[collapsible=icon]:hidden" />
+            <EdgeConnectLockup size="sm" className="min-w-0 group-data-[collapsible=icon]:hidden" />
             <EdgeConnectLockup size="md" markOnly className="hidden group-data-[collapsible=icon]:inline-flex" />
           </Link>
           <EnvironmentBadge
