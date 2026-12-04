@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { goneNotificationIds } from "@/src/modules/notifications/data/gone-notifications";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { archivedAtMap } from "@/src/modules/communication/archive/archive-service";
 
@@ -34,10 +35,12 @@ export type UserNotificationInbox = {
   notifications: UserNotificationRecord[];
 };
 
-function unreadRecipientWhere(userId: string) {
+function unreadRecipientWhere(userId: string, gone: readonly string[] = []) {
   return {
     userId,
     status: "UNREAD" as const,
+    // Notifications about something deleted or no longer there don't count.
+    ...(gone.length > 0 ? { notificationId: { notIn: [...gone] } } : {}),
     notification: {
       OR: [
         {
@@ -61,7 +64,7 @@ export async function getUnreadNotificationCount(): Promise<number> {
   }
 
   return prisma.notificationRecipient.count({
-    where: unreadRecipientWhere(user.id),
+    where: unreadRecipientWhere(user.id, await goneNotificationIds(user.id)),
   });
 }
 
@@ -76,7 +79,7 @@ export async function getUnreadNotificationActionUrls(): Promise<
   }
 
   const recipients = await prisma.notificationRecipient.findMany({
-    where: unreadRecipientWhere(user.id),
+    where: unreadRecipientWhere(user.id, await goneNotificationIds(user.id)),
     select: {
       notification: {
         select: {
@@ -100,11 +103,18 @@ export async function getUserNotifications(
   }
 
   // Archived notifications live under Archived only (per person).
-  const archivedIds = [...(await archivedAtMap(user.id, "NOTIFICATION")).keys()];
+  // Notifications about something deleted or no longer there are hidden
+  // everywhere, Archived included (nothing is removed from the database).
+  const [archivedMap, gone] = await Promise.all([
+    archivedAtMap(user.id, "NOTIFICATION"),
+    goneNotificationIds(user.id),
+  ]);
+  const archivedIds = [...archivedMap.keys()];
+  const goneSet = new Set(gone);
   const archiveFilter = options?.archivedOnly
-    ? { notificationId: { in: archivedIds } }
-    : archivedIds.length > 0
-      ? { notificationId: { notIn: archivedIds } }
+    ? { notificationId: { in: archivedIds.filter((id) => !goneSet.has(id)) } }
+    : archivedIds.length + gone.length > 0
+      ? { notificationId: { notIn: [...archivedIds, ...gone] } }
       : {};
 
   const recipients = await prisma.notificationRecipient.findMany({
@@ -165,19 +175,20 @@ export async function getUserNotifications(
 
   const [unreadCount, readCount, moduleRows] = await Promise.all([
     prisma.notificationRecipient.count({
-      where: unreadRecipientWhere(user.id),
+      where: unreadRecipientWhere(user.id, gone),
     }),
     prisma.notificationRecipient.count({
       where: {
         userId: user.id,
         status: "READ",
-        ...(archivedIds.length > 0 ? { notificationId: { notIn: archivedIds } } : {}),
+        ...(archivedIds.length + gone.length > 0 ? { notificationId: { notIn: [...archivedIds, ...gone] } } : {}),
       },
     }),
     prisma.notificationRecipient.findMany({
       where: {
         userId: user.id,
         status: { not: "DISMISSED" },
+        ...(gone.length > 0 ? { notificationId: { notIn: gone } } : {}),
       },
       select: {
         notification: {
@@ -206,7 +217,7 @@ export async function getUserNotifications(
     },
     unreadCount,
     readCount,
-    archivedCount: archivedIds.length,
+    archivedCount: archivedIds.filter((id) => !goneSet.has(id)).length,
     modules,
     notifications,
   };

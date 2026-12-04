@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { goneNotificationIds } from "@/src/modules/notifications/data/gone-notifications";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { countWaitingPolicies, countWaitingSignatures } from "@/src/modules/signoff/data/get-sign-off";
 import { getAnnouncementHighlights } from "@/src/modules/communication/announcements/data/get-announcements";
@@ -52,7 +53,7 @@ export async function getNavCounts(): Promise<(NavCounts & { todoExtra: number |
       const [todo, unreadUrls] = await Promise.all([
         getInbox(),
         prisma.notificationRecipient.findMany({
-          where: { userId: user.id, status: "UNREAD" },
+          where: { userId: user.id, status: "UNREAD", notificationId: { notIn: await goneNotificationIds(user.id) } },
           select: { notification: { select: { actionUrl: true } } },
           take: 500,
         }),

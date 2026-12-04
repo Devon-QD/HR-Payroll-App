@@ -24,6 +24,7 @@ const DISCIPLINARY = `E2E late arrivals ${STAMP}`;
 let grievanceUrl = "";
 let requestUrl = "";
 let disciplinaryUrl = "";
+let toldEmployee = false;
 
 async function expectNotFound(page: Page, url: string) {
   await page.goto(url);
@@ -149,6 +150,10 @@ test("a disciplinary case is hidden from the employee until HR tells them", asyn
     await hr.getByTestId("case-notify-form").getByLabel("Message to the employee").fill("We need to talk about timekeeping. Please come to HR on Monday at 10.");
     await hr.getByTestId("case-notify-form").getByRole("button", { name: "Tell the employee" }).click();
     await expect(hr.getByText(/has been told/)).toBeVisible({ timeout: SETTLE });
+    // The employee is notified, with a link to the case.
+    await employee.goto("/notifications");
+    await expect(employee.locator(`a[href="${disciplinaryUrl}"]`).first()).toBeAttached({ timeout: SETTLE });
+    toldEmployee = true;
     await employee.goto(disciplinaryUrl);
     await expect(employee.getByTestId("case-timeline")).toContainText("timekeeping", { timeout: SETTLE });
   }
@@ -180,6 +185,13 @@ test("HR deletes the test case and the test request; they disappear", async ({ b
   await hr.waitForURL(/\/cases$/, { timeout: SETTLE });
   await expect(hr.getByText(DISCIPLINARY)).toHaveCount(0);
   await expectNotFound(hr, disciplinaryUrl);
+  // Its notification no longer shows for the employee (nothing to open).
+  if (toldEmployee) {
+    const employeePage = await signIn(browser, EMPLOYEE);
+    await employeePage.goto("/notifications");
+    await expect(employeePage.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: SETTLE });
+    await expect(employeePage.locator(`a[href="${disciplinaryUrl}"]`)).toHaveCount(0);
+  }
 
   await hr.goto(requestUrl);
   await hr.getByTestId("desk-delete-request").filter({ visible: true }).first().click();

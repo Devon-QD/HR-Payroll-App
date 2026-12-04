@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { archivedAtMap } from "@/src/modules/communication/archive/archive-service";
+import { goneNotificationIds } from "@/src/modules/notifications/data/gone-notifications";
 import type {
   AppNotification,
   NotificationModuleSource,
@@ -69,15 +70,24 @@ export async function getNotificationBellState(
   const notExpired = {
     OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
   };
+  // Notifications about something deleted or no longer there are not shown
+  // or counted (nothing is removed from the database).
+  const [gone, archivedMap] = await Promise.all([
+    goneNotificationIds(user.id),
+    archivedAtMap(user.id, "NOTIFICATION"),
+  ]);
+  const notGone = gone.length > 0 ? { notificationId: { notIn: gone } } : {};
   const unreadWhere = {
     userId: user.id,
     status: "UNREAD" as const,
     notification: notExpired,
+    ...notGone,
   };
 
   const inboxLimit = Math.max(1, Math.min(limit, 50));
   // Archived ones are read and filed away: not in the bell's list.
-  const archivedIds = [...(await archivedAtMap(user.id, "NOTIFICATION")).keys()];
+  const archivedIds = [...archivedMap.keys()];
+  const hiddenFromList = [...archivedIds, ...gone];
 
   const [unreadCount, recipients] = await Promise.all([
     prisma.notificationRecipient.count({ where: unreadWhere }),
@@ -86,7 +96,7 @@ export async function getNotificationBellState(
         userId: user.id,
         status: { not: "DISMISSED" },
         notification: notExpired,
-        ...(archivedIds.length > 0 ? { notificationId: { notIn: archivedIds } } : {}),
+        ...(hiddenFromList.length > 0 ? { notificationId: { notIn: hiddenFromList } } : {}),
       },
       orderBy: { notification: { createdAt: "desc" } },
       take: inboxLimit,
