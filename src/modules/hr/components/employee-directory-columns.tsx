@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { PhotoOrInitials } from "@/src/components/app/photo-or-initials";
 import type { DataTableColumn } from "@/src/components/app/collection";
 import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -42,19 +43,7 @@ export function directoryColumns(
           className="mt-0.5 grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-xs font-bold text-primary"
           aria-hidden
         >
-          {employee.photoSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked image route
-            <img
-              src={employee.photoSrc}
-              alt=""
-              width={36}
-              height={36}
-              loading="lazy"
-              className="size-full object-cover"
-            />
-          ) : (
-            personInitials(employee.preferredName ?? employee.firstName, employee.lastName)
-          )}
+          <PhotoOrInitials src={employee.photoSrc} initials={personInitials(employee.preferredName ?? employee.firstName, employee.lastName)} />
         </span>
         <div className="min-w-0">
           <span className="font-medium">

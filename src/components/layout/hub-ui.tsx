@@ -84,6 +84,9 @@ export function HubMetricTile({
 
   const longText =
     typeof value === "string" && value.trim().length > 18;
+  // Words ("November 2026") wrap between words and shrink on phones instead
+  // of breaking mid-word in a narrow tile.
+  const wordy = typeof value === "string" && /[A-Za-z]{3,}/.test(value);
 
   const body = (
     <>
@@ -107,12 +110,19 @@ export function HubMetricTile({
         <p
           className={cn(
             compact ? "mt-2.5" : "mt-3",
-            "max-w-full min-w-0 wrap-break-word max-[479px]:mt-auto max-[479px]:pt-3",
+            "max-w-full min-w-0 max-[479px]:mt-auto max-[479px]:pt-3",
+            wordy ? "break-normal" : "wrap-break-word",
             longText
               ? "text-base font-semibold leading-snug text-foreground"
               : cn(
                   "font-heading leading-none font-semibold tabular-nums tracking-[-0.02em] text-heading",
-                  compact ? "text-[1.625rem]" : "text-[2rem]",
+                  wordy
+                    ? compact
+                      ? "text-[1.25rem] min-[480px]:text-[1.625rem]"
+                      : "text-[1.375rem] min-[480px]:text-[2rem]"
+                    : compact
+                      ? "text-[1.625rem]"
+                      : "text-[2rem]",
                 ),
             valueToneClass,
           )}

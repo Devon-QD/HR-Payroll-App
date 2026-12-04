@@ -12,7 +12,10 @@
 #   - Retention: 14 daily, 8 weekly, 12 monthly. Pruning only ever touches
 #     files this script created (hr-payroll-*.tar.gpg in those three folders);
 #     anything else under $BACKUP_ROOT is left alone.
-#   - Optional off-server copy via rsync to $OFFSITE_TARGET.
+#   - Off-server copies: USB drive and/or a Windows share / NAS, as chosen in
+#     the app (Settings → Backups); backup.env values are used until those
+#     settings are saved. An rsync/folder copy to $NAS_TARGET still works.
+#   - Each run is recorded in core.backup_runs for the settings page.
 #
 # Status: $BACKUP_ROOT/last-status.json and syslog tag "hr-backup".
 # Settings: ~/.config/hr-backup/backup.env (see deploy/backup/README.md).
@@ -46,7 +49,18 @@ NAS_TARGET="${NAS_TARGET:-${OFFSITE_TARGET:-}}"
 # shellcheck source=hr-backup-lib.sh
 . "$(dirname "$(readlink -f "$0")")/hr-backup-lib.sh"
 
+# Settings saved in the app win over backup.env (USB on/off and label, share).
+USB_ENABLED="true"
+NET_ENABLED="false"
+load_app_settings
+[ "$APP_SETTINGS" = "1" ] && USB_REQUIRED="$USB_ENABLED"
+
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+# A run asked for from the settings page passes its row id; nightly runs get one.
+RUN_ID="${BACKUP_RUN_ID:-bk_$STAMP}"
+RUN_TRIGGER="${BACKUP_RUN_ID:+REQUESTED}"
+NET_STATE="off"
+NET_DETAIL=""
 NAME="hr-payroll-${STAMP}.tar.gpg"
 STARTED_EPOCH="$(date -u +%s)"
 STATUS_FILE="$BACKUP_ROOT/last-status.json"
@@ -60,7 +74,7 @@ write_status() {
   local result="$1" detail="$2" size="${3:-0}"
   local duration=$(( $(date -u +%s) - STARTED_EPOCH ))
   printf '{"result":"%s","stamp":"%s","file":"%s","bytes":%s,"durationSeconds":%s,"usb":"%s","nas":"%s","detail":"%s"}\n' \
-    "$result" "$STAMP" "$NAME" "$size" "$duration" "$USB_STATE" "$NAS_STATE" "$detail" > "$STATUS_FILE.tmp"
+    "$result" "$STAMP" "$NAME" "$size" "$duration" "$USB_STATE" "$NAS_STATE/share=$NET_STATE" "$detail" > "$STATUS_FILE.tmp"
   mv "$STATUS_FILE.tmp" "$STATUS_FILE"
 }
 
@@ -68,6 +82,7 @@ on_error() {
   local line="$1"
   log "FAILED at line $line"
   write_status "failed" "error at line $line" 0 || true
+  record_run "$RUN_ID" FAILED finished=1 "detail=Stopped at step (line $line); no new backup was made." || true
   notify_admins ERROR "Backup failed" \
     "The nightly HR and payroll backup failed (step at line $line). No new backup was made. Check $BACKUP_ROOT/backup.log on the server." \
     "$(date -u +%F)-failed"
@@ -86,6 +101,7 @@ done
 
 WORK="$(mktemp -d "$BACKUP_ROOT/.work-XXXXXX")"
 log "backup $STAMP started"
+record_run "$RUN_ID" RUNNING started=1 kind=BACKUP "trigger=${RUN_TRIGGER:-SCHEDULED}"
 
 # 1. Database — custom format, consistent snapshot. Verify the archive lists.
 docker exec "$DB_CONTAINER" pg_dump -U "$DB_USER" -d "$DB_NAME" -Fc > "$WORK/db.dump"
@@ -188,8 +204,10 @@ find_usb() {
   USB_MP="$mp"
 }
 
-if find_usb; then rc=0; else rc=$?; fi
-if [ $rc -eq 0 ] && [ -n "$USB_MP" ]; then
+if [ "$USB_ENABLED" != "true" ]; then rc=3; elif find_usb; then rc=0; else rc=$?; fi
+if [ $rc -eq 3 ]; then
+  USB_STATE="off"
+elif [ $rc -eq 0 ] && [ -n "$USB_MP" ]; then
   if copy_to_dir "$USB_MP"; then USB_STATE="ok"; else USB_STATE="failed"; fi
   if [ -n "$USB_MOUNTED_BY_US" ]; then udisksctl unmount -b "$USB_MOUNTED_BY_US" --no-user-interaction >/dev/null 2>&1 || true; fi
 elif [ $rc -eq 2 ]; then
@@ -210,11 +228,19 @@ if [ -n "$NAS_TARGET" ]; then
   fi
 fi
 
+# Windows share / NAS chosen in Settings → Backups (smbclient helper image).
+if [ "$NET_ENABLED" = "true" ] && [ -n "$NET_SHARE" ]; then
+  IS_WEEKLY=0; IS_MONTHLY=0
+  [ -e "$BACKUP_ROOT/weekly/$NAME" ] && IS_WEEKLY=1
+  [ -e "$BACKUP_ROOT/monthly/$NAME" ] && IS_MONTHLY=1
+  copy_to_share "$OUT" "$KEEP_DAILY" "$KEEP_WEEKLY" "$KEEP_MONTHLY" "$IS_WEEKLY" "$IS_MONTHLY" || true
+fi
+
 TODAY="$(date -u +%F)"
-DETAIL="local backup verified; usb=$USB_STATE; nas=$NAS_STATE"
+DETAIL="local backup verified; usb=$USB_STATE; nas=$NAS_STATE; share=$NET_STATE"
 RESULT="ok"
 case "$USB_STATE" in
-  ok) ;;
+  ok|off) ;;
   missing)
     if [ "$USB_REQUIRED" = "true" ]; then
       RESULT="partial"
@@ -237,6 +263,20 @@ case "$NAS_STATE" in
       "$TODAY-nas-$NAS_STATE" ;;
 esac
 
+case "$NET_STATE" in
+  ok|off) ;;
+  *)
+    RESULT="partial"
+    notify_admins ERROR "Backup copy to the network folder failed" \
+      "The backup was saved on the server, but copying it to the network folder failed ($NET_STATE${NET_DETAIL:+: $NET_DETAIL}). Check Settings → Backups and use Test drive and share." \
+      "$TODAY-share-$NET_STATE" ;;
+esac
+
 write_status "$RESULT" "$DETAIL" "$SIZE"
+case "$RESULT" in ok) RUN_STATUS=OK ;; partial) RUN_STATUS=PARTIAL ;; *) RUN_STATUS=FAILED ;; esac
+RUN_NOTE="Saved on the server and checked."
+[ "$USB_STATE" = "missing" ] && [ "$USB_REQUIRED" = "true" ] && RUN_NOTE="$RUN_NOTE The USB drive wasn't connected."
+[ -n "$NET_DETAIL" ] && RUN_NOTE="$RUN_NOTE Network folder: $NET_DETAIL."
+record_run "$RUN_ID" "$RUN_STATUS" finished=1 "file=$NAME" "bytes=$SIZE" "usb=$USB_STATE" "network=$NET_STATE" "detail=$RUN_NOTE"
 log "backup $STAMP $RESULT ($SIZE bytes; usb=$USB_STATE; nas=$NAS_STATE)"
 [ "$RESULT" = "ok" ] || exit 2
