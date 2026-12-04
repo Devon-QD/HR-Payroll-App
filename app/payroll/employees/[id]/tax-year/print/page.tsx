@@ -1,3 +1,4 @@
+import { formatReportGeneratedAt } from "@/src/modules/reports/lib/report-print";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -46,10 +47,7 @@ export default async function AnnualPayeProjectionPrintPage({
     notFound();
   }
 
-  const printedAt = new Date().toLocaleString("en-TT", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  const printedAt = formatReportGeneratedAt();
 
   return (
     <AnnualPayeProjectionPrintView

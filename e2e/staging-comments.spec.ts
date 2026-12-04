@@ -41,7 +41,17 @@ async function addNote(page: Page, text: string, visibility?: "INTERNAL" | "EMPL
 test("HR adds an internal and a shared note, with an attachment", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto(`/people/employees/${EMPLOYEE_ID}`);
+  // Who to notify is chosen in a dialog (not a Ctrl-click list).
+  const notify = page.getByTestId("record-comment-notify").filter({ visible: true }).first();
+  if (await notify.count()) {
+    await notify.click();
+    const picker = page.getByTestId("record-comment-notify-dialog");
+    await picker.getByRole("checkbox").first().check();
+    await picker.getByTestId("record-comment-notify-done").click();
+    await expect(notify).toContainText(/^Notify (?!…)/);
+  }
   await addNote(page, INTERNAL, "INTERNAL");
+  if (await notify.count()) await expect(notify).toHaveText("Notify…");
   const form = page.getByTestId("record-comment-form").filter({ visible: true }).first();
   await form.getByLabel("Attach a file").setInputFiles({
     name: "e2e-note.pdf",

@@ -1,3 +1,4 @@
+import { formatReportGeneratedAt } from "@/src/modules/reports/lib/report-print";
 import type { PayRunPaysheetWorkbookData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
 import {
   applyXlsxTableColumnFonts,
@@ -375,10 +376,7 @@ function writeMetadataBlock(
     row.height = LAYOUT.metadataRowHeight;
     sheet.mergeCells(row.number, 1, row.number, span);
     const cell = row.getCell(1);
-    cell.value = `Generated ${block.generatedAt.toLocaleString("en-TT", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    })}`;
+    cell.value = `Generated ${formatReportGeneratedAt(block.generatedAt)}`;
     cell.font = headerSectionFont();
     cell.alignment = { vertical: "middle", horizontal: "left", wrapText: true };
   }
@@ -396,6 +394,8 @@ function writeMetadataBlock(
   return rowIndex + 1;
 }
 
+const RUN_KIND_LABEL: Record<string, string> = { REGULAR: "Regular run", CORRECTION: "Correction run", OFF_CYCLE: "Off-cycle run" };
+
 function workbookMetadata(data: PayRunPaysheetWorkbookData): MetadataBlock {
   const employeeSummary = `${data.includedCount} included${
     data.excludedCount > 0 ? ` · ${data.excludedCount} excluded` : ""
@@ -408,7 +408,7 @@ function workbookMetadata(data: PayRunPaysheetWorkbookData): MetadataBlock {
     metadata: [
       {
         label: "Period",
-        value: `${data.periodName} (${data.periodKey}) · ${data.statusLabel} · ${data.runKind}`,
+        value: `${data.periodName} (${data.periodKey}) · ${data.statusLabel} · ${RUN_KIND_LABEL[data.runKind] ?? data.runKind}`,
       },
       {
         label: "Summary",

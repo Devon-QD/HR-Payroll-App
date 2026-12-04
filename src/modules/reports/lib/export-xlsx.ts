@@ -1,3 +1,4 @@
+import { formatReportGeneratedAt } from "@/src/modules/reports/lib/report-print";
 import type {
   ReportExportColumn,
   ReportExportColumnKind,
@@ -158,10 +159,7 @@ function appendStyledReportSheet(
     const row = sheet.getRow(rowIndex++);
     row.height = XLSX_LAYOUT.metadataRowHeight;
     const cell = row.getCell(1);
-    cell.value = `Generated ${generatedAt.toLocaleString("en-TT", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    })}`;
+    cell.value = `Generated ${formatReportGeneratedAt(generatedAt)}`;
     cell.font = xlsxHeaderSectionFont({ color: COLORS.metaText });
   }
 

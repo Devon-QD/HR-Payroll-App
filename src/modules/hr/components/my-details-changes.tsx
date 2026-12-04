@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, type ReactNode } from "react";
-import { Landmark, Paperclip, PencilLine, Plus } from "lucide-react";
+import { Landmark, Paperclip, PencilLine, Plus, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -202,12 +202,10 @@ function PersonalDialog({ data, open, onOpenChange }: { data: MyChangeRequests; 
 }
 
 function BankDialog({
-  mode,
   data,
   open,
   onOpenChange,
 }: {
-  mode: "REPLACE" | "ADD";
   data: MyChangeRequests;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -215,6 +213,8 @@ function BankDialog({
   const [state, action, pending] = useActionState(submitBankChangeRequest, idle);
   const accounts = data.payAccounts;
   const [targetId, setTargetId] = useState(accounts[0]?.id ?? "");
+  const [mode, setMode] = useState<"REPLACE" | "ADD">("REPLACE");
+  const canAdd = accounts.length > 0 && accounts.length < MAX_BANK_REQUEST_ACCOUNTS;
   useToastOnResult(state, () => onOpenChange(false));
   const errors = state.fieldErrors ?? {};
   const target = accounts.find((a) => a.id === targetId) ?? null;
@@ -225,7 +225,7 @@ function BankDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{setUp ? "Set up the account you're paid into" : adding ? "Add another account" : "Change an account"}</DialogTitle>
+          <DialogTitle>{setUp ? "Set up the account you're paid into" : "Update your pay account"}</DialogTitle>
           <DialogDescription>
             {adding
               ? "Keep your current accounts and send a fixed amount to a new one each pay. Your main account still gets the rest."
@@ -237,6 +237,44 @@ function BankDialog({
         </DialogHeader>
         <form action={action} className="space-y-3" data-testid="bank-change-form" encType="multipart/form-data">
           <input type="hidden" name="mode" value={mode} />
+          {accounts.length > 0 ? (
+            <fieldset className="grid grid-cols-2 gap-2" data-testid="bank-mode">
+              <legend className="mb-2 text-sm font-medium">What do you want to do?</legend>
+              {(
+                [
+                  { value: "REPLACE", label: "Change an account", hint: "Replace one of your accounts with a new one", testId: "bank-mode-replace", disabled: false },
+                  {
+                    value: "ADD",
+                    label: "Add another account",
+                    hint: canAdd ? "Send a fixed amount to a new account each pay" : `You already have ${MAX_BANK_REQUEST_ACCOUNTS} accounts`,
+                    testId: "bank-mode-add",
+                    disabled: !canAdd,
+                  },
+                ] as const
+              ).map((option) => (
+                <label
+                  key={option.value}
+                  data-testid={option.testId}
+                  className={`flex cursor-pointer flex-col gap-0.5 rounded-lg border px-3 py-2 text-sm has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 ${mode === option.value ? "border-primary bg-primary/10" : "border-border"}`}
+                >
+                  <input
+                    type="radio"
+                    name="bankMode"
+                    value={option.value}
+                    checked={mode === option.value}
+                    disabled={option.disabled}
+                    onChange={() => setMode(option.value)}
+                    className="sr-only"
+                  />
+                  <span className={`flex items-center gap-1.5 font-medium ${mode === option.value ? "text-primary" : "text-heading"}`}>
+                    {option.value === "REPLACE" ? <RefreshCw className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+                    {option.label}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{option.hint}</span>
+                </label>
+              ))}
+            </fieldset>
+          ) : null}
           {mode === "REPLACE" && accounts.length > 0 ? (
             <fieldset className="space-y-2" data-testid="bank-change-target">
               <legend className="text-sm font-medium">Which account are you changing?</legend>
@@ -362,7 +400,7 @@ export function ChangeLines({ row }: { row: ChangeRequestRow }) {
 
 /** My Profile: update contacts, ask for personal or bank changes, follow your requests. */
 export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
-  const [openDialog, setOpenDialog] = useState<"contacts" | "personal" | "bank-change" | "bank-add" | null>(null);
+  const [openDialog, setOpenDialog] = useState<"contacts" | "personal" | "bank" | null>(null);
   const pendingKinds = new Set(data.requests.filter((row) => row.status === "PENDING").map((row) => row.kind));
   const primary = data.payAccounts.find((row) => row.isPrimary) ?? data.payAccounts[0];
 
@@ -385,33 +423,14 @@ export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setOpenDialog("bank-change")}
+            onClick={() => setOpenDialog("bank")}
             disabled={pendingKinds.has("BANK")}
             title={pendingKinds.has("BANK") ? "You already have a bank change waiting for payroll." : undefined}
-            data-testid="bank-change-account"
+            data-testid="bank-update"
           >
             <Landmark />
-            {data.payAccounts.length ? "Change an account" : "Set up pay account"}
+            {data.payAccounts.length ? "Update pay account" : "Set up pay account"}
           </Button>
-          {data.payAccounts.length ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setOpenDialog("bank-add")}
-              disabled={pendingKinds.has("BANK") || data.payAccounts.length >= MAX_BANK_REQUEST_ACCOUNTS}
-              title={
-                pendingKinds.has("BANK")
-                  ? "You already have a bank change waiting for payroll."
-                  : data.payAccounts.length >= MAX_BANK_REQUEST_ACCOUNTS
-                    ? `You can be paid into at most ${MAX_BANK_REQUEST_ACCOUNTS} accounts.`
-                    : undefined
-              }
-              data-testid="bank-add-account"
-            >
-              <Plus />
-              Add another account
-            </Button>
-          ) : null}
         </div>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Landmark className="size-4" aria-hidden />
@@ -472,8 +491,7 @@ export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
 
       <ContactDialog data={data} open={openDialog === "contacts"} onOpenChange={(open) => setOpenDialog(open ? "contacts" : null)} />
       <PersonalDialog data={data} open={openDialog === "personal"} onOpenChange={(open) => setOpenDialog(open ? "personal" : null)} />
-      <BankDialog key="bank-change" mode="REPLACE" data={data} open={openDialog === "bank-change"} onOpenChange={(open) => setOpenDialog(open ? "bank-change" : null)} />
-      <BankDialog key="bank-add" mode="ADD" data={data} open={openDialog === "bank-add"} onOpenChange={(open) => setOpenDialog(open ? "bank-add" : null)} />
+      <BankDialog data={data} open={openDialog === "bank"} onOpenChange={(open) => setOpenDialog(open ? "bank" : null)} />
     </CalmCard>
   );
 }

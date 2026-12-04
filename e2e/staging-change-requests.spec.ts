@@ -54,9 +54,12 @@ test("employee updates contacts and asks for a personal and a bank change", asyn
   await expect(page.getByText("Sent to HR.", { exact: false })).toBeVisible();
 
   await page.reload();
-  // Change an account: the main one is replaced; only banks with a routing code are listed.
-  await panel.getByTestId("bank-change-account").click();
+  // One button; "Change an account" is the default choice: the main one is
+  // replaced; only banks with a routing code are listed.
+  await panel.getByTestId("bank-update").click();
   const bank = page.getByTestId("bank-change-form").filter({ visible: true }).first();
+  const modes = bank.getByTestId("bank-mode");
+  if (await modes.count()) await bank.getByTestId("bank-mode-replace").click();
   await expect(bank.locator("#a0_financialInstitutionId option")).not.toHaveCount(1);
   await expect(bank.locator("#a0_financialInstitutionId")).not.toContainText("Other");
   await bank.locator("#a0_financialInstitutionId").selectOption({ index: 1 });
@@ -133,8 +136,9 @@ test("the employee adds another account with a fixed amount, then withdraws it",
   await signIn(page, EMPLOYEE);
   await page.goto("/me");
   const panel = page.getByTestId("my-details-changes").filter({ visible: true }).first();
-  await panel.getByTestId("bank-add-account").click();
+  await panel.getByTestId("bank-update").click();
   const bank = page.getByTestId("bank-change-form").filter({ visible: true }).first();
+  await bank.getByTestId("bank-mode-add").click();
   await expect(page.getByRole("dialog").filter({ visible: true }).first()).toContainText("Keep your current accounts");
   await bank.locator("#a0_fixedAmount").fill("250");
   await bank.locator("#a0_financialInstitutionId").selectOption({ index: 1 });

@@ -28,6 +28,7 @@ import {
   ShieldCheck,
   Sparkles,
   Tags,
+  DatabaseBackup,
   Trash2,
   UserCog,
   Wallet,
@@ -413,6 +414,13 @@ export const settingsGroups: readonly SettingsGroup[] = [
         description: "Whether the app, virus scanner and storage are healthy, and when it was last down.",
         href: "/administration/health",
         icon: HeartPulse,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "Backups",
+        description: "Copy the nightly backup to a USB drive or a network folder (NAS); test it and see recent backups.",
+        href: "/settings/backups",
+        icon: DatabaseBackup,
         anyOf: ADMINISTRATION_VIEW,
       },
       {

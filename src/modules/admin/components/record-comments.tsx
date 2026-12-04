@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { MessageSquareText, Paperclip } from "lucide-react";
+import { Bell, MessageSquareText, Paperclip, Search, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -27,6 +29,120 @@ function RemoveButton({ id }: { id: string }) {
   );
 }
 
+type Person = { id: string; name: string };
+
+/** "Notify…" button: choose people in a dialog; the choice goes with the note as hidden inputs. */
+function NotifyPicker({ people, selected, onChange }: { people: Person[]; selected: string[]; onChange: (ids: string[]) => void }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<string[]>(selected);
+  const [query, setQuery] = useState("");
+  const names = new Map(people.map((p) => [p.id, p.name]));
+  const needle = query.trim().toLowerCase();
+  const shown = needle ? people.filter((p) => p.name.toLowerCase().includes(needle)) : people;
+  const toggle = (id: string) => setDraft((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
+  const label =
+    selected.length === 0
+      ? "Notify…"
+      : selected.length === 1
+        ? `Notify ${names.get(selected[0]!) ?? "1 person"}`
+        : `Notify ${selected.length} people`;
+  return (
+    <>
+      {selected.map((id) => (
+        <input key={id} type="hidden" name="notify" value={id} />
+      ))}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          setDraft(selected);
+          setQuery("");
+          setOpen(true);
+        }}
+        data-testid="record-comment-notify"
+      >
+        <Bell />
+        {label}
+      </Button>
+      {selected.length ? (
+        <Button type="button" variant="ghost" size="sm" className="h-8 px-1.5" onClick={() => onChange([])} aria-label="Notify nobody">
+          <X />
+        </Button>
+      ) : null}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-sm" data-testid="record-comment-notify-dialog">
+          <DialogHeader>
+            <DialogTitle>Who should be notified?</DialogTitle>
+            <DialogDescription>They get an in-app notification with a link to this note.</DialogDescription>
+          </DialogHeader>
+          {people.length > 6 ? (
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search people" aria-label="Search people" className="pl-8" />
+            </div>
+          ) : null}
+          <ul className="max-h-72 space-y-1 overflow-y-auto">
+            {shown.map((person) => (
+              <li key={person.id}>
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-muted">
+                  <input type="checkbox" checked={draft.includes(person.id)} onChange={() => toggle(person.id)} className="size-4" />
+                  {person.name}
+                </label>
+              </li>
+            ))}
+            {shown.length === 0 ? <li className="px-2 py-1.5 text-sm text-muted-foreground">Nobody matches.</li> : null}
+          </ul>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setDraft([])} disabled={!draft.length}>
+              Clear
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                onChange(draft);
+                setOpen(false);
+              }}
+              data-testid="record-comment-notify-done"
+            >
+              {draft.length ? `Notify ${draft.length === 1 ? "1 person" : `${draft.length} people`}` : "Notify nobody"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** Attach-a-file button with the chosen file's name (instead of the bare browser control). */
+function AttachButton({ resetKey }: { resetKey: number }) {
+  const [fileName, setFileName] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [lastReset, setLastReset] = useState(resetKey);
+  if (lastReset !== resetKey) {
+    setLastReset(resetKey);
+    setFileName("");
+  }
+  return (
+    <>
+      <input
+        ref={inputRef}
+        type="file"
+        name="attachment"
+        aria-label="Attach a file"
+        accept=".pdf,.doc,.docx,image/png,image/jpeg,image/webp"
+        className="sr-only"
+        onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
+        data-testid="record-comment-file"
+      />
+      <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} className="max-w-56">
+        <Paperclip />
+        <span className="truncate">{fileName || "Attach file"}</span>
+      </Button>
+    </>
+  );
+}
+
 /** Notes on a record. `title` and `selfService` set the wording for /me. */
 export function RecordComments({
   data,
@@ -39,11 +155,16 @@ export function RecordComments({
 }) {
   const [state, action, pending] = useActionState(addRecordComment, idle);
   const [visibility, setVisibility] = useState(data.writable[0] ?? "INTERNAL");
+  const [notify, setNotify] = useState<string[]>([]);
+  const [resetKey, setResetKey] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.status === "success") {
       toast.success(state.message);
       formRef.current?.reset();
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clear the picked people and file after a saved note
+      setNotify([]);
+      setResetKey((k) => k + 1);
     } else if (state.status === "error") toast.error(state.message);
   }, [state]);
 
@@ -111,22 +232,8 @@ export function RecordComments({
               ) : (
                 <input type="hidden" name="visibility" value={data.writable[0]} />
               )}
-              {data.notifiable.length > 0 ? (
-                <select name="notify" multiple aria-label="Notify" className="h-8 min-w-40 rounded-md border border-input bg-transparent px-2 text-sm" title="Hold Ctrl to choose several">
-                  {data.notifiable.map((person) => (
-                    <option key={person.id} value={person.id}>
-                      Notify {person.name}
-                    </option>
-                  ))}
-                </select>
-              ) : null}
-              <input
-                type="file"
-                name="attachment"
-                aria-label="Attach a file"
-                accept=".pdf,.doc,.docx,image/png,image/jpeg,image/webp"
-                className="max-w-56 text-xs"
-              />
+              {data.notifiable.length > 0 ? <NotifyPicker people={data.notifiable} selected={notify} onChange={setNotify} /> : null}
+              <AttachButton resetKey={resetKey} />
               <Button type="submit" size="sm" disabled={pending} className="ml-auto">
                 {pending ? "Adding…" : "Add note"}
               </Button>

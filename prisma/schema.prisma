@@ -1211,6 +1211,36 @@ model DomainSetting {
   @@schema("core")
 }
 
+/// One nightly or on-demand backup, or a test of the off-site targets.
+/// Written by the backup scripts on the server (deploy/backup); requested
+/// from Settings → Backups. Rows are only ever added and updated by status.
+model BackupRun {
+  id                String    @id @default(cuid())
+  /// BACKUP or TEST (check the USB drive and share without backing up).
+  kind              String    @default("BACKUP")
+  /// SCHEDULED (nightly) or REQUESTED (from the settings page).
+  trigger           String    @default("SCHEDULED")
+  /// REQUESTED, RUNNING, OK, PARTIAL or FAILED.
+  status            String    @default("REQUESTED")
+  requestedByUserId String?
+  requestedAt       DateTime  @default(now())
+  startedAt         DateTime?
+  finishedAt        DateTime?
+  fileName          String?
+  bytes             BigInt?
+  /// Copy states from the script: ok, missing, failed, off, …
+  usbState          String?
+  networkState      String?
+  detail            String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @default(now()) @updatedAt
+
+  @@index([status, requestedAt])
+  @@index([requestedAt])
+  @@map("backup_runs")
+  @@schema("core")
+}
+
 model NumberingSequence {
   id             String                 @id @default(cuid())
   organizationId String

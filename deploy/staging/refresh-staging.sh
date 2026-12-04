@@ -146,7 +146,15 @@ log "isolation check passed: no outbound access"
 
 ADMIN_EMAIL="$(docker exec hr-staging-postgres psql -U "$DBUSER" -d "$DB" -At -c "
   select u.email from core.users u join core.user_roles ur on ur.\"userId\"=u.id join core.roles r on r.id=ur.\"roleId\"
-  where r.code='SYSTEM_ADMINISTRATOR' and ur.status='ACTIVE' and u.\"isActive\" order by u.email limit 1")"
+  where r.code='SYSTEM_ADMINISTRATOR' and ur.status='ACTIVE' and u.\"isActive\"
+  order by exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE'), u.email limit 1")"
+# The browser tests can't pass a second sign-in step. If the only full-access
+# account has an authenticator app, switch it off in this anonymised staging
+# copy only (production is never touched).
+ADMIN_MFA_OFF="$(docker exec hr-staging-postgres psql -U "$DBUSER" -d "$DB" -At -c "
+  update core.user_mfa_factors f set status = 'REVOKED' from core.users u
+  where u.id = f.\"userId\" and u.email = '$ADMIN_EMAIL' and f.status = 'ACTIVE' returning f.id" | grep -c . || true)"
+[ "$ADMIN_MFA_OFF" = "0" ] || log "staging only: switched off the test admin's authenticator app"
 {
   echo "url=https://10.1.1.40:3443"
   echo "password=$STAGING_PASSWORD"
