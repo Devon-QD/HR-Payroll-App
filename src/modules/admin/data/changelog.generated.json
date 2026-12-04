@@ -1,5 +1,123 @@
 [
   {
+    "version": "v0.47.0",
+    "title": "Leave by contract year for fixed-term staff",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Contract year leave year (new choice)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Settings → Leave → Leave year has a fourth choice, **Contract year (each anniversary of the contract start)**. Fixed-term contracts then get one leave balance per contract year (a 3-year contract has three), opened automatically as each contract year starts.",
+                "children": []
+              },
+              {
+                "text": "Each year's allowance comes from the contract's leave-year table (vacation includes additional days); else the contract's vacation/sick days; else the entitlement rule.",
+                "children": []
+              },
+              {
+                "text": "At each contract-year end the year-end job uses the leave type's settings (\"Leave year and year end\"); vacation must be set to carry over with **no cap and no time limit** to match the owner's rules, sick and personal to not carry. Carry-over never leaves the contract: at the end of the last contract year everything unused is recorded as **Expired — lost at the end of the contract**.",
+                "children": []
+              },
+              {
+                "text": "A leave request can't straddle two contract years: book it as two requests (the form says where the year ends), as for leave years.",
+                "children": []
+              },
+              {
+                "text": "The default is unchanged (Contract period). Nothing changes until someone picks Contract year or a contract is converted.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Converting running contracts (separate, approved step)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Today each running fixed-term contract has **one** balance per leave type covering the whole contract (for example 42 sick days for a 3-year contract).",
+                "children": []
+              },
+              {
+                "text": "`scripts/contract-year-leave-conversion.ts` (no flags) prints the before/after for every running fixed-term contract: the current balance per leave type and the proposed contract-year balances — allowance each year, leave already taken or booked placed in the contract year its days fall in, vacation rolled over, and what would be lost. Names and numbers only. Read-only.",
+                "children": []
+              },
+              {
+                "text": "`--apply --approved-by \"<who, when, reference>\"` converts, one transaction per contract, and refuses while a leave type's year-end settings differ from the owner's rules. For each contract: the whole-contract row is **kept** and marked superseded (its numbers and history are untouched); new contract-year rows get their own ledger entries; open leave requests point to the contract year they start in; one audit event (`LEAVE_CONTRACT_YEAR_CONVERSION`) records the approval and every figure. A contract with a single contract year keeps its balance as it is (only marked as a contract year). Running it again changes nothing.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "My Profile → Leave"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "For contract staff the section is now **\"At the end of this contract year\"**, with this contract year's allowance, used and left for each leave type, and in plain words:",
+                "children": [
+                  {
+                    "text": "Sick: \"X days left, lost on ‹contract-year end›.\"",
+                    "children": []
+                  },
+                  {
+                    "text": "Vacation: \"X days roll into next contract year; anything unused by ‹contract end› is lost.\" (last year: \"X days left; anything unused by ‹contract end› is lost.\")",
+                    "children": []
+                  },
+                  {
+                    "text": "Personal: \"X days left this contract year. Unused personal days do not roll over.\"",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Before conversion the same figures come from the contract's leave-year table, as the balances list already shows them.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Fixes found on the way"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The balances list on My Profile showed every leave-year row of a contract (permanent staff from v0.45.0 would have seen last year and this year); it now shows the year that contains today.",
+                "children": []
+              },
+              {
+                "text": "Approving or rejecting personal leave that comes out of vacation failed for open-ended contracts (\"has no end date\"); the vacation part now follows the balance it was booked on.",
+                "children": []
+              },
+              {
+                "text": "The year-end job now closes years oldest first and re-reads each balance, so catching up more than one year in a run carries the right amounts.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.46.0",
     "title": "Forms keep what you typed; no notifications for deleted things",
     "sections": [
