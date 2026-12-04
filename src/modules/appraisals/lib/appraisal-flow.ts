@@ -66,15 +66,37 @@ export function isAtOrAfter(stage: AppraisalStageValue, than: AppraisalStageValu
   return stageIndex(stage) >= stageIndex(than);
 }
 
-export type ViewerRole = "employee" | "supervisor" | "hr" | "gm";
+/**
+ * employee / supervisor: the two parties. hr: HR with people.manage (sees it,
+ * can change the supervisor or cancel). hr_reviewer: whoever the route's HR
+ * step goes to. gm: whoever the route's final step goes to.
+ */
+export type ViewerRole = "employee" | "supervisor" | "hr" | "hr_reviewer" | "gm";
 
-export type Viewer = { userId: string; employeeId: string | null; isHr: boolean };
+export type Viewer = {
+  userId: string;
+  employeeId: string | null;
+  /** Holds people.manage. */
+  isHr: boolean;
+  /** The route's HR step goes to them (see {@link holdsRouteStep}). */
+  isHrReviewer?: boolean;
+  /** The route's final step goes to them. */
+  isFinalApprover?: boolean;
+};
+
+/** A resolved route step: one person, or anyone holding a permission. */
+export type RouteHolder = { userId: string | null; capabilityCode: string | null };
+
+export function holdsRouteStep(step: RouteHolder | null | undefined, viewer: { userId: string; permissions: readonly string[] }): boolean {
+  if (!step) return false;
+  if (step.userId) return step.userId === viewer.userId;
+  return step.capabilityCode != null && viewer.permissions.includes(step.capabilityCode);
+}
 
 export type FlowFacts = {
   stage: AppraisalStageValue;
   employeeId: string;
   supervisorUserId: string | null;
-  gmApproverUserId: string | null;
   employeeSubmitted: boolean;
   supervisorSubmitted: boolean;
   queryRaised: boolean;
@@ -87,13 +109,14 @@ export type FlowFacts = {
  * The viewer's roles on this appraisal. Confidential: nobody else sees it.
  * HR looking at their own appraisal is only the employee there.
  */
-export function rolesFor(viewer: Viewer, facts: Pick<FlowFacts, "employeeId" | "supervisorUserId" | "gmApproverUserId">): ViewerRole[] {
-  const roles: ViewerRole[] = [];
+export function rolesFor(viewer: Viewer, facts: Pick<FlowFacts, "employeeId" | "supervisorUserId">): ViewerRole[] {
   const isSubject = viewer.employeeId != null && viewer.employeeId === facts.employeeId;
-  if (isSubject) roles.push("employee");
-  if (!isSubject && facts.supervisorUserId === viewer.userId) roles.push("supervisor");
-  if (!isSubject && viewer.isHr) roles.push("hr");
-  if (!isSubject && facts.gmApproverUserId === viewer.userId) roles.push("gm");
+  if (isSubject) return ["employee"];
+  const roles: ViewerRole[] = [];
+  if (facts.supervisorUserId === viewer.userId) roles.push("supervisor");
+  if (viewer.isHr) roles.push("hr");
+  if (viewer.isHrReviewer) roles.push("hr_reviewer");
+  if (viewer.isFinalApprover) roles.push("gm");
   return roles;
 }
 
@@ -159,10 +182,11 @@ export function actionsFor(roles: readonly ViewerRole[], facts: FlowFacts): Appr
   if (has("supervisor") && s === "QUERIED") out.push("ANSWER_QUERY");
   if (has("employee") && s === "SIGN_OFF" && !facts.employeeSigned) out.push("EMPLOYEE_SIGN");
   if (has("supervisor") && s === "SIGN_OFF" && !facts.supervisorSigned) out.push("SUPERVISOR_SIGN");
-  // HR reviewing work they finalised themselves would be checking their own work.
-  if (has("hr") && !has("supervisor") && s === "HR_REVIEW") out.push("HR_APPROVE");
+  // A reviewer who was the supervisor would be checking their own work.
+  const reviewsHr = has("hr_reviewer") && !has("supervisor") && s === "HR_REVIEW";
+  if (reviewsHr) out.push("HR_APPROVE");
   if (has("gm") && s === "GM_APPROVAL") out.push("GM_APPROVE");
-  if ((has("hr") && !has("supervisor") && s === "HR_REVIEW") || (has("gm") && s === "GM_APPROVAL")) out.push("RETURN");
+  if (reviewsHr || (has("gm") && s === "GM_APPROVAL")) out.push("RETURN");
   if (has("hr") && (s === "RATING" || s === "FINALISING")) out.push("CHANGE_SUPERVISOR");
   if (has("hr") && s !== "APPROVED" && s !== "CANCELLED") out.push("CANCEL");
   return out;

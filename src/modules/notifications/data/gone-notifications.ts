@@ -44,6 +44,7 @@ export const AVAILABILITY_CHECKS: Record<string, AvailabilityCheck> = {
   EmployeeFileUpdateRequest: async (list) => ids(await prisma.employeeFileUpdateRequest.findMany({ where: { id: { in: list } }, select: sel })),
   EmployeePayrollStatutoryOverride: async (list) => ids(await prisma.employeePayrollStatutoryOverride.findMany({ where: { id: { in: list } }, select: sel })),
   AchPaymentBatch: async (list) => ids(await prisma.achPaymentBatch.findMany({ where: { id: { in: list } }, select: sel })),
+  PerformanceAppraisal: async (list) => ids(await prisma.performanceAppraisal.findMany({ where: { id: { in: list } }, select: sel })),
 };
 
 /** Ids of this person's (not dismissed) notifications whose subject is gone. */

@@ -4,6 +4,7 @@ import {
   actionsFor,
   checkQueryAnswer,
   checkQueryReason,
+  holdsRouteStep,
   nextStage,
   parseSentKeys,
   ratingVisibility,
@@ -18,7 +19,6 @@ const base: FlowFacts = {
   stage: "RATING",
   employeeId: "emp-1",
   supervisorUserId: "sup-user",
-  gmApproverUserId: "gm-user",
   employeeSubmitted: false,
   supervisorSubmitted: false,
   queryRaised: false,
@@ -29,15 +29,15 @@ const base: FlowFacts = {
 
 const employee = { userId: "emp-user", employeeId: "emp-1", isHr: false };
 const supervisor = { userId: "sup-user", employeeId: "sup-emp", isHr: false };
-const hr = { userId: "hr-user", employeeId: "hr-emp", isHr: true };
-const gm = { userId: "gm-user", employeeId: "gm-emp", isHr: false };
+const hr = { userId: "hr-user", employeeId: "hr-emp", isHr: true, isHrReviewer: true };
+const gm = { userId: "gm-user", employeeId: "gm-emp", isHr: false, isFinalApprover: true };
 const stranger = { userId: "x-user", employeeId: "x-emp", isHr: false };
 
 describe("who can see an appraisal", () => {
   it("is the employee, the supervisor, HR and the GM only", () => {
     expect(rolesFor(employee, base)).toEqual(["employee"]);
     expect(rolesFor(supervisor, base)).toEqual(["supervisor"]);
-    expect(rolesFor(hr, base)).toEqual(["hr"]);
+    expect(rolesFor(hr, base)).toEqual(["hr", "hr_reviewer"]);
     expect(rolesFor(gm, base)).toEqual(["gm"]);
     expect(rolesFor(stranger, base)).toEqual([]);
   });
@@ -90,7 +90,8 @@ describe("the whole path", () => {
     expect(actionsFor(["employee"], facts)).toEqual(["EMPLOYEE_SIGN"]);
     expect(step({ type: "SUPERVISOR_SIGNED" }, { supervisorSigned: true })).toBe("SIGN_OFF");
     expect(step({ type: "EMPLOYEE_SIGNED" }, { employeeSigned: true })).toBe("HR_REVIEW");
-    expect(actionsFor(["hr"], facts)).toEqual(["HR_APPROVE", "RETURN", "CANCEL"]);
+    expect(actionsFor(["hr"], facts)).toEqual(["CANCEL"]);
+    expect(actionsFor(["hr", "hr_reviewer"], facts)).toEqual(["HR_APPROVE", "RETURN", "CANCEL"]);
     expect(actionsFor(["gm"], facts)).toEqual([]);
     expect(step({ type: "HR_APPROVED" })).toBe("GM_APPROVAL");
     expect(actionsFor(["gm"], facts)).toEqual(["GM_APPROVE", "RETURN"]);
@@ -126,7 +127,7 @@ describe("the whole path", () => {
 
   it("an HR officer who is the supervisor can't do the HR review", () => {
     const facts = { ...base, stage: "HR_REVIEW" as const };
-    expect(actionsFor(["supervisor", "hr"], facts)).not.toContain("HR_APPROVE");
+    expect(actionsFor(["supervisor", "hr", "hr_reviewer"], facts)).not.toContain("HR_APPROVE");
   });
 
   it("HR can change the supervisor only before finalising is done", () => {
@@ -138,6 +139,17 @@ describe("the whole path", () => {
   it("To do lists only the person's own steps", () => {
     expect(todoActions(["hr"], base)).toEqual([]);
     expect(todoActions(["employee"], base)).toEqual(["SELF_RATE"]);
+  });
+});
+
+describe("route holders", () => {
+  it("is the named person, or anyone with the permission", () => {
+    const viewer = { userId: "u1", permissions: ["people.manage"] };
+    expect(holdsRouteStep({ userId: "u1", capabilityCode: null }, viewer)).toBe(true);
+    expect(holdsRouteStep({ userId: "u2", capabilityCode: "people.manage" }, viewer)).toBe(false);
+    expect(holdsRouteStep({ userId: null, capabilityCode: "people.manage" }, viewer)).toBe(true);
+    expect(holdsRouteStep({ userId: null, capabilityCode: "payroll.manage" }, viewer)).toBe(false);
+    expect(holdsRouteStep(null, viewer)).toBe(false);
   });
 });
 
