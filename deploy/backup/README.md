@@ -29,6 +29,26 @@ After the local backup is verified, it is copied to:
     ```
 - **NAS (optional).** Set `NAS_TARGET` to a mounted folder (copied and verified like the USB) or an rsync target such as `user@nas:/volume1/hr-backups`.
 
+## Settings → Backups (v0.44.0)
+
+From v0.44.0 the off-server copies are chosen in the app: **Settings → Backups**.
+- **USB drive:** on or off, and the drive's label. Off means no copy and no "drive not connected" alert.
+- **Network folder (Windows share / NAS):** the shared folder (`\\nas\backups`), a folder inside it, a user name, the password (stored encrypted in the app, never in a file on the server) and an optional domain.
+  - Copies go through the small `hr-backup-smb:1` helper image (Alpine + `smbclient`). The server needs no mounts, sudo or packages.
+  - Each copy is read back and its checksum checked. Retention matches the server's, and only this script's own `hr-payroll-*.tar.gpg` files are ever pruned.
+- **Test drive and share** and **Back up now** are picked up by `hr-backup-poll.sh` within 5 minutes.
+- Every run, nightly or requested, is listed on the page from `core.backup_runs`.
+- Settings saved in the app win over `backup.env`. Until they are saved, `backup.env` behaves as before.
+
+One-time server setup for v0.44.0 (needs the owner's approval):
+
+```bash
+~/.local/lib/host-guard/safe-build.sh -- -q -t hr-backup-smb:1 deploy/backup/smb
+install -m 700 deploy/backup/hr-backup.sh deploy/backup/hr-backup-check.sh deploy/backup/hr-restore-drill.sh deploy/backup/hr-backup-poll.sh ~/.local/lib/hr-backup/
+install -m 600 deploy/backup/hr-backup-lib.sh deploy/backup/decrypt-share-password.mjs ~/.local/lib/hr-backup/
+( crontab -l; echo '*/5 * * * * /home/devon/.local/lib/hr-backup/hr-backup-poll.sh >> /home/devon/backups/hr-payroll/poll.log 2>&1' ) | crontab -
+```
+
 ## Alerts
 
 - Problems are posted as in-app notifications to every active System / Super Administrator: backup failed, USB missing, USB or NAS copy failed, no recent backup.

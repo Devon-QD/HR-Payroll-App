@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HardDrive, Network, Play, PlugZap } from "lucide-react";
 import { toast } from "sonner";
@@ -70,7 +70,17 @@ export function BackupSettingsForm({ data, canChange }: { data: BackupPageData; 
   const errors = state.fieldErrors ?? {};
   const disabled = !canChange || pending;
   return (
-    <form action={action} className="space-y-5" data-testid="backup-settings-form">
+    <form
+      // Submit by hand: a plain form action resets every field afterwards, which
+      // would wipe what was typed when a field is refused.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => action(formData));
+      }}
+      className="space-y-5"
+      data-testid="backup-settings-form"
+    >
       <section className="space-y-3 rounded-xl border border-border bg-card p-5">
         <Toggle
           name="usbEnabled"

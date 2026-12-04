@@ -43,11 +43,16 @@ test("the admin sets a network folder, saves and asks for a test", async ({ brow
   await form.locator("#password").fill("not-a-real-password");
   await page.getByTestId("backup-save").click();
   await expect(form.getByText(/Write it like/)).toBeVisible({ timeout: SETTLE });
+  // A refused field keeps everything typed.
+  await expect(network).toBeChecked();
+  await expect(form.locator("#username")).toHaveValue("e2e-backup");
+  await expect(form.locator("#password")).toHaveValue("not-a-real-password");
 
   await form.locator("#networkPath").fill("\\\\e2e-nas.invalid\\backups");
   await page.getByTestId("backup-save").click();
   await expect(page.getByText("Saved.", { exact: false }).first()).toBeVisible({ timeout: SETTLE });
   await page.reload();
+  await expect(page.getByTestId("backup-network-toggle")).toBeChecked();
   await expect(page.locator("#networkPath")).toHaveValue("\\\\e2e-nas.invalid\\backups");
   await expect(page.locator("#password")).toHaveValue("");
   await expect(page.getByText("Saved. Leave empty to keep it.")).toBeVisible();
