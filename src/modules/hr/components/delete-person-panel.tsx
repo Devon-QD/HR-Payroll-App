@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -33,16 +31,8 @@ export function DeletePersonPanel({
   /** Set when the rules refuse it: shown instead of the button. */
   blockedMessage: string | null;
 }) {
-  const router = useRouter();
   const [asking, setAsking] = useState(false);
   const [state, onSubmit, pending] = useKeepValuesFormAction(deletePerson, idle);
-
-  useEffect(() => {
-    if (state.status === "success") {
-      toast.success(state.message);
-      router.push(state.redirectTo ?? "/people");
-    }
-  }, [state, router]);
 
   return (
     <section
@@ -95,7 +85,7 @@ export function DeletePersonPanel({
             </p>
           ) : null}
           <div className="flex gap-2">
-            <Button type="submit" variant="destructive" size="sm" disabled={pending || state.status === "success"}>
+            <Button type="submit" variant="destructive" size="sm" disabled={pending}>
               {pending ? "Deleting…" : "Delete person"}
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => setAsking(false)}>

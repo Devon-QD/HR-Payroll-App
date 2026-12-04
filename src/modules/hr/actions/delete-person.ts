@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -11,13 +12,12 @@ import { deletePerson as deletePersonRecord } from "@/src/modules/hr/services/de
 export type DeletePersonFormState = {
   status: "idle" | "success" | "error";
   message: string;
-  /** Where to go after a successful delete (People or Board members). */
-  redirectTo?: string;
 };
 
 /**
  * HR deletes a person added in error, from their record (people.manage).
  * Soft delete with a reason; see services/delete-person.ts for what changes.
+ * On success it redirects to People (or Board members for a Board member).
  */
 export async function deletePerson(
   _previous: DeletePersonFormState,
@@ -48,13 +48,9 @@ export async function deletePerson(
 
   const board = result.workforceCategory === "BOARD";
   revalidatePath("/people");
-  revalidatePath(`/people/employees/${employeeId}`);
   revalidatePath("/payroll/board");
   revalidatePath("/payroll");
-  return {
-    status: "success",
-    // Board members are never shown a number.
-    message: board ? `${result.displayName} deleted.` : `${result.displayName} (${result.employeeNumber}) deleted.`,
-    redirectTo: board ? "/payroll/board" : "/people",
-  };
+  // Their record is gone now: leave it on the server, before the page
+  // re-renders as "not found". redirect() throws, so nothing runs after it.
+  redirect(board ? "/payroll/board" : "/people");
 }
