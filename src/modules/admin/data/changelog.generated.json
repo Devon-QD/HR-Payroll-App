@@ -1,5 +1,142 @@
 [
   {
+    "version": "v0.45.0",
+    "title": "Leave for permanent staff, and a leave year you choose",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Permanent staff get leave"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Employees on a contract with **no end date** (permanent, open-ended) now get leave balances. Until now they had none (\"A contract end date is required before leave balances can be generated\").",
+                "children": []
+              },
+              {
+                "text": "They get **one balance per leave year**, opened automatically as each year starts. Someone who joins part-way through a year gets a part year, pro-rated when the entitlement rule says so.",
+                "children": []
+              },
+              {
+                "text": "They can request leave like everyone else. Leave can't straddle two leave years: book it as two requests, one each side of the year end (the form says where the year ends).",
+                "children": []
+              },
+              {
+                "text": "Entitlement rules that step up with length of service apply from the leave year in which the person qualifies.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Settings → Leave → Leave year (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Choose how the leave year runs for the whole organisation:",
+                "children": [
+                  {
+                    "text": "**Contract period** (default, as today): fixed-term staff keep one leave cycle for the whole contract; permanent staff get a new leave year on each anniversary of their contract start.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Calendar year**: 1 January to 31 December.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Employee's anniversary**: yearly from each person's hire date (29 February hires roll on 28 February in other years).",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "A leave type can use a different leave year (on the leave type, \"Leave year\").",
+                "children": []
+              },
+              {
+                "text": "**Nothing that already exists changes.** A change applies to leave balances created from then on. Existing fixed-term balances keep their contract-period cycle, and a contract keeps the leave year its balances started with.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "What happens to unused leave at year end (clearer settings)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "On each leave type, under \"Leave year and year end\":",
+                "children": [
+                  {
+                    "text": "**Most days carried into the next year**: leave above this is lost at year end. Blank means all unused leave carries over.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Carried leave must be used within (days)**: new on the form; carried days not used in time are lost. Blank means they last the whole year.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Unused leave carries over to the next year**: when off, all unused leave is lost at year end.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "On each entitlement rule: **Most leave a person can hold** (monthly or per-pay-period leave stops building up at this balance) and the **pro-rate first year / final year** switches, now visible and editable.",
+                "children": []
+              },
+              {
+                "text": "At each year end the existing carry-forward job carries over up to the limit and expires the rest. Expired days are recorded as **Expired** in the leave history.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Fix: editing Vacation or Sick leave types"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Saving a built-in leave type (Vacation, Sick) failed with \"Code must be 2–20 characters\", so their settings could not be changed. The code is now shown read-only and saving works.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "My Profile → Leave"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New \"At the end of this leave year\": for each leave type, how many days are left, how many **will be lost** and on what date, and how many will carry over (and the date they must be used by).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.44.0",
     "title": "Go-live readiness: backups, roles, polish",
     "sections": [
