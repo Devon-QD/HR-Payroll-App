@@ -1,5 +1,130 @@
 [
   {
+    "version": "v0.39.0",
+    "title": "One place for each job: approvals, policies, expenses and grievances",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Approval policies (Settings → Workflows & Approvals)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every approval and sign-off process in one list: the four leave types, expense claims, employment contracts, five payroll approvals, changes to my details, record changes, appraisals and policy sign-off. Each shows its route (for example Supervisor → HR), whether your organisation configured it or it is built in, and how many requests are waiting.",
+                "children": []
+              },
+              {
+                "text": "A side panel shows the route step by step (who prepares, approves, verifies, signs or acknowledges, and how that person is found) and the rules that always apply.",
+                "children": []
+              },
+              {
+                "text": "**Needs attention** lists real gaps and risks: steps nobody can take, vacant approving positions, people who can both prepare and approve payroll, approvals waiting more than 5 days, staff with nobody above them, and a contract final approver that is set but not used.",
+                "children": []
+              },
+              {
+                "text": "Read-only for now; the leave and contract approval pages moved into the same Settings group.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Grievances: one front door"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Raise a grievance** (New menu and Cases) opens a confidential HR request. HR can **Open as formal grievance**, which creates the case from the request and links them both ways; the employee then follows it in Cases.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Policies inside Announcements"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Announcements → Policies**: policies to read and sign, those you have signed, and (HR) every policy with its progress. The Announcements badge counts policies to sign too. The Sign-off menu item is gone; old links redirect.",
+                "children": []
+              },
+              {
+                "text": "Contracts: employees sign in **My Profile → Contracts**; HR signs for the organisation from **Waiting for a signature** on Contracts.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Expenses inside Payroll and My Profile"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Payroll → Expenses** (payroll and HR): claims to approve, waiting for payroll, all claims and categories.",
+                "children": []
+              },
+              {
+                "text": "**My Profile → Pay** now holds Payslips and Expenses (switch at the top); **New → New expense claim** from anywhere. The Expenses menu item is gone; old links redirect.",
+                "children": []
+              },
+              {
+                "text": "Accounts requests point expense claims to Expenses.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Delete what was made in error (testing)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "HR can delete help requests and cases with a reason (as already for expense claims and policies). Deleted entries are hidden everywhere and kept for audit.",
+                "children": []
+              },
+              {
+                "text": "**Settings → Deleting records**: one switch, on while testing. Switch it **off** when you go live: nothing can be deleted and the Delete buttons disappear. Changing it is recorded in the audit trail.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Also"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Sidebar footer: \"Designed & developed by Inverted Edge Solutions LTD · © 2026 All rights reserved.\"",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.38.1",
     "title": "Expense claims on a deleted draft pay run",
     "sections": [
