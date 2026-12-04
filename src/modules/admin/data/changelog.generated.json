@@ -1,5 +1,62 @@
 [
   {
+    "version": "v0.36.0",
+    "title": "Expense claims",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Expenses (Finance → Expenses), one page for everyone"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Claim:** category, amount, date spent, what it was for, receipt photo or PDF (up to 10 MB, virus-scanned). The form shows the category limit and when a receipt is required.",
+                "children": []
+              },
+              {
+                "text": "**Approve:** the claim goes to the person's approver from their approval path (their backup while the approver is away; HR when nobody is above), who is notified in the app. Approve, return for changes (with a note) or reject (with a reason). Returned claims can be changed and sent again, or cancelled. Nobody approves their own claim.",
+                "children": []
+              },
+              {
+                "text": "**Pay:** on a draft pay run, payroll uses **Add approved expenses (N)**. Each claim becomes \"Expense reimbursement · EXP-…\" on the payslip, a non-taxable earning (no PAYE, NIS or Health Surcharge). Posting the run marks them paid; removing the line or excluding the payslip puts the claim back in the queue.",
+                "children": []
+              },
+              {
+                "text": "**Categories (HR and payroll):** name, optional limit per claim, and when a receipt is needed (always, above an amount, never).",
+                "children": []
+              },
+              {
+                "text": "Receipts open only for the claimant, their approver, HR and payroll.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Also"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A person's backup approver now covers every approval (leave and expense claims), not only leave.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.35.0",
     "title": "New sign-in page, easier reading",
     "sections": [
