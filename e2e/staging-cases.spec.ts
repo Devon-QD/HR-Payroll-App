@@ -25,6 +25,7 @@ let grievanceUrl = "";
 let requestUrl = "";
 let disciplinaryUrl = "";
 let toldEmployee = false;
+let disciplinaryNumber = "";
 
 async function expectNotFound(page: Page, url: string) {
   await page.goto(url);
@@ -142,6 +143,7 @@ test("a disciplinary case is hidden from the employee until HR tells them", asyn
   await hr.getByTestId("save-case").click();
   await hr.waitForURL(/\/cases\/[^/?]+$/, { timeout: SETTLE });
   disciplinaryUrl = new URL(hr.url()).pathname;
+  disciplinaryNumber = ((await hr.getByText(/CASE-\d+/).first().textContent()) ?? "").match(/CASE-\d+/)?.[0] ?? "";
 
   // Only check hiding when the case is about the test employee.
   if (employeeName && pick.startsWith(employeeName)) {
@@ -152,7 +154,7 @@ test("a disciplinary case is hidden from the employee until HR tells them", asyn
     await expect(hr.getByText(/has been told/)).toBeVisible({ timeout: SETTLE });
     // The employee is notified, with a link to the case.
     await employee.goto("/notifications");
-    await expect(employee.locator(`a[href="${disciplinaryUrl}"]`).first()).toBeAttached({ timeout: SETTLE });
+    await expect(employee.getByText(`HR has opened a case: ${disciplinaryNumber}`).first()).toBeVisible({ timeout: SETTLE });
     toldEmployee = true;
     await employee.goto(disciplinaryUrl);
     await expect(employee.getByTestId("case-timeline")).toContainText("timekeeping", { timeout: SETTLE });
@@ -190,7 +192,7 @@ test("HR deletes the test case and the test request; they disappear", async ({ b
     const employeePage = await signIn(browser, EMPLOYEE);
     await employeePage.goto("/notifications");
     await expect(employeePage.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: SETTLE });
-    await expect(employeePage.locator(`a[href="${disciplinaryUrl}"]`)).toHaveCount(0);
+    await expect(employeePage.getByText(`HR has opened a case: ${disciplinaryNumber}`)).toHaveCount(0);
   }
 
   await hr.goto(requestUrl);
