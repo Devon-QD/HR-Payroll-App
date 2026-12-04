@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.42.0",
+    "title": "Bank changes: supporting document and pay split",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Changing the accounts you're paid into (My Profile → Request a change)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**A supporting document is required:** a bank letter, statement header or void cheque, as a PDF or photo up to 10 MB, virus-scanned. Only the employee and payroll can open it.",
+                "children": []
+              },
+              {
+                "text": "**Up to four accounts:** the main account receives the rest of the pay; each other account receives a fixed amount each pay (for example 250.00 to a credit union). Percentage splits stay off (payroll setting).",
+                "children": []
+              },
+              {
+                "text": "**Payroll's review (Payroll → Bank changes):** every account with its share (\"rest of pay\" or \"250.00 each pay\") and a link to the document. The 3-working-day wait and the authenticator code are unchanged.",
+                "children": []
+              },
+              {
+                "text": "**Approval** replaces the employee's pay setup with the requested accounts and split; earlier accounts are kept in history and posted pay runs keep their payment details. (Approval no longer refuses people who already had more than one account.)",
+                "children": []
+              },
+              {
+                "text": "Requests sent the old way (one account, no document) still show and can still be approved.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.41.0",
     "title": "Payroll approval routes, enforced maker-checker, one To do list",
     "sections": [
