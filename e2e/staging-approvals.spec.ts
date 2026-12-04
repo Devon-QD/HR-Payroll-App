@@ -85,7 +85,7 @@ test("the admin edits the vacation route: draft, check, activate, test with a pe
   await expect(versions).toContainText("E2E: next level up signs off too");
 
   // Test the route with a person.
-  const sim = page.getByTestId("policy-simulator");
+  const sim = page.getByTestId("policy-simulator").filter({ visible: true }).first();
   await sim.getByLabel("Employee to test with").selectOption({ index: 1 });
   await sim.getByRole("button", { name: "Test" }).click();
   await expect(page.getByTestId("policy-simulation").locator("li")).toHaveCount(before + 1, { timeout: SETTLE });
@@ -120,10 +120,10 @@ test("the admin schedules an expense route for a later date, then cancels it", a
 test("pay run route: maker-checker is on by default, can be tested, and warns when switched off", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
   await page.goto("/settings/approvals/payroll-run");
-  await expect(page.getByTestId("payroll-route")).toBeVisible({ timeout: SETTLE });
-  const separate = page.getByTestId("separate-from-preparer");
+  await expect(page.getByTestId("payroll-route").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
+  const separate = page.getByTestId("separate-from-preparer").filter({ visible: true }).first();
   await expect(separate).toBeChecked();
-  const sim = page.getByTestId("policy-simulator");
+  const sim = page.getByTestId("policy-simulator").filter({ visible: true }).first();
   await sim.getByLabel("Employee to test with").selectOption({ index: 1 });
   await sim.getByRole("button", { name: "Test" }).click();
   await expect(page.getByTestId("policy-simulation")).toContainText("Except whoever prepared", { timeout: SETTLE });
