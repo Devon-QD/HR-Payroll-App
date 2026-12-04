@@ -48,11 +48,14 @@ function StepEditor({
   onChange,
   data,
   index,
+  kinds = ASSIGNEE_KINDS,
 }: {
   step: RouteStep;
   onChange: (next: RouteStep) => void;
   data: PolicyEditorData;
   index: number;
+  /** Who a step may go to (payroll: permission or position only). */
+  kinds?: readonly AssigneeKind[];
 }) {
   return (
     <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)]">
@@ -67,7 +70,7 @@ function StepEditor({
           }}
           aria-label={`Step ${index + 1}: who`}
         >
-          {ASSIGNEE_KINDS.map((kind) => (
+          {kinds.map((kind) => (
             <option key={kind} value={kind}>
               {ASSIGNEE_KIND_LABEL[kind]}
             </option>
@@ -163,6 +166,36 @@ function RouteBuilder({ config, onChange, data }: { config: PolicyConfig; onChan
         <p className="text-sm font-semibold text-heading">Approver</p>
         <StepEditor step={config.approver} index={0} data={data} onChange={(approver) => onChange({ ...config, approver })} />
         <p className="text-xs text-muted-foreground">Then payroll adds the approved claim to a draft pay run (fixed).</p>
+      </div>
+    );
+  }
+  if (config.type === "payroll") {
+    return (
+      <div className="space-y-3 rounded-lg border border-border bg-card p-3 text-sm" data-testid="payroll-route">
+        <p className="text-xs text-muted-foreground">1. Payroll prepares (fixed).</p>
+        <p className="font-semibold text-heading">2. Approver</p>
+        <StepEditor
+          step={config.approver}
+          index={0}
+          data={data}
+          kinds={["CAPABILITY", "POSITION"]}
+          onChange={(approver) =>
+            onChange({ ...config, approver: approver.assigneeKind === "CAPABILITY" && !approver.capabilityCode ? { ...approver, capabilityCode: config.approver.capabilityCode } : approver })
+          }
+        />
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            checked={config.separateFromPreparer}
+            onChange={(e) => onChange({ ...config, separateFromPreparer: e.target.checked })}
+            className="mt-0.5 size-4"
+            data-testid="separate-from-preparer"
+          />
+          <span>
+            Whoever prepared it can&apos;t approve it
+            <span className="block text-xs text-muted-foreground">Recommended (maker-checker). The person who created, calculated or changed lines on it must ask someone else.</span>
+          </span>
+        </label>
       </div>
     );
   }

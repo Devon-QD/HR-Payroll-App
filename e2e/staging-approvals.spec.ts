@@ -116,3 +116,21 @@ test("the admin schedules an expense route for a later date, then cancels it", a
   await expect(page.getByTestId("policy-scheduled")).toHaveCount(0, { timeout: SETTLE });
   await expect(page.getByTestId("policy-versions")).toContainText("Discarded");
 });
+
+test("pay run route: maker-checker is on by default, can be tested, and warns when switched off", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  await page.goto("/settings/approvals/payroll-run");
+  await expect(page.getByTestId("payroll-route")).toBeVisible({ timeout: SETTLE });
+  const separate = page.getByTestId("separate-from-preparer");
+  await expect(separate).toBeChecked();
+  const sim = page.getByTestId("policy-simulator");
+  await sim.getByLabel("Employee to test with").selectOption({ index: 1 });
+  await sim.getByRole("button", { name: "Test" }).click();
+  await expect(page.getByTestId("policy-simulation")).toContainText("Except whoever prepared", { timeout: SETTLE });
+  await separate.uncheck();
+  await expect(page.getByTestId("policy-check")).toContainText("may also approve");
+  // Nothing saved: leaving the page keeps maker-checker on.
+  await page.goto("/settings/approvals");
+  await page.getByTestId("approval-policies").getByRole("button", { name: "Pay run", exact: true }).click();
+  await expect(page.getByTestId("approval-policy-panel")).toContainText("Maker-checker: whoever created");
+});

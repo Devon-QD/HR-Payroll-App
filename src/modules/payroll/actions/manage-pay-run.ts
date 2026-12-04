@@ -15,7 +15,6 @@ import {
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
-import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { buildMonthlyPeriodBounds } from "@/src/modules/payroll/lib/pay-period";
 import {
@@ -36,6 +35,7 @@ import {
   normalizeExclusionReason,
   type PayRunMembershipStatus,
 } from "@/src/modules/payroll/lib/pay-run-membership";
+import { checkPayrollApprover, payRunPreparers } from "@/src/modules/approvals/services/payroll-approval-guard";
 import { deletePayRunDependents } from "@/src/modules/payroll/lib/delete-pay-run-dependents";
 import { deletePayrollPeriodDependents } from "@/src/modules/payroll/lib/delete-payroll-period-dependents";
 import { planPeriodAfterPayRunDelete } from "@/src/modules/payroll/lib/pay-run-delete";
@@ -2053,15 +2053,8 @@ export async function approveDraftPayRun(
     return { status: "error", message: actor.message };
   }
 
-  // Role catalogue §2.4: preparers (Payroll / Accounts Officer) do not
-  // approve; the Finance Manager does.
-  if (!canApprovePayroll(actor.actor.permissions, "payroll.pay_runs.approve")) {
-    return {
-      status: "error",
-      message:
-        "You prepare pay runs but cannot approve them. Ask a finance manager to approve.",
-    };
-  }
+  // Who may approve (and maker-checker) comes from Settings → Approval
+  // policies; checked below once the pay run is loaded.
 
   // Step-up: approving a pay run needs MFA within the last 15 minutes.
   const stepUp = await requireRecentMfa();
@@ -2123,6 +2116,16 @@ export async function approveDraftPayRun(
     return { status: "error", message: "Pay run not found." };
   }
 
+  const approver = await checkPayrollApprover({
+    organizationId: organization.id,
+    processKey: "payroll:run",
+    actor: { userId: actor.actor.userId, employeeId: actor.actor.employeeId, permissions: actor.actor.permissions },
+    preparerUserIds: await payRunPreparers(payRun),
+  });
+  if (!approver.ok) {
+    return { status: "error", message: approver.message };
+  }
+
   if (!canApprovePayRun(payRun.status)) {
     return {
       status: "error",
@@ -2160,7 +2163,7 @@ export async function approveDraftPayRun(
     payRun,
     actorUserId: actor.actor.userId,
     metadata,
-    reason: "manual",
+    reason: "approval",
     clearApproval: true,
   });
 

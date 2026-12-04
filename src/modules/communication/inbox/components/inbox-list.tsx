@@ -7,6 +7,8 @@ import {
   Headset,
   Landmark,
   Megaphone,
+  Receipt,
+  Signature,
   UserRoundCheck,
 } from "lucide-react";
 
@@ -24,6 +26,8 @@ export const INBOX_TYPE_ICON: Record<InboxItemType, typeof CalendarCheck> = {
   probation: UserRoundCheck,
   announcement: Megaphone,
   desk: Headset,
+  expense: Receipt,
+  signature: Signature,
 };
 
 export function inboxHref(params: { tab: InboxTab; type: InboxItemType | null; item?: string | null }): string {

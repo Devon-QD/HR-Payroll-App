@@ -1,7 +1,7 @@
 import { ConfigurationStatus, SettingDataType, type Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
-import { permissionHolders } from "@/src/modules/approvals/data/get-approval-policies";
+import { permissionHolders } from "@/src/modules/approvals/data/permission-holders";
 import {
   canonicalConfig,
   checkConfig,
@@ -11,7 +11,9 @@ import {
   type CheckFacts,
   type EditableProcess,
   type ExpenseConfig,
+  type PayrollConfig,
   type PolicyConfig,
+  DEFAULT_PAYROLL_APPROVER,
 } from "@/src/modules/approvals/lib/editable-policies";
 import { CONTRACT_WORKFLOW_SETTING_CODE, parseContractWorkflowSettings } from "@/src/modules/hr/lib/contract-workflow-settings";
 import { LEAVE_WORKFLOW_SETTING_CODE, parseLeaveWorkflowSettings } from "@/src/modules/hr/lib/leave-workflow-settings";
@@ -19,6 +21,20 @@ import { saveLeaveCategoryPipelines } from "@/src/modules/hr/services/save-leave
 
 /** Expense claims route by this setting (default: the person's supervisor). */
 export const EXPENSE_WORKFLOW_SETTING_CODE = "expense.workflow";
+/** Payroll approval routes are stored per process (default: the built-in approve permission, maker-checker on). */
+export const PAYROLL_APPROVAL_SETTING_CODE: Record<string, string> = {
+  "payroll:run": "approval_policy.payroll_run",
+  "payroll:payment_batch": "approval_policy.payment_batch",
+};
+
+export function defaultPayrollConfig(processKey: string): PayrollConfig {
+  return {
+    type: "payroll",
+    approver: { assigneeKind: "CAPABILITY", capabilityCode: DEFAULT_PAYROLL_APPROVER[processKey] ?? null, label: "Finance approver" },
+    separateFromPreparer: true,
+  };
+}
+
 export const DEFAULT_EXPENSE_CONFIG: ExpenseConfig = { type: "expense", approver: { assigneeKind: "IMMEDIATE_SUPERVISOR", label: "Approver" } };
 
 type AuditMeta = { ipAddress?: string | null; userAgent?: string | null; clientHostName?: string | null };
@@ -41,6 +57,10 @@ export async function readLiveConfig(organizationId: string, process: EditablePr
     const row = await setting(organizationId, EXPENSE_WORKFLOW_SETTING_CODE);
     return (row?.status === "ACTIVE" ? parseConfig(process, row.value) : null) ?? DEFAULT_EXPENSE_CONFIG;
   }
+  if (process.type === "payroll") {
+    const row = await setting(organizationId, PAYROLL_APPROVAL_SETTING_CODE[process.key]!);
+    return (row?.status === "ACTIVE" ? parseConfig(process, row.value) : null) ?? defaultPayrollConfig(process.key);
+  }
   const row = await setting(organizationId, CONTRACT_WORKFLOW_SETTING_CODE);
   const live = parseContractWorkflowSettings(row?.value);
   return { type: "contract", mode: live.mode, finalApproverPositionId: live.finalApproverPositionId, requireDualSignature: live.requireDualSignature };
@@ -62,6 +82,15 @@ async function applyConfig(organizationId: string, process: EditableProcess, con
     const pipelines = { ...current, [process.category!]: { kind: config.kind, steps: config.steps } };
     const saved = await saveLeaveCategoryPipelines({ organizationId, pipelines });
     if (!saved.ok) throw new Error(saved.errors[0] ?? saved.message);
+    return;
+  }
+  if (config.type === "payroll") {
+    await upsertSetting(
+      organizationId,
+      PAYROLL_APPROVAL_SETTING_CODE[process.key]!,
+      { approver: config.approver, separateFromPreparer: config.separateFromPreparer } as Prisma.InputJsonValue,
+      { moduleKey: "payroll", name: `${process.name} approval`, description: "Who approves, and whether the preparer is barred from approving (Settings → Approval policies)." },
+    );
     return;
   }
   if (config.type === "expense") {

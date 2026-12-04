@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { editableProcess, parseConfig, type CheckFacts, type EditableProcess, type PolicyConfig } from "@/src/modules/approvals/lib/editable-policies";
+import { DEFAULT_PAYROLL_APPROVER, editableProcess, parseConfig, type CheckFacts, type EditableProcess, type PolicyConfig } from "@/src/modules/approvals/lib/editable-policies";
 import { loadCheckFacts, readLiveConfig, syncLiveVersion } from "@/src/modules/approvals/services/policy-versions";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
@@ -94,7 +94,8 @@ export async function getPolicyEditor(processKey: string, capabilities: UserCapa
     }),
     permissions: permissionRows
       .map((p) => ({ code: p.code, name: p.name, holders: facts.holders[p.code] ?? 0 }))
-      .filter((p) => p.holders > 0 || p.code === "leave.manage"),
+      // Permissions someone holds, plus the built-in approver permissions (so a default route always shows).
+      .filter((p) => p.holders > 0 || p.code === "leave.manage" || Object.values(DEFAULT_PAYROLL_APPROVER).includes(p.code)),
     staff: staff.map((s) => ({ id: s.id, name: `${s.preferredName || s.firstName} ${s.lastName}` })),
   };
 }

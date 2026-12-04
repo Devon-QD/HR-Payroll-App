@@ -70,7 +70,7 @@ export type RecalculateDraftPayRunInput = {
   actorUserId: string;
   metadata: AuditRequestMetadata;
   /** When true, audit description notes forced pre-post refresh. */
-  reason?: "manual" | "pre_post";
+  reason?: "manual" | "pre_post" | "approval";
   /**
    * When false, leave approval fields untouched (used for pre-post refresh).
    * Caller must reject posting if figures changed.
@@ -376,7 +376,9 @@ export async function recalculateDraftPayRunCore(
       const reasonLabel =
         input.reason === "pre_post"
           ? "Forced recalculation before post"
-          : "Recalculated draft pay run";
+          : input.reason === "approval"
+            ? "Recalculated at approval of"
+            : "Recalculated draft pay run";
 
       const autoLineCount = [...plannedSuggestions.values()].reduce(
         (sum, lines) => sum + lines.length,

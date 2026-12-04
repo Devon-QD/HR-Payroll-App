@@ -248,6 +248,30 @@ function PayrollDetail({ item }: { item: InboxItem }) {
   );
 }
 
+/** Expense claims to approve and things to sign: the work happens on its own page. */
+function OpenDetail({ item }: { item: InboxItem }) {
+  return (
+    <div className="space-y-5">
+      <DetailHeader
+        item={item}
+        heading={item.title}
+        sub={item.subtitle}
+        actions={
+          <Button nativeButton={false} render={<Link href={item.href} />}>
+            {item.type === "expense" ? "Open the claim" : "Read and sign"}
+            <ArrowUpRight />
+          </Button>
+        }
+      />
+      <Fact label="What to do">
+        {item.type === "expense"
+          ? "Approve it, return it for changes, or reject it with a reason. It leaves your list once decided."
+          : "Read the document and sign it with your typed name. It leaves your list once signed."}
+      </Fact>
+    </div>
+  );
+}
+
 function ReminderDetail({ item }: { item: InboxItem }) {
   return (
     <div className="space-y-5">
@@ -316,6 +340,8 @@ export async function InboxDetail({ item }: { item: InboxItem }) {
         <AnnouncementDetail item={item} />
       ) : item.type === "desk" ? (
         <DeskInboxDetail ticketId={item.ref.ticketId!} />
+      ) : item.type === "expense" || item.type === "signature" ? (
+        <OpenDetail item={item} />
       ) : (
         <ReminderDetail item={item} />
       )}

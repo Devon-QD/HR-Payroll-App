@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { permissionHolders } from "@/src/modules/approvals/data/get-approval-policies";
+import { permissionHolders } from "@/src/modules/approvals/data/permission-holders";
 import type { EditableProcess, PolicyConfig, RouteStep } from "@/src/modules/approvals/lib/editable-policies";
 import { loadCheckFacts } from "@/src/modules/approvals/services/policy-versions";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -62,6 +62,27 @@ export async function simulateRoute(input: {
     steps.push({ label: "Employee signs", who: employeeName, note: null });
     if (input.config.requireDualSignature) steps.push({ label: "Organisation signs", who: namesWith("contracts.manage"), note: null });
     return { ok: true, employeeName, steps };
+  }
+
+  if (input.config.type === "payroll") {
+    const facts = await loadCheckFacts(input.organizationId);
+    const approver = input.config.approver;
+    const who =
+      approver.assigneeKind === "POSITION"
+        ? (facts.positions[approver.positionId ?? ""]?.holderName ?? "Nobody (vacant)")
+        : namesWith(approver.capabilityCode);
+    return {
+      ok: true,
+      employeeName,
+      steps: [
+        { label: "Payroll prepares", who: namesWith("payroll.manage"), note: null },
+        {
+          label: approver.label || "Approver",
+          who,
+          note: input.config.separateFromPreparer ? "Except whoever prepared that run or file." : "The preparer may also approve.",
+        },
+      ],
+    };
   }
 
   const routeSteps = input.config.type === "leave" ? input.config.steps : [input.config.approver];

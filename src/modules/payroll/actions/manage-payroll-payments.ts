@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
+import { checkPayrollApprover } from "@/src/modules/approvals/services/payroll-approval-guard";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
-import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import {
   approveAchPaymentBatch,
   cancelAchPaymentBatch,
@@ -146,15 +146,7 @@ export async function approvePayRunPaymentBatch(
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
-  if (
-    !canApprovePayroll(actor.actor.permissions, "payroll.payment_batches.approve")
-  ) {
-    return {
-      status: "error",
-      message:
-        "You prepare payment batches but cannot approve them. Ask a finance manager to approve.",
-    };
-  }
+  // Who may approve (and maker-checker) comes from Settings → Approval policies.
 
   // Step-up: ACH batch approval needs MFA within the last 15 minutes.
   const stepUp = await requireRecentMfa();
@@ -167,6 +159,23 @@ export async function approvePayRunPaymentBatch(
 
   if (!batchId) {
     return { status: "error", message: "Batch id is required." };
+  }
+
+  const pending = await prisma.achPaymentBatch.findUnique({
+    where: { id: batchId },
+    select: { organizationId: true, preparedByUserId: true },
+  });
+  if (!pending) {
+    return { status: "error", message: "Payment batch not found." };
+  }
+  const approver = await checkPayrollApprover({
+    organizationId: pending.organizationId,
+    processKey: "payroll:payment_batch",
+    actor: { userId: actor.actor.userId, employeeId: actor.actor.employeeId, permissions: actor.actor.permissions },
+    preparerUserIds: [pending.preparedByUserId],
+  });
+  if (!approver.ok) {
+    return { status: "error", message: approver.message };
   }
 
   const audit = await getAuditRequestMetadata();

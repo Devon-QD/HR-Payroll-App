@@ -29,12 +29,14 @@ export type ContractConfig = {
   finalApproverPositionId: string | null;
   requireDualSignature: boolean;
 };
-export type PolicyConfig = LeaveConfig | ExpenseConfig | ContractConfig;
+/** Payroll approvals: who may approve, and whether the preparer is barred. */
+export type PayrollConfig = { type: "payroll"; approver: RouteStep; separateFromPreparer: boolean };
+export type PolicyConfig = LeaveConfig | ExpenseConfig | ContractConfig | PayrollConfig;
 
 export type EditableProcess = {
   key: string;
   name: string;
-  module: "Leave" | "Expenses" | "People";
+  module: "Leave" | "Expenses" | "People" | "Payroll";
   type: PolicyConfig["type"];
   /** Leave category for leave processes. */
   category?: "SICK" | "VACATION" | "PERSONAL" | "OTHER";
@@ -49,7 +51,15 @@ export const EDITABLE_PROCESSES: readonly EditableProcess[] = [
   { key: "leave:other", name: "Other leave", module: "Leave", type: "leave", category: "OTHER", editPermissions: ["leave.manage"] },
   { key: "expense:claim", name: "Expense claim", module: "Expenses", type: "expense", editPermissions: ["payroll.manage", "people.manage"] },
   { key: "contract:employment", name: "Employment contract", module: "People", type: "contract", editPermissions: ["contracts.manage", "people.manage"] },
+  { key: "payroll:run", name: "Pay run", module: "Payroll", type: "payroll", editPermissions: ["payroll.setup", "administration.manage"] },
+  { key: "payroll:payment_batch", name: "Salary payment file (ACH)", module: "Payroll", type: "payroll", editPermissions: ["payroll.setup", "administration.manage"] },
 ];
+
+/** Built-in approver permission for each payroll process (used until someone edits the route). */
+export const DEFAULT_PAYROLL_APPROVER: Record<string, string> = {
+  "payroll:run": "payroll.pay_runs.approve",
+  "payroll:payment_batch": "payroll.payment_batches.approve",
+};
 
 export function editableProcess(key: string): EditableProcess | null {
   return EDITABLE_PROCESSES.find((p) => p.key === key) ?? null;
@@ -84,6 +94,12 @@ export function parseConfig(process: EditableProcess, value: unknown): PolicyCon
   if (process.type === "expense") {
     const approver = parseStep(v.approver);
     return approver ? { type: "expense", approver } : null;
+  }
+  if (process.type === "payroll") {
+    const approver = parseStep(v.approver);
+    // Payroll approvers are a permission or a named position, never a reporting line.
+    if (!approver || (approver.assigneeKind !== "CAPABILITY" && approver.assigneeKind !== "POSITION")) return null;
+    return { type: "payroll", approver, separateFromPreparer: v.separateFromPreparer !== false };
   }
   const mode = v.mode === "FINAL_APPROVER_POSITION" ? "FINAL_APPROVER_POSITION" : v.mode === "PEOPLE_MANAGE_AUTO" ? "PEOPLE_MANAGE_AUTO" : null;
   if (!mode) return null;
@@ -142,6 +158,19 @@ export function checkConfig(config: PolicyConfig, facts: CheckFacts): CheckResul
     }
   } else if (config.type === "expense") {
     checkStep(config.approver, "Approver", facts, out);
+  } else if (config.type === "payroll") {
+    checkStep(config.approver, "Approver", facts, out);
+    const count =
+      config.approver.assigneeKind === "CAPABILITY"
+        ? (facts.holders[config.approver.capabilityCode ?? ""] ?? 0)
+        : facts.positions[config.approver.positionId ?? ""]?.holderName
+          ? 1
+          : 0;
+    if (!config.separateFromPreparer) {
+      out.warnings.push("The person who prepared it may also approve it. Keep them separate unless only one person runs payroll.");
+    } else if (count === 1) {
+      out.warnings.push("Only one person can approve, and they can't approve what they prepared themselves. Someone else must prepare.");
+    }
   } else {
     if (config.mode === "FINAL_APPROVER_POSITION") {
       checkStep({ assigneeKind: "POSITION", positionId: config.finalApproverPositionId }, "Final approver", facts, out);
@@ -157,6 +186,12 @@ export function describeConfig(config: PolicyConfig, facts: CheckFacts): string[
     return config.steps.map((s, i) => `${i + 1}. ${stepName(s, facts)} ${config.kind === "ACKNOWLEDGE" && i === 0 ? "acknowledges" : i === 0 ? "approves" : "verifies"}`);
   }
   if (config.type === "expense") return [`1. ${stepName(config.approver, facts)} approves`, "2. Payroll adds it to a pay run"];
+  if (config.type === "payroll") {
+    return [
+      "1. Payroll prepares",
+      `2. ${stepName(config.approver, facts)} approves${config.separateFromPreparer ? " (not whoever prepared it)" : ""}`,
+    ];
+  }
   const lines = ["1. HR prepares and submits"];
   if (config.mode === "FINAL_APPROVER_POSITION") {
     lines.push(`2. ${facts.positions[config.finalApproverPositionId ?? ""]?.title ?? "Final approver"} approves`);
@@ -200,6 +235,7 @@ function canonicalStep(step: RouteStep) {
 export function canonicalConfig(config: PolicyConfig): PolicyConfig {
   if (config.type === "leave") return { type: "leave", kind: config.kind, steps: config.steps.map(canonicalStep) };
   if (config.type === "expense") return { type: "expense", approver: canonicalStep(config.approver) };
+  if (config.type === "payroll") return { type: "payroll", approver: canonicalStep(config.approver), separateFromPreparer: config.separateFromPreparer };
   return {
     type: "contract",
     mode: config.mode,
@@ -219,3 +255,9 @@ export const POLICY_VERSION_STATUS_LABEL = {
   SUPERSEDED: "Superseded",
   DISCARDED: "Discarded",
 } as const;
+
+/** Maker-checker: may this person approve, given who prepared it? */
+export function mayApproveAsChecker(input: { actorUserId: string; preparerUserIds: readonly (string | null)[]; separateFromPreparer: boolean }): boolean {
+  if (!input.separateFromPreparer) return true;
+  return !input.preparerUserIds.includes(input.actorUserId);
+}

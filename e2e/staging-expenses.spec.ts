@@ -86,6 +86,12 @@ test("an employee deletes a claim made in error", async ({ browser }) => {
   await expectNotFound(page, url);
 });
 
+test("the claim is in the approver's To do list", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  await page.goto("/notifications?type=expense");
+  await expect(page.getByTestId("todo-panel").filter({ visible: true }).first()).toContainText("E2E fuel for the site visit", { timeout: SETTLE });
+});
+
 test("the approver approves; it waits for payroll", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
   await page.goto("/payroll/expenses");

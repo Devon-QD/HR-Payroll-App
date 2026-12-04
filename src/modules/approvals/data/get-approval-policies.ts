@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import { permissionHolders } from "@/src/modules/approvals/data/permission-holders";
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
-import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
+import { editableProcess, type PayrollConfig } from "@/src/modules/approvals/lib/editable-policies";
+import { PAYROLL_APPROVAL_SETTING_CODE, readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   findBottlenecks,
@@ -18,10 +20,10 @@ import {
 import { CONTRACT_WORKFLOW_SETTING_CODE, parseContractWorkflowSettings } from "@/src/modules/hr/lib/contract-workflow-settings";
 import type { LeaveCategoryPipeline, LeaveCategoryPipelineKey } from "@/src/modules/hr/lib/leave-category-pipeline";
 import { LEAVE_WORKFLOW_SETTING_CODE, parseLeaveWorkflowSettings } from "@/src/modules/hr/lib/leave-workflow-settings";
-import { isBoardWorkforce, resolveRoute } from "@/src/modules/workflow/lib/route-resolver";
+import { resolveRoute } from "@/src/modules/workflow/lib/route-resolver";
 import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
 import { parseWorkflowEngineSettings, WORKFLOW_ENGINE_SETTING_CODE } from "@/src/modules/workflow/lib/workflow-engine-settings";
-import { staffOnlyEmployeeWhere, staffOnlyUserWhere } from "@/src/modules/hr/lib/staff-only";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 const LEAVE_WAITING = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"] as const;
 const BOTTLENECK_DAYS = 5;
@@ -58,32 +60,6 @@ function leaveSteps(pipeline: LeaveCategoryPipeline): PolicyStep[] {
   });
 }
 
-export async function permissionHolders(organizationId: string) {
-  const users = await prisma.user.findMany({
-    where: { organizationId, isActive: true, roles: { some: effectiveUserRoleWhere() }, ...staffOnlyUserWhere() },
-    select: {
-      id: true,
-      firstName: true,
-      lastName: true,
-      employee: { select: { workforceCategory: true } },
-      roles: {
-        where: effectiveUserRoleWhere(),
-        select: { role: { select: { isActive: true, permissions: { select: { permission: { select: { code: true, isActive: true } } } } } } },
-      },
-    },
-  });
-  return users
-    .filter((u) => !isBoardWorkforce(u.employee?.workforceCategory ?? null))
-    .map((u) => ({
-      id: u.id,
-      name: `${u.firstName} ${u.lastName}`,
-      codes: new Set(
-        u.roles
-          .filter((r) => r.role.isActive)
-          .flatMap((r) => r.role.permissions.filter((p) => p.permission.isActive).map((p) => p.permission.code)),
-      ),
-    }));
-}
 
 async function setting(organizationId: string, code: string) {
   const row = await prisma.domainSetting.findFirst({ where: { organizationId, settingCode: code }, select: { value: true, updatedAt: true } });
@@ -291,9 +267,39 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
     ...extra,
   });
   const ach = waiting(achWaiting);
+  // Pay runs and payment files follow their editable route (Settings → Approval policies).
+  const [runRoute, batchRoute, runRow, batchRow] = await Promise.all([
+    readLiveConfig(organizationId, editableProcess("payroll:run")!) as Promise<PayrollConfig>,
+    readLiveConfig(organizationId, editableProcess("payroll:payment_batch")!) as Promise<PayrollConfig>,
+    setting(organizationId, PAYROLL_APPROVAL_SETTING_CODE["payroll:run"]!),
+    setting(organizationId, PAYROLL_APPROVAL_SETTING_CODE["payroll:payment_batch"]!),
+  ]);
+  const routed = (route: PayrollConfig, row: { updatedAt: Date } | null): Partial<PolicyView> => ({
+    steps: [
+      { kind: "PREPARE", label: "Payroll", authority: "PERMISSION", permission: "payroll.manage" },
+      {
+        kind: "AUTHORISE",
+        label: route.approver.label || "Finance approver",
+        authority: route.approver.assigneeKind === "POSITION" ? "POSITION" : "PERMISSION",
+        permission: route.approver.assigneeKind === "CAPABILITY" ? route.approver.capabilityCode : null,
+        positionId: route.approver.assigneeKind === "POSITION" ? route.approver.positionId : null,
+      },
+    ],
+    source: row ? "CONFIGURED" : "BUILT_IN",
+    rules: [
+      route.separateFromPreparer
+        ? "Maker-checker: whoever created, calculated or changed lines on it can't approve it."
+        : "Maker-checker is off: the preparer may also approve.",
+      "Payroll officers with the preparer-only role can't approve.",
+    ],
+    editHref: null,
+    editLabel: null,
+    lastChangedAt: iso(row?.updatedAt),
+  });
   policies.push(
-    payrollBuiltIn("payroll:run", "Pay run", "Payroll prepares a pay run", "payroll.pay_runs.approve"),
+    payrollBuiltIn("payroll:run", "Pay run", "Payroll prepares a pay run", "payroll.pay_runs.approve", routed(runRoute, runRow)),
     payrollBuiltIn("payroll:payment_batch", "Salary payment file (ACH)", "Payroll prepares a payment batch", "payroll.payment_batches.approve", {
+      ...routed(batchRoute, batchRow),
       pending: ach.count,
       oldestPendingAt: iso(ach.oldest),
     }),
@@ -410,10 +416,13 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
   const findings: HealthFinding[] = [
     ...findUnresolvablePermissionSteps(policies, holderMap),
     ...findVacantPositionSteps(policies, positionMap),
-    ...findSeparationOfDutiesRisks([
-      { key: "payroll:run", name: "Pay run", prepare: preparers, approve: canApprove("payroll.pay_runs.approve") },
-      { key: "payroll:payment_batch", name: "Salary payment file (ACH)", prepare: preparers, approve: canApprove("payroll.payment_batches.approve") },
-    ]),
+    // With maker-checker on, holding both rights is fine: nobody can approve their own work.
+    ...findSeparationOfDutiesRisks(
+      [
+        { key: "payroll:run", name: "Pay run", prepare: preparers, approve: canApprove("payroll.pay_runs.approve"), enforced: runRoute.separateFromPreparer },
+        { key: "payroll:payment_batch", name: "Salary payment file (ACH)", prepare: preparers, approve: canApprove("payroll.payment_batches.approve"), enforced: batchRoute.separateFromPreparer },
+      ].filter((pair) => !pair.enforced),
+    ),
     ...findBottlenecks(policies, now, BOTTLENECK_DAYS),
   ];
 

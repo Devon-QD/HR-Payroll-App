@@ -7,6 +7,8 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { listAnnouncementsForReader } from "@/src/modules/communication/announcements/data/get-announcements";
+import { getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
+import { getSignOffPage } from "@/src/modules/signoff/data/get-sign-off";
 import { deskInboxItems } from "@/src/modules/communication/helpdesk/data/desk-inbox-items";
 import {
   applyInboxState,
@@ -398,6 +400,68 @@ async function announcementItems(userId: string, organizationId: string): Promis
     }));
 }
 
+/** Expense claims waiting for the viewer's approval. */
+async function expenseItems(): Promise<InboxItem[]> {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) return [];
+  const page = await getExpensesPage(capabilities);
+  if (!page) return [];
+  return page.toApprove.map((claim) => ({
+    key: `expense:${claim.id}`,
+    type: "expense" as const,
+    tab: "todo" as const,
+    title: `Expense claim · ${claim.employeeName}`,
+    subtitle: `${claim.claimNumber} · ${claim.categoryName} · ${claim.amount.toFixed(2)} · ${claim.description}`,
+    at: claim.submittedAt,
+    href: `/expenses/${claim.id}`,
+    urgency: "medium" as const,
+    badge: { label: "Approve", tone: "info" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { claimId: claim.id },
+  }));
+}
+
+/** Policies and contracts waiting for the viewer's signature (and contracts to sign for the organisation). */
+async function signatureItems(): Promise<InboxItem[]> {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities) return [];
+  const page = await getSignOffPage(capabilities);
+  if (!page) return [];
+  const today = new Date().toISOString().slice(0, 10) + "T00:00:00.000Z";
+  const mine: InboxItem[] = page.waiting.map((item) => ({
+    key: `sign:${item.kind}:${item.id}`,
+    type: "signature" as const,
+    tab: "todo" as const,
+    title: item.kind === "policy" ? `Policy to sign · ${item.title}` : item.title,
+    subtitle: item.signBy ? `Sign by ${formatDisplayDate(item.signBy)}` : item.kind === "policy" ? "Read it, then sign" : "Read it, then sign",
+    at: today,
+    href: item.kind === "policy" ? item.href : "/me/contracts",
+    urgency: item.state === "overdue" ? ("high" as const) : ("medium" as const),
+    badge: item.state === "overdue" ? { label: "Overdue", tone: "warning" as const } : { label: "Sign", tone: "info" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { [item.kind === "policy" ? "policyId" : "contractId"]: item.id },
+  }));
+  const forOrganisation: InboxItem[] = page.contracts
+    .filter((c) => !c.orgSignedAt)
+    .map((c) => ({
+      key: `sign:org:${c.id}`,
+      type: "signature" as const,
+      tab: "todo" as const,
+      title: `Contract to sign for the organisation · ${c.employeeName}`,
+      subtitle: `${c.jobTitle}${c.contractNumber ? ` · ${c.contractNumber}` : ""}`,
+      at: today,
+      href: "/contracts",
+      urgency: "medium" as const,
+      badge: { label: "Sign", tone: "info" as const },
+      unread: true,
+      canMarkDone: false,
+      ref: { contractId: c.id, employeeId: c.employeeId },
+    }));
+  return [...mine, ...forOrganisation];
+}
+
 export type InboxData = {
   userId: string;
   items: InboxItem[];
@@ -420,6 +484,8 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
     reminderItems(),
     announcementItems(user.id, organizationId),
     deskInboxItems(),
+    expenseItems(),
+    signatureItems(),
   ]);
   const raw: InboxItem[] = [];
   for (const result of settled) {

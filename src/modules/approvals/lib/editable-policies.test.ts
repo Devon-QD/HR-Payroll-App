@@ -110,3 +110,29 @@ describe("describing and comparing", () => {
     ).toBe(true);
   });
 });
+
+describe("payroll routes and maker-checker", () => {
+  const run = editableProcess("payroll:run")!;
+  it("only allows a permission or a named position as approver", () => {
+    expect(parseConfig(run, { approver: { assigneeKind: "IMMEDIATE_SUPERVISOR" } })).toBeNull();
+    expect(parseConfig(run, { approver: { assigneeKind: "CAPABILITY", capabilityCode: "payroll.pay_runs.approve" } })).toEqual({
+      type: "payroll",
+      approver: { assigneeKind: "CAPABILITY", capabilityCode: "payroll.pay_runs.approve", positionId: null, label: null },
+      separateFromPreparer: true,
+    });
+  });
+
+  it("warns when the preparer may approve, or only one person can approve", async () => {
+    const { checkConfig } = await import("@/src/modules/approvals/lib/editable-policies");
+    const base = { type: "payroll" as const, approver: { assigneeKind: "CAPABILITY" as const, capabilityCode: "payroll.manage" } };
+    expect(checkConfig({ ...base, separateFromPreparer: false }, facts).warnings[0]).toMatch(/may also approve/);
+    expect(checkConfig({ ...base, separateFromPreparer: true }, facts).warnings[0]).toMatch(/Only one person/);
+  });
+
+  it("bars anyone who prepared it, unless maker-checker is off", async () => {
+    const { mayApproveAsChecker } = await import("@/src/modules/approvals/lib/editable-policies");
+    expect(mayApproveAsChecker({ actorUserId: "a", preparerUserIds: ["a", "b"], separateFromPreparer: true })).toBe(false);
+    expect(mayApproveAsChecker({ actorUserId: "c", preparerUserIds: ["a", null], separateFromPreparer: true })).toBe(true);
+    expect(mayApproveAsChecker({ actorUserId: "a", preparerUserIds: ["a"], separateFromPreparer: false })).toBe(true);
+  });
+});

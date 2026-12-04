@@ -21,7 +21,9 @@ export type InboxItemType =
   | "contract"
   | "probation"
   | "announcement"
-  | "desk";
+  | "desk"
+  | "expense"
+  | "signature";
 
 export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   leave: "Leave",
@@ -31,6 +33,8 @@ export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   probation: "Probation",
   announcement: "Announcements",
   desk: "Help desk",
+  expense: "Expense claims",
+  signature: "To sign",
 };
 
 export type InboxUrgency = "high" | "medium" | "low";
