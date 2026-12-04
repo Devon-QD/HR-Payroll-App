@@ -153,7 +153,7 @@ test("a disciplinary case is hidden from the employee until HR tells them", asyn
     await hr.getByTestId("case-notify-form").getByRole("button", { name: "Tell the employee" }).click();
     await expect(hr.getByText(/has been told/)).toBeVisible({ timeout: SETTLE });
     // The employee is notified, with a link to the case.
-    await employee.goto("/notifications");
+    await employee.goto("/notifications?view=notifications");
     await expect(employee.getByText(`HR has opened a case: ${disciplinaryNumber}`).first()).toBeVisible({ timeout: SETTLE });
     toldEmployee = true;
     await employee.goto(disciplinaryUrl);
@@ -190,7 +190,7 @@ test("HR deletes the test case and the test request; they disappear", async ({ b
   // Its notification no longer shows for the employee (nothing to open).
   if (toldEmployee) {
     const employeePage = await signIn(browser, EMPLOYEE);
-    await employeePage.goto("/notifications");
+    await employeePage.goto("/notifications?view=notifications");
     await expect(employeePage.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: SETTLE });
     await expect(employeePage.getByText(`HR has opened a case: ${disciplinaryNumber}`)).toHaveCount(0);
   }
