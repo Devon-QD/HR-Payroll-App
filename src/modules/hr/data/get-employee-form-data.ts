@@ -50,6 +50,8 @@ export type EmployeeFormRecord = {
   positionDefaultLeaveWorkflowProfileName: string | null;
   isArchived: boolean;
   updatedAt: string;
+  /** Has a sign-in account. Absent where the loader doesn't say. */
+  hasSignIn?: boolean;
 };
 
 export async function getEmployeeFormOptions(): Promise<
@@ -144,6 +146,7 @@ export async function getEmployeeById(
       },
       isArchived: true,
       updatedAt: true,
+      user: { select: { id: true } },
     },
   });
 
@@ -186,6 +189,7 @@ export async function getEmployeeById(
       positionDefault?.isActive ? positionDefault.name : null,
     isArchived: employee.isArchived,
     updatedAt: employee.updatedAt.toISOString(),
+    hasSignIn: Boolean(employee.user),
   };
 }
 

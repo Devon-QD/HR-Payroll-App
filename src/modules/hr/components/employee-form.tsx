@@ -384,9 +384,6 @@ export function EmployeeForm({
             <div>
               <label htmlFor="personalEmail" className="text-sm font-medium">
                 Personal email
-                {!employee && !boardMode ? (
-                  <span className="text-destructive"> *</span>
-                ) : null}
               </label>
               <Input
                 id="personalEmail"
@@ -394,13 +391,16 @@ export function EmployeeForm({
                 type="email"
                 defaultValue={employee?.personalEmail ?? ""}
                 className="mt-2"
-                required={!employee && !boardMode}
                 autoComplete="email"
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 {boardMode
                   ? "Optional. Only needed if this board member should log in for self-service."
-                  : "Used as the login email for this person's account. They get self-service access only (profile and payslips); broader roles are assigned later under Administration → Access."}
+                  : employee && employee.hasSignIn === false
+                    ? "Optional. Adding an email creates their sign-in: they get self-service access (profile and payslips) and roles from their position."
+                    : employee
+                      ? "Used as the login email for this person's account."
+                      : "Optional. With an email they get a sign-in (self-service: profile and payslips). Without one they can't sign in until you add it later from Edit."}
               </p>
               {state.fieldErrors?.personalEmail && (
                 <p className="mt-1 text-xs text-destructive">
