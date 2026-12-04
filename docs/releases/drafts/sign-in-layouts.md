@@ -7,7 +7,7 @@
 | Branch | `claude/login-layouts` (from v0.47.0) |
 | Migrations | **None.** The choice is one new `DomainSetting` row (`ui.login_layout`), created the first time someone saves a layout. No row means Split, so nothing changes until an administrator picks another layout. The sign-in background row (`ui.login_backdrop`, with the uploaded image) is never touched. |
 | Server setup | None. |
-| Verified | _Fill in:_ typecheck ✓ · unit tests ✓ · lint ✓ (0 errors) · guarded image build · staging `staging-login` |
+| Verified | Typecheck ✓ · unit tests 2,262 ✓ (new: `login-layout.test.ts`, 4 tests; token-lint allowance lowered) · lint ✓ (0 errors, 43 existing warnings, none in these files) · guarded image build ✓ (`turhc-connect-app:login-layouts-staging`) · staging (4 Dec 2026): `staging-login` 5/5 ✓. All three layouts on desktop and phone, light and dark, plus Forgot password. Audit rows checked (Split → Full background → Minimal → Split, with old/new values). The `ui.login_backdrop` row was unchanged, and the spec put Split back. Screenshots: `~/hr-baselines/20261204T130130Z/` |
 
 ## What's in it
 
@@ -26,7 +26,8 @@ Settings → Appearance → **Sign-in layout** offers three layouts:
 - The sign-in background settings (your own image, overlay, colour, focus point) still apply to Split and Full background.
 
 **Also**
-- **Dark mode on the sign-in pages**: the labels, fields and cards now use the app's colour tokens. Someone who left the app in dark mode used to see dark text on a dark panel; it is now readable. Light mode looks the same as before.
+- **No empty strip at the right edge** of the sign-in pages: they no longer reserve space for a scrollbar they don't need, so the background reaches the edge.
+- **Dark mode on the sign-in pages**: the labels, fields and cards now use the app's colour tokens. Someone who left the app in dark mode used to see dark text on a dark panel; it is now readable. The organisation colour gets the same lighter dark-mode accent as the signed-in app (dark text on the Sign in button, light links). Light mode looks the same as before.
 - **The password pages** (Forgot password, Set password, Two-step) now take the organisation colour for their buttons and links, like the sign-in page.
 
 ## Accessibility
@@ -42,6 +43,7 @@ Settings → Appearance → **Sign-in layout** offers three layouts:
 - `getLoginLook()` now returns `layout` too. If the layout can't be read, the page falls back to Split, so sign-in never fails because of it.
 - `src/modules/auth/components/sign-in-shell.tsx`: `SignInShell` lays out all four sign-in pages. `framed` adds the logo and, in the card layouts, the card. `sign-in-backdrop-art.tsx` (image + overlay, or illustration) is shared with the Settings preview.
 - `src/modules/appearance/components/login-layout-form.tsx` uses `useKeepValuesFormAction`.
+- The shell sets `--palette-primary(-hover)` inline. `globals.css` derives `--primary`, `--ring` and `--focus-ring` from it under `[data-sign-in-shell]`, with the dark-mode mix under `html.dark`, and turns off `scrollbar-gutter` on those pages (`html:has([data-sign-in-shell])`).
 - The token lint allowance no longer lists the sign-in files (`login-form.tsx`, `password-link-forms.tsx`, `app/login/page.tsx`).
 
 ## Staging check
