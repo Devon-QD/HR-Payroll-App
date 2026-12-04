@@ -1,5 +1,164 @@
 [
   {
+    "version": "v0.49.0",
+    "title": "Board numbering, deleting a person added in error, transparent logos",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Board members have their own numbers** (owner request, 4 Dec 2026)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Before:** staff and Board members shared one counter. Staff had 11–21, the Board took 22–29 (BRD-0022 to BRD-0029), so the next staff member, Kimba Anderson, was given 30.",
+                "children": []
+              },
+              {
+                "text": "**Now:**",
+                "children": [
+                  {
+                    "text": "Board members draw from a new **Board Member** sequence, which continues after the highest BRD number. The next Board member gets BRD-0030.",
+                    "children": []
+                  },
+                  {
+                    "text": "Staff, agents and contractors keep the **Employee** sequence.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Kimba Anderson is renumbered 30 → 22**, and the staff counter is set so the next staff member gets **23**.",
+                "children": []
+              },
+              {
+                "text": "**Settings → Numbering sequences** now lists Board Member next to Employee, with a line saying what each is for. A Board number always keeps its `BRD-` prefix and at least four digits, even if the prefix is cleared there, so it can never clash with a staff number.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**HR can delete a person added in error** (owner request, 4 Dec 2026)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Where:** open the person → **Made in error?** at the bottom of their Overview. For Board members, it's at the bottom of their Board record (Payroll → Board members).",
+                "children": []
+              },
+              {
+                "text": "**Who:** HR with `people.manage`, and only while **Settings → Deleting records** is on.",
+                "children": []
+              },
+              {
+                "text": "**When it's refused:** the panel says why instead of showing the button.",
+                "children": [
+                  {
+                    "text": "**They have been on a posted pay run** (a payslip on a posted, reconciled or closed run). Their record must be kept. End their employment instead.",
+                    "children": []
+                  },
+                  {
+                    "text": "**They are on a pay run that isn't posted yet.** Remove them from that pay run first.",
+                    "children": []
+                  },
+                  {
+                    "text": "**It's your own record**, or the person linked to the main administrator account.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**A reason is required.** It is kept on the record and in the audit log.",
+                "children": []
+              },
+              {
+                "text": "**What deleting does:** it's a soft delete, like cases, help requests, expense claims and policies.",
+                "children": [
+                  {
+                    "text": "They disappear everywhere: the People directory and search, Board members, pickers, reports, counts, payroll readiness and new pay runs. Their record pages return \"not found\".",
+                    "children": []
+                  },
+                  {
+                    "text": "Their sign-in is disabled and any open sessions are ended.",
+                    "children": []
+                  },
+                  {
+                    "text": "Their leave requests still waiting for a decision are cancelled, with their approval and acknowledgement steps and open workflow tasks.",
+                    "children": []
+                  },
+                  {
+                    "text": "Their contracts that haven't ended are cancelled, with pending approval steps. Open onboarding and offboarding cases are cancelled, and pending profile change requests are withdrawn.",
+                    "children": []
+                  },
+                  {
+                    "text": "Notifications about them, or about their leave, contracts, payslips, claims, cases and requests, drop out of everyone's bell and the Notifications page.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Nothing is erased.** The record, leave balances, documents and history stay in the database for the audit trail.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Their number is never given out again.** The counter only moves forward.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Logos with a transparent background look clean** (owner request, 4 Dec 2026)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Before:** the sidebar put the logo on a white tile over the brand colour, so a transparent PNG showed a white square around it. The upload itself always kept the transparency.",
+                "children": []
+              },
+              {
+                "text": "**Now:** the logo shows exactly as uploaded, with no box. A transparent PNG sits straight on the sidebar; wide logos can run a little wider than the old square.",
+                "children": []
+              },
+              {
+                "text": "**Settings → Appearance → Logo:**",
+                "children": [
+                  {
+                    "text": "the preview has a checkerboard behind the logo, so see-through parts are visible;",
+                    "children": []
+                  },
+                  {
+                    "text": "two samples show it on a light and on a dark sidebar;",
+                    "children": []
+                  },
+                  {
+                    "text": "**\"Show the logo on a white tile\"**, off by default, puts it on a white tile for logos with dark lettering that would disappear on a dark sidebar. Changing it is audited, and replacing the logo keeps the choice.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**No data change:** the existing logo (a PNG) now shows without the tile.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-04",
+    "live": false
+  },
+  {
     "version": "v0.48.1",
     "title": "Book leave in a later contract year (hotfix)",
     "sections": [
