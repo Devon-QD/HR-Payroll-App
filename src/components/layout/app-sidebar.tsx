@@ -114,12 +114,12 @@ export function AppSidebar() {
         <div className="flex items-center justify-between gap-1 px-2 pt-2 pb-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0">
           <Link
             href="/"
-            className="nx-sidebar-product flex min-w-0 flex-1 items-center rounded-md px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:px-0"
+            className="nx-sidebar-product flex min-w-0 flex-1 items-center rounded-md px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:px-0"
             aria-label={`${productBrand.name} home${environment ? ` (${environment})` : ""}`}
             title={environment ? `${productBrand.name} · ${environment}` : productBrand.name}
             data-testid="sidebar-product-brand"
           >
-            <EdgeConnectLockup size="sm" className="min-w-0 group-data-[collapsible=icon]:hidden animate-in fade-in-0 duration-300 motion-reduce:animate-none" />
+            <EdgeConnectLockup size="md" className="min-w-0 group-data-[collapsible=icon]:hidden animate-in fade-in-0 duration-300 motion-reduce:animate-none" />
             <EdgeConnectLockup size="md" markOnly className="hidden group-data-[collapsible=icon]:inline-flex animate-in fade-in-0 duration-300 motion-reduce:animate-none" />
           </Link>
           <EnvironmentBadge

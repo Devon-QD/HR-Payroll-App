@@ -35,9 +35,15 @@
   max-height: 100dvh;
 }
 
+/* The brand is the sidebar's heading, not a nav item: larger lockup (md) and
+   room below it before the first item (owner, 5 Dec 2026). */
 .nx-sidebar [data-slot="sidebar-header"] {
   border-bottom-color: transparent;
-  padding-top: 0.75rem;
+  padding-top: 1rem;
+  padding-bottom: 1.25rem;
+}
+[data-collapsible="icon"] .nx-sidebar [data-slot="sidebar-header"] {
+  padding-bottom: 0.75rem;
 }
 
 .nx-sidebar [data-slot="sidebar-content"] {
