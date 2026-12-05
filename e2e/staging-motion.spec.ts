@@ -24,7 +24,13 @@ async function signIn(browser: Browser): Promise<Page> {
 }
 
 const reduced = (page: Page) => page.evaluate(() => document.documentElement.hasAttribute("data-reduce-motion"));
-const tokenMs = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--motion-sidebar").trim());
+/** --motion-sidebar in ms (the build may write 260ms as .26s). */
+const tokenMs = (page: Page) =>
+  page.evaluate(() => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue("--motion-sidebar").trim();
+    const value = Number.parseFloat(raw);
+    return Math.round(raw.endsWith("ms") ? value : value * 1000);
+  });
 
 test("animations play on a reduce-motion PC by default; the site and each person can turn them off", async ({ browser }) => {
   const page = await signIn(browser);
@@ -35,7 +41,7 @@ test("animations play on a reduce-motion PC by default; the site and each person
   await expect(page.getByTestId("motion-form")).toBeVisible({ timeout: SETTLE });
   await expect(page.getByTestId("motion-mode-on")).toBeChecked();
   expect(await reduced(page)).toBe(false);
-  expect(await tokenMs(page)).toBe("260ms");
+  expect(await tokenMs(page)).toBe(260);
 
   // Follow each device: this browser asks for reduced motion, so none.
   await page.getByTestId("motion-mode-device").check();
@@ -44,7 +50,7 @@ test("animations play on a reduce-motion PC by default; the site and each person
   await page.reload();
   await expect(page.getByTestId("motion-mode-device")).toBeChecked({ timeout: SETTLE });
   expect(await reduced(page)).toBe(true);
-  expect(await tokenMs(page)).toBe("0ms");
+  expect(await tokenMs(page)).toBe(0);
 
   // Back to on for everyone.
   await page.getByTestId("motion-mode-on").check();
