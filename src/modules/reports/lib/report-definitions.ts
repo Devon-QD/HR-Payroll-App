@@ -66,6 +66,26 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     permissions: PAYROLL_VIEW_CAPABILITIES,
   },
   {
+    id: "td4-annual-return",
+    title: "TD4 and annual return",
+    description:
+      "Year-end PAYE filing: the TD4 file for e-Tax, a mail-merge file for IRD's TD4 template, employee statements and the TD4 Summary totals, with checks for missing BIR numbers and addresses. Due 28 February.",
+    href: "/reports/payroll/td4",
+    category: "payroll",
+    icon: CalendarDays,
+    permissions: PAYROLL_VIEW_CAPABILITIES,
+  },
+  {
+    id: "nis-monthly-return",
+    title: "NIS monthly return (NI 184 / NI 187)",
+    description:
+      "NIBTT contribution schedule and summary for a month: NI numbers, new starters and leavers, weekly and total contributions, head counts. Due by the 15th of the next month.",
+    href: "/reports/payroll/nis-return",
+    category: "payroll",
+    icon: Landmark,
+    permissions: PAYROLL_VIEW_CAPABILITIES,
+  },
+  {
     id: "statutory-remittance-kit",
     title: "Month-end remittance kit",
     description:

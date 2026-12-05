@@ -1,0 +1,169 @@
+import Link from "next/link";
+import { AlertTriangle, CheckCircle2, Download, FileText, Printer } from "lucide-react";
+
+import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { MoneyAmount } from "@/src/components/money-amount";
+import { formatDisplayDate } from "@/src/lib/format";
+import type { Td4AnnualReturn } from "@/src/modules/payroll/data/get-td4-annual-return";
+import { ReportEmptyState, ReportGenerateButton, ReportLayout } from "@/src/modules/reports/components/report-layout";
+
+function Money({ value }: { value: number }) {
+  return <MoneyAmount value={value} currency="TTD" size="sm" align="end" />;
+}
+
+export function Td4AnnualReturnView({ data }: { data: Td4AnnualReturn }) {
+  const { year, records, issues, totals, employer } = data;
+  const employerIssues = issues.filter((issue) => issue.employeeId == null);
+  const employeeIssues = issues.filter((issue) => issue.employeeId != null);
+  const ready = issues.length === 0 && records.length > 0;
+  return (
+    <ReportLayout
+      title="TD4 and annual return"
+      description={`Year-end PAYE filing for ${year}, from posted payslips. Give each employee their TD4 and file the TD4 Summary with the Board of Inland Revenue by ${formatDisplayDate(new Date(`${data.dueDate}T12:00:00Z`))}.`}
+      filters={
+        <form method="get" action="/reports/payroll/td4" className="flex flex-wrap items-end gap-3 print:hidden">
+          <label className="grid gap-1.5 text-sm">
+            <span className="text-muted-foreground">Income year</span>
+            <Input type="number" name="year" min="2000" max="2100" defaultValue={year} className="w-[8rem]" required />
+          </label>
+          <ReportGenerateButton />
+        </form>
+      }
+    >
+      <div className="space-y-6" data-testid="td4-return">
+        <section className="rounded-xl border border-border bg-card p-5" data-testid="td4-readiness">
+          {ready ? (
+            <p className="flex items-center gap-2 text-sm font-medium text-success">
+              <CheckCircle2 className="size-4" aria-hidden /> Ready: {records.length} TD4 records pass the e-Tax checks.
+            </p>
+          ) : (
+            <div className="space-y-2 text-sm">
+              <p className="flex items-center gap-2 font-medium text-warning-foreground">
+                <AlertTriangle className="size-4 text-warning" aria-hidden />
+                {issues.length} {issues.length === 1 ? "thing" : "things"} to fix before e-Tax will accept the file
+              </p>
+              <ul className="list-disc space-y-1 pl-5 text-muted-foreground" data-testid="td4-issues">
+                {employerIssues.map((issue) => (
+                  <li key={issue.message}>
+                    {issue.message}{" "}
+                    <Link href="/payroll/settings/filing" className="text-primary underline-offset-4 hover:underline">
+                      Open employer filing details
+                    </Link>
+                  </li>
+                ))}
+                {employeeIssues.map((issue) => (
+                  <li key={`${issue.employeeId}-${issue.message}`}>
+                    <Link href={`/people/${issue.employeeId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
+                      {issue.employeeName}
+                    </Link>
+                    : {issue.message}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        <section className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-5" data-testid="td4-summary">
+          <div>
+            <p className="text-xs text-muted-foreground">Employees</p>
+            <p className="text-lg font-semibold tabular-nums">{totals.employees}</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Gross earnings</p>
+            <MoneyAmount value={totals.grossEarnings} currency="TTD" />
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Income tax (PAYE)</p>
+            <MoneyAmount value={totals.incomeTax} currency="TTD" />
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">NIS deducted</p>
+            <MoneyAmount value={totals.nisDeducted} currency="TTD" />
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Health surcharge</p>
+            <MoneyAmount value={totals.healthSurcharge} currency="TTD" />
+          </div>
+          <p className="text-xs text-muted-foreground sm:col-span-2 lg:col-span-5">
+            These are the TD4 Summary totals. Employer: {employer.tradeName || "—"} · BIR {employer.birNumber || "not set"} · {employer.payeNumber || "PAYE account not set"}
+          </p>
+        </section>
+
+        <section className="space-y-3 rounded-xl border border-border bg-card p-5">
+          <h2 className="text-sm font-semibold text-heading">Files and certificates</h2>
+          <div className="flex flex-wrap gap-2">
+              <a className={buttonVariants({ size: "sm" })} href={`/reports/payroll/td4/etax?year=${year}`} data-testid="td4-etax-download">
+                <Download className="size-4" aria-hidden /> e-Tax upload file (CSV)
+              </a>
+              <a className={buttonVariants({ size: "sm", variant: "outline" })} href={`/reports/payroll/td4/merge?year=${year}`} data-testid="td4-merge-download">
+                <FileText className="size-4" aria-hidden /> Mail-merge file for IRD&apos;s TD4 template
+              </a>
+              <Link className={buttonVariants({ size: "sm", variant: "outline" })} href={`/reports/payroll/td4/print?year=${year}`} target="_blank" data-testid="td4-print">
+                <Printer className="size-4" aria-hidden /> Print employee TD4 statements
+              </Link>
+          </div>
+          <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+            <li>
+              <strong>e-Tax:</strong> in the PAYE Annual Return, attach this file as the TD-4 Supplementary Record (27 fields, no header row, amounts to the cent). If e-Tax asks for whole dollars, use{" "}
+              <a className="underline" href={`/reports/payroll/td4/etax?year=${year}&rounding=dollars`}>
+                the whole-dollar version
+              </a>
+              .
+            </li>
+            <li>
+              <strong>Certificates:</strong> IRD requires its own TD4 template. Open IRD&apos;s Word template and use the mail-merge file to fill it, then print the original and a copy for each employee, stamp and initial.
+            </li>
+            <li>The statements printed here show the same figures for checking with each employee; they are not the IRD form.</li>
+          </ul>
+        </section>
+
+        <section>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[60rem] text-sm" data-testid="td4-table">
+              <thead>
+                <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
+                  <th className="py-2 pr-3 font-medium">Employee</th>
+                  <th className="py-2 pr-3 font-medium">BIR / NIS</th>
+                  <th className="py-2 pr-3 text-right font-medium">Weeks</th>
+                  <th className="py-2 pr-3 text-right font-medium">Remuneration</th>
+                  <th className="py-2 pr-3 text-right font-medium">Allowances</th>
+                  <th className="py-2 pr-3 text-right font-medium">Gross</th>
+                  <th className="py-2 pr-3 text-right font-medium">NIS</th>
+                  <th className="py-2 pr-3 text-right font-medium">Income tax</th>
+                  <th className="py-2 text-right font-medium">Health</th>
+                </tr>
+              </thead>
+              <tbody>
+                {records.map((record) => (
+                  <tr key={record.employeeId} className="border-b border-border/50">
+                    <td className="py-2 pr-3">
+                      <p className="font-medium">{record.employeeName}</p>
+                      <p className="text-xs text-muted-foreground">{record.employeeNumber}</p>
+                    </td>
+                    <td className="py-2 pr-3 text-xs tabular-nums text-muted-foreground">
+                      {record.employeeBirNumber || "—"}
+                      <br />
+                      {record.employeeNisNumber || "—"}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{record.weeksEmployed}</td>
+                    <td className="py-2 pr-3 text-right"><Money value={record.remuneration} /></td>
+                    <td className="py-2 pr-3 text-right"><Money value={record.travelAllowance + record.otherAllowance} /></td>
+                    <td className="py-2 pr-3 text-right"><Money value={record.grossEarnings} /></td>
+                    <td className="py-2 pr-3 text-right"><Money value={record.nisDeducted} /></td>
+                    <td className="py-2 pr-3 text-right"><Money value={record.incomeTax} /></td>
+                    <td className="py-2 text-right"><Money value={record.healthSurchargeAmount} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {records.length === 0 ? (
+            <ReportEmptyState message={`No posted payslips for ${year}.`} hint="Choose another income year above." />
+          ) : null}
+        </section>
+      </div>
+    </ReportLayout>
+  );
+}

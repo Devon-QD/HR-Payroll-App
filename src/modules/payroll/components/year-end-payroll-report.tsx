@@ -22,7 +22,7 @@ export function YearEndPayrollReport({
   return (
     <ReportLayout
       title="Year-end summaries"
-      description="Printable annual employee totals from posted payslips only. Use these totals for TD4 / annual summary preparation."
+      description="Printable annual employee totals from posted payslips only. For the TD4 file, certificates and the TD4 Summary, use Reports → TD4 and annual return."
       actions={
         <ReportOverflowActions
           printHref={reportPrintHref("/reports/payroll/year-end", {

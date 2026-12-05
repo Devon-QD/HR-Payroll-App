@@ -77,7 +77,7 @@ export function buildRemittanceKitFrame(periodKey: string): RemittanceKitFrame {
     payrollMonthLabel,
     remittanceCycleLabel,
     guidance:
-      "Prepare BIR (PAYE), NIB (NIS EE + ER), and Health Surcharge remittance from posted slips for this payroll month. Confirm current filing deadlines with BIR/NIB before payment.",
+      "Prepare BIR (PAYE), NIB (NIS EE + ER), and Health Surcharge remittance from posted slips for this payroll month. PAYE and Health Surcharge are due by the 15th of the following month; NIS by the last day of this month, at the latest the 15th of the next (Reports → NIS monthly return for the NI 184 / NI 187).",
   };
 }
 

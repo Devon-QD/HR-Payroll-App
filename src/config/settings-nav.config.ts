@@ -243,6 +243,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: PAYROLL_VIEW,
       },
       {
+        label: "Employer filing details",
+        description:
+          "Your BIR number, PAYE account and NIS registration for the TD4 file and NIS monthly return.",
+        href: "/payroll/settings/filing",
+        icon: Landmark,
+        anyOf: PAYROLL_VIEW,
+      },
+      {
         label: "NIS contribution classes",
         description:
           "Weekly NIS amounts by earnings class, versioned by effective date.",
