@@ -109,9 +109,18 @@ export async function SignInShell({ children, framed = false }: { children: Reac
       {children}
     </div>
   ) : (
-    // Pages that bring their own card: lift it off the background.
-    <div className="rounded-2xl shadow-[0_24px_64px_-16px_rgba(11,18,32,0.45)]" data-testid="login-card">
-      {children}
+    // Pages that bring their own card (forgot password, MFA, set password):
+    // the brand sits on a small card of its own above, then their card.
+    <div className="space-y-3">
+      <div
+        className="flex flex-col items-center gap-2 rounded-2xl bg-card px-6 py-4 text-center shadow-[0_24px_64px_-16px_rgba(11,18,32,0.45)]"
+        data-testid="sign-in-brand"
+      >
+        {logo}
+      </div>
+      <div className="rounded-2xl shadow-[0_24px_64px_-16px_rgba(11,18,32,0.45)]" data-testid="login-card">
+        {children}
+      </div>
     </div>
   );
 
