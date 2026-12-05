@@ -18,7 +18,7 @@ if os.path.exists(_progress_path):
     PROGRESS = _doc.get("tasks", {})
     STATUS_DATE = _doc.get("updated")
 
-PROJECT_NAME = "TURHC Connect – UX Overhaul and Feature Programme"
+PROJECT_NAME = "EdgeProjects"
 START = dt.date(2026, 12, 7)  # Monday
 HOLIDAYS = {  # Trinidad & Tobago public holidays in the window
     dt.date(2026, 12, 25), dt.date(2026, 12, 28),  # Christmas, Boxing Day (obs.)
