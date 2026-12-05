@@ -1,5 +1,106 @@
 [
   {
+    "version": "v0.53.0",
+    "title": "Statutory filings: TD4 annual return and NIS monthly return",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Payroll → Settings → Employer filing details** (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Employer BIR number, PAYE account number (PYE- plus 8 characters), NIS registration number, trading name, address and telephone used on the filings. Payroll setup or payroll managers only; every change is audited.",
+                "children": []
+              },
+              {
+                "text": "**Enter the real numbers before filing** — staging used test numbers.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Reports → TD4 annual return** (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "One TD4 record per employee for an income year, from posted payslips: remuneration, travel and other allowances, PAYE, NIS and Health Surcharge (weeks at the higher and lower rate). Expense reimbursements are left out.",
+                "children": []
+              },
+              {
+                "text": "**e-Tax file** in the IRD TD-4 Supplementary Record layout (27 fields, no header, BIR numbers padded to 10), ready to upload.",
+                "children": []
+              },
+              {
+                "text": "**Mail-merge file** with a header row for printing TD4 certificates, and a print view of every employee's statement.",
+                "children": []
+              },
+              {
+                "text": "A \"things to fix\" list before you file (missing or invalid BIR / NIS numbers, missing employer details).",
+                "children": []
+              },
+              {
+                "text": "Due 28 February of the following year.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Reports → NIS monthly return** (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "NI 184 contribution schedule (one line per employee; date of birth and date employed only for starters, last date worked only for leavers; weekly contribution and totals) and NI 187 summary, one per pay frequency, for a chosen month.",
+                "children": []
+              },
+              {
+                "text": "Print view and CSV export; warns when the head count doesn't match the people being paid for.",
+                "children": []
+              },
+              {
+                "text": "Due the 15th of the following month (25% penalty after that).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Other changes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "NIS numbers stored as 8 digits are shown and filed as 9 (leading zero). Stored employee records are not changed.",
+                "children": []
+              },
+              {
+                "text": "The statutory remittance kit now states the PAYE, Health Surcharge and NIS deadlines; the year-end payroll report points to the TD4 return.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-05",
+    "live": true
+  },
+  {
     "version": "v0.52.1",
     "title": "Link to the two-step verification switch from Account → Security",
     "sections": [
