@@ -111,21 +111,25 @@ export function AppSidebar() {
         {/* EdgeConnect is the only brand on app screens (owner, 4 Dec
             2026): no organisation logo or name here. The organisation's
             name appears on downloaded and printed documents and emails. */}
-        <div className="flex items-center justify-between gap-1 px-2 pt-2 pb-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0">
-          <Link
-            href="/"
-            className="nx-sidebar-product flex min-w-0 flex-1 items-center rounded-md px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:px-0"
-            aria-label={`${productBrand.name} home${environment ? ` (${environment})` : ""}`}
-            title={environment ? `${productBrand.name} · ${environment}` : productBrand.name}
-            data-testid="sidebar-product-brand"
-          >
-            <EdgeConnectLockup size="md" className="min-w-0 group-data-[collapsible=icon]:hidden animate-in fade-in-0 duration-300 motion-reduce:animate-none" />
-            <EdgeConnectLockup size="md" markOnly className="hidden group-data-[collapsible=icon]:inline-flex animate-in fade-in-0 duration-300 motion-reduce:animate-none" />
-          </Link>
-          <EnvironmentBadge
-            label={environment}
-            className="group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:text-[8px]"
-          />
+        <div className="flex items-start justify-between gap-1 px-2 pt-2 pb-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-0">
+          {/* The brand, with the STAGING badge on its own line underneath so
+              the larger wordmark is never covered (production has no badge). */}
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-2">
+            <Link
+              href="/"
+              className="nx-sidebar-product flex min-w-0 max-w-full items-center rounded-md px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] group-data-[collapsible=icon]:px-0"
+              aria-label={`${productBrand.name} home${environment ? ` (${environment})` : ""}`}
+              title={environment ? `${productBrand.name} · ${environment}` : productBrand.name}
+              data-testid="sidebar-product-brand"
+            >
+              <EdgeConnectLockup size="md" className="min-w-0 group-data-[collapsible=icon]:hidden" />
+              <EdgeConnectLockup size="md" markOnly className="hidden group-data-[collapsible=icon]:inline-flex animate-in fade-in-0 duration-300 motion-reduce:animate-none" />
+            </Link>
+            <EnvironmentBadge
+              label={environment}
+              className="ml-1.5 group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:text-[8px]"
+            />
+          </div>
           <SidebarCollapseControl />
         </div>
       </SidebarHeader>
@@ -174,7 +178,7 @@ export function AppSidebar() {
       <SidebarFooter className="nx-sidebar-foot gap-2.5 p-2.5 pb-3">
         <SidebarUserCard />
         <div
-          className="nx-sidebar-footer mt-2 border-t border-sidebar-border/60 px-2.5 pt-3 pb-1 group-data-[collapsible=icon]:hidden animate-in fade-in-0 duration-300 motion-reduce:animate-none"
+          className="nx-sidebar-footer mt-2 border-t border-sidebar-border/60 px-2.5 pt-3 pb-1 group-data-[collapsible=icon]:hidden"
           data-testid="sidebar-footer"
         >
           <ProductSignature />
