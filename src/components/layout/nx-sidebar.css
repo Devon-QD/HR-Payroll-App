@@ -54,10 +54,19 @@
 /* Section labels: small caps in the muted ink (AA on Mica). */
 .nx-sidebar [data-slot="sidebar-group-label"] {
   color: var(--muted-foreground);
-  /* Tighter than before (0.875rem) to pay for the taller brand area, so
-     every item still fits on a 900px-high screen. */
-  padding-top: 0.375rem;
+  /* Shorter than before (36px) to pay for the taller brand area, so every
+     item still fits on a 900px-high screen (owner, 5 Dec 2026). */
+  height: 1.75rem;
+  padding-top: 0.25rem;
   letter-spacing: 0.08em;
+}
+/* Collapsed rail: the hidden label pulls up by its own height. */
+[data-collapsible="icon"] .nx-sidebar [data-slot="sidebar-group-label"] {
+  margin-top: -1.75rem;
+}
+/* Even rhythm between sections: less padding around each group. */
+.nx-sidebar [data-slot="sidebar-content"] [data-slot="sidebar-group"] {
+  padding-block: 0.25rem;
 }
 
 /* Section separators: spacing does the work, not hairlines. */
