@@ -2136,8 +2136,9 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 }
 
 /*
- * Page and tab transitions (View Transitions, set up by PageTransition,
- * RecordBodyTransition and PageLoading). Subtle on purpose: the old view
+ * Page and tab transitions (View Transitions, set up by PageTransition and
+ * RecordBodyTransition). The loading screen does not fade: that would run
+ * just as the page appears, when people click. Subtle on purpose: the old view
  * fades out fast, the new one fades in and rises 6px (a tab 3px). Only
  * opacity and transform. Kept under 200ms: while a transition runs the
  * browser skips the animating page for clicks, so it must end quickly.
@@ -2152,8 +2153,7 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 }
 
 ::view-transition-old(.nx-page-exit),
-::view-transition-old(.nx-tab-exit),
-::view-transition-old(.nx-skeleton-exit) {
+::view-transition-old(.nx-tab-exit) {
   animation: var(--motion-view-out) var(--motion-ease-exit) both nx-view-fade-out;
 }
 ::view-transition-new(.nx-page-enter) {
@@ -2168,8 +2168,7 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 ::view-transition-group(.nx-page-enter),
 ::view-transition-group(.nx-page-exit),
 ::view-transition-group(.nx-tab-enter),
-::view-transition-group(.nx-tab-exit),
-::view-transition-group(.nx-skeleton-exit) {
+::view-transition-group(.nx-tab-exit) {
   animation-duration: var(--motion-view-in);
 }
 
