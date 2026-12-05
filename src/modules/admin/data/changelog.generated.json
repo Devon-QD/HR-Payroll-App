@@ -89,6 +89,10 @@
                 "children": []
               },
               {
+                "text": "Messages (the list and its conversations) is one screen: opening it, or picking a conversation, doesn't fade the page.",
+                "children": []
+              },
+              {
                 "text": "Saving a form or a page refresh doesn't animate, and clicks always land. People with \"reduce motion\" turned on see no movement. Browsers without view transitions simply change pages as before.",
                 "children": []
               }
