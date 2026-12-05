@@ -10,6 +10,7 @@ import {
   type Ni187Summary,
 } from "@/src/modules/payroll/lib/nis-return";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
+import { extractEmployerNisFromSnapshot } from "@/src/modules/payroll/lib/statutory-remittance";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
 
 export type NisReturnGroup = {
@@ -34,11 +35,6 @@ function toNumber(value: { toString(): string } | null | undefined) {
   return value == null ? 0 : Number(value.toString());
 }
 
-function employerNis(snapshot: ReturnType<typeof parsePayslipSnapshot>): number {
-  const lines = snapshot?.payslip.employerContributions.filter((line) => line.label === "NIS (employer)") ?? [];
-  if (lines.length > 0) return lines.reduce((sum, line) => sum + line.amount, 0);
-  return snapshot?.payslip.nis?.employerMonthly ?? 0;
-}
 
 function parsePeriodKey(key: string | null | undefined) {
   const match = /^(\d{4})-(\d{2})$/.exec(key ?? "");
@@ -117,7 +113,8 @@ export async function getNisMonthlyReturn(periodKey?: string | null): Promise<Ni
             }
           : null,
         employeePeriod: toNumber(slip.nisEmployeeAmount),
-        employerPeriod: employerNis(parsed),
+        // Employer NIS including Class Z, the same figure the remittance kit pays.
+        employerPeriod: extractEmployerNisFromSnapshot(slip.snapshot),
       };
     });
 

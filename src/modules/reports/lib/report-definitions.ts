@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   AlertTriangle,
+  BookOpenCheck,
   CalendarDays,
   CalendarRange,
   ClipboardList,
@@ -83,6 +84,16 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     href: "/reports/payroll/nis-return",
     category: "payroll",
     icon: Landmark,
+    permissions: PAYROLL_VIEW_CAPABILITIES,
+  },
+  {
+    id: "payroll-journal",
+    title: "Payroll journal (accounting export)",
+    description:
+      "Balanced double-entry journal for a month or pay run using your chart of accounts, optionally split by department, ready to import into QuickBooks Online, Xero or any accounting system.",
+    href: "/reports/payroll/journal",
+    category: "payroll",
+    icon: BookOpenCheck,
     permissions: PAYROLL_VIEW_CAPABILITIES,
   },
   {

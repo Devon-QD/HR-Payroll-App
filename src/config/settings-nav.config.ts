@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRightLeft,
+  BookOpenCheck,
   Banknote,
   Building2,
   CalendarDays,
@@ -248,6 +249,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
           "Your BIR number, PAYE account and NIS registration for the TD4 file and NIS monthly return.",
         href: "/payroll/settings/filing",
         icon: Landmark,
+        anyOf: PAYROLL_VIEW,
+      },
+      {
+        label: "Accounting export",
+        description:
+          "Chart-of-accounts mapping and department split for the payroll journal (QuickBooks, Xero, CSV).",
+        href: "/payroll/settings/accounting",
+        icon: BookOpenCheck,
         anyOf: PAYROLL_VIEW,
       },
       {

@@ -1744,8 +1744,8 @@ export function PayRunDetailView({
       ? [
           {
             key: "gl-export",
-            label: "GL CSV",
-            href: `/payroll/runs/${run.id}/gl-export`,
+            label: "Accounting journal",
+            href: `/reports/payroll/journal?run=${run.id}`,
           },
           {
             key: "supplemental",
