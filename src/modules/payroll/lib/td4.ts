@@ -211,9 +211,14 @@ export function isValidPayeNumber(value: string): boolean {
   return /^PYE-[A-Z0-9]{8}$/.test(value);
 }
 
-/** NIS numbers are nine digits; the first and third are 0 or 1 (NIBTT). */
+/**
+ * NIS numbers are nine digits; the first and third are 0 or 1 (NIBTT).
+ * Numbers kept without their leading zero (eight digits, e.g. typed into a
+ * spreadsheet) are padded back to nine, as BIR numbers are padded to ten.
+ */
 export function normaliseNisNumber(raw: string | null | undefined): string {
-  return (raw ?? "").replace(/\D/g, "");
+  const digits = (raw ?? "").replace(/\D/g, "");
+  return digits.length === 8 ? `0${digits}` : digits;
 }
 
 export function isValidNisNumber(value: string): boolean {

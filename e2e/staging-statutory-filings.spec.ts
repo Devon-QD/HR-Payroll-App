@@ -45,10 +45,10 @@ test("employer filing details, TD4 annual return and NIS monthly return", async 
 
   // TD4 annual return.
   await page.goto("/reports/payroll/td4?year=2026");
-  await expect(page.getByTestId("td4-summary")).toBeVisible({ timeout: SETTLE });
-  const td4Rows = await page.getByTestId("td4-table").locator("tbody tr").count();
+  await expect(page.getByTestId("td4-summary").first()).toBeVisible({ timeout: SETTLE });
+  const td4Rows = await page.getByTestId("td4-table").first().locator("tbody tr").count();
   expect(td4Rows).toBeGreaterThan(0);
-  const issues = await page.getByTestId("td4-issues").locator("li").count().catch(() => 0);
+  const issues = await page.getByTestId("td4-issues").first().locator("li").count().catch(() => 0);
   console.log(`statutory: TD4 2026 has ${td4Rows} employees; ${issues} things to fix flagged`);
 
   const etax = await page.request.get("/reports/payroll/td4/etax?year=2026");
@@ -86,6 +86,6 @@ test("employer filing details, TD4 annual return and NIS monthly return", async 
 
   // Both appear on the reports hub.
   await page.goto("/reports");
-  await expect(page.getByText("TD4 and annual return").first()).toBeVisible({ timeout: SETTLE });
-  await expect(page.getByText("NIS monthly return (NI 184 / NI 187)").first()).toBeVisible();
+  await expect(page.getByText("TD4 and annual return").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByText("NIS monthly return (NI 184 / NI 187)").filter({ visible: true }).first()).toBeVisible();
 });

@@ -8,6 +8,7 @@ import {
   isValidNisNumber,
   isValidPayeNumber,
   normaliseBirNumber,
+  normaliseNisNumber,
   sumTd4Payslips,
   TD4_FIELDS,
   td4MergeFieldName,
@@ -91,6 +92,8 @@ describe("TD4 identifiers", () => {
     expect(isValidNisNumber("101234567")).toBe(true);
     expect(isValidNisNumber("103234567")).toBe(false);
     expect(isValidNisNumber("12345678")).toBe(false);
+    expect(normaliseNisNumber("1234567 8")).toBe("012345678");
+    expect(normaliseNisNumber("101234567")).toBe("101234567");
   });
   it("cleans text for the file", () => {
     expect(td4Text('12, "Main"\nRoad')).toBe("12 Main Road");
