@@ -45,7 +45,7 @@ test("account mapping and the payroll journal in three import formats", async ({
   await page.getByTestId("rule-0-match").fill("Credit Union");
   await page.getByTestId("rule-0-code").fill("2150");
   await page.getByTestId("rule-0-name").fill("Credit union payable");
-  await page.getByTestId("split-by-department").check();
+  await page.getByTestId("split-by-department").first().check();
   await page.getByTestId("accounting-export-save").click();
   await expect(page.getByText("Account mapping saved.").first()).toBeVisible({ timeout: SETTLE });
   await page.reload();
@@ -60,7 +60,7 @@ test("account mapping and the payroll journal in three import formats", async ({
   const meta = (await page.getByTestId("journal-meta").first().textContent()) ?? "";
   console.log(`accounting: latest month journal has ${lineCount} lines (${meta.trim()})`);
   expect(lineCount).toBeGreaterThan(3);
-  const href = (await page.getByTestId("journal-download-generic").getAttribute("href")) ?? "";
+  const href = (await page.getByTestId("journal-download-generic").first().getAttribute("href")) ?? "";
   const query = href.split("?")[1].replace(/&format=.*/, "");
 
   // Plain CSV: debits equal credits, allowances on their own account, cost centres on expenses.
@@ -85,7 +85,7 @@ test("account mapping and the payroll journal in three import formats", async ({
   expect(xeroRows.reduce((sum, row) => sum + cents(row.split(",")[5]), 0)).toBe(0);
 
   // One pay run on its own, as linked from the pay run page.
-  const runOption = page.getByTestId("journal-run").locator("option").nth(1);
+  const runOption = page.getByTestId("journal-run").first().locator("option").nth(1);
   const runId = await runOption.getAttribute("value");
   expect(runId).toBeTruthy();
   await page.goto(`/reports/payroll/journal?run=${runId}`);

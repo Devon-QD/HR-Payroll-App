@@ -2139,11 +2139,12 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
  * Page and tab transitions (View Transitions, set up by PageTransition,
  * RecordBodyTransition and PageLoading). Subtle on purpose: the old view
  * fades out fast, the new one fades in and rises 6px (a tab 3px). Only
- * opacity and transform; clicks pass straight through to the live page.
+ * opacity and transform. Kept under 200ms: while a transition runs the
+ * browser skips the animating page for clicks, so it must end quickly.
  */
 :root {
-  --motion-view-out: 120ms;
-  --motion-view-in: 240ms;
+  --motion-view-out: 90ms;
+  --motion-view-in: 170ms;
 }
 
 ::view-transition {
@@ -2156,11 +2157,11 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
   animation: var(--motion-view-out) var(--motion-ease-exit) both nx-view-fade-out;
 }
 ::view-transition-new(.nx-page-enter) {
-  animation: var(--motion-view-in) var(--motion-ease) 60ms both nx-view-rise-in;
+  animation: var(--motion-view-in) var(--motion-ease) both nx-view-rise-in;
   --nx-view-rise: 6px;
 }
 ::view-transition-new(.nx-tab-enter) {
-  animation: var(--motion-view-in) var(--motion-ease) 40ms both nx-view-rise-in;
+  animation: var(--motion-view-in) var(--motion-ease) both nx-view-rise-in;
   --nx-view-rise: 3px;
 }
 /* Shared groups (header, sidebar) never move. */
