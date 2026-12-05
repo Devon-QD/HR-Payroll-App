@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.52.1",
+    "title": "Link to the two-step verification switch from Account → Security",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Account → Security** (owner request, 5 Dec 2026)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Administrators now see **\"Turn two-step verification on or off for everyone →\"** under the page description. It opens Settings → System → Two-step verification, where the site-wide switch is.",
+                "children": []
+              },
+              {
+                "text": "Everyone else sees the page as before; the page still only manages your own authenticator app.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-05",
+    "live": false
+  },
+  {
     "version": "v0.52.0",
     "title": "Two-step verification switch for testing",
     "sections": [
