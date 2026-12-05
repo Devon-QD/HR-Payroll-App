@@ -45,6 +45,10 @@ async function setSwitch(page: Page, on: boolean) {
 
 test("two-step verification can be switched off for the whole site and back on", async ({ browser }) => {
   const admin = await signIn(browser, ADMIN);
+  // Administrators reach the site-wide switch from their own Security page.
+  await admin.goto("/account/security");
+  await admin.getByTestId("mfa-site-switch-link").click();
+  await admin.waitForURL(/\/settings\/two-step-verification/, { timeout: SETTLE });
   try {
     await setSwitch(admin, false);
     await expect(admin.getByTestId("mfa-switch-off-warning")).toBeVisible();

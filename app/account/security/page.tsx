@@ -55,6 +55,17 @@ export default async function AccountSecurityPage({
           Two-step verification protects your account with a code from an
           authenticator app on your phone.
         </p>
+        {capabilities?.can("administration.view") ? (
+          <p className="text-sm">
+            <Link
+              href="/settings/two-step-verification"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+              data-testid="mfa-site-switch-link"
+            >
+              Turn two-step verification on or off for everyone →
+            </Link>
+          </p>
+        ) : null}
       </div>
 
       {!mfaEnforced ? (
