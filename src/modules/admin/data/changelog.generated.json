@@ -1,5 +1,71 @@
 [
   {
+    "version": "v0.52.0",
+    "title": "Two-step verification switch for testing",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Settings → Two-step verification** (owner request, 5 Dec 2026)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A site-wide switch, **on by default**. Switch it off while testing so nobody is asked for a code from an authenticator app:",
+                "children": [
+                  {
+                    "text": "no code at sign-in, even for people who have set up an authenticator;",
+                    "children": []
+                  },
+                  {
+                    "text": "no prompt to set one up, and no loss of administration, HR or payroll access after 7 days without one;",
+                    "children": []
+                  },
+                  {
+                    "text": "no code before bank detail approvals, payment and bank file downloads, pay run and payment approvals, or role and access changes.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Authenticators people have already set up are kept and work again as soon as the switch is turned back on.",
+                "children": []
+              },
+              {
+                "text": "Only administrators can change it; every change is recorded in the audit trail. While it is off, the settings page and Account → Security show a warning.",
+                "children": []
+              },
+              {
+                "text": "**Switch it back on before go-live.**",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Sign-in pages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "In the Full background and Minimal layouts, the forgot password, two-step code and set password pages now show the EdgeConnect brand above their card (it was missing there).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-05",
+    "live": false
+  },
+  {
     "version": "v0.51.1",
     "title": "Sign-in card: EdgeConnect centred above the fields",
     "sections": [
