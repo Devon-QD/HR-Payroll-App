@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.55.0",
+    "title": "Animations setting, sidebar branding",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Animations setting** (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Page, tab and sidebar animations now play for everyone by default, including on computers where Windows' \"Animation effects\" (reduce motion) is off.",
+                "children": []
+              },
+              {
+                "text": "**Settings → Appearance → Animations**: \"On for everyone\" (default) or \"Follow each device's setting\". Admins only; every change is audited.",
+                "children": []
+              },
+              {
+                "text": "**Account menu → Animations**: anyone can turn animations off for themselves on that browser.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Sidebar branding"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The EdgeConnect name and mark are larger and read as the heading, not as a menu item, with more room before Dashboard.",
+                "children": []
+              },
+              {
+                "text": "On staging, the STAGING badge sits on its own line under the brand so it never covers it (production has no badge).",
+                "children": []
+              },
+              {
+                "text": "Section headings and group spacing are even down the whole menu; every item, Settings included, fits above the account card on a 900 px-tall screen.",
+                "children": []
+              },
+              {
+                "text": "The brand and footer no longer fade in on every page load.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-05",
+    "live": true
+  },
+  {
     "version": "v0.54.0",
     "title": "Accounting export, smoother motion",
     "sections": [
