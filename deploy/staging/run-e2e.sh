@@ -113,6 +113,14 @@ appraisal_outsider="$(docker exec hr-staging-postgres psql -U turhc_staging -d t
   group by u.id, u.email having bool_and(r.code = 'EMPLOYEE')
   order by exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE'), u.email desc
   limit 1")"
+# Two-step verification switch: someone with an authenticator app (other
+# than the admin) to show sign-in skips the code while it is off.
+mfa_user="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select u.email from core.users u
+  left join hr.employees e on e.id = u.\"employeeId\"
+  where u.\"isActive\" and u.email <> '$admin' and coalesce(e.\"workforceCategory\"::text, '') <> 'BOARD'
+    and exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE')
+  order by u.email limit 1")"
 employee_position_id="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
   select coalesce((select a.\"positionId\" from hr.employee_assignments a where a.\"employeeId\" = e.id and a.\"isCurrent\"
     and a.\"positionId\" is not null limit 1), e.\"positionId\") from hr.employees e where e.id = '$employee_id'")"
@@ -177,7 +185,7 @@ playwright() {
     -e E2E_CY_EMAIL="${cy_email:-}" -e E2E_CONTRACT_YEAR_PHASE="${cy_phase:-}" \
     -e E2E_CY_YEAR_END="${cy_year_end:-}" -e E2E_CY_CONTRACT_END="${cy_contract_end:-}" \
     -e E2E_CY_YEAR2_DAY="${cy_year2_day:-}" -e E2E_CY_AFTER_END_DAY="${cy_after_end_day:-}" \
-    -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${BASELINE_FLAG}" -e E2E_LOAD="${E2E_LOAD:-}" \
+    -e E2E_MFA_USER_EMAIL="${mfa_user:-}" -e E2E_PASSWORD="$password" -e E2E_BASELINE_DIR=/out -e E2E_BASELINE="${BASELINE_FLAG}" -e E2E_LOAD="${E2E_LOAD:-}" \
     mcr.microsoft.com/playwright:v1.65.1-noble \
     node node_modules/playwright/cli.js test "$@" --output /out/test-results --reporter=list
 }
@@ -188,7 +196,7 @@ BASELINE_FLAG="${1:-}"
 
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
-playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-baseline.spec.ts}
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-mfa-switch.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-baseline.spec.ts}
 
 # Board numbering and deleting a person (v0.51.0): the spec saved the ids of
 # the staff and Board member it added and then deleted. Check in the database

@@ -43,6 +43,7 @@ import {
   setMfaChallengeCookie,
 } from "@/src/modules/auth/lib/mfa-challenge-cookie";
 import { isMfaRequiredFor } from "@/src/modules/auth/lib/mfa-policy";
+import { isMfaEnforced } from "@/src/modules/auth/data/mfa-switch";
 import {
   getActiveMfaFactor,
   startMfaGraceIfUnset,
@@ -316,8 +317,10 @@ export async function login(
   await clearRateLimit(emailKey);
 
   // Enrolled accounts: no session yet — the password only earns a 5-minute
-  // second-factor challenge.
-  if (await getActiveMfaFactor(user.id)) {
+  // second-factor challenge. Skipped while the organisation has two-step
+  // verification switched off (Settings → Two-step verification).
+  const mfaEnforced = await isMfaEnforced(user.organizationId);
+  if (mfaEnforced && (await getActiveMfaFactor(user.id))) {
     await setMfaChallengeCookie({ userId: user.id, next: nextPath });
     await recordAuthAuditEvent({
       formData,
@@ -456,7 +459,11 @@ async function completeSignIn(input: {
 
   // Roles that require MFA but no authenticator yet: prompt at every
   // sign-in; the grace clock starts at the first prompt.
-  if (!input.mfaEnrolled && isMfaRequiredFor(grants)) {
+  if (
+    !input.mfaEnrolled &&
+    isMfaRequiredFor(grants) &&
+    (await isMfaEnforced(user.organizationId))
+  ) {
     await startMfaGraceIfUnset(user.id);
     safeNext = `/account/security?prompt=1&next=${encodeURIComponent(safeNext)}`;
   }

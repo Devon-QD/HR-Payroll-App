@@ -7,6 +7,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { isMfaEnforced } from "@/src/modules/auth/data/mfa-switch";
 import { stepUpVerifyHref } from "@/src/modules/auth/data/require-recent-mfa";
 import {
   MfaEnrolmentPanel,
@@ -41,6 +42,7 @@ export default async function AccountSecurityPage({
   const continueHref = safeRedirectPath(nextRaw, "/");
   const prompted = query.prompt === "1";
   const mfa = capabilities?.mfa ?? null;
+  const mfaEnforced = await isMfaEnforced(user.organizationId);
   const remainingCodes = user.mfaEnrolled
     ? await countRemainingRecoveryCodes(user.id)
     : 0;
@@ -54,6 +56,16 @@ export default async function AccountSecurityPage({
           authenticator app on your phone.
         </p>
       </div>
+
+      {!mfaEnforced ? (
+        <div className="flex gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm" data-testid="mfa-off-notice">
+          <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <p>
+            Two-step verification is switched off for the whole site while it is being tested, so you won&apos;t be
+            asked for a code. You can still set up an authenticator now; it will be used once it is switched back on.
+          </p>
+        </div>
+      ) : null}
 
       {!user.mfaEnrolled && mfa?.required ? (
         <div className="flex gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">

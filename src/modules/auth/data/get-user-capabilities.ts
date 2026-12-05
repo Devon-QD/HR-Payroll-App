@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { isMfaEnforced } from "@/src/modules/auth/data/mfa-switch";
 import { assertSession } from "@/src/modules/auth/lib/assert-session";
 import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
 import {
@@ -110,10 +111,10 @@ async function loadUserCapabilities(
   let permissions = grantedPermissions;
 
   if (sessionUser && current.id === sessionUser.id) {
-    const required = isMfaRequiredFor({
-      roleCodes,
-      permissions: grantedPermissions,
-    });
+    // Organisation switch off (testing): nobody is required to use it.
+    const required =
+      isMfaRequiredFor({ roleCodes, permissions: grantedPermissions }) &&
+      (await isMfaEnforced(sessionUser.organizationId));
     const status = resolveMfaEnrolmentStatus({
       required,
       enrolled: sessionUser.mfaEnrolled,

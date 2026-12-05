@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const current = vi.hoisted(() => ({
-  user: null as null | { mfaEnrolled: boolean; sessionMfaVerifiedAt: Date | null },
+  user: null as null | { organizationId?: string; mfaEnrolled: boolean; sessionMfaVerifiedAt: Date | null },
+  enforced: true,
+}));
+
+vi.mock("@/src/modules/auth/data/mfa-switch", () => ({
+  isMfaEnforced: vi.fn(async () => current.enforced),
 }));
 
 vi.mock("@/src/modules/auth/data/get-current-user", () => ({
@@ -17,6 +22,15 @@ describe("requireRecentMfa (step-up gate)", () => {
 
   beforeEach(() => {
     current.user = null;
+    current.enforced = true;
+  });
+
+  it("passes without a code while the site has two-step verification switched off", async () => {
+    current.enforced = false;
+    current.user = { mfaEnrolled: false, sessionMfaVerifiedAt: null };
+    expect(await requireRecentMfa({ now })).toEqual({ ok: true });
+    current.user = { mfaEnrolled: true, sessionMfaVerifiedAt: null };
+    expect(await requireRecentMfa({ now })).toEqual({ ok: true });
   });
 
   it("fails closed without a session", async () => {

@@ -432,6 +432,13 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: ADMINISTRATION_VIEW,
       },
       {
+        label: "Two-step verification",
+        description: "On normally; switch off for the whole site while testing so nobody is asked for a code.",
+        href: "/settings/two-step-verification",
+        icon: ShieldCheck,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
         label: "Deleting records",
         description: "On while testing; switch off when you go live so nothing can be deleted.",
         href: "/settings/deletion",

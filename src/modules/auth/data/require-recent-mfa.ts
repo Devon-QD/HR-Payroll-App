@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { isMfaEnforced } from "@/src/modules/auth/data/mfa-switch";
 import {
   isStepUpFresh,
   STEP_UP_MAX_AGE_MS,
@@ -45,6 +46,11 @@ export async function requireRecentMfa(options?: {
       message: "Sign in again to continue.",
       href: "/login",
     };
+  }
+
+  // Organisation has two-step verification switched off (testing).
+  if (!(await isMfaEnforced(user.organizationId))) {
+    return { ok: true };
   }
 
   if (!user.mfaEnrolled) {
