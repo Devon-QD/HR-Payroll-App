@@ -8,6 +8,8 @@ import { OrgBranding } from "@/src/components/layout/org-branding";
 import { appConfig } from "@/src/config/app.config";
 import { AppProviders } from "@/src/core/providers/app-providers";
 import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
+import { getMotionMode } from "@/src/modules/appearance/data/get-motion-mode";
+import { MOTION_COOKIE, MOTION_SCRIPT, parseMotionPreference } from "@/src/lib/theme/motion";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getSessionContext } from "@/src/modules/auth/data/get-session-context";
 import {
@@ -79,12 +81,14 @@ export default async function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-  const [{ user, capabilities, chrome }, orgTheme, areaColours, cookieStore] = await Promise.all([
+  const [{ user, capabilities, chrome }, orgTheme, areaColours, motionMode, cookieStore] = await Promise.all([
     getSessionContext(),
     getOrgTheme(),
     getAreaColours(),
+    getMotionMode(),
     cookies(),
   ]);
+  const motionPreference = parseMotionPreference(cookieStore.get(MOTION_COOKIE)?.value);
   const colorScheme = parseColorScheme(cookieStore.get(COLOR_SCHEME_COOKIE)?.value);
   const density = parseDensity(cookieStore.get(DENSITY_COOKIE)?.value);
 
@@ -99,6 +103,9 @@ export default async function RootLayout({
       data-area-colours={areaColours.enabled ? "on" : "off"}
       data-color-scheme={colorScheme}
       data-density={density}
+      data-motion-mode={motionMode}
+      data-motion-preference={motionPreference}
+      data-reduce-motion={motionPreference === "off" ? "" : undefined}
       suppressHydrationWarning
       className={cn(
         inter.variable,
@@ -111,6 +118,7 @@ export default async function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
         <OrgBranding theme={orgTheme} areaColours={areaColours} />

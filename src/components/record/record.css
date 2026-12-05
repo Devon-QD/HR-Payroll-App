@@ -362,11 +362,9 @@ html:has(.nx-record-pager) [data-slot="header-record-pager"] {
   50% { opacity: 0.85; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nx-record-tab-pending[data-pending="true"] {
-    animation: none;
-    opacity: 0.6;
-  }
+[data-reduce-motion] .nx-record-tab-pending[data-pending="true"] {
+  animation: none;
+  opacity: 0.6;
 }
 
 .nx-record-tab:hover {
@@ -1043,11 +1041,9 @@ a.nx-qf-person:focus-visible {
   text-align: right;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nx-record-tab,
-  .nx-record-rail > summary::before {
-    transition: none;
-  }
+[data-reduce-motion] .nx-record-tab,
+[data-reduce-motion] .nx-record-rail > summary::before {
+  transition: none;
 }
 
 @media print {

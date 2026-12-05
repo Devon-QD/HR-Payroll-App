@@ -11,6 +11,10 @@
  * The per-user choice lives in a cookie (src/lib/theme/color-scheme.ts).
  */
 @custom-variant dark (&:where(.dark-variant-disabled-use-tokens));
+/* motion-reduce: / motion-safe: follow the app's Animations setting
+   ([data-reduce-motion], src/lib/theme/motion.ts), not the device alone. */
+@custom-variant motion-reduce (&:where([data-reduce-motion], [data-reduce-motion] *));
+@custom-variant motion-safe (&:where(:root:not([data-reduce-motion]), :root:not([data-reduce-motion]) *));
 
 /*
  * Design tokens. Organisation palette (set on <html data-theme>, chosen in
@@ -217,17 +221,17 @@
   --focus-ring: color-mix(in srgb, var(--palette-primary) 85%, transparent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --motion-hover: 0ms;
-    --motion-menu: 0ms;
-    --motion-modal-in: 0ms;
-    --motion-modal-out: 0ms;
-    --motion-drawer: 0ms;
-    --motion-nav: 0ms;
-    --motion-sidebar: 0ms;
-    --motion-toast: 0ms;
-  }
+/* Reduced motion follows [data-reduce-motion] (src/lib/theme/motion.ts): the
+   person turned animations off, or the site follows a device that asks. */
+:root[data-reduce-motion] {
+  --motion-hover: 0ms;
+  --motion-menu: 0ms;
+  --motion-modal-in: 0ms;
+  --motion-modal-out: 0ms;
+  --motion-drawer: 0ms;
+  --motion-nav: 0ms;
+  --motion-sidebar: 0ms;
+  --motion-toast: 0ms;
 }
 
 /* Organisation palettes (light only). EdgeConnect Violet is the :root default. */
@@ -774,15 +778,13 @@ html:has([data-print-document]) body {
     height: 1rem;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+  [data-reduce-motion] *,
+  [data-reduce-motion] *::before,
+  [data-reduce-motion] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -979,14 +981,9 @@ html:has([data-print-document]) body {
   color: var(--muted-foreground);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nx-attention-dot--pulse {
-    animation: none;
-  }
-
-  .nx-dashboard-stream-row {
-    animation: none;
-  }
+[data-reduce-motion] .nx-attention-dot--pulse,
+[data-reduce-motion] .nx-dashboard-stream-row {
+  animation: none;
 }
 
 .nx-dashboard-enter-delay-1 {
@@ -1492,27 +1489,25 @@ html:has([data-print-document]) body {
   background: var(--foreground);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nx-employment-span__today-halo,
-  .nx-employment-span__today-core,
-  .nx-employment-span__pin--today {
-    animation: none;
-  }
+[data-reduce-motion] .nx-employment-span__today-halo,
+[data-reduce-motion] .nx-employment-span__today-core,
+[data-reduce-motion] .nx-employment-span__pin--today {
+  animation: none;
+}
 
-  .nx-employment-span__today-halo {
-    opacity: 0.2;
-    transform: translate(-50%, -50%) scale(1, 1);
-  }
+[data-reduce-motion] .nx-employment-span__today-halo {
+  opacity: 0.2;
+  transform: translate(-50%, -50%) scale(1, 1);
+}
 
-  .nx-employment-span__today-core {
-    opacity: 1;
-    transform: translateX(-50%);
-  }
+[data-reduce-motion] .nx-employment-span__today-core {
+  opacity: 1;
+  transform: translateX(-50%);
+}
 
-  .nx-employment-span__pin--today {
-    transform: translate(-50%, -50%);
-    box-shadow: none;
-  }
+[data-reduce-motion] .nx-employment-span__pin--today {
+  transform: translate(-50%, -50%);
+  box-shadow: none;
 }
 
 @media screen {
@@ -2139,13 +2134,13 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
  * Page and tab transitions (View Transitions, set up by PageTransition and
  * RecordBodyTransition). The loading screen does not fade: that would run
  * just as the page appears, when people click. Subtle on purpose: the old view
- * fades out fast, the new one fades in and rises 6px (a tab 3px). Only
- * opacity and transform. Kept under 200ms: while a transition runs the
+ * fades out fast, the new one fades in and rises 10px (a tab 5px). Only
+ * opacity and transform. Kept to about 0.2s: while a transition runs the
  * browser skips the animating page for clicks, so it must end quickly.
  */
 :root {
-  --motion-view-out: 90ms;
-  --motion-view-in: 170ms;
+  --motion-view-out: 110ms;
+  --motion-view-in: 220ms;
 }
 
 ::view-transition {
@@ -2158,11 +2153,11 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
 }
 ::view-transition-new(.nx-page-enter) {
   animation: var(--motion-view-in) var(--motion-ease) both nx-view-rise-in;
-  --nx-view-rise: 6px;
+  --nx-view-rise: 10px;
 }
 ::view-transition-new(.nx-tab-enter) {
   animation: var(--motion-view-in) var(--motion-ease) both nx-view-rise-in;
-  --nx-view-rise: 3px;
+  --nx-view-rise: 5px;
 }
 /* Shared groups (header, sidebar) never move. */
 ::view-transition-group(.nx-page-enter),
@@ -2188,11 +2183,9 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
+:root[data-reduce-motion]::view-transition-old(*),
+:root[data-reduce-motion]::view-transition-new(*),
+:root[data-reduce-motion]::view-transition-group(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
 }

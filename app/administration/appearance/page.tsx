@@ -8,6 +8,8 @@ import { LoginBackdropForm } from "@/src/modules/appearance/components/login-bac
 import { LoginLayoutForm } from "@/src/modules/appearance/components/login-layout-form";
 import { getLoginLook } from "@/src/modules/appearance/data/get-login-backdrop";
 import { getAreaColours } from "@/src/modules/appearance/data/get-area-colours";
+import { getMotionMode } from "@/src/modules/appearance/data/get-motion-mode";
+import { MotionForm } from "@/src/modules/appearance/components/motion-form";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { DEFAULT_THEME_PALETTE, getThemePalette } from "@/src/lib/theme/palettes";
@@ -20,11 +22,12 @@ export const dynamic = "force-dynamic";
 
 /** Settings → Appearance: organisation colour theme and area colours (administration.view). */
 export default async function AppearancePage() {
-  const [theme, areaColours, capabilities, loginLook] = await Promise.all([
+  const [theme, areaColours, capabilities, loginLook, motionMode] = await Promise.all([
     getOrgTheme(),
     getAreaColours(),
     getUserCapabilities(),
     getLoginLook(),
+    getMotionMode(),
   ]);
 
   const canEdit = Boolean(
@@ -37,7 +40,7 @@ export default async function AppearancePage() {
   return (
     <SettingsSectionChrome
       title="Appearance"
-      description="Sign-in background and layout, colour theme and area colours. Everyone sees the same."
+      description="Sign-in background and layout, colour theme, area colours and animations. Everyone sees the same."
       icon={Palette}
     >
       <div className="space-y-8">
@@ -59,6 +62,7 @@ export default async function AppearancePage() {
           canEdit={canEdit}
           brandHex={theme.palette === "custom" && theme.customHex ? theme.customHex : getThemePalette(theme.palette === "custom" ? DEFAULT_THEME_PALETTE : theme.palette).primary}
         />
+        <MotionForm mode={motionMode} canEdit={canEdit} />
       </div>
     </SettingsSectionChrome>
   );

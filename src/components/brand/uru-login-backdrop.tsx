@@ -36,10 +36,8 @@ const BACKDROP_CSS = `
     display: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .uru-login-backdrop {
-    transition: none;
-  }
+[data-reduce-motion] .uru-login-backdrop {
+  transition: none;
 }
 `;
 

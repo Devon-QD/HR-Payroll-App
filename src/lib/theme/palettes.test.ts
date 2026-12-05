@@ -52,9 +52,9 @@ describe("organisation palettes", () => {
     }
   });
 
-  it("collapses every motion token under reduced motion", () => {
+  it("collapses every motion token when motion is reduced (the Animations setting)", () => {
     const reduced = globalsCss.slice(
-      globalsCss.indexOf("@media (prefers-reduced-motion: reduce) {\n  :root"),
+      globalsCss.indexOf(":root[data-reduce-motion] {"),
     );
     for (const token of [
       "hover",

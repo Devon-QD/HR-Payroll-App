@@ -197,12 +197,10 @@
   display: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .nx-sidebar [data-slot="sidebar-menu-button"],
-  .nx-sidebar [data-slot="sidebar-menu-button"]::before,
-  .nx-sidebar [data-slot="sidebar-menu-button"] svg {
-    transition: none;
-  }
+[data-reduce-motion] .nx-sidebar [data-slot="sidebar-menu-button"],
+[data-reduce-motion] .nx-sidebar [data-slot="sidebar-menu-button"]::before,
+[data-reduce-motion] .nx-sidebar [data-slot="sidebar-menu-button"] svg {
+  transition: none;
 }
 
 /* Signed-in user card at the foot of the sidebar. */
