@@ -1,5 +1,106 @@
 [
   {
+    "version": "v0.54.0",
+    "title": "Accounting export, smoother motion",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Payroll → Settings → Accounting export** (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Map each part of payroll to your own accounts: salaries, allowances, other earnings, expense reimbursements, employer NIS (debits); net pay, PAYE, NIS, Health Surcharge and other deductions (credits). The defaults are the codes the old GL CSV used (5000, 5050, 2100–2190), so nothing changes until you map them.",
+                "children": []
+              },
+              {
+                "text": "Up to eight rules that send a named deduction (for example a credit union or loan) to its own account.",
+                "children": []
+              },
+              {
+                "text": "Optional split of salary, allowance and employer NIS lines by department, using the department code (or name) as the cost centre — a Class in QuickBooks, a \"Department\" tracking category in Xero.",
+                "children": []
+              },
+              {
+                "text": "Journal number prefix, file date format and Xero tax rate. Payroll setup only; every change is audited.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Reports → Payroll journal** (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A balanced double-entry journal for a month (every posted run whose period ends in it) or one posted pay run, from posted payslips.",
+                "children": []
+              },
+              {
+                "text": "Downloads: plain CSV for any accounting system, QuickBooks Online journal import, Xero manual journal import. Every download is audited.",
+                "children": []
+              },
+              {
+                "text": "If a payslip's gross minus deductions doesn't equal net pay, the journal is marked as not balancing and can't be downloaded.",
+                "children": []
+              },
+              {
+                "text": "The pay run's \"GL CSV\" button is now \"Accounting journal\" and opens this report for that run.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Fix: Class Z employer NIS"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Employer-only NIS for Class Z people was left out of the GL journal and the NIS monthly return (NI 184). It is now included in both, matching the month-end remittance kit.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Smoother motion"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Moving between pages, the old page fades out and the new one fades in with a slight rise (under 0.2 s). Record tabs (an employee, a pay run, My Profile) cross-fade only the body; the header stays still.",
+                "children": []
+              },
+              {
+                "text": "The sidebar collapses and expands on a smooth curve, its labels and section headings fade instead of being clipped, and the logo and footer fade back in.",
+                "children": []
+              },
+              {
+                "text": "Saving a form or a page refresh doesn't animate, and clicks always land. People with \"reduce motion\" turned on see no movement. Browsers without view transitions simply change pages as before.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-05",
+    "live": true
+  },
+  {
     "version": "v0.53.0",
     "title": "Statutory filings: TD4 annual return and NIS monthly return",
     "sections": [
