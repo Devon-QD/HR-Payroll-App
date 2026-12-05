@@ -119,8 +119,8 @@ export function AppSidebar() {
             title={environment ? `${productBrand.name} · ${environment}` : productBrand.name}
             data-testid="sidebar-product-brand"
           >
-            <EdgeConnectLockup size="sm" className="min-w-0 group-data-[collapsible=icon]:hidden" />
-            <EdgeConnectLockup size="md" markOnly className="hidden group-data-[collapsible=icon]:inline-flex" />
+            <EdgeConnectLockup size="sm" className="min-w-0 group-data-[collapsible=icon]:hidden animate-in fade-in-0 duration-300 motion-reduce:animate-none" />
+            <EdgeConnectLockup size="md" markOnly className="hidden group-data-[collapsible=icon]:inline-flex animate-in fade-in-0 duration-300 motion-reduce:animate-none" />
           </Link>
           <EnvironmentBadge
             label={environment}
@@ -174,7 +174,7 @@ export function AppSidebar() {
       <SidebarFooter className="nx-sidebar-foot gap-2.5 p-2.5 pb-3">
         <SidebarUserCard />
         <div
-          className="nx-sidebar-footer mt-2 border-t border-sidebar-border/60 px-2.5 pt-3 pb-1 group-data-[collapsible=icon]:hidden"
+          className="nx-sidebar-footer mt-2 border-t border-sidebar-border/60 px-2.5 pt-3 pb-1 group-data-[collapsible=icon]:hidden animate-in fade-in-0 duration-300 motion-reduce:animate-none"
           data-testid="sidebar-footer"
         >
           <ProductSignature />

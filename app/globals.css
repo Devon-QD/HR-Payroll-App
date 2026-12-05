@@ -163,7 +163,9 @@
   --motion-modal-out: 180ms;
   --motion-drawer: 250ms;
   --motion-nav: 180ms;
-  --motion-sidebar: 220ms;
+  --motion-sidebar: 260ms;
+  /* Symmetric ease for the sidebar width so the page glides with it. */
+  --motion-ease-sidebar: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-toast: 200ms;
   --motion-duration: var(--motion-nav);
   --motion-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
@@ -2130,5 +2132,67 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
   }
   body.printing-org-chart .nx-orgtree-viewport {
     background-image: none !important;
+  }
+}
+
+/*
+ * Page and tab transitions (View Transitions, set up by PageTransition,
+ * RecordBodyTransition and PageLoading). Subtle on purpose: the old view
+ * fades out fast, the new one fades in and rises 6px (a tab 3px). Only
+ * opacity and transform; clicks pass straight through to the live page.
+ */
+:root {
+  --motion-view-out: 120ms;
+  --motion-view-in: 240ms;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.nx-page-exit),
+::view-transition-old(.nx-tab-exit),
+::view-transition-old(.nx-skeleton-exit) {
+  animation: var(--motion-view-out) var(--motion-ease-exit) both nx-view-fade-out;
+}
+::view-transition-new(.nx-page-enter) {
+  animation: var(--motion-view-in) var(--motion-ease) 60ms both nx-view-rise-in;
+  --nx-view-rise: 6px;
+}
+::view-transition-new(.nx-tab-enter) {
+  animation: var(--motion-view-in) var(--motion-ease) 40ms both nx-view-rise-in;
+  --nx-view-rise: 3px;
+}
+/* Shared groups (header, sidebar) never move. */
+::view-transition-group(.nx-page-enter),
+::view-transition-group(.nx-page-exit),
+::view-transition-group(.nx-tab-enter),
+::view-transition-group(.nx-tab-exit),
+::view-transition-group(.nx-skeleton-exit) {
+  animation-duration: var(--motion-view-in);
+}
+
+@keyframes nx-view-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes nx-view-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--nx-view-rise, 6px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
