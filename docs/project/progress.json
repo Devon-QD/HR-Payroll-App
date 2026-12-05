@@ -1,6 +1,6 @@
 {
   "_about": "Progress against TURHC-Connect-Overhaul.xml. Keys are task names from source/wbs.py; for names used more than once the key is 'Parent > Task'. pct = percent complete; status 'cancelled' marks the task inactive. Regenerate with: python3 -I source/build_mspdi.py source TURHC-Connect-Overhaul-progress.xml (reads progress.json).",
-  "updated": "2026-12-02",
+  "updated": "2026-12-05",
   "tasks": {
     "Kick-off: confirm goals, scope and success measures": {
       "pct": 100,
@@ -40,7 +40,8 @@
     "Automate nightly DB backups and test a restore": {
       "pct": 95,
       "start": "2026-12-01",
-      "note": "Nightly encrypted backup, monthly restore drill, morning check and admin alerts. Remaining: connect and label the HRBACKUP USB drive."
+      "note": "Settings → Backups (USB drive, Windows share / NAS, test, back up now, run history) shipped v0.44.0. Off-site destination still to be connected; until then backups stay on the server.",
+      "finish": "2026-12-04"
     },
     "Branching and release process (feature branch → staging → deploy branch)": {
       "pct": 100,
@@ -129,11 +130,6 @@
       "start": "2026-12-01",
       "finish": "2026-12-01",
       "note": "Frost on overlays only."
-    },
-    "Dark mode token set": {
-      "pct": 0,
-      "status": "cancelled",
-      "note": "Owner decision 1 Dec 2026: light mode only."
     },
     "Motion guidelines (durations, easing, enter/exit, hover lift, reduce-motion)": {
       "pct": 100,
@@ -375,9 +371,10 @@
       "note": "Shared component (v0.9–v0.13)."
     },
     "Form kit > Field layout and validation messages": {
-      "pct": 50,
+      "pct": 75,
       "start": "2026-12-01",
-      "note": "Partly in place; finish in the remaining component work."
+      "note": "About 60 forms keep typed values when the server refuses a field (v0.46.0).",
+      "finish": "2026-12-04"
     },
     "Form kit > Sticky save bar": {
       "pct": 50,
@@ -412,9 +409,10 @@
       "note": "Shared component (v0.9–v0.13)."
     },
     "Cards and KPI tiles > Trend arrows and sparklines": {
-      "pct": 50,
+      "pct": 75,
       "start": "2026-12-01",
-      "note": "Partly in place; finish in the remaining component work."
+      "note": "Asset tile trends from monthly snapshots (v0.27.0).",
+      "finish": "2026-12-03"
     },
     "Chips, badges and avatars > Status chips": {
       "pct": 100,
@@ -537,9 +535,10 @@
       "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
     },
     "People directory > Board members tab": {
-      "pct": 90,
+      "pct": 100,
       "start": "2026-12-01",
-      "note": "Board members hidden from People by default with an 'Include Board members' filter; home under Payroll → Board members (built, releasing in v0.14.0)."
+      "note": "Board members have their own numbering, BRD-0030 next (v0.49.0).",
+      "finish": "2026-12-04"
     },
     "People directory > Export": {
       "pct": 50,
@@ -773,9 +772,10 @@
       "note": "Delivered in the shell/record/list redesign (v0.9–v0.13)."
     },
     "My profile > Edit requests": {
-      "pct": 25,
+      "pct": 100,
       "start": "2026-12-01",
-      "note": "'Request a change' placeholder; change-request workflow is a later Phase D step."
+      "note": "Employee change requests (v0.24.0).",
+      "finish": "2026-12-03"
     },
     "Users and roles > Assign/revoke roles": {
       "pct": 100,
@@ -934,9 +934,10 @@
       "note": "Mute done; block not built."
     },
     "Employee timeline > Hire, moves, contracts, leave, appraisals on one history": {
-      "pct": 50,
+      "pct": 100,
       "start": "2026-12-01",
-      "note": "History tab on records (round 4); not yet a full unified timeline."
+      "note": "History tab: employment bar per contract term, leave ticks, key dates, activity by year (v0.21.0, v0.30.0).",
+      "finish": "2026-12-03"
     },
     "Staff direct messages (optional, feature flag) > Admin export for investigations": {
       "pct": 0,
@@ -1024,20 +1025,448 @@
       "note": "v0.13.0; ~1–2 s updates measured."
     },
     "Additions agreed during delivery > Unified Messages window (DMs + requests + desk queue)": {
-      "pct": 90,
+      "pct": 100,
       "start": "2026-12-01",
-      "note": "Built and tested (help desk updates in 0.2–1.8 s); releasing in v0.14.0."
+      "note": "Built and tested (help desk updates in 0.2–1.8 s); releasing in v0.14.0.",
+      "finish": "2026-12-02"
     },
     "Additions agreed during delivery > Board members as payroll-only payees": {
-      "pct": 90,
+      "pct": 100,
       "start": "2026-12-01",
-      "note": "Built; payslip replay identical; releasing in v0.14.0, then owner-approved login deactivation (6 accounts)."
+      "note": "v0.14.0; Board members can hold assets (v0.15.0) and have their own numbering (v0.49.0).",
+      "finish": "2026-12-04"
     },
     "Additions agreed during delivery > Edge proxy keep-alive fix (connection drops under live polling)": {
       "pct": 100,
       "start": "2026-12-02",
       "finish": "2026-12-02",
       "note": "Proxy keeps browser connections 65 s, strips hop-by-hop headers, retries GET/HEAD once; app keeps Node default. Full staging suite 53/53 twice in 1.7 min (v0.14.0)."
+    },
+    "Keep / merge / remove decisions > Retire /design/shell-mock and other dev-only pages": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Design mock and demo-data reset removed (v0.28.0)."
+    },
+    "Design tokens > Dark mode token set": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Reinstated: Light, Dark and Match-system themes in the Fluent 2 redesign (v0.23.0); neutral frame in every theme (v0.34.0)."
+    },
+    "People directory > New person wizard (modal)": {
+      "pct": 75,
+      "start": "2026-12-04",
+      "note": "New people approved by a second person (v0.24.0); people without an email (v0.48.0)."
+    },
+    "Edit employee > Login email sync and invite": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Adding an email later creates the sign-in (v0.48.0)."
+    },
+    "Contracts tab > Leave entitlements per contract year": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Each contract year has its own allowance; vacation rolls into the next year (v0.47.0, v0.48.1)."
+    },
+    "Employee file tab > Review employee update requests": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Employee change requests with field tiers (v0.24.0)."
+    },
+    "Job description tab > View current JD": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Uploaded job description per position, shown on the profile (v0.50.0)."
+    },
+    "Job description library > Create": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Job descriptions are uploaded files per position, with versions (v0.50.0)."
+    },
+    "Job description library > Import from Word": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Replaced by uploading the Word or PDF file (v0.50.0); 11 typed descriptions deleted with owner approval."
+    },
+    "Job description library > Activate": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Newest uploaded version is current; earlier versions kept (v0.50.0)."
+    },
+    "Appraisals tab > List": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Appraisal rounds (v0.50.0)."
+    },
+    "Appraisals tab > New appraisal": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "HR starts a round from a template (v0.50.0)."
+    },
+    "Appraisals tab > Edit ratings": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Blind rating by employee and supervisor (v0.50.0)."
+    },
+    "Appraisals tab > Submit": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.50.0."
+    },
+    "Appraisals tab > Review": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Supervisor final 70/30, one query, HR review and GM approval (v0.50.0)."
+    },
+    "Appraisals tab > Acknowledge": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Employee sign-off (v0.50.0)."
+    },
+    "Appraisals tab > Complete": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Print copy, report and reminders (v0.50.0)."
+    },
+    "Positions > Reporting line": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Per-person reporting and next in line on the Organization page (v0.31.0)."
+    },
+    "Structure overview > Leave routing preview": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Per-person approval paths shown in one window (v0.32.0)."
+    },
+    "Leave workspace > Who's out": {
+      "pct": 100,
+      "start": "2026-12-02",
+      "finish": "2026-12-02",
+      "note": "Who's Out calendar with spanning leave bars (v0.16.0)."
+    },
+    "Leave calendar > Month/week views": {
+      "pct": 75,
+      "start": "2026-12-02",
+      "note": "Who's Out calendar (v0.16.0)."
+    },
+    "Balances > Current-contract entitlements": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Leave years for permanent staff and by contract year (v0.45.0, v0.47.0)."
+    },
+    "Workflow settings > Category pipelines": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Leave routes by category, built, tested, drafted and scheduled (v0.40.0)."
+    },
+    "Workflow profiles > Assign to employee": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Per-person approval paths with away cover (v0.32.0)."
+    },
+    "Payslips > Print": {
+      "pct": 100,
+      "start": "2026-12-02",
+      "finish": "2026-12-02",
+      "note": "A4 payslips (Letter-safe) on one shared layout (v0.18.0)."
+    },
+    "Payslips > PDF": {
+      "pct": 100,
+      "start": "2026-12-02",
+      "finish": "2026-12-02",
+      "note": "Download PDF fixed (v0.18.0)."
+    },
+    "Payslips > Batch ZIP": {
+      "pct": 100,
+      "start": "2026-12-02",
+      "finish": "2026-12-02",
+      "note": "Download ZIP fixed (v0.18.0)."
+    },
+    "Employee payroll setup > Profile and bank accounts": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Supporting document required; pay split across up to four accounts (v0.42.0, v0.43.0)."
+    },
+    "Asset actions > New asset": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "New assets approved by a second person (v0.24.0)."
+    },
+    "Asset actions > Bulk receive": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Bulk receive goes through second-person review (v0.26.0)."
+    },
+    "Asset register > Attention panel": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Assets page redesign: five tiles and side panel (v0.25.0)."
+    },
+    "My pay > Gratuity": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Moved under Contracts (v0.33.0)."
+    },
+    "My profile > Team (managers)": {
+      "pct": 75,
+      "start": "2026-12-03",
+      "note": "Managers see direct reports' emergency contacts (v0.26.0)."
+    },
+    "My contracts, assets, appraisals, job description > Appraisals": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Appraisals tab once HR starts one (v0.33.0, v0.50.0)."
+    },
+    "My contracts, assets, appraisals, job description > Job description print": {
+      "pct": 75,
+      "start": "2026-12-04",
+      "note": "Uploaded job description on the profile (v0.50.0)."
+    },
+    "System > Demo data reset (guarded)": {
+      "pct": 0,
+      "start": "2026-12-03",
+      "note": "Removed (v0.28.0).",
+      "status": "cancelled"
+    },
+    "Notifications > Read/unread/dismiss/clear": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Archive and bulk delete (v0.15.0); notifications about deleted items hidden (v0.46.0)."
+    },
+    "Sign-in and account > Sign in": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "User name accepted (v0.29.0); three sign-in layouts and EdgeConnect brand (v0.51.0, v0.51.1)."
+    },
+    "Self-service change requests > Personal details": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Personal details go to HR (v0.24.0)."
+    },
+    "Self-service change requests > Emergency contacts": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Contacts change directly (v0.24.0)."
+    },
+    "Self-service change requests > Bank details with second approver": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Payroll approves after 3 working days with MFA; supporting document required (v0.24.0, v0.42.0)."
+    },
+    "Self-service change requests > Audit trail": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "v0.24.0."
+    },
+    "Self-service change requests > Email confirmation to employee": {
+      "pct": 0,
+      "start": "2026-12-03",
+      "note": "Waiting on email (SMTP), not available yet; in-app notice instead."
+    },
+    "Team calendar > Leave, holidays, probation, contract ends, birthdays": {
+      "pct": 50,
+      "start": "2026-12-02",
+      "note": "Leave shown on the Who's Out calendar (v0.16.0)."
+    },
+    "Onboarding and offboarding v2 > Tasks for HR, IT and manager": {
+      "pct": 50,
+      "start": "2026-12-03",
+      "note": "Hire and exit tasks in To do (v0.27.0)."
+    },
+    "Goals and review cycles > Review cycles": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Appraisal rounds (v0.50.0)."
+    },
+    "Goals and review cycles > Calibration view": {
+      "pct": 50,
+      "start": "2026-12-04",
+      "note": "Supervisor finals 70/30 and HR review (v0.50.0); no side-by-side calibration screen."
+    },
+    "E-signature for contracts and letters > Sign in app": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "Contract and policy sign-off: tick and typed name (v0.37.0)."
+    },
+    "E-signature for contracts and letters > Signature audit certificate": {
+      "pct": 75,
+      "start": "2026-12-04",
+      "note": "Name, time, device and file fingerprint kept (v0.37.0)."
+    },
+    "Quality and operations > Error tracking and structured logs": {
+      "pct": 50,
+      "start": "2026-12-03",
+      "note": "Uptime alerts and System health page (v0.28.0)."
+    },
+    "User guides and short videos": {
+      "pct": 50,
+      "start": "2026-12-03",
+      "note": "In-app Guides (v0.28.0); no videos yet."
+    },
+    "Production deployment and data checks": {
+      "pct": 50,
+      "start": "2026-12-04",
+      "note": "Releases v0.12.0–v0.51.1 deployed with backups and data checks; go-live items left: off-site backup destination, switch off Deleting records, email later."
+    },
+    "Additions agreed during delivery > Get ready for 2027 checklist with draft tax profiles": {
+      "pct": 100,
+      "start": "2026-12-02",
+      "finish": "2026-12-02",
+      "note": "v0.17.0."
+    },
+    "Additions agreed during delivery > What's new: in-app changelog from the release notes": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "v0.22.0."
+    },
+    "Additions agreed during delivery > Fluent 2 redesign: Light, Dark and Match-system themes": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "v0.23.0."
+    },
+    "Additions agreed during delivery > Neutral frame and matched area colours (OKLCH)": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.34.0."
+    },
+    "Additions agreed during delivery > Assets page redesign (tiles, side panel, trends)": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "v0.25.0, v0.27.0."
+    },
+    "Additions agreed during delivery > Dependency security updates": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "Runtime audit 33 → 2 moderate (accepted); v0.28.0."
+    },
+    "Additions agreed during delivery > Install kit and first-start setup for new organisations": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "v0.29.0."
+    },
+    "Additions agreed during delivery > Organization page: chart, next in line, dated hand-overs": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "v0.31.0."
+    },
+    "Additions agreed during delivery > Per-person approval paths with away cover": {
+      "pct": 100,
+      "start": "2026-12-03",
+      "finish": "2026-12-03",
+      "note": "v0.19.0, v0.21.0, v0.32.0."
+    },
+    "Additions agreed during delivery > Expense claims paid through payroll": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.36.0, v0.38.1."
+    },
+    "Additions agreed during delivery > Disciplinary and grievance cases": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.38.0, v0.39.0."
+    },
+    "Additions agreed during delivery > Approval policies and route editor (leave, expenses, contracts, payroll)": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.39.0, v0.40.0, v0.41.0."
+    },
+    "Additions agreed during delivery > Maker-checker enforced on payroll": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.41.0."
+    },
+    "Additions agreed during delivery > Bank changes: supporting document and pay split across accounts": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.42.0, v0.43.0."
+    },
+    "Additions agreed during delivery > Settings → Backups: USB drive and Windows share / NAS": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.44.0. Destination still to be connected."
+    },
+    "Additions agreed during delivery > Forms keep typed values when a field is refused": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.46.0."
+    },
+    "Additions agreed during delivery > Leave years: permanent staff, calendar or anniversary year": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.45.0."
+    },
+    "Additions agreed during delivery > Leave by contract year for fixed-term staff": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.47.0, v0.48.1; 11 running contracts converted with owner approval."
+    },
+    "Additions agreed during delivery > People without an email (no sign-in)": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.48.0."
+    },
+    "Additions agreed during delivery > Board member numbering and deleting a person added in error": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.49.0."
+    },
+    "Additions agreed during delivery > EdgeConnect product brand and sign-in layouts": {
+      "pct": 100,
+      "start": "2026-12-04",
+      "finish": "2026-12-04",
+      "note": "v0.35.0, v0.51.0, v0.51.1."
     }
   }
 }
