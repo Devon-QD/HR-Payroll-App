@@ -13,6 +13,13 @@ export function pageTransitionKey(pathname: string): string {
     return "/me";
   }
 
+  // Messages is one screen (list + conversation). Opening it jumps to the
+  // newest conversation; that, and picking another one, must not fade or
+  // rebuild the screen (it threw away a menu opened at that moment).
+  if (path === "/messages" || path.startsWith("/messages/")) {
+    return "/messages";
+  }
+
   const record = /^\/(?:people|payroll)\/employees\/([^/]+)(?:\/|$)/.exec(path);
   if (record && record[1] !== "new") {
     return `/people/employees/${record[1]}`;

@@ -35,6 +35,12 @@ describe("pageTransitionKey", () => {
     expect(pageTransitionKey("/payroll/runs/new")).toBe("/payroll/runs/new");
   });
 
+  it("keeps Messages as one screen: list, conversations and requests", () => {
+    for (const path of ["/messages", "/messages/abc", "/messages/r/t1", "/messages/r/new"]) {
+      expect(pageTransitionKey(path), path).toBe("/messages");
+    }
+  });
+
   it("animates other pages per path", () => {
     expect(pageTransitionKey("/people/employees/new")).toBe("/people/employees/new");
     expect(pageTransitionKey("/people")).toBe("/people");
