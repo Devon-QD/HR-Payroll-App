@@ -29,7 +29,7 @@ async function signIn(page: Page) {
 
 /** True when the wizard says no categories exist yet (read once the section has rendered). */
 async function noCategoriesYet(page: Page): Promise<boolean> {
-  await page.goto("/assets/setup/classify");
+  await page.goto("/assets/setup/classify?step=categories");
   const section = byTestId(page, "classify-category-section");
   await expect(section.locator("h2")).toBeVisible();
   return (await section.getByText("No categories are set up yet.").count()) > 0;
@@ -55,7 +55,7 @@ test("the proposed category is confirmed for a group of assets", async ({ page }
   await signIn(page);
   await ensureStarterSet(page);
 
-  await page.goto("/assets/setup/classify");
+  await page.goto("/assets/setup/classify?step=categories");
   const section = byTestId(page, "classify-category").first();
   await expect(section).toContainText("proposed Computer equipment");
   const ticked = await section.locator('input[name="assetIds"]:checked').count();
@@ -68,7 +68,7 @@ test("the proposed category is confirmed for a group of assets", async ({ page }
 
 test("the holder's department is confirmed for a group of assets", async ({ page }) => {
   await signIn(page);
-  await page.goto("/assets/setup/classify");
+  await page.goto("/assets/setup/classify?step=departments");
   const section = byTestId(page, "classify-department").filter({ hasText: "the holder's department" }).first();
   await expect(section).toBeVisible();
   const ticked = await section.locator('input[name="assetIds"]:checked').count();
@@ -83,7 +83,7 @@ test("the holder's department is confirmed for a group of assets", async ({ page
 
 test("a location gets its proposed type", async ({ page }) => {
   await signIn(page);
-  await page.goto("/assets/setup/classify");
+  await page.goto("/assets/setup/classify?step=locations");
   const form = byTestId(page, "classify-locations");
   const row = form.locator("li").filter({ hasText: "proposed" }).first();
   await expect(row).toBeVisible();

@@ -104,7 +104,7 @@ test("category-aware registration: draft, approval, details on the asset page", 
   await page.goto("/assets/new");
   const form = page.getByTestId("asset-form").filter({ visible: true });
   await selectByText(page, 'form[data-testid="asset-form"] select[name="categoryDefinitionId"]', "Computer equipment");
-  await expect(form.getByText("Managed by ICT")).toBeVisible();
+  await expect(form.getByText("Looked after by ICT")).toBeVisible();
   const ram = form.locator('input[name="attr.ram_gb"]');
   await expect(ram).toBeVisible();
   await form.locator('input[name="manufacturer"]').fill("E2E");

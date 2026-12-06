@@ -211,7 +211,9 @@ export default async function AssetsPage({
         actions={
           <div className={ASSETS_HEADER_ACTIONS_SLOT_CLASS}>
             <PageActionsEnd>
-              <AssetWorkspaceModeToggle />
+              <span className="hidden md:contents">
+                <AssetWorkspaceModeToggle />
+              </span>
               <Button
                 variant="outline"
                 size="icon"
@@ -222,7 +224,7 @@ export default async function AssetsPage({
               >
                 <ScanLine />
               </Button>
-              <Button variant="outline" nativeButton={false} render={<Link href={exportHref} />}>
+              <Button variant="outline" className="hidden sm:inline-flex" nativeButton={false} render={<Link href={exportHref} />}>
                 <Download />
                 Export
               </Button>
