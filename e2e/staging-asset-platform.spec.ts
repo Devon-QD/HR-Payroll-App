@@ -56,7 +56,7 @@ test("before setup: the form keeps the built-in categories", async ({ page }) =>
 async function expectAssetsRefused(page: Page) {
   await page.goto("/assets");
   await expect(page.getByText("Page not found").first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("Total assets", { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("asset-count-filters")).toHaveCount(0);
 }
 
 test("an employee-only login cannot open Assets", async ({ page }) => {
@@ -128,7 +128,7 @@ test("a Furniture-group grant opens Assets for an employee but shows no ICT asse
   const emp = await empContext.newPage();
   await signIn(emp, EMPLOYEE);
   await emp.goto("/assets");
-  await expect(emp.getByText("Total assets", { exact: true }).filter({ visible: true }).first()).toBeVisible({
+  await expect(emp.getByTestId("asset-count-filters").filter({ visible: true }).first()).toBeVisible({
     timeout: 15_000,
   });
   // Staging's assets are all computer equipment (ICT): none is in reach.

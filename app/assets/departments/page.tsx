@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { getDepartmentDirectory } from "@/src/modules/assets/data/get-departments";
 import {
@@ -34,6 +35,7 @@ export default async function AssetDepartmentsPage() {
         title="Departments"
         description="Custodians and asset officers by department. Where a team has no custodian of its own, the nearest department above it answers for its assets."
       />
+      <AssetSectionTabs access={access} current="departments" />
       <p className="mt-2 text-sm text-muted-foreground">
         Departments, where they sit and their names are kept in{" "}
         <Link href="/people/structure?tab=structure" className="underline">

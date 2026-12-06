@@ -10,6 +10,7 @@ import {
 } from "@/src/lib/xlsx-typography";
 import { getAssetRegisterExportRows } from "@/src/modules/assets/data/get-assets";
 import { checkAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { resolveRegisterTreeFilters } from "@/src/modules/assets/data/register-tree-filters";
 import {
   labelAssetEnum,
   parseAssetCategory,
@@ -63,6 +64,8 @@ const COLUMNS: Array<{ header: string; key: string; width: number }> = [
   { header: "Assignee", key: "assigneeName", width: 22 },
   { header: "Holder type", key: "holderType", width: 12 },
   { header: "Location", key: "location", width: 18 },
+  { header: "Classified category", key: "categoryName", width: 22 },
+  { header: "Responsible department", key: "departmentName", width: 26 },
   { header: "Warranty ends", key: "warrantyEndsOn", width: 14 },
   { header: "Purchase date", key: "purchaseDate", width: 14 },
 ];
@@ -79,6 +82,11 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = request.nextUrl;
   const warranty = parseWarrantyFilter(searchParams.get("warranty"));
+  const tree = await resolveRegisterTreeFilters(access.access.organizationId, {
+    categoryId: searchParams.get("categoryId") ?? undefined,
+    location: searchParams.get("location") ?? undefined,
+    department: searchParams.get("department") ?? undefined,
+  });
 
   const rows = await getAssetRegisterExportRows({
     query: searchParams.get("query") ?? undefined,
@@ -89,6 +97,7 @@ export async function GET(request: NextRequest) {
     warrantyExpiredOnly: warranty.warrantyExpiredOnly,
     overdueLoansOnly: searchParams.get("loan") === "overdue",
     attentionRequiredOnly: searchParams.get("attention") === "required",
+    ...tree.filters,
   });
 
   const workbook = new ExcelJS.Workbook();
@@ -110,6 +119,8 @@ export async function GET(request: NextRequest) {
         assetNumber: row.assetNumber,
         assetTag: row.assetTag ?? "",
         category: labelAssetEnum(row.category),
+        categoryName: row.categoryName ?? "",
+        departmentName: row.departmentName ?? "",
         assetType: labelAssetEnum(row.assetType),
         manufacturer: row.manufacturer ?? "",
         modelName: row.modelName ?? "",

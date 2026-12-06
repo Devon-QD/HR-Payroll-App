@@ -17,6 +17,8 @@ import {
 } from "@/src/components/app/collection";
 import type { ListUrlState } from "@/src/lib/collection-url";
 import { formatDisplayDate } from "@/src/lib/format";
+import { todayIsoDate } from "@/src/lib/today";
+import { warrantyShortLabel } from "@/src/modules/assets/lib/asset-sections";
 import type {
   AssetRegisterData,
   AssetRegisterRow,
@@ -50,37 +52,24 @@ function productLabel(row: {
   );
 }
 
+const WARRANTY_TONE = {
+  muted: "text-muted-foreground",
+  ok: "text-success",
+  soon: "text-warning-ink",
+  expired: "text-destructive",
+} as const;
+
 function warrantyPresentation(warrantyEndsOn: string | null): {
   label: string;
-  detail: string | null;
+  /** Full date, for the tooltip. */
+  title: string | undefined;
   className: string;
 } {
-  const registered = warrantyRegisterLabel(warrantyEndsOn);
-  if (registered.kind === "missing") {
-    return {
-      label: "Not recorded",
-      detail: null,
-      className: "text-muted-foreground",
-    };
-  }
-  if (registered.kind === "expired") {
-    return {
-      label: "Expired",
-      detail: formatDisplayDate(registered.endsOn),
-      className: "text-destructive",
-    };
-  }
-  const attention = warrantyAttention(warrantyEndsOn);
-  const soon =
-    attention?.kind === "expiring"
-      ? attention.daysUntilEnd === 0
-        ? "Ends today"
-        : `${attention.daysUntilEnd}d left`
-      : null;
+  const short = warrantyShortLabel(warrantyEndsOn, todayIsoDate());
   return {
-    label: "Active",
-    detail: [formatDisplayDate(registered.endsOn), soon].filter(Boolean).join(" · "),
-    className: "text-success",
+    label: short.label,
+    title: warrantyEndsOn ? `Warranty ends ${formatDisplayDate(warrantyEndsOn)}` : undefined,
+    className: WARRANTY_TONE[short.tone],
   };
 }
 
@@ -203,12 +192,14 @@ function StatusBadges({
 function registerColumns({
   advanced,
   showLocation,
+  showDepartment,
   linkAssignees,
   showEssReceiptBadges,
   narrow = false,
 }: {
   advanced: boolean;
   showLocation: boolean;
+  showDepartment: boolean;
   linkAssignees: boolean;
   showEssReceiptBadges: boolean;
   narrow?: boolean;
@@ -236,16 +227,20 @@ function registerColumns({
       ),
     },
   ];
-  if (advanced) {
-    columns.push({
-      id: "category",
-      header: "Category",
-      cell: (row) => labelAssetEnum(row.category),
-    });
-  }
+  columns.push({
+    id: "category",
+    header: "Category",
+    // The configured category once classified; until then the built-in one, greyed.
+    cell: (row) =>
+      row.categoryName ?? (
+        <span className="text-muted-foreground" title="Not classified yet">
+          {labelAssetEnum(row.category)}
+        </span>
+      ),
+  });
   columns.push({
     id: "custodian",
-    header: "Custodian",
+    header: "Holder",
     interactive: linkAssignees,
     cell: (row) => <AssigneeCell row={row} linkAssignees={linkAssignees} />,
   });
@@ -257,8 +252,15 @@ function registerColumns({
         storedLocationName(row) ?? <span className="text-muted-foreground">—</span>,
     });
   }
-  columns.push(
-    {
+  if (showDepartment) {
+    columns.push({
+      id: "department",
+      header: "Department",
+      cell: (row) => row.departmentName ?? <span className="text-muted-foreground">Not set</span>,
+    });
+  }
+  if (advanced) {
+    columns.push({
       id: "condition",
       header: "Condition",
       cell: (row) => (
@@ -266,21 +268,18 @@ function registerColumns({
           {labelAssetEnum(row.condition)}
         </span>
       ),
-    },
+    });
+  }
+  columns.push(
     {
       id: "warranty",
       header: "Warranty",
       cell: (row) => {
         const warranty = warrantyPresentation(row.warrantyEndsOn);
         return (
-          <>
-            <span className={warranty.className}>{warranty.label}</span>
-            {warranty.detail ? (
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                {warranty.detail}
-              </span>
-            ) : null}
-          </>
+          <span className={warranty.className} title={warranty.title}>
+            {warranty.label}
+          </span>
         );
       },
     },
@@ -293,7 +292,7 @@ function registerColumns({
       ),
     },
   );
-  // With the side panel open, location and condition are in the panel.
+  // On narrow screens with the panel open, location and condition are in the panel.
   return narrow ? columns.filter((column) => column.id !== "location" && column.id !== "condition") : columns;
 }
 
@@ -307,6 +306,7 @@ export function AssetRegisterDirectory({
   showEssReceiptBadges = false,
   previewQuery,
   selectedId = null,
+  filterOptions,
 }: {
   data: AssetRegisterData;
   filters: {
@@ -317,7 +317,16 @@ export function AssetRegisterDirectory({
     warranty?: string;
     loan?: string;
     attention?: string;
+    categoryId?: string;
+    location?: string;
+    department?: string;
     page?: string;
+  };
+  /** Register only: the configured trees to filter by (null categories = none set up yet). */
+  filterOptions?: {
+    categories: Array<{ value: string; label: string }> | null;
+    locations: Array<{ value: string; label: string }>;
+    departments: Array<{ value: string; label: string }>;
   };
   basePath?: string;
   /** Detail deep-link prefix (`/assets` or ESS `/me/assets`). */
@@ -345,7 +354,12 @@ export function AssetRegisterDirectory({
     warranty: filters.warranty ?? "",
     loan: filters.loan ?? "",
     attention: filters.attention ?? "",
+    categoryId: filters.categoryId ?? "",
+    location: filters.location ?? "",
+    department: filters.department ?? "",
   };
+  const optionLabel = (list: Array<{ value: string; label: string }> | null | undefined, value: string) =>
+    list?.find((option) => option.value === value)?.label ?? value;
 
   const chips = [
     filters.status
@@ -368,6 +382,15 @@ export function AssetRegisterDirectory({
           value: filters.category,
           label: `Category: ${labelAssetEnum(filters.category)}`,
         }
+      : null,
+    filters.categoryId
+      ? { key: "categoryId", value: filters.categoryId, label: `Category: ${optionLabel(filterOptions?.categories, filters.categoryId)}` }
+      : null,
+    filters.location
+      ? { key: "location", value: filters.location, label: `Location: ${optionLabel(filterOptions?.locations, filters.location)}` }
+      : null,
+    filters.department
+      ? { key: "department", value: filters.department, label: `Department: ${optionLabel(filterOptions?.departments, filters.department)}` }
       : null,
     filters.warranty
       ? {
@@ -431,16 +454,24 @@ export function AssetRegisterDirectory({
                 label: labelAssetEnum(value),
               })),
             },
-            {
-              type: "checkbox",
-              name: "category",
-              label: "Category",
-              multi: false,
-              options: ASSET_CATEGORIES.map((value) => ({
-                value,
-                label: labelAssetEnum(value),
-              })),
-            },
+            filterOptions?.categories
+              ? { type: "checkbox" as const, name: "categoryId", label: "Category", multi: false, options: filterOptions.categories }
+              : {
+                  type: "checkbox" as const,
+                  name: "category",
+                  label: "Category",
+                  multi: false,
+                  options: ASSET_CATEGORIES.map((value) => ({
+                    value,
+                    label: labelAssetEnum(value),
+                  })),
+                },
+            ...(filterOptions
+              ? [
+                  { type: "checkbox" as const, name: "location", label: "Location", multi: false, options: filterOptions.locations },
+                  { type: "checkbox" as const, name: "department", label: "Department", multi: false, options: filterOptions.departments },
+                ]
+              : []),
             {
               type: "checkbox",
               name: "warranty",
@@ -486,7 +517,7 @@ export function AssetRegisterDirectory({
           rowClassName={(row) => (row.id === selectedId ? "bg-primary/10" : undefined)}
           rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
           url={listUrl}
-          minWidthClassName={selectedId ? "md:min-w-[520px]" : "md:min-w-[720px]"}
+          minWidthClassName="md:min-w-[860px]"
           // Embedded in a record page (no filters): scroll inside the card
           // rather than spill past it; the sticky header is for the full register.
           stickyHeader={showFilters}
@@ -494,9 +525,12 @@ export function AssetRegisterDirectory({
           columns={registerColumns({
             advanced,
             showLocation: data.rows.some((row) => storedLocationName(row)),
+            // The register shows it always (an empty one is worth seeing); embedded lists only when used.
+            showDepartment: Boolean(filterOptions) || data.rows.some((row) => row.departmentName),
             linkAssignees,
             showEssReceiptBadges,
-            narrow: Boolean(selectedId),
+            // The panel floats over the list on wide screens, so the list keeps its columns.
+            narrow: false,
           })}
         />
 

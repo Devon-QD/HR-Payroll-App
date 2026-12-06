@@ -13,6 +13,7 @@ import {
   type ListUrlState,
 } from "@/src/lib/collection-url";
 import { listVerificationCampaigns } from "@/src/modules/assets/data/get-verifications";
+import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { requireVerificationAccess } from "@/src/modules/assets/data/require-assets-access";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 
@@ -36,7 +37,7 @@ export default async function AssetVerificationsPage({
 }: {
   searchParams: Promise<{ sort?: string; order?: string }>;
 }) {
-  const [{ canManage }, params] = await Promise.all([
+  const [{ access, canManage }, params] = await Promise.all([
     requireVerificationAccess(),
     searchParams,
   ]);
@@ -56,6 +57,7 @@ export default async function AssetVerificationsPage({
   return (
     <CollectionTemplate
       header={
+        <>
         <PageHeader
           title="Verification campaigns"
           description="Physical cycle counts — observations are stored; register updates require reconcile."
@@ -72,6 +74,8 @@ export default async function AssetVerificationsPage({
             ) : null
           }
         />
+        <AssetSectionTabs access={access} current="verification" />
+        </>
       }
     >
       <DataTable

@@ -1,16 +1,20 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AlarmClock, Boxes, Package, Plus, UserRound, Wrench } from "lucide-react";
+import { ChevronDown, Download, Package, Plus, ScanLine } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
-import { HubMetricGrid, HubMetricTile } from "@/src/components/layout/hub-ui";
+import { PageAlert } from "@/src/components/ui/page-alert";
 import { OverflowMenu } from "@/src/components/overflow-menu";
+import { AssetCountFilters } from "@/src/modules/assets/components/asset-count-filters";
+import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { AssetPreviewPanel } from "@/src/modules/assets/components/asset-preview-panel";
 import { AssetRegisterAside } from "@/src/modules/assets/components/asset-register-aside";
 import { getAssetPreview } from "@/src/modules/assets/data/get-asset-preview";
+import { getClassificationCounts } from "@/src/modules/assets/data/get-classification";
+import { resolveRegisterTreeFilters } from "@/src/modules/assets/data/register-tree-filters";
 import { sinceLabel, trendHint } from "@/src/modules/assets/lib/asset-trend";
 import { getAssetMonthBaseline } from "@/src/modules/assets/services/asset-count-snapshot";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -53,6 +57,12 @@ type SearchParams = Promise<{
   page?: string;
   /** Asset open in the side panel. */
   asset?: string;
+  /** Configured category id (with its sub-categories), or "none". */
+  categoryId?: string;
+  /** Stored location id (with everything inside it), or "none". */
+  location?: string;
+  /** Responsible department id (with its sub-departments), or "none". */
+  department?: string;
 }>;
 
 function parseWarrantyFilter(value: string | undefined): {
@@ -94,6 +104,10 @@ export default async function AssetsPage({
   const overdueLoansOnly = params.loan === "overdue";
   const attentionRequiredOnly = params.attention === "required";
   const page = parsePage(params.page);
+  const [tree, toClassify] = await Promise.all([
+    resolveRegisterTreeFilters(access.organizationId, params),
+    access.can("edit") ? getClassificationCounts(access) : Promise.resolve(null),
+  ]);
 
   const data = await getAssetRegister({
     query: params.query,
@@ -104,6 +118,7 @@ export default async function AssetsPage({
     warrantyExpiredOnly: warranty.warrantyExpiredOnly,
     overdueLoansOnly,
     attentionRequiredOnly,
+    ...tree.filters,
     page,
   });
   const preview = params.asset ? await getAssetPreview(params.asset) : null;
@@ -127,37 +142,17 @@ export default async function AssetsPage({
   if (params.warranty) exportQuery.set("warranty", params.warranty);
   if (params.loan) exportQuery.set("loan", params.loan);
   if (params.attention) exportQuery.set("attention", params.attention);
+  if (params.categoryId) exportQuery.set("categoryId", params.categoryId);
+  if (params.location) exportQuery.set("location", params.location);
+  if (params.department) exportQuery.set("department", params.department);
   const exportHref = `/assets/export${exportQuery.toString() ? `?${exportQuery}` : ""}`;
 
   // New / bulk receive still go through the intake-draft path (assets.manage).
   const canManage = access.capabilities.can("assets.manage");
-  const overflowItems = [
-    ...(canManage
-      ? [{ key: "bulk-receive", label: "Bulk receive", href: "/assets/receive" }]
-      : []),
-    ...(access.canEverywhere("manage_permissions")
-      ? [{ key: "access", label: "Asset access", href: "/assets/access" }]
-      : []),
-    ...(access.canEverywhere("configure_categories")
-      ? [{ key: "setup", label: "Groups and categories", href: "/assets/setup" }]
-      : []),
-    ...(access.can("edit")
-      ? [{ key: "classify", label: "Classify records", href: "/assets/setup/classify" }]
-      : []),
-    ...(access.canEverywhere("verify")
-      ? [
-          {
-            key: "verifications",
-            label: "Verification campaigns",
-            href: "/assets/verifications",
-          },
-        ]
-      : []),
-    { key: "locations", label: "Locations", href: "/assets/locations" },
-    { key: "departments", label: "Departments", href: "/assets/departments" },
-    { key: "find-by-tag", label: "Find by tag / QR", href: "/assets/by-tag" },
-    { key: "export", label: "Export Excel", href: exportHref },
-  ];
+  // Every other destination is a tab now (AssetSectionTabs).
+  const addItems = canManage
+    ? [{ key: "bulk-receive", label: "Bulk receive (several at once)", href: "/assets/receive" }]
+    : [];
 
   const listFilters = {
     query: params.query,
@@ -167,6 +162,9 @@ export default async function AssetsPage({
     warranty: params.warranty,
     loan: params.loan,
     attention: params.attention,
+    categoryId: params.categoryId,
+    location: params.location,
+    department: params.department,
   };
 
   const tileQuery = { query: params.query };
@@ -182,103 +180,81 @@ export default async function AssetsPage({
     !params.category &&
     !params.warranty &&
     !params.loan &&
+    !params.categoryId &&
+    !params.location &&
+    !params.department &&
     !attentionRequiredOnly;
+  const filterOptions = tree.options;
+  const reviewParts = [
+    toClassify && toClassify.category > 0
+      ? `${toClassify.category} asset${toClassify.category === 1 ? " has" : "s have"} no category`
+      : null,
+    toClassify && toClassify.department > 0
+      ? `${toClassify.department} asset${toClassify.department === 1 ? " has" : "s have"} no responsible department`
+      : null,
+  ].filter(Boolean);
+  const countItems = [
+    { key: "all", label: "All", count: summary.totalCount, href: buildListFilterUrl("/assets", tileQuery), active: totalActive, hint: trend(summary.totalCount, "total") },
+    { key: "assigned", label: "Assigned", count: summary.statusCounts.ASSIGNED, href: buildListFilterUrl("/assets", { ...tileQuery, status: "ASSIGNED" }), active: status === "ASSIGNED" && !attentionRequiredOnly, hint: trend(summary.statusCounts.ASSIGNED, "assigned") },
+    { key: "available", label: "Available", count: summary.statusCounts.AVAILABLE, href: buildListFilterUrl("/assets", { ...tileQuery, status: "AVAILABLE" }), active: status === "AVAILABLE" && !attentionRequiredOnly, hint: trend(summary.statusCounts.AVAILABLE, "available") },
+    { key: "repair", label: "In repair", count: summary.statusCounts.IN_REPAIR, href: buildListFilterUrl("/assets", { ...tileQuery, status: "IN_REPAIR" }), active: status === "IN_REPAIR" && !attentionRequiredOnly, hint: trend(summary.statusCounts.IN_REPAIR, "inRepair"), attention: true },
+    { key: "overdue", label: "Overdue loans", count: attention.overdueLoanCount, href: buildListFilterUrl("/assets", { ...tileQuery, loan: "overdue" }), active: overdueLoansOnly, hint: trend(attention.overdueLoanCount, "overdueLoans"), attention: true },
+    { key: "attention", label: "Needs attention", count: summary.attentionRequiredCount, href: buildListFilterUrl("/assets", { ...tileQuery, attention: "required" }), active: attentionRequiredOnly, hint: "Warranty expired or ending within 90 days, or a loan overdue", attention: true },
+  ];
 
   return (
     <PageShell size={ASSETS_SHELL_SIZE}>
       <PageHeader
         title="Assets"
-        description="Track company hardware and property, who holds it, and warranty dates."
+        description="Company equipment, who holds it and where it is."
         icon={Package}
         actions={
           <div className={ASSETS_HEADER_ACTIONS_SLOT_CLASS}>
             <PageActionsEnd>
               <AssetWorkspaceModeToggle />
+              <Button
+                variant="outline"
+                size="icon"
+                nativeButton={false}
+                aria-label="Find by tag or QR"
+                title="Find by tag or QR"
+                render={<Link href="/assets/by-tag" />}
+              >
+                <ScanLine />
+              </Button>
+              <Button variant="outline" nativeButton={false} render={<Link href={exportHref} />}>
+                <Download />
+                Export
+              </Button>
               {canManage ? (
-                <Button
-                  nativeButton={false}
-                  render={<Link href="/assets/new" />}
-                >
-                  <Plus />
-                  New asset
-                </Button>
+                <span className="inline-flex items-center">
+                  <Button nativeButton={false} render={<Link href="/assets/new" />}>
+                    <Plus />
+                    New asset
+                  </Button>
+                  <OverflowMenu
+                    label="More ways to add assets"
+                    items={addItems}
+                    trigger={<ChevronDown aria-hidden className="size-4" />}
+                  />
+                </span>
               ) : null}
-              <OverflowMenu label="Asset list actions" items={overflowItems} />
             </PageActionsEnd>
           </div>
         }
       />
+      <AssetSectionTabs access={access} current="register" />
 
-      <HubMetricGrid columns={5}>
-        <HubMetricTile
-          density="compact"
-          icon={Package}
-          href={buildListFilterUrl("/assets", tileQuery)}
-          label="Total assets"
-          value={summary.totalCount}
-          active={totalActive}
-          hint={trend(summary.totalCount, "total")}
-        />
-        <HubMetricTile
-          density="compact"
-          icon={UserRound}
-          href={buildListFilterUrl("/assets", {
-            ...tileQuery,
-            status: "ASSIGNED",
-          })}
-          label="Assigned"
-          value={summary.statusCounts.ASSIGNED}
-          active={status === "ASSIGNED" && !attentionRequiredOnly}
-          tone="info"
-          hint={trend(summary.statusCounts.ASSIGNED, "assigned")}
-        />
-        <HubMetricTile
-          density="compact"
-          icon={Boxes}
-          href={buildListFilterUrl("/assets", {
-            ...tileQuery,
-            status: "AVAILABLE",
-          })}
-          label="Available"
-          value={summary.statusCounts.AVAILABLE}
-          active={status === "AVAILABLE" && !attentionRequiredOnly}
-          tone="success"
-          hint={trend(summary.statusCounts.AVAILABLE, "available")}
-        />
-        <HubMetricTile
-          density="compact"
-          icon={Wrench}
-          href={buildListFilterUrl("/assets", {
-            ...tileQuery,
-            status: "IN_REPAIR",
-          })}
-          label="In repair"
-          value={summary.statusCounts.IN_REPAIR}
-          active={status === "IN_REPAIR" && !attentionRequiredOnly}
-          tone={summary.statusCounts.IN_REPAIR > 0 ? "warning" : "default"}
-          hint={trend(summary.statusCounts.IN_REPAIR, "inRepair")}
-        />
-        <HubMetricTile
-          density="compact"
-          icon={AlarmClock}
-          href={buildListFilterUrl("/assets", {
-            ...tileQuery,
-            loan: "overdue",
-          })}
-          label="Overdue loans"
-          value={attention.overdueLoanCount}
-          active={overdueLoansOnly}
-          tone={attention.overdueLoanCount > 0 ? "danger" : "default"}
-          hint={
-            [
-              trend(attention.overdueLoanCount, "overdueLoans"),
-              summary.attentionRequiredCount > 0 ? `${summary.attentionRequiredCount} need attention in all` : null,
-            ]
-              .filter(Boolean)
-              .join(" · ") || undefined
-          }
-        />
-      </HubMetricGrid>
+      {reviewParts.length > 0 ? (
+        <PageAlert severity="warning" title={`${reviewParts.join("; ")}.`} data-testid="asset-review-banner">
+          Assets registered before categories and departments existed need a quick check.{" "}
+          <Link href="/assets/setup/classify" className="font-medium underline underline-offset-2">
+            Review them in Classify records
+          </Link>
+        </PageAlert>
+      ) : null}
+
+      <AssetCountFilters items={countItems} />
 
       <AssetRegisterWorkspace
         main={
@@ -292,8 +268,10 @@ export default async function AssetsPage({
               warranty: params.warranty,
               loan: params.loan,
               attention: attentionRequiredOnly ? "required" : undefined,
+              ...tree.applied,
               page: params.page,
             }}
+            filterOptions={filterOptions}
             previewQuery={keep.toString()}
             selectedId={preview?.id ?? null}
           />
