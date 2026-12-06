@@ -1,5 +1,68 @@
 [
   {
+    "version": "v0.62.0",
+    "title": "Assets redesign: sectioned asset form, Classify in three steps, phone layout",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Assets → New asset and Edit"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The form is in five sections: Identity, Category and details, Purchase and warranty, Placement, and Notes. A list on the left jumps to each section, and Save stays in a bar at the bottom of the screen.",
+                "children": []
+              },
+              {
+                "text": "An empty asset tag is flagged (\"Missing: add the sticker number\"); Placement shows who holds the asset.",
+                "children": []
+              },
+              {
+                "text": "The fields themselves are unchanged.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Assets → Setup → Classify records"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "One step at a time: Categories, Departments, then Locations. Each step shows \"Done\" or how many are left to check, and you can skip to the next one.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "On a phone"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Register cards show the name, then the holder and warranty, then the status. The counts scroll sideways in one row, and Export and the Standard / Advanced switch are hidden to keep the header short.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-06",
+    "live": false
+  },
+  {
     "version": "v0.61.0",
     "title": "Assets redesign: tabs, a cleaner register and list-with-panel admin pages",
     "sections": [
