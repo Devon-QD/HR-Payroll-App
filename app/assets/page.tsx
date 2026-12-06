@@ -150,6 +150,7 @@ export default async function AssetsPage({
           },
         ]
       : []),
+    { key: "locations", label: "Locations", href: "/assets/locations" },
     { key: "find-by-tag", label: "Find by tag / QR", href: "/assets/by-tag" },
     { key: "export", label: "Export Excel", href: exportHref },
   ];

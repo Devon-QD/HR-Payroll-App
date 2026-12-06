@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { activeGrantWhere } from "@/src/modules/assets/authz/get-asset-access";
+import { getLocationOptions } from "@/src/modules/assets/data/get-locations";
 
 export type AssetGrantRow = {
   id: string;
@@ -143,11 +144,7 @@ export async function getAssetGrantOptions(organizationId: string): Promise<Asse
       orderBy: { name: "asc" },
       select: { id: true, name: true, code: true },
     }),
-    prisma.location.findMany({
-      where: { organizationId, status: "ACTIVE" },
-      orderBy: { name: "asc" },
-      select: { id: true, code: true, name: true },
-    }),
+    getLocationOptions(organizationId),
     prisma.assetManagementGroup.findMany({
       where: { organizationId, isActive: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],

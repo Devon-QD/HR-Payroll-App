@@ -932,3 +932,19 @@ export type AssetCategoryDefinition = Prisma.AssetCategoryDefinitionModel
  * A category-specific field. Children inherit their ancestors' fields.
  */
 export type AssetFieldDefinition = Prisma.AssetFieldDefinitionModel
+/**
+ * Model LocationName
+ * A location's names over time (slice 1c). The open row matches
+ * Location.name. A rename never points a record at a different place.
+ */
+export type LocationName = Prisma.LocationNameModel
+/**
+ * Model LocationAlias
+ * Other names people use for a location (search and duplicate checks).
+ */
+export type LocationAlias = Prisma.LocationAliasModel
+/**
+ * Model LocationRedirect
+ * A merged duplicate: old ids, links and QR codes resolve to the survivor.
+ */
+export type LocationRedirect = Prisma.LocationRedirectModel

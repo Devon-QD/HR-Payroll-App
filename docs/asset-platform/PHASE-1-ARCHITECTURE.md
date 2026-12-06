@@ -453,3 +453,42 @@ and the field values.
 **Not yet:** a per-asset group override (the group always follows the category); field-level tiers for
 category fields; asset-type defaults per category. Category values are checked when an asset draft is
 entered and again when it is approved (approval creates the asset through the same server action).
+
+---
+
+## 13. Slice 1c — as built
+
+**Schema** (migration `20261224090000_location_tree_names_aliases`, additive only): `core.locations` gains
+nullable `parentId` and `kind` (SITE / BUILDING / FLOOR / ZONE / ROOM / STORAGE / AREA); new tables
+`location_names` (name history), `location_aliases` (other names, normalised) and `location_redirects`
+(merged duplicates). No existing row is written: today's locations stay top-level and unclassified until an
+administrator places them (§8, M3 is part of slice 1e).
+
+**Rules (pure, `src/modules/assets/lib/location-tree.ts`):** path labels ("HQ › Level 3 › Conference Room")
+everywhere a location is picked; subtree; cycle check; duplicate detection among future siblings by name,
+other name, former name or room number (retired records count); name in use on a date; merge blockers;
+redirect resolution. Codes are never reused, even from retired or merged records.
+
+**Access:** a grant limited to a location covers everything inside it (a building covers its floors and
+rooms), in both the compiled filter and the per-asset check; a delegation may name a room inside the
+parent grant's building.
+
+**Rename** keeps the record (id, code, QR label) and writes name history; the first rename also records the
+name it had until then, so nothing is backfilled. The form asks the person to confirm it is the same
+physical place — a room in a new building is a new record (§7.3).
+
+**Merge** of a duplicate (same physical place recorded twice), in one transaction: assets, custody records,
+places inside it, access grants, work locations, verification campaigns and current announcement / policy
+audiences move to the record kept; its names become other names of the record kept; it is archived (never
+deleted) and redirects, so old links and labels open the record kept. Past announcement versions stay as
+sent. The page shows the counts before confirming; the redirect row and the audit event record them.
+
+**Screens:** `/assets/locations` (tree; search matches current, former and other names and codes; anyone
+with asset view), `/assets/locations/[id]` (names over time, other names, places inside, assets here and
+inside within the viewer's scope; rename / place / retire / merge for organisation-wide `manage_locations`),
+`/assets/locations/[id]/label/print` (QR of the location's id only — a rename never needs a new label).
+Retiring needs the place empty of assets and active sub-places.
+
+**Not yet:** functional spaces and the relocation programme (slice 2d); "as of" location names in reports
+(the rule exists — `locationNameAsOf` — reports adopt it with Phase 3); register search by location name;
+location requests from people without `manage_locations`.

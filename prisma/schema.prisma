@@ -1163,12 +1163,24 @@ model Location {
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
 
+  /// Asset platform slice 1c: place in the physical tree (null = top level).
+  parentId       String?
+  /// SITE | BUILDING | FLOOR | ZONE | ROOM | STORAGE | AREA (location-tree.ts). Null = not yet classified.
+  kind           String?
+
   organization Organization @relation(fields: [organizationId], references: [id])
   assets            Asset[]
   assetAssignments  AssetAssignment[]
+  parent            Location?          @relation("LocationTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children          Location[]         @relation("LocationTree")
+  names             LocationName[]
+  aliases           LocationAlias[]
+  redirectsFrom     LocationRedirect[] @relation("LocationRedirectFrom")
+  redirectsTo       LocationRedirect[] @relation("LocationRedirectTo")
 
   @@unique([organizationId, code])
   @@index([organizationId, status])
+  @@index([parentId])
   @@map("locations")
   @@schema("core")
 }
@@ -6993,4 +7005,62 @@ model AssetFieldDefinition {
   @@unique([categoryDefinitionId, key])
   @@map("asset_field_definitions")
   @@schema("assets")
+}
+
+/// A location's names over time (slice 1c). The open row matches
+/// Location.name. A rename never points a record at a different place.
+model LocationName {
+  id              String    @id @default(cuid())
+  locationId      String
+  name            String
+  effectiveFrom   DateTime
+  effectiveUntil  DateTime?
+  reason          String?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([locationId, effectiveFrom])
+  @@map("location_names")
+  @@schema("core")
+}
+
+/// Other names people use for a location (search and duplicate checks).
+model LocationAlias {
+  id              String   @id @default(cuid())
+  locationId      String
+  alias           String
+  /// Lower-cased, spacing and punctuation folded (location-tree.ts).
+  normalized      String
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, normalized])
+  @@index([normalized])
+  @@map("location_aliases")
+  @@schema("core")
+}
+
+/// A merged duplicate: old ids, links and QR codes resolve to the survivor.
+model LocationRedirect {
+  id             String   @id @default(cuid())
+  organizationId String
+  fromLocationId String   @unique
+  toLocationId   String
+  reason         String?
+  /// What the merge moved (counts per table), for the record.
+  summary        Json?
+  mergedByUserId String?
+  mergedAt       DateTime @default(now())
+
+  from Location @relation("LocationRedirectFrom", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  to   Location @relation("LocationRedirectTo", fields: [toLocationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([toLocationId])
+  @@map("location_redirects")
+  @@schema("core")
 }

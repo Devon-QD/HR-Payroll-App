@@ -11,6 +11,7 @@ import type {
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { assetAttentionRequiredWhere } from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { warrantyFilterCutoff } from "@/src/modules/assets/lib/asset-enums";
+import { getLocationOptions } from "@/src/modules/assets/data/get-locations";
 import {
   assetWhereFor,
   getAssetAccess,
@@ -971,18 +972,9 @@ export const getAssetLocations = cache(async function getAssetLocations(): Promi
     return [];
   }
 
-  return prisma.location.findMany({
-    where: {
-      organizationId,
-      status: "ACTIVE",
-    },
-    orderBy: { name: "asc" },
-    select: {
-      id: true,
-      code: true,
-      name: true,
-    },
-  });
+  // Tree order, named by full path ("HQ › Level 3 › Conference Room").
+  const options = await getLocationOptions(organizationId);
+  return options.map(({ id, code, name }) => ({ id, code, name }));
 });
 
 /** Staff and Board members for the assign UI — call only when the assign form opens. */

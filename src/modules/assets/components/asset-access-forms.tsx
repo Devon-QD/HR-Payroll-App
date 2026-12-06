@@ -157,7 +157,7 @@ export function GiveAssetAccessForm({
             </div>
             <div className="grid content-start gap-1.5">
               <span className="text-xs text-muted-foreground">
-                Locations (none ticked = any location)
+                Locations, with everything inside them (none ticked = any location)
               </span>
               <div className="max-h-48 overflow-y-auto rounded-md border border-border/70 p-2">
                 {options.locations.length === 0 ? (

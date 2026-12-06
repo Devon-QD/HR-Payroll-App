@@ -212,7 +212,10 @@ export const ModelName = {
   AssetManagementGroup: 'AssetManagementGroup',
   AssetGroupMember: 'AssetGroupMember',
   AssetCategoryDefinition: 'AssetCategoryDefinition',
-  AssetFieldDefinition: 'AssetFieldDefinition'
+  AssetFieldDefinition: 'AssetFieldDefinition',
+  LocationName: 'LocationName',
+  LocationAlias: 'LocationAlias',
+  LocationRedirect: 'LocationRedirect'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -460,7 +463,9 @@ export const LocationScalarFieldEnum = {
   effectiveFrom: 'effectiveFrom',
   effectiveUntil: 'effectiveUntil',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  parentId: 'parentId',
+  kind: 'kind'
 } as const
 
 export type LocationScalarFieldEnum = (typeof LocationScalarFieldEnum)[keyof typeof LocationScalarFieldEnum]
@@ -3640,6 +3645,46 @@ export const AssetFieldDefinitionScalarFieldEnum = {
 } as const
 
 export type AssetFieldDefinitionScalarFieldEnum = (typeof AssetFieldDefinitionScalarFieldEnum)[keyof typeof AssetFieldDefinitionScalarFieldEnum]
+
+
+export const LocationNameScalarFieldEnum = {
+  id: 'id',
+  locationId: 'locationId',
+  name: 'name',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  reason: 'reason',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type LocationNameScalarFieldEnum = (typeof LocationNameScalarFieldEnum)[keyof typeof LocationNameScalarFieldEnum]
+
+
+export const LocationAliasScalarFieldEnum = {
+  id: 'id',
+  locationId: 'locationId',
+  alias: 'alias',
+  normalized: 'normalized',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type LocationAliasScalarFieldEnum = (typeof LocationAliasScalarFieldEnum)[keyof typeof LocationAliasScalarFieldEnum]
+
+
+export const LocationRedirectScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  fromLocationId: 'fromLocationId',
+  toLocationId: 'toLocationId',
+  reason: 'reason',
+  summary: 'summary',
+  mergedByUserId: 'mergedByUserId',
+  mergedAt: 'mergedAt'
+} as const
+
+export type LocationRedirectScalarFieldEnum = (typeof LocationRedirectScalarFieldEnum)[keyof typeof LocationRedirectScalarFieldEnum]
 
 
 export const SortOrder = {

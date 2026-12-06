@@ -7,6 +7,7 @@ import {
   grantIsWithin,
   isKnownCategoryCode,
   type AssetGrant,
+  type AssetGroupIndex,
 } from "@/src/modules/assets/authz/asset-scope";
 
 export type AssetGrantInput = {
@@ -37,6 +38,8 @@ export type GrantValidationContext = {
   /** For delegation: the parent grant, when it belongs to the actor and is active. */
   parent: (AssetGrant & { effectiveUntil: Date | null; userId: string | null }) | null;
   actorUserId: string;
+  /** Location tree, so a delegation may name a room inside the parent's building. */
+  scopeIndex?: AssetGroupIndex;
 };
 
 export type GrantValidationResult =
@@ -129,7 +132,7 @@ export function validateAssetGrantInput(
       locationIds: grant.locationIds,
       managementGroupIds: grant.managementGroupIds,
     };
-    if (!grantIsWithin(child, parent)) {
+    if (!grantIsWithin(child, parent, context.scopeIndex)) {
       return { ok: false, message: "A delegation cannot be wider than the grant it comes from." };
     }
     if (!input.effectiveUntil) {

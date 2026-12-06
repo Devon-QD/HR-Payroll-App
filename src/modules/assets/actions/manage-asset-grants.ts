@@ -9,6 +9,7 @@ import { requireCapability } from "@/src/modules/auth/data/get-user-capabilities
 import {
   activeGrantWhere,
   getAssetAccess,
+  loadAssetGroupIndex,
 } from "@/src/modules/assets/authz/get-asset-access";
 import { isAssetAction } from "@/src/modules/assets/authz/asset-actions";
 import { validateAssetGrantInput } from "@/src/modules/assets/authz/asset-grant-input";
@@ -90,7 +91,7 @@ export async function createAssetAccessGrant(
   const managementGroupIds = list(formData, "managementGroupIds");
 
   const now = new Date();
-  const [subjectExists, locations, groups, parent] = await Promise.all([
+  const [subjectExists, locations, groups, parent, scopeIndex] = await Promise.all([
     !subjectId
       ? Promise.resolve(false)
       : subjectKind === "user"
@@ -142,6 +143,7 @@ export async function createAssetAccessGrant(
           },
         })
       : Promise.resolve(null),
+    loadAssetGroupIndex(organizationId),
   ]);
 
   const validation = validateAssetGrantInput(
@@ -161,6 +163,7 @@ export async function createAssetAccessGrant(
     {
       knownLocationIds: new Set(locations.map((row) => row.id)),
       knownGroupIds: new Set(groups.map((row) => row.id)),
+      scopeIndex,
       subjectExists,
       actorIsAdministrator: access.canEverywhere("manage_permissions"),
       actorUserId,

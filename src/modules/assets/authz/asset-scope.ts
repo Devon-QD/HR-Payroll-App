@@ -4,7 +4,8 @@
  * Rules (docs/asset-platform/PHASE-1-ARCHITECTURE.md §6.2):
  *  1. Deny by default: no matching grant, no access (counts included).
  *  2. Within a grant, AND: the action is in the grant, and the asset's category,
- *     management group and location are all inside the grant's scope.
+ *     management group and location are all inside the grant's scope. A
+ *     location covers everything inside it (a building covers its rooms).
  *  3. Across grants, OR per action. Grants are never blended into a wider one:
  *     "furniture anywhere" + "ICT in Room 301" does not give ICT anywhere.
  *  4. A grant with empty scope lists covers everything only when it is
@@ -51,12 +52,49 @@ export type AssetGroupIndex = {
   definitionGroups: ReadonlyMap<string, string | null>;
   /** built-in category code → managementGroupId */
   legacyCategoryGroups: ReadonlyMap<string, string | null>;
+  /** locationId → parent locationId (the physical tree, slice 1c). */
+  locationParents?: ReadonlyMap<string, string | null>;
 };
 
 export const EMPTY_GROUP_INDEX: AssetGroupIndex = {
   definitionGroups: new Map(),
   legacyCategoryGroups: new Map(),
+  locationParents: new Map(),
 };
+
+/** True when the location is one of `within` or inside one of them. */
+export function locationIsWithin(
+  locationId: string,
+  within: readonly string[],
+  index: AssetGroupIndex,
+): boolean {
+  const wanted = new Set(within);
+  const seen = new Set<string>();
+  let current: string | null | undefined = locationId;
+  while (current && !seen.has(current)) {
+    if (wanted.has(current)) return true;
+    seen.add(current);
+    current = index.locationParents?.get(current);
+  }
+  return false;
+}
+
+/** The locations and every location inside them. */
+export function expandLocationIds(ids: readonly string[], index: AssetGroupIndex): string[] {
+  const children = new Map<string, string[]>();
+  for (const [id, parent] of index.locationParents ?? []) {
+    if (parent) children.set(parent, [...(children.get(parent) ?? []), id]);
+  }
+  const out = new Set<string>();
+  const stack = [...ids];
+  while (stack.length > 0) {
+    const next = stack.pop()!;
+    if (out.has(next)) continue;
+    out.add(next);
+    stack.push(...(children.get(next) ?? []));
+  }
+  return [...out];
+}
 
 export function effectiveGroupId(asset: AssetScopeFacts, index: AssetGroupIndex): string | null {
   if (asset.categoryDefinitionId) {
@@ -114,7 +152,7 @@ export function grantCoversAsset(
     return false;
   }
   if (grant.locationIds.length > 0) {
-    if (!asset.locationId || !grant.locationIds.includes(asset.locationId)) {
+    if (!asset.locationId || !locationIsWithin(asset.locationId, grant.locationIds, index)) {
       return false;
     }
   }
@@ -173,7 +211,7 @@ function grantWhere(grant: AssetGrant, index: AssetGroupIndex): Prisma.AssetWher
     conditions.push({ category: { in: known } });
   }
   if (grant.locationIds.length > 0) {
-    conditions.push({ locationId: { in: [...grant.locationIds] } });
+    conditions.push({ locationId: { in: expandLocationIds(grant.locationIds, index) } });
   }
   if (grant.managementGroupIds.length > 0) {
     const inGroups = groupWhere(grant.managementGroupIds, index);
@@ -245,7 +283,11 @@ export function canMoveAsset(
  * Delegation: the child may not add actions, widen scope or become
  * organisation-wide unless the parent already is.
  */
-export function grantIsWithin(child: AssetGrant, parent: AssetGrant): boolean {
+export function grantIsWithin(
+  child: AssetGrant,
+  parent: AssetGrant,
+  index: AssetGroupIndex = EMPTY_GROUP_INDEX,
+): boolean {
   if (!child.actions.every((action) => parent.actions.includes(action))) return false;
   if (grantIsUnrestricted(parent)) return true;
   if (child.organisationWide) return false;
@@ -254,7 +296,10 @@ export function grantIsWithin(child: AssetGrant, parent: AssetGrant): boolean {
     (childList.length > 0 && childList.every((value) => parentList.includes(value)));
   return (
     narrows(child.categoryCodes, parent.categoryCodes) &&
-    narrows(child.locationIds, parent.locationIds) &&
+    // A room inside the parent's building is narrower, too.
+    (parent.locationIds.length === 0 ||
+      (child.locationIds.length > 0 &&
+        child.locationIds.every((id) => locationIsWithin(id, parent.locationIds, index)))) &&
     narrows(child.managementGroupIds, parent.managementGroupIds)
   );
 }

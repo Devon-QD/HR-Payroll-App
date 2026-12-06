@@ -25,6 +25,8 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
   "src/modules/notifications/data/gone-notifications.ts": "Existence check (ids only) to hide notifications for deleted records.",
   "src/modules/assets/data/get-asset-categories.ts":
     "Asset count per category on the setup page (organisation-wide configure_categories only).",
+  "src/modules/assets/actions/manage-locations.ts":
+    "Location administration (organisation-wide manage_locations): retire checks and merge counts.",
   "src/modules/assets/data/get-asset-preview.ts":
     "Loads the asset through the scoped getAssetById first; the extra read is by that asset's id.",
   "src/modules/assets/data/get-employee-assigned-assets.ts":

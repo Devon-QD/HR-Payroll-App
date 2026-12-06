@@ -43,13 +43,17 @@ export function activeMembershipWhere(now: Date): Prisma.AssetGroupMemberWhereIn
   };
 }
 
-/** Which group each category (and each built-in category) belongs to. */
+/** Which group each category belongs to, and the location tree, for the scope rules. */
 export async function loadAssetGroupIndex(organizationId: string): Promise<AssetGroupIndex> {
-  const definitions = await prisma.assetCategoryDefinition.findMany({
-    where: { organizationId },
-    // Retired categories still own the assets registered under them.
-    select: { id: true, parentId: true, managementGroupId: true, legacyCategory: true },
-  });
+  const [definitions, locations] = await Promise.all([
+    prisma.assetCategoryDefinition.findMany({
+      where: { organizationId },
+      // Retired categories still own the assets registered under them.
+      select: { id: true, parentId: true, managementGroupId: true, legacyCategory: true },
+    }),
+    // Every location (retired ones too): a grant on a building covers its rooms.
+    prisma.location.findMany({ where: { organizationId }, select: { id: true, parentId: true } }),
+  ]);
   const nodes = definitions.map((d) => ({
     ...d,
     code: "",
@@ -65,6 +69,7 @@ export async function loadAssetGroupIndex(organizationId: string): Promise<Asset
         .filter((d) => d.legacyCategory !== null)
         .map((d) => [d.legacyCategory as string, groupFor(d.id, nodes)]),
     ),
+    locationParents: new Map(locations.map((l) => [l.id, l.parentId])),
   };
 }
 
