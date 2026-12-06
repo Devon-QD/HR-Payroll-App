@@ -563,7 +563,13 @@ export const ModelName = {
   AssetFieldDefinition: 'AssetFieldDefinition',
   LocationName: 'LocationName',
   LocationAlias: 'LocationAlias',
-  LocationRedirect: 'LocationRedirect'
+  LocationRedirect: 'LocationRedirect',
+  EmploymentModel: 'EmploymentModel',
+  EmploymentFieldDefinition: 'EmploymentFieldDefinition',
+  EmploymentRecord: 'EmploymentRecord',
+  EmploymentFieldValue: 'EmploymentFieldValue',
+  EmploymentConfigVersion: 'EmploymentConfigVersion',
+  EmploymentRegisterUserView: 'EmploymentRegisterUserView'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -579,7 +585,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "locationName" | "locationAlias" | "locationRedirect"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -12941,6 +12947,450 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EmploymentModel: {
+      payload: Prisma.$EmploymentModelPayload<ExtArgs>
+      fields: Prisma.EmploymentModelFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmploymentModelFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmploymentModelFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload>
+        }
+        findFirst: {
+          args: Prisma.EmploymentModelFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmploymentModelFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload>
+        }
+        findMany: {
+          args: Prisma.EmploymentModelFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload>[]
+        }
+        create: {
+          args: Prisma.EmploymentModelCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload>
+        }
+        createMany: {
+          args: Prisma.EmploymentModelCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmploymentModelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload>[]
+        }
+        delete: {
+          args: Prisma.EmploymentModelDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload>
+        }
+        update: {
+          args: Prisma.EmploymentModelUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmploymentModelDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmploymentModelUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmploymentModelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmploymentModelUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentModelPayload>
+        }
+        aggregate: {
+          args: Prisma.EmploymentModelAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmploymentModel>
+        }
+        groupBy: {
+          args: Prisma.EmploymentModelGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentModelGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmploymentModelCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentModelCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmploymentFieldDefinition: {
+      payload: Prisma.$EmploymentFieldDefinitionPayload<ExtArgs>
+      fields: Prisma.EmploymentFieldDefinitionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmploymentFieldDefinitionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmploymentFieldDefinitionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload>
+        }
+        findFirst: {
+          args: Prisma.EmploymentFieldDefinitionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmploymentFieldDefinitionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload>
+        }
+        findMany: {
+          args: Prisma.EmploymentFieldDefinitionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload>[]
+        }
+        create: {
+          args: Prisma.EmploymentFieldDefinitionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload>
+        }
+        createMany: {
+          args: Prisma.EmploymentFieldDefinitionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmploymentFieldDefinitionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload>[]
+        }
+        delete: {
+          args: Prisma.EmploymentFieldDefinitionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload>
+        }
+        update: {
+          args: Prisma.EmploymentFieldDefinitionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmploymentFieldDefinitionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmploymentFieldDefinitionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmploymentFieldDefinitionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmploymentFieldDefinitionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldDefinitionPayload>
+        }
+        aggregate: {
+          args: Prisma.EmploymentFieldDefinitionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmploymentFieldDefinition>
+        }
+        groupBy: {
+          args: Prisma.EmploymentFieldDefinitionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentFieldDefinitionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmploymentFieldDefinitionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentFieldDefinitionCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmploymentRecord: {
+      payload: Prisma.$EmploymentRecordPayload<ExtArgs>
+      fields: Prisma.EmploymentRecordFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmploymentRecordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmploymentRecordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload>
+        }
+        findFirst: {
+          args: Prisma.EmploymentRecordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmploymentRecordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload>
+        }
+        findMany: {
+          args: Prisma.EmploymentRecordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload>[]
+        }
+        create: {
+          args: Prisma.EmploymentRecordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload>
+        }
+        createMany: {
+          args: Prisma.EmploymentRecordCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmploymentRecordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload>[]
+        }
+        delete: {
+          args: Prisma.EmploymentRecordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload>
+        }
+        update: {
+          args: Prisma.EmploymentRecordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmploymentRecordDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmploymentRecordUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmploymentRecordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmploymentRecordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRecordPayload>
+        }
+        aggregate: {
+          args: Prisma.EmploymentRecordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmploymentRecord>
+        }
+        groupBy: {
+          args: Prisma.EmploymentRecordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentRecordGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmploymentRecordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentRecordCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmploymentFieldValue: {
+      payload: Prisma.$EmploymentFieldValuePayload<ExtArgs>
+      fields: Prisma.EmploymentFieldValueFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmploymentFieldValueFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmploymentFieldValueFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload>
+        }
+        findFirst: {
+          args: Prisma.EmploymentFieldValueFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmploymentFieldValueFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload>
+        }
+        findMany: {
+          args: Prisma.EmploymentFieldValueFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload>[]
+        }
+        create: {
+          args: Prisma.EmploymentFieldValueCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload>
+        }
+        createMany: {
+          args: Prisma.EmploymentFieldValueCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmploymentFieldValueCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload>[]
+        }
+        delete: {
+          args: Prisma.EmploymentFieldValueDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload>
+        }
+        update: {
+          args: Prisma.EmploymentFieldValueUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload>
+        }
+        deleteMany: {
+          args: Prisma.EmploymentFieldValueDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmploymentFieldValueUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmploymentFieldValueUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload>[]
+        }
+        upsert: {
+          args: Prisma.EmploymentFieldValueUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentFieldValuePayload>
+        }
+        aggregate: {
+          args: Prisma.EmploymentFieldValueAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmploymentFieldValue>
+        }
+        groupBy: {
+          args: Prisma.EmploymentFieldValueGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentFieldValueGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmploymentFieldValueCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentFieldValueCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmploymentConfigVersion: {
+      payload: Prisma.$EmploymentConfigVersionPayload<ExtArgs>
+      fields: Prisma.EmploymentConfigVersionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmploymentConfigVersionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmploymentConfigVersionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload>
+        }
+        findFirst: {
+          args: Prisma.EmploymentConfigVersionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmploymentConfigVersionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload>
+        }
+        findMany: {
+          args: Prisma.EmploymentConfigVersionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload>[]
+        }
+        create: {
+          args: Prisma.EmploymentConfigVersionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload>
+        }
+        createMany: {
+          args: Prisma.EmploymentConfigVersionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmploymentConfigVersionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload>[]
+        }
+        delete: {
+          args: Prisma.EmploymentConfigVersionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload>
+        }
+        update: {
+          args: Prisma.EmploymentConfigVersionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmploymentConfigVersionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmploymentConfigVersionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmploymentConfigVersionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmploymentConfigVersionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentConfigVersionPayload>
+        }
+        aggregate: {
+          args: Prisma.EmploymentConfigVersionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmploymentConfigVersion>
+        }
+        groupBy: {
+          args: Prisma.EmploymentConfigVersionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentConfigVersionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmploymentConfigVersionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentConfigVersionCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmploymentRegisterUserView: {
+      payload: Prisma.$EmploymentRegisterUserViewPayload<ExtArgs>
+      fields: Prisma.EmploymentRegisterUserViewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmploymentRegisterUserViewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmploymentRegisterUserViewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload>
+        }
+        findFirst: {
+          args: Prisma.EmploymentRegisterUserViewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmploymentRegisterUserViewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload>
+        }
+        findMany: {
+          args: Prisma.EmploymentRegisterUserViewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload>[]
+        }
+        create: {
+          args: Prisma.EmploymentRegisterUserViewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload>
+        }
+        createMany: {
+          args: Prisma.EmploymentRegisterUserViewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmploymentRegisterUserViewCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload>[]
+        }
+        delete: {
+          args: Prisma.EmploymentRegisterUserViewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload>
+        }
+        update: {
+          args: Prisma.EmploymentRegisterUserViewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmploymentRegisterUserViewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmploymentRegisterUserViewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmploymentRegisterUserViewUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmploymentRegisterUserViewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmploymentRegisterUserViewPayload>
+        }
+        aggregate: {
+          args: Prisma.EmploymentRegisterUserViewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmploymentRegisterUserView>
+        }
+        groupBy: {
+          args: Prisma.EmploymentRegisterUserViewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentRegisterUserViewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmploymentRegisterUserViewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmploymentRegisterUserViewCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -16474,6 +16924,134 @@ export const LocationRedirectScalarFieldEnum = {
 export type LocationRedirectScalarFieldEnum = (typeof LocationRedirectScalarFieldEnum)[keyof typeof LocationRedirectScalarFieldEnum]
 
 
+export const EmploymentModelScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  recordKind: 'recordKind',
+  hasEndDate: 'hasEndDate',
+  legacyContractType: 'legacyContractType',
+  isSystem: 'isSystem',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentModelScalarFieldEnum = (typeof EmploymentModelScalarFieldEnum)[keyof typeof EmploymentModelScalarFieldEnum]
+
+
+export const EmploymentFieldDefinitionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  key: 'key',
+  label: 'label',
+  description: 'description',
+  helpText: 'helpText',
+  fieldType: 'fieldType',
+  options: 'options',
+  validation: 'validation',
+  defaultValue: 'defaultValue',
+  defaultSection: 'defaultSection',
+  accessLevel: 'accessLevel',
+  reportable: 'reportable',
+  filterable: 'filterable',
+  isLibrary: 'isLibrary',
+  isActive: 'isActive',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentFieldDefinitionScalarFieldEnum = (typeof EmploymentFieldDefinitionScalarFieldEnum)[keyof typeof EmploymentFieldDefinitionScalarFieldEnum]
+
+
+export const EmploymentRecordScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  contractId: 'contractId',
+  employmentModelId: 'employmentModelId',
+  internalReference: 'internalReference',
+  configVersionNumber: 'configVersionNumber',
+  substantiveRecordId: 'substantiveRecordId',
+  status: 'status',
+  title: 'title',
+  positionId: 'positionId',
+  departmentId: 'departmentId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  remunerationBasis: 'remunerationBasis',
+  allowanceAmount: 'allowanceAmount',
+  currency: 'currency',
+  notes: 'notes',
+  classificationSource: 'classificationSource',
+  needsReview: 'needsReview',
+  reviewReason: 'reviewReason',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentRecordScalarFieldEnum = (typeof EmploymentRecordScalarFieldEnum)[keyof typeof EmploymentRecordScalarFieldEnum]
+
+
+export const EmploymentFieldValueScalarFieldEnum = {
+  id: 'id',
+  recordId: 'recordId',
+  fieldDefinitionId: 'fieldDefinitionId',
+  valueText: 'valueText',
+  valueNumber: 'valueNumber',
+  valueDate: 'valueDate',
+  valueDateTime: 'valueDateTime',
+  valueBoolean: 'valueBoolean',
+  valueList: 'valueList',
+  valueRefId: 'valueRefId',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentFieldValueScalarFieldEnum = (typeof EmploymentFieldValueScalarFieldEnum)[keyof typeof EmploymentFieldValueScalarFieldEnum]
+
+
+export const EmploymentConfigVersionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  versionNumber: 'versionNumber',
+  status: 'status',
+  document: 'document',
+  basedOnVersionNumber: 'basedOnVersionNumber',
+  changeClass: 'changeClass',
+  changeSummary: 'changeSummary',
+  note: 'note',
+  createdByUserId: 'createdByUserId',
+  publishedByUserId: 'publishedByUserId',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentConfigVersionScalarFieldEnum = (typeof EmploymentConfigVersionScalarFieldEnum)[keyof typeof EmploymentConfigVersionScalarFieldEnum]
+
+
+export const EmploymentRegisterUserViewScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  name: 'name',
+  definition: 'definition',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentRegisterUserViewScalarFieldEnum = (typeof EmploymentRegisterUserViewScalarFieldEnum)[keyof typeof EmploymentRegisterUserViewScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -18966,6 +19544,12 @@ export type GlobalOmitConfig = {
   locationName?: Prisma.LocationNameOmit
   locationAlias?: Prisma.LocationAliasOmit
   locationRedirect?: Prisma.LocationRedirectOmit
+  employmentModel?: Prisma.EmploymentModelOmit
+  employmentFieldDefinition?: Prisma.EmploymentFieldDefinitionOmit
+  employmentRecord?: Prisma.EmploymentRecordOmit
+  employmentFieldValue?: Prisma.EmploymentFieldValueOmit
+  employmentConfigVersion?: Prisma.EmploymentConfigVersionOmit
+  employmentRegisterUserView?: Prisma.EmploymentRegisterUserViewOmit
 }
 
 /* Types for Logging */

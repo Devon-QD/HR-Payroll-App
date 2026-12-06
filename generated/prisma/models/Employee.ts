@@ -421,6 +421,7 @@ export type EmployeeWhereInput = {
   position?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
   leaveWorkflowProfile?: Prisma.XOR<Prisma.LeaveWorkflowProfileNullableScalarRelationFilter, Prisma.LeaveWorkflowProfileWhereInput> | null
   contracts?: Prisma.EmploymentContractListRelationFilter
+  employmentRecords?: Prisma.EmploymentRecordListRelationFilter
   assignments?: Prisma.EmployeeAssignmentListRelationFilter
   appraisals?: Prisma.PerformanceAppraisalListRelationFilter
   payrollProfile?: Prisma.XOR<Prisma.PayrollProfileNullableScalarRelationFilter, Prisma.PayrollProfileWhereInput> | null
@@ -506,6 +507,7 @@ export type EmployeeOrderByWithRelationInput = {
   position?: Prisma.PositionOrderByWithRelationInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileOrderByWithRelationInput
   contracts?: Prisma.EmploymentContractOrderByRelationAggregateInput
+  employmentRecords?: Prisma.EmploymentRecordOrderByRelationAggregateInput
   assignments?: Prisma.EmployeeAssignmentOrderByRelationAggregateInput
   appraisals?: Prisma.PerformanceAppraisalOrderByRelationAggregateInput
   payrollProfile?: Prisma.PayrollProfileOrderByWithRelationInput
@@ -595,6 +597,7 @@ export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   position?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
   leaveWorkflowProfile?: Prisma.XOR<Prisma.LeaveWorkflowProfileNullableScalarRelationFilter, Prisma.LeaveWorkflowProfileWhereInput> | null
   contracts?: Prisma.EmploymentContractListRelationFilter
+  employmentRecords?: Prisma.EmploymentRecordListRelationFilter
   assignments?: Prisma.EmployeeAssignmentListRelationFilter
   appraisals?: Prisma.PerformanceAppraisalListRelationFilter
   payrollProfile?: Prisma.XOR<Prisma.PayrollProfileNullableScalarRelationFilter, Prisma.PayrollProfileWhereInput> | null
@@ -756,6 +759,7 @@ export type EmployeeCreateInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -837,6 +841,7 @@ export type EmployeeUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -918,6 +923,7 @@ export type EmployeeUpdateInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -999,6 +1005,7 @@ export type EmployeeUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -2097,6 +2104,20 @@ export type EmployeeUpdateOneWithoutCasesAgainstNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutCasesAgainstInput, Prisma.EmployeeUpdateWithoutCasesAgainstInput>, Prisma.EmployeeUncheckedUpdateWithoutCasesAgainstInput>
 }
 
+export type EmployeeCreateNestedOneWithoutEmploymentRecordsInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutEmploymentRecordsInput, Prisma.EmployeeUncheckedCreateWithoutEmploymentRecordsInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutEmploymentRecordsInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+}
+
+export type EmployeeUpdateOneRequiredWithoutEmploymentRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutEmploymentRecordsInput, Prisma.EmployeeUncheckedCreateWithoutEmploymentRecordsInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutEmploymentRecordsInput
+  upsert?: Prisma.EmployeeUpsertWithoutEmploymentRecordsInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutEmploymentRecordsInput, Prisma.EmployeeUpdateWithoutEmploymentRecordsInput>, Prisma.EmployeeUncheckedUpdateWithoutEmploymentRecordsInput>
+}
+
 export type EmployeeCreateWithoutOrganizationInput = {
   id?: string
   employeeNumber: string
@@ -2132,6 +2153,7 @@ export type EmployeeCreateWithoutOrganizationInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -2212,6 +2234,7 @@ export type EmployeeUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -2359,6 +2382,7 @@ export type EmployeeCreateWithoutUserInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -2439,6 +2463,7 @@ export type EmployeeUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -2535,6 +2560,7 @@ export type EmployeeUpdateWithoutUserInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -2615,6 +2641,7 @@ export type EmployeeUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -2694,6 +2721,7 @@ export type EmployeeCreateWithoutDepartmentInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -2774,6 +2802,7 @@ export type EmployeeUncheckedCreateWithoutDepartmentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -2881,6 +2910,7 @@ export type EmployeeCreateWithoutDepartmentAssetRolesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -2961,6 +2991,7 @@ export type EmployeeUncheckedCreateWithoutDepartmentAssetRolesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -3057,6 +3088,7 @@ export type EmployeeUpdateWithoutDepartmentAssetRolesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -3137,6 +3169,7 @@ export type EmployeeUncheckedUpdateWithoutDepartmentAssetRolesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -3216,6 +3249,7 @@ export type EmployeeCreateWithoutPositionInput = {
   department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -3296,6 +3330,7 @@ export type EmployeeUncheckedCreateWithoutPositionInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -3402,6 +3437,7 @@ export type EmployeeCreateWithoutLeaveWorkflowProfileInput = {
   department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -3482,6 +3518,7 @@ export type EmployeeUncheckedCreateWithoutLeaveWorkflowProfileInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -3589,6 +3626,7 @@ export type EmployeeCreateWithoutAssignmentsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
@@ -3669,6 +3707,7 @@ export type EmployeeUncheckedCreateWithoutAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3765,6 +3804,7 @@ export type EmployeeUpdateWithoutAssignmentsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
@@ -3845,6 +3885,7 @@ export type EmployeeUncheckedUpdateWithoutAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -3925,6 +3966,7 @@ export type EmployeeCreateWithoutLeaveBalancesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -4005,6 +4047,7 @@ export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -4101,6 +4144,7 @@ export type EmployeeUpdateWithoutLeaveBalancesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -4181,6 +4225,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -4261,6 +4306,7 @@ export type EmployeeCreateWithoutLeaveTransactionsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -4341,6 +4387,7 @@ export type EmployeeUncheckedCreateWithoutLeaveTransactionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -4437,6 +4484,7 @@ export type EmployeeUpdateWithoutLeaveTransactionsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -4517,6 +4565,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveTransactionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -4597,6 +4646,7 @@ export type EmployeeCreateWithoutLeaveRequestsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -4677,6 +4727,7 @@ export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -4773,6 +4824,7 @@ export type EmployeeUpdateWithoutLeaveRequestsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -4853,6 +4905,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -4933,6 +4986,7 @@ export type EmployeeCreateWithoutLeaveAcknowledgementsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -5013,6 +5067,7 @@ export type EmployeeUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -5109,6 +5164,7 @@ export type EmployeeUpdateWithoutLeaveAcknowledgementsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -5189,6 +5245,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -5269,6 +5326,7 @@ export type EmployeeCreateWithoutCorrespondencesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -5349,6 +5407,7 @@ export type EmployeeUncheckedCreateWithoutCorrespondencesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -5445,6 +5504,7 @@ export type EmployeeUpdateWithoutCorrespondencesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -5525,6 +5585,7 @@ export type EmployeeUncheckedUpdateWithoutCorrespondencesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -5605,6 +5666,7 @@ export type EmployeeCreateWithoutCredentialsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -5685,6 +5747,7 @@ export type EmployeeUncheckedCreateWithoutCredentialsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -5781,6 +5844,7 @@ export type EmployeeUpdateWithoutCredentialsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -5861,6 +5925,7 @@ export type EmployeeUncheckedUpdateWithoutCredentialsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -5941,6 +6006,7 @@ export type EmployeeCreateWithoutTrainingRecordsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -6021,6 +6087,7 @@ export type EmployeeUncheckedCreateWithoutTrainingRecordsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -6117,6 +6184,7 @@ export type EmployeeUpdateWithoutTrainingRecordsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -6197,6 +6265,7 @@ export type EmployeeUncheckedUpdateWithoutTrainingRecordsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -6277,6 +6346,7 @@ export type EmployeeCreateWithoutQualificationDocumentsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -6357,6 +6427,7 @@ export type EmployeeUncheckedCreateWithoutQualificationDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -6453,6 +6524,7 @@ export type EmployeeUpdateWithoutQualificationDocumentsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -6533,6 +6605,7 @@ export type EmployeeUncheckedUpdateWithoutQualificationDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -6613,6 +6686,7 @@ export type EmployeeCreateWithoutFileChecklistItemsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -6693,6 +6767,7 @@ export type EmployeeUncheckedCreateWithoutFileChecklistItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -6789,6 +6864,7 @@ export type EmployeeUpdateWithoutFileChecklistItemsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -6869,6 +6945,7 @@ export type EmployeeUncheckedUpdateWithoutFileChecklistItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -6949,6 +7026,7 @@ export type EmployeeCreateWithoutFileUpdateRequestsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -7029,6 +7107,7 @@ export type EmployeeUncheckedCreateWithoutFileUpdateRequestsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -7125,6 +7204,7 @@ export type EmployeeUpdateWithoutFileUpdateRequestsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -7205,6 +7285,7 @@ export type EmployeeUncheckedUpdateWithoutFileUpdateRequestsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -7285,6 +7366,7 @@ export type EmployeeCreateWithoutCorrespondenceResponsesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -7365,6 +7447,7 @@ export type EmployeeUncheckedCreateWithoutCorrespondenceResponsesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -7461,6 +7544,7 @@ export type EmployeeUpdateWithoutCorrespondenceResponsesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -7541,6 +7625,7 @@ export type EmployeeUncheckedUpdateWithoutCorrespondenceResponsesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -7621,6 +7706,7 @@ export type EmployeeCreateWithoutAppraisalsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
@@ -7701,6 +7787,7 @@ export type EmployeeUncheckedCreateWithoutAppraisalsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7797,6 +7884,7 @@ export type EmployeeUpdateWithoutAppraisalsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
@@ -7877,6 +7965,7 @@ export type EmployeeUncheckedUpdateWithoutAppraisalsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7956,6 +8045,7 @@ export type EmployeeCreateWithoutContractsInput = {
   department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -8036,6 +8126,7 @@ export type EmployeeUncheckedCreateWithoutContractsInput = {
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -8132,6 +8223,7 @@ export type EmployeeUpdateWithoutContractsInput = {
   department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -8212,6 +8304,7 @@ export type EmployeeUncheckedUpdateWithoutContractsInput = {
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -8293,6 +8386,7 @@ export type EmployeeCreateWithoutProfilePhotoInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -8373,6 +8467,7 @@ export type EmployeeUncheckedCreateWithoutProfilePhotoInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -8469,6 +8564,7 @@ export type EmployeeUpdateWithoutProfilePhotoInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -8549,6 +8645,7 @@ export type EmployeeUncheckedUpdateWithoutProfilePhotoInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -8629,6 +8726,7 @@ export type EmployeeCreateWithoutOnboardingCasesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -8709,6 +8807,7 @@ export type EmployeeUncheckedCreateWithoutOnboardingCasesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -8805,6 +8904,7 @@ export type EmployeeUpdateWithoutOnboardingCasesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -8885,6 +8985,7 @@ export type EmployeeUncheckedUpdateWithoutOnboardingCasesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -8965,6 +9066,7 @@ export type EmployeeCreateWithoutOffboardingCasesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -9045,6 +9147,7 @@ export type EmployeeUncheckedCreateWithoutOffboardingCasesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -9141,6 +9244,7 @@ export type EmployeeUpdateWithoutOffboardingCasesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -9221,6 +9325,7 @@ export type EmployeeUncheckedUpdateWithoutOffboardingCasesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -9301,6 +9406,7 @@ export type EmployeeCreateWithoutTaxProfilesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -9381,6 +9487,7 @@ export type EmployeeUncheckedCreateWithoutTaxProfilesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -9477,6 +9584,7 @@ export type EmployeeUpdateWithoutTaxProfilesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -9557,6 +9665,7 @@ export type EmployeeUncheckedUpdateWithoutTaxProfilesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -9637,6 +9746,7 @@ export type EmployeeCreateWithoutPriorEmploymentYtdsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -9717,6 +9827,7 @@ export type EmployeeUncheckedCreateWithoutPriorEmploymentYtdsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -9813,6 +9924,7 @@ export type EmployeeUpdateWithoutPriorEmploymentYtdsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -9893,6 +10005,7 @@ export type EmployeeUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -9973,6 +10086,7 @@ export type EmployeeCreateWithoutOpeningYtdBalancesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -10053,6 +10167,7 @@ export type EmployeeUncheckedCreateWithoutOpeningYtdBalancesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -10149,6 +10264,7 @@ export type EmployeeUpdateWithoutOpeningYtdBalancesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -10229,6 +10345,7 @@ export type EmployeeUncheckedUpdateWithoutOpeningYtdBalancesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -10309,6 +10426,7 @@ export type EmployeeCreateWithoutStatutoryOverridesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -10389,6 +10507,7 @@ export type EmployeeUncheckedCreateWithoutStatutoryOverridesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -10485,6 +10604,7 @@ export type EmployeeUpdateWithoutStatutoryOverridesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -10565,6 +10685,7 @@ export type EmployeeUncheckedUpdateWithoutStatutoryOverridesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -10645,6 +10766,7 @@ export type EmployeeCreateWithoutAnnualPayrollProjectionsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -10725,6 +10847,7 @@ export type EmployeeUncheckedCreateWithoutAnnualPayrollProjectionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -10821,6 +10944,7 @@ export type EmployeeUpdateWithoutAnnualPayrollProjectionsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -10901,6 +11025,7 @@ export type EmployeeUncheckedUpdateWithoutAnnualPayrollProjectionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -10981,6 +11106,7 @@ export type EmployeeCreateWithoutTaxYearAdjustmentsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -11061,6 +11187,7 @@ export type EmployeeUncheckedCreateWithoutTaxYearAdjustmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -11157,6 +11284,7 @@ export type EmployeeUpdateWithoutTaxYearAdjustmentsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -11237,6 +11365,7 @@ export type EmployeeUncheckedUpdateWithoutTaxYearAdjustmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -11317,6 +11446,7 @@ export type EmployeeCreateWithoutEarningTreatmentOverridesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -11397,6 +11527,7 @@ export type EmployeeUncheckedCreateWithoutEarningTreatmentOverridesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -11493,6 +11624,7 @@ export type EmployeeUpdateWithoutEarningTreatmentOverridesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -11573,6 +11705,7 @@ export type EmployeeUncheckedUpdateWithoutEarningTreatmentOverridesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -11653,6 +11786,7 @@ export type EmployeeCreateWithoutPayrollProfileInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
@@ -11733,6 +11867,7 @@ export type EmployeeUncheckedCreateWithoutPayrollProfileInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11829,6 +11964,7 @@ export type EmployeeUpdateWithoutPayrollProfileInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
@@ -11909,6 +12045,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollProfileInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11989,6 +12126,7 @@ export type EmployeeCreateWithoutBankAccountsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -12069,6 +12207,7 @@ export type EmployeeUncheckedCreateWithoutBankAccountsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -12165,6 +12304,7 @@ export type EmployeeUpdateWithoutBankAccountsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -12245,6 +12385,7 @@ export type EmployeeUncheckedUpdateWithoutBankAccountsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -12325,6 +12466,7 @@ export type EmployeeCreateWithoutPayrollAllocationsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -12405,6 +12547,7 @@ export type EmployeeUncheckedCreateWithoutPayrollAllocationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -12501,6 +12644,7 @@ export type EmployeeUpdateWithoutPayrollAllocationsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -12581,6 +12725,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollAllocationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -12661,6 +12806,7 @@ export type EmployeeCreateWithoutPayrollPaymentsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -12741,6 +12887,7 @@ export type EmployeeUncheckedCreateWithoutPayrollPaymentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -12837,6 +12984,7 @@ export type EmployeeUpdateWithoutPayrollPaymentsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -12917,6 +13065,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollPaymentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -12997,6 +13146,7 @@ export type EmployeeCreateWithoutGratuitySettlementsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -13077,6 +13227,7 @@ export type EmployeeUncheckedCreateWithoutGratuitySettlementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -13173,6 +13324,7 @@ export type EmployeeUpdateWithoutGratuitySettlementsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -13253,6 +13405,7 @@ export type EmployeeUncheckedUpdateWithoutGratuitySettlementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -13333,6 +13486,7 @@ export type EmployeeCreateWithoutGratuityAccrualEntriesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -13413,6 +13567,7 @@ export type EmployeeUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -13509,6 +13664,7 @@ export type EmployeeUpdateWithoutGratuityAccrualEntriesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -13589,6 +13745,7 @@ export type EmployeeUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -13669,6 +13826,7 @@ export type EmployeeCreateWithoutPayslipsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -13749,6 +13907,7 @@ export type EmployeeUncheckedCreateWithoutPayslipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -13845,6 +14004,7 @@ export type EmployeeUpdateWithoutPayslipsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -13925,6 +14085,7 @@ export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -14005,6 +14166,7 @@ export type EmployeeCreateWithoutPayrollLineItemsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -14085,6 +14247,7 @@ export type EmployeeUncheckedCreateWithoutPayrollLineItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -14181,6 +14344,7 @@ export type EmployeeUpdateWithoutPayrollLineItemsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -14261,6 +14425,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollLineItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -14341,6 +14506,7 @@ export type EmployeeCreateWithoutTd4EmployeeYearsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -14421,6 +14587,7 @@ export type EmployeeUncheckedCreateWithoutTd4EmployeeYearsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -14517,6 +14684,7 @@ export type EmployeeUpdateWithoutTd4EmployeeYearsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -14597,6 +14765,7 @@ export type EmployeeUncheckedUpdateWithoutTd4EmployeeYearsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -14677,6 +14846,7 @@ export type EmployeeCreateWithoutTd4CertificatesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -14757,6 +14927,7 @@ export type EmployeeUncheckedCreateWithoutTd4CertificatesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -14853,6 +15024,7 @@ export type EmployeeUpdateWithoutTd4CertificatesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -14933,6 +15105,7 @@ export type EmployeeUncheckedUpdateWithoutTd4CertificatesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -15013,6 +15186,7 @@ export type EmployeeCreateWithoutPayrollRecurringItemsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -15093,6 +15267,7 @@ export type EmployeeUncheckedCreateWithoutPayrollRecurringItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -15189,6 +15364,7 @@ export type EmployeeUpdateWithoutPayrollRecurringItemsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -15269,6 +15445,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollRecurringItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -15349,6 +15526,7 @@ export type EmployeeCreateWithoutAssignedAssetsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -15429,6 +15607,7 @@ export type EmployeeUncheckedCreateWithoutAssignedAssetsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -15525,6 +15704,7 @@ export type EmployeeUpdateWithoutAssignedAssetsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -15605,6 +15785,7 @@ export type EmployeeUncheckedUpdateWithoutAssignedAssetsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -15685,6 +15866,7 @@ export type EmployeeCreateWithoutAssetAssignmentsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -15765,6 +15947,7 @@ export type EmployeeUncheckedCreateWithoutAssetAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -15861,6 +16044,7 @@ export type EmployeeUpdateWithoutAssetAssignmentsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -15941,6 +16125,7 @@ export type EmployeeUncheckedUpdateWithoutAssetAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -16021,6 +16206,7 @@ export type EmployeeCreateWithoutAssetEssReportsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -16101,6 +16287,7 @@ export type EmployeeUncheckedCreateWithoutAssetEssReportsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -16197,6 +16384,7 @@ export type EmployeeUpdateWithoutAssetEssReportsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -16277,6 +16465,7 @@ export type EmployeeUncheckedUpdateWithoutAssetEssReportsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -16357,6 +16546,7 @@ export type EmployeeCreateWithoutExpenseClaimsInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -16437,6 +16627,7 @@ export type EmployeeUncheckedCreateWithoutExpenseClaimsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -16533,6 +16724,7 @@ export type EmployeeUpdateWithoutExpenseClaimsInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -16613,6 +16805,7 @@ export type EmployeeUncheckedUpdateWithoutExpenseClaimsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -16693,6 +16886,7 @@ export type EmployeeCreateWithoutPolicySignaturesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -16773,6 +16967,7 @@ export type EmployeeUncheckedCreateWithoutPolicySignaturesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -16869,6 +17064,7 @@ export type EmployeeUpdateWithoutPolicySignaturesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -16949,6 +17145,7 @@ export type EmployeeUncheckedUpdateWithoutPolicySignaturesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -17029,6 +17226,7 @@ export type EmployeeCreateWithoutCasesInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -17109,6 +17307,7 @@ export type EmployeeUncheckedCreateWithoutCasesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -17194,6 +17393,7 @@ export type EmployeeCreateWithoutCasesAgainstInput = {
   position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
   contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
@@ -17274,6 +17474,7 @@ export type EmployeeUncheckedCreateWithoutCasesAgainstInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutEmployeeInput
   assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
@@ -17370,6 +17571,7 @@ export type EmployeeUpdateWithoutCasesInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -17450,6 +17652,7 @@ export type EmployeeUncheckedUpdateWithoutCasesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -17541,6 +17744,7 @@ export type EmployeeUpdateWithoutCasesAgainstInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -17621,6 +17825,7 @@ export type EmployeeUncheckedUpdateWithoutCasesAgainstInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -17639,6 +17844,346 @@ export type EmployeeUncheckedUpdateWithoutCasesAgainstInput = {
   expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
   policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
   cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeCreateWithoutEmploymentRecordsInput = {
+  id?: string
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
+  position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
+  contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
+  td4Certificates?: Prisma.Td4CertificateCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeUncheckedCreateWithoutEmploymentRecordsInput = {
+  id?: string
+  organizationId: string
+  departmentId?: string | null
+  positionId?: string | null
+  leaveWorkflowProfileId?: string | null
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeCreateOrConnectWithoutEmploymentRecordsInput = {
+  where: Prisma.EmployeeWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutEmploymentRecordsInput, Prisma.EmployeeUncheckedCreateWithoutEmploymentRecordsInput>
+}
+
+export type EmployeeUpsertWithoutEmploymentRecordsInput = {
+  update: Prisma.XOR<Prisma.EmployeeUpdateWithoutEmploymentRecordsInput, Prisma.EmployeeUncheckedUpdateWithoutEmploymentRecordsInput>
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutEmploymentRecordsInput, Prisma.EmployeeUncheckedCreateWithoutEmploymentRecordsInput>
+  where?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeUpdateToOneWithWhereWithoutEmploymentRecordsInput = {
+  where?: Prisma.EmployeeWhereInput
+  data: Prisma.XOR<Prisma.EmployeeUpdateWithoutEmploymentRecordsInput, Prisma.EmployeeUncheckedUpdateWithoutEmploymentRecordsInput>
+}
+
+export type EmployeeUpdateWithoutEmploymentRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
+  position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
+  contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
+  td4Certificates?: Prisma.Td4CertificateUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
+  departmentAssetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeUncheckedUpdateWithoutEmploymentRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveWorkflowProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4Certificates?: Prisma.Td4CertificateUncheckedUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
   payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -17736,6 +18281,7 @@ export type EmployeeUpdateWithoutOrganizationInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -17816,6 +18362,7 @@ export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -17968,6 +18515,7 @@ export type EmployeeUpdateWithoutDepartmentInput = {
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -18048,6 +18596,7 @@ export type EmployeeUncheckedUpdateWithoutDepartmentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -18200,6 +18749,7 @@ export type EmployeeUpdateWithoutPositionInput = {
   department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -18280,6 +18830,7 @@ export type EmployeeUncheckedUpdateWithoutPositionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -18432,6 +18983,7 @@ export type EmployeeUpdateWithoutLeaveWorkflowProfileInput = {
   department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
   position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
   contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
@@ -18512,6 +19064,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveWorkflowProfileInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
   appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -18600,6 +19153,7 @@ export type EmployeeUncheckedUpdateManyWithoutLeaveWorkflowProfileInput = {
 
 export type EmployeeCountOutputType = {
   contracts: number
+  employmentRecords: number
   assignments: number
   appraisals: number
   taxProfiles: number
@@ -18644,6 +19198,7 @@ export type EmployeeCountOutputType = {
 
 export type EmployeeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   contracts?: boolean | EmployeeCountOutputTypeCountContractsArgs
+  employmentRecords?: boolean | EmployeeCountOutputTypeCountEmploymentRecordsArgs
   assignments?: boolean | EmployeeCountOutputTypeCountAssignmentsArgs
   appraisals?: boolean | EmployeeCountOutputTypeCountAppraisalsArgs
   taxProfiles?: boolean | EmployeeCountOutputTypeCountTaxProfilesArgs
@@ -18701,6 +19256,13 @@ export type EmployeeCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
  */
 export type EmployeeCountOutputTypeCountContractsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.EmploymentContractWhereInput
+}
+
+/**
+ * EmployeeCountOutputType without action
+ */
+export type EmployeeCountOutputTypeCountEmploymentRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmploymentRecordWhereInput
 }
 
 /**
@@ -19024,6 +19586,7 @@ export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   position?: boolean | Prisma.Employee$positionArgs<ExtArgs>
   leaveWorkflowProfile?: boolean | Prisma.Employee$leaveWorkflowProfileArgs<ExtArgs>
   contracts?: boolean | Prisma.Employee$contractsArgs<ExtArgs>
+  employmentRecords?: boolean | Prisma.Employee$employmentRecordsArgs<ExtArgs>
   assignments?: boolean | Prisma.Employee$assignmentsArgs<ExtArgs>
   appraisals?: boolean | Prisma.Employee$appraisalsArgs<ExtArgs>
   payrollProfile?: boolean | Prisma.Employee$payrollProfileArgs<ExtArgs>
@@ -19196,6 +19759,7 @@ export type EmployeeInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   position?: boolean | Prisma.Employee$positionArgs<ExtArgs>
   leaveWorkflowProfile?: boolean | Prisma.Employee$leaveWorkflowProfileArgs<ExtArgs>
   contracts?: boolean | Prisma.Employee$contractsArgs<ExtArgs>
+  employmentRecords?: boolean | Prisma.Employee$employmentRecordsArgs<ExtArgs>
   assignments?: boolean | Prisma.Employee$assignmentsArgs<ExtArgs>
   appraisals?: boolean | Prisma.Employee$appraisalsArgs<ExtArgs>
   payrollProfile?: boolean | Prisma.Employee$payrollProfileArgs<ExtArgs>
@@ -19262,6 +19826,7 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     position: Prisma.$PositionPayload<ExtArgs> | null
     leaveWorkflowProfile: Prisma.$LeaveWorkflowProfilePayload<ExtArgs> | null
     contracts: Prisma.$EmploymentContractPayload<ExtArgs>[]
+    employmentRecords: Prisma.$EmploymentRecordPayload<ExtArgs>[]
     assignments: Prisma.$EmployeeAssignmentPayload<ExtArgs>[]
     appraisals: Prisma.$PerformanceAppraisalPayload<ExtArgs>[]
     payrollProfile: Prisma.$PayrollProfilePayload<ExtArgs> | null
@@ -19762,6 +20327,7 @@ export interface Prisma__EmployeeClient<T, Null = never, ExtArgs extends runtime
   position<T extends Prisma.Employee$positionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$positionArgs<ExtArgs>>): Prisma.Prisma__PositionClient<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   leaveWorkflowProfile<T extends Prisma.Employee$leaveWorkflowProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$leaveWorkflowProfileArgs<ExtArgs>>): Prisma.Prisma__LeaveWorkflowProfileClient<runtime.Types.Result.GetResult<Prisma.$LeaveWorkflowProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   contracts<T extends Prisma.Employee$contractsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$contractsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentContractPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  employmentRecords<T extends Prisma.Employee$employmentRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$employmentRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignments<T extends Prisma.Employee$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   appraisals<T extends Prisma.Employee$appraisalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$appraisalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PerformanceAppraisalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payrollProfile<T extends Prisma.Employee$payrollProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$payrollProfileArgs<ExtArgs>>): Prisma.Prisma__PayrollProfileClient<runtime.Types.Result.GetResult<Prisma.$PayrollProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -20347,6 +20913,30 @@ export type Employee$contractsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.EmploymentContractScalarFieldEnum | Prisma.EmploymentContractScalarFieldEnum[]
+}
+
+/**
+ * Employee.employmentRecords
+ */
+export type Employee$employmentRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmploymentRecord
+   */
+  select?: Prisma.EmploymentRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmploymentRecord
+   */
+  omit?: Prisma.EmploymentRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmploymentRecordInclude<ExtArgs> | null
+  where?: Prisma.EmploymentRecordWhereInput
+  orderBy?: Prisma.EmploymentRecordOrderByWithRelationInput | Prisma.EmploymentRecordOrderByWithRelationInput[]
+  cursor?: Prisma.EmploymentRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmploymentRecordScalarFieldEnum | Prisma.EmploymentRecordScalarFieldEnum[]
 }
 
 /**

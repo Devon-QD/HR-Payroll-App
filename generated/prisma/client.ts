@@ -961,3 +961,45 @@ export type LocationAlias = Prisma.LocationAliasModel
  * A merged duplicate: old ids, links and QR codes resolve to the survivor.
  */
 export type LocationRedirect = Prisma.LocationRedirectModel
+/**
+ * Model EmploymentModel
+ * An employment arrangement offered by the organisation (fixed-term
+ * contract, permanent appointment, acting appointment, ...). System models
+ * are seeded per organisation; administrators may add their own.
+ */
+export type EmploymentModel = Prisma.EmploymentModelModel
+/**
+ * Model EmploymentFieldDefinition
+ * An organisation-defined employment field. Standard fields live in code
+ * (employment-config/standard-fields.ts); only custom ones are rows here.
+ * `key` is immutable so renaming the label never loses stored values.
+ */
+export type EmploymentFieldDefinition = Prisma.EmploymentFieldDefinitionModel
+/**
+ * Model EmploymentRecord
+ * The employment record spine. One row per EmploymentContract (CONTRACT
+ * kind) or a stand-alone concurrent arrangement such as an acting
+ * appointment (CONCURRENT kind, contractId null).
+ */
+export type EmploymentRecord = Prisma.EmploymentRecordModel
+/**
+ * Model EmploymentFieldValue
+ * A typed custom field value. Exactly one value column is used, chosen by
+ * the definition's field type; the others stay null.
+ */
+export type EmploymentFieldValue = Prisma.EmploymentFieldValueModel
+/**
+ * Model EmploymentConfigVersion
+ * Versioned employment configuration document (operating model, field
+ * rules per employment model, overview layouts, identification). At most
+ * one DRAFT and one PUBLISHED row per organisation (partial unique indexes).
+ * Published and superseded rows are never edited.
+ */
+export type EmploymentConfigVersion = Prisma.EmploymentConfigVersionModel
+/**
+ * Model EmploymentRegisterUserView
+ * A register view a user saved for themselves (when the organisation's
+ * published configuration allows personal views). Organisation views live in
+ * the configuration document. A view never changes any employment record.
+ */
+export type EmploymentRegisterUserView = Prisma.EmploymentRegisterUserViewModel

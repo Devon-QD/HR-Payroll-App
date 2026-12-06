@@ -217,7 +217,13 @@ export const ModelName = {
   AssetFieldDefinition: 'AssetFieldDefinition',
   LocationName: 'LocationName',
   LocationAlias: 'LocationAlias',
-  LocationRedirect: 'LocationRedirect'
+  LocationRedirect: 'LocationRedirect',
+  EmploymentModel: 'EmploymentModel',
+  EmploymentFieldDefinition: 'EmploymentFieldDefinition',
+  EmploymentRecord: 'EmploymentRecord',
+  EmploymentFieldValue: 'EmploymentFieldValue',
+  EmploymentConfigVersion: 'EmploymentConfigVersion',
+  EmploymentRegisterUserView: 'EmploymentRegisterUserView'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3728,6 +3734,134 @@ export const LocationRedirectScalarFieldEnum = {
 } as const
 
 export type LocationRedirectScalarFieldEnum = (typeof LocationRedirectScalarFieldEnum)[keyof typeof LocationRedirectScalarFieldEnum]
+
+
+export const EmploymentModelScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  recordKind: 'recordKind',
+  hasEndDate: 'hasEndDate',
+  legacyContractType: 'legacyContractType',
+  isSystem: 'isSystem',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentModelScalarFieldEnum = (typeof EmploymentModelScalarFieldEnum)[keyof typeof EmploymentModelScalarFieldEnum]
+
+
+export const EmploymentFieldDefinitionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  key: 'key',
+  label: 'label',
+  description: 'description',
+  helpText: 'helpText',
+  fieldType: 'fieldType',
+  options: 'options',
+  validation: 'validation',
+  defaultValue: 'defaultValue',
+  defaultSection: 'defaultSection',
+  accessLevel: 'accessLevel',
+  reportable: 'reportable',
+  filterable: 'filterable',
+  isLibrary: 'isLibrary',
+  isActive: 'isActive',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentFieldDefinitionScalarFieldEnum = (typeof EmploymentFieldDefinitionScalarFieldEnum)[keyof typeof EmploymentFieldDefinitionScalarFieldEnum]
+
+
+export const EmploymentRecordScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  contractId: 'contractId',
+  employmentModelId: 'employmentModelId',
+  internalReference: 'internalReference',
+  configVersionNumber: 'configVersionNumber',
+  substantiveRecordId: 'substantiveRecordId',
+  status: 'status',
+  title: 'title',
+  positionId: 'positionId',
+  departmentId: 'departmentId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  remunerationBasis: 'remunerationBasis',
+  allowanceAmount: 'allowanceAmount',
+  currency: 'currency',
+  notes: 'notes',
+  classificationSource: 'classificationSource',
+  needsReview: 'needsReview',
+  reviewReason: 'reviewReason',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentRecordScalarFieldEnum = (typeof EmploymentRecordScalarFieldEnum)[keyof typeof EmploymentRecordScalarFieldEnum]
+
+
+export const EmploymentFieldValueScalarFieldEnum = {
+  id: 'id',
+  recordId: 'recordId',
+  fieldDefinitionId: 'fieldDefinitionId',
+  valueText: 'valueText',
+  valueNumber: 'valueNumber',
+  valueDate: 'valueDate',
+  valueDateTime: 'valueDateTime',
+  valueBoolean: 'valueBoolean',
+  valueList: 'valueList',
+  valueRefId: 'valueRefId',
+  updatedByUserId: 'updatedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentFieldValueScalarFieldEnum = (typeof EmploymentFieldValueScalarFieldEnum)[keyof typeof EmploymentFieldValueScalarFieldEnum]
+
+
+export const EmploymentConfigVersionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  versionNumber: 'versionNumber',
+  status: 'status',
+  document: 'document',
+  basedOnVersionNumber: 'basedOnVersionNumber',
+  changeClass: 'changeClass',
+  changeSummary: 'changeSummary',
+  note: 'note',
+  createdByUserId: 'createdByUserId',
+  publishedByUserId: 'publishedByUserId',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentConfigVersionScalarFieldEnum = (typeof EmploymentConfigVersionScalarFieldEnum)[keyof typeof EmploymentConfigVersionScalarFieldEnum]
+
+
+export const EmploymentRegisterUserViewScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  name: 'name',
+  definition: 'definition',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentRegisterUserViewScalarFieldEnum = (typeof EmploymentRegisterUserViewScalarFieldEnum)[keyof typeof EmploymentRegisterUserViewScalarFieldEnum]
 
 
 export const SortOrder = {

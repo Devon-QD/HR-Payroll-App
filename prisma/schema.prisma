@@ -681,6 +681,11 @@ model Organization {
   domainSettings      DomainSetting[]
   numberingSequences  NumberingSequence[]
   allowanceCategories AllowanceCategory[]
+  employmentModels           EmploymentModel[]
+  employmentFieldDefinitions EmploymentFieldDefinition[]
+  employmentRecords          EmploymentRecord[]
+  employmentConfigVersions   EmploymentConfigVersion[]
+  employmentRegisterUserViews EmploymentRegisterUserView[]
 
   leaveTypes            LeaveType[]
   leaveEntitlementRules LeaveEntitlementRule[]
@@ -905,6 +910,7 @@ model User {
   assetAccessGrants AssetAccessGrant[] @relation("AssetAccessGrantSubject")
   assetGroupMemberships AssetGroupMember[] @relation("AssetGroupMemberUser")
 
+  employmentRegisterViews EmploymentRegisterUserView[]
   @@index([organizationId, status])
   @@map("users")
   @@schema("core")
@@ -1373,6 +1379,7 @@ model Department {
   employees               Employee[]
   employeeAssignments     EmployeeAssignment[]
   employmentContracts     EmploymentContract[]
+  employmentRecords       EmploymentRecord[]   @relation("EmploymentRecordDepartment")
 
   @@unique([organizationId, name])
   @@unique([organizationId, code])
@@ -1472,6 +1479,7 @@ model Position {
   leaveAcknowledgements LeaveRequestAcknowledgement[]
   employmentContracts   EmploymentContract[]
   contractApprovalSteps EmploymentContractApprovalStep[]
+  employmentRecords     EmploymentRecord[] @relation("EmploymentRecordPosition")
 
   @@unique([departmentId, title])
   @@index([reportsToPositionId])
@@ -1535,6 +1543,7 @@ model Employee {
   position       Position?              @relation(fields: [positionId], references: [id])
   leaveWorkflowProfile LeaveWorkflowProfile? @relation("EmployeeLeaveWorkflowProfile", fields: [leaveWorkflowProfileId], references: [id], onDelete: SetNull)
   contracts      EmploymentContract[]
+  employmentRecords EmploymentRecord[]
   assignments    EmployeeAssignment[]
   appraisals     PerformanceAppraisal[]
   payrollProfile PayrollProfile?
@@ -2580,6 +2589,7 @@ model EmploymentContract {
   gratuitySettlement EmployeeGratuitySettlement?
   gratuityAccrualEntries GratuityAccrualEntry[]
   signatures     EmploymentContractSignature[]
+  employmentRecord EmploymentRecord?
 
   @@index([employeeId, isCurrent])
   @@index([status])
@@ -7136,4 +7146,220 @@ model LocationRedirect {
   @@index([toLocationId])
   @@map("location_redirects")
   @@schema("core")
+}
+
+// ---------------------------------------------------------------------------
+// Employment configuration (configurable organisation and employment profiles)
+// ---------------------------------------------------------------------------
+
+/// An employment arrangement offered by the organisation (fixed-term
+/// contract, permanent appointment, acting appointment, ...). System models
+/// are seeded per organisation; administrators may add their own.
+model EmploymentModel {
+  id                 String                  @id @default(cuid())
+  organizationId     String
+  /// Stable identifier (upper case). Never changes after creation.
+  code               String
+  name               String
+  description        String?
+  /// CONTRACT: backed by an EmploymentContract row (payroll-authoritative).
+  /// CONCURRENT: held alongside the substantive contract (acting); never paid
+  /// by payroll and never counted as a contract period.
+  recordKind         String                  @default("CONTRACT")
+  /// The arrangement has a defined end date (drives expiry and renewal UI).
+  hasEndDate         Boolean                 @default(true)
+  /// Legacy contract type written to EmploymentContract.contractType so
+  /// reports and existing rules keep working.
+  legacyContractType EmploymentContractType?
+  isSystem           Boolean                 @default(false)
+  isActive           Boolean                 @default(true)
+  sortOrder          Int                     @default(0)
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  records      EmploymentRecord[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, isActive])
+  @@map("employment_models")
+  @@schema("hr")
+}
+
+/// An organisation-defined employment field. Standard fields live in code
+/// (employment-config/standard-fields.ts); only custom ones are rows here.
+/// `key` is immutable so renaming the label never loses stored values.
+model EmploymentFieldDefinition {
+  id              String   @id @default(cuid())
+  organizationId  String
+  key             String
+  label           String
+  description     String?
+  helpText        String?
+  /// See EMPLOYMENT_FIELD_TYPES (employment-config/field-types.ts).
+  fieldType       String
+  /// [{ value, label }] for SELECT / MULTI_SELECT, in display order.
+  options         Json?
+  /// { minValue, maxValue, minLength, maxLength, pattern, minDate, maxDate, unique }
+  validation      Json?
+  defaultValue    String?
+  /// Section used when a model's layout does not place the field.
+  defaultSection  String   @default("admin_refs")
+  /// ALL | REMUNERATION | HR_ONLY (who may read the value).
+  accessLevel     String   @default("ALL")
+  reportable      Boolean  @default(true)
+  filterable      Boolean  @default(false)
+  /// Seeded from the reference library (public service / board references).
+  isLibrary       Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  values       EmploymentFieldValue[]
+
+  @@unique([organizationId, key])
+  @@index([organizationId, isActive])
+  @@map("employment_field_definitions")
+  @@schema("hr")
+}
+
+/// The employment record spine. One row per EmploymentContract (CONTRACT
+/// kind) or a stand-alone concurrent arrangement such as an acting
+/// appointment (CONCURRENT kind, contractId null).
+model EmploymentRecord {
+  id                   String    @id @default(cuid())
+  organizationId       String
+  employeeId           String
+  contractId           String?   @unique
+  employmentModelId    String
+  /// Immutable system reference (ER-000123), never printed on signed documents.
+  internalReference    String
+  /// Published configuration version in force when the record was last saved
+  /// (null = built-in defaults, before the first publish).
+  configVersionNumber  Int?
+  /// The substantive record an acting / concurrent arrangement sits beside.
+  substantiveRecordId  String?
+  /// Concurrent records only (contract-backed records read the contract).
+  status               String?
+  title                String?
+  positionId           String?
+  departmentId         String?
+  startDate            DateTime? @db.Date
+  endDate              DateTime? @db.Date
+  remunerationBasis    String?
+  /// Display only: not paid by payroll (see report: acting allowance gap).
+  allowanceAmount      Decimal?  @db.Decimal(14, 2)
+  currency             String?
+  notes                String?
+  /// MIGRATION_INFERRED | USER
+  classificationSource String    @default("USER")
+  needsReview          Boolean   @default(false)
+  reviewReason         String?
+  createdByUserId      String?
+  updatedByUserId      String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee        Employee               @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  contract        EmploymentContract?    @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  employmentModel EmploymentModel        @relation(fields: [employmentModelId], references: [id], onDelete: Restrict)
+  substantive     EmploymentRecord?      @relation("ConcurrentEmployment", fields: [substantiveRecordId], references: [id], onDelete: SetNull)
+  concurrent      EmploymentRecord[]     @relation("ConcurrentEmployment")
+  position        Position?              @relation("EmploymentRecordPosition", fields: [positionId], references: [id], onDelete: SetNull)
+  department      Department?            @relation("EmploymentRecordDepartment", fields: [departmentId], references: [id], onDelete: SetNull)
+  values          EmploymentFieldValue[]
+
+  @@unique([organizationId, internalReference])
+  @@index([employeeId])
+  @@index([employmentModelId])
+  @@index([substantiveRecordId])
+  @@index([organizationId, needsReview])
+  @@map("employment_records")
+  @@schema("hr")
+}
+
+/// A typed custom field value. Exactly one value column is used, chosen by
+/// the definition's field type; the others stay null.
+model EmploymentFieldValue {
+  id                String    @id @default(cuid())
+  recordId          String
+  fieldDefinitionId String
+  valueText         String?
+  valueNumber       Decimal?  @db.Decimal(20, 6)
+  valueDate         DateTime? @db.Date
+  valueDateTime     DateTime?
+  valueBoolean      Boolean?
+  valueList         String[]  @default([])
+  /// Employee / position / department / stored-file id for reference types.
+  valueRefId        String?
+  updatedByUserId   String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  record     EmploymentRecord          @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  definition EmploymentFieldDefinition @relation(fields: [fieldDefinitionId], references: [id], onDelete: Restrict)
+
+  @@unique([recordId, fieldDefinitionId])
+  @@index([fieldDefinitionId, valueText])
+  @@index([fieldDefinitionId, valueNumber])
+  @@index([fieldDefinitionId, valueDate])
+  @@map("employment_field_values")
+  @@schema("hr")
+}
+
+/// Versioned employment configuration document (operating model, field
+/// rules per employment model, overview layouts, identification). At most
+/// one DRAFT and one PUBLISHED row per organisation (partial unique indexes).
+/// Published and superseded rows are never edited.
+model EmploymentConfigVersion {
+  id                   String    @id @default(cuid())
+  organizationId       String
+  /// Null while DRAFT; assigned on publish (1, 2, 3, ...).
+  versionNumber        Int?
+  /// DRAFT | PUBLISHED | SUPERSEDED | DISCARDED
+  status               String    @default("DRAFT")
+  document             Json
+  basedOnVersionNumber Int?
+  /// INITIAL | PRESENTATION | BEHAVIOUR (set on publish).
+  changeClass          String?
+  changeSummary        Json?
+  note                 String?
+  createdByUserId      String?
+  publishedByUserId    String?
+  publishedAt          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, versionNumber])
+  @@index([organizationId, status])
+  @@map("employment_config_versions")
+  @@schema("hr")
+}
+
+/// A register view a user saved for themselves (when the organisation's
+/// published configuration allows personal views). Organisation views live in
+/// the configuration document. A view never changes any employment record.
+model EmploymentRegisterUserView {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  name           String
+  /// { columns: [{ field, label?, width? }], sort?: { field, order }, modelCodes?: string[] }
+  definition     Json
+  isDefault      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([organizationId])
+  @@map("employment_register_user_views")
+  @@schema("hr")
 }
