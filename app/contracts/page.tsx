@@ -838,9 +838,19 @@ export default async function ContractsPage({
   const sortField =
     params.sort && sortableKeys.has(params.sort) ? params.sort : undefined;
   const sortOrder = parseSortOrder(params.order);
+  // With no sort in the URL, the view's own initial sort applies (if its
+  // column is still visible to this viewer).
+  const viewSortKey = registerView.sort
+    ? (CLASSIC_SORT_KEYS[registerView.sort.field] ?? registerView.sort.field)
+    : undefined;
+  const effectiveSort = sortField
+    ? { field: sortField, order: sortOrder }
+    : viewSortKey && sortableKeys.has(viewSortKey)
+      ? { field: viewSortKey, order: registerView.sort!.order }
+      : undefined;
   const contractsPage = paginateRows(
-    sortField
-      ? sortRows(registerRows, rowSortAccessor(sortField), sortOrder)
+    effectiveSort
+      ? sortRows(registerRows, rowSortAccessor(effectiveSort.field), effectiveSort.order)
       : registerRows,
     parsePageParam(params.page),
     CONTRACTS_PAGE_SIZE,
@@ -1284,7 +1294,7 @@ export default async function ContractsPage({
               rowHref={(row) => row.href}
               rowLabel={(row) => `View ${row.employeeName}`}
               url={listUrl}
-              sort={{ field: sortField, order: sortOrder }}
+              sort={{ field: effectiveSort?.field, order: effectiveSort?.order ?? sortOrder }}
               minWidthClassName="md:min-w-[760px]"
               empty={
                 <HubEmptyState
