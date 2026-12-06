@@ -1,5 +1,88 @@
 [
   {
+    "version": "v0.63.0",
+    "title": "Administrative Registry and Employment configuration",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Registry (new, off until you switch it on)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Official reference numbers for Board Notes, memoranda, letters and other administrative documents. Pick a type, enter a subject and description, and the next number is issued and stored in one searchable register.",
+                "children": []
+              },
+              {
+                "text": "You decide how numbers look ({PREFIX}/{YYYY}/{SEQ}, financial-year labels, department codes …), when they restart (never, each year, each financial year, each month) and who may issue each type.",
+                "children": []
+              },
+              {
+                "text": "A number is never issued twice and never reused, even when two people generate at the same moment. Cancelled and voided references stay in the register.",
+                "children": []
+              },
+              {
+                "text": "Earlier registers can be imported as they are, and numbering can continue from the last number issued by hand.",
+                "children": []
+              },
+              {
+                "text": "Set it up under Settings → Registry & Numbering. Only System Administrators have access until you grant the new Registry permissions to other roles.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Contracts and Employment configuration"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Settings → Employment configuration: employment models, custom fields, what each contract page and the Contracts register show, and saved register views.",
+                "children": []
+              },
+              {
+                "text": "Contract pages and the register look as before for existing contracts; each contract now also has an internal employment reference (ER-…).",
+                "children": []
+              },
+              {
+                "text": "Acting appointments can be recorded under an employee's Contracts tab, linked to the substantive contract. They do not affect payroll.",
+                "children": []
+              },
+              {
+                "text": "People without remuneration access no longer see pay figures in contract history, amendments or the contract expiry report.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Numbering"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Employee, contract, pay run and asset numbers now share one numbering engine. They continue from where they are; nothing is renumbered.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-06",
+    "live": false
+  },
+  {
     "version": "v0.62.0",
     "title": "Assets redesign: sectioned asset form, Classify in three steps, phone layout",
     "sections": [
