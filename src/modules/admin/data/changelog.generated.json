@@ -1,5 +1,84 @@
 [
   {
+    "version": "v0.61.0",
+    "title": "Assets redesign: tabs, a cleaner register and list-with-panel admin pages",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Assets: one set of tabs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every Assets page has the same tabs under the title: Register, Locations, Departments, Verification and Setup. You only see the tabs you are allowed to open. Setup has its own row: Groups and categories, Access, Classify records.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Assets → Register"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The big number tiles are now one row of counts (All, Assigned, Available, In repair, Overdue loans, Needs attention); click one to filter the list.",
+                "children": []
+              },
+              {
+                "text": "A banner says how many assets still have no category or responsible department, with a link to Classify records.",
+                "children": []
+              },
+              {
+                "text": "New Category and Department columns; \"Custodian\" is now \"Holder\"; warranty reads in plain words (\"Until Aug 2028\", \"Expired 6 mo ago\") in green or red. Condition shows in Advanced mode.",
+                "children": []
+              },
+              {
+                "text": "Filter by category, location or department (including what sits inside them). The Excel export uses the same filters and adds the category and department.",
+                "children": []
+              },
+              {
+                "text": "An asset opens in a panel over the list, so the table keeps its full width.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Assets → Locations, Departments and Setup"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each is a compact list; click an item to see it in a panel on the right, with buttons for what you can do next (rename, print a label, see its assets, change custodians, add a member or a field). The \"add\" form sits in the same panel.",
+                "children": []
+              },
+              {
+                "text": "Locations without a type and groups without members are marked in orange.",
+                "children": []
+              },
+              {
+                "text": "On a phone the panel sits above the list.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-06",
+    "live": false
+  },
+  {
     "version": "v0.60.0",
     "title": "Asset platform phase 1: groups, locations, departments, classification",
     "sections": [
