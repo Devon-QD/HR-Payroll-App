@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type DragEvent } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, GripVertical, Lock, Monitor, Plus, Smartphone, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, GripVertical, Lock, Monitor, Smartphone, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -278,13 +278,9 @@ export function ConfigDisplayPanel(editor: EditorProps) {
                         type="checkbox"
                         aria-label={`${field.label} read-only on the form`}
                         className="size-4"
-                        checked={rule?.readOnly === true}
+                        checked={isLockedOnForm(rule)}
                         disabled={!canManage}
-                        onChange={(event) =>
-                          withLayout(update, model, (draftLayout) => {
-                            draftLayout.capture[field.key] = { ...(draftLayout.capture[field.key] ?? { visibility: "OPTIONAL" }), readOnly: event.target.checked || undefined };
-                          })
-                        }
+                        onChange={(event) => setLockedOnForm(update, model, field.key, event.target.checked)}
                       />
                     ) : null}
                   </td>
@@ -914,4 +910,15 @@ function EmptySelect({ value, onChange, disabled }: { value: EmptyDisplay | unde
       ))}
     </select>
   );
+}
+
+/** "Read-only on the form" setting of a capture rule (a configuration toggle). */
+function isLockedOnForm(rule: { readOnly?: boolean } | undefined): boolean {
+  return rule?.readOnly === true;
+}
+
+function setLockedOnForm(update: EditorProps["update"], model: WorkspaceModel, key: string, locked: boolean) {
+  withLayout(update, model, (draftLayout) => {
+    draftLayout.capture[key] = { ...(draftLayout.capture[key] ?? { visibility: "OPTIONAL" }), readOnly: locked || undefined };
+  });
 }

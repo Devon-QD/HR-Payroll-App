@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildCatalog, type CustomFieldDefinition } from "./catalog";
 import type { StoredValue } from "./field-values";
-import { formatCustomValue, formatDuration } from "./format-value";
+import { fileValueLinks, formatCustomValue, formatDuration } from "./format-value";
 import { reconcileEmploymentRecords, type ReconcileRecord } from "./reconcile-records";
 import { registerColumnOptions, resolveRegisterColumns } from "./register-columns";
 import { resolveOverviewSections, resolveQuickFacts, rowColumns, withUnplacedCustomFields } from "./resolve-display";
@@ -207,5 +207,19 @@ describe("reconciliation", () => {
     });
     expect(report.ok).toBe(true);
     expect(report.reviewByReason).toEqual([{ reason: "Confirm the model.", count: 1 }]);
+  });
+});
+
+describe("file links", () => {
+  it("links only stored FILE values on a saved record", () => {
+    const fields = [field("scan", "FILE"), field("empty_scan", "FILE"), field("note", "TEXT")];
+    const values = new Map([
+      ["scan", stored({ valueRefId: "file_1" })],
+      ["note", stored({ valueText: "x" })],
+    ]);
+    expect(fileValueLinks("emp 1", "rec_1", fields, values)).toEqual({
+      scan: "/people/employees/emp%201/employment-records/rec_1/files/scan",
+    });
+    expect(fileValueLinks("emp", null, fields, values)).toEqual({});
   });
 });

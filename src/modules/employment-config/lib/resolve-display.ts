@@ -17,6 +17,8 @@ export type ResolvedCell = {
   text: string | null;
   isEmpty: boolean;
   multiline: boolean;
+  /** Download link for a FILE value (access-checked by the route). */
+  href?: string;
 };
 
 export type ResolvedRow = { cells: ResolvedCell[] };
@@ -43,6 +45,8 @@ export type DisplayContext = {
   /** Widgets that have something to show for this record. */
   widgetsWithContent: ReadonlySet<string>;
   emptyFieldDisplay: EmptyDisplay;
+  /** Download links by field key (FILE values). */
+  links?: Readonly<Record<string, string>>;
 };
 
 function emptyText(mode: EmptyDisplay, fieldEmptyText: string | null): string | null {
@@ -102,6 +106,7 @@ export function resolveOverviewSections(context: DisplayContext): ResolvedSectio
           text,
           isEmpty,
           multiline: field.valueType === "LONG_TEXT",
+          ...(!isEmpty && context.links?.[field.key] ? { href: context.links[field.key] } : {}),
         });
       }
       if (cells.length) rows.push({ cells });

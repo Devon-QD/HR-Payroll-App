@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import { todayIsoDate } from "@/src/lib/today";
 import type { CustomFieldDefinition, ViewerAccess } from "@/src/modules/employment-config/lib/catalog";
@@ -8,7 +9,7 @@ import { canReadField } from "@/src/modules/employment-config/lib/catalog";
 import type { ConditionValues } from "@/src/modules/employment-config/lib/conditions";
 import type { ModelLayout } from "@/src/modules/employment-config/lib/config-document";
 import { conditionValueOf, type StoredValue } from "@/src/modules/employment-config/lib/field-values";
-import { formatCustomValue, formatDuration } from "@/src/modules/employment-config/lib/format-value";
+import { fileValueLinks, formatCustomValue, formatDuration } from "@/src/modules/employment-config/lib/format-value";
 import { computeMilestones, type Milestone, nextMilestone } from "@/src/modules/employment-config/lib/milestones";
 import {
   type DisplayContext,
@@ -100,7 +101,7 @@ export async function resolveReferenceNames(
   const [employees, positions, departments, files] = await Promise.all([
     ids.EMPLOYEE_REF.length
       ? prisma.employee.findMany({
-          where: { id: { in: ids.EMPLOYEE_REF }, organizationId },
+          where: { id: { in: ids.EMPLOYEE_REF }, organizationId, ...staffOnlyEmployeeWhere() },
           select: { id: true, firstName: true, lastName: true, employeeNumber: true },
         })
       : [],
@@ -266,6 +267,7 @@ export async function getContractDisplay(input: {
     displayValues,
     widgetsWithContent: widgets,
     emptyFieldDisplay: document.emptyFieldDisplay,
+    links: fileValueLinks(contract.employee.id, record?.id ?? null, configuration.customFields, values),
   };
 
   const valueClassNames: Record<string, string> = {};

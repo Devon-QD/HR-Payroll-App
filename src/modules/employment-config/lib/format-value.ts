@@ -63,6 +63,22 @@ export function formatCustomValue(
   }
 }
 
+/** Download links for the FILE values on a record (the route checks access). */
+export function fileValueLinks(
+  employeeId: string,
+  recordId: string | null,
+  customFields: readonly Pick<CustomFieldDefinition, "key" | "fieldType">[],
+  values: ReadonlyMap<string, StoredValue>,
+): Record<string, string> {
+  const links: Record<string, string> = {};
+  if (!recordId) return links;
+  for (const field of customFields) {
+    if (field.fieldType !== "FILE" || !values.get(field.key)?.valueRefId) continue;
+    links[field.key] = `/people/employees/${encodeURIComponent(employeeId)}/employment-records/${encodeURIComponent(recordId)}/files/${encodeURIComponent(field.key)}`;
+  }
+  return links;
+}
+
 /** "2 years 3 months", "11 months", "45 days" between two ISO dates (end inclusive). */
 export function formatDuration(startIso: string, endIso: string | null): string | null {
   if (!endIso) return null;

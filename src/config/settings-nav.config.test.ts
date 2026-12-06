@@ -50,6 +50,8 @@ describe("settings hub catalog", () => {
         "administration.view",
         "contracts.manage",
         "desk.settings",
+        "employment_config.manage",
+        "employment_config.view",
         "leave.manage",
         "payroll.manage",
         "payroll.setup",

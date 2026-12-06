@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import type { CustomFieldDefinition, ViewerAccess } from "@/src/modules/employment-config/lib/catalog";
 import type { IdentificationMode, ModelLayout } from "@/src/modules/employment-config/lib/config-document";
 import type { StoredValue } from "@/src/modules/employment-config/lib/field-values";
@@ -52,7 +53,7 @@ export async function getReferenceOptions(
   const out: Partial<Record<string, ReferenceOption[]>> = {};
   if (types.has("EMPLOYEE_REF")) {
     const rows = await prisma.employee.findMany({
-      where: { organizationId },
+      where: { organizationId, ...staffOnlyEmployeeWhere() },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
       select: { id: true, firstName: true, lastName: true, employeeNumber: true },
       take: 2000,

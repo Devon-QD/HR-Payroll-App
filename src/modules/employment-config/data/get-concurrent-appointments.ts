@@ -6,7 +6,7 @@ import { todayIsoDate } from "@/src/lib/today";
 import type { ViewerAccess } from "@/src/modules/employment-config/lib/catalog";
 import type { ConditionValues } from "@/src/modules/employment-config/lib/conditions";
 import { conditionValueOf, type StoredValue } from "@/src/modules/employment-config/lib/field-values";
-import { formatCustomValue, formatDuration } from "@/src/modules/employment-config/lib/format-value";
+import { formatCustomValue, formatDuration, fileValueLinks } from "@/src/modules/employment-config/lib/format-value";
 import { computeMilestones, nextMilestone } from "@/src/modules/employment-config/lib/milestones";
 import {
   resolveOverviewSections,
@@ -240,6 +240,7 @@ export async function getConcurrentDisplay(
     displayValues,
     widgetsWithContent: widgets,
     emptyFieldDisplay: document.emptyFieldDisplay,
+    links: fileValueLinks(appointment.employeeId, appointment.id, configuration.customFields, values),
   };
 
   const chips: HeaderChip[] = [];

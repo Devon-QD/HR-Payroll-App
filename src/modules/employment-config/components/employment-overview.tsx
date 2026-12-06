@@ -69,7 +69,13 @@ function ValueCell({ cell, valueClassName }: { cell: ResolvedCell; valueClassNam
     <div className="nx-dl-item" data-cell-span={cell.span === 1 ? undefined : cell.span} data-field={cell.field}>
       <dt>{cell.label}</dt>
       <dd className={classes || undefined} data-empty={cell.isEmpty ? "true" : undefined}>
-        {cell.text}
+        {cell.href ? (
+          <a href={cell.href} className="underline underline-offset-2 hover:text-foreground">
+            {cell.text}
+          </a>
+        ) : (
+          cell.text
+        )}
       </dd>
     </div>
   );

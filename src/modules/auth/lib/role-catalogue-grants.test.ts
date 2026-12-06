@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   announcementPermissionCodes,
+  employmentConfigPermissionCodes,
   catalogueRoleTemplates,
   messagesPermissionCodes,
   casePermissionCodes,
@@ -57,8 +58,11 @@ describe("role catalogue §2.4 templates", () => {
 
   it("legacy template grants are frozen (same as release v0.9.0)", () => {
     // EMPLOYEE (not legacy) later gained messages.use additively
-    // (20261204120000_direct_messages); everything else is unchanged.
+    // (20261204120000_direct_messages); templates that could open contracts
+    // gained the employment-configuration grants additively
+    // (20261226090000_employment_configuration); everything else is unchanged.
     const later = new Set<string>(messagesPermissionCodes);
+    const employmentConfig = new Set<string>(employmentConfigPermissionCodes);
     const digest = createHash("sha256")
       .update(
         JSON.stringify(
@@ -66,7 +70,9 @@ describe("role catalogue §2.4 templates", () => {
             t.code,
             t.name,
             t.description,
-            t.code === "EMPLOYEE" ? t.permissionCodes.filter((code) => !later.has(code)) : t.permissionCodes,
+            (t.code === "EMPLOYEE" ? t.permissionCodes.filter((code) => !later.has(code)) : t.permissionCodes).filter(
+              (code) => !employmentConfig.has(code),
+            ),
           ]),
         ),
       )
@@ -261,7 +267,12 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
       .filter((pair) => !removedLater.has(pair))
       .sort();
     // Grants added by later migrations (announcements.*, desk.*, cases.*) are not in this one.
-    const later = new Set<string>([...announcementPermissionCodes, ...deskPermissionCodes, ...casePermissionCodes]);
+    const later = new Set<string>([
+      ...announcementPermissionCodes,
+      ...deskPermissionCodes,
+      ...casePermissionCodes,
+      ...employmentConfigPermissionCodes,
+    ]);
     const fromCatalog = catalogueRoleTemplates
       .flatMap((t) =>
         t.permissionCodes

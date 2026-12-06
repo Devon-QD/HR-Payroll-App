@@ -441,6 +441,18 @@ export const permissions = [
   },
 ] as const
 
+/**
+ * Grants added additively by migration 20261226090000_employment_configuration:
+ * remuneration visibility (to every role that could already open contracts)
+ * and the employment-configuration workspace.
+ */
+export const employmentConfigPermissionCodes = [
+  "contracts.remuneration.view",
+  "employment_config.view",
+  "employment_config.manage",
+  "employment_config.publish",
+] as const
+
 /** Announcement authoring grants (HR Officer, Administrator, Super Administrator). */
 export const announcementPermissionCodes = [
   "announcements.manage",
