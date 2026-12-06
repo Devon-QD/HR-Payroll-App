@@ -240,6 +240,15 @@ test.describe("as HR / administrator", () => {
     await page.goto("/assets/new");
     await page.locator('input[name="manufacturer"]').fill("E2E");
     await page.locator('input[name="modelName"]').fill(model);
+    // Once categories are set up (an asset spec may have run first), one is required.
+    const category = page.locator('form[data-testid="asset-form"] select[name="categoryDefinitionId"]').first();
+    if (await category.count()) {
+      const value = await category.evaluate((el) =>
+        [...(el as HTMLSelectElement).options].find((o) => o.value && !o.disabled && /other/i.test(o.text))?.value ??
+        [...(el as HTMLSelectElement).options].find((o) => o.value && !o.disabled)?.value ?? "",
+      );
+      if (value) await category.selectOption(value);
+    }
     await page.getByRole("button", { name: "Submit for review" }).first().click();
     await page.waitForURL(/\/assets\/drafts\?submitted=1/, { timeout: SETTLE_MS });
     const approver = await signedIn(browser, ASSET_APPROVER);
