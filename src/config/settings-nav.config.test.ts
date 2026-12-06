@@ -58,6 +58,8 @@ describe("settings hub catalog", () => {
         "payroll.setup",
         "payroll.view",
         "people.manage",
+        "registry.manage",
+        "registry.numbering.manage",
       ].sort(),
     );
   });

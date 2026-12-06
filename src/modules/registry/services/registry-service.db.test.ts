@@ -68,11 +68,11 @@ describe.skipIf(!url)("numbering engine and Registry (database)", () => {
     orgCode: null as string | null,
     suffix: null as string | null,
     padding: 3,
-    resetPolicy: "CALENDAR_YEAR" as const,
+    resetPolicy: "CALENDAR_YEAR" as "CONTINUOUS" | "CALENDAR_YEAR" | "FINANCIAL_YEAR" | "MONTHLY",
     fyStartMonth: 10,
     fyStartDay: 1,
     fyFormat: "YYYY/YYYY" as const,
-    scope: "ORGANISATION" as const,
+    scope: "ORGANISATION" as "ORGANISATION" | "DEPARTMENT",
     startValue: 1,
   };
 

@@ -1,0 +1,333 @@
+"use client";
+
+import Link from "next/link";
+import { startTransition, useEffect, useMemo, useState } from "react";
+import { BadgeCheck, ChevronDown, FilePlus2, Hash, Info, Pencil, RotateCcw } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { CalmCard } from "@/src/components/record/detail";
+import {
+  generateReferenceAction,
+  previewReferenceAction,
+  type GenerateState,
+} from "@/src/modules/registry/actions/registry-actions";
+import { CopyReferenceButton } from "@/src/modules/registry/components/copy-reference";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
+import { AREA, CONTROL, ERROR, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
+import type { ReferencePreview } from "@/src/modules/registry/data/get-registry";
+import {
+  CONFIDENTIALITY_LABELS,
+  CONFIDENTIALITY_LEVELS,
+  DESCRIPTION_MAX,
+  SUBJECT_MAX,
+} from "@/src/modules/registry/lib/registry-rules";
+
+type Option = { id: string; name: string };
+export type GenerateFormType = Option & {
+  code: string;
+  description: string | null;
+  descriptionRequired: boolean;
+  defaultConfidentiality: string;
+  defaultDestinationId: string | null;
+  defaultCategoryId: string | null;
+};
+
+const INITIAL: GenerateState = { status: "idle", message: "" };
+
+function newKey(): string {
+  return crypto.randomUUID().replaceAll("-", "");
+}
+
+type FormProps = {
+  types: GenerateFormType[];
+  departments: Option[];
+  destinations: Option[];
+  categories: Option[];
+  initialTypeId: string | null;
+  viewerDepartmentId: string | null;
+};
+
+/**
+ * Quick Generate: type, subject, description → Generate & Register. Other
+ * particulars sit behind "More details" so routine issuing stays one short
+ * form. The preview is read-only and labelled as not issued.
+ *
+ * Each round is a fresh mount: a new idempotency key (one per form, so a
+ * double click or retry returns the same reference) and a clean result.
+ */
+export function GenerateReferenceForm(props: FormProps) {
+  const [round, setRound] = useState({ count: 0, typeId: props.initialTypeId });
+  return (
+    <GenerateRound
+      key={round.count}
+      {...props}
+      initialTypeId={round.typeId}
+      onAnother={(typeId) => setRound((current) => ({ count: current.count + 1, typeId }))}
+    />
+  );
+}
+
+function GenerateRound({
+  types,
+  departments,
+  destinations,
+  categories,
+  initialTypeId,
+  viewerDepartmentId,
+  onAnother,
+}: FormProps & { onAnother: (typeId: string) => void }) {
+  const [idempotencyKey] = useState(newKey);
+  const [typeId, setTypeId] = useState(initialTypeId ?? types[0]?.id ?? "");
+  const [departmentId, setDepartmentId] = useState(viewerDepartmentId ?? "");
+  const [showMore, setShowMore] = useState(false);
+  const [loadedPreview, setPreview] = useState<ReferencePreview | null>(null);
+  const [state, formAction, pending] = useToastAction(generateReferenceAction, INITIAL);
+  const type = useMemo(() => types.find((candidate) => candidate.id === typeId) ?? null, [types, typeId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!typeId) return;
+    startTransition(async () => {
+      const next = await previewReferenceAction(typeId, departmentId || null);
+      if (!cancelled) setPreview(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [typeId, departmentId, state.reference]);
+  const preview = typeId ? loadedPreview : null;
+
+  if (state.status === "issued" && state.reference && state.recordId) {
+    return (
+      <CalmCard icon={BadgeCheck} title="Reference issued">
+        <div className="space-y-4" role="status" aria-live="polite">
+          <p
+            className="font-mono text-2xl font-semibold tracking-tight text-heading sm:text-3xl"
+            data-testid="issued-reference"
+          >
+            {state.reference}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {state.repeated
+              ? "This request had already been registered, so no second number was taken."
+              : "The number is registered and will not be issued again. Use it on your document."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <CopyReferenceButton reference={state.reference} variant="default" />
+            <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/registry/${state.recordId}`} />}>
+              View record
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href={`/registry/${state.recordId}/edit`} />}
+            >
+              <Pencil />
+              Add details
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              type="button"
+              onClick={() => onAnother(typeId)}
+            >
+              <RotateCcw />
+              Generate another
+            </Button>
+          </div>
+        </div>
+      </CalmCard>
+    );
+  }
+
+  const errors = state.status === "invalid" ? state.fieldErrors ?? {} : {};
+
+  if (types.length === 0) {
+    return (
+      <CalmCard icon={Info} title="No reference types you can issue">
+        <p className="text-sm text-muted-foreground">
+          Ask a Registry administrator to set up a reference type with a numbering sequence, or to allow your
+          department to issue it.
+        </p>
+      </CalmCard>
+    );
+  }
+
+  return (
+    <form onSubmit={submitKeepingValues(formAction)} className="space-y-5" noValidate>
+      <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+      <CalmCard icon={FilePlus2} title="Reference">
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
+          <div className="space-y-4">
+            <label className={LABEL}>
+              Reference type
+              <select
+                name="referenceTypeId"
+                className={CONTROL}
+                value={typeId}
+                onChange={(event) => setTypeId(event.target.value)}
+                aria-invalid={Boolean(errors.referenceTypeId)}
+                required
+              >
+                {types.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+              {type?.description ? <span className={HINT}>{type.description}</span> : null}
+              {errors.referenceTypeId ? <span className={ERROR}>{errors.referenceTypeId}</span> : null}
+            </label>
+            <label className={LABEL}>
+              Subject
+              <Input
+                name="subject"
+                className="mt-1.5"
+                maxLength={SUBJECT_MAX}
+                required
+                autoComplete="off"
+                placeholder="e.g. Procurement of network infrastructure"
+                aria-invalid={Boolean(errors.subject)}
+              />
+              {errors.subject ? <span className={ERROR}>{errors.subject}</span> : null}
+            </label>
+            <label className={LABEL}>
+              Description{type?.descriptionRequired === false ? <span className="font-normal text-muted-foreground"> (optional)</span> : null}
+              <Textarea
+                name="description"
+                className={AREA}
+                rows={4}
+                maxLength={DESCRIPTION_MAX}
+                required={type?.descriptionRequired !== false}
+                placeholder="What this reference is for, in a sentence or two."
+                aria-invalid={Boolean(errors.description)}
+              />
+              {errors.description ? <span className={ERROR}>{errors.description}</span> : null}
+            </label>
+          </div>
+          <aside
+            className="h-fit rounded-xl border border-dashed border-border-strong bg-muted/40 p-4"
+            aria-live="polite"
+            data-testid="reference-preview"
+          >
+            <p className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              <Hash className="size-3.5" aria-hidden />
+              Next expected reference
+            </p>
+            <p className="mt-2 font-mono text-lg font-semibold break-all text-heading">
+              {preview?.next ?? <span className="text-sm font-normal text-muted-foreground">{preview?.error ?? "—"}</span>}
+            </p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Preview only — not issued. The number is taken when you select Generate &amp; Register; someone else
+              may take this one first.
+            </p>
+          </aside>
+        </div>
+      </CalmCard>
+
+      <div>
+        <button
+          type="button"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"
+          aria-expanded={showMore}
+          onClick={() => setShowMore((value) => !value)}
+        >
+          <ChevronDown className={`size-4 transition-transform ${showMore ? "rotate-180" : ""}`} aria-hidden />
+          More details
+          <span className="font-normal text-muted-foreground">(department, destination, category, officer…)</span>
+        </button>
+      </div>
+
+      {/* Kept mounted (hidden) so values survive toggling and submit with the form. */}
+      <div hidden={!showMore}>
+        <CalmCard title="Administrative particulars">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <label className={LABEL}>
+              Originating department
+              <select
+                name="departmentId"
+                className={CONTROL}
+                value={departmentId}
+                onChange={(event) => setDepartmentId(event.target.value)}
+              >
+                <option value="">Not specified</option>
+                {departments.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+              {preview?.scopeNeedsDepartment ? (
+                <span className={HINT}>This sequence numbers each department separately.</span>
+              ) : null}
+            </label>
+            <label className={LABEL}>
+              Destination
+              <select name="destinationId" className={CONTROL} defaultValue={type?.defaultDestinationId ?? ""} key={`d-${typeId}`}>
+                <option value="">Not specified</option>
+                {destinations.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={LABEL}>
+              Category
+              <select name="categoryId" className={CONTROL} defaultValue={type?.defaultCategoryId ?? ""} key={`c-${typeId}`}>
+                <option value="">Not specified</option>
+                {categories.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={LABEL}>
+              Responsible officer
+              <Input name="responsibleOfficer" className="mt-1.5" maxLength={120} autoComplete="off" />
+            </label>
+            <label className={LABEL}>
+              Administrative date
+              <Input name="recordDate" type="date" className="mt-1.5" />
+              {errors.recordDate ? <span className={ERROR}>{errors.recordDate}</span> : null}
+            </label>
+            <label className={LABEL}>
+              Confidentiality
+              <select
+                name="confidentiality"
+                className={CONTROL}
+                defaultValue={type?.defaultConfidentiality ?? "NORMAL"}
+                key={`k-${typeId}`}
+              >
+                {CONFIDENTIALITY_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    {CONFIDENTIALITY_LABELS[level]}
+                  </option>
+                ))}
+              </select>
+              <span className={HINT}>Confidential records are hidden from people without confidential access.</span>
+            </label>
+          </div>
+        </CalmCard>
+      </div>
+
+      {state.status === "error" ? (
+        <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
+          {state.message}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={pending || !typeId}>
+          <Hash />
+          {pending ? "Registering…" : "Generate & Register"}
+        </Button>
+        <span className="text-xs text-muted-foreground">You can add documents and more detail after the number is issued.</span>
+      </div>
+    </form>
+  );
+}

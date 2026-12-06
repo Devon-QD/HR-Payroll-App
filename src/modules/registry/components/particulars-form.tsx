@@ -1,0 +1,228 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { Save } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { CalmCard } from "@/src/components/record/detail";
+import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
+import { updateParticularsAction, type RegistryActionState } from "@/src/modules/registry/actions/registry-actions";
+import { AREA, CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
+import {
+  ADMIN_STATUS_LABELS,
+  CONFIDENTIALITY_LABELS,
+  CONFIDENTIALITY_LEVELS,
+  DECISION_OUTCOMES,
+  DECISION_OUTCOME_LABELS,
+  type AdminStatus,
+} from "@/src/modules/registry/lib/registry-rules";
+
+type Option = { id: string; name: string };
+
+export type ParticularsValues = {
+  id: string;
+  version: number;
+  issued: boolean;
+  subject: string;
+  description: string;
+  departmentId: string;
+  destinationId: string;
+  categoryId: string;
+  responsibleOfficer: string;
+  recordDate: string;
+  confidentiality: string;
+  adminStatus: string;
+  notes: string;
+  submittedAt: string;
+  meetingDate: string;
+  agendaItem: string;
+  decisionDate: string;
+  decisionReference: string;
+  minuteNumber: string;
+  outcome: string;
+  conditions: string;
+  followUpDate: string;
+  estimatedAmount: string;
+  approvedAmount: string;
+  fundingSource: string;
+  budgetReference: string;
+};
+
+const IDLE: RegistryActionState = { status: "idle", message: "" };
+
+function Select({ name, label, value, options, empty = "Not specified" }: { name: string; label: string; value: string; options: Option[]; empty?: string }) {
+  return (
+    <label className={LABEL}>
+      {label}
+      <select name={name} className={CONTROL} defaultValue={value}>
+        <option value="">{empty}</option>
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function Text({ name, label, value, type = "text" }: { name: string; label: string; value: string; type?: string }) {
+  return (
+    <label className={LABEL}>
+      {label}
+      <Input name={name} type={type} defaultValue={value} className="mt-1.5" maxLength={type === "text" ? 200 : undefined} />
+    </label>
+  );
+}
+
+/**
+ * Detailed administrative record. Every saved change is kept in the record
+ * history with its previous value; issued subjects and descriptions need a
+ * reason. Submission and decision fields appear for tracked types.
+ */
+export function ParticularsForm({
+  values,
+  departments,
+  destinations,
+  categories,
+  statuses,
+  tracking,
+}: {
+  values: ParticularsValues;
+  departments: Option[];
+  destinations: Option[];
+  categories: Option[];
+  statuses: readonly AdminStatus[];
+  tracking: boolean;
+}) {
+  const router = useRouter();
+  const [state, action, pending] = useToastAction(updateParticularsAction, IDLE, (result) => {
+    if (result.status === "success") router.push(`/registry/${values.id}`);
+  });
+  return (
+    <form onSubmit={submitKeepingValues(action)} className="space-y-5">
+      <input type="hidden" name="recordId" value={values.id} />
+      <input type="hidden" name="version" value={values.version} />
+
+      <CalmCard title="Subject and description">
+        <div className="space-y-4">
+          <label className={LABEL}>
+            Subject
+            <Input name="subject" defaultValue={values.subject} className="mt-1.5" maxLength={300} required />
+          </label>
+          <label className={LABEL}>
+            Description
+            <Textarea name="description" defaultValue={values.description} className={AREA} rows={5} maxLength={8000} />
+          </label>
+          {values.issued ? (
+            <label className={LABEL}>
+              Reason for change
+              <Input name="reason" className="mt-1.5" maxLength={500} placeholder="Needed if you change the subject or description" />
+              <span className={HINT}>The original wording is kept in the history either way.</span>
+            </label>
+          ) : null}
+        </div>
+      </CalmCard>
+
+      <CalmCard title="Administrative particulars">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Select name="departmentId" label="Originating department" value={values.departmentId} options={departments} />
+          <Select name="destinationId" label="Destination" value={values.destinationId} options={destinations} />
+          <Select name="categoryId" label="Category" value={values.categoryId} options={categories} />
+          <Text name="responsibleOfficer" label="Responsible officer" value={values.responsibleOfficer} />
+          <Text name="recordDate" label="Administrative date" value={values.recordDate} type="date" />
+          <label className={LABEL}>
+            Confidentiality
+            <select name="confidentiality" className={CONTROL} defaultValue={values.confidentiality}>
+              {CONFIDENTIALITY_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {CONFIDENTIALITY_LABELS[level]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={LABEL}>
+            Status
+            <select name="adminStatus" className={CONTROL} defaultValue={values.adminStatus}>
+              {statuses.map((status) => (
+                <option key={status} value={status}>
+                  {ADMIN_STATUS_LABELS[status]}
+                </option>
+              ))}
+            </select>
+            <span className={HINT}>Separate from the number: issued is not submitted, submitted is not approved.</span>
+          </label>
+        </div>
+        <label className={`${LABEL} mt-4`}>
+          Administrative notes
+          <Textarea name="notes" defaultValue={values.notes} className={AREA} rows={2} maxLength={4000} />
+        </label>
+      </CalmCard>
+
+      {tracking ? (
+        <>
+          <CalmCard title="Submission">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Text name="submittedAt" label="Submission date" value={values.submittedAt} type="date" />
+              <Text name="meetingDate" label="Meeting date" value={values.meetingDate} type="date" />
+              <Text name="agendaItem" label="Agenda item" value={values.agendaItem} />
+            </div>
+          </CalmCard>
+          <CalmCard title="Decision received">
+            <p className="mb-3 text-xs text-muted-foreground">
+              Record a decision of the Board, Executive Council, Secretary or other authority exactly as received. An
+              internal sign-off or an uploaded document is not a decision.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Text name="decisionDate" label="Decision date" value={values.decisionDate} type="date" />
+              <Text name="decisionReference" label="Decision reference" value={values.decisionReference} />
+              <Text name="minuteNumber" label="Minute / resolution number" value={values.minuteNumber} />
+              <label className={LABEL}>
+                Outcome
+                <select name="outcome" className={CONTROL} defaultValue={values.outcome}>
+                  <option value="">Not recorded</option>
+                  {DECISION_OUTCOMES.map((outcome) => (
+                    <option key={outcome} value={outcome}>
+                      {DECISION_OUTCOME_LABELS[outcome]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Text name="followUpDate" label="Follow-up date" value={values.followUpDate} type="date" />
+            </div>
+            <label className={`${LABEL} mt-4`}>
+              Conditions
+              <Textarea name="conditions" defaultValue={values.conditions} className={AREA} rows={2} maxLength={4000} />
+            </label>
+          </CalmCard>
+          <CalmCard title="Financial implications">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Text name="estimatedAmount" label="Estimated amount" value={values.estimatedAmount} />
+              <Text name="approvedAmount" label="Approved amount" value={values.approvedAmount} />
+              <Text name="fundingSource" label="Funding source" value={values.fundingSource} />
+              <Text name="budgetReference" label="Budget reference" value={values.budgetReference} />
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">For the record only: nothing here affects payroll or payments.</p>
+          </CalmCard>
+        </>
+      ) : null}
+
+      {state.status === "error" ? (
+        <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
+          {state.message}
+        </p>
+      ) : null}
+      <div className="flex gap-2">
+        <Button type="submit" disabled={pending}>
+          <Save />
+          {pending ? "Saving…" : "Save changes"}
+        </Button>
+        <Button type="button" variant="outline" onClick={() => router.push(`/registry/${values.id}`)}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}

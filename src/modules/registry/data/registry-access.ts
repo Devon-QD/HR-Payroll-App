@@ -57,7 +57,8 @@ export const getRegistryViewer = cache(async (): Promise<RegistryViewer | null> 
     getRegistrySettings(user.organizationId),
     prisma.organization.findUnique({ where: { id: user.organizationId }, select: { defaultTimeZone: true } }),
     user.employeeId
-      ? prisma.employee.findFirst({
+      ? // board-allowed: the signed-in user's own department, by their employee id
+        prisma.employee.findFirst({
           where: { id: user.employeeId, organizationId: user.organizationId },
           select: { departmentId: true },
         })
