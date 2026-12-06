@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { prisma } from "@/lib/prisma";
 import { getLastAccessReview } from "@/src/modules/admin/data/get-access-review";
 import { countWaitingDrafts } from "@/src/modules/admin/data/get-record-drafts";
@@ -207,9 +208,9 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   const canCountOnLeave = canViewLeave && Boolean(organizationId);
 
   const assetsFeatureEnabled = await isFeatureEnabled("assets");
+  // Tiles count only assets inside the viewer's scope (scoped grants included).
   const canViewAssets =
-    assetsFeatureEnabled &&
-    capabilities.canAny("assets.view", "assets.manage");
+    assetsFeatureEnabled && Boolean((await getAssetAccess())?.can("view"));
 
   // Board members are payroll-only and excluded from HR counts and queues.
   const pendingLeaveWhere: Prisma.LeaveRequestWhereInput = {

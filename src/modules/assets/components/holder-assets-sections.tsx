@@ -13,6 +13,7 @@ import {
   getAssetRegister,
   getAvailablePoolAssets,
 } from "@/src/modules/assets/data/get-assets";
+import { assetWhereFor } from "@/src/modules/assets/authz/get-asset-access";
 import { getHolderAssignmentHistory } from "@/src/modules/assets/data/get-holder-assignment-history";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 
@@ -22,10 +23,11 @@ export async function loadHolderAssets(
   organizationId: string,
   canManage: boolean,
 ) {
+  const scope = await assetWhereFor("view");
   const [data, heldAssets, history, poolAssets] = await Promise.all([
     getAssetRegister({ assignedEmployeeId: holderId, pageSize: 200 }),
-    getEmployeeAssignedAssets(holderId, organizationId),
-    getHolderAssignmentHistory(organizationId, holderId),
+    getEmployeeAssignedAssets(holderId, organizationId, scope),
+    getHolderAssignmentHistory(organizationId, holderId, scope),
     canManage ? getAvailablePoolAssets(100) : Promise.resolve([]),
   ]);
   return { data, heldAssets, history, poolAssets };

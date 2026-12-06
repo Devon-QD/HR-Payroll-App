@@ -18,6 +18,11 @@ import type {
   AssetDetail,
   AssetLocationOption,
 } from "@/src/modules/assets/data/get-assets";
+import type { RegistrationCategory } from "@/src/modules/assets/data/get-asset-categories";
+import {
+  attributeInputName,
+  type FieldDefinition,
+} from "@/src/modules/assets/lib/asset-fields";
 import {
   ASSET_CATEGORIES,
   ASSET_CONDITIONS,
@@ -39,11 +44,17 @@ export function AssetForm({
   asset,
   locations,
   draftId,
+  canEditCost = true,
+  categories = [],
 }: {
   asset?: AssetDetail | null;
   locations: AssetLocationOption[];
   /** Resubmitting a returned draft (new asset only). */
   draftId?: string;
+  /** False without edit_financial: cost fields are hidden and kept on save. */
+  canEditCost?: boolean;
+  /** Configured categories; empty = the built-in list (nothing set up yet). */
+  categories?: RegistrationCategory[];
 }) {
   // A new asset is entered for review; a second person approves it, which
   // creates the record (owner decision, 3 Dec 2026).
@@ -52,6 +63,11 @@ export function AssetForm({
   const [assetType, setAssetType] = useState<AssetTypeValue>(
     asset?.assetType ?? "LAPTOP",
   );
+  const useDefinitions = categories.length > 0;
+  const [categoryId, setCategoryId] = useState<string>(
+    asset?.categoryDefinitionId ?? "",
+  );
+  const selectedCategory = categories.find((category) => category.id === categoryId) ?? null;
 
   useEffect(() => {
     if (state.status === "error") {
@@ -104,21 +120,57 @@ export function AssetForm({
       ) : null}
 
       <section className="grid gap-5 md:grid-cols-2">
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Category</span>
-          <select
-            name="category"
-            required
-            defaultValue={asset?.category ?? "COMPUTER_EQUIPMENT"}
-            className="h-9 rounded-md border border-input bg-transparent px-3"
-          >
-            {ASSET_CATEGORIES.map((value) => (
-              <option key={value} value={value}>
-                {labelAssetEnum(value)}
+        {useDefinitions ? (
+          <label className="grid gap-1.5 text-sm">
+            <span className="font-medium">Category</span>
+            <select
+              name="categoryDefinitionId"
+              required={!asset || Boolean(asset.categoryDefinitionId)}
+              value={categoryId}
+              onChange={(event) => setCategoryId(event.target.value)}
+              className="h-9 rounded-md border border-input bg-transparent px-3"
+            >
+              <option value="" disabled={!asset || Boolean(asset.categoryDefinitionId)}>
+                {asset && !asset.categoryDefinitionId
+                  ? `${labelAssetEnum(asset.category)} (not yet in a category)`
+                  : "Choose a category"}
               </option>
-            ))}
-          </select>
-        </label>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {"\u00a0\u00a0".repeat(category.depth)}
+                  {category.name}
+                </option>
+              ))}
+            </select>
+            {/* The server works this out from the category; sent for drafts and old assets. */}
+            <input
+              type="hidden"
+              name="category"
+              value={selectedCategory?.legacyCategory ?? asset?.category ?? "OTHER"}
+            />
+            {selectedCategory?.groupName ? (
+              <span className="text-xs text-muted-foreground">
+                Managed by {selectedCategory.groupName}
+              </span>
+            ) : null}
+          </label>
+        ) : (
+          <label className="grid gap-1.5 text-sm">
+            <span className="font-medium">Category</span>
+            <select
+              name="category"
+              required
+              defaultValue={asset?.category ?? "COMPUTER_EQUIPMENT"}
+              className="h-9 rounded-md border border-input bg-transparent px-3"
+            >
+              {ASSET_CATEGORIES.map((value) => (
+                <option key={value} value={value}>
+                  {labelAssetEnum(value)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <label className="grid gap-1.5 text-sm">
           <span className="font-medium">Type</span>
@@ -284,24 +336,28 @@ export function AssetForm({
           />
         </label>
 
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Purchase cost</span>
-          <Input
-            name="purchaseCost"
-            inputMode="decimal"
-            defaultValue={asset?.purchaseCost ?? ""}
-            placeholder="0.00"
-          />
-        </label>
+        {canEditCost ? (
+          <>
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Purchase cost</span>
+              <Input
+                name="purchaseCost"
+                inputMode="decimal"
+                defaultValue={asset?.purchaseCost ?? ""}
+                placeholder="0.00"
+              />
+            </label>
 
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Currency</span>
-          <Input
-            name="currencyCode"
-            defaultValue={asset?.currencyCode ?? "TTD"}
-            maxLength={3}
-          />
-        </label>
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Currency</span>
+              <Input
+                name="currencyCode"
+                defaultValue={asset?.currencyCode ?? "TTD"}
+                maxLength={3}
+              />
+            </label>
+          </>
+        ) : null}
 
         <label className="grid gap-1.5 text-sm md:col-span-2">
           <span className="font-medium">Storage location</span>
@@ -333,6 +389,73 @@ export function AssetForm({
           <Textarea name="notes" defaultValue={asset?.notes ?? ""} rows={3} />
         </label>
       </section>
+
+      {selectedCategory && selectedCategory.fields.length > 0 ? (
+        <section className="mt-6 grid gap-5 md:grid-cols-2" data-testid="asset-category-fields">
+          <h2 className="text-sm font-semibold md:col-span-2">
+            {selectedCategory.name} details
+          </h2>
+          {selectedCategory.fields.map((field) => (
+            <AttributeInput
+              // Remount when the category changes so values don't carry over.
+              key={`${selectedCategory.id}:${field.key}`}
+              field={field}
+              value={asset?.attributes?.[field.key]}
+            />
+          ))}
+        </section>
+      ) : null}
     </form>
+  );
+}
+
+function AttributeInput({ field, value }: { field: FieldDefinition; value: unknown }) {
+  const name = attributeInputName(field.key);
+  const stored = value === undefined || value === null ? "" : String(value);
+  const hint = field.helpText ? (
+    <span className="text-xs text-muted-foreground">{field.helpText}</span>
+  ) : null;
+  if (field.fieldType === "BOOLEAN") {
+    return (
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name={name} defaultChecked={value === true} className="size-4" />
+        <span className="font-medium">{field.label}</span>
+        {hint}
+      </label>
+    );
+  }
+  return (
+    <label className="grid gap-1.5 text-sm">
+      <span className="font-medium">
+        {field.label}
+        {field.required ? null : <span className="font-normal text-muted-foreground"> (optional)</span>}
+      </span>
+      {field.fieldType === "SELECT" ? (
+        <select
+          name={name}
+          required={field.required}
+          defaultValue={stored}
+          className="h-9 rounded-md border border-input bg-transparent px-3"
+        >
+          <option value="">{field.required ? "Choose…" : "Not set"}</option>
+          {/* Keep a stored value that has since been removed from the list. */}
+          {stored && !field.options.includes(stored) ? <option value={stored}>{stored}</option> : null}
+          {field.options.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <Input
+          name={name}
+          required={field.required}
+          type={field.fieldType === "DATE" ? "date" : "text"}
+          inputMode={field.fieldType === "NUMBER" ? "decimal" : undefined}
+          defaultValue={stored}
+        />
+      )}
+      {hint}
+    </label>
   );
 }

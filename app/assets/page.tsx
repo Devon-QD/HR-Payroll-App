@@ -22,7 +22,7 @@ import {
   getAssetRegisterSummary,
 } from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { getAssetRegister } from "@/src/modules/assets/data/get-assets";
-import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
+import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { buildListFilterUrl } from "@/src/lib/list-filter-url";
 import {
   parseAssetCategory,
@@ -81,8 +81,8 @@ export default async function AssetsPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const [capabilities, params, attention, summary] = await Promise.all([
-    requireAssetsViewAccess(),
+  const [access, params, attention, summary] = await Promise.all([
+    requireAssetAccess("view"),
     searchParams,
     getAssetAttentionMetrics(),
     getAssetRegisterSummary(),
@@ -109,7 +109,12 @@ export default async function AssetsPage({
   const preview = params.asset ? await getAssetPreview(params.asset) : null;
   // Change since this month's snapshot (taken by the monthly job).
   const organizationId = await getSessionOrganizationId();
-  const baseline = organizationId ? await getAssetMonthBaseline(organizationId) : null;
+  // The snapshot is organisation-wide, so a trend against it would reveal
+  // totals outside a scoped viewer's access: only whole-register viewers get it.
+  const baseline =
+    organizationId && access.canEverywhere("view")
+      ? await getAssetMonthBaseline(organizationId)
+      : null;
   const since = baseline ? sinceLabel(baseline.takenAt) : null;
   const trend = (current: number, key: "total" | "assigned" | "available" | "inRepair" | "overdueLoans") =>
     trendHint(current, baseline?.[key], since) ?? undefined;
@@ -124,11 +129,20 @@ export default async function AssetsPage({
   if (params.attention) exportQuery.set("attention", params.attention);
   const exportHref = `/assets/export${exportQuery.toString() ? `?${exportQuery}` : ""}`;
 
-  const canManage = capabilities.can("assets.manage");
+  // New / bulk receive still go through the intake-draft path (assets.manage).
+  const canManage = access.capabilities.can("assets.manage");
   const overflowItems = [
     ...(canManage
+      ? [{ key: "bulk-receive", label: "Bulk receive", href: "/assets/receive" }]
+      : []),
+    ...(access.canEverywhere("manage_permissions")
+      ? [{ key: "access", label: "Asset access", href: "/assets/access" }]
+      : []),
+    ...(access.canEverywhere("configure_categories")
+      ? [{ key: "setup", label: "Groups and categories", href: "/assets/setup" }]
+      : []),
+    ...(access.canEverywhere("verify")
       ? [
-          { key: "bulk-receive", label: "Bulk receive", href: "/assets/receive" },
           {
             key: "verifications",
             label: "Verification campaigns",
@@ -288,7 +302,7 @@ export default async function AssetsPage({
         }
         preview={
           preview ? (
-            <AssetPreviewPanel asset={preview} closeHref={closeHref} canManage={canManage} />
+            <AssetPreviewPanel asset={preview} closeHref={closeHref} canManage={access.can("edit")} />
           ) : null
         }
       />

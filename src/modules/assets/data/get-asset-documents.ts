@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import type { AssetDocumentKind } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { assetWhereFor } from "@/src/modules/assets/authz/get-asset-access";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
 export type AssetDocumentRow = {
@@ -30,7 +31,7 @@ export const getAssetDocuments = cache(async function getAssetDocuments(
   }
 
   const asset = await prisma.asset.findFirst({
-    where: { id: assetId, organizationId, archivedAt: null },
+    where: { AND: [{ id: assetId, organizationId, archivedAt: null }, await assetWhereFor("view")] },
     select: { id: true },
   });
 

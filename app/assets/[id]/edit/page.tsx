@@ -5,8 +5,9 @@ import {
   getAssetForEdit,
   getAssetLocations,
 } from "@/src/modules/assets/data/get-assets";
-import { requireAssetsManageAccess } from "@/src/modules/assets/data/require-assets-access";
+import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { AssetForm } from "@/src/modules/assets/components/asset-form";
+import { getRegistrationCategories } from "@/src/modules/assets/data/get-asset-categories";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export default async function EditAssetPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireAssetsManageAccess();
+  const access = await requireAssetAccess("edit");
   const { id } = await params;
   const [asset, locations] = await Promise.all([
     getAssetForEdit(id),
@@ -38,11 +39,20 @@ export default async function EditAssetPage({
   if (!asset) {
     notFound();
   }
+  const categories = await getRegistrationCategories(
+    access.organizationId,
+    asset.categoryDefinitionId,
+  );
 
   return (
     <>
       <BreadcrumbRecordName href={`/assets/${id}`} name={asset.assetNumber} />
-      <AssetForm asset={asset} locations={locations} />
+      <AssetForm
+        asset={asset}
+        locations={locations}
+        canEditCost={access.canOn("edit_financial", asset)}
+        categories={categories}
+      />
     </>
   );
 }

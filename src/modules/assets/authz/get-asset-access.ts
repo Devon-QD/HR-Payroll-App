@@ -1,0 +1,231 @@
+import { cache } from "react";
+import { notFound, redirect } from "next/navigation";
+
+import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
+import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import {
+  getUserCapabilities,
+  requireCapability,
+  type UserCapabilities,
+} from "@/src/modules/auth/data/get-user-capabilities";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { isAssetAction, type AssetAction } from "@/src/modules/assets/authz/asset-actions";
+import { groupFor } from "@/src/modules/assets/lib/asset-fields";
+import {
+  NO_ASSET_WHERE,
+  type AssetGrant,
+  type AssetGroupIndex,
+} from "@/src/modules/assets/authz/asset-scope";
+import {
+  buildAssetAccess,
+  permissionGrants,
+  type AssetAccess,
+} from "@/src/modules/assets/authz/asset-access";
+
+export { buildAssetAccess, permissionGrants, type AssetAccess };
+
+export function activeGrantWhere(now: Date): Prisma.AssetAccessGrantWhereInput {
+  return {
+    revokedAt: null,
+    effectiveFrom: { lte: now },
+    OR: [{ effectiveUntil: null }, { effectiveUntil: { gt: now } }],
+  };
+}
+
+/** Active membership of a management group, as a Prisma filter. */
+export function activeMembershipWhere(now: Date): Prisma.AssetGroupMemberWhereInput {
+  return {
+    endedAt: null,
+    effectiveFrom: { lte: now },
+    OR: [{ effectiveUntil: null }, { effectiveUntil: { gt: now } }],
+    group: { isActive: true },
+  };
+}
+
+/** Which group each category (and each built-in category) belongs to. */
+export async function loadAssetGroupIndex(organizationId: string): Promise<AssetGroupIndex> {
+  const definitions = await prisma.assetCategoryDefinition.findMany({
+    where: { organizationId },
+    // Retired categories still own the assets registered under them.
+    select: { id: true, parentId: true, managementGroupId: true, legacyCategory: true },
+  });
+  const nodes = definitions.map((d) => ({
+    ...d,
+    code: "",
+    name: "",
+    isActive: true,
+    sortOrder: 0,
+  }));
+  // A category without its own group belongs to its nearest ancestor's.
+  return {
+    definitionGroups: new Map(definitions.map((d) => [d.id, groupFor(d.id, nodes)])),
+    legacyCategoryGroups: new Map(
+      definitions
+        .filter((d) => d.legacyCategory !== null)
+        .map((d) => [d.legacyCategory as string, groupFor(d.id, nodes)]),
+    ),
+  };
+}
+
+/**
+ * Active stored grants for a user: directly, through a role they hold now,
+ * or through a management group they are an active member of.
+ */
+export async function loadStoredGrants(
+  organizationId: string,
+  capabilities: Pick<UserCapabilities, "userId" | "roleCodes">,
+): Promise<AssetGrant[]> {
+  const now = new Date();
+  const active = activeGrantWhere(now);
+  const rows = await prisma.assetAccessGrant.findMany({
+    where: {
+      organizationId,
+      ...active,
+      AND: [
+        {
+          OR: [
+            { userId: capabilities.userId },
+            {
+              role: {
+                isActive: true,
+                code: { in: capabilities.roleCodes },
+                users: {
+                  some: {
+                    userId: capabilities.userId,
+                    status: "ACTIVE",
+                    effectiveFrom: { lte: now },
+                    OR: [{ effectiveUntil: null }, { effectiveUntil: { gt: now } }],
+                  },
+                },
+              },
+            },
+            {
+              memberGroup: {
+                isActive: true,
+                members: { some: { userId: capabilities.userId, ...activeMembershipWhere(now) } },
+              },
+            },
+          ],
+        },
+        // A delegated grant lapses with its parent.
+        { OR: [{ delegatedFromGrantId: null }, { delegatedFrom: active }] },
+      ],
+    },
+    select: {
+      id: true,
+      userId: true,
+      roleId: true,
+      actions: true,
+      organisationWide: true,
+      categoryCodes: true,
+      locationIds: true,
+      managementGroupIds: true,
+    },
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    source: row.userId ? ("user" as const) : row.roleId ? ("role" as const) : ("group" as const),
+    actions: row.actions.filter(isAssetAction),
+    organisationWide: row.organisationWide,
+    categoryCodes: row.categoryCodes,
+    locationIds: row.locationIds,
+    managementGroupIds: row.managementGroupIds ?? [],
+  }));
+}
+
+async function loadAssetAccess(): Promise<AssetAccess | null> {
+  const [capabilities, organizationId] = await Promise.all([
+    getUserCapabilities(),
+    getSessionOrganizationId(),
+  ]);
+  if (!capabilities || !organizationId) return null;
+  const [stored, groups] = await Promise.all([
+    loadStoredGrants(organizationId, capabilities),
+    loadAssetGroupIndex(organizationId),
+  ]);
+  return buildAssetAccess({
+    capabilities,
+    organizationId,
+    grants: [...permissionGrants(capabilities), ...stored],
+    groups,
+  });
+}
+
+/** Deduped per request. Null when signed out. Ignores the feature flag. */
+export const getAssetAccess = cache(loadAssetAccess);
+
+export type AssetAccessDenial = { ok: false; status: 401 | 403 | 404 };
+
+/** Non-throwing gate for routes (feature flag + any grant for the action). */
+export async function checkAssetAccess(
+  action: AssetAction,
+): Promise<{ ok: true; access: AssetAccess } | AssetAccessDenial> {
+  const [enabled, access] = await Promise.all([isFeatureEnabled("assets"), getAssetAccess()]);
+  if (!enabled) return { ok: false, status: 404 };
+  if (!access) return { ok: false, status: 401 };
+  if (!access.can(action)) return { ok: false, status: 403 };
+  return { ok: true, access };
+}
+
+/** Page gate: login redirect when signed out, 404 when not allowed. */
+export async function requireAssetAccess(action: AssetAction): Promise<AssetAccess> {
+  const result = await checkAssetAccess(action);
+  if (!result.ok) {
+    if (result.status === 401) redirect("/login");
+    notFound();
+  }
+  return result.access;
+}
+
+export const ASSET_ACTION_DENIED_MESSAGE = "You do not have permission to perform this action.";
+
+/**
+ * Server-action gate: session checks (must-change-password etc.), feature
+ * flag and any grant for the action. Callers must still check the specific
+ * asset with `canOn` / `where` before writing.
+ */
+export async function requireAssetActor(
+  action: AssetAction,
+): Promise<
+  | { ok: true; actor: UserCapabilities; access: AssetAccess }
+  | { ok: false; message: string }
+> {
+  try {
+    await requireCapability();
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : ASSET_ACTION_DENIED_MESSAGE,
+    };
+  }
+  const result = await checkAssetAccess(action);
+  if (!result.ok) {
+    return {
+      ok: false,
+      message:
+        result.status === 404 ? "Asset management is not enabled." : ASSET_ACTION_DENIED_MESSAGE,
+    };
+  }
+  return { ok: true, actor: result.access.capabilities, access: result.access };
+}
+
+/**
+ * Prisma filter for the signed-in user's scope on an action. Fails closed:
+ * signed out (or a background job with no session) matches nothing, so jobs
+ * must query directly, never through request-scoped loaders.
+ */
+export async function assetWhereFor(action: AssetAction): Promise<Prisma.AssetWhereInput> {
+  const access = await getAssetAccess();
+  return access ? access.where(action) : NO_ASSET_WHERE;
+}
+
+/** Client-only nav marker for users who see assets through scoped grants. */
+export const SCOPED_ASSET_NAV_PERMISSION = "assets.scoped_view";
+
+export async function getScopedAssetNavPermissions(): Promise<string[]> {
+  if (!(await isFeatureEnabled("assets"))) return [];
+  const access = await getAssetAccess();
+  return access?.can("view") ? [SCOPED_ASSET_NAV_PERMISSION] : [];
+}

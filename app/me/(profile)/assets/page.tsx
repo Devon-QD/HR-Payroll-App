@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { AssetRegisterDirectory } from "@/src/modules/assets/components/asset-register-directory";
-import { getAssetRegister } from "@/src/modules/assets/data/get-assets";
+import { getMyAssetRegister } from "@/src/modules/assets/data/get-assets";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = {
@@ -30,10 +30,7 @@ export default async function MyAssetsPage() {
     notFound();
   }
 
-  const data = await getAssetRegister({
-    assignedEmployeeId: capabilities.employeeId,
-    pageSize: 200,
-  });
+  const data = await getMyAssetRegister(capabilities.employeeId);
 
   return (
     <div className="space-y-4">

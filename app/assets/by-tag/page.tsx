@@ -13,7 +13,7 @@ import {
   getAssetScanCard,
   listOpenVerificationCampaigns,
 } from "@/src/modules/assets/data/get-verifications";
-import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
+import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { normalizeAssetLookupQuery } from "@/src/modules/assets/lib/asset-lookup";
 
 export const metadata: Metadata = {
@@ -39,13 +39,16 @@ export default async function AssetByTagLookupPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const capabilities = await requireAssetsViewAccess();
+  const access = await requireAssetAccess("view");
   const params = await searchParams;
   const query = normalizeAssetLookupQuery(params.q ?? params.tag);
   const mode = parseMode(params.mode);
   const campaignId = params.campaign?.trim() || null;
   const interactive = mode !== "lookup" || Boolean(campaignId);
-  const canManage = capabilities.can("assets.manage");
+  // Scan actions: assign follows the user's assign grants (each action
+  // re-checks the asset); campaigns are organisation-wide verify only.
+  const canManage = access.can("assign");
+  const canVerify = access.canEverywhere("verify");
 
   let matchId: string | null = null;
   if (query) {
@@ -61,7 +64,7 @@ export default async function AssetByTagLookupPage({
 
   const [scanCard, openCampaigns, options] = await Promise.all([
     matchId && interactive ? getAssetScanCard(matchId) : Promise.resolve(null),
-    canManage ? listOpenVerificationCampaigns() : Promise.resolve([]),
+    canVerify ? listOpenVerificationCampaigns() : Promise.resolve([]),
     canManage && interactive ? getAssetAssignOptions() : Promise.resolve(null),
   ]);
 
@@ -86,7 +89,7 @@ export default async function AssetByTagLookupPage({
           <Link href="/assets/by-tag" className="underline">
             clear mode
           </Link>
-          {canManage ? (
+          {canVerify ? (
             <>
               {" · "}
               <Link href="/assets/verifications" className="underline">

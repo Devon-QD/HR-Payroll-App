@@ -9,6 +9,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireAssetActor } from "@/src/modules/assets/authz/get-asset-access";
 import { getDefaultOrganizationId } from "@/src/modules/assets/data/get-assets";
 import {
   parseAssetCategory,
@@ -106,7 +107,7 @@ export async function pairAsset(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("edit");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -128,7 +129,9 @@ export async function pairAsset(
 
   const [parent, child] = await Promise.all([
     prisma.asset.findFirst({
-      where: { id: parentAssetId, organizationId, archivedAt: null },
+      where: {
+        AND: [{ id: parentAssetId, organizationId, archivedAt: null }, actor.access.where("edit")],
+      },
       select: {
         id: true,
         assetNumber: true,
@@ -139,7 +142,9 @@ export async function pairAsset(
       },
     }),
     prisma.asset.findFirst({
-      where: { id: childAssetId, organizationId, archivedAt: null },
+      where: {
+        AND: [{ id: childAssetId, organizationId, archivedAt: null }, actor.access.where("edit")],
+      },
       select: {
         id: true,
         assetNumber: true,
@@ -204,7 +209,7 @@ export async function unpairAsset(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("edit");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -220,7 +225,9 @@ export async function unpairAsset(
   }
 
   const child = await prisma.asset.findFirst({
-    where: { id: childAssetId, organizationId, archivedAt: null },
+    where: {
+      AND: [{ id: childAssetId, organizationId, archivedAt: null }, actor.access.where("edit")],
+    },
     select: {
       id: true,
       assetNumber: true,

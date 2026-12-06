@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -50,7 +51,8 @@ export default async function EmployeeAssetsPage({
     redirect(`/assets/holders/${id}`);
   }
 
-  const canManage = capabilities.can("assets.manage");
+  // Assign / return controls follow assign grants; actions re-check each asset.
+  const canManage = Boolean((await getAssetAccess())?.can("assign"));
   const [data, poolAssets] = await Promise.all([
     dataPromise,
     canManage ? getAvailablePoolAssets(100) : Promise.resolve([]),

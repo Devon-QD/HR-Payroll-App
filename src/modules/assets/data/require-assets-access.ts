@@ -1,10 +1,17 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
-import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import {
-  getUserCapabilities,
-  type UserCapabilities,
-} from "@/src/modules/auth/data/get-user-capabilities";
+  checkAssetAccess,
+  requireAssetAccess,
+  type AssetAccess,
+} from "@/src/modules/assets/authz/get-asset-access";
+
+/**
+ * Coarse page/route gates. They open a screen for anyone with a grant for
+ * the action (from a role permission or a scoped grant); every query behind
+ * the screen still filters rows to the user's scope.
+ */
 
 export const ASSETS_VIEW_CAPABILITIES = [
   "assets.view",
@@ -19,64 +26,36 @@ export type AssetsAccessDenial = {
 export type AssetsAccessOk = {
   ok: true;
   capabilities: UserCapabilities;
+  access: AssetAccess;
 };
 
-/**
- * Non-throwing check for API/export routes (prefer 403 over notFound).
- */
-export async function checkAssetsViewAccess(): Promise<
-  AssetsAccessOk | AssetsAccessDenial
-> {
-  const [enabled, capabilities] = await Promise.all([
-    isFeatureEnabled("assets"),
-    getUserCapabilities(),
-  ]);
-
-  if (!enabled) {
-    return { ok: false, status: 404 };
-  }
-
-  if (!capabilities) {
-    return { ok: false, status: 401 };
-  }
-
-  if (!capabilities.canAny(...ASSETS_VIEW_CAPABILITIES)) {
-    return { ok: false, status: 403 };
-  }
-
-  return { ok: true, capabilities };
+/** Non-throwing check for API/export routes (prefer 403 over notFound). */
+export async function checkAssetsViewAccess(): Promise<AssetsAccessOk | AssetsAccessDenial> {
+  const result = await checkAssetAccess("view");
+  if (!result.ok) return result;
+  return { ok: true, capabilities: result.access.capabilities, access: result.access };
 }
 
 export async function requireAssetsViewAccess(): Promise<UserCapabilities> {
-  const result = await checkAssetsViewAccess();
-
-  if (!result.ok) {
-    if (result.status === 401) {
-      redirect("/login");
-    }
-    notFound();
-  }
-
-  return result.capabilities;
+  return (await requireAssetAccess("view")).capabilities;
 }
 
+/** Organisation-wide management (screens not yet split by scope). */
 export async function requireAssetsManageAccess(): Promise<UserCapabilities> {
-  const [enabled, capabilities] = await Promise.all([
-    isFeatureEnabled("assets"),
-    getUserCapabilities(),
-  ]);
+  return (await requireAssetAccess("edit")).capabilities;
+}
 
-  if (!enabled) {
+/**
+ * Verification campaigns are organisation-wide today, so their screens need
+ * whole-register view (or verify) access. `canManage` = may run campaigns.
+ */
+export async function requireVerificationAccess(
+  mode: "view" | "manage" = "view",
+): Promise<{ access: AssetAccess; canManage: boolean }> {
+  const access = await requireAssetAccess("view");
+  const canManage = access.canEverywhere("verify");
+  if (mode === "manage" ? !canManage : !(canManage || access.canEverywhere("view"))) {
     notFound();
   }
-
-  if (!capabilities) {
-    redirect("/login");
-  }
-
-  if (!capabilities.can("assets.manage")) {
-    notFound();
-  }
-
-  return capabilities;
+  return { access, canManage };
 }

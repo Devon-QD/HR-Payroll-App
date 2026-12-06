@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
-import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireAssetActor } from "@/src/modules/assets/authz/get-asset-access";
 import { getDefaultOrganizationId } from "@/src/modules/assets/data/get-assets";
 import {
   parseAssetCategory,
@@ -22,6 +22,24 @@ import {
   VERIFICATION_SNAPSHOT_EXCLUDED_STATUSES,
   type AssetVerificationObservationValue,
 } from "@/src/modules/assets/lib/asset-verification";
+
+
+/**
+ * Campaigns are organisation-wide today (expected counts, variance), so a
+ * scoped grant cannot run one without seeing other groups' assets. Scoped
+ * participation arrives with the verification slice.
+ */
+async function requireVerifyActor() {
+  const actor = await requireAssetActor("verify");
+  if (!actor.ok) return actor;
+  if (!actor.access.canEverywhere("verify")) {
+    return {
+      ok: false as const,
+      message: "Verification campaigns need organisation-wide verify access.",
+    };
+  }
+  return actor;
+}
 
 export type VerificationFormState = {
   status: "idle" | "error" | "success";
@@ -76,7 +94,7 @@ export async function createVerificationCampaign(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireVerifyActor();
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -163,7 +181,7 @@ export async function startVerificationCampaign(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireVerifyActor();
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -294,7 +312,7 @@ export async function recordVerificationObservation(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireVerifyActor();
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -472,7 +490,7 @@ export async function closeVerificationCampaign(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireVerifyActor();
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -569,7 +587,7 @@ export async function reconcileVerificationLine(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireVerifyActor();
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -749,7 +767,7 @@ export async function cancelVerificationCampaign(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireVerifyActor();
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }

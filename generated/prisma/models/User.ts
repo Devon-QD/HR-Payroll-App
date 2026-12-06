@@ -422,6 +422,8 @@ export type UserWhereInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeListRelationFilter
   authTokens?: Prisma.UserAuthTokenListRelationFilter
   issuedAuthTokens?: Prisma.UserAuthTokenListRelationFilter
+  assetAccessGrants?: Prisma.AssetAccessGrantListRelationFilter
+  assetGroupMemberships?: Prisma.AssetGroupMemberListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -534,6 +536,8 @@ export type UserOrderByWithRelationInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeOrderByRelationAggregateInput
   authTokens?: Prisma.UserAuthTokenOrderByRelationAggregateInput
   issuedAuthTokens?: Prisma.UserAuthTokenOrderByRelationAggregateInput
+  assetAccessGrants?: Prisma.AssetAccessGrantOrderByRelationAggregateInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -649,6 +653,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeListRelationFilter
   authTokens?: Prisma.UserAuthTokenListRelationFilter
   issuedAuthTokens?: Prisma.UserAuthTokenListRelationFilter
+  assetAccessGrants?: Prisma.AssetAccessGrantListRelationFilter
+  assetGroupMemberships?: Prisma.AssetGroupMemberListRelationFilter
 }, "id" | "email" | "employeeId">
 
 export type UserOrderByWithAggregationInput = {
@@ -811,6 +817,8 @@ export type UserCreateInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -921,6 +929,8 @@ export type UserUncheckedCreateInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -1031,6 +1041,8 @@ export type UserUpdateInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -1141,6 +1153,8 @@ export type UserUncheckedUpdateInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -2769,6 +2783,36 @@ export type UserUpdateOneWithoutReconciledAssetVerificationLinesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReconciledAssetVerificationLinesInput, Prisma.UserUpdateWithoutReconciledAssetVerificationLinesInput>, Prisma.UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput>
 }
 
+export type UserCreateNestedOneWithoutAssetAccessGrantsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssetAccessGrantsInput, Prisma.UserUncheckedCreateWithoutAssetAccessGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssetAccessGrantsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAssetAccessGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssetAccessGrantsInput, Prisma.UserUncheckedCreateWithoutAssetAccessGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssetAccessGrantsInput
+  upsert?: Prisma.UserUpsertWithoutAssetAccessGrantsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssetAccessGrantsInput, Prisma.UserUpdateWithoutAssetAccessGrantsInput>, Prisma.UserUncheckedUpdateWithoutAssetAccessGrantsInput>
+}
+
+export type UserCreateNestedOneWithoutAssetGroupMembershipsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssetGroupMembershipsInput, Prisma.UserUncheckedCreateWithoutAssetGroupMembershipsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssetGroupMembershipsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAssetGroupMembershipsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssetGroupMembershipsInput, Prisma.UserUncheckedCreateWithoutAssetGroupMembershipsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssetGroupMembershipsInput
+  upsert?: Prisma.UserUpsertWithoutAssetGroupMembershipsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssetGroupMembershipsInput, Prisma.UserUpdateWithoutAssetGroupMembershipsInput>, Prisma.UserUncheckedUpdateWithoutAssetGroupMembershipsInput>
+}
+
 export type UserCreateWithoutOrganizationInput = {
   id?: string
   email: string
@@ -2876,6 +2920,8 @@ export type UserCreateWithoutOrganizationInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -2985,6 +3031,8 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -3145,6 +3193,8 @@ export type UserCreateWithoutSessionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -3254,6 +3304,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -3379,6 +3431,8 @@ export type UserUpdateWithoutSessionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -3488,6 +3542,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMfaFactorsInput = {
@@ -3597,6 +3653,8 @@ export type UserCreateWithoutMfaFactorsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMfaFactorsInput = {
@@ -3706,6 +3764,8 @@ export type UserUncheckedCreateWithoutMfaFactorsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMfaFactorsInput = {
@@ -3820,6 +3880,8 @@ export type UserCreateWithoutResetMfaFactorsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResetMfaFactorsInput = {
@@ -3929,6 +3991,8 @@ export type UserUncheckedCreateWithoutResetMfaFactorsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResetMfaFactorsInput = {
@@ -4054,6 +4118,8 @@ export type UserUpdateWithoutMfaFactorsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMfaFactorsInput = {
@@ -4163,6 +4229,8 @@ export type UserUncheckedUpdateWithoutMfaFactorsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutResetMfaFactorsInput = {
@@ -4283,6 +4351,8 @@ export type UserUpdateWithoutResetMfaFactorsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResetMfaFactorsInput = {
@@ -4392,6 +4462,8 @@ export type UserUncheckedUpdateWithoutResetMfaFactorsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMfaRecoveryCodesInput = {
@@ -4501,6 +4573,8 @@ export type UserCreateWithoutMfaRecoveryCodesInput = {
   resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
@@ -4610,6 +4684,8 @@ export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
   resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMfaRecoveryCodesInput = {
@@ -4735,6 +4811,8 @@ export type UserUpdateWithoutMfaRecoveryCodesInput = {
   resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
@@ -4844,6 +4922,8 @@ export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
   resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuthTokensInput = {
@@ -4953,6 +5033,8 @@ export type UserCreateWithoutAuthTokensInput = {
   resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuthTokensInput = {
@@ -5062,6 +5144,8 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuthTokensInput = {
@@ -5176,6 +5260,8 @@ export type UserCreateWithoutIssuedAuthTokensInput = {
   resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutIssuedAuthTokensInput = {
@@ -5285,6 +5371,8 @@ export type UserUncheckedCreateWithoutIssuedAuthTokensInput = {
   resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIssuedAuthTokensInput = {
@@ -5410,6 +5498,8 @@ export type UserUpdateWithoutAuthTokensInput = {
   resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuthTokensInput = {
@@ -5519,6 +5609,8 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutIssuedAuthTokensInput = {
@@ -5639,6 +5731,8 @@ export type UserUpdateWithoutIssuedAuthTokensInput = {
   resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIssuedAuthTokensInput = {
@@ -5748,6 +5842,8 @@ export type UserUncheckedUpdateWithoutIssuedAuthTokensInput = {
   resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRolesInput = {
@@ -5857,6 +5953,8 @@ export type UserCreateWithoutRolesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -5966,6 +6064,8 @@ export type UserUncheckedCreateWithoutRolesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -6091,6 +6191,8 @@ export type UserUpdateWithoutRolesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -6200,6 +6302,8 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEmployeeInput = {
@@ -6309,6 +6413,8 @@ export type UserCreateWithoutEmployeeInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -6418,6 +6524,8 @@ export type UserUncheckedCreateWithoutEmployeeInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -6543,6 +6651,8 @@ export type UserUpdateWithoutEmployeeInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -6652,6 +6762,8 @@ export type UserUncheckedUpdateWithoutEmployeeInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedLeaveTransactionsInput = {
@@ -6761,6 +6873,8 @@ export type UserCreateWithoutCreatedLeaveTransactionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
@@ -6870,6 +6984,8 @@ export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedLeaveTransactionsInput = {
@@ -6995,6 +7111,8 @@ export type UserUpdateWithoutCreatedLeaveTransactionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
@@ -7104,6 +7222,8 @@ export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFinalLeaveDecisionsInput = {
@@ -7213,6 +7333,8 @@ export type UserCreateWithoutFinalLeaveDecisionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
@@ -7322,6 +7444,8 @@ export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFinalLeaveDecisionsInput = {
@@ -7436,6 +7560,8 @@ export type UserCreateWithoutCreatedLeaveRequestsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
@@ -7545,6 +7671,8 @@ export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedLeaveRequestsInput = {
@@ -7659,6 +7787,8 @@ export type UserCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -7768,6 +7898,8 @@ export type UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -7893,6 +8025,8 @@ export type UserUpdateWithoutFinalLeaveDecisionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
@@ -8002,6 +8136,8 @@ export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedLeaveRequestsInput = {
@@ -8122,6 +8258,8 @@ export type UserUpdateWithoutCreatedLeaveRequestsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
@@ -8231,6 +8369,8 @@ export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -8351,6 +8491,8 @@ export type UserUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -8460,6 +8602,8 @@ export type UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLeaveApprovalStepsInput = {
@@ -8569,6 +8713,8 @@ export type UserCreateWithoutLeaveApprovalStepsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
@@ -8678,6 +8824,8 @@ export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLeaveApprovalStepsInput = {
@@ -8803,6 +8951,8 @@ export type UserUpdateWithoutLeaveApprovalStepsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
@@ -8912,6 +9062,8 @@ export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLeaveAcknowledgementsInput = {
@@ -9021,6 +9173,8 @@ export type UserCreateWithoutLeaveAcknowledgementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
@@ -9130,6 +9284,8 @@ export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLeaveAcknowledgementsInput = {
@@ -9255,6 +9411,8 @@ export type UserUpdateWithoutLeaveAcknowledgementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
@@ -9364,6 +9522,8 @@ export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
@@ -9473,6 +9633,8 @@ export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
@@ -9582,6 +9744,8 @@ export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedLeaveAttachmentsInput = {
@@ -9707,6 +9871,8 @@ export type UserUpdateWithoutUploadedLeaveAttachmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
@@ -9816,6 +9982,8 @@ export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutIssuedCorrespondencesInput = {
@@ -9925,6 +10093,8 @@ export type UserCreateWithoutIssuedCorrespondencesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
@@ -10034,6 +10204,8 @@ export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIssuedCorrespondencesInput = {
@@ -10148,6 +10320,8 @@ export type UserCreateWithoutAcknowledgedCorrespondencesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
@@ -10257,6 +10431,8 @@ export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAcknowledgedCorrespondencesInput = {
@@ -10382,6 +10558,8 @@ export type UserUpdateWithoutIssuedCorrespondencesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
@@ -10491,6 +10669,8 @@ export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAcknowledgedCorrespondencesInput = {
@@ -10611,6 +10791,8 @@ export type UserUpdateWithoutAcknowledgedCorrespondencesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
@@ -10720,6 +10902,8 @@ export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -10829,6 +11013,8 @@ export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -10938,6 +11124,8 @@ export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -11063,6 +11251,8 @@ export type UserUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -11172,6 +11362,8 @@ export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRequestedFileUpdatesInput = {
@@ -11281,6 +11473,8 @@ export type UserCreateWithoutRequestedFileUpdatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
@@ -11390,6 +11584,8 @@ export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRequestedFileUpdatesInput = {
@@ -11504,6 +11700,8 @@ export type UserCreateWithoutResolvedFileUpdatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
@@ -11613,6 +11811,8 @@ export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResolvedFileUpdatesInput = {
@@ -11738,6 +11938,8 @@ export type UserUpdateWithoutRequestedFileUpdatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
@@ -11847,6 +12049,8 @@ export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutResolvedFileUpdatesInput = {
@@ -11967,6 +12171,8 @@ export type UserUpdateWithoutResolvedFileUpdatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
@@ -12076,6 +12282,8 @@ export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -12185,6 +12393,8 @@ export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -12294,6 +12504,8 @@ export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -12419,6 +12631,8 @@ export type UserUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -12528,6 +12742,8 @@ export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
@@ -12637,6 +12853,8 @@ export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
@@ -12746,6 +12964,8 @@ export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedCorrespondenceResponsesInput = {
@@ -12871,6 +13091,8 @@ export type UserUpdateWithoutReviewedCorrespondenceResponsesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
@@ -12980,6 +13202,8 @@ export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSupervisedAppraisalsInput = {
@@ -13089,6 +13313,8 @@ export type UserCreateWithoutSupervisedAppraisalsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
@@ -13198,6 +13424,8 @@ export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSupervisedAppraisalsInput = {
@@ -13323,6 +13551,8 @@ export type UserUpdateWithoutSupervisedAppraisalsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
@@ -13432,6 +13662,8 @@ export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedEmploymentContractsInput = {
@@ -13541,6 +13773,8 @@ export type UserCreateWithoutApprovedEmploymentContractsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
@@ -13650,6 +13884,8 @@ export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedEmploymentContractsInput = {
@@ -13775,6 +14011,8 @@ export type UserUpdateWithoutApprovedEmploymentContractsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
@@ -13884,6 +14122,8 @@ export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutContractApprovalStepsInput = {
@@ -13993,6 +14233,8 @@ export type UserCreateWithoutContractApprovalStepsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
@@ -14102,6 +14344,8 @@ export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutContractApprovalStepsInput = {
@@ -14227,6 +14471,8 @@ export type UserUpdateWithoutContractApprovalStepsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
@@ -14336,6 +14582,8 @@ export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedStoredFilesInput = {
@@ -14445,6 +14693,8 @@ export type UserCreateWithoutUploadedStoredFilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
@@ -14554,6 +14804,8 @@ export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedStoredFilesInput = {
@@ -14679,6 +14931,8 @@ export type UserUpdateWithoutUploadedStoredFilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
@@ -14788,6 +15042,8 @@ export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenedOnboardingCasesInput = {
@@ -14897,6 +15153,8 @@ export type UserCreateWithoutOpenedOnboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
@@ -15006,6 +15264,8 @@ export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenedOnboardingCasesInput = {
@@ -15120,6 +15380,8 @@ export type UserCreateWithoutOwnedOnboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
@@ -15229,6 +15491,8 @@ export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedOnboardingCasesInput = {
@@ -15354,6 +15618,8 @@ export type UserUpdateWithoutOpenedOnboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
@@ -15463,6 +15729,8 @@ export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOwnedOnboardingCasesInput = {
@@ -15583,6 +15851,8 @@ export type UserUpdateWithoutOwnedOnboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
@@ -15692,6 +15962,8 @@ export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedOnboardingTasksInput = {
@@ -15801,6 +16073,8 @@ export type UserCreateWithoutAssignedOnboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
@@ -15910,6 +16184,8 @@ export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedOnboardingTasksInput = {
@@ -16024,6 +16300,8 @@ export type UserCreateWithoutCompletedOnboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
@@ -16133,6 +16411,8 @@ export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCompletedOnboardingTasksInput = {
@@ -16258,6 +16538,8 @@ export type UserUpdateWithoutAssignedOnboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
@@ -16367,6 +16649,8 @@ export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCompletedOnboardingTasksInput = {
@@ -16487,6 +16771,8 @@ export type UserUpdateWithoutCompletedOnboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
@@ -16596,6 +16882,8 @@ export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenedOffboardingCasesInput = {
@@ -16705,6 +16993,8 @@ export type UserCreateWithoutOpenedOffboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
@@ -16814,6 +17104,8 @@ export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenedOffboardingCasesInput = {
@@ -16928,6 +17220,8 @@ export type UserCreateWithoutOwnedOffboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
@@ -17037,6 +17331,8 @@ export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedOffboardingCasesInput = {
@@ -17162,6 +17458,8 @@ export type UserUpdateWithoutOpenedOffboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
@@ -17271,6 +17569,8 @@ export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOwnedOffboardingCasesInput = {
@@ -17391,6 +17691,8 @@ export type UserUpdateWithoutOwnedOffboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
@@ -17500,6 +17802,8 @@ export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedOffboardingTasksInput = {
@@ -17609,6 +17913,8 @@ export type UserCreateWithoutAssignedOffboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
@@ -17718,6 +18024,8 @@ export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedOffboardingTasksInput = {
@@ -17832,6 +18140,8 @@ export type UserCreateWithoutCompletedOffboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
@@ -17941,6 +18251,8 @@ export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCompletedOffboardingTasksInput = {
@@ -18066,6 +18378,8 @@ export type UserUpdateWithoutAssignedOffboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
@@ -18175,6 +18489,8 @@ export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCompletedOffboardingTasksInput = {
@@ -18295,6 +18611,8 @@ export type UserUpdateWithoutCompletedOffboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
@@ -18404,6 +18722,8 @@ export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -18513,6 +18833,8 @@ export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -18622,6 +18944,8 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -18736,6 +19060,8 @@ export type UserCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -18845,6 +19171,8 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -18970,6 +19298,8 @@ export type UserUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -19079,6 +19409,8 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -19199,6 +19531,8 @@ export type UserUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -19308,6 +19642,8 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -19417,6 +19753,8 @@ export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -19526,6 +19864,8 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -19640,6 +19980,8 @@ export type UserCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -19749,6 +20091,8 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -19863,6 +20207,8 @@ export type UserCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -19972,6 +20318,8 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -20097,6 +20445,8 @@ export type UserUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -20206,6 +20556,8 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -20326,6 +20678,8 @@ export type UserUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -20435,6 +20789,8 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -20555,6 +20911,8 @@ export type UserUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -20664,6 +21022,8 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -20773,6 +21133,8 @@ export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -20882,6 +21244,8 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -20996,6 +21360,8 @@ export type UserCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -21105,6 +21471,8 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -21219,6 +21587,8 @@ export type UserCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -21328,6 +21698,8 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -21453,6 +21825,8 @@ export type UserUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -21562,6 +21936,8 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -21682,6 +22058,8 @@ export type UserUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -21791,6 +22169,8 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -21911,6 +22291,8 @@ export type UserUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -22020,6 +22402,8 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -22129,6 +22513,8 @@ export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -22238,6 +22624,8 @@ export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocum
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -22363,6 +22751,8 @@ export type UserUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -22472,6 +22862,8 @@ export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocum
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -22581,6 +22973,8 @@ export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -22690,6 +23084,8 @@ export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOve
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -22804,6 +23200,8 @@ export type UserCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -22913,6 +23311,8 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOver
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -23038,6 +23438,8 @@ export type UserUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -23147,6 +23549,8 @@ export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOve
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -23267,6 +23671,8 @@ export type UserUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -23376,6 +23782,8 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOver
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -23485,6 +23893,8 @@ export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -23594,6 +24004,8 @@ export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -23708,6 +24120,8 @@ export type UserCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -23817,6 +24231,8 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProject
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -23942,6 +24358,8 @@ export type UserUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -24051,6 +24469,8 @@ export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -24171,6 +24591,8 @@ export type UserUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -24280,6 +24702,8 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProject
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -24389,6 +24813,8 @@ export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -24498,6 +24924,8 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -24612,6 +25040,8 @@ export type UserCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -24721,6 +25151,8 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -24846,6 +25278,8 @@ export type UserUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -24955,6 +25389,8 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -25075,6 +25511,8 @@ export type UserUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -25184,6 +25622,8 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -25293,6 +25733,8 @@ export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -25402,6 +25844,8 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -25516,6 +25960,8 @@ export type UserCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -25625,6 +26071,8 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOver
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -25750,6 +26198,8 @@ export type UserUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -25859,6 +26309,8 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -25979,6 +26431,8 @@ export type UserUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -26088,6 +26542,8 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOver
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -26197,6 +26653,8 @@ export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -26306,6 +26764,8 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -26420,6 +26880,8 @@ export type UserCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -26529,6 +26991,8 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -26654,6 +27118,8 @@ export type UserUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -26763,6 +27229,8 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -26883,6 +27351,8 @@ export type UserUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -26992,6 +27462,8 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -27101,6 +27573,8 @@ export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -27210,6 +27684,8 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -27335,6 +27811,8 @@ export type UserUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -27444,6 +27922,8 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -27553,6 +28033,8 @@ export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -27662,6 +28144,8 @@ export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -27776,6 +28260,8 @@ export type UserCreateWithoutApprovedByUserPayrollPaymentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
@@ -27885,6 +28371,8 @@ export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserPayrollPaymentsInput = {
@@ -28010,6 +28498,8 @@ export type UserUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -28119,6 +28609,8 @@ export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserPayrollPaymentsInput = {
@@ -28239,6 +28731,8 @@ export type UserUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
@@ -28348,6 +28842,8 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -28457,6 +28953,8 @@ export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -28566,6 +29064,8 @@ export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -28691,6 +29191,8 @@ export type UserUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -28800,6 +29302,8 @@ export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInp
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -28909,6 +29413,8 @@ export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -29018,6 +29524,8 @@ export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -29132,6 +29640,8 @@ export type UserCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -29241,6 +29751,8 @@ export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -29355,6 +29867,8 @@ export type UserCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -29464,6 +29978,8 @@ export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -29578,6 +30094,8 @@ export type UserCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -29687,6 +30205,8 @@ export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -29812,6 +30332,8 @@ export type UserUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -29921,6 +30443,8 @@ export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -30041,6 +30565,8 @@ export type UserUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -30150,6 +30676,8 @@ export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -30270,6 +30798,8 @@ export type UserUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -30379,6 +30909,8 @@ export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -30499,6 +31031,8 @@ export type UserUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -30608,6 +31142,8 @@ export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
@@ -30717,6 +31253,8 @@ export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
@@ -30826,6 +31364,8 @@ export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserNisClassZRatesInput = {
@@ -30940,6 +31480,8 @@ export type UserCreateWithoutUpdatedByUserNisClassZRatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
@@ -31049,6 +31591,8 @@ export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserNisClassZRatesInput = {
@@ -31174,6 +31718,8 @@ export type UserUpdateWithoutCreatedByUserNisClassZRatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
@@ -31283,6 +31829,8 @@ export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserNisClassZRatesInput = {
@@ -31403,6 +31951,8 @@ export type UserUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
@@ -31512,6 +32062,8 @@ export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -31621,6 +32173,8 @@ export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -31730,6 +32284,8 @@ export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -31855,6 +32411,8 @@ export type UserUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -31964,6 +32522,8 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedGratuitySettlementsInput = {
@@ -32073,6 +32633,8 @@ export type UserCreateWithoutApprovedGratuitySettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
@@ -32182,6 +32744,8 @@ export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedGratuitySettlementsInput = {
@@ -32296,6 +32860,8 @@ export type UserCreateWithoutVoidedGratuitySettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
@@ -32405,6 +32971,8 @@ export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVoidedGratuitySettlementsInput = {
@@ -32519,6 +33087,8 @@ export type UserCreateWithoutRemittedGratuityTaxSettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
@@ -32628,6 +33198,8 @@ export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRemittedGratuityTaxSettlementsInput = {
@@ -32753,6 +33325,8 @@ export type UserUpdateWithoutApprovedGratuitySettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
@@ -32862,6 +33436,8 @@ export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutVoidedGratuitySettlementsInput = {
@@ -32982,6 +33558,8 @@ export type UserUpdateWithoutVoidedGratuitySettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
@@ -33091,6 +33669,8 @@ export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutRemittedGratuityTaxSettlementsInput = {
@@ -33211,6 +33791,8 @@ export type UserUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
@@ -33320,6 +33902,8 @@ export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPostedGratuityAccrualsInput = {
@@ -33429,6 +34013,8 @@ export type UserCreateWithoutPostedGratuityAccrualsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
@@ -33538,6 +34124,8 @@ export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostedGratuityAccrualsInput = {
@@ -33663,6 +34251,8 @@ export type UserUpdateWithoutPostedGratuityAccrualsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
@@ -33772,6 +34362,8 @@ export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
@@ -33881,6 +34473,8 @@ export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
@@ -33990,6 +34584,8 @@ export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayrollPeriodsInput = {
@@ -34115,6 +34711,8 @@ export type UserUpdateWithoutCreatedByPayrollPeriodsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
@@ -34224,6 +34822,8 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -34333,6 +34933,8 @@ export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -34442,6 +35044,8 @@ export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -34556,6 +35160,8 @@ export type UserCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -34665,6 +35271,8 @@ export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -34790,6 +35398,8 @@ export type UserUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -34899,6 +35509,8 @@ export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -35019,6 +35631,8 @@ export type UserUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -35128,6 +35742,8 @@ export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedByPayRunsInput = {
@@ -35237,6 +35853,8 @@ export type UserCreateWithoutApprovedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
@@ -35346,6 +35964,8 @@ export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByPayRunsInput = {
@@ -35460,6 +36080,8 @@ export type UserCreateWithoutPostedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
@@ -35569,6 +36191,8 @@ export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostedByPayRunsInput = {
@@ -35683,6 +36307,8 @@ export type UserCreateWithoutCreatedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
@@ -35792,6 +36418,8 @@ export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayRunsInput = {
@@ -35917,6 +36545,8 @@ export type UserUpdateWithoutApprovedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
@@ -36026,6 +36656,8 @@ export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPostedByPayRunsInput = {
@@ -36146,6 +36778,8 @@ export type UserUpdateWithoutPostedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
@@ -36255,6 +36889,8 @@ export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByPayRunsInput = {
@@ -36375,6 +37011,8 @@ export type UserUpdateWithoutCreatedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
@@ -36484,6 +37122,8 @@ export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutExcludedByUserPayslipsInput = {
@@ -36593,6 +37233,8 @@ export type UserCreateWithoutExcludedByUserPayslipsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
@@ -36702,6 +37344,8 @@ export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutExcludedByUserPayslipsInput = {
@@ -36816,6 +37460,8 @@ export type UserCreateWithoutReleasedByPayslipsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
@@ -36925,6 +37571,8 @@ export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReleasedByPayslipsInput = {
@@ -37050,6 +37698,8 @@ export type UserUpdateWithoutExcludedByUserPayslipsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
@@ -37159,6 +37809,8 @@ export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReleasedByPayslipsInput = {
@@ -37279,6 +37931,8 @@ export type UserUpdateWithoutReleasedByPayslipsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
@@ -37388,6 +38042,8 @@ export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
@@ -37497,6 +38153,8 @@ export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
@@ -37606,6 +38264,8 @@ export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayrollLineItemsInput = {
@@ -37731,6 +38391,8 @@ export type UserUpdateWithoutCreatedByPayrollLineItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
@@ -37840,6 +38502,8 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
@@ -37949,6 +38613,8 @@ export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
@@ -38058,6 +38724,8 @@ export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedPayrollRecurringItemsInput = {
@@ -38183,6 +38851,8 @@ export type UserUpdateWithoutCreatedPayrollRecurringItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
@@ -38292,6 +38962,8 @@ export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -38401,6 +39073,8 @@ export type UserCreateWithoutNotificationsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -38510,6 +39184,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -38635,6 +39311,8 @@ export type UserUpdateWithoutNotificationsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -38744,6 +39422,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
@@ -38853,6 +39533,8 @@ export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
@@ -38962,6 +39644,8 @@ export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRecipientUserEmailDeliverysInput = {
@@ -39087,6 +39771,8 @@ export type UserUpdateWithoutRecipientUserEmailDeliverysInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
@@ -39196,6 +39882,8 @@ export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuditEventsInput = {
@@ -39305,6 +39993,8 @@ export type UserCreateWithoutAuditEventsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditEventsInput = {
@@ -39414,6 +40104,8 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditEventsInput = {
@@ -39539,6 +40231,8 @@ export type UserUpdateWithoutAuditEventsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditEventsInput = {
@@ -39648,6 +40342,8 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedAssetAssignmentsInput = {
@@ -39757,6 +40453,8 @@ export type UserCreateWithoutAssignedAssetAssignmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
@@ -39866,6 +40564,8 @@ export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedAssetAssignmentsInput = {
@@ -39980,6 +40680,8 @@ export type UserCreateWithoutAcknowledgedAssetAssignmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
@@ -40089,6 +40791,8 @@ export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAcknowledgedAssetAssignmentsInput = {
@@ -40214,6 +40918,8 @@ export type UserUpdateWithoutAssignedAssetAssignmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
@@ -40323,6 +41029,8 @@ export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAcknowledgedAssetAssignmentsInput = {
@@ -40443,6 +41151,8 @@ export type UserUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
@@ -40552,6 +41262,8 @@ export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReportedAssetEssReportsInput = {
@@ -40661,6 +41373,8 @@ export type UserCreateWithoutReportedAssetEssReportsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
@@ -40770,6 +41484,8 @@ export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportedAssetEssReportsInput = {
@@ -40895,6 +41611,8 @@ export type UserUpdateWithoutReportedAssetEssReportsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
@@ -41004,6 +41722,8 @@ export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedAssetDocumentsInput = {
@@ -41113,6 +41833,8 @@ export type UserCreateWithoutUploadedAssetDocumentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
@@ -41222,6 +41944,8 @@ export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedAssetDocumentsInput = {
@@ -41347,6 +42071,8 @@ export type UserUpdateWithoutUploadedAssetDocumentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
@@ -41456,6 +42182,8 @@ export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -41565,6 +42293,8 @@ export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -41674,6 +42404,8 @@ export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedAssetVerificationCampaignsInput = {
@@ -41788,6 +42520,8 @@ export type UserCreateWithoutClosedAssetVerificationCampaignsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
@@ -41897,6 +42631,8 @@ export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutClosedAssetVerificationCampaignsInput = {
@@ -42022,6 +42758,8 @@ export type UserUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -42131,6 +42869,8 @@ export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutClosedAssetVerificationCampaignsInput = {
@@ -42251,6 +42991,8 @@ export type UserUpdateWithoutClosedAssetVerificationCampaignsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
@@ -42360,6 +43102,8 @@ export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutObservedAssetVerificationLinesInput = {
@@ -42469,6 +43213,8 @@ export type UserCreateWithoutObservedAssetVerificationLinesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
@@ -42578,6 +43324,8 @@ export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutObservedAssetVerificationLinesInput = {
@@ -42692,6 +43440,8 @@ export type UserCreateWithoutReconciledAssetVerificationLinesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
@@ -42801,6 +43551,8 @@ export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
   authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReconciledAssetVerificationLinesInput = {
@@ -42926,6 +43678,8 @@ export type UserUpdateWithoutObservedAssetVerificationLinesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
@@ -43035,6 +43789,8 @@ export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReconciledAssetVerificationLinesInput = {
@@ -43155,6 +43911,8 @@ export type UserUpdateWithoutReconciledAssetVerificationLinesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
@@ -43264,6 +44022,928 @@ export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAssetAccessGrantsInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAssetAccessGrantsInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAssetAccessGrantsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssetAccessGrantsInput, Prisma.UserUncheckedCreateWithoutAssetAccessGrantsInput>
+}
+
+export type UserUpsertWithoutAssetAccessGrantsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssetAccessGrantsInput, Prisma.UserUncheckedUpdateWithoutAssetAccessGrantsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssetAccessGrantsInput, Prisma.UserUncheckedCreateWithoutAssetAccessGrantsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssetAccessGrantsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssetAccessGrantsInput, Prisma.UserUncheckedUpdateWithoutAssetAccessGrantsInput>
+}
+
+export type UserUpdateWithoutAssetAccessGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssetAccessGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAssetGroupMembershipsInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAssetGroupMembershipsInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAssetGroupMembershipsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssetGroupMembershipsInput, Prisma.UserUncheckedCreateWithoutAssetGroupMembershipsInput>
+}
+
+export type UserUpsertWithoutAssetGroupMembershipsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssetGroupMembershipsInput, Prisma.UserUncheckedUpdateWithoutAssetGroupMembershipsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssetGroupMembershipsInput, Prisma.UserUncheckedCreateWithoutAssetGroupMembershipsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssetGroupMembershipsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssetGroupMembershipsInput, Prisma.UserUncheckedUpdateWithoutAssetGroupMembershipsInput>
+}
+
+export type UserUpdateWithoutAssetGroupMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssetGroupMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -43394,6 +45074,8 @@ export type UserUpdateWithoutOrganizationInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -43503,6 +45185,8 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
   authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -43620,6 +45304,8 @@ export type UserCountOutputType = {
   mfaRecoveryCodes: number
   authTokens: number
   issuedAuthTokens: number
+  assetAccessGrants: number
+  assetGroupMemberships: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -43711,6 +45397,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   mfaRecoveryCodes?: boolean | UserCountOutputTypeCountMfaRecoveryCodesArgs
   authTokens?: boolean | UserCountOutputTypeCountAuthTokensArgs
   issuedAuthTokens?: boolean | UserCountOutputTypeCountIssuedAuthTokensArgs
+  assetAccessGrants?: boolean | UserCountOutputTypeCountAssetAccessGrantsArgs
+  assetGroupMemberships?: boolean | UserCountOutputTypeCountAssetGroupMembershipsArgs
 }
 
 /**
@@ -44339,6 +46027,20 @@ export type UserCountOutputTypeCountIssuedAuthTokensArgs<ExtArgs extends runtime
   where?: Prisma.UserAuthTokenWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssetAccessGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetAccessGrantWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssetGroupMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetGroupMemberWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -44450,6 +46152,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   mfaRecoveryCodes?: boolean | Prisma.User$mfaRecoveryCodesArgs<ExtArgs>
   authTokens?: boolean | Prisma.User$authTokensArgs<ExtArgs>
   issuedAuthTokens?: boolean | Prisma.User$issuedAuthTokensArgs<ExtArgs>
+  assetAccessGrants?: boolean | Prisma.User$assetAccessGrantsArgs<ExtArgs>
+  assetGroupMemberships?: boolean | Prisma.User$assetGroupMembershipsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -44615,6 +46319,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   mfaRecoveryCodes?: boolean | Prisma.User$mfaRecoveryCodesArgs<ExtArgs>
   authTokens?: boolean | Prisma.User$authTokensArgs<ExtArgs>
   issuedAuthTokens?: boolean | Prisma.User$issuedAuthTokensArgs<ExtArgs>
+  assetAccessGrants?: boolean | Prisma.User$assetAccessGrantsArgs<ExtArgs>
+  assetGroupMemberships?: boolean | Prisma.User$assetGroupMembershipsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -44719,6 +46425,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     mfaRecoveryCodes: Prisma.$UserMfaRecoveryCodePayload<ExtArgs>[]
     authTokens: Prisma.$UserAuthTokenPayload<ExtArgs>[]
     issuedAuthTokens: Prisma.$UserAuthTokenPayload<ExtArgs>[]
+    assetAccessGrants: Prisma.$AssetAccessGrantPayload<ExtArgs>[]
+    assetGroupMemberships: Prisma.$AssetGroupMemberPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -45228,6 +46936,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   mfaRecoveryCodes<T extends Prisma.User$mfaRecoveryCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mfaRecoveryCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserMfaRecoveryCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   authTokens<T extends Prisma.User$authTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserAuthTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   issuedAuthTokens<T extends Prisma.User$issuedAuthTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$issuedAuthTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserAuthTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assetAccessGrants<T extends Prisma.User$assetAccessGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assetAccessGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetAccessGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assetGroupMemberships<T extends Prisma.User$assetGroupMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assetGroupMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetGroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -47805,6 +49515,54 @@ export type User$issuedAuthTokensArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.UserAuthTokenScalarFieldEnum | Prisma.UserAuthTokenScalarFieldEnum[]
+}
+
+/**
+ * User.assetAccessGrants
+ */
+export type User$assetAccessGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetAccessGrant
+   */
+  select?: Prisma.AssetAccessGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetAccessGrant
+   */
+  omit?: Prisma.AssetAccessGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetAccessGrantInclude<ExtArgs> | null
+  where?: Prisma.AssetAccessGrantWhereInput
+  orderBy?: Prisma.AssetAccessGrantOrderByWithRelationInput | Prisma.AssetAccessGrantOrderByWithRelationInput[]
+  cursor?: Prisma.AssetAccessGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetAccessGrantScalarFieldEnum | Prisma.AssetAccessGrantScalarFieldEnum[]
+}
+
+/**
+ * User.assetGroupMemberships
+ */
+export type User$assetGroupMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetGroupMember
+   */
+  select?: Prisma.AssetGroupMemberSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetGroupMember
+   */
+  omit?: Prisma.AssetGroupMemberOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetGroupMemberInclude<ExtArgs> | null
+  where?: Prisma.AssetGroupMemberWhereInput
+  orderBy?: Prisma.AssetGroupMemberOrderByWithRelationInput | Prisma.AssetGroupMemberOrderByWithRelationInput[]
+  cursor?: Prisma.AssetGroupMemberWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetGroupMemberScalarFieldEnum | Prisma.AssetGroupMemberScalarFieldEnum[]
 }
 
 /**

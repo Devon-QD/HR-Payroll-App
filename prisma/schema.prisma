@@ -756,6 +756,9 @@ model Organization {
   appraisalTemplates    AppraisalTemplate[]
   appraisalRounds       AppraisalRound[]
   positionJobDescriptionFiles PositionJobDescriptionFile[]
+  assetAccessGrants     AssetAccessGrant[]
+  assetManagementGroups AssetManagementGroup[]
+  assetCategoryDefinitions AssetCategoryDefinition[]
 
   @@index([status])
   @@map("organizations")
@@ -899,6 +902,8 @@ model User {
   mfaRecoveryCodes                                 UserMfaRecoveryCode[]
   authTokens                                       UserAuthToken[]                    @relation("UserAuthTokenOwner")
   issuedAuthTokens                                 UserAuthToken[]                    @relation("UserAuthTokenIssuer")
+  assetAccessGrants AssetAccessGrant[] @relation("AssetAccessGrantSubject")
+  assetGroupMemberships AssetGroupMember[] @relation("AssetGroupMemberUser")
 
   @@index([organizationId, status])
   @@map("users")
@@ -1043,6 +1048,7 @@ model Role {
   organization Organization?    @relation(fields: [organizationId], references: [id])
   users        UserRole[]
   permissions  RolePermission[]
+  assetAccessGrants AssetAccessGrant[]
 
   @@unique([organizationId, code])
   @@map("roles")
@@ -5096,6 +5102,11 @@ model Asset {
   locationId           String?
   /// Parent in a kit (e.g. desktop). Children point here (e.g. monitor).
   parentAssetId        String?
+  /// Configurable category (slice 1b). Null for assets registered before
+  /// categories were set up; `category` (enum) stays in step for them.
+  categoryDefinitionId String?
+  /// Category-specific values, validated against AssetFieldDefinition.
+  attributes           Json?
   archivedAt           DateTime?
   createdAt            DateTime       @default(now())
   updatedAt            DateTime       @updatedAt
@@ -5109,6 +5120,7 @@ model Asset {
   documents        AssetDocument[]
   essReports       AssetEssReport[]
   verificationLines AssetVerificationLine[]
+  categoryDefinition AssetCategoryDefinition? @relation(fields: [categoryDefinitionId], references: [id], onDelete: Restrict)
 
   @@unique([organizationId, assetNumber])
   @@unique([organizationId, serialNumber])
@@ -5122,6 +5134,7 @@ model Asset {
   @@index([assignedEmployeeId])
   @@index([locationId])
   @@index([parentAssetId])
+  @@index([categoryDefinitionId])
   @@map("assets")
   @@schema("assets")
 }
@@ -6355,6 +6368,60 @@ model RecordComment {
 /// Asset register counts at the start of each month (first scheduler run of
 /// the month), so the Assets tiles can show the change since then. Written
 /// once per organisation and month; never updated.
+/// Scoped asset access (asset platform slice 1a). Gives one user, or every
+/// holder of one role, a set of asset actions limited to some categories
+/// and/or locations. Evaluated server-side by
+/// src/modules/assets/authz/asset-scope.ts: deny by default; every scope
+/// condition within a grant must match; separate grants add up per action.
+/// Revoked, not deleted, so the history stays (audit events mirror changes).
+model AssetAccessGrant {
+  id                   String    @id @default(cuid())
+  organizationId       String
+  /// Subject: exactly one of userId / roleId / memberGroupId (CHECK constraint).
+  userId               String?
+  roleId               String?
+  /// Subject: everyone who is an active member of this management group.
+  memberGroupId        String?
+  /// Action codes from ASSET_ACTIONS (asset-actions.ts).
+  actions              String[]
+  /// True only for a grant that deliberately covers every category and
+  /// location. A grant with empty scope lists and this false matches nothing.
+  organisationWide     Boolean   @default(false)
+  /// Category codes (today the AssetCategory enum values). Empty = any.
+  categoryCodes        String[]
+  /// Location ids. Empty = any; non-empty never matches an asset with no location.
+  locationIds          String[]
+  /// Management group ids. Empty = any. An asset's group comes from its
+  /// category definition (or, before it has one, its legacy category).
+  managementGroupIds   String[]  @default([])
+  effectiveFrom        DateTime  @default(now())
+  effectiveUntil       DateTime?
+  reason               String?
+  /// Delegation: a child grant is never wider and never outlives its parent.
+  delegatedFromGrantId String?
+  createdByUserId      String?
+  revokedAt            DateTime?
+  revokedByUserId      String?
+  revokeReason         String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user          User?              @relation("AssetAccessGrantSubject", fields: [userId], references: [id], onDelete: Cascade)
+  role          Role?              @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  memberGroup   AssetManagementGroup? @relation(fields: [memberGroupId], references: [id], onDelete: Cascade)
+  delegatedFrom AssetAccessGrant?  @relation("AssetAccessGrantDelegation", fields: [delegatedFromGrantId], references: [id], onDelete: Restrict)
+  delegations   AssetAccessGrant[] @relation("AssetAccessGrantDelegation")
+
+  @@index([organizationId, revokedAt])
+  @@index([userId, revokedAt])
+  @@index([roleId, revokedAt])
+  @@index([memberGroupId, revokedAt])
+  @@index([delegatedFromGrantId])
+  @@map("asset_access_grants")
+  @@schema("assets")
+}
+
 model AssetCountSnapshot {
   id             String   @id @default(cuid())
   organizationId String
@@ -6819,4 +6886,111 @@ model PositionJobDescriptionFile {
   @@index([storedFileId])
   @@map("position_job_description_files")
   @@schema("hr")
+}
+
+/// Asset management group (slice 1b): the team that looks after a family of
+/// assets (ICT, Furniture, Fleet…). Membership alone grants nothing; a group
+/// is a subject for access grants and a scope dimension.
+model AssetManagementGroup {
+  id             String    @id @default(cuid())
+  organizationId String
+  code           String
+  name           String
+  description    String?
+  isActive       Boolean   @default(true)
+  sortOrder      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      AssetGroupMember[]
+  categories   AssetCategoryDefinition[]
+  grants       AssetAccessGrant[]
+
+  @@unique([organizationId, code])
+  @@map("asset_management_groups")
+  @@schema("assets")
+}
+
+/// A person in a management group over a period. Ended, never deleted.
+model AssetGroupMember {
+  id              String    @id @default(cuid())
+  groupId         String
+  userId          String
+  /// PRIMARY | ALTERNATE | OFFICER | VIEWER (asset-groups.ts).
+  memberRole      String    @default("OFFICER")
+  effectiveFrom   DateTime  @default(now())
+  effectiveUntil  DateTime?
+  createdByUserId String?
+  endedAt         DateTime?
+  endedByUserId   String?
+  endReason       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  group AssetManagementGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User                 @relation("AssetGroupMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, endedAt])
+  @@index([userId, endedAt])
+  @@map("asset_group_members")
+  @@schema("assets")
+}
+
+/// Configurable asset category (slice 1b), a tree. Retired, never deleted.
+model AssetCategoryDefinition {
+  id                String         @id @default(cuid())
+  organizationId    String
+  code              String
+  name              String
+  description       String?
+  parentId          String?
+  /// Owning group. Null = not yet decided (only organisation-wide or
+  /// category grants reach these assets).
+  managementGroupId String?
+  /// The built-in category this one corresponds to. Assets registered before
+  /// categories existed belong to the definition with their legacy category.
+  legacyCategory    AssetCategory?
+  isActive          Boolean        @default(true)
+  sortOrder         Int            @default(0)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  organization    Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  parent          AssetCategoryDefinition?  @relation("AssetCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children        AssetCategoryDefinition[] @relation("AssetCategoryTree")
+  managementGroup AssetManagementGroup?     @relation(fields: [managementGroupId], references: [id], onDelete: Restrict)
+  fields          AssetFieldDefinition[]
+  assets          Asset[]
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, legacyCategory])
+  @@index([parentId])
+  @@index([managementGroupId])
+  @@map("asset_category_definitions")
+  @@schema("assets")
+}
+
+/// A category-specific field. Children inherit their ancestors' fields.
+model AssetFieldDefinition {
+  id                   String   @id @default(cuid())
+  categoryDefinitionId String
+  /// Stable key in Asset.attributes (lowercase, digits, underscore).
+  key                  String
+  label                String
+  /// TEXT | NUMBER | DATE | SELECT | BOOLEAN (asset-fields.ts).
+  fieldType            String   @default("TEXT")
+  required             Boolean  @default(false)
+  options              String[]
+  helpText             String?
+  isActive             Boolean  @default(true)
+  sortOrder            Int      @default(0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  category AssetCategoryDefinition @relation(fields: [categoryDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryDefinitionId, key])
+  @@map("asset_field_definitions")
+  @@schema("assets")
 }

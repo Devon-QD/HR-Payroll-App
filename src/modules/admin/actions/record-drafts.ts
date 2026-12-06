@@ -19,6 +19,7 @@ import {
   payloadToFormData,
 } from "@/src/modules/admin/lib/record-drafts";
 import { createAsset } from "@/src/modules/assets/actions/manage-asset";
+import { checkSubmittedCategoryValues } from "@/src/modules/assets/data/get-asset-categories";
 import { bulkReceiveAssets } from "@/src/modules/assets/actions/pair-and-bulk";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getUserCapabilities, requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -72,7 +73,21 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
   const payload = formDataToPayload(formData.entries());
   delete payload.draftKind;
   const fieldErrors = requiredFieldErrors(kind, payload);
-  if (Object.keys(fieldErrors).length) return { status: "error", message: "Check the highlighted fields.", fieldErrors };
+  if (kind === "ASSET" && !isBulkReceiveDraft(payload)) {
+    // Configured category values are checked now, not first at approval.
+    Object.assign(
+      fieldErrors,
+      await checkSubmittedCategoryValues(organizationId, (name) => draftValue(payload, name)),
+    );
+  }
+  if (Object.keys(fieldErrors).length) {
+    const first = Object.values(fieldErrors)[0];
+    return {
+      status: "error",
+      message: Object.keys(fieldErrors).length === 1 && first ? first : "Check the highlighted fields.",
+      fieldErrors,
+    };
+  }
 
   const title = draftTitle(kind, payload);
   const draftId = typeof formData.get("draftId") === "string" ? String(formData.get("draftId")) : "";

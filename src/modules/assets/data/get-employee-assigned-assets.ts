@@ -50,9 +50,14 @@ const employeeAssignedAssetSelect = {
  *
  * Safe for server component props or a thin server action wrapping this query.
  */
+/**
+ * `scope` limits the rows to a viewer's asset access. Leave it out only for
+ * custody-obligation checks (offboarding clearance must see every open item).
+ */
 export async function getEmployeeAssignedAssets(
   employeeId: string,
   organizationId?: string | null,
+  scope: Prisma.AssetWhereInput = {},
 ): Promise<EmployeeAssignedAsset[]> {
   if (!employeeId) {
     return [];
@@ -65,6 +70,7 @@ export async function getEmployeeAssignedAssets(
 
   const rows = await prisma.asset.findMany({
     where: {
+      AND: [scope],
       organizationId: orgId,
       archivedAt: null,
       assignedEmployeeId: employeeId,

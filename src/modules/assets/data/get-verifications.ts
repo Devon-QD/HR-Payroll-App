@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { assetWhereFor } from "@/src/modules/assets/authz/get-asset-access";
 import type {
   AssetCategory,
   AssetCondition,
@@ -214,7 +215,7 @@ export const getAssetScanCard = cache(async function getAssetScanCard(
   if (!organizationId) return null;
 
   const asset = await prisma.asset.findFirst({
-    where: { id, organizationId, archivedAt: null },
+    where: { AND: [{ id, organizationId, archivedAt: null }, await assetWhereFor("view")] },
     select: {
       id: true,
       assetNumber: true,

@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import { AssetDetailView } from "@/src/modules/assets/components/asset-detail-view";
 import { resolveAssetDetailSection } from "@/src/modules/assets/lib/asset-detail-sections";
 import { getAssetDocuments } from "@/src/modules/assets/data/get-asset-documents";
+import { getAssetCategoryDisplay } from "@/src/modules/assets/data/get-asset-categories";
 import {
   getAssetAssignOptions,
   getAssetById,
   getPairableChildAssets,
 } from "@/src/modules/assets/data/get-assets";
-import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
+import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -41,17 +42,15 @@ export default async function AssetDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ section?: string; tab?: string }>;
 }) {
-  const capabilities = await requireAssetsViewAccess();
+  const access = await requireAssetAccess("view");
+  const { capabilities } = access;
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const initialSection = resolveAssetDetailSection(query.section ?? query.tab);
-  const canManage = capabilities.can("assets.manage");
 
   const organizationId = await getSessionOrganizationId();
-  const [asset, documents, options, pairableChildren, comments] = await Promise.all([
+  const [asset, documents, comments] = await Promise.all([
     getAssetById(id),
     getAssetDocuments(id),
-    canManage ? getAssetAssignOptions() : Promise.resolve(null),
-    canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     organizationId
       ? getRecordComments(organizationId, "ASSET", id, {
           userId: capabilities.userId,
@@ -65,6 +64,14 @@ export default async function AssetDetailPage({
     notFound();
   }
 
+  // Management controls follow this asset's scope; each action re-checks.
+  const canManage = access.canOn("edit", asset);
+  const [options, pairableChildren, categoryDisplay] = await Promise.all([
+    canManage ? getAssetAssignOptions() : Promise.resolve(null),
+    canManage ? getPairableChildAssets(id) : Promise.resolve([]),
+    getAssetCategoryDisplay(access.organizationId, asset),
+  ]);
+
   return (
     <>
       <BreadcrumbRecordName href={`/assets/${asset.id}`} name={asset.assetNumber} />
@@ -75,6 +82,7 @@ export default async function AssetDetailPage({
         options={options}
         pairableChildren={pairableChildren}
         initialSection={initialSection}
+        categoryDisplay={categoryDisplay}
       />
       {comments ? (
         <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">

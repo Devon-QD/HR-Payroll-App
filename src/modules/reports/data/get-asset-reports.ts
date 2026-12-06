@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { assetWhereFor } from "@/src/modules/assets/authz/get-asset-access";
 import type {
   AssetCategory,
   AssetCondition,
@@ -374,6 +375,7 @@ export async function getAssetRegisterReport(input?: {
   const and: Prisma.AssetWhereInput[] = [
     { organizationId },
     { archivedAt: null },
+    await assetWhereFor("report"),
   ];
 
   if (category) {
@@ -422,6 +424,7 @@ export async function getAssetUnassignedReport(): Promise<AssetUnassignedReport>
 
   const available = await prisma.asset.findMany({
     where: {
+      AND: [await assetWhereFor("report")],
       organizationId,
       archivedAt: null,
       status: "AVAILABLE",
@@ -466,10 +469,15 @@ export async function getAssetWarrantyReport(input?: {
 
   const allWithWarranty = await prisma.asset.findMany({
     where: {
-      organizationId,
-      archivedAt: null,
-      warrantyEndsOn: { not: null },
-      ...assetHolderTypeWhere(holderType),
+      AND: [
+        {
+          organizationId,
+          archivedAt: null,
+          warrantyEndsOn: { not: null },
+          ...assetHolderTypeWhere(holderType),
+        },
+        await assetWhereFor("report"),
+      ],
     },
     orderBy: [{ warrantyEndsOn: "asc" }, { assetNumber: "asc" }],
     select: registerSelect,
@@ -559,8 +567,10 @@ export async function getAssetOutstandingReturnsReport(input?: {
   const now = new Date();
   const soonCutoff = warrantyFilterCutoff(14, startOfToday());
 
+  const reportScope = await assetWhereFor("report");
   const assignments = await prisma.assetAssignment.findMany({
     where: {
+      AND: [{ asset: reportScope }],
       organizationId,
       returnedAt: null,
       asset: { archivedAt: null },

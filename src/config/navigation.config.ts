@@ -200,7 +200,9 @@ export const navigationConfig: NavSection[] = [
         href: "/assets",
         icon: Package,
         module: "assets",
-        anyOf: ["assets.view", "assets.manage"],
+        // assets.scoped_view: client-only marker for users whose asset access
+        // comes from scoped grants (see getScopedAssetNavPermissions).
+        anyOf: ["assets.view", "assets.manage", "assets.scoped_view"],
       },
       {
         title: "Reports",

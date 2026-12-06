@@ -3,6 +3,7 @@ import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { assetWhereFor } from "@/src/modules/assets/authz/get-asset-access";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
 import { WARRANTY_EXPIRING_SOON_DAYS } from "@/src/modules/assets/lib/asset-attention-rules";
 import {
@@ -84,10 +85,14 @@ export const getAssetAttentionMetrics = cache(
       return EMPTY_METRICS;
     }
 
+    // Viewer's asset scope, wrapped in AND so it never collides with the
+    // OR keys of the attention / warranty filters spread in below.
+    const scope = await assetWhereFor("view");
     const base = {
       organizationId,
       archivedAt: null,
-    } as const;
+      AND: [scope],
+    } satisfies Prisma.AssetWhereInput;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -121,7 +126,7 @@ export const getAssetAttentionMetrics = cache(
             organizationId,
             returnedAt: null,
             expectedReturnAt: { not: null, lt: todayUtc },
-            asset: { archivedAt: null },
+            asset: base,
           },
         }),
       ]);
@@ -199,10 +204,14 @@ export const getAssetRegisterSummary = cache(
       return EMPTY_SUMMARY;
     }
 
+    // Viewer's asset scope, wrapped in AND so it never collides with the
+    // OR keys of the attention / warranty filters spread in below.
+    const scope = await assetWhereFor("view");
     const base = {
       organizationId,
       archivedAt: null,
-    } as const;
+      AND: [scope],
+    } satisfies Prisma.AssetWhereInput;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -242,7 +251,7 @@ export const getAssetRegisterSummary = cache(
         prisma.assetAssignment.findMany({
           where: {
             organizationId,
-            asset: { organizationId, archivedAt: null },
+            asset: base,
           },
           orderBy: [{ assignedAt: "desc" }, { createdAt: "desc" }],
           take: 5,

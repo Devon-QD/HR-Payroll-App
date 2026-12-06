@@ -158,6 +158,7 @@ export function AssetDetailView({
   isSelfService = false,
   detailBasePath = "/assets",
   initialSection = "profile",
+  categoryDisplay = null,
 }: {
   asset: AssetDetail;
   documents?: AssetDocumentRow[];
@@ -169,6 +170,8 @@ export function AssetDetailView({
   detailBasePath?: string;
   /** From `?section=` or legacy `?tab=` (overview, specs, documents, kit, history). */
   initialSection?: AssetDetailSection;
+  /** Configured category, its group and its field values (when it has one). */
+  categoryDisplay?: AssetCategoryDisplay | null;
 }) {
   const { mode } = useAssetWorkspaceMode();
   const [section, setSection] = useState<AssetDetailSection>(
@@ -354,7 +357,7 @@ export function AssetDetailView({
       title={productName}
       subtitle={[
         labelAssetEnum(asset.assetType),
-        labelAssetEnum(asset.category),
+        categoryDisplay?.categoryName ?? labelAssetEnum(asset.category),
       ].join(" · ")}
       icon={<Laptop />}
       chips={
@@ -596,6 +599,21 @@ export function AssetDetailView({
             )}
           </PropertyGroup>
 
+          {categoryDisplay && (categoryDisplay.values.length > 0 || categoryDisplay.groupName) ? (
+            <PropertyGroup
+              title={`${categoryDisplay.categoryName} details`}
+              icon={Barcode}
+              stackOnWide={workspace}
+            >
+              {categoryDisplay.groupName && !isSelfService ? (
+                <DetailItem label="Managed by" value={categoryDisplay.groupName} />
+              ) : null}
+              {categoryDisplay.values.map((item) => (
+                <DetailItem key={item.key} label={item.label} value={item.display} />
+              ))}
+            </PropertyGroup>
+          ) : null}
+
           {asset.description || (!isSelfService && asset.notes) ? (
             <PropertyGroup title="Notes" icon={StickyNote} stackOnWide={workspace}>
               <DetailItem label="Description" value={asset.description} span="full" />
@@ -720,3 +738,10 @@ export function AssetDetailView({
     </PageShell>
   );
 }
+
+/** Prepared on the server (see getAssetCategoryDisplay). */
+export type AssetCategoryDisplay = {
+  categoryName: string;
+  groupName: string | null;
+  values: Array<{ key: string; label: string; display: string }>;
+};

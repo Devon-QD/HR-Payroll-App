@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { UserRound } from "lucide-react";
@@ -59,7 +60,8 @@ export default async function AssetHolderPage({
 
   const name = `${holder.firstName} ${holder.lastName}`;
   const board = isBoardMember(holder.workforceCategory);
-  const canManage = capabilities.can("assets.manage");
+  // Assign / return controls follow assign grants; actions re-check each asset.
+  const canManage = Boolean((await getAssetAccess())?.can("assign"));
   const loaded = await loadHolderAssets(id, organizationId, canManage);
 
   const recordHref = board

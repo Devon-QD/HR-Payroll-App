@@ -1,0 +1,75 @@
+/**
+ * Guard: every file that reads asset rows must apply the asset access scope,
+ * or be listed here with the reason it may not. A new screen, report or API
+ * that queries assets directly fails this test until it is scoped (or a
+ * reviewer accepts an entry below).
+ */
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+const ROOT = join(__dirname, "../../../..");
+const SCAN_DIRS = ["app", "src", "lib"];
+
+const ASSET_READ =
+  /\b(?:prisma|tx|transaction)\.(?:asset|assetAssignment|assetDocument|assetEssReport|assetVerificationLine|assetVerificationCampaign)\.(?:find\w*|count|aggregate|groupBy)\b/;
+const SCOPE_MARKERS =
+  /assetWhereFor|access\.where\(|scopedAssetWhere|getAssetAccess|requireVerifyActor|requireVerificationAccess/;
+
+const ALLOWED_UNSCOPED: Record<string, string> = {
+  "app/me/export/route.ts": "Self-service export of the signed-in employee's own records.",
+  "src/modules/assets/actions/ess-asset-actions.ts": "Self-service on the employee's own open custody only.",
+  "src/modules/admin/actions/record-comments.ts":
+    "Existence check only; asset comments are gated by the assets.view / assets.manage permissions (organisation-wide).",
+  "src/modules/notifications/data/gone-notifications.ts": "Existence check (ids only) to hide notifications for deleted records.",
+  "src/modules/assets/data/get-asset-categories.ts":
+    "Asset count per category on the setup page (organisation-wide configure_categories only).",
+  "src/modules/assets/data/get-asset-preview.ts":
+    "Loads the asset through the scoped getAssetById first; the extra read is by that asset's id.",
+  "src/modules/assets/data/get-employee-assigned-assets.ts":
+    "Takes the scope from its caller; only offboarding clearance (people.manage) passes none, to see every open obligation.",
+  "src/modules/assets/data/get-holder-assignment-history.ts": "Requires the scope as a parameter.",
+  "src/modules/assets/lib/asset-custody.ts": "In-transaction helper called after the scoped asset check.",
+  "src/modules/assets/lib/asset-kit.ts": "In-transaction helper; callers check every kit child is in scope first.",
+  "src/modules/assets/lib/employee-open-custody.ts": "Clearance obligation count (offboarding must see every open item).",
+  "src/modules/assets/services/asset-count-snapshot.ts": "Background job (no session); organisation totals, shown only to whole-register viewers.",
+  "src/modules/assets/services/notify-asset-loan-overdue.ts": "Background job notifying organisation-wide permission holders.",
+  "src/modules/assets/services/notify-asset-warranty-expiry.ts": "Background job notifying organisation-wide permission holders.",
+  "src/modules/assets/services/notify-board-asset-returns.ts": "Background job notifying organisation-wide permission holders.",
+  "src/modules/reports/data/get-organisation-overview.ts":
+    "Organisation overview shown to executives and organisation-wide asset permission holders only.",
+};
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    if (name === "node_modules" || name.startsWith(".")) return [];
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return walk(path);
+    return /\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
+  });
+}
+
+describe("asset scope coverage", () => {
+  const files = SCAN_DIRS.flatMap((dir) => walk(join(ROOT, dir)));
+  const readers = files
+    .map((path) => ({ path: relative(ROOT, path), source: readFileSync(path, "utf8") }))
+    .filter(({ source }) => ASSET_READ.test(source));
+
+  it("finds the asset readers (sanity)", () => {
+    expect(readers.length).toBeGreaterThan(10);
+  });
+
+  it("every asset reader applies the scope or is allowlisted with a reason", () => {
+    const unscoped = readers
+      .filter(({ path, source }) => !SCOPE_MARKERS.test(source) && !(path in ALLOWED_UNSCOPED))
+      .map(({ path }) => path);
+    expect(unscoped).toEqual([]);
+  });
+
+  it("the allowlist has no stale entries", () => {
+    const readerPaths = new Set(readers.map(({ path }) => path));
+    const stale = Object.keys(ALLOWED_UNSCOPED).filter((path) => !readerPaths.has(path));
+    expect(stale).toEqual([]);
+  });
+});
