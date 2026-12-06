@@ -114,3 +114,45 @@ test("admin issues them, records the return, and sees their own TD4", async ({ b
   }
   await page.screenshot({ path: `${SHOTS}/me-td4.png`, fullPage: true }).catch(() => undefined);
 });
+
+test("a correction after issue: amend, approve, issue; the old version is superseded", async ({ browser }) => {
+  const page = await signIn(browser, ADMIN);
+  // Move one allowance off the TD4 so some issued certificates no longer match.
+  await page.goto("/payroll/settings/td4");
+  const phone = page.getByTestId("td4-pay-item").filter({ hasText: "Phone Allowance" }).first();
+  test.skip((await phone.count()) === 0, "no Phone Allowance pay item on staging");
+  await phone.locator("select").selectOption("notReported");
+  await page.getByTestId("td4-pay-items-save").click();
+  await expect(page.getByText("TD4 pay items saved.").first()).toBeVisible({ timeout: SETTLE });
+
+  await page.goto("/reports/payroll/td4?year=2026");
+  const changedRow = page.getByTestId("td4-table").first().locator("tbody tr").filter({ has: page.getByTestId("td4-cert-status").filter({ hasText: "changed" }) }).first();
+  await expect(changedRow).toBeVisible({ timeout: SETTLE });
+  await changedRow.getByTestId("td4-employee-link").click();
+  await expect(page.getByTestId("td4-amend-form")).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByTestId("td4-amend-differences")).toContainText("Gross Earnings");
+  const detailUrl = page.url();
+  await page.getByTestId("td4-amend-reason").fill("Phone allowance is not taxable income (E2E)");
+  await page.getByTestId("td4-amend-submit").click();
+  await expect(page.getByText(/Amendment drafted as version 2/).first()).toBeVisible({ timeout: SETTLE });
+
+  const approver = await signIn(browser, APPROVER);
+  await approver.goto("/reports/payroll/td4?year=2026");
+  await approver.getByTestId("td4-approve").first().click();
+  await expect(approver.getByText(/Approved 1 TD4 certificate/).first()).toBeVisible({ timeout: SETTLE });
+
+  await page.goto("/reports/payroll/td4?year=2026");
+  await page.getByTestId("td4-issue").first().click();
+  await expect(page.getByText(/Issued 1 TD4 certificate/).first()).toBeVisible({ timeout: SETTLE });
+  await page.reload();
+  await expect(page.getByTestId("td4-amended-return").first()).toBeVisible({ timeout: SETTLE });
+
+  await page.goto(detailUrl);
+  const versions = page.getByTestId("td4-certificate-version");
+  await expect(versions).toHaveCount(2, { timeout: SETTLE });
+  await expect(versions.nth(0)).toContainText("Issued");
+  await expect(versions.nth(0)).toContainText("Phone allowance is not taxable income");
+  await expect(versions.nth(0).getByTestId("td4-version-changes")).toContainText("Gross Earnings");
+  await expect(versions.nth(1)).toContainText("Superseded");
+  await page.screenshot({ path: `${SHOTS}/td4-amendment.png`, fullPage: true }).catch(() => undefined);
+});

@@ -300,3 +300,64 @@ export async function setTd4CertificateType(_previous: Td4ActionState, formData:
   revalidateTd4();
   return { status: "success", message: `Certificate type set to ${type}.` };
 }
+
+/**
+ * Amend an approved or issued certificate whose figures no longer match the
+ * TD4 (a payslip was corrected, an opening balance added, a pay item moved):
+ * a new draft version with the reason. The original stays as it is until the
+ * new version is approved and issued, then it is marked Superseded. Audited.
+ */
+export async function amendTd4Certificate(_previous: Td4ActionState, formData: FormData): Promise<Td4ActionState> {
+  const actor = await requireActor(...PREPARE);
+  if (!actor.ok) return { status: "error", message: actor.message };
+  const organizationId = await getSessionOrganizationId();
+  const year = readYear(formData);
+  const employeeId = String(formData.get("employeeId") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim().slice(0, 500);
+  if (!organizationId || !year || !employeeId) return { status: "error", message: "Choose a certificate to amend." };
+  if (reason.length < 10) return { status: "error", message: "Say why the certificate is being corrected (at least 10 characters)." };
+
+  const head = (await certificateHeads(organizationId, year)).get(employeeId);
+  if (!head || (head.status !== "APPROVED" && head.status !== "ISSUED")) {
+    return { status: "error", message: "Only an approved or issued certificate can be amended; a draft just follows the TD4." };
+  }
+  const annual = await getTd4AnnualReturn(year);
+  const record = annual.records.find((row) => row.employeeId === employeeId);
+  if (!record) return { status: "error", message: "This person is no longer on the TD4 for the year." };
+  if (head.figures && planTd4Drafts([record], new Map([[employeeId, head]])).changedAfterApproval.length === 0) {
+    return { status: "error", message: "The certificate already matches the TD4; there's nothing to amend." };
+  }
+  const blocking = annual.issues.filter((issue) => (issue.kind ?? "error") !== "warning" && (issue.employeeId === employeeId || issue.employeeId == null));
+  if (blocking.length > 0) return { status: "error", message: "Fix the things listed for this person (and the employer) first." };
+
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    const created = await tx.td4Certificate.create({
+      data: {
+        organizationId,
+        employeeId,
+        incomeYear: year,
+        version: head.version + 1,
+        certificateType: record.td4Type,
+        figures: record as unknown as Prisma.InputJsonValue,
+        preparedByUserId: actor.actor.userId,
+        amendmentReason: reason,
+      },
+      select: { id: true },
+    });
+    await recordAuditEvent(tx, {
+      userId: actor.actor.userId,
+      organizationId,
+      moduleKey: "payroll",
+      action: "CREATE",
+      entityType: "Td4Certificate",
+      entityId: created.id,
+      description: `TD4 ${year}: amendment drafted (version ${head.version + 1} replaces version ${head.version}).`,
+      oldValues: { certificateId: head.id, version: head.version, status: head.status },
+      newValues: { version: head.version + 1, reason },
+      ...metadata,
+    });
+  });
+  revalidateTd4();
+  return { status: "success", message: `Amendment drafted as version ${head.version + 1}. It needs approval, then issue it to replace version ${head.version}.` };
+}

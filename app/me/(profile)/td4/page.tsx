@@ -68,6 +68,15 @@ export default async function MyTd4Page() {
           </section>
         ))
       )}
+      {current.length > 0 && me?.workforceCategory !== "BOARD" ? (
+        <p className="text-sm text-muted-foreground">
+          Something wrong?{" "}
+          <Link href="/messages/r/new?desk=ACCOUNTS&category=PAYROLL_QUERY" className="text-primary underline-offset-4 hover:underline" data-testid="me-td4-report">
+            Tell Accounts
+          </Link>{" "}
+          which year and figure, and they&apos;ll correct it. Corrected certificates replace the old one here.
+        </p>
+      ) : null}
       {replaced.length > 0 ? (
         <p className="text-xs text-muted-foreground">
           {replaced.length} earlier {replaced.length === 1 ? "version was" : "versions were"} replaced by a corrected certificate; use the corrected one above.
