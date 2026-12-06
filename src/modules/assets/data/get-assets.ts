@@ -36,6 +36,18 @@ export type AssetRegisterFilters = {
    * an overdue open loan. Matches the register "Attention required" tile.
    */
   attentionRequiredOnly?: boolean;
+  /** Stored location within these (the caller expands a picked location to its subtree). */
+  locationIds?: string[] | null;
+  /** Assets with no stored location. */
+  locationNotSet?: boolean;
+  /** Responsible department within these (subtree expanded by the caller). */
+  departmentIds?: string[] | null;
+  /** Assets with no responsible department yet. */
+  departmentNotSet?: boolean;
+  /** Configured category within these (subtree expanded by the caller). */
+  categoryDefinitionIds?: string[] | null;
+  /** Assets not yet given a configured category. */
+  categoryNotSet?: boolean;
   /** 1-based page for the register list. Export should omit / use pageSize unbounded. */
   page?: number;
   pageSize?: number;
@@ -96,6 +108,10 @@ export type AssetRegisterRow = {
     assetNumber: string;
   } | null;
   childCount: number;
+  /** Configured category (null until the asset is classified). */
+  categoryName: string | null;
+  /** Responsible department (null until one is set). */
+  departmentName: string | null;
 };
 
 export type AssetRegisterData = {
@@ -142,6 +158,24 @@ function buildWhere(
 
   if (filters.assignedEmployeeId) {
     and.push({ assignedEmployeeId: filters.assignedEmployeeId });
+  }
+
+  if (filters.locationNotSet) {
+    and.push({ locationId: null });
+  } else if (filters.locationIds) {
+    and.push({ locationId: { in: filters.locationIds } });
+  }
+
+  if (filters.departmentNotSet) {
+    and.push({ responsibleDepartmentId: null });
+  } else if (filters.departmentIds) {
+    and.push({ responsibleDepartmentId: { in: filters.departmentIds } });
+  }
+
+  if (filters.categoryNotSet) {
+    and.push({ categoryDefinitionId: null });
+  } else if (filters.categoryDefinitionIds) {
+    and.push({ categoryDefinitionId: { in: filters.categoryDefinitionIds } });
   }
 
   if (filters.warrantyExpiredOnly) {
@@ -238,6 +272,8 @@ const assetRegisterSelect = {
   location: {
     select: { id: true, code: true, name: true },
   },
+  categoryDefinition: { select: { name: true } },
+  responsibleDepartment: { select: { name: true } },
   /** Open custody only — expectedReturnAt feeds overdue loan UI/metrics. */
   assignments: {
     where: { returnedAt: null },
@@ -291,6 +327,8 @@ function mapRegisterRow(row: {
   location: AssetRegisterRow["location"];
   parentAsset: AssetRegisterRow["parentAsset"];
   _count: { childAssets: number };
+  categoryDefinition?: { name: string } | null;
+  responsibleDepartment?: { name: string } | null;
   assignments?: Array<{
     expectedReturnAt: Date | null;
     assignmentType: string;
@@ -350,6 +388,8 @@ function mapRegisterRow(row: {
     openAssignment,
     parentAsset: row.parentAsset,
     childCount: row._count.childAssets,
+    categoryName: row.categoryDefinition?.name ?? null,
+    departmentName: row.responsibleDepartment?.name ?? null,
   };
 }
 

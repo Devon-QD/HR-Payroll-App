@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
+import { AssetSectionTabs, AssetSetupTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import {
   AddMemberForm,
@@ -54,6 +55,8 @@ export default async function AssetSetupPage() {
         title="Asset groups and categories"
         description="Groups are the teams that look after kinds of assets. Categories decide which group an asset belongs to and which extra details are asked for when it is registered."
       />
+      <AssetSectionTabs access={access} current="setup" />
+      <AssetSetupTabs access={access} current="groups" />
       <p className="mt-2 text-sm">
         <Link href="/assets/setup/classify" className="underline">
           Classify existing records

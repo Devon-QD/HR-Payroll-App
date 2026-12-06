@@ -7,6 +7,7 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 import { ENFORCED_ASSET_ACTIONS } from "@/src/modules/assets/authz/asset-actions";
+import { AssetSectionTabs, AssetSetupTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import {
   GiveAssetAccessForm,
@@ -67,6 +68,8 @@ export default async function AssetAccessPage() {
         title="Asset access"
         description="Give people or roles access to some asset categories or locations only. Holders of the Assets view or manage permission keep organisation-wide access."
       />
+      <AssetSectionTabs access={access} current="setup" />
+      <AssetSetupTabs access={access} current="access" />
 
       <section className="mt-6 space-y-3 rounded-lg border border-border/70 p-4">
         <h2 className="text-sm font-semibold">Give access</h2>

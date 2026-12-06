@@ -205,3 +205,24 @@ export async function getClassificationOverview(access: AssetAccess): Promise<Cl
     location,
   };
 }
+
+/**
+ * How many assets the viewer may edit are still waiting for a category or a
+ * responsible department: the register's review banner. Categories count
+ * only once some are set up (before that there is nothing to choose).
+ */
+export async function getClassificationCounts(
+  access: AssetAccess,
+): Promise<{ category: number; department: number }> {
+  const organizationId = access.organizationId;
+  const inScope = access.where("edit");
+  const base = { organizationId, archivedAt: null };
+  const [catalogue, department] = await Promise.all([
+    loadCategoryCatalogue(organizationId),
+    prisma.asset.count({ where: { AND: [{ ...base, responsibleDepartmentId: null }, inScope] } }),
+  ]);
+  const category = catalogue.nodes.some((n) => n.isActive)
+    ? await prisma.asset.count({ where: { AND: [{ ...base, categoryDefinitionId: null }, inScope] } })
+    : 0;
+  return { category, department };
+}

@@ -11,7 +11,7 @@ const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 
-test("tiles, then an asset opens beside the list and closes", async ({ page }) => {
+test("tabs and counts, then an asset opens over the list and closes", async ({ page }) => {
   await page.goto("/login");
   await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
   await page.locator('input[type="password"]').first().fill(PASSWORD);
@@ -19,9 +19,24 @@ test("tiles, then an asset opens beside the list and closes", async ({ page }) =
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 
   await page.goto("/assets");
-  for (const label of ["Total assets", "Assigned", "Available", "In repair", "Overdue loans"]) {
-    await expect(page.getByText(label, { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  const tabs = page.getByRole("navigation", { name: "Assets sections" }).filter({ visible: true }).first();
+  for (const label of ["Register", "Locations", "Departments", "Verification", "Setup"]) {
+    await expect(tabs.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
+  const counts = page.getByTestId("asset-count-filters").filter({ visible: true }).first();
+  for (const label of ["All", "Assigned", "Available", "In repair", "Overdue loans", "Needs attention"]) {
+    await expect(counts.getByRole("link", { name: new RegExp(`^${label} \\d+$`) })).toBeVisible();
+  }
+  // The new columns are on the register.
+  for (const header of ["Category", "Holder", "Department", "Warranty"]) {
+    await expect(page.getByRole("columnheader", { name: header, exact: true }).filter({ visible: true }).first()).toBeVisible();
+  }
+  // A count filters the list and shows as selected.
+  await counts.getByRole("link", { name: /^Assigned \d+$/ }).click();
+  await expect(page).toHaveURL(/status=ASSIGNED/);
+  await expect(
+    page.getByTestId("asset-count-filters").filter({ visible: true }).first().getByRole("link", { name: /^Assigned \d+$/ }),
+  ).toHaveAttribute("aria-current", "page");
 
   const firstRow = page.locator('a[href^="/assets?"][href*="asset="]').filter({ visible: true }).first();
   await expect(firstRow).toBeVisible();

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { AssetSectionTabs, AssetSetupTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import {
   CategorySectionForm,
@@ -36,6 +37,8 @@ export default async function ClassifyRecordsPage() {
         title="Classify records"
         description="Confirm or correct the proposed category, department and location type for records made before categories, departments and the location tree existed. Nothing changes until you confirm, and nothing already set is replaced."
       />
+      <AssetSectionTabs access={access} current="setup" />
+      <AssetSetupTabs access={access} current="classify" />
 
       <section className="mt-8 space-y-3" data-testid="classify-category-section">
         <h2 className="text-sm font-semibold">

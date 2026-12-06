@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { AssetSectionTabs } from "@/src/modules/assets/components/asset-section-tabs";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { NewLocationForm } from "@/src/modules/assets/components/asset-location-forms";
 import { getLocationDirectory, getLocationOptions } from "@/src/modules/assets/data/get-locations";
@@ -40,6 +41,7 @@ export default async function LocationsPage({
         title="Locations"
         description="Sites, buildings, floors and rooms. Renaming a room keeps its history and its QR label; a new building gets new locations."
       />
+      <AssetSectionTabs access={access} current="locations" />
 
       <form className="mt-6 flex max-w-md gap-2" role="search">
         <Input name="q" defaultValue={q} placeholder="Search names, former names, other names, codes" aria-label="Search locations" />
