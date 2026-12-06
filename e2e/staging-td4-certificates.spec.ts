@@ -101,12 +101,14 @@ test("admin issues them, records the return, and sees their own TD4", async ({ b
 
   // The admin is also a paid employee: their own TD4 is under My Profile → Pay → TD4.
   await page.goto("/me/td4");
-  await expect(page.getByTestId("me-td4")).toBeVisible({ timeout: SETTLE });
-  const mine = await page.getByTestId("me-td4-certificate").count();
+  // Scope to the page itself: a page cross-fade can briefly leave a second copy.
+  const myTd4 = page.getByRole("main").getByTestId("me-td4");
+  await expect(myTd4).toBeVisible({ timeout: SETTLE });
+  const mine = await myTd4.getByTestId("me-td4-certificate").count();
   console.log(`td4 certificates: ${approved} issued; admin sees ${mine} of their own`);
   if (mine > 0) {
-    await expect(page.getByTestId("me-td4-certificate").first()).toContainText("Gross earnings");
-    const href = await page.getByTestId("me-td4-print").first().getAttribute("href");
+    await expect(myTd4.getByTestId("me-td4-certificate").first()).toContainText("Gross earnings");
+    const href = await myTd4.getByTestId("me-td4-print").first().getAttribute("href");
     const print = await page.request.get(href!);
     expect(print.ok()).toBe(true);
   }
