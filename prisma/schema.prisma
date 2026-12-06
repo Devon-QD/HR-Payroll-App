@@ -724,6 +724,7 @@ model Organization {
   employeeTaxProfiles      EmployeeTaxProfile[]
   employeePriorEmploymentYtds EmployeePriorEmploymentYtd[]
   employeeOpeningYtdBalances  EmployeeOpeningYtdBalance[]
+  td4EmployeeYears            Td4EmployeeYear[]
   employeePayrollStatutoryOverrides EmployeePayrollStatutoryOverride[]
   employeeAnnualPayrollProjections EmployeeAnnualPayrollProjection[]
   employeeTaxYearAdjustments EmployeeTaxYearAdjustment[]
@@ -1456,6 +1457,7 @@ model Employee {
   taxProfiles    EmployeeTaxProfile[]
   priorEmploymentYtds EmployeePriorEmploymentYtd[]
   openingYtdBalances  EmployeeOpeningYtdBalance[]
+  td4EmployeeYears    Td4EmployeeYear[]
   statutoryOverrides  EmployeePayrollStatutoryOverride[]
   annualPayrollProjections EmployeeAnnualPayrollProjection[]
   taxYearAdjustments  EmployeeTaxYearAdjustment[]
@@ -4683,6 +4685,31 @@ enum PayrollComponentCategory {
   VOLUNTARY_DEDUCTION
   RECURRING_EARNING
 
+  @@schema("payroll")
+}
+
+/// TD4: per employee and income year, whether this employer paid them before
+/// their first EdgeConnect payslip (the "paid by us from" answer). Pay from a
+/// previous employer is never recorded; it is that employer's TD4.
+model Td4EmployeeYear {
+  id                    String   @id @default(cuid())
+  organizationId        String
+  employeeId            String
+  incomeYear            Int
+  /// false: TD4 covers EdgeConnect pay only (new to us, or unpaid before).
+  /// true: we paid them earlier in the year; an opening balance is needed.
+  paidBeforeEdgeConnect Boolean
+  decidedByUserId       String?
+  decidedAt             DateTime @default(now())
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, employeeId, incomeYear])
+  @@index([employeeId])
+  @@map("td4_employee_years")
   @@schema("payroll")
 }
 

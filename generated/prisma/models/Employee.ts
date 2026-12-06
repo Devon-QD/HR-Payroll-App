@@ -55,6 +55,9 @@ export type EmployeeMinAggregateOutputType = {
   hireDate: Date | null
   terminationDate: Date | null
   isArchived: boolean | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   fileFrozenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -89,6 +92,9 @@ export type EmployeeMaxAggregateOutputType = {
   hireDate: Date | null
   terminationDate: Date | null
   isArchived: boolean | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   fileFrozenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -123,6 +129,9 @@ export type EmployeeCountAggregateOutputType = {
   hireDate: number
   terminationDate: number
   isArchived: number
+  deletedAt: number
+  deletedByUserId: number
+  deleteReason: number
   fileFrozenAt: number
   createdAt: number
   updatedAt: number
@@ -159,6 +168,9 @@ export type EmployeeMinAggregateInputType = {
   hireDate?: true
   terminationDate?: true
   isArchived?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   fileFrozenAt?: true
   createdAt?: true
   updatedAt?: true
@@ -193,6 +205,9 @@ export type EmployeeMaxAggregateInputType = {
   hireDate?: true
   terminationDate?: true
   isArchived?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   fileFrozenAt?: true
   createdAt?: true
   updatedAt?: true
@@ -227,6 +242,9 @@ export type EmployeeCountAggregateInputType = {
   hireDate?: true
   terminationDate?: true
   isArchived?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   fileFrozenAt?: true
   createdAt?: true
   updatedAt?: true
@@ -334,6 +352,9 @@ export type EmployeeGroupByOutputType = {
   hireDate: Date
   terminationDate: Date | null
   isArchived: boolean
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   fileFrozenAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -389,6 +410,9 @@ export type EmployeeWhereInput = {
   hireDate?: Prisma.DateTimeFilter<"Employee"> | Date | string
   terminationDate?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   isArchived?: Prisma.BoolFilter<"Employee"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"Employee"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"Employee"> | string | null
   fileFrozenAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
@@ -403,6 +427,7 @@ export type EmployeeWhereInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileListRelationFilter
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdListRelationFilter
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceListRelationFilter
+  td4EmployeeYears?: Prisma.Td4EmployeeYearListRelationFilter
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideListRelationFilter
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionListRelationFilter
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentListRelationFilter
@@ -468,6 +493,9 @@ export type EmployeeOrderByWithRelationInput = {
   hireDate?: Prisma.SortOrder
   terminationDate?: Prisma.SortOrderInput | Prisma.SortOrder
   isArchived?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deleteReason?: Prisma.SortOrderInput | Prisma.SortOrder
   fileFrozenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -482,6 +510,7 @@ export type EmployeeOrderByWithRelationInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileOrderByRelationAggregateInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdOrderByRelationAggregateInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceOrderByRelationAggregateInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearOrderByRelationAggregateInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideOrderByRelationAggregateInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionOrderByRelationAggregateInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentOrderByRelationAggregateInput
@@ -551,6 +580,9 @@ export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   hireDate?: Prisma.DateTimeFilter<"Employee"> | Date | string
   terminationDate?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   isArchived?: Prisma.BoolFilter<"Employee"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"Employee"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"Employee"> | string | null
   fileFrozenAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
@@ -565,6 +597,7 @@ export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
   taxProfiles?: Prisma.EmployeeTaxProfileListRelationFilter
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdListRelationFilter
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceListRelationFilter
+  td4EmployeeYears?: Prisma.Td4EmployeeYearListRelationFilter
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideListRelationFilter
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionListRelationFilter
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentListRelationFilter
@@ -630,6 +663,9 @@ export type EmployeeOrderByWithAggregationInput = {
   hireDate?: Prisma.SortOrder
   terminationDate?: Prisma.SortOrderInput | Prisma.SortOrder
   isArchived?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deleteReason?: Prisma.SortOrderInput | Prisma.SortOrder
   fileFrozenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -670,6 +706,9 @@ export type EmployeeScalarWhereWithAggregatesInput = {
   hireDate?: Prisma.DateTimeWithAggregatesFilter<"Employee"> | Date | string
   terminationDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
   isArchived?: Prisma.BoolWithAggregatesFilter<"Employee"> | boolean
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableWithAggregatesFilter<"Employee"> | string | null
+  deleteReason?: Prisma.StringNullableWithAggregatesFilter<"Employee"> | string | null
   fileFrozenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Employee"> | Date | string
@@ -700,6 +739,9 @@ export type EmployeeCreateInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -714,6 +756,7 @@ export type EmployeeCreateInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -779,6 +822,9 @@ export type EmployeeUncheckedCreateInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -789,6 +835,7 @@ export type EmployeeUncheckedCreateInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -850,6 +897,9 @@ export type EmployeeUpdateInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -864,6 +914,7 @@ export type EmployeeUpdateInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -929,6 +980,9 @@ export type EmployeeUncheckedUpdateInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -939,6 +993,7 @@ export type EmployeeUncheckedUpdateInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -1004,6 +1059,9 @@ export type EmployeeCreateManyInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1034,6 +1092,9 @@ export type EmployeeUpdateManyMutationInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1068,6 +1129,9 @@ export type EmployeeUncheckedUpdateManyInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1122,6 +1186,9 @@ export type EmployeeCountOrderByAggregateInput = {
   hireDate?: Prisma.SortOrder
   terminationDate?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   fileFrozenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1156,6 +1223,9 @@ export type EmployeeMaxOrderByAggregateInput = {
   hireDate?: Prisma.SortOrder
   terminationDate?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   fileFrozenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1190,6 +1260,9 @@ export type EmployeeMinOrderByAggregateInput = {
   hireDate?: Prisma.SortOrder
   terminationDate?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   fileFrozenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1850,6 +1923,20 @@ export type EmployeeUpdateOneRequiredWithoutPayrollLineItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutPayrollLineItemsInput, Prisma.EmployeeUpdateWithoutPayrollLineItemsInput>, Prisma.EmployeeUncheckedUpdateWithoutPayrollLineItemsInput>
 }
 
+export type EmployeeCreateNestedOneWithoutTd4EmployeeYearsInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutTd4EmployeeYearsInput, Prisma.EmployeeUncheckedCreateWithoutTd4EmployeeYearsInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutTd4EmployeeYearsInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+}
+
+export type EmployeeUpdateOneRequiredWithoutTd4EmployeeYearsNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeCreateWithoutTd4EmployeeYearsInput, Prisma.EmployeeUncheckedCreateWithoutTd4EmployeeYearsInput>
+  connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutTd4EmployeeYearsInput
+  upsert?: Prisma.EmployeeUpsertWithoutTd4EmployeeYearsInput
+  connect?: Prisma.EmployeeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeUpdateToOneWithWhereWithoutTd4EmployeeYearsInput, Prisma.EmployeeUpdateWithoutTd4EmployeeYearsInput>, Prisma.EmployeeUncheckedUpdateWithoutTd4EmployeeYearsInput>
+}
+
 export type EmployeeCreateNestedOneWithoutPayrollRecurringItemsInput = {
   create?: Prisma.XOR<Prisma.EmployeeCreateWithoutPayrollRecurringItemsInput, Prisma.EmployeeUncheckedCreateWithoutPayrollRecurringItemsInput>
   connectOrCreate?: Prisma.EmployeeCreateOrConnectWithoutPayrollRecurringItemsInput
@@ -1993,6 +2080,9 @@ export type EmployeeCreateWithoutOrganizationInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2006,6 +2096,7 @@ export type EmployeeCreateWithoutOrganizationInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -2070,6 +2161,9 @@ export type EmployeeUncheckedCreateWithoutOrganizationInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2080,6 +2174,7 @@ export type EmployeeUncheckedCreateWithoutOrganizationInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2174,6 +2269,9 @@ export type EmployeeScalarWhereInput = {
   hireDate?: Prisma.DateTimeFilter<"Employee"> | Date | string
   terminationDate?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   isArchived?: Prisma.BoolFilter<"Employee"> | boolean
+  deletedAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"Employee"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"Employee"> | string | null
   fileFrozenAt?: Prisma.DateTimeNullableFilter<"Employee"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Employee"> | Date | string
@@ -2204,6 +2302,9 @@ export type EmployeeCreateWithoutUserInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2218,6 +2319,7 @@ export type EmployeeCreateWithoutUserInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -2282,6 +2384,9 @@ export type EmployeeUncheckedCreateWithoutUserInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2292,6 +2397,7 @@ export type EmployeeUncheckedCreateWithoutUserInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2368,6 +2474,9 @@ export type EmployeeUpdateWithoutUserInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2382,6 +2491,7 @@ export type EmployeeUpdateWithoutUserInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -2446,6 +2556,9 @@ export type EmployeeUncheckedUpdateWithoutUserInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2456,6 +2569,7 @@ export type EmployeeUncheckedUpdateWithoutUserInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -2516,6 +2630,9 @@ export type EmployeeCreateWithoutDepartmentInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2529,6 +2646,7 @@ export type EmployeeCreateWithoutDepartmentInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -2593,6 +2711,9 @@ export type EmployeeUncheckedCreateWithoutDepartmentInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2603,6 +2724,7 @@ export type EmployeeUncheckedCreateWithoutDepartmentInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2690,6 +2812,9 @@ export type EmployeeCreateWithoutPositionInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2703,6 +2828,7 @@ export type EmployeeCreateWithoutPositionInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -2767,6 +2893,9 @@ export type EmployeeUncheckedCreateWithoutPositionInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2777,6 +2906,7 @@ export type EmployeeUncheckedCreateWithoutPositionInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -2864,6 +2994,9 @@ export type EmployeeCreateWithoutLeaveWorkflowProfileInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2877,6 +3010,7 @@ export type EmployeeCreateWithoutLeaveWorkflowProfileInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -2941,6 +3075,9 @@ export type EmployeeUncheckedCreateWithoutLeaveWorkflowProfileInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2951,6 +3088,7 @@ export type EmployeeUncheckedCreateWithoutLeaveWorkflowProfileInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3038,6 +3176,9 @@ export type EmployeeCreateWithoutAssignmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3051,6 +3192,7 @@ export type EmployeeCreateWithoutAssignmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -3116,6 +3258,9 @@ export type EmployeeUncheckedCreateWithoutAssignmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3125,6 +3270,7 @@ export type EmployeeUncheckedCreateWithoutAssignmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3202,6 +3348,9 @@ export type EmployeeUpdateWithoutAssignmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3215,6 +3364,7 @@ export type EmployeeUpdateWithoutAssignmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -3280,6 +3430,9 @@ export type EmployeeUncheckedUpdateWithoutAssignmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3289,6 +3442,7 @@ export type EmployeeUncheckedUpdateWithoutAssignmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -3350,6 +3504,9 @@ export type EmployeeCreateWithoutLeaveBalancesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3364,6 +3521,7 @@ export type EmployeeCreateWithoutLeaveBalancesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -3428,6 +3586,9 @@ export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3438,6 +3599,7 @@ export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3514,6 +3676,9 @@ export type EmployeeUpdateWithoutLeaveBalancesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3528,6 +3693,7 @@ export type EmployeeUpdateWithoutLeaveBalancesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -3592,6 +3758,9 @@ export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3602,6 +3771,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -3662,6 +3832,9 @@ export type EmployeeCreateWithoutLeaveTransactionsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3676,6 +3849,7 @@ export type EmployeeCreateWithoutLeaveTransactionsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -3740,6 +3914,9 @@ export type EmployeeUncheckedCreateWithoutLeaveTransactionsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3750,6 +3927,7 @@ export type EmployeeUncheckedCreateWithoutLeaveTransactionsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -3826,6 +4004,9 @@ export type EmployeeUpdateWithoutLeaveTransactionsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3840,6 +4021,7 @@ export type EmployeeUpdateWithoutLeaveTransactionsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -3904,6 +4086,9 @@ export type EmployeeUncheckedUpdateWithoutLeaveTransactionsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3914,6 +4099,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveTransactionsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -3974,6 +4160,9 @@ export type EmployeeCreateWithoutLeaveRequestsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3988,6 +4177,7 @@ export type EmployeeCreateWithoutLeaveRequestsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -4052,6 +4242,9 @@ export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4062,6 +4255,7 @@ export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4138,6 +4332,9 @@ export type EmployeeUpdateWithoutLeaveRequestsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4152,6 +4349,7 @@ export type EmployeeUpdateWithoutLeaveRequestsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -4216,6 +4414,9 @@ export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4226,6 +4427,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -4286,6 +4488,9 @@ export type EmployeeCreateWithoutLeaveAcknowledgementsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4300,6 +4505,7 @@ export type EmployeeCreateWithoutLeaveAcknowledgementsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -4364,6 +4570,9 @@ export type EmployeeUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4374,6 +4583,7 @@ export type EmployeeUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4450,6 +4660,9 @@ export type EmployeeUpdateWithoutLeaveAcknowledgementsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4464,6 +4677,7 @@ export type EmployeeUpdateWithoutLeaveAcknowledgementsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -4528,6 +4742,9 @@ export type EmployeeUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4538,6 +4755,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -4598,6 +4816,9 @@ export type EmployeeCreateWithoutCorrespondencesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4612,6 +4833,7 @@ export type EmployeeCreateWithoutCorrespondencesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -4676,6 +4898,9 @@ export type EmployeeUncheckedCreateWithoutCorrespondencesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4686,6 +4911,7 @@ export type EmployeeUncheckedCreateWithoutCorrespondencesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -4762,6 +4988,9 @@ export type EmployeeUpdateWithoutCorrespondencesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4776,6 +5005,7 @@ export type EmployeeUpdateWithoutCorrespondencesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -4840,6 +5070,9 @@ export type EmployeeUncheckedUpdateWithoutCorrespondencesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4850,6 +5083,7 @@ export type EmployeeUncheckedUpdateWithoutCorrespondencesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -4910,6 +5144,9 @@ export type EmployeeCreateWithoutCredentialsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4924,6 +5161,7 @@ export type EmployeeCreateWithoutCredentialsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -4988,6 +5226,9 @@ export type EmployeeUncheckedCreateWithoutCredentialsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4998,6 +5239,7 @@ export type EmployeeUncheckedCreateWithoutCredentialsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5074,6 +5316,9 @@ export type EmployeeUpdateWithoutCredentialsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5088,6 +5333,7 @@ export type EmployeeUpdateWithoutCredentialsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -5152,6 +5398,9 @@ export type EmployeeUncheckedUpdateWithoutCredentialsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5162,6 +5411,7 @@ export type EmployeeUncheckedUpdateWithoutCredentialsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -5222,6 +5472,9 @@ export type EmployeeCreateWithoutTrainingRecordsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5236,6 +5489,7 @@ export type EmployeeCreateWithoutTrainingRecordsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -5300,6 +5554,9 @@ export type EmployeeUncheckedCreateWithoutTrainingRecordsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5310,6 +5567,7 @@ export type EmployeeUncheckedCreateWithoutTrainingRecordsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5386,6 +5644,9 @@ export type EmployeeUpdateWithoutTrainingRecordsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5400,6 +5661,7 @@ export type EmployeeUpdateWithoutTrainingRecordsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -5464,6 +5726,9 @@ export type EmployeeUncheckedUpdateWithoutTrainingRecordsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5474,6 +5739,7 @@ export type EmployeeUncheckedUpdateWithoutTrainingRecordsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -5534,6 +5800,9 @@ export type EmployeeCreateWithoutQualificationDocumentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5548,6 +5817,7 @@ export type EmployeeCreateWithoutQualificationDocumentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -5612,6 +5882,9 @@ export type EmployeeUncheckedCreateWithoutQualificationDocumentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5622,6 +5895,7 @@ export type EmployeeUncheckedCreateWithoutQualificationDocumentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -5698,6 +5972,9 @@ export type EmployeeUpdateWithoutQualificationDocumentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5712,6 +5989,7 @@ export type EmployeeUpdateWithoutQualificationDocumentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -5776,6 +6054,9 @@ export type EmployeeUncheckedUpdateWithoutQualificationDocumentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5786,6 +6067,7 @@ export type EmployeeUncheckedUpdateWithoutQualificationDocumentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -5846,6 +6128,9 @@ export type EmployeeCreateWithoutFileChecklistItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5860,6 +6145,7 @@ export type EmployeeCreateWithoutFileChecklistItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -5924,6 +6210,9 @@ export type EmployeeUncheckedCreateWithoutFileChecklistItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5934,6 +6223,7 @@ export type EmployeeUncheckedCreateWithoutFileChecklistItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6010,6 +6300,9 @@ export type EmployeeUpdateWithoutFileChecklistItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6024,6 +6317,7 @@ export type EmployeeUpdateWithoutFileChecklistItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -6088,6 +6382,9 @@ export type EmployeeUncheckedUpdateWithoutFileChecklistItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6098,6 +6395,7 @@ export type EmployeeUncheckedUpdateWithoutFileChecklistItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -6158,6 +6456,9 @@ export type EmployeeCreateWithoutFileUpdateRequestsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6172,6 +6473,7 @@ export type EmployeeCreateWithoutFileUpdateRequestsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -6236,6 +6538,9 @@ export type EmployeeUncheckedCreateWithoutFileUpdateRequestsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6246,6 +6551,7 @@ export type EmployeeUncheckedCreateWithoutFileUpdateRequestsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6322,6 +6628,9 @@ export type EmployeeUpdateWithoutFileUpdateRequestsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6336,6 +6645,7 @@ export type EmployeeUpdateWithoutFileUpdateRequestsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -6400,6 +6710,9 @@ export type EmployeeUncheckedUpdateWithoutFileUpdateRequestsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6410,6 +6723,7 @@ export type EmployeeUncheckedUpdateWithoutFileUpdateRequestsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -6470,6 +6784,9 @@ export type EmployeeCreateWithoutCorrespondenceResponsesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6484,6 +6801,7 @@ export type EmployeeCreateWithoutCorrespondenceResponsesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -6548,6 +6866,9 @@ export type EmployeeUncheckedCreateWithoutCorrespondenceResponsesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6558,6 +6879,7 @@ export type EmployeeUncheckedCreateWithoutCorrespondenceResponsesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6634,6 +6956,9 @@ export type EmployeeUpdateWithoutCorrespondenceResponsesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6648,6 +6973,7 @@ export type EmployeeUpdateWithoutCorrespondenceResponsesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -6712,6 +7038,9 @@ export type EmployeeUncheckedUpdateWithoutCorrespondenceResponsesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6722,6 +7051,7 @@ export type EmployeeUncheckedUpdateWithoutCorrespondenceResponsesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -6782,6 +7112,9 @@ export type EmployeeCreateWithoutAppraisalsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6795,6 +7128,7 @@ export type EmployeeCreateWithoutAppraisalsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -6860,6 +7194,9 @@ export type EmployeeUncheckedCreateWithoutAppraisalsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6869,6 +7206,7 @@ export type EmployeeUncheckedCreateWithoutAppraisalsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -6946,6 +7284,9 @@ export type EmployeeUpdateWithoutAppraisalsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6959,6 +7300,7 @@ export type EmployeeUpdateWithoutAppraisalsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -7024,6 +7366,9 @@ export type EmployeeUncheckedUpdateWithoutAppraisalsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7033,6 +7378,7 @@ export type EmployeeUncheckedUpdateWithoutAppraisalsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7094,6 +7440,9 @@ export type EmployeeCreateWithoutContractsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7107,6 +7456,7 @@ export type EmployeeCreateWithoutContractsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -7172,6 +7522,9 @@ export type EmployeeUncheckedCreateWithoutContractsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7181,6 +7534,7 @@ export type EmployeeUncheckedCreateWithoutContractsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7258,6 +7612,9 @@ export type EmployeeUpdateWithoutContractsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7271,6 +7628,7 @@ export type EmployeeUpdateWithoutContractsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -7336,6 +7694,9 @@ export type EmployeeUncheckedUpdateWithoutContractsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7345,6 +7706,7 @@ export type EmployeeUncheckedUpdateWithoutContractsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7406,6 +7768,9 @@ export type EmployeeCreateWithoutProfilePhotoInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7420,6 +7785,7 @@ export type EmployeeCreateWithoutProfilePhotoInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -7484,6 +7850,9 @@ export type EmployeeUncheckedCreateWithoutProfilePhotoInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7494,6 +7863,7 @@ export type EmployeeUncheckedCreateWithoutProfilePhotoInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7570,6 +7940,9 @@ export type EmployeeUpdateWithoutProfilePhotoInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7584,6 +7957,7 @@ export type EmployeeUpdateWithoutProfilePhotoInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -7648,6 +8022,9 @@ export type EmployeeUncheckedUpdateWithoutProfilePhotoInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7658,6 +8035,7 @@ export type EmployeeUncheckedUpdateWithoutProfilePhotoInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -7718,6 +8096,9 @@ export type EmployeeCreateWithoutOnboardingCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7732,6 +8113,7 @@ export type EmployeeCreateWithoutOnboardingCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -7796,6 +8178,9 @@ export type EmployeeUncheckedCreateWithoutOnboardingCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7806,6 +8191,7 @@ export type EmployeeUncheckedCreateWithoutOnboardingCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -7882,6 +8268,9 @@ export type EmployeeUpdateWithoutOnboardingCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7896,6 +8285,7 @@ export type EmployeeUpdateWithoutOnboardingCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -7960,6 +8350,9 @@ export type EmployeeUncheckedUpdateWithoutOnboardingCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7970,6 +8363,7 @@ export type EmployeeUncheckedUpdateWithoutOnboardingCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8030,6 +8424,9 @@ export type EmployeeCreateWithoutOffboardingCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8044,6 +8441,7 @@ export type EmployeeCreateWithoutOffboardingCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -8108,6 +8506,9 @@ export type EmployeeUncheckedCreateWithoutOffboardingCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8118,6 +8519,7 @@ export type EmployeeUncheckedCreateWithoutOffboardingCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8194,6 +8596,9 @@ export type EmployeeUpdateWithoutOffboardingCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8208,6 +8613,7 @@ export type EmployeeUpdateWithoutOffboardingCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -8272,6 +8678,9 @@ export type EmployeeUncheckedUpdateWithoutOffboardingCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8282,6 +8691,7 @@ export type EmployeeUncheckedUpdateWithoutOffboardingCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8342,6 +8752,9 @@ export type EmployeeCreateWithoutTaxProfilesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8355,6 +8768,7 @@ export type EmployeeCreateWithoutTaxProfilesInput = {
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -8420,6 +8834,9 @@ export type EmployeeUncheckedCreateWithoutTaxProfilesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8429,6 +8846,7 @@ export type EmployeeUncheckedCreateWithoutTaxProfilesInput = {
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8506,6 +8924,9 @@ export type EmployeeUpdateWithoutTaxProfilesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8519,6 +8940,7 @@ export type EmployeeUpdateWithoutTaxProfilesInput = {
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -8584,6 +9006,9 @@ export type EmployeeUncheckedUpdateWithoutTaxProfilesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8593,6 +9018,7 @@ export type EmployeeUncheckedUpdateWithoutTaxProfilesInput = {
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8654,6 +9080,9 @@ export type EmployeeCreateWithoutPriorEmploymentYtdsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8667,6 +9096,7 @@ export type EmployeeCreateWithoutPriorEmploymentYtdsInput = {
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -8732,6 +9162,9 @@ export type EmployeeUncheckedCreateWithoutPriorEmploymentYtdsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8741,6 +9174,7 @@ export type EmployeeUncheckedCreateWithoutPriorEmploymentYtdsInput = {
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -8818,6 +9252,9 @@ export type EmployeeUpdateWithoutPriorEmploymentYtdsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8831,6 +9268,7 @@ export type EmployeeUpdateWithoutPriorEmploymentYtdsInput = {
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -8896,6 +9334,9 @@ export type EmployeeUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8905,6 +9346,7 @@ export type EmployeeUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -8966,6 +9408,9 @@ export type EmployeeCreateWithoutOpeningYtdBalancesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8979,6 +9424,7 @@ export type EmployeeCreateWithoutOpeningYtdBalancesInput = {
   payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -9044,6 +9490,9 @@ export type EmployeeUncheckedCreateWithoutOpeningYtdBalancesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9053,6 +9502,7 @@ export type EmployeeUncheckedCreateWithoutOpeningYtdBalancesInput = {
   payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9130,6 +9580,9 @@ export type EmployeeUpdateWithoutOpeningYtdBalancesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9143,6 +9596,7 @@ export type EmployeeUpdateWithoutOpeningYtdBalancesInput = {
   payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -9208,6 +9662,9 @@ export type EmployeeUncheckedUpdateWithoutOpeningYtdBalancesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9217,6 +9674,7 @@ export type EmployeeUncheckedUpdateWithoutOpeningYtdBalancesInput = {
   payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9278,6 +9736,9 @@ export type EmployeeCreateWithoutStatutoryOverridesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9292,6 +9753,7 @@ export type EmployeeCreateWithoutStatutoryOverridesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
@@ -9356,6 +9818,9 @@ export type EmployeeUncheckedCreateWithoutStatutoryOverridesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9366,6 +9831,7 @@ export type EmployeeUncheckedCreateWithoutStatutoryOverridesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9442,6 +9908,9 @@ export type EmployeeUpdateWithoutStatutoryOverridesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9456,6 +9925,7 @@ export type EmployeeUpdateWithoutStatutoryOverridesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
@@ -9520,6 +9990,9 @@ export type EmployeeUncheckedUpdateWithoutStatutoryOverridesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9530,6 +10003,7 @@ export type EmployeeUncheckedUpdateWithoutStatutoryOverridesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9590,6 +10064,9 @@ export type EmployeeCreateWithoutAnnualPayrollProjectionsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9604,6 +10081,7 @@ export type EmployeeCreateWithoutAnnualPayrollProjectionsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
@@ -9668,6 +10146,9 @@ export type EmployeeUncheckedCreateWithoutAnnualPayrollProjectionsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9678,6 +10159,7 @@ export type EmployeeUncheckedCreateWithoutAnnualPayrollProjectionsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
@@ -9754,6 +10236,9 @@ export type EmployeeUpdateWithoutAnnualPayrollProjectionsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9768,6 +10253,7 @@ export type EmployeeUpdateWithoutAnnualPayrollProjectionsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
@@ -9832,6 +10318,9 @@ export type EmployeeUncheckedUpdateWithoutAnnualPayrollProjectionsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9842,6 +10331,7 @@ export type EmployeeUncheckedUpdateWithoutAnnualPayrollProjectionsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -9902,6 +10392,9 @@ export type EmployeeCreateWithoutTaxYearAdjustmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9916,6 +10409,7 @@ export type EmployeeCreateWithoutTaxYearAdjustmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
@@ -9980,6 +10474,9 @@ export type EmployeeUncheckedCreateWithoutTaxYearAdjustmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9990,6 +10487,7 @@ export type EmployeeUncheckedCreateWithoutTaxYearAdjustmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
@@ -10066,6 +10564,9 @@ export type EmployeeUpdateWithoutTaxYearAdjustmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10080,6 +10581,7 @@ export type EmployeeUpdateWithoutTaxYearAdjustmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
@@ -10144,6 +10646,9 @@ export type EmployeeUncheckedUpdateWithoutTaxYearAdjustmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10154,6 +10659,7 @@ export type EmployeeUncheckedUpdateWithoutTaxYearAdjustmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10214,6 +10720,9 @@ export type EmployeeCreateWithoutEarningTreatmentOverridesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10228,6 +10737,7 @@ export type EmployeeCreateWithoutEarningTreatmentOverridesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -10292,6 +10802,9 @@ export type EmployeeUncheckedCreateWithoutEarningTreatmentOverridesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10302,6 +10815,7 @@ export type EmployeeUncheckedCreateWithoutEarningTreatmentOverridesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -10378,6 +10892,9 @@ export type EmployeeUpdateWithoutEarningTreatmentOverridesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10392,6 +10909,7 @@ export type EmployeeUpdateWithoutEarningTreatmentOverridesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -10456,6 +10974,9 @@ export type EmployeeUncheckedUpdateWithoutEarningTreatmentOverridesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10466,6 +10987,7 @@ export type EmployeeUncheckedUpdateWithoutEarningTreatmentOverridesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10526,6 +11048,9 @@ export type EmployeeCreateWithoutPayrollProfileInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10539,6 +11064,7 @@ export type EmployeeCreateWithoutPayrollProfileInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -10604,6 +11130,9 @@ export type EmployeeUncheckedCreateWithoutPayrollProfileInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10613,6 +11142,7 @@ export type EmployeeUncheckedCreateWithoutPayrollProfileInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -10690,6 +11220,9 @@ export type EmployeeUpdateWithoutPayrollProfileInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10703,6 +11236,7 @@ export type EmployeeUpdateWithoutPayrollProfileInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -10768,6 +11302,9 @@ export type EmployeeUncheckedUpdateWithoutPayrollProfileInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10777,6 +11314,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollProfileInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -10838,6 +11376,9 @@ export type EmployeeCreateWithoutBankAccountsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10852,6 +11393,7 @@ export type EmployeeCreateWithoutBankAccountsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -10916,6 +11458,9 @@ export type EmployeeUncheckedCreateWithoutBankAccountsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10926,6 +11471,7 @@ export type EmployeeUncheckedCreateWithoutBankAccountsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11002,6 +11548,9 @@ export type EmployeeUpdateWithoutBankAccountsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11016,6 +11565,7 @@ export type EmployeeUpdateWithoutBankAccountsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -11080,6 +11630,9 @@ export type EmployeeUncheckedUpdateWithoutBankAccountsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11090,6 +11643,7 @@ export type EmployeeUncheckedUpdateWithoutBankAccountsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11150,6 +11704,9 @@ export type EmployeeCreateWithoutPayrollAllocationsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11164,6 +11721,7 @@ export type EmployeeCreateWithoutPayrollAllocationsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -11228,6 +11786,9 @@ export type EmployeeUncheckedCreateWithoutPayrollAllocationsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11238,6 +11799,7 @@ export type EmployeeUncheckedCreateWithoutPayrollAllocationsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11314,6 +11876,9 @@ export type EmployeeUpdateWithoutPayrollAllocationsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11328,6 +11893,7 @@ export type EmployeeUpdateWithoutPayrollAllocationsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -11392,6 +11958,9 @@ export type EmployeeUncheckedUpdateWithoutPayrollAllocationsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11402,6 +11971,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollAllocationsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11462,6 +12032,9 @@ export type EmployeeCreateWithoutPayrollPaymentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11476,6 +12049,7 @@ export type EmployeeCreateWithoutPayrollPaymentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -11540,6 +12114,9 @@ export type EmployeeUncheckedCreateWithoutPayrollPaymentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11550,6 +12127,7 @@ export type EmployeeUncheckedCreateWithoutPayrollPaymentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11626,6 +12204,9 @@ export type EmployeeUpdateWithoutPayrollPaymentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11640,6 +12221,7 @@ export type EmployeeUpdateWithoutPayrollPaymentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -11704,6 +12286,9 @@ export type EmployeeUncheckedUpdateWithoutPayrollPaymentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11714,6 +12299,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollPaymentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -11774,6 +12360,9 @@ export type EmployeeCreateWithoutGratuitySettlementsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11788,6 +12377,7 @@ export type EmployeeCreateWithoutGratuitySettlementsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -11852,6 +12442,9 @@ export type EmployeeUncheckedCreateWithoutGratuitySettlementsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -11862,6 +12455,7 @@ export type EmployeeUncheckedCreateWithoutGratuitySettlementsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -11938,6 +12532,9 @@ export type EmployeeUpdateWithoutGratuitySettlementsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11952,6 +12549,7 @@ export type EmployeeUpdateWithoutGratuitySettlementsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -12016,6 +12614,9 @@ export type EmployeeUncheckedUpdateWithoutGratuitySettlementsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12026,6 +12627,7 @@ export type EmployeeUncheckedUpdateWithoutGratuitySettlementsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12086,6 +12688,9 @@ export type EmployeeCreateWithoutGratuityAccrualEntriesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12100,6 +12705,7 @@ export type EmployeeCreateWithoutGratuityAccrualEntriesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -12164,6 +12770,9 @@ export type EmployeeUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12174,6 +12783,7 @@ export type EmployeeUncheckedCreateWithoutGratuityAccrualEntriesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -12250,6 +12860,9 @@ export type EmployeeUpdateWithoutGratuityAccrualEntriesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12264,6 +12877,7 @@ export type EmployeeUpdateWithoutGratuityAccrualEntriesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -12328,6 +12942,9 @@ export type EmployeeUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12338,6 +12955,7 @@ export type EmployeeUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12398,6 +13016,9 @@ export type EmployeeCreateWithoutPayslipsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12412,6 +13033,7 @@ export type EmployeeCreateWithoutPayslipsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -12476,6 +13098,9 @@ export type EmployeeUncheckedCreateWithoutPayslipsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12486,6 +13111,7 @@ export type EmployeeUncheckedCreateWithoutPayslipsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -12562,6 +13188,9 @@ export type EmployeeUpdateWithoutPayslipsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12576,6 +13205,7 @@ export type EmployeeUpdateWithoutPayslipsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -12640,6 +13270,9 @@ export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12650,6 +13283,7 @@ export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -12710,6 +13344,9 @@ export type EmployeeCreateWithoutPayrollLineItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12724,6 +13361,7 @@ export type EmployeeCreateWithoutPayrollLineItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -12788,6 +13426,9 @@ export type EmployeeUncheckedCreateWithoutPayrollLineItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -12798,6 +13439,7 @@ export type EmployeeUncheckedCreateWithoutPayrollLineItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -12874,6 +13516,9 @@ export type EmployeeUpdateWithoutPayrollLineItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12888,6 +13533,7 @@ export type EmployeeUpdateWithoutPayrollLineItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -12952,6 +13598,337 @@ export type EmployeeUncheckedUpdateWithoutPayrollLineItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUncheckedUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeCreateWithoutTd4EmployeeYearsInput = {
+  id?: string
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeesInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutEmployeesInput
+  position?: Prisma.PositionCreateNestedOneWithoutEmployeesInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileCreateNestedOneWithoutEmployeesInput
+  contracts?: Prisma.EmploymentContractCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeUncheckedCreateWithoutTd4EmployeeYearsInput = {
+  id?: string
+  organizationId: string
+  departmentId?: string | null
+  positionId?: string | null
+  leaveWorkflowProfileId?: string | null
+  employeeNumber: string
+  firstName: string
+  middleName?: string | null
+  lastName: string
+  preferredName?: string | null
+  workEmail?: string | null
+  personalEmail?: string | null
+  phone?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelationship?: string | null
+  dateOfBirth?: Date | string | null
+  nisNumber?: string | null
+  birNumber?: string | null
+  idType?: $Enums.EmployeeIdType | null
+  idNumber?: string | null
+  workforceCategory?: $Enums.WorkforceCategory
+  employmentStatus?: $Enums.EmploymentStatus
+  employmentType: $Enums.EmploymentType
+  hireDate: Date | string
+  terminationDate?: Date | string | null
+  isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  fileFrozenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutEmployeeInput
+  assignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  appraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollProfile?: Prisma.PayrollProfileUncheckedCreateNestedOneWithoutEmployeeInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutEmployeeInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutEmployeeInput
+  payslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+  expenseClaims?: Prisma.ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+  policySignatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutEmployeeInput
+  cases?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  casesAgainst?: Prisma.EmployeeCaseUncheckedCreateNestedManyWithoutRespondentInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutEmployeeInput
+  bankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutEmployeeInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutEmployeeInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedOneWithoutEmployeeInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerEmployeeInput
+  correspondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutEmployeeInput
+  credentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutEmployeeInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutEmployeeInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutEmployeeInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutEmployeeInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutEmployeeInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutEmployeeInput
+  assignedAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutAssignedEmployeeInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutEmployeeInput
+  assetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutEmployeeInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutEmployeeInput
+}
+
+export type EmployeeCreateOrConnectWithoutTd4EmployeeYearsInput = {
+  where: Prisma.EmployeeWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutTd4EmployeeYearsInput, Prisma.EmployeeUncheckedCreateWithoutTd4EmployeeYearsInput>
+}
+
+export type EmployeeUpsertWithoutTd4EmployeeYearsInput = {
+  update: Prisma.XOR<Prisma.EmployeeUpdateWithoutTd4EmployeeYearsInput, Prisma.EmployeeUncheckedUpdateWithoutTd4EmployeeYearsInput>
+  create: Prisma.XOR<Prisma.EmployeeCreateWithoutTd4EmployeeYearsInput, Prisma.EmployeeUncheckedCreateWithoutTd4EmployeeYearsInput>
+  where?: Prisma.EmployeeWhereInput
+}
+
+export type EmployeeUpdateToOneWithWhereWithoutTd4EmployeeYearsInput = {
+  where?: Prisma.EmployeeWhereInput
+  data: Prisma.XOR<Prisma.EmployeeUpdateWithoutTd4EmployeeYearsInput, Prisma.EmployeeUncheckedUpdateWithoutTd4EmployeeYearsInput>
+}
+
+export type EmployeeUpdateWithoutTd4EmployeeYearsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutEmployeesNestedInput
+  position?: Prisma.PositionUpdateOneWithoutEmployeesNestedInput
+  leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileUpdateOneWithoutEmployeesNestedInput
+  contracts?: Prisma.EmploymentContractUpdateManyWithoutEmployeeNestedInput
+  assignments?: Prisma.EmployeeAssignmentUpdateManyWithoutEmployeeNestedInput
+  appraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutEmployeeNestedInput
+  payrollProfile?: Prisma.PayrollProfileUpdateOneWithoutEmployeeNestedInput
+  taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
+  annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
+  taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
+  earningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEmployeeNestedInput
+  gratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutEmployeeNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutEmployeeNestedInput
+  payslips?: Prisma.PayslipUpdateManyWithoutEmployeeNestedInput
+  expenseClaims?: Prisma.ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+  policySignatures?: Prisma.PolicySignatureUpdateManyWithoutEmployeeNestedInput
+  cases?: Prisma.EmployeeCaseUpdateManyWithoutEmployeeNestedInput
+  casesAgainst?: Prisma.EmployeeCaseUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutEmployeeNestedInput
+  payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutEmployeeNestedInput
+  bankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutEmployeeNestedInput
+  payrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutEmployeeNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutEmployeeNestedInput
+  profilePhoto?: Prisma.EmployeeProfilePhotoUpdateOneWithoutEmployeeNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutEmployeeNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutEmployeeNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutEmployeeNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerEmployeeNestedInput
+  correspondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutEmployeeNestedInput
+  credentials?: Prisma.EmployeeCredentialUpdateManyWithoutEmployeeNestedInput
+  trainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutEmployeeNestedInput
+  qualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutEmployeeNestedInput
+  fileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutEmployeeNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutEmployeeNestedInput
+  correspondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutEmployeeNestedInput
+  onboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutEmployeeNestedInput
+  offboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutEmployeeNestedInput
+  assignedAssets?: Prisma.AssetUpdateManyWithoutAssignedEmployeeNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutEmployeeNestedInput
+  assetEssReports?: Prisma.AssetEssReportUpdateManyWithoutEmployeeNestedInput
+  user?: Prisma.UserUpdateOneWithoutEmployeeNestedInput
+}
+
+export type EmployeeUncheckedUpdateWithoutTd4EmployeeYearsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveWorkflowProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  middleName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  preferredName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  personalEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelationship?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nisNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idType?: Prisma.NullableEnumEmployeeIdTypeFieldUpdateOperationsInput | $Enums.EmployeeIdType | null
+  idNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workforceCategory?: Prisma.EnumWorkforceCategoryFieldUpdateOperationsInput | $Enums.WorkforceCategory
+  employmentStatus?: Prisma.EnumEmploymentStatusFieldUpdateOperationsInput | $Enums.EmploymentStatus
+  employmentType?: Prisma.EnumEmploymentTypeFieldUpdateOperationsInput | $Enums.EmploymentType
+  hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -12973,6 +13950,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollLineItemsInput = {
   policySignatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutEmployeeNestedInput
   cases?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutEmployeeNestedInput
   casesAgainst?: Prisma.EmployeeCaseUncheckedUpdateManyWithoutRespondentNestedInput
+  payrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutEmployeeNestedInput
   bankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutEmployeeNestedInput
   payrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13022,6 +14000,9 @@ export type EmployeeCreateWithoutPayrollRecurringItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13036,6 +14017,7 @@ export type EmployeeCreateWithoutPayrollRecurringItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -13100,6 +14082,9 @@ export type EmployeeUncheckedCreateWithoutPayrollRecurringItemsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13110,6 +14095,7 @@ export type EmployeeUncheckedCreateWithoutPayrollRecurringItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -13186,6 +14172,9 @@ export type EmployeeUpdateWithoutPayrollRecurringItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13200,6 +14189,7 @@ export type EmployeeUpdateWithoutPayrollRecurringItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -13264,6 +14254,9 @@ export type EmployeeUncheckedUpdateWithoutPayrollRecurringItemsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13274,6 +14267,7 @@ export type EmployeeUncheckedUpdateWithoutPayrollRecurringItemsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13334,6 +14328,9 @@ export type EmployeeCreateWithoutAssignedAssetsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13348,6 +14345,7 @@ export type EmployeeCreateWithoutAssignedAssetsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -13412,6 +14410,9 @@ export type EmployeeUncheckedCreateWithoutAssignedAssetsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13422,6 +14423,7 @@ export type EmployeeUncheckedCreateWithoutAssignedAssetsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -13498,6 +14500,9 @@ export type EmployeeUpdateWithoutAssignedAssetsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13512,6 +14517,7 @@ export type EmployeeUpdateWithoutAssignedAssetsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -13576,6 +14582,9 @@ export type EmployeeUncheckedUpdateWithoutAssignedAssetsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13586,6 +14595,7 @@ export type EmployeeUncheckedUpdateWithoutAssignedAssetsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13646,6 +14656,9 @@ export type EmployeeCreateWithoutAssetAssignmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13660,6 +14673,7 @@ export type EmployeeCreateWithoutAssetAssignmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -13724,6 +14738,9 @@ export type EmployeeUncheckedCreateWithoutAssetAssignmentsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13734,6 +14751,7 @@ export type EmployeeUncheckedCreateWithoutAssetAssignmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -13810,6 +14828,9 @@ export type EmployeeUpdateWithoutAssetAssignmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13824,6 +14845,7 @@ export type EmployeeUpdateWithoutAssetAssignmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -13888,6 +14910,9 @@ export type EmployeeUncheckedUpdateWithoutAssetAssignmentsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -13898,6 +14923,7 @@ export type EmployeeUncheckedUpdateWithoutAssetAssignmentsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -13958,6 +14984,9 @@ export type EmployeeCreateWithoutAssetEssReportsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -13972,6 +15001,7 @@ export type EmployeeCreateWithoutAssetEssReportsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -14036,6 +15066,9 @@ export type EmployeeUncheckedCreateWithoutAssetEssReportsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14046,6 +15079,7 @@ export type EmployeeUncheckedCreateWithoutAssetEssReportsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -14122,6 +15156,9 @@ export type EmployeeUpdateWithoutAssetEssReportsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14136,6 +15173,7 @@ export type EmployeeUpdateWithoutAssetEssReportsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -14200,6 +15238,9 @@ export type EmployeeUncheckedUpdateWithoutAssetEssReportsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14210,6 +15251,7 @@ export type EmployeeUncheckedUpdateWithoutAssetEssReportsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -14270,6 +15312,9 @@ export type EmployeeCreateWithoutExpenseClaimsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14284,6 +15329,7 @@ export type EmployeeCreateWithoutExpenseClaimsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -14348,6 +15394,9 @@ export type EmployeeUncheckedCreateWithoutExpenseClaimsInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14358,6 +15407,7 @@ export type EmployeeUncheckedCreateWithoutExpenseClaimsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -14434,6 +15484,9 @@ export type EmployeeUpdateWithoutExpenseClaimsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14448,6 +15501,7 @@ export type EmployeeUpdateWithoutExpenseClaimsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -14512,6 +15566,9 @@ export type EmployeeUncheckedUpdateWithoutExpenseClaimsInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14522,6 +15579,7 @@ export type EmployeeUncheckedUpdateWithoutExpenseClaimsInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -14582,6 +15640,9 @@ export type EmployeeCreateWithoutPolicySignaturesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14596,6 +15657,7 @@ export type EmployeeCreateWithoutPolicySignaturesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -14660,6 +15722,9 @@ export type EmployeeUncheckedCreateWithoutPolicySignaturesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14670,6 +15735,7 @@ export type EmployeeUncheckedCreateWithoutPolicySignaturesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -14746,6 +15812,9 @@ export type EmployeeUpdateWithoutPolicySignaturesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14760,6 +15829,7 @@ export type EmployeeUpdateWithoutPolicySignaturesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -14824,6 +15894,9 @@ export type EmployeeUncheckedUpdateWithoutPolicySignaturesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -14834,6 +15907,7 @@ export type EmployeeUncheckedUpdateWithoutPolicySignaturesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -14894,6 +15968,9 @@ export type EmployeeCreateWithoutCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14908,6 +15985,7 @@ export type EmployeeCreateWithoutCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -14972,6 +16050,9 @@ export type EmployeeUncheckedCreateWithoutCasesInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -14982,6 +16063,7 @@ export type EmployeeUncheckedCreateWithoutCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -15047,6 +16129,9 @@ export type EmployeeCreateWithoutCasesAgainstInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15061,6 +16146,7 @@ export type EmployeeCreateWithoutCasesAgainstInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEmployeeInput
@@ -15125,6 +16211,9 @@ export type EmployeeUncheckedCreateWithoutCasesAgainstInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15135,6 +16224,7 @@ export type EmployeeUncheckedCreateWithoutCasesAgainstInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutEmployeeInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutEmployeeInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedCreateNestedManyWithoutEmployeeInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutEmployeeInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutEmployeeInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEmployeeInput
@@ -15211,6 +16301,9 @@ export type EmployeeUpdateWithoutCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15225,6 +16318,7 @@ export type EmployeeUpdateWithoutCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -15289,6 +16383,9 @@ export type EmployeeUncheckedUpdateWithoutCasesInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15299,6 +16396,7 @@ export type EmployeeUncheckedUpdateWithoutCasesInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -15370,6 +16468,9 @@ export type EmployeeUpdateWithoutCasesAgainstInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15384,6 +16485,7 @@ export type EmployeeUpdateWithoutCasesAgainstInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -15448,6 +16550,9 @@ export type EmployeeUncheckedUpdateWithoutCasesAgainstInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15458,6 +16563,7 @@ export type EmployeeUncheckedUpdateWithoutCasesAgainstInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -15521,6 +16627,9 @@ export type EmployeeCreateManyOrganizationInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15551,6 +16660,9 @@ export type EmployeeUpdateWithoutOrganizationInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15564,6 +16676,7 @@ export type EmployeeUpdateWithoutOrganizationInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -15628,6 +16741,9 @@ export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15638,6 +16754,7 @@ export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -15702,6 +16819,9 @@ export type EmployeeUncheckedUpdateManyWithoutOrganizationInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15735,6 +16855,9 @@ export type EmployeeCreateManyDepartmentInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15765,6 +16888,9 @@ export type EmployeeUpdateWithoutDepartmentInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15778,6 +16904,7 @@ export type EmployeeUpdateWithoutDepartmentInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -15842,6 +16969,9 @@ export type EmployeeUncheckedUpdateWithoutDepartmentInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15852,6 +16982,7 @@ export type EmployeeUncheckedUpdateWithoutDepartmentInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -15916,6 +17047,9 @@ export type EmployeeUncheckedUpdateManyWithoutDepartmentInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15949,6 +17083,9 @@ export type EmployeeCreateManyPositionInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -15979,6 +17116,9 @@ export type EmployeeUpdateWithoutPositionInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -15992,6 +17132,7 @@ export type EmployeeUpdateWithoutPositionInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -16056,6 +17197,9 @@ export type EmployeeUncheckedUpdateWithoutPositionInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16066,6 +17210,7 @@ export type EmployeeUncheckedUpdateWithoutPositionInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -16130,6 +17275,9 @@ export type EmployeeUncheckedUpdateManyWithoutPositionInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16163,6 +17311,9 @@ export type EmployeeCreateManyLeaveWorkflowProfileInput = {
   hireDate: Date | string
   terminationDate?: Date | string | null
   isArchived?: boolean
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   fileFrozenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -16193,6 +17344,9 @@ export type EmployeeUpdateWithoutLeaveWorkflowProfileInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16206,6 +17360,7 @@ export type EmployeeUpdateWithoutLeaveWorkflowProfileInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEmployeeNestedInput
@@ -16270,6 +17425,9 @@ export type EmployeeUncheckedUpdateWithoutLeaveWorkflowProfileInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16280,6 +17438,7 @@ export type EmployeeUncheckedUpdateWithoutLeaveWorkflowProfileInput = {
   taxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutEmployeeNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+  td4EmployeeYears?: Prisma.Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput
   statutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutEmployeeNestedInput
   annualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutEmployeeNestedInput
   taxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -16344,6 +17503,9 @@ export type EmployeeUncheckedUpdateManyWithoutLeaveWorkflowProfileInput = {
   hireDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileFrozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -16361,6 +17523,7 @@ export type EmployeeCountOutputType = {
   taxProfiles: number
   priorEmploymentYtds: number
   openingYtdBalances: number
+  td4EmployeeYears: number
   statutoryOverrides: number
   annualPayrollProjections: number
   taxYearAdjustments: number
@@ -16402,6 +17565,7 @@ export type EmployeeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   taxProfiles?: boolean | EmployeeCountOutputTypeCountTaxProfilesArgs
   priorEmploymentYtds?: boolean | EmployeeCountOutputTypeCountPriorEmploymentYtdsArgs
   openingYtdBalances?: boolean | EmployeeCountOutputTypeCountOpeningYtdBalancesArgs
+  td4EmployeeYears?: boolean | EmployeeCountOutputTypeCountTd4EmployeeYearsArgs
   statutoryOverrides?: boolean | EmployeeCountOutputTypeCountStatutoryOverridesArgs
   annualPayrollProjections?: boolean | EmployeeCountOutputTypeCountAnnualPayrollProjectionsArgs
   taxYearAdjustments?: boolean | EmployeeCountOutputTypeCountTaxYearAdjustmentsArgs
@@ -16486,6 +17650,13 @@ export type EmployeeCountOutputTypeCountPriorEmploymentYtdsArgs<ExtArgs extends 
  */
 export type EmployeeCountOutputTypeCountOpeningYtdBalancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.EmployeeOpeningYtdBalanceWhereInput
+}
+
+/**
+ * EmployeeCountOutputType without action
+ */
+export type EmployeeCountOutputTypeCountTd4EmployeeYearsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.Td4EmployeeYearWhereInput
 }
 
 /**
@@ -16742,6 +17913,9 @@ export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   hireDate?: boolean
   terminationDate?: boolean
   isArchived?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   fileFrozenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -16756,6 +17930,7 @@ export type EmployeeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   taxProfiles?: boolean | Prisma.Employee$taxProfilesArgs<ExtArgs>
   priorEmploymentYtds?: boolean | Prisma.Employee$priorEmploymentYtdsArgs<ExtArgs>
   openingYtdBalances?: boolean | Prisma.Employee$openingYtdBalancesArgs<ExtArgs>
+  td4EmployeeYears?: boolean | Prisma.Employee$td4EmployeeYearsArgs<ExtArgs>
   statutoryOverrides?: boolean | Prisma.Employee$statutoryOverridesArgs<ExtArgs>
   annualPayrollProjections?: boolean | Prisma.Employee$annualPayrollProjectionsArgs<ExtArgs>
   taxYearAdjustments?: boolean | Prisma.Employee$taxYearAdjustmentsArgs<ExtArgs>
@@ -16822,6 +17997,9 @@ export type EmployeeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   hireDate?: boolean
   terminationDate?: boolean
   isArchived?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   fileFrozenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -16860,6 +18038,9 @@ export type EmployeeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   hireDate?: boolean
   terminationDate?: boolean
   isArchived?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   fileFrozenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -16898,12 +18079,15 @@ export type EmployeeSelectScalar = {
   hireDate?: boolean
   terminationDate?: boolean
   isArchived?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   fileFrozenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "departmentId" | "positionId" | "leaveWorkflowProfileId" | "employeeNumber" | "firstName" | "middleName" | "lastName" | "preferredName" | "workEmail" | "personalEmail" | "phone" | "address" | "emergencyContactName" | "emergencyContactPhone" | "emergencyContactRelationship" | "dateOfBirth" | "nisNumber" | "birNumber" | "idType" | "idNumber" | "workforceCategory" | "employmentStatus" | "employmentType" | "hireDate" | "terminationDate" | "isArchived" | "fileFrozenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["employee"]>
+export type EmployeeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "departmentId" | "positionId" | "leaveWorkflowProfileId" | "employeeNumber" | "firstName" | "middleName" | "lastName" | "preferredName" | "workEmail" | "personalEmail" | "phone" | "address" | "emergencyContactName" | "emergencyContactPhone" | "emergencyContactRelationship" | "dateOfBirth" | "nisNumber" | "birNumber" | "idType" | "idNumber" | "workforceCategory" | "employmentStatus" | "employmentType" | "hireDate" | "terminationDate" | "isArchived" | "deletedAt" | "deletedByUserId" | "deleteReason" | "fileFrozenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["employee"]>
 export type EmployeeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   department?: boolean | Prisma.Employee$departmentArgs<ExtArgs>
@@ -16916,6 +18100,7 @@ export type EmployeeInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   taxProfiles?: boolean | Prisma.Employee$taxProfilesArgs<ExtArgs>
   priorEmploymentYtds?: boolean | Prisma.Employee$priorEmploymentYtdsArgs<ExtArgs>
   openingYtdBalances?: boolean | Prisma.Employee$openingYtdBalancesArgs<ExtArgs>
+  td4EmployeeYears?: boolean | Prisma.Employee$td4EmployeeYearsArgs<ExtArgs>
   statutoryOverrides?: boolean | Prisma.Employee$statutoryOverridesArgs<ExtArgs>
   annualPayrollProjections?: boolean | Prisma.Employee$annualPayrollProjectionsArgs<ExtArgs>
   taxYearAdjustments?: boolean | Prisma.Employee$taxYearAdjustmentsArgs<ExtArgs>
@@ -16979,6 +18164,7 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     taxProfiles: Prisma.$EmployeeTaxProfilePayload<ExtArgs>[]
     priorEmploymentYtds: Prisma.$EmployeePriorEmploymentYtdPayload<ExtArgs>[]
     openingYtdBalances: Prisma.$EmployeeOpeningYtdBalancePayload<ExtArgs>[]
+    td4EmployeeYears: Prisma.$Td4EmployeeYearPayload<ExtArgs>[]
     statutoryOverrides: Prisma.$EmployeePayrollStatutoryOverridePayload<ExtArgs>[]
     annualPayrollProjections: Prisma.$EmployeeAnnualPayrollProjectionPayload<ExtArgs>[]
     taxYearAdjustments: Prisma.$EmployeeTaxYearAdjustmentPayload<ExtArgs>[]
@@ -17058,6 +18244,13 @@ export type $EmployeePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     hireDate: Date
     terminationDate: Date | null
     isArchived: boolean
+    /**
+     * Added in error and deleted by HR (v0.51.0). Soft delete: hidden
+     * everywhere, kept for the audit trail; the number is never reused.
+     */
+    deletedAt: Date | null
+    deletedByUserId: string | null
+    deleteReason: string | null
     /**
      * When set, employee file uploads/edits are blocked (offboarding freeze).
      */
@@ -17469,6 +18662,7 @@ export interface Prisma__EmployeeClient<T, Null = never, ExtArgs extends runtime
   taxProfiles<T extends Prisma.Employee$taxProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$taxProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeTaxProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   priorEmploymentYtds<T extends Prisma.Employee$priorEmploymentYtdsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$priorEmploymentYtdsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePriorEmploymentYtdPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   openingYtdBalances<T extends Prisma.Employee$openingYtdBalancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$openingYtdBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeOpeningYtdBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  td4EmployeeYears<T extends Prisma.Employee$td4EmployeeYearsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$td4EmployeeYearsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$Td4EmployeeYearPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   statutoryOverrides<T extends Prisma.Employee$statutoryOverridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$statutoryOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePayrollStatutoryOverridePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   annualPayrollProjections<T extends Prisma.Employee$annualPayrollProjectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$annualPayrollProjectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeAnnualPayrollProjectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   taxYearAdjustments<T extends Prisma.Employee$taxYearAdjustmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Employee$taxYearAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeTaxYearAdjustmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -17560,6 +18754,9 @@ export interface EmployeeFieldRefs {
   readonly hireDate: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly terminationDate: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly isArchived: Prisma.FieldRef<"Employee", 'Boolean'>
+  readonly deletedAt: Prisma.FieldRef<"Employee", 'DateTime'>
+  readonly deletedByUserId: Prisma.FieldRef<"Employee", 'String'>
+  readonly deleteReason: Prisma.FieldRef<"Employee", 'String'>
   readonly fileFrozenAt: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Employee", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Employee", 'DateTime'>
@@ -18181,6 +19378,30 @@ export type Employee$openingYtdBalancesArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.EmployeeOpeningYtdBalanceScalarFieldEnum | Prisma.EmployeeOpeningYtdBalanceScalarFieldEnum[]
+}
+
+/**
+ * Employee.td4EmployeeYears
+ */
+export type Employee$td4EmployeeYearsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Td4EmployeeYear
+   */
+  select?: Prisma.Td4EmployeeYearSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Td4EmployeeYear
+   */
+  omit?: Prisma.Td4EmployeeYearOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.Td4EmployeeYearInclude<ExtArgs> | null
+  where?: Prisma.Td4EmployeeYearWhereInput
+  orderBy?: Prisma.Td4EmployeeYearOrderByWithRelationInput | Prisma.Td4EmployeeYearOrderByWithRelationInput[]
+  cursor?: Prisma.Td4EmployeeYearWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Td4EmployeeYearScalarFieldEnum | Prisma.Td4EmployeeYearScalarFieldEnum[]
 }
 
 /**

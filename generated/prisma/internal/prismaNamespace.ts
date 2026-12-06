@@ -493,6 +493,7 @@ export const ModelName = {
   PayRun: 'PayRun',
   Payslip: 'Payslip',
   PayrollLineItem: 'PayrollLineItem',
+  Td4EmployeeYear: 'Td4EmployeeYear',
   PayrollComponentDefinition: 'PayrollComponentDefinition',
   EmployeePayrollRecurringItem: 'EmployeePayrollRecurringItem',
   Notification: 'Notification',
@@ -566,7 +567,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -7674,6 +7675,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Td4EmployeeYear: {
+      payload: Prisma.$Td4EmployeeYearPayload<ExtArgs>
+      fields: Prisma.Td4EmployeeYearFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.Td4EmployeeYearFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.Td4EmployeeYearFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload>
+        }
+        findFirst: {
+          args: Prisma.Td4EmployeeYearFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.Td4EmployeeYearFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload>
+        }
+        findMany: {
+          args: Prisma.Td4EmployeeYearFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload>[]
+        }
+        create: {
+          args: Prisma.Td4EmployeeYearCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload>
+        }
+        createMany: {
+          args: Prisma.Td4EmployeeYearCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.Td4EmployeeYearCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload>[]
+        }
+        delete: {
+          args: Prisma.Td4EmployeeYearDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload>
+        }
+        update: {
+          args: Prisma.Td4EmployeeYearUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload>
+        }
+        deleteMany: {
+          args: Prisma.Td4EmployeeYearDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.Td4EmployeeYearUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.Td4EmployeeYearUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload>[]
+        }
+        upsert: {
+          args: Prisma.Td4EmployeeYearUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployeeYearPayload>
+        }
+        aggregate: {
+          args: Prisma.Td4EmployeeYearAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTd4EmployeeYear>
+        }
+        groupBy: {
+          args: Prisma.Td4EmployeeYearGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Td4EmployeeYearGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.Td4EmployeeYearCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Td4EmployeeYearCountAggregateOutputType> | number
+        }
+      }
+    }
     PayrollComponentDefinition: {
       payload: Prisma.$PayrollComponentDefinitionPayload<ExtArgs>
       fields: Prisma.PayrollComponentDefinitionFieldRefs
@@ -12428,6 +12503,9 @@ export const EmployeeScalarFieldEnum = {
   hireDate: 'hireDate',
   terminationDate: 'terminationDate',
   isArchived: 'isArchived',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  deleteReason: 'deleteReason',
   fileFrozenAt: 'fileFrozenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -12591,6 +12669,8 @@ export const EmployeeLeaveBalanceScalarFieldEnum = {
   expired: 'expired',
   availableBalance: 'availableBalance',
   leaveYearBasis: 'leaveYearBasis',
+  supersededAt: 'supersededAt',
+  supersededReason: 'supersededReason',
   lastCalculatedAt: 'lastCalculatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -14181,6 +14261,21 @@ export const PayrollLineItemScalarFieldEnum = {
 } as const
 
 export type PayrollLineItemScalarFieldEnum = (typeof PayrollLineItemScalarFieldEnum)[keyof typeof PayrollLineItemScalarFieldEnum]
+
+
+export const Td4EmployeeYearScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  incomeYear: 'incomeYear',
+  paidBeforeEdgeConnect: 'paidBeforeEdgeConnect',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type Td4EmployeeYearScalarFieldEnum = (typeof Td4EmployeeYearScalarFieldEnum)[keyof typeof Td4EmployeeYearScalarFieldEnum]
 
 
 export const PayrollComponentDefinitionScalarFieldEnum = {
@@ -17649,6 +17744,7 @@ export type GlobalOmitConfig = {
   payRun?: Prisma.PayRunOmit
   payslip?: Prisma.PayslipOmit
   payrollLineItem?: Prisma.PayrollLineItemOmit
+  td4EmployeeYear?: Prisma.Td4EmployeeYearOmit
   payrollComponentDefinition?: Prisma.PayrollComponentDefinitionOmit
   employeePayrollRecurringItem?: Prisma.EmployeePayrollRecurringItemOmit
   notification?: Prisma.NotificationOmit

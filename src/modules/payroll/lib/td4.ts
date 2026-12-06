@@ -115,15 +115,36 @@ function isExpenseLine(label: string) {
   return label.trim().toLowerCase().startsWith(EXPENSE_REIMBURSEMENT_PREFIX);
 }
 
-function isTravelLine(label: string) {
-  return /travel/i.test(label);
+/** The TD4 field a payslip earning line is reported in (see `td4-mapping.ts`). */
+export type Td4LineField =
+  | "remuneration"
+  | "commission"
+  | "allowanceIt76"
+  | "travelAllowance"
+  | "otherAllowance"
+  | "previousIncome"
+  | "notReported";
+
+/**
+ * The field used when no pay item settings are passed: the rules before
+ * Payroll → Settings → TD4 pay items existed (travel by name, expense
+ * reimbursements left out, the rest remuneration; contract allowances are
+ * split out by `allowancesTotal`).
+ */
+function legacyField(label: string): Td4LineField {
+  if (isExpenseLine(label)) return "notReported";
+  if (/travel/i.test(label)) return "travelAllowance";
+  return "remuneration";
 }
 
 export type Td4Totals = {
   grossEarningsCents: number;
   remunerationCents: number;
+  commissionCents: number;
+  allowanceIt76Cents: number;
   travelCents: number;
   otherAllowanceCents: number;
+  previousIncomeCents: number;
   payeCents: number;
   nisCents: number;
   healthCents: number;
@@ -131,32 +152,63 @@ export type Td4Totals = {
   healthWeeksLower: number;
 };
 
-/**
- * Sum one employee's posted payslips for the year. Expense reimbursements
- * are not income and are left out; travel lines go to Travel Allowance,
- * other allowances to Other Allowance, the rest is Remuneration.
- */
-export function sumTd4Payslips(slips: Td4PayslipInput[]): Td4Totals {
-  const totals: Td4Totals = {
+export function emptyTd4Totals(): Td4Totals {
+  return {
     grossEarningsCents: 0,
     remunerationCents: 0,
+    commissionCents: 0,
+    allowanceIt76Cents: 0,
     travelCents: 0,
     otherAllowanceCents: 0,
+    previousIncomeCents: 0,
     payeCents: 0,
     nisCents: 0,
     healthCents: 0,
     healthWeeksHigher: 0,
     healthWeeksLower: 0,
   };
+}
+
+const FIELD_TOTAL: Record<Exclude<Td4LineField, "notReported">, keyof Td4Totals> = {
+  remuneration: "remunerationCents",
+  commission: "commissionCents",
+  allowanceIt76: "allowanceIt76Cents",
+  travelAllowance: "travelCents",
+  otherAllowance: "otherAllowanceCents",
+  previousIncome: "previousIncomeCents",
+};
+
+/**
+ * Sum one employee's posted payslips for the year. With `fieldFor` (the pay
+ * item settings) every earning line goes to its chosen TD4 field and Gross
+ * Earnings is the sum of the reported fields. Without it, the earlier rules
+ * apply: expense reimbursements are left out, travel lines go to Travel
+ * Allowance, other contract allowances to Other Allowance, the rest is
+ * Remuneration.
+ */
+export function sumTd4Payslips(slips: Td4PayslipInput[], fieldFor?: (label: string) => Td4LineField): Td4Totals {
+  const totals = emptyTd4Totals();
   for (const slip of slips) {
-    const expenseCents = slip.earnings.filter((line) => isExpenseLine(line.label)).reduce((sum, line) => addCents(sum, toCents(line.amount)), 0);
-    const travelCents = slip.earnings.filter((line) => !isExpenseLine(line.label) && isTravelLine(line.label)).reduce((sum, line) => addCents(sum, toCents(line.amount)), 0);
-    const grossCents = Math.max(0, toCents(slip.grossPay) - expenseCents);
-    const otherCents = Math.max(0, Math.min(grossCents - travelCents, toCents(slip.allowancesTotal) - travelCents));
-    totals.grossEarningsCents += grossCents;
-    totals.travelCents += travelCents;
-    totals.otherAllowanceCents += otherCents;
-    totals.remunerationCents += Math.max(0, grossCents - travelCents - otherCents);
+    if (fieldFor) {
+      for (const line of slip.earnings) {
+        const field = fieldFor(line.label);
+        if (field === "notReported") continue;
+        const cents = toCents(line.amount);
+        totals[FIELD_TOTAL[field]] = addCents(totals[FIELD_TOTAL[field]], cents);
+        totals.grossEarningsCents = addCents(totals.grossEarningsCents, cents);
+      }
+    } else {
+      const lineCents = (field: Td4LineField) =>
+        slip.earnings.filter((line) => legacyField(line.label) === field).reduce((sum, line) => addCents(sum, toCents(line.amount)), 0);
+      const expenseCents = lineCents("notReported");
+      const travelCents = lineCents("travelAllowance");
+      const grossCents = Math.max(0, toCents(slip.grossPay) - expenseCents);
+      const otherCents = Math.max(0, Math.min(grossCents - travelCents, toCents(slip.allowancesTotal) - travelCents));
+      totals.grossEarningsCents += grossCents;
+      totals.travelCents += travelCents;
+      totals.otherAllowanceCents += otherCents;
+      totals.remunerationCents += Math.max(0, grossCents - travelCents - otherCents);
+    }
     totals.payeCents += toCents(slip.paye);
     totals.nisCents += toCents(slip.nisEmployee);
     if (slip.health && slip.health.tier !== "EXEMPT" && slip.health.periodAmount > 0) {
@@ -166,6 +218,47 @@ export function sumTd4Payslips(slips: Td4PayslipInput[]): Td4Totals {
     }
   }
   return totals;
+}
+
+/** Weekly Health Surcharge, in cents, at the higher and lower rate (TD4 field names). */
+export const HEALTH_SURCHARGE_WEEKLY_CENTS = { higher: 825, lower: 480 } as const;
+
+/**
+ * Health Surcharge weeks for an amount carried in as an opening balance:
+ * whole weeks at one rate, or null when the amount isn't a whole number of
+ * weeks at either rate (someone has to check it).
+ */
+export function healthWeeksFromAmount(cents: number): { higher: number; lower: number } | null {
+  if (cents <= 0) return { higher: 0, lower: 0 };
+  if (cents % HEALTH_SURCHARGE_WEEKLY_CENTS.higher === 0) return { higher: cents / HEALTH_SURCHARGE_WEEKLY_CENTS.higher, lower: 0 };
+  if (cents % HEALTH_SURCHARGE_WEEKLY_CENTS.lower === 0) return { higher: 0, lower: cents / HEALTH_SURCHARGE_WEEKLY_CENTS.lower };
+  return null;
+}
+
+/** A verified opening year-to-date balance: pay from this employer before EdgeConnect. */
+export type Td4OpeningBalance = {
+  grossPayCents: number;
+  payeCents: number;
+  nisCents: number;
+  healthCents: number;
+};
+
+/**
+ * Add an opening balance to the year's totals. Its gross pay is reported as
+ * Remuneration (the balance has no breakdown). Returns false when its Health
+ * Surcharge weeks can't be worked out from the amount.
+ */
+export function addTd4OpeningBalance(totals: Td4Totals, opening: Td4OpeningBalance): boolean {
+  totals.remunerationCents = addCents(totals.remunerationCents, opening.grossPayCents);
+  totals.grossEarningsCents = addCents(totals.grossEarningsCents, opening.grossPayCents);
+  totals.payeCents = addCents(totals.payeCents, opening.payeCents);
+  totals.nisCents = addCents(totals.nisCents, opening.nisCents);
+  totals.healthCents = addCents(totals.healthCents, opening.healthCents);
+  const weeks = healthWeeksFromAmount(opening.healthCents);
+  if (!weeks) return false;
+  totals.healthWeeksHigher += weeks.higher;
+  totals.healthWeeksLower += weeks.lower;
+  return true;
 }
 
 /** ISO date (YYYY-MM-DD) of every Monday in [start, end]. */
@@ -181,14 +274,46 @@ function mondaysBetween(start: Date, end: Date): number {
   return count;
 }
 
-/** Weeks employed in the income year (Mondays while employed), 0–52. */
-export function weeksEmployedInYear(year: number, hireDate: Date | null, terminationDate: Date | null): number {
+/**
+ * Weeks employed in the income year (Mondays from `startDate` to the leaving
+ * date or year end), 0–52. `startDate` is when this employer started paying
+ * the person (see `td4PaidFromDate`), not necessarily the hire date.
+ */
+export function weeksEmployedInYear(year: number, startDate: Date | null, terminationDate: Date | null): number {
   const yearStart = new Date(Date.UTC(year, 0, 1));
   const yearEnd = new Date(Date.UTC(year, 11, 31));
-  const start = hireDate && hireDate > yearStart ? hireDate : yearStart;
+  const start = startDate && startDate > yearStart ? startDate : yearStart;
   const end = terminationDate && terminationDate < yearEnd ? terminationDate : yearEnd;
   if (end < start) return 0;
   return Math.min(52, mondaysBetween(start, end));
+}
+
+/**
+ * When this employer started paying the person in the income year.
+ * Pay from a previous employer is that employer's TD4, so by default the
+ * year starts at the first EdgeConnect payslip (or the hire date, if later).
+ * When we also paid them before EdgeConnect (an opening balance, or the
+ * answer "yes"), it starts at the hire date or 1 January.
+ */
+export function td4PaidFromDate(input: {
+  year: number;
+  hireDate: Date | null;
+  firstPayslipPeriodStart: Date | null;
+  paidBeforeEdgeConnect: boolean;
+}): Date {
+  const yearStart = new Date(Date.UTC(input.year, 0, 1));
+  const later = (a: Date, b: Date | null) => (b && b > a ? b : a);
+  const fromHire = later(yearStart, input.hireDate);
+  if (input.paidBeforeEdgeConnect || !input.firstPayslipPeriodStart) return fromHire;
+  return later(input.firstPayslipPeriodStart, input.hireDate);
+}
+
+/** True when the hire date is before the first EdgeConnect payslip in the year, so someone must say whether we paid them in between. */
+export function td4NeedsPaidBeforeAnswer(input: { year: number; hireDate: Date | null; firstPayslipPeriodStart: Date | null }): boolean {
+  if (!input.firstPayslipPeriodStart) return false;
+  const yearStart = new Date(Date.UTC(input.year, 0, 1));
+  const start = input.hireDate && input.hireDate > yearStart ? input.hireDate : yearStart;
+  return start < input.firstPayslipPeriodStart;
 }
 
 /** Digits only; BIR numbers padded with leading zeros to ten digits. */
@@ -265,7 +390,16 @@ export function buildTd4MergeFile(records: Td4Record[]): string {
   return [header, ...rows].join("\r\n") + "\r\n";
 }
 
-export type Td4Issue = { employeeId: string | null; employeeName: string; message: string };
+/**
+ * A "thing to fix". Errors stop the return being ready; warnings are worth
+ * checking but don't; questions need an answer (they count as errors).
+ */
+export type Td4IssueKind = "error" | "warning" | "question";
+export type Td4Issue = { employeeId: string | null; employeeName: string; message: string; kind?: Td4IssueKind; href?: string };
+
+export function blocksTd4(issue: Td4Issue): boolean {
+  return (issue.kind ?? "error") !== "warning";
+}
 
 /** Problems that would make e-Tax reject the file, per record and for the employer. */
 export function checkTd4Records(input: {
@@ -286,6 +420,7 @@ export function checkTd4Records(input: {
     if (!record.employeeAddress) issues.push({ ...who, message: "Address missing." });
     if (record.employeeNisNumber && !isValidNisNumber(record.employeeNisNumber)) issues.push({ ...who, message: "NIS number is not nine digits (first and third digit 0 or 1); it will be left blank." });
     if (record.td4Type === "Income" && record.weeksEmployed <= 0) issues.push({ ...who, message: "No weeks employed in the year (check the hire and leaving dates)." });
+    if (record.healthSurchargeWeeks > record.weeksEmployed) issues.push({ ...who, kind: "warning", message: `Health Surcharge is for ${record.healthSurchargeWeeks} weeks but they were employed for ${record.weeksEmployed}; check the start date.` });
   }
   return issues;
 }

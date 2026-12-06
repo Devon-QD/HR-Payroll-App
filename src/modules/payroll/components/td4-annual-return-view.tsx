@@ -7,16 +7,31 @@ import { MoneyAmount } from "@/src/components/money-amount";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { Td4AnnualReturn } from "@/src/modules/payroll/data/get-td4-annual-return";
 import { ReportEmptyState, ReportGenerateButton, ReportLayout } from "@/src/modules/reports/components/report-layout";
+import { Td4StartQuestions } from "@/src/modules/payroll/components/td4-start-questions";
+import { blocksTd4, type Td4Issue } from "@/src/modules/payroll/lib/td4";
+
+function IssueLink({ issue }: { issue: Td4Issue }) {
+  if (!issue.href) return null;
+  return (
+    <>
+      {" "}
+      <Link href={issue.href} className="text-primary underline-offset-4 hover:underline">
+        Open
+      </Link>
+    </>
+  );
+}
 
 function Money({ value }: { value: number }) {
   return <MoneyAmount value={value} currency="TTD" size="sm" align="end" />;
 }
 
-export function Td4AnnualReturnView({ data }: { data: Td4AnnualReturn }) {
-  const { year, records, issues, totals, employer } = data;
-  const employerIssues = issues.filter((issue) => issue.employeeId == null);
-  const employeeIssues = issues.filter((issue) => issue.employeeId != null);
-  const ready = issues.length === 0 && records.length > 0;
+export function Td4AnnualReturnView({ data, canChange = false }: { data: Td4AnnualReturn; canChange?: boolean }) {
+  const { year, records, issues, totals, employer, ready } = data;
+  const blocking = issues.filter(blocksTd4);
+  const warnings = issues.filter((issue) => !blocksTd4(issue));
+  const employerIssues = blocking.filter((issue) => issue.employeeId == null);
+  const employeeIssues = blocking.filter((issue) => issue.employeeId != null);
   return (
     <ReportLayout
       title="TD4 and annual return"
@@ -33,22 +48,24 @@ export function Td4AnnualReturnView({ data }: { data: Td4AnnualReturn }) {
     >
       <div className="space-y-6" data-testid="td4-return">
         <section className="rounded-xl border border-border bg-card p-5" data-testid="td4-readiness">
-          {ready ? (
-            <p className="flex items-center gap-2 text-sm font-medium text-success">
-              <CheckCircle2 className="size-4" aria-hidden /> Ready: {records.length} TD4 records pass the e-Tax checks.
-            </p>
+          {ready || records.length === 0 ? (
+            ready ? (
+              <p className="flex items-center gap-2 text-sm font-medium text-success">
+                <CheckCircle2 className="size-4" aria-hidden /> Ready: {records.length} TD4 records pass the e-Tax checks.
+              </p>
+            ) : null
           ) : (
             <div className="space-y-2 text-sm">
               <p className="flex items-center gap-2 font-medium text-warning-foreground">
                 <AlertTriangle className="size-4 text-warning" aria-hidden />
-                {issues.length} {issues.length === 1 ? "thing" : "things"} to fix before e-Tax will accept the file
+                {blocking.length} {blocking.length === 1 ? "thing" : "things"} to fix before filing
               </p>
               <ul className="list-disc space-y-1 pl-5 text-muted-foreground" data-testid="td4-issues">
                 {employerIssues.map((issue) => (
                   <li key={issue.message}>
                     {issue.message}{" "}
-                    <Link href="/payroll/settings/filing" className="text-primary underline-offset-4 hover:underline">
-                      Open employer filing details
+                    <Link href={issue.href ?? "/payroll/settings/filing"} className="text-primary underline-offset-4 hover:underline">
+                      {issue.href ? "Open" : "Open employer filing details"}
                     </Link>
                   </li>
                 ))}
@@ -58,12 +75,28 @@ export function Td4AnnualReturnView({ data }: { data: Td4AnnualReturn }) {
                       {issue.employeeName}
                     </Link>
                     : {issue.message}
+                    <IssueLink issue={issue} />
                   </li>
                 ))}
               </ul>
             </div>
           )}
+          {warnings.length > 0 ? (
+            <div className="mt-4 space-y-2 border-t border-border/60 pt-4 text-sm" data-testid="td4-warnings">
+              <p className="font-medium text-heading">Worth checking ({warnings.length})</p>
+              <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                {warnings.map((issue) => (
+                  <li key={`${issue.employeeId ?? issue.employeeName}-${issue.message}`}>
+                    <span className="font-medium text-foreground">{issue.employeeName}</span>: {issue.message}
+                    <IssueLink issue={issue} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </section>
+
+        <Td4StartQuestions questions={data.startQuestions} year={year} canChange={canChange} />
 
         <section className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-5" data-testid="td4-summary">
           <div>

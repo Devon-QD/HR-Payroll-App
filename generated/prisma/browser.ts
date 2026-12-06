@@ -523,6 +523,13 @@ export type Payslip = Prisma.PayslipModel
  */
 export type PayrollLineItem = Prisma.PayrollLineItemModel
 /**
+ * Model Td4EmployeeYear
+ * TD4: per employee and income year, whether this employer paid them before
+ * their first EdgeConnect payslip (the "paid by us from" answer). Pay from a
+ * previous employer is never recorded; it is that employer's TD4.
+ */
+export type Td4EmployeeYear = Prisma.Td4EmployeeYearModel
+/**
  * Model PayrollComponentDefinition
  * 
  */

@@ -260,6 +260,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: PAYROLL_VIEW,
       },
       {
+        label: "TD4 pay items",
+        description:
+          "Which TD4 field each pay item (salary, allowances, bonuses) is reported in.",
+        href: "/payroll/settings/td4",
+        icon: FileSpreadsheet,
+        anyOf: PAYROLL_VIEW,
+      },
+      {
         label: "NIS contribution classes",
         description:
           "Weekly NIS amounts by earnings class, versioned by effective date.",

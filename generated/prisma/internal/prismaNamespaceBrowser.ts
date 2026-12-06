@@ -147,6 +147,7 @@ export const ModelName = {
   PayRun: 'PayRun',
   Payslip: 'Payslip',
   PayrollLineItem: 'PayrollLineItem',
+  Td4EmployeeYear: 'Td4EmployeeYear',
   PayrollComponentDefinition: 'PayrollComponentDefinition',
   EmployeePayrollRecurringItem: 'EmployeePayrollRecurringItem',
   Notification: 'Notification',
@@ -646,6 +647,9 @@ export const EmployeeScalarFieldEnum = {
   hireDate: 'hireDate',
   terminationDate: 'terminationDate',
   isArchived: 'isArchived',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  deleteReason: 'deleteReason',
   fileFrozenAt: 'fileFrozenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -809,6 +813,8 @@ export const EmployeeLeaveBalanceScalarFieldEnum = {
   expired: 'expired',
   availableBalance: 'availableBalance',
   leaveYearBasis: 'leaveYearBasis',
+  supersededAt: 'supersededAt',
+  supersededReason: 'supersededReason',
   lastCalculatedAt: 'lastCalculatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2399,6 +2405,21 @@ export const PayrollLineItemScalarFieldEnum = {
 } as const
 
 export type PayrollLineItemScalarFieldEnum = (typeof PayrollLineItemScalarFieldEnum)[keyof typeof PayrollLineItemScalarFieldEnum]
+
+
+export const Td4EmployeeYearScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  incomeYear: 'incomeYear',
+  paidBeforeEdgeConnect: 'paidBeforeEdgeConnect',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type Td4EmployeeYearScalarFieldEnum = (typeof Td4EmployeeYearScalarFieldEnum)[keyof typeof Td4EmployeeYearScalarFieldEnum]
 
 
 export const PayrollComponentDefinitionScalarFieldEnum = {

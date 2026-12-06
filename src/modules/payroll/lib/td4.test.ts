@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { parseTd4Mapping, td4FieldResolver } from "@/src/modules/payroll/lib/td4-mapping";
 import {
+  addTd4OpeningBalance,
+  blocksTd4,
   buildTd4EtaxFile,
   buildTd4MergeFile,
   checkTd4Records,
@@ -9,8 +12,11 @@ import {
   isValidPayeNumber,
   normaliseBirNumber,
   normaliseNisNumber,
+  healthWeeksFromAmount,
   sumTd4Payslips,
   TD4_FIELDS,
+  td4NeedsPaidBeforeAnswer,
+  td4PaidFromDate,
   td4MergeFieldName,
   td4Text,
   weeksEmployedInYear,
@@ -105,7 +111,7 @@ describe("TD4 identifiers", () => {
       records: [{ ...record, employeeBirNumber: "", employeeAddress: "", weeksEmployed: 0 }],
     });
     expect(issues.map((issue) => issue.message).join(" ")).toMatch(/Employer BIR/);
-    expect(issues.filter((issue) => issue.employeeId === "e1")).toHaveLength(3);
+    expect(issues.filter((issue) => issue.employeeId === "e1" && blocksTd4(issue))).toHaveLength(3);
   });
 });
 
@@ -152,5 +158,104 @@ describe("TD4 sums", () => {
     expect(weeksEmployedInYear(2026, new Date("2026-11-30"), null)).toBe(5);
     expect(weeksEmployedInYear(2026, new Date("2020-01-01"), new Date("2026-01-11"))).toBe(1);
     expect(weeksEmployedInYear(2026, new Date("2027-01-04"), null)).toBe(0);
+  });
+});
+
+const slips = [
+  {
+    grossPay: 10700,
+    allowancesTotal: 700,
+    paye: 1000,
+    nisEmployee: 450.7,
+    earnings: [
+      { label: "Base salary — Manager", amount: 10000 },
+      { label: "Travelling Allowance", amount: 500 },
+      { label: "Phone Allowance", amount: 200 },
+    ],
+    health: { tier: "HIGHER" as const, weeksInPeriod: 4, periodAmount: 33 },
+  },
+  {
+    grossPay: 11850,
+    allowancesTotal: 700,
+    paye: 1100,
+    nisEmployee: 450.7,
+    earnings: [
+      { label: "Base salary — Manager", amount: 10000 },
+      { label: "Travelling Allowance", amount: 500 },
+      { label: "Phone Allowance", amount: 200 },
+      { label: "Bonus", amount: 1000 },
+      { label: "Expense reimbursement EXP-00002", amount: 150 },
+    ],
+    health: { tier: "HIGHER" as const, weeksInPeriod: 5, periodAmount: 41.25 },
+  },
+];
+
+describe("TD4 sums by pay item", () => {
+  it("gives the same figures as before when nothing is confirmed", () => {
+    const before = sumTd4Payslips(slips);
+    const after = sumTd4Payslips(slips, td4FieldResolver(parseTd4Mapping(null), ["Travelling Allowance", "Phone Allowance"]));
+    expect(after).toEqual({ ...before, commissionCents: 0, allowanceIt76Cents: 0, previousIncomeCents: 0 });
+    expect(after.remunerationCents).toBe(2100000);
+    expect(after.travelCents).toBe(100000);
+    expect(after.otherAllowanceCents).toBe(40000);
+    expect(after.grossEarningsCents).toBe(2240000);
+  });
+
+  it("follows the saved field for each pay item; gross is the reported fields only", () => {
+    const mapping = parseTd4Mapping({ items: { Bonus: "previousIncome", "Phone Allowance": "notReported", "Base salary": "commission" } });
+    const totals = sumTd4Payslips(slips, td4FieldResolver(mapping, ["Travelling Allowance", "Phone Allowance"]));
+    expect(totals.previousIncomeCents).toBe(100000);
+    expect(totals.otherAllowanceCents).toBe(0);
+    expect(totals.remunerationCents).toBe(2000000); // base salary can't be moved
+    expect(totals.commissionCents).toBe(0);
+    expect(totals.grossEarningsCents).toBe(2000000 + 100000 + 100000);
+  });
+});
+
+describe("TD4 partial years", () => {
+  const hired = new Date("2026-03-02");
+  const firstSlip = new Date("2026-09-01");
+
+  it("asks only when the hire date is before the first EdgeConnect payslip", () => {
+    expect(td4NeedsPaidBeforeAnswer({ year: 2026, hireDate: hired, firstPayslipPeriodStart: firstSlip })).toBe(true);
+    expect(td4NeedsPaidBeforeAnswer({ year: 2026, hireDate: new Date("2026-09-14"), firstPayslipPeriodStart: firstSlip })).toBe(false);
+    expect(td4NeedsPaidBeforeAnswer({ year: 2026, hireDate: new Date("2018-05-01"), firstPayslipPeriodStart: new Date("2026-01-01") })).toBe(false);
+  });
+
+  it("counts weeks from the first payslip for people new to us, from the hire date when we paid them before", () => {
+    const newToUs = td4PaidFromDate({ year: 2026, hireDate: hired, firstPayslipPeriodStart: firstSlip, paidBeforeEdgeConnect: false });
+    expect(newToUs.toISOString().slice(0, 10)).toBe("2026-09-01");
+    expect(weeksEmployedInYear(2026, newToUs, null)).toBe(17);
+    const paidBefore = td4PaidFromDate({ year: 2026, hireDate: hired, firstPayslipPeriodStart: firstSlip, paidBeforeEdgeConnect: true });
+    expect(paidBefore.toISOString().slice(0, 10)).toBe("2026-03-02");
+    expect(weeksEmployedInYear(2026, paidBefore, null)).toBe(44);
+    const midMonth = td4PaidFromDate({ year: 2026, hireDate: new Date("2026-09-14"), firstPayslipPeriodStart: firstSlip, paidBeforeEdgeConnect: false });
+    expect(midMonth.toISOString().slice(0, 10)).toBe("2026-09-14");
+    const longServing = td4PaidFromDate({ year: 2026, hireDate: new Date("2015-01-05"), firstPayslipPeriodStart: new Date("2026-08-01"), paidBeforeEdgeConnect: true });
+    expect(longServing.toISOString().slice(0, 10)).toBe("2026-01-01");
+  });
+
+  it("adds a verified opening balance and works out its Health Surcharge weeks", () => {
+    const totals = sumTd4Payslips(slips, td4FieldResolver(parseTd4Mapping(null), ["Travelling Allowance", "Phone Allowance"]));
+    expect(addTd4OpeningBalance(totals, { grossPayCents: 7000000, payeCents: 700000, nisCents: 300000, healthCents: 825 * 30 })).toBe(true);
+    expect(totals.remunerationCents).toBe(2100000 + 7000000);
+    expect(totals.grossEarningsCents).toBe(2240000 + 7000000);
+    expect(totals.payeCents).toBe(210000 + 700000);
+    expect(totals.healthWeeksHigher).toBe(9 + 30);
+    expect(healthWeeksFromAmount(480 * 7)).toEqual({ higher: 0, lower: 7 });
+    expect(healthWeeksFromAmount(1001)).toBeNull();
+  });
+
+  it("flags more Health Surcharge weeks than weeks employed as a warning, not a blocker", () => {
+    const issues = checkTd4Records({
+      employerBirNumber: record.employerBirNumber,
+      employerPayeNumber: record.employerPayeNumber,
+      records: [{ ...record, weeksEmployed: 17, healthSurchargeWeeks: 22 }],
+    });
+    const health = issues.find((issue) => /Health Surcharge is for 22 weeks/.test(issue.message));
+    expect(health?.kind).toBe("warning");
+    expect(blocksTd4(health!)).toBe(false);
+    expect(blocksTd4({ employeeId: null, employeeName: "x", message: "y" })).toBe(true);
+    expect(blocksTd4({ employeeId: null, employeeName: "x", message: "y", kind: "question" })).toBe(true);
   });
 });

@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "TD4 and annual return" };
 export const dynamic = "force-dynamic";
 
 export default async function Td4Page({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
-  await requirePayrollViewAccess();
+  const capabilities = await requirePayrollViewAccess();
   const { year } = await searchParams;
   const data = await getTd4AnnualReturn(resolveTd4Year(year));
-  return <Td4AnnualReturnView data={data} />;
+  return <Td4AnnualReturnView data={data} canChange={capabilities.canAny("payroll.setup", "payroll.manage")} />;
 }
