@@ -177,6 +177,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
     description: "Catalogs and workflows used on employee records.",
     items: [
       {
+        label: "Employment configuration",
+        description:
+          "Operating model, employment models, fields, overview layouts, register views and numbering.",
+        href: "/settings/employment",
+        icon: Settings2,
+        anyOf: ["employment_config.view", "employment_config.manage"],
+      },
+      {
         label: "Allowance categories",
         description:
           "Allowance types offered when writing employment contracts.",
