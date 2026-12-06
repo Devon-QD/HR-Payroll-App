@@ -47,7 +47,7 @@ async function selectByText(page: Page, selector: string, text: string) {
 test("before setup: the form keeps the built-in categories", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/assets/new");
-  const form = page.getByTestId("asset-form");
+  const form = page.getByTestId("asset-form").filter({ visible: true });
   await expect(form.locator('select[name="category"]')).toBeVisible();
   await expect(form.locator('select[name="categoryDefinitionId"]')).toHaveCount(0);
 });
@@ -87,7 +87,7 @@ test("setup: starter set, then a required field on Computer equipment", async ({
 test("category-aware registration: draft, approval, details on the asset page", async ({ page, browser }) => {
   await signIn(page, ADMIN);
   await page.goto("/assets/new");
-  const form = page.getByTestId("asset-form");
+  const form = page.getByTestId("asset-form").filter({ visible: true });
   await selectByText(page, 'form[data-testid="asset-form"] select[name="categoryDefinitionId"]', "Computer equipment");
   await expect(form.getByText("Managed by ICT")).toBeVisible();
   const ram = form.locator('input[name="attr.ram_gb"]');
@@ -116,7 +116,7 @@ test("category-aware registration: draft, approval, details on the asset page", 
 test("a Furniture-group grant opens Assets for an employee but shows no ICT asset; revoke removes it", async ({ page, browser }) => {
   await signIn(page, ADMIN);
   await page.goto("/assets/access");
-  const form = page.getByTestId("asset-access-form");
+  const form = page.getByTestId("asset-access-form").filter({ visible: true });
   await selectByText(page, '[data-testid="asset-access-form"] select[name="userId"]', EMPLOYEE);
   await form.locator('input[name="actions"][value="view"]').check();
   await form.locator("label").filter({ hasText: "Furniture & Office Equipment" }).locator('input[name="managementGroupIds"]').check();
