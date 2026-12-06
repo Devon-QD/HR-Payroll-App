@@ -128,6 +128,12 @@ test("an asset made the unit's responsibility shows it, and the division lists i
     'form[data-testid="asset-form"] select[name="responsibleDepartmentId"]',
     `${DIVISION} › ${UNIT_RENAMED}`,
   );
+  // A category confirmed by an earlier spec may ask for required details (e.g. RAM) on the next edit.
+  const required = byTestId(page, "asset-form").locator("input[required]:not([type=hidden]):not([type=checkbox])");
+  for (const input of await required.all()) {
+    if (!(await input.isVisible()) || (await input.inputValue()) !== "") continue;
+    await input.fill((await input.getAttribute("type")) === "date" ? "2026-01-01" : "8");
+  }
   await byTestId(page, "asset-form").getByRole("button", { name: "Save asset" }).first().click();
   await page.waitForURL(new RegExp(`/assets/${assetId}(\\?|$)`), { timeout: 30_000 });
   await expect(page.getByText(`${DIVISION} › ${UNIT_RENAMED}`).filter({ visible: true }).first()).toBeVisible();

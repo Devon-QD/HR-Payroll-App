@@ -531,3 +531,31 @@ current custodian per department; alternates and officers may be several.
 **Not yet:** roles do not grant access by themselves (grants still do); custodian sign-off on transfers and
 disposals arrives with movements (slice 2c); "as of" department names in reports (Phase 3); merging
 duplicate departments.
+
+## 15. Slice 1e — as built
+
+**No migration, no backfill.** Proposals are worked out from current data each time they are shown, so
+upgrading changes nothing and running the wizard twice is harmless. A confirmation only fills a new field
+that is still empty (the guard is in the database update itself), and every record changed gets an audit
+event (`ASSET_CLASSIFIED`, `LOCATION_CLASSIFIED`) with the old and new value.
+
+**Proposals (pure, `src/modules/assets/lib/asset-classification.ts`):**
+| What | Proposed from | Notes |
+| --- | --- | --- |
+| Configured category (M2) | Built-in category; a sub-category named after the asset type when there is exactly one ("Laptops" for LAPTOP) | Office equipment and Other are "needs a decision". Only categories that stand for the asset's built-in category can be confirmed, so the category someone entered is never changed here; moving an asset to a different kind of category is an asset edit. |
+| Responsible department | The current holder's department | Office-assigned and pool assets: an officer chooses. |
+| Location type and place (M3) | The free-text type entered before the tree (Room, Office → Room; Building; Store → Storage …) | "Remote" and blanks get no proposal. A parent is chosen by the officer for ticked top-level locations; a location already placed or typed keeps it. Instead of the placeholder building in §8, locations stay at top level until placed, and the first name row is still written on the first rename (slice 1c). |
+
+**Wizard:** `/assets/setup/classify` (Assets ⋯ › Classify records; also linked from Groups and categories).
+Grouped by proposal, ticked by default only where the proposal is likely; the officer may pick another
+compatible category or any active department. It lists only assets the officer may edit, and each
+confirmation re-checks `edit` on both sides (a category can move an asset to another management group).
+Locations show for organisation-wide `manage_locations` only. A category with required details says so;
+they are asked for the next time each asset is edited.
+
+**Dry run:** `npm run report:asset-classification` prints per organisation how many records would be
+proposed what. It writes nothing; run it against a production copy before rollout.
+
+**Moved to later slices:** M4 (proposed custody kind) and M5 (off-site policy) need the columns that slice 2a
+adds; M6 (workstation candidates from kits) belongs with workstations in 2b. M7 was done in slice 1a at
+runtime (`assets.view` / `assets.manage` become organisation-wide grants without copying rows).

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/src/components/layout/page-header";
@@ -53,6 +54,12 @@ export default async function AssetSetupPage() {
         title="Asset groups and categories"
         description="Groups are the teams that look after kinds of assets. Categories decide which group an asset belongs to and which extra details are asked for when it is registered."
       />
+      <p className="mt-2 text-sm">
+        <Link href="/assets/setup/classify" className="underline">
+          Classify existing records
+        </Link>{" "}
+        <span className="text-muted-foreground">— give assets registered earlier a category and a department.</span>
+      </p>
 
       {setup.groups.length === 0 && setup.categories.length === 0 ? (
         <section className="mt-6 space-y-3 rounded-lg border border-dashed border-border p-4">

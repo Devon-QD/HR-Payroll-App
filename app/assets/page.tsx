@@ -141,6 +141,9 @@ export default async function AssetsPage({
     ...(access.canEverywhere("configure_categories")
       ? [{ key: "setup", label: "Groups and categories", href: "/assets/setup" }]
       : []),
+    ...(access.can("edit")
+      ? [{ key: "classify", label: "Classify records", href: "/assets/setup/classify" }]
+      : []),
     ...(access.canEverywhere("verify")
       ? [
           {
