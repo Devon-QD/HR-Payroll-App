@@ -129,11 +129,11 @@ test("a correction after issue: amend, approve, issue; the old version is supers
   const changedRow = page.getByTestId("td4-table").first().locator("tbody tr").filter({ has: page.getByTestId("td4-cert-status").filter({ hasText: "changed" }) }).first();
   await expect(changedRow).toBeVisible({ timeout: SETTLE });
   await changedRow.getByTestId("td4-employee-link").click();
-  await expect(page.getByTestId("td4-amend-form")).toBeVisible({ timeout: SETTLE });
-  await expect(page.getByTestId("td4-amend-differences")).toContainText("Gross Earnings");
+  await expect(page.getByRole("main").getByTestId("td4-amend-form")).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByRole("main").getByTestId("td4-amend-differences")).toContainText("Gross Earnings");
   const detailUrl = page.url();
-  await page.getByTestId("td4-amend-reason").fill("Phone allowance is not taxable income (E2E)");
-  await page.getByTestId("td4-amend-submit").click();
+  await page.getByRole("main").getByTestId("td4-amend-reason").fill("Phone allowance is not taxable income (E2E)");
+  await page.getByRole("main").getByTestId("td4-amend-submit").click();
   await expect(page.getByText(/Amendment drafted as version 2/).first()).toBeVisible({ timeout: SETTLE });
 
   const approver = await signIn(browser, APPROVER);
@@ -148,7 +148,7 @@ test("a correction after issue: amend, approve, issue; the old version is supers
   await expect(page.getByTestId("td4-amended-return").first()).toBeVisible({ timeout: SETTLE });
 
   await page.goto(detailUrl);
-  const versions = page.getByTestId("td4-certificate-version");
+  const versions = page.getByRole("main").getByTestId("td4-certificate-version");
   await expect(versions).toHaveCount(2, { timeout: SETTLE });
   await expect(versions.nth(0)).toContainText("Issued");
   await expect(versions.nth(0)).toContainText("Phone allowance is not taxable income");
