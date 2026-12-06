@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { getContractFormEmploymentSetup } from "@/src/modules/employment-config/data/get-employment-form-setup";
 import { EmploymentContractForm } from "@/src/modules/hr/components/employment-contract-form";
 import { getContractLeaveEntitlementDefaults } from "@/src/modules/hr/data/get-contract-leave-entitlement-defaults";
 import { getEmployeeFormOptions } from "@/src/modules/hr/data/get-employee-form-data";
@@ -37,12 +38,14 @@ export default async function NewEmploymentContractPage({
     leaveEntitlementDefaults,
     departments,
     gratuityPolicyRecord,
+    employmentSetup,
   ] = await Promise.all([
     getEmployeeContractHistory(id),
     getAllowanceCategories(),
     getContractLeaveEntitlementDefaults(id),
     getEmployeeFormOptions(),
     getCurrentGratuityPolicy(),
+    getContractFormEmploymentSetup({ employeeId: id, sourceContractId: null }),
   ]);
 
   if (!history) {
@@ -60,6 +63,7 @@ export default async function NewEmploymentContractPage({
       leaveEntitlementDefaults={leaveEntitlementDefaults}
       departments={departments}
       mode="create"
+      employment={employmentSetup}
       gratuityPolicy={gratuityPolicy}
     />
   );

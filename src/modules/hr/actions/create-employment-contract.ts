@@ -51,6 +51,11 @@ import {
   CONTRACT_WORKFLOW_SETTING_CODE,
   parseContractWorkflowSettings,
 } from "@/src/modules/hr/lib/contract-workflow-settings";
+import { viewerAccessFor } from "@/src/modules/employment-config/data/load-employment-config";
+import {
+  persistContractEmployment,
+  prepareContractEmployment,
+} from "@/src/modules/employment-config/services/contract-employment";
 
 function toIsoDate(value: Date | null | undefined): string | null {
   return value ? value.toISOString().slice(0, 10) : null;
@@ -220,11 +225,11 @@ export async function createEmploymentContract(
     startDateMode === "hire" && sourceContractId === null;
   const submittedStartDate = parseDate(textValue(formData, "startDate"));
   let startDate = useHireDateAsStart ? null : submittedStartDate;
-  const endDate = parseDate(textValue(formData, "endDate"));
+  let endDate = parseDate(textValue(formData, "endDate"));
   const signedDate = parseDate(textValue(formData, "signedDate"));
   const baseSalary = parseDecimal(textValue(formData, "baseSalary"));
   const currency = textValue(formData, "currency").toUpperCase() || "TTD";
-  const gratuityEligible = formData.get("gratuityEligible") === "on";
+  let gratuityEligible = formData.get("gratuityEligible") === "on";
   const gratuityRate = parseDecimal(textValue(formData, "gratuityRate"));
   const gratuityTaxRate = parseDecimal(textValue(formData, "gratuityTaxRate"));
   const documentReference = nullableText(formData, "documentReference");
@@ -695,6 +700,56 @@ export async function createEmploymentContract(
     };
   }
 
+  // Employment configuration: model, required/hidden fields (enforced here,
+  // not only in the form), numbering and typed custom values.
+  const employment = await prepareContractEmployment({
+    formData,
+    organizationId: employee.organizationId,
+    workforceCategory: employee.workforceCategory,
+    inPlaceContractId:
+      sourceContractId &&
+      (isInPlaceEdit || SAME_PERIOD_CONTRACT_CHANGE_TYPES.has(changeTypeValue))
+        ? sourceContractId
+        : null,
+    sourceContractId,
+    standard: {
+      endDate,
+      contractNumber,
+      probationEndDate,
+      noticePeriodDays:
+        noticePeriodDays !== null && Number.isFinite(noticePeriodDays)
+          ? noticePeriodDays
+          : null,
+      fte,
+      standardHoursPerWeek,
+      signedDate,
+      documentReference,
+      notes,
+      gratuityEligible,
+      contractType: contractTypeValue,
+    },
+    access: viewerAccessFor(actor.actor, employeeId),
+  });
+
+  if (!employment.ok) {
+    return {
+      status: "error",
+      message: employment.message ?? "Review the contract information.",
+      fieldErrors: employment.fieldErrors,
+    };
+  }
+
+  const resolvedContractType = employment.contractType;
+  if (employment.clearEndDate) {
+    endDate = null;
+  }
+  if (employment.clearContractNumber) {
+    contractNumber = null;
+  }
+  if (employment.clearGratuity) {
+    gratuityEligible = false;
+  }
+
   const proposedPeriod = {
     startDate: toIsoDate(startDate)!,
     endDate: toIsoDate(endDate),
@@ -773,7 +828,7 @@ export async function createEmploymentContract(
             ...(isInPlaceEdit && contractNumber
               ? { contractNumber }
               : {}),
-            contractType: contractTypeValue as EmploymentContractType,
+            contractType: resolvedContractType,
             changeType: changeTypeValue as ContractChangeType,
             startDate: startDate!,
             endDate: endDate,
@@ -994,6 +1049,14 @@ export async function createEmploymentContract(
             leaveYearRows,
           );
 
+          await persistContractEmployment(transaction, employment, {
+            organizationId: employee.organizationId,
+            employeeId,
+            contractId: updated.id,
+            actorUserId: actor.actor.userId,
+            audit: metadata,
+          });
+
           // Keep leave ledgers aligned with leave overrides / period changes.
           // Activate-only paths previously skipped rebuild when balances already
           // existed, so in-place edits left profile leave showing stale days.
@@ -1113,7 +1176,7 @@ export async function createEmploymentContract(
 
     const contract = await prisma.$transaction(
       async (transaction) => {
-        if (!contractNumber) {
+        if (!contractNumber && employment.allocateContractNumber) {
           contractNumber = await allocateContractNumber(
             employee.organizationId,
             transaction,
@@ -1137,7 +1200,7 @@ export async function createEmploymentContract(
             employeeId,
             sourceContractId,
             contractNumber,
-            contractType: contractTypeValue as EmploymentContractType,
+            contractType: resolvedContractType,
             changeType: changeTypeValue as ContractChangeType,
             status: "DRAFT",
             startDate: startDate!,
@@ -1176,6 +1239,14 @@ export async function createEmploymentContract(
         });
 
         await upsertContractLeaveYears(transaction, created.id, leaveYearRows);
+
+        await persistContractEmployment(transaction, employment, {
+          organizationId: employee.organizationId,
+          employeeId,
+          contractId: created.id,
+          actorUserId: actor.actor.userId,
+          audit: metadata,
+        });
 
         for (const allowance of allowances ?? []) {
           let categoryId = allowance.categoryId;

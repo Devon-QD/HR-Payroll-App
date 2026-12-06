@@ -75,6 +75,12 @@ import {
 import { splitContractIntoLeaveYears } from "@/src/modules/hr/lib/contract-leave-years";
 import { formatLeaveOverrideDays } from "@/src/modules/hr/lib/contract-leave-overrides";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import type { EmploymentFormSetup } from "@/src/modules/employment-config/data/get-employment-form-setup";
+import {
+  EmploymentCustomFields,
+  EmploymentModelSelect,
+  useEmploymentCapture,
+} from "@/src/modules/employment-config/components/employment-capture-fields";
 
 const initialState: EmploymentContractFormState = {
   status: "idle",
@@ -266,6 +272,7 @@ export function EmploymentContractForm({
   departments: initialDepartments = [],
   mode = "create",
   gratuityPolicy,
+  employment,
 }: {
   history: EmployeeContractHistory;
   sourceContract?: EmploymentContractProfile | null;
@@ -275,6 +282,8 @@ export function EmploymentContractForm({
   mode?: EmploymentContractFormMode;
   /** Org policy from Payroll → Settings → Gratuity (rate + tax). */
   gratuityPolicy: GratuityPolicyInput;
+  /** Published employment configuration (model, capture rules, custom fields). */
+  employment?: EmploymentFormSetup;
 }) {
   const router = useRouter();
   const resolvedMode: EmploymentContractFormMode =
@@ -356,6 +365,14 @@ export function EmploymentContractForm({
   const [gratuityEligible, setGratuityEligible] = useState(
     sourceContract?.gratuityEligible ?? false,
   );
+  // A model without an end date (permanent, indefinite) never gets an
+  // invented one on a new record; edits keep what is stored.
+  const keepsStoredEnd = isInPlaceEdit || isAmendment;
+  const endHiddenFor = (code: string) =>
+    employment?.layouts[code]?.capture.end_date?.visibility === "HIDDEN" &&
+    !nonEmployeePayee;
+  const initialEndHidden =
+    !keepsStoredEnd && Boolean(employment) && endHiddenFor(employment!.initialModelCode);
   const [startDateMode, setStartDateMode] = useState<StartDateMode>(() =>
     isCreateMode && hasHireDate ? "hire" : "specific",
   );
@@ -366,13 +383,19 @@ export function EmploymentContractForm({
       "",
   );
   const [endDate, setEndDate] = useState(
-    renewalDefaults?.endDate ??
-      sourceContract?.endDate ??
-      createDefaults?.endDate ??
-      "",
+    initialEndHidden
+      ? ""
+      : (renewalDefaults?.endDate ??
+          sourceContract?.endDate ??
+          createDefaults?.endDate ??
+          ""),
   );
   const [contractPeriod, setContractPeriod] = useState<ContractPeriodOption>(
     () => {
+      if (initialEndHidden) {
+        return "custom";
+      }
+
       if (renewalDefaults) {
         return renewalDefaults.period;
       }
@@ -503,6 +526,53 @@ export function EmploymentContractForm({
   );
 
   const isCustomPeriod = contractPeriod === "custom";
+
+  const employmentConditionValues = useMemo(
+    () => ({
+      end_date: endDate || null,
+      gratuity_eligible: gratuityEligible,
+      probation_end_date: probationEndDate || null,
+    }),
+    [endDate, gratuityEligible, probationEndDate],
+  );
+  const employmentCapture = useEmploymentCapture(
+    employment,
+    employmentConditionValues,
+  );
+  const showsField = employmentCapture.shows;
+  const showEndDate = showsField("end_date") || nonEmployeePayee;
+  const employmentModel = employmentCapture.model;
+  const freeClassification =
+    !employment ||
+    !employmentModel ||
+    !employmentModel.legacyContractType ||
+    employment.freeClassificationCodes.includes(employmentModel.code);
+  const derivedContractType =
+    keepsStoredEnd &&
+    sourceContract &&
+    employment &&
+    employmentCapture.modelCode === employment.initialModelCode
+      ? sourceContract.contractType
+      : (employmentModel?.legacyContractType ?? "OTHER");
+
+  function handleEmploymentModelChange(code: string) {
+    employmentCapture.setModelCode(code);
+    if (keepsStoredEnd) {
+      return;
+    }
+    if (endHiddenFor(code)) {
+      setContractPeriod("custom");
+      setEndDate("");
+      syncLeaveDayDefaults(startDate, "");
+      return;
+    }
+    if (!endDate && startDate) {
+      const restored = calculateContractEndDate(startDate, "1Y") ?? "";
+      setContractPeriod("1Y");
+      setEndDate(restored);
+      syncLeaveDayDefaults(startDate, restored);
+    }
+  }
   const sourceWasCollected = Boolean(sourceContract?.collectedAt);
 
   function syncLeaveDayDefaults(nextStartDate: string, nextEndDate: string) {
@@ -901,23 +971,52 @@ export function EmploymentContractForm({
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
-          <div>
-            <label htmlFor="contractNumber" className="text-sm font-medium">
-              Contract number
-            </label>
-            <Input
-              id="contractNumber"
-              name="contractNumber"
-              defaultValue={
-                isInPlaceEdit ? (sourceContract?.contractNumber ?? "") : ""
-              }
-              className="mt-2 font-mono"
+          {employment ? (
+            <EmploymentModelSelect
+              state={employmentCapture}
+              error={state.fieldErrors?.employmentModelCode}
+              onChange={handleEmploymentModelChange}
             />
-          </div>
+          ) : null}
 
+          {showsField("official_contract_number") ? (
+            <div>
+              <label htmlFor="contractNumber" className="text-sm font-medium">
+                {employmentCapture.label("official_contract_number", "Contract number")}
+                {employmentCapture.requires("official_contract_number") ? (
+                  <span className="text-destructive"> *</span>
+                ) : null}
+              </label>
+              <Input
+                id="contractNumber"
+                name="contractNumber"
+                defaultValue={
+                  isInPlaceEdit ? (sourceContract?.contractNumber ?? "") : ""
+                }
+                className="mt-2 font-mono"
+                required={employmentCapture.requires("official_contract_number")}
+              />
+              {state.fieldErrors?.contractNumber ? (
+                <FieldError>{state.fieldErrors.contractNumber}</FieldError>
+              ) : employment?.identificationMode === "AUTOMATIC" &&
+                !isInPlaceEdit ? (
+                <FieldHint>Leave blank to number it automatically.</FieldHint>
+              ) : null}
+            </div>
+          ) : (
+            <input
+              type="hidden"
+              name="contractNumber"
+              value={isInPlaceEdit ? (sourceContract?.contractNumber ?? "") : ""}
+            />
+          )}
+
+          {!freeClassification ? (
+            <input type="hidden" name="contractType" value={derivedContractType} />
+          ) : (
           <div>
             <label htmlFor="contractType" className="text-sm font-medium">
-              Contract type
+              {employment ? "Contract classification" : "Contract type"}
             </label>
             <select
               id="contractType"
@@ -946,6 +1045,7 @@ export function EmploymentContractForm({
               </p>
             ) : null}
           </div>
+          )}
 
           {!lockedChangeType ? (
             <div>
@@ -1203,6 +1303,8 @@ export function EmploymentContractForm({
             ) : null}
           </div>
 
+          {showEndDate ? (
+          <>
           <div>
             <label htmlFor="contractPeriod" className="text-sm font-medium">
               Contract length
@@ -1238,7 +1340,9 @@ export function EmploymentContractForm({
               value={endDate}
               onChange={(event) => handleEndDateChange(event.target.value)}
               readOnly={!isCustomPeriod}
-              required={nonEmployeePayee}
+              required={
+                nonEmployeePayee || employmentCapture.requires("end_date")
+              }
             />
             {state.fieldErrors?.endDate ? (
               <FieldError>{state.fieldErrors.endDate}</FieldError>
@@ -1252,8 +1356,27 @@ export function EmploymentContractForm({
               </p>
             )}
           </div>
+          </>
+          ) : (
+            <>
+              <input type="hidden" name="endDate" value={endDate} />
+              <div>
+                <p className="text-sm font-medium">End date</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {endDate
+                    ? `${formatDisplayDate(endDate)} (kept as recorded)`
+                    : `No end date: ${employmentModel?.name.toLowerCase() ?? "this arrangement"} is open-ended.`}
+                </p>
+              </div>
+            </>
+          )}
         </div>
       </section>
+
+      <EmploymentCustomFields
+        state={employmentCapture}
+        fieldErrors={state.fieldErrors}
+      />
 
       <ContractLeaveEntitlementSection
         description={
@@ -1484,6 +1607,7 @@ export function EmploymentContractForm({
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
+          {showsField("fte") ? (
           <div>
             <label htmlFor="fte" className="text-sm font-medium">
               FTE
@@ -1504,7 +1628,11 @@ export function EmploymentContractForm({
             />
             <FieldHint>Full-time equivalent (1.0 = full time).</FieldHint>
           </div>
+          ) : (
+            <input type="hidden" name="fte" value={isInPlaceEdit || isFollowOn ? (sourceContract?.fte ?? "") : ""} />
+          )}
 
+          {showsField("standard_hours") ? (
           <div>
             <label htmlFor="standardHoursPerWeek" className="text-sm font-medium">
               Standard hours / week
@@ -1524,7 +1652,11 @@ export function EmploymentContractForm({
               className="mt-2"
             />
           </div>
+          ) : (
+            <input type="hidden" name="standardHoursPerWeek" value={isInPlaceEdit || isFollowOn ? (sourceContract?.standardHoursPerWeek ?? "") : ""} />
+          )}
 
+          {showsField("probation_end_date") ? (
           <div className="md:col-span-2">
             <label htmlFor="probationPreset" className="text-sm font-medium">
               Probation period
@@ -1628,7 +1760,11 @@ export function EmploymentContractForm({
               <FieldError>{state.fieldErrors.probationEndDate}</FieldError>
             ) : null}
           </div>
+          ) : (
+            <input type="hidden" name="probationEndDate" value={probationEndDate} />
+          )}
 
+          {showsField("notice_period") ? (
           <div>
             <label htmlFor="noticePeriodDays" className="text-sm font-medium">
               Notice period (days)
@@ -1649,7 +1785,11 @@ export function EmploymentContractForm({
               className="mt-2"
             />
           </div>
+          ) : (
+            <input type="hidden" name="noticePeriodDays" value={(isInPlaceEdit || isFollowOn) && sourceContract?.noticePeriodDays != null ? String(sourceContract.noticePeriodDays) : ""} />
+          )}
 
+          {showsField("signed_date") ? (
           <div>
             <label htmlFor="signedDate" className="text-sm font-medium">
               Signed date
@@ -1666,7 +1806,11 @@ export function EmploymentContractForm({
               className="mt-2"
             />
           </div>
+          ) : (
+            <input type="hidden" name="signedDate" value={isInPlaceEdit ? (sourceContract?.signedDate?.slice(0, 10) ?? "") : ""} />
+          )}
 
+          {showsField("document_reference") ? (
           <div>
             <label htmlFor="documentReference" className="text-sm font-medium">
               Document reference
@@ -1682,6 +1826,9 @@ export function EmploymentContractForm({
               className="mt-2"
             />
           </div>
+          ) : (
+            <input type="hidden" name="documentReference" value={isInPlaceEdit || isFollowOn ? (sourceContract?.documentReference ?? "") : ""} />
+          )}
 
           <div>
             <label htmlFor="baseSalary" className="text-sm font-medium">
@@ -1714,6 +1861,8 @@ export function EmploymentContractForm({
             />
           </div>
 
+          {showsField("gratuity_eligible") ? (
+          <>
           <label className="flex items-center gap-3 md:col-span-2">
             <input
               type="checkbox"
@@ -1830,7 +1979,18 @@ export function EmploymentContractForm({
               </div>
             </>
           )}
+          </>
+          ) : (
+            gratuityEligible ? (
+              <>
+                <input type="hidden" name="gratuityEligible" value="on" />
+                <input type="hidden" name="gratuityRate" value={gratuityRate} />
+                <input type="hidden" name="gratuityTaxRate" value="" />
+              </>
+            ) : null
+          )}
 
+          {showsField("notes") ? (
           <div className="md:col-span-2">
             <label htmlFor="notes" className="text-sm font-medium">
               Notes
@@ -1847,6 +2007,9 @@ export function EmploymentContractForm({
               className="mt-2"
             />
           </div>
+          ) : (
+            <input type="hidden" name="notes" value={isInPlaceEdit || isFollowOn ? (sourceContract?.notes ?? "") : ""} />
+          )}
         </div>
       </section>
       </PageShell>
