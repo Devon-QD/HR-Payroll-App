@@ -1,5 +1,100 @@
 [
   {
+    "version": "v0.60.0",
+    "title": "Asset platform phase 1: groups, locations, departments, classification",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Assets → Setup → Groups and categories"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Management groups (for example ICT, Furniture & Office Equipment, Facilities) with members, and categories that can sit inside one another. A suggested set can be added in one click.",
+                "children": []
+              },
+              {
+                "text": "Categories can have their own details (for example RAM for computers); required details are asked for when an asset in that category is registered or edited.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Assets → Access"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Give a person, a role or a group access to assets, limited by category, management group, location or responsible department.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Assets → Locations"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Locations form a tree (site › building › floor › room). A renamed room keeps its old name, so searches and labels still find it.",
+                "children": []
+              },
+              {
+                "text": "A second record for the same room is flagged before it is saved, and duplicates can be merged without breaking old links. Location labels print with a QR code.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Assets → Departments** and **People → Organization**"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Departments can sit inside other departments (division › department › unit), keep their earlier names, and record a cost centre, budget reference and manager position.",
+                "children": []
+              },
+              {
+                "text": "Each department can have an asset custodian and alternates; a custodian covers the units below. Assets can be given a responsible department.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Assets → Setup → Classify records"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "For assets and locations recorded before this release: proposes a category (from the asset type), the holder's department, and a location type. Nothing changes until it is confirmed, only empty fields are filled, and every change is recorded in the audit log.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-06",
+    "live": true
+  },
+  {
     "version": "v0.59.0",
     "title": "TD4 phase D: corrections and amendments",
     "sections": [
