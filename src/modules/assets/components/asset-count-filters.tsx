@@ -18,9 +18,15 @@ export type AssetCountFilter = {
  * The register's counts as one row of filters: each opens the list filtered
  * to it. Replaces the large metric tiles, which mostly showed zeros.
  */
-export function AssetCountFilters({ items }: { items: AssetCountFilter[] }) {
+export function AssetCountFilters({
+  items,
+  ariaLabel = "Filter by status",
+}: {
+  items: AssetCountFilter[];
+  ariaLabel?: string;
+}) {
   return (
-    <nav aria-label="Filter by status" className="flex flex-wrap gap-2" data-testid="asset-count-filters">
+    <nav aria-label={ariaLabel} className="flex flex-wrap gap-2" data-testid="asset-count-filters">
       {items.map((item) => (
         <Link
           key={item.key}

@@ -56,9 +56,14 @@ async function selectByText(page: Page, selector: string, text: string) {
 
 async function departmentIdByName(page: Page, name: string): Promise<string> {
   await page.goto("/assets/departments");
-  const href = await byTestId(page, "department-tree").getByRole("link", { name, exact: true }).getAttribute("href");
-  expect(href).toMatch(/^\/assets\/departments\/[^/]+$/);
-  return href!.split("/").pop()!;
+  // Each row picks the department into the side panel (?selected=<id>).
+  const row = byTestId(page, "department-tree")
+    .getByRole("link")
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .first();
+  const href = await row.getAttribute("href");
+  expect(href).toMatch(/^\/assets\/departments\?selected=[^&]+$/);
+  return new URL(`https://x${href}`).searchParams.get("selected")!;
 }
 
 async function createDepartment(page: Page, name: string, kind: string, inside?: string) {

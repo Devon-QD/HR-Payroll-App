@@ -116,7 +116,7 @@ function KindSelect({ defaultValue }: { defaultValue?: string | null }) {
 export function NewLocationForm({ options }: { options: LocationOption[] }) {
   const { state, formAction, pending, formKey, kept } = useLocationAction(createLocation);
   return (
-    <form key={formKey} action={formAction} className="grid gap-3 sm:grid-cols-4 sm:items-end" data-testid="new-location-form">
+    <form key={formKey} action={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end" data-testid="new-location-form">
       <label className={labelClass}>
         Code
         <Input name="code" required defaultValue={kept("code")} placeholder="e.g. HQ-L3-301" className="mt-1 uppercase" />

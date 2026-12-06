@@ -72,7 +72,7 @@ export function StarterSetupForm() {
 export function NewGroupForm() {
   const { formAction, pending } = useSetupAction(createAssetGroup);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-[10rem_1fr_1fr_auto] sm:items-end">
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-[10rem_1fr_1fr_auto] @xl:items-end">
       <label className={labelClass}>
         Code
         <Input name="code" required placeholder="e.g. ICT" className="mt-1 uppercase" />
@@ -95,7 +95,7 @@ export function NewGroupForm() {
 export function EditGroupForm({ group }: { group: AssetSetupGroup }) {
   const { formAction, pending } = useSetupAction(updateAssetGroup);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-[1fr_1fr_auto_auto] @xl:items-end">
       <input type="hidden" name="id" value={group.id} />
       <label className={labelClass}>
         Name
@@ -119,7 +119,7 @@ export function EditGroupForm({ group }: { group: AssetSetupGroup }) {
 export function AddMemberForm({ groupId, users }: { groupId: string; users: Option[] }) {
   const { formAction, pending } = useSetupAction(addAssetGroupMember);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-[1fr_10rem_10rem_auto] sm:items-end">
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-[1fr_10rem_10rem_auto] @xl:items-end">
       <input type="hidden" name="groupId" value={groupId} />
       <label className={labelClass}>
         Person
@@ -219,7 +219,7 @@ function CategoryFields({
           ))}
         </select>
       </label>
-      <label className={`${labelClass} sm:col-span-2`}>
+      <label className={`${labelClass} @xl:col-span-2`}>
         Description
         <Input name="description" defaultValue={category?.description ?? ""} className="mt-1" />
       </label>
@@ -237,7 +237,7 @@ export function NewCategoryForm({
   const { formAction, pending } = useSetupAction(createAssetCategory);
   const usedLegacy = new Set(categories.map((c) => c.legacyCategory).filter(Boolean));
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-3 sm:items-end">
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-3 @xl:items-end">
       <label className={labelClass}>
         Code
         <Input name="code" required placeholder="e.g. LAPTOPS" className="mt-1 uppercase" />
@@ -274,7 +274,7 @@ export function EditCategoryForm({
 }) {
   const { formAction, pending } = useSetupAction(updateAssetCategory);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-3 sm:items-end">
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-3 @xl:items-end">
       <input type="hidden" name="id" value={category.id} />
       <CategoryFields category={category} categories={categories} groups={groups} />
       <label className="flex items-center gap-2 text-sm">
@@ -294,7 +294,7 @@ export function NewFieldForm({ categoryId }: { categoryId: string }) {
   const { formAction, pending } = useSetupAction(createAssetField);
   const [fieldType, setFieldType] = useState("TEXT");
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-4 sm:items-end">
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end">
       <input type="hidden" name="categoryDefinitionId" value={categoryId} />
       <label className={labelClass}>
         Label
@@ -324,12 +324,12 @@ export function NewFieldForm({ categoryId }: { categoryId: string }) {
         Required
       </label>
       {fieldType === "SELECT" ? (
-        <label className={`${labelClass} sm:col-span-2`}>
+        <label className={`${labelClass} @xl:col-span-2`}>
           Options (one per line)
           <Textarea name="options" rows={3} className="mt-1" />
         </label>
       ) : null}
-      <label className={`${labelClass} sm:col-span-2`}>
+      <label className={`${labelClass} @xl:col-span-2`}>
         Help text (optional)
         <Input name="helpText" className="mt-1" />
       </label>
@@ -345,13 +345,13 @@ export function NewFieldForm({ categoryId }: { categoryId: string }) {
 export function EditFieldForm({ field }: { field: FieldDefinition }) {
   const { formAction, pending } = useSetupAction(updateAssetField);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-4 sm:items-end">
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end">
       <input type="hidden" name="id" value={field.id} />
       <label className={labelClass}>
         Label
         <Input name="label" required defaultValue={field.label} className="mt-1" />
       </label>
-      <label className={`${labelClass} sm:col-span-2`}>
+      <label className={`${labelClass} @xl:col-span-2`}>
         Help text
         <Input name="helpText" defaultValue={field.helpText ?? ""} className="mt-1" />
       </label>
@@ -366,7 +366,7 @@ export function EditFieldForm({ field }: { field: FieldDefinition }) {
         </label>
       </div>
       {field.fieldType === "SELECT" ? (
-        <label className={`${labelClass} sm:col-span-2`}>
+        <label className={`${labelClass} @xl:col-span-2`}>
           Options (one per line)
           <Textarea name="options" rows={3} defaultValue={field.options.join("\n")} className="mt-1" />
         </label>

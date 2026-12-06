@@ -95,5 +95,5 @@ test("a location gets its proposed type", async ({ page }) => {
   });
   await page.goto("/assets/locations");
   const entry = byTestId(page, "location-tree").locator("li").filter({ hasText: name }).first();
-  await expect(entry).not.toContainText("not classified");
+  await expect(entry).not.toContainText("Needs a type");
 });

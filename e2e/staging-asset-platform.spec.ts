@@ -68,12 +68,27 @@ test("setup: starter set, then a required field on Computer equipment", async ({
   await signIn(page, ADMIN);
   await page.goto("/assets/setup");
   await page.getByRole("button", { name: "Add suggested groups and categories" }).click();
-  await expect(page.getByText("Furniture & Office Equipment").first()).toBeVisible({ timeout: 15_000 });
+  const groups = page.getByTestId("asset-group-list");
+  await expect(groups.getByText("Furniture & Office Equipment").first()).toBeVisible({ timeout: 15_000 });
   for (const name of ["ICT", "Facilities", "Fleet", "Health & Safety"]) {
-    await expect(page.locator("p").filter({ hasText: new RegExp(`^${name} [A-Z_]+ · `) }).first()).toBeVisible();
+    await expect(groups.getByText(name, { exact: true })).toBeVisible();
   }
+  // A group opens in the side panel with its members.
+  await groups.getByRole("link").filter({ has: page.getByText("ICT", { exact: true }) }).click();
+  const groupPanel = page.getByTestId("asset-setup-panel");
+  await expect(groupPanel.getByRole("heading", { name: "ICT" })).toBeVisible();
+  await expect(groupPanel.getByRole("heading", { name: "Members" })).toBeVisible();
 
-  const computers = page.locator("li").filter({ hasText: "COMPUTER_EQUIPMENT" }).filter({ hasText: "Computer equipment" }).first();
+  await page.getByRole("link", { name: /^Categories \d+$/ }).click();
+  await page
+    .getByTestId("asset-category-list")
+    .getByRole("link")
+    .filter({ has: page.getByText("Computer equipment", { exact: true }) })
+    .first()
+    .click();
+  const computers = page.getByTestId("asset-setup-panel");
+  await expect(computers.getByRole("heading", { name: "Computer equipment" })).toBeVisible();
+  await expect(computers).toContainText("COMPUTER_EQUIPMENT");
   await computers.getByText("Add a field").click();
   await computers.locator('input[name="label"]').first().fill("RAM (GB)");
   await computers.locator('input[name="key"]').first().fill("ram_gb");
