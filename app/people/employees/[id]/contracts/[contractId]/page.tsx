@@ -2,19 +2,17 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { Coins, FileSignature, Gift, ScrollText } from "lucide-react";
+import { FileSignature } from "lucide-react";
 import { RecordBand, RecordBandChip } from "@/src/components/record/record-band";
 import { RecordShell } from "@/src/components/record/record-shell";
+import { QuickFactPerson, SpanBar } from "@/src/components/record/detail";
+import { getContractDisplay } from "@/src/modules/employment-config/data/get-contract-display";
+import { viewerAccessFor } from "@/src/modules/employment-config/data/load-employment-config";
 import {
-  CalmCard,
-  DetailItem,
-  DetailList,
-  QuickFact,
-  QuickFactPerson,
-  QuickFacts,
-  QuickFactsGroup,
-  SpanBar,
-} from "@/src/components/record/detail";
+  EmploymentMilestoneList,
+  EmploymentOverviewSections,
+  EmploymentQuickFacts,
+} from "@/src/modules/employment-config/components/employment-overview";
 import { personInitials } from "@/src/lib/person-initials";
 import {
   canViewProfilePhoto,
@@ -40,7 +38,6 @@ import {
 } from "@/src/modules/hr/lib/contract-probation";
 import { getGratuitySettlementForContract } from "@/src/modules/payroll/data/get-gratuity-settlements";
 import { resolveEmployeeContractAccess } from "@/src/modules/hr/data/require-people-access";
-import { daysUntilExpiry } from "@/src/modules/hr/lib/correspondence-visibility";
 import { isEmploymentContractCleanupEligible } from "@/src/modules/hr/lib/expired-contract-cleanup";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 
@@ -55,37 +52,6 @@ function label(value: string): string {
     .replaceAll("_", " ")
     .toLowerCase()
     .replace(/\b\w/g, (character) => character.toUpperCase());
-}
-
-const CONTRACT_EXPIRY_WARNING_DAYS = 90;
-const CONTRACT_EXPIRY_CRITICAL_DAYS = 30;
-const CONTINUATION_CHANGE_TYPES = new Set(["RENEWAL", "EXTENSION"]);
-
-function formatDaysRemainingBeforeEnd(days: number): string {
-  if (days < 0) {
-    const elapsed = Math.abs(days);
-    return elapsed === 1
-      ? "Expired 1 day ago"
-      : `Expired ${elapsed} days ago`;
-  }
-
-  if (days === 0) {
-    return "Ends today";
-  }
-
-  return days === 1 ? "1 day remaining" : `${days} days remaining`;
-}
-
-function contractExpiryCountdownClass(days: number): string {
-  if (days <= CONTRACT_EXPIRY_CRITICAL_DAYS) {
-    return "text-destructive";
-  }
-
-  return "text-warning-foreground";
-}
-
-function formatCollectedDisplay(value: string): string {
-  return formatDisplayDate(value.slice(0, 10));
 }
 
 export default async function EmploymentContractPage({
@@ -116,20 +82,14 @@ export default async function EmploymentContractPage({
   const canManageGratuity = access.capabilities.can("payroll.manage");
   const isCollected = Boolean(contract.collectedAt);
   const isEmployeeSelf = currentUser?.employeeId === id;
-  const daysRemaining = contract.endDate
-    ? daysUntilExpiry(new Date(`${contract.endDate}T00:00:00.000Z`))
-    : null;
   const probationStatus = resolveProbationStatus(contract.probationEndDate);
-  const hasContinuationContract = contract.amendments.some(
-    (successor) =>
-      CONTINUATION_CHANGE_TYPES.has(successor.changeType) &&
-      successor.status !== "CANCELLED",
-  );
-  const showExpiryCountdown =
-    !hasContinuationContract &&
-    daysRemaining !== null &&
-    daysRemaining <= CONTRACT_EXPIRY_WARNING_DAYS &&
-    (daysRemaining >= 0 || contract.isCurrent);
+  // Header, Quick Facts and overview follow the published employment
+  // configuration for the record's model; field access is applied last.
+  const display = await getContractDisplay({
+    contract,
+    compensation,
+    access: viewerAccessFor(access.capabilities, id),
+  });
   const closeHref = `/people/employees/${id}/contracts/${contract.id}/close`;
 
   const employeeDisplayName = `${contract.employee.firstName} ${contract.employee.lastName}`;
@@ -185,65 +145,31 @@ export default async function EmploymentContractPage({
   const employeeHref = access.isSelfService
     ? "/me"
     : `/people/employees/${contract.employee.id}`;
-  const probationTone = probationStatus.phase === "ended" ? "neutral" : "warning";
   const band = (
     <RecordBand
-      title={contract.jobTitle}
+      title={display.title}
       subtitle={headerDescription}
       icon={<FileSignature />}
       chips={
         <>
-          <RecordBandChip
-            label={contract.isCurrent ? "Current" : label(contract.status)}
-            tone={contract.isCurrent ? "success" : "neutral"}
-          />
-          <RecordBandChip label={label(contract.contractType)} />
-          <RecordBandChip label={isCollected ? "Collected" : "Not collected"} />
-          {contract.amendedAfterCollection ? (
-            <RecordBandChip label="Amended after collection" tone="danger" />
-          ) : null}
-          {probationStatus.label ? (
-            <RecordBandChip label={probationStatus.label} tone={probationTone} />
-          ) : null}
+          {display.chips.map((chip) => (
+            <RecordBandChip
+              key={chip.key}
+              label={chip.label}
+              tone={chip.tone}
+            />
+          ))}
         </>
       }
       actions={headerActions}
     />
   );
 
-  const money = (value: string | number) =>
-    formatMoney(value, { currency: contract.currency });
   const rail = (
-    <QuickFacts>
-      <QuickFactsGroup title="Quick facts">
-        {contract.contractNumber ? (
-          <QuickFact label="Contract #" value={contract.contractNumber} />
-        ) : null}
-        <QuickFact label="Start" value={formatDisplayDate(contract.startDate)} />
-        <QuickFact
-          label="End"
-          value={contract.endDate ? formatDisplayDate(contract.endDate) : "No end date"}
-        />
-        {showExpiryCountdown && daysRemaining !== null ? (
-          <QuickFact
-            label="Remaining"
-            value={
-              <span className={contractExpiryCountdownClass(daysRemaining)}>
-                {formatDaysRemainingBeforeEnd(daysRemaining)}
-              </span>
-            }
-          />
-        ) : null}
-        <QuickFact
-          label="Probation end"
-          value={
-            contract.probationEndDate
-              ? formatDisplayDate(contract.probationEndDate)
-              : "None"
-          }
-        />
-      </QuickFactsGroup>
-      <QuickFactsGroup title="Employee">
+    <EmploymentQuickFacts
+      groups={display.quickFacts}
+      valueClassNames={display.valueClassNames}
+      person={
         <QuickFactPerson
           name={employeeDisplayName}
           subtitle={`#${contract.employee.employeeNumber}`}
@@ -254,36 +180,64 @@ export default async function EmploymentContractPage({
           photoSrc={employeePhotoSrc}
           href={showPersonLink || access.isSelfService ? employeeHref : null}
         />
-      </QuickFactsGroup>
-      <QuickFactsGroup title="Pay">
-        <QuickFact label="Base salary" value={money(contract.baseSalary)} />
-        <QuickFact
-          label="Allowances / mth"
-          value={money(compensation.monthlyRecurringAllowances)}
-        />
-        <QuickFact
-          label="Monthly gross"
-          value={money(compensation.monthlyGrossCompensation)}
-        />
-        <QuickFact
-          label="Annual gross"
-          value={money(compensation.annualGrossCompensation)}
-        />
-      </QuickFactsGroup>
-      <QuickFactsGroup title="Paperwork">
-        <QuickFact
-          label="Signed"
-          value={contract.signedDate ? formatDisplayDate(contract.signedDate) : "Not recorded"}
-        />
-        {contract.collectedAt ? (
-          <QuickFact
-            label="Collected"
-            value={formatCollectedDisplay(contract.collectedAt)}
-          />
-        ) : null}
-      </QuickFactsGroup>
-    </QuickFacts>
+      }
+    />
   );
+
+  const renderWidget = (field: string, { sectionLabel }: { sectionLabel: string }) => {
+    switch (field) {
+      case "period_timeline":
+        return contract.endDate ? (
+          <SpanBar
+            start={contract.startDate}
+            end={contract.endDate}
+            probationEnd={contract.probationEndDate}
+            startLabel={`Starts ${formatDisplayDate(contract.startDate)}`}
+            endLabel={`Ends ${formatDisplayDate(contract.endDate)}`}
+          />
+        ) : (
+          // Open-ended: no expiry is drawn or invented; recorded milestones only.
+          <EmploymentMilestoneList milestones={display.milestones} />
+        );
+      case "milestones":
+        return <EmploymentMilestoneList milestones={display.milestones} />;
+      case "leave_entitlement":
+        return <ContractLeaveYearSummary rows={contract.leaveYears} title={sectionLabel} />;
+      case "allowances":
+        return (
+          <ContractAllowanceList
+            contract={contract}
+            amendHref={
+              access.canManage && contract.isCurrent
+                ? `/people/employees/${id}/contracts/${contract.id}/amend`
+                : null
+            }
+          />
+        );
+      case "gratuity":
+        return (
+          <ContractGratuityPanel
+            settlement={gratuitySettlement}
+            canManage={canManageGratuity}
+            employeeId={id}
+            contractId={contractId}
+            fallback={{
+              eligible: contract.gratuityEligible,
+              rate: contract.gratuityRate,
+              taxRate: contract.gratuityTaxRate,
+              contractMonths: compensation.contractMonths,
+              estimatedGrossEarnings: compensation.estimatedGrossEarnings,
+              estimatedGrossGratuity: compensation.estimatedGrossGratuity,
+              estimatedTax: compensation.estimatedTax,
+              estimatedNetGratuity: compensation.estimatedNetGratuity,
+              currency: contract.currency,
+            }}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
     <BreadcrumbLabelOverridesProvider
@@ -337,6 +291,20 @@ export default async function EmploymentContractPage({
         </div>
       ) : null}
 
+      {access.canManage && display.record?.needsReview ? (
+        <div className="flex items-start gap-2 py-1 text-sm font-medium text-warning-ink" role="note">
+          Employment model needs review: {display.record.reviewReason ?? "confirm the model."}{" "}
+          {canEditInPlace || contract.isCurrent ? (
+            <Link
+              href={`/people/employees/${id}/contracts/${contract.id}/${canEditInPlace ? "edit" : "amend"}`}
+              className="font-medium underline underline-offset-4"
+            >
+              Confirm the model
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+
       <EmploymentContractLifecyclePanel
         contractId={contract.id}
         employeeId={id}
@@ -362,121 +330,89 @@ export default async function EmploymentContractPage({
         previousVersions={contract.previousVersions}
       />
 
-      <CalmCard icon={ScrollText} title="Contract">
-        <DetailList>
-          <DetailItem label="Contract action" value={label(contract.changeType)} />
-          <DetailItem label="Job title" value={contract.jobTitle} />
-          <DetailItem label="Document reference" value={contract.documentReference} />
-          <DetailItem label="Notes" value={contract.notes} span="full" />
-        </DetailList>
-        <SpanBar
-          start={contract.startDate}
-          end={contract.endDate}
-          probationEnd={contract.probationEndDate}
-          startLabel={`Starts ${formatDisplayDate(contract.startDate)}`}
-          endLabel={
-            contract.endDate ? `Ends ${formatDisplayDate(contract.endDate)}` : "No end date"
-          }
-        />
-      </CalmCard>
-
-      {contract.leaveYears.length > 0 ? (
-        <ContractLeaveYearSummary
-          rows={contract.leaveYears}
-          title="Leave entitlement by year"
-        />
-      ) : null}
-
-      <CalmCard icon={Coins} title="Allowances">
-
-        {contract.allowances.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No allowances are recorded for this contract.
-          </p>
-        ) : (
-          <>
-            {access.canManage && contract.isCurrent ? (
-              <p className="mb-4 text-xs text-muted-foreground">
-                To change amounts or taxability, use{" "}
-                <Link
-                  href={`/people/employees/${id}/contracts/${contract.id}/amend`}
-                  className="font-medium text-foreground underline-offset-4 hover:underline"
-                >
-                  Amend
-                </Link>
-                .
-              </p>
-            ) : null}
-
-            <div className="divide-y divide-border">
-              {contract.allowances.map((allowance) => (
-                <div
-                  key={allowance.id}
-                  className="grid grid-cols-2 gap-x-6 gap-y-3 py-4 first:pt-0 last:pb-0 md:grid-cols-[1fr_10rem_10rem_8rem]"
-                >
-                  <div className="col-span-2 md:col-span-1">
-                    <p className="text-sm font-medium text-heading">
-                      {allowance.categoryName}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {allowance.notes || "No additional notes"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-muted-foreground">Amount</p>
-                    <p className="mt-1 text-sm font-medium">
-                      {formatMoney(allowance.amount, {
-                        currency: contract.currency,
-                      })}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-muted-foreground">Frequency</p>
-                    <p className="mt-1 text-sm font-medium">
-                      {label(allowance.frequency)}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-muted-foreground">Taxable</p>
-                    <p className="mt-1 text-sm font-medium">
-                      {allowance.isTaxable ? "Yes" : "No"}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              Monthly gross in Quick facts = base salary + recurring allowances.
-            </p>
-          </>
-        )}
-      </CalmCard>
-
-      <CalmCard icon={Gift} title="Gratuity">
-
-        <ContractGratuityPanel
-          settlement={gratuitySettlement}
-          canManage={canManageGratuity}
-          employeeId={id}
-          contractId={contractId}
-          fallback={{
-            eligible: contract.gratuityEligible,
-            rate: contract.gratuityRate,
-            taxRate: contract.gratuityTaxRate,
-            contractMonths: compensation.contractMonths,
-            estimatedGrossEarnings: compensation.estimatedGrossEarnings,
-            estimatedGrossGratuity: compensation.estimatedGrossGratuity,
-            estimatedTax: compensation.estimatedTax,
-            estimatedNetGratuity: compensation.estimatedNetGratuity,
-            currency: contract.currency,
-          }}
-        />
-      </CalmCard>
+      <EmploymentOverviewSections
+        sections={display.sections}
+        renderWidget={renderWidget}
+        valueClassNames={display.valueClassNames}
+      />
       </RecordShell>
     </PageShell>
     </BreadcrumbLabelOverridesProvider>
+  );
+}
+
+function ContractAllowanceList({
+  contract,
+  amendHref,
+}: {
+  contract: NonNullable<Awaited<ReturnType<typeof getEmploymentContractProfile>>>;
+  amendHref: string | null;
+}) {
+  if (contract.allowances.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        No allowances are recorded for this contract.
+      </p>
+    );
+  }
+  return (
+    <>
+      {amendHref ? (
+        <p className="mb-4 text-xs text-muted-foreground">
+          To change amounts or taxability, use{" "}
+          <Link
+            href={amendHref}
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            Amend
+          </Link>
+          .
+        </p>
+      ) : null}
+
+      <div className="divide-y divide-border">
+        {contract.allowances.map((allowance) => (
+          <div
+            key={allowance.id}
+            className="grid grid-cols-2 gap-x-6 gap-y-3 py-4 first:pt-0 last:pb-0 md:grid-cols-[1fr_10rem_10rem_8rem]"
+          >
+            <div className="col-span-2 md:col-span-1">
+              <p className="text-sm font-medium text-heading">
+                {allowance.categoryName}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {allowance.notes || "No additional notes"}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs text-muted-foreground">Amount</p>
+              <p className="mt-1 text-sm font-medium">
+                {formatMoney(allowance.amount, {
+                  currency: contract.currency,
+                })}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs text-muted-foreground">Frequency</p>
+              <p className="mt-1 text-sm font-medium">
+                {label(allowance.frequency)}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs text-muted-foreground">Taxable</p>
+              <p className="mt-1 text-sm font-medium">
+                {allowance.isTaxable ? "Yes" : "No"}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-xs text-muted-foreground">
+        Monthly gross in Quick facts = base salary + recurring allowances.
+      </p>
+    </>
   );
 }

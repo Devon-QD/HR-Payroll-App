@@ -8,6 +8,8 @@ import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { OverflowMenu } from "@/src/components/overflow-menu";
+import { ConcurrentAppointmentsPanel } from "@/src/modules/employment-config/components/concurrent-appointments-panel";
+import { listConcurrentAppointments } from "@/src/modules/employment-config/data/get-concurrent-appointments";
 import { EmployeeContractHistoryPanel } from "@/src/modules/hr/components/employee-contract-history-panel";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { MePageHeader } from "@/src/modules/hr/components/me-page-header";
@@ -33,9 +35,10 @@ export default async function EmployeeContractsPage({
   const { id } = await params;
   await redirectBoardMemberRecord(id);
   const access = await resolveEmployeeContractAccess(id);
-  const [history, chrome] = await Promise.all([
+  const [history, chrome, appointments] = await Promise.all([
     getEmployeeContractHistory(id),
     access.isSelfService ? Promise.resolve(null) : getEmployeeEntityChrome(id),
+    listConcurrentAppointments(id),
   ]);
 
   if (!history) {
@@ -65,6 +68,11 @@ export default async function EmployeeContractsPage({
           label="Contract list actions"
           items={[
             {
+              key: "acting",
+              label: "New acting appointment",
+              href: `/people/employees/${history.employee.id}/contracts/appointments/new`,
+            },
+            {
               key: "hire-exit",
               label: "Hire / exit",
               href: employeeLifecycleHref(history.employee.id),
@@ -83,10 +91,16 @@ export default async function EmployeeContractsPage({
   ) : undefined;
 
   const panel = (
-    <EmployeeContractHistoryPanel
-      employeeId={history.employee.id}
-      contracts={history.contracts}
-    />
+    <>
+      <EmployeeContractHistoryPanel
+        employeeId={history.employee.id}
+        contracts={history.contracts}
+      />
+      <ConcurrentAppointmentsPanel
+        employeeId={history.employee.id}
+        appointments={appointments}
+      />
+    </>
   );
 
   if (access.showPeopleNav && chrome) {

@@ -143,3 +143,51 @@ export function resolveQuickFacts(context: DisplayContext): ResolvedFactGroup[] 
   }
   return groups;
 }
+
+/**
+ * Custom fields a model captures but its overview does not place still
+ * appear: in the section named by the definition's default section when the
+ * layout has it, otherwise in "Additional information". A captured value is
+ * never invisible on the record.
+ */
+export function withUnplacedCustomFields(layout: ModelLayout, catalog: FieldCatalog): ModelLayout {
+  const placed = new Set(layout.overview.flatMap((section) => section.rows.flatMap((row) => row.cells.map((cell) => cell.field))));
+  const unplaced = Object.entries(layout.capture)
+    .filter(([key, rule]) => rule.visibility !== "HIDDEN" && !placed.has(key) && catalog.get(key)?.source === "custom")
+    .map(([key]) => catalog.get(key)!);
+  if (unplaced.length === 0) return layout;
+  const overview = layout.overview.map((section) => ({ ...section, rows: [...section.rows] }));
+  const bySection = new Map<string, typeof unplaced>();
+  for (const field of unplaced) {
+    const target = overview.some((section) => section.key === field.custom?.defaultSection && section.enabled)
+      ? field.custom!.defaultSection
+      : "additional";
+    bySection.set(target, [...(bySection.get(target) ?? []), field]);
+  }
+  for (const [key, fields] of bySection) {
+    let section = overview.find((entry) => entry.key === key);
+    if (!section) {
+      section = { key, enabled: true, emptyDisplay: "HIDE", rows: [] };
+      overview.push(section);
+    }
+    let row: { cells: { field: string; span?: Span }[] } = { cells: [] };
+    let used = 0;
+    for (const field of fields) {
+      const span = field.defaultSpan;
+      if (used + span > 4 && row.cells.length) {
+        section.rows.push(row);
+        row = { cells: [] };
+        used = 0;
+      }
+      row.cells.push({ field: field.key });
+      used += span;
+    }
+    if (row.cells.length) section.rows.push(row);
+  }
+  return { ...layout, overview };
+}
+
+/** Number of grid columns a row needs (sum of spans, capped at 4). */
+export function rowColumns(row: ResolvedRow): number {
+  return Math.min(4, Math.max(1, row.cells.reduce((sum, cell) => sum + (cell.kind === "widget" ? 4 : cell.span), 0)));
+}

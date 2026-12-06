@@ -72,7 +72,7 @@ export const STANDARD_FIELDS: readonly StandardField[] = [
   { key: "signed_date", label: "Signed", description: "Date the contract was signed.", kind: "value", valueType: "DATE", recordKinds: CONTRACT, access: "ALL", formInput: "signedDate", emptyText: "Not recorded" },
   { key: "collection_status", label: "Collected", description: "Whether the employee collected the contract.", kind: "derived", valueType: "TEXT", recordKinds: CONTRACT, access: "ALL" },
   { key: "document_reference", label: "Document reference", description: "Reference of the filed contract document.", kind: "value", valueType: "TEXT", recordKinds: CONTRACT, access: "ALL", formInput: "documentReference" },
-  { key: "notes", label: "Notes", description: "Free-text notes.", kind: "value", valueType: "LONG_TEXT", recordKinds: BOTH, access: "HR_ONLY", formInput: "notes", noRegister: true, noQuickFacts: true, defaultSpan: 4 },
+  { key: "notes", label: "Notes", description: "Free-text notes.", kind: "value", valueType: "LONG_TEXT", recordKinds: BOTH, access: "ALL", formInput: "notes", noRegister: true, noQuickFacts: true, defaultSpan: 4 },
   // Remuneration (payroll inputs: protected)
   { key: "base_salary", label: "Base salary", description: "Payroll salary input. Only this field pays salary; no custom field ever does.", kind: "value", valueType: "CURRENCY", recordKinds: CONTRACT, access: "REMUNERATION", lockedCapture: "REQUIRED" },
   { key: "allowances_monthly", label: "Allowances / mth", description: "Recurring allowances per month (existing calculation).", kind: "derived", valueType: "CURRENCY", recordKinds: CONTRACT, access: "REMUNERATION" },

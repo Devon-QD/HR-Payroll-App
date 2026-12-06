@@ -100,7 +100,7 @@ function fixedTermLayout(options: { boardRef: boolean; endRequired: boolean }): 
         [cell("contract_action"), cell("job_title"), cell("document_reference")],
         [cell("notes", { span: 4 })],
         [cell("period_timeline", { span: 4 })],
-      ]),
+      ], { label: "Contract" }),
       section("leave", [[cell("leave_entitlement", { span: 4 })]], { label: "Leave entitlement by year" }),
       section("allowances", [[cell("allowances", { span: 4 })]]),
       section("gratuity", [[cell("gratuity", { span: 4 })]]),
@@ -375,6 +375,7 @@ const PUBLIC_SERVICE_VIEW: RegisterView = {
   id: "public-service",
   name: "Public service",
   modelCodes: [],
+  includeConcurrent: true,
   columns: [
     { field: "officer_with_office", label: "Officer" },
     { field: "employment_model", label: "Appointment type" },
@@ -390,6 +391,7 @@ const COMBINED_VIEW: RegisterView = {
   id: "combined",
   name: "All employment",
   modelCodes: [],
+  includeConcurrent: true,
   columns: [
     { field: "employee_name", label: "Employee or officer" },
     { field: "position" },

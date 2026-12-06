@@ -37,6 +37,25 @@ import {
   BOARD_MEMBER_UI,
   WorkforceCategory,
 } from "@/src/modules/hr/lib/workforce-category";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import {
+  getEmploymentConfiguration,
+  viewerAccessFor,
+} from "@/src/modules/employment-config/data/load-employment-config";
+import { getRegisterRows, type RegisterRow } from "@/src/modules/employment-config/data/get-register-rows";
+import {
+  chooseRegisterView,
+  defaultRegisterViewKey,
+  getRegisterViews,
+} from "@/src/modules/employment-config/data/get-register-views";
+import {
+  registerColumnOptions,
+  resolveRegisterColumns,
+  type ResolvedRegisterColumn,
+} from "@/src/modules/employment-config/lib/register-columns";
+import { canReadField } from "@/src/modules/employment-config/lib/catalog";
+import { milestoneTone } from "@/src/modules/employment-config/lib/milestones";
+import { RegisterViewSwitcher } from "@/src/modules/employment-config/components/register-view-switcher";
 
 export const metadata: Metadata = {
   title: "Contracts",
@@ -52,16 +71,37 @@ type LayoutFilter = "list" | "board";
 
 const CONTRACTS_PAGE_SIZE = 50;
 
-const CONTRACT_SORT_ACCESSORS: Record<
-  string,
-  (contract: ContractMonitoringRecord) => string | number | null
-> = {
-  employee: (contract) => contract.employeeName,
-  contract: (contract) => contract.contractNumber,
-  endDate: (contract) => contract.endDate,
-  gratuity: (contract) =>
-    contract.estimatedNetGratuity ? Number(contract.estimatedNetGratuity) : null,
+/**
+ * Sort keys of the classic register (kept so existing links still sort the
+ * same way). Other columns sort by their field key.
+ */
+const CLASSIC_SORT_KEYS: Record<string, string> = {
+  employee_with_position: "employee",
+  officer_with_office: "employee",
+  contract_reference: "contract",
+  end_date_with_probation: "endDate",
+  net_gratuity: "gratuity",
 };
+
+function rowSortAccessor(key: string): (row: RegisterRow) => string | number | null {
+  switch (key) {
+    case "employee":
+      return (row) => row.employeeName;
+    case "contract":
+      return (row) => row.contract?.contractNumber ?? row.internalReference;
+    case "endDate":
+      return (row) => row.contract?.endDate ?? (row.sortValues.end_date as string | null) ?? null;
+    case "gratuity":
+      return (row) =>
+        row.contract?.estimatedNetGratuity ? Number(row.contract.estimatedNetGratuity) : null;
+    case "record_reference":
+      return (row) => row.contract?.contractNumber ?? row.internalReference;
+    case "personnel_or_establishment":
+      return (row) => row.values.personnel_file_ref ?? row.values.establishment_ref ?? null;
+    default:
+      return (row) => row.sortValues[key] ?? row.values[key] ?? null;
+  }
+}
 
 type SearchParams = Promise<{
   sort?: string;
@@ -73,6 +113,7 @@ type SearchParams = Promise<{
   category?: string;
   view?: string;
   layout?: string;
+  rv?: string;
 }>;
 
 function label(value: string): string {
@@ -235,8 +276,12 @@ function contractsHref(params: {
   within?: 90 | null;
   status?: StatusFilter | null;
   layout?: LayoutFilter | null;
+  rv?: string | null;
 }): string {
   const query = new URLSearchParams();
+  if (params.rv) {
+    query.set("rv", params.rv);
+  }
   if (params.category) {
     query.set("category", params.category);
   }
@@ -401,6 +446,221 @@ function AttentionChip({
   );
 }
 
+function registerTableColumn(column: ResolvedRegisterColumn, sortKey: string) {
+  const header = column.header;
+  const sortable = column.sortable ? { sortKey } : {};
+  switch (column.field) {
+    case "employee_with_position":
+    case "officer_with_office":
+      return {
+        id: sortKey,
+        header,
+        ...sortable,
+        cell: (row: RegisterRow) => (
+          <>
+            <span className="font-medium">{row.employeeName}</span>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">
+              {row.employeeNumber}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {row.positionTitle}
+            </p>
+          </>
+        ),
+      };
+    case "contract_reference":
+      return {
+        id: sortKey,
+        header,
+        ...sortable,
+        cell: (row: RegisterRow) => (
+          <>
+            <p className="font-medium">
+              {row.contract
+                ? (row.contract.contractNumber ?? "No contract number")
+                : row.internalReference}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {row.contract ? label(row.contract.contractType) : row.values.employment_model}
+            </p>
+          </>
+        ),
+      };
+    case "record_reference":
+      return {
+        id: sortKey,
+        header,
+        ...sortable,
+        cell: (row: RegisterRow) => (
+          <span className="font-medium">
+            {row.contract?.contractNumber ?? row.internalReference ?? "—"}
+          </span>
+        ),
+      };
+    case "end_date_with_probation":
+      return {
+        id: sortKey,
+        header,
+        ...sortable,
+        cell: (row: RegisterRow) => (
+          <>
+            <p>{row.values.end_date ?? "No end date"}</p>
+            {row.contract?.probationEndDate ? (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Probation {formatDisplayDate(row.contract.probationEndDate)}
+              </p>
+            ) : null}
+          </>
+        ),
+      };
+    case "nearing_end":
+      return {
+        id: "nearing",
+        header,
+        card: "badges" as const,
+        cell: (row: RegisterRow) =>
+          row.contract ? (
+            <NearingEndBadges contract={row.contract} />
+          ) : (
+            <MilestoneBadge row={row} />
+          ),
+      };
+    case "next_milestone":
+      return {
+        id: sortKey,
+        header,
+        ...sortable,
+        card: "badges" as const,
+        cell: (row: RegisterRow) => <MilestoneBadge row={row} />,
+      };
+    case "personnel_or_establishment":
+      return {
+        id: sortKey,
+        header,
+        ...sortable,
+        cell: (row: RegisterRow) =>
+          row.values.personnel_file_ref ?? row.values.establishment_ref ?? (
+            <span className="text-muted-foreground">—</span>
+          ),
+      };
+    case "net_gratuity":
+      return {
+        id: sortKey,
+        header,
+        ...sortable,
+        defaultOrder: "desc" as const,
+        cellClassName: "tabular-nums",
+        cell: (row: RegisterRow) =>
+          row.contract?.estimatedNetGratuity ? (
+            formatMoney(row.contract.estimatedNetGratuity, {
+              currency: row.contract.currency,
+            })
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          ),
+      };
+    default:
+      return {
+        id: sortKey,
+        header,
+        ...sortable,
+        cell: (row: RegisterRow) =>
+          row.values[column.field] ?? <span className="text-muted-foreground">—</span>,
+      };
+  }
+}
+
+const MILESTONE_BADGE_VARIANT = {
+  destructive: "destructive",
+  warning: "warning",
+  success: "success",
+  neutral: "secondary",
+} as const;
+
+function MilestoneBadge({ row }: { row: RegisterRow }) {
+  if (!row.milestone) {
+    return <span className="text-xs text-muted-foreground">No upcoming milestone</span>;
+  }
+  return (
+    <Badge variant={MILESTONE_BADGE_VARIANT[milestoneTone(row.milestone.state)]}>
+      {row.milestone.label} · {row.milestone.detail}
+    </Badge>
+  );
+}
+
+type RegisterSummary =
+  | { kind: "gratuity"; amount: string }
+  | { kind: "milestones"; overdue: number; dueSoon: number; label: string }
+  | { kind: "active"; active: number; outstanding: number }
+  | { kind: "none" };
+
+function buildRegisterSummary(input: {
+  mode: string;
+  remuneration: boolean;
+  gratuityExposure: string;
+  rows: RegisterRow[];
+  workflowOutstanding: number;
+  terminology: "NEARING_END" | "NEXT_MILESTONE";
+}): RegisterSummary {
+  if (input.mode === "GRATUITY_EXPOSURE") {
+    // Exposure is remuneration: without access, show nothing rather than zero.
+    return input.remuneration
+      ? { kind: "gratuity", amount: input.gratuityExposure }
+      : { kind: "none" };
+  }
+  if (input.mode === "MILESTONES") {
+    return {
+      kind: "milestones",
+      overdue: input.rows.filter((row) => row.milestone?.state === "OVERDUE").length,
+      dueSoon: input.rows.filter((row) => row.milestone?.state === "DUE_SOON").length,
+      label: input.terminology === "NEARING_END" ? "Nearing end" : "Milestones",
+    };
+  }
+  return {
+    kind: "active",
+    active: input.rows.length,
+    outstanding:
+      input.workflowOutstanding +
+      input.rows.filter(
+        (row) => row.milestone?.state === "OVERDUE" || row.milestone?.state === "DUE_SOON",
+      ).length,
+  };
+}
+
+function RegisterSummaryLine(summary: RegisterSummary) {
+  switch (summary.kind) {
+    case "gratuity":
+      return (
+        <p className="text-xs text-muted-foreground">
+          Est. net gratuity ·{" "}
+          <span className="font-medium tabular-nums text-foreground">
+            {formatMoney(summary.amount, { currency: "TTD" })}
+          </span>
+        </p>
+      );
+    case "milestones":
+      return (
+        <p className="text-xs text-muted-foreground">
+          {summary.label} · due soon{" "}
+          <span className="font-medium tabular-nums text-foreground">{summary.dueSoon}</span>
+          {" "}· overdue{" "}
+          <span className="font-medium tabular-nums text-foreground">{summary.overdue}</span>
+        </p>
+      );
+    case "active":
+      return (
+        <p className="text-xs text-muted-foreground">
+          Active records{" "}
+          <span className="font-medium tabular-nums text-foreground">{summary.active}</span>
+          {" "}· actions outstanding{" "}
+          <span className="font-medium tabular-nums text-foreground">{summary.outstanding}</span>
+        </p>
+      );
+    case "none":
+      return null;
+  }
+}
+
 export default async function ContractsPage({
   searchParams,
 }: {
@@ -415,6 +675,30 @@ export default async function ContractsPage({
     "contracts.manage",
     "people.manage",
   );
+  // Employment configuration: register views, field access, summary.
+  const organizationId = await getSessionOrganizationId();
+  const configuration = await getEmploymentConfiguration(organizationId ?? "");
+  const fieldAccess = viewerAccessFor(capabilities, null);
+  // Remuneration never reaches a viewer without contracts.remuneration.view
+  // (not in a column, a sort order, the summary or the board's payload).
+  const allContracts: ContractMonitoringRecord[] = fieldAccess.remuneration
+    ? dashboard.contracts
+    : dashboard.contracts.map((contract) => ({
+        ...contract,
+        baseSalary: "",
+        estimatedGrossEarnings: null,
+        estimatedGrossGratuity: null,
+        estimatedTax: null,
+        estimatedNetGratuity: null,
+      }));
+  const registerViews = await getRegisterViews(configuration, capabilities.userId);
+  const register = configuration.document.register;
+  const registerView = chooseRegisterView(registerViews, params.rv, register.defaultViewId);
+  const viewParam =
+    registerView.key === defaultRegisterViewKey(registerViews, register.defaultViewId)
+      ? null
+      : registerView.key;
+  const registerColumns = resolveRegisterColumns(registerView, configuration.catalog, fieldAccess);
   // Contracts waiting for the employee's or the organisation's signature.
   const signing = canManageContracts ? await getContractsToSign(capabilities) : null;
 
@@ -441,13 +725,14 @@ export default async function ContractsPage({
     category: categoryFilter,
     view: viewFilter,
     layout: layoutFilter === "board" ? ("board" as const) : null,
+    rv: viewParam,
   } as const;
 
   const categoryContracts = categoryFilter
-    ? dashboard.contracts.filter(
+    ? allContracts.filter(
         (contract) => contract.workforceCategory === categoryFilter,
       )
-    : dashboard.contracts;
+    : allContracts;
 
   const activeContracts = categoryContracts.filter(isActiveMonitoringContract);
   const expiredContracts = categoryContracts.filter(isExpiredMonitoringContract);
@@ -456,22 +741,22 @@ export default async function ContractsPage({
     isExpiredView ? expiredContracts : activeContracts,
   );
 
-  const activeEmployeeCount = dashboard.contracts.filter(
+  const activeEmployeeCount = allContracts.filter(
     (contract) =>
       contract.workforceCategory === WorkforceCategory.EMPLOYEE &&
       isActiveMonitoringContract(contract),
   ).length;
-  const activeBoardCount = dashboard.contracts.filter(
+  const activeBoardCount = allContracts.filter(
     (contract) =>
       contract.workforceCategory === WorkforceCategory.BOARD &&
       isActiveMonitoringContract(contract),
   ).length;
-  const expiredEmployeeCount = dashboard.contracts.filter(
+  const expiredEmployeeCount = allContracts.filter(
     (contract) =>
       contract.workforceCategory === WorkforceCategory.EMPLOYEE &&
       isExpiredMonitoringContract(contract),
   ).length;
-  const expiredBoardCount = dashboard.contracts.filter(
+  const expiredBoardCount = allContracts.filter(
     (contract) =>
       contract.workforceCategory === WorkforceCategory.BOARD &&
       isExpiredMonitoringContract(contract),
@@ -481,8 +766,8 @@ export default async function ContractsPage({
     : activeEmployeeCount;
   const boardCount = isExpiredView ? expiredBoardCount : activeBoardCount;
   const allTabCount = isExpiredView
-    ? dashboard.contracts.filter(isExpiredMonitoringContract).length
-    : dashboard.contracts.filter(isActiveMonitoringContract).length;
+    ? allContracts.filter(isExpiredMonitoringContract).length
+    : allContracts.filter(isActiveMonitoringContract).length;
 
   const monitoredContracts = isExpiredView
     ? expiredContracts
@@ -534,15 +819,29 @@ export default async function ContractsPage({
         })
       : filteredContracts;
 
+  const registerRows =
+    isBoardLayout || isExpiredView
+      ? []
+      : await getRegisterRows({
+          configuration,
+          contracts: filteredContracts,
+          view: registerView,
+          access: fieldAccess,
+          includeConcurrent:
+            registerView.includeConcurrent === true && !hasListFilter,
+        });
+  const sortKeyOf = (column: ResolvedRegisterColumn) =>
+    CLASSIC_SORT_KEYS[column.field] ?? column.field;
+  const sortableKeys = new Set(
+    registerColumns.filter((column) => column.sortable).map(sortKeyOf),
+  );
   const sortField =
-    params.sort && params.sort in CONTRACT_SORT_ACCESSORS
-      ? params.sort
-      : undefined;
+    params.sort && sortableKeys.has(params.sort) ? params.sort : undefined;
   const sortOrder = parseSortOrder(params.order);
   const contractsPage = paginateRows(
     sortField
-      ? sortRows(filteredContracts, CONTRACT_SORT_ACCESSORS[sortField], sortOrder)
-      : filteredContracts,
+      ? sortRows(registerRows, rowSortAccessor(sortField), sortOrder)
+      : registerRows,
     parsePageParam(params.page),
     CONTRACTS_PAGE_SIZE,
   );
@@ -555,6 +854,7 @@ export default async function ContractsPage({
       within: withinDays ? String(withinDays) : undefined,
       status: statusFilter ?? undefined,
       layout: layoutFilter === "board" ? "board" : undefined,
+      rv: viewParam ?? undefined,
       sort: sortField,
       order: sortField ? sortOrder : undefined,
       page: params.page,
@@ -646,6 +946,18 @@ export default async function ContractsPage({
           : categoryLabel
             ? `Showing active contracts for ${categoryLabel}.`
             : null;
+
+  const registerSummary = buildRegisterSummary({
+    mode: register.summary,
+    remuneration: fieldAccess.remuneration,
+    gratuityExposure: summary.estimatedNetGratuityExposure,
+    rows: registerRows,
+    workflowOutstanding:
+      workflowSummary.pendingApproval +
+      workflowSummary.awaitingSignature +
+      workflowSummary.draft,
+    terminology: configuration.document.milestones.terminology,
+  });
 
   const expiredCleanupRows = isExpiredView
     ? filteredContracts.map((contract) => ({
@@ -742,7 +1054,7 @@ export default async function ContractsPage({
                 label: "Active",
                 count: categoryFilter
                   ? activeContracts.length
-                  : dashboard.contracts.filter(isActiveMonitoringContract)
+                  : allContracts.filter(isActiveMonitoringContract)
                       .length,
               },
               {
@@ -750,7 +1062,7 @@ export default async function ContractsPage({
                 label: "Expired",
                 count: categoryFilter
                   ? expiredContracts.length
-                  : dashboard.contracts.filter(isExpiredMonitoringContract)
+                  : allContracts.filter(isExpiredMonitoringContract)
                       .length,
               },
             ] as const
@@ -761,6 +1073,7 @@ export default async function ContractsPage({
               <Link
                 key={segment.label}
                 href={contractsHref({
+                  rv: viewParam,
                   category: categoryFilter,
                   view: segment.value,
                 })}
@@ -824,6 +1137,7 @@ export default async function ContractsPage({
               <Link
                 key={segment.label}
                 href={contractsHref({
+                  rv: viewParam,
                   category: segment.value,
                   view: viewFilter,
                   expiring: expiringFilter,
@@ -860,6 +1174,34 @@ export default async function ContractsPage({
         </div>
       </div>
 
+      {!isExpiredView && !isBoardLayout ? (
+        <RegisterViewSwitcher
+          views={registerViews.map((view) => ({
+            key: view.key,
+            id: view.id,
+            name: view.name,
+            scope: view.scope,
+            active: view.key === registerView.key,
+            href: contractsHref({
+              category: categoryFilter,
+              view: viewFilter,
+              expiring: expiringFilter,
+              within: withinDays,
+              status: statusFilter,
+              rv:
+                view.key === defaultRegisterViewKey(registerViews, register.defaultViewId)
+                  ? null
+                  : view.key,
+            }),
+          }))}
+          columns={registerColumnOptions(configuration.catalog)
+            .filter((option) => canReadField(option, fieldAccess))
+            .map((option) => ({ key: option.key, label: option.label, group: option.group }))}
+          currentColumns={registerColumns.map((column) => column.field)}
+          allowPersonal={register.allowPersonalViews}
+        />
+      ) : null}
+
       {!isExpiredView && attentionChips.length > 0 ? (
         <HubAttentionStrip className="flex flex-wrap items-center gap-2">
           <span className="mr-1 font-medium">Needs attention</span>
@@ -883,6 +1225,7 @@ export default async function ContractsPage({
           {hasListFilter ? (
             <Link
               href={contractsHref({
+                rv: viewParam,
                 category: categoryFilter,
                 view: viewFilter,
               })}
@@ -908,19 +1251,12 @@ export default async function ContractsPage({
             <span className="text-xs tabular-nums text-muted-foreground">
               {isBoardLayout && !isExpiredView
                 ? boardContracts.length
-                : filteredContracts.length}
+                : isExpiredView
+                  ? filteredContracts.length
+                  : registerRows.length}
             </span>
           </div>
-          {!isExpiredView ? (
-            <p className="text-xs text-muted-foreground">
-              Est. net gratuity ·{" "}
-              <span className="font-medium tabular-nums text-foreground">
-                {formatMoney(summary.estimatedNetGratuityExposure, {
-                  currency: "TTD",
-                })}
-              </span>
-            </p>
-          ) : null}
+          {!isExpiredView ? <RegisterSummaryLine {...registerSummary} /> : null}
         </div>
 
         {isBoardLayout && !isExpiredView ? (
@@ -933,6 +1269,7 @@ export default async function ContractsPage({
             contracts={expiredCleanupRows}
             canManage={canManageContracts}
             redirectTo={contractsHref({
+              rv: viewParam,
               category: categoryFilter,
               view: "expired",
               layout: layoutFilter === "board" ? "board" : null,
@@ -943,11 +1280,9 @@ export default async function ContractsPage({
             <DataTable
               caption="Contracts"
               rows={contractsPage.rows}
-              getRowId={(contract) => contract.id}
-              rowHref={(contract) =>
-                `/people/employees/${contract.employeeId}/contracts/${contract.id}`
-              }
-              rowLabel={(contract) => `View ${contract.employeeName}`}
+              getRowId={(row) => row.id}
+              rowHref={(row) => row.href}
+              rowLabel={(row) => `View ${row.employeeName}`}
               url={listUrl}
               sort={{ field: sortField, order: sortOrder }}
               minWidthClassName="md:min-w-[760px]"
@@ -960,79 +1295,9 @@ export default async function ContractsPage({
                   }
                 />
               }
-              columns={[
-                {
-                  id: "employee",
-                  header: "Employee",
-                  sortKey: "employee",
-                  cell: (contract) => (
-                    <>
-                      <span className="font-medium">{contract.employeeName}</span>
-                      <p className="mt-1 font-mono text-xs text-muted-foreground">
-                        {contract.employeeNumber}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {contract.positionTitle}
-                      </p>
-                    </>
-                  ),
-                },
-                {
-                  id: "contract",
-                  header: "Contract",
-                  sortKey: "contract",
-                  cell: (contract) => (
-                    <>
-                      <p className="font-medium">
-                        {contract.contractNumber ?? "No contract number"}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {label(contract.contractType)}
-                      </p>
-                    </>
-                  ),
-                },
-                {
-                  id: "endDate",
-                  header: "End date",
-                  sortKey: "endDate",
-                  cell: (contract) => (
-                    <>
-                      <p>
-                        {contract.endDate
-                          ? formatDisplayDate(contract.endDate)
-                          : "No end date"}
-                      </p>
-                      {contract.probationEndDate ? (
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Probation {formatDisplayDate(contract.probationEndDate)}
-                        </p>
-                      ) : null}
-                    </>
-                  ),
-                },
-                {
-                  id: "nearing",
-                  header: "Nearing end",
-                  card: "badges",
-                  cell: (contract) => <NearingEndBadges contract={contract} />,
-                },
-                {
-                  id: "gratuity",
-                  header: "Net gratuity",
-                  sortKey: "gratuity",
-                  defaultOrder: "desc",
-                  cellClassName: "tabular-nums",
-                  cell: (contract) =>
-                    contract.estimatedNetGratuity ? (
-                      formatMoney(contract.estimatedNetGratuity, {
-                        currency: contract.currency,
-                      })
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    ),
-                },
-              ]}
+              columns={registerColumns.map((column) =>
+                registerTableColumn(column, sortKeyOf(column)),
+              )}
             />
             {contractsPage.totalPages > 1 ? (
               <Pagination

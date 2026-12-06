@@ -131,6 +131,8 @@ export type RegisterView = {
   sort?: { field: string; order: "asc" | "desc" };
   /** Empty = every enabled model. */
   modelCodes: string[];
+  /** Also list active acting / concurrent appointments (never in the classic view). */
+  includeConcurrent?: boolean;
 };
 
 export const MILESTONE_KINDS = [
@@ -361,6 +363,7 @@ export function parseRegisterView(value: unknown): RegisterView | null {
     columns: columns.slice(0, 12),
     modelCodes: asArray(source.modelCodes).map((code) => String(code)).slice(0, 40),
   };
+  if (source.includeConcurrent === true) view.includeConcurrent = true;
   const sort = asObject(source.sort);
   const sortField = asString(sort.field, 64);
   if (sortField) view.sort = { field: sortField, order: sort.order === "desc" ? "desc" : "asc" };
