@@ -49,7 +49,7 @@ test("bulk receive also goes to review, and a returned batch reopens with its ti
   await form.locator('input[name="manufacturer"]').fill("E2E");
   await form.locator('input[name="modelName"]').fill(`Bulk ${LAST}`);
   await form.locator('textarea[name="serialNumbers"]').fill(`${LAST}-1\n${LAST}-2`);
-  await form.getByLabel(/pair/i).first().check();
+  await form.getByRole("checkbox", { name: /paired accessories/i }).check();
   await form.locator('input[name="accessoryModelName"]').fill("E2E monitor");
   await form.locator('textarea[name="accessorySerialNumbers"]').fill(`${LAST}-M1\n${LAST}-M2`);
   await form.getByRole("button", { name: "Submit for review" }).first().click();
@@ -73,7 +73,7 @@ test("bulk receive also goes to review, and a returned batch reopens with its ti
   await returned.getByText("Fix and resubmit").click();
   await page.waitForURL(/\/assets\/receive\?draft=/);
   const reopened = page.getByTestId("bulk-receive-form");
-  await expect(reopened.getByLabel(/pair/i).first()).toBeChecked();
+  await expect(reopened.getByRole("checkbox", { name: /paired accessories/i })).toBeChecked();
   await expect(reopened.locator('input[name="accessoryModelName"]')).toHaveValue("E2E monitor");
   await page.goto("/assets/drafts");
   await page.getByTestId("draft-row").filter({ hasText: `Bulk ${LAST}`, visible: true }).first().getByRole("button", { name: "Discard" }).click();
