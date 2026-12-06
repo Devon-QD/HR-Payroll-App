@@ -9,7 +9,7 @@ import {
   xlsxTableFont,
 } from "@/src/lib/xlsx-typography";
 import { getAssetRegisterExportRows } from "@/src/modules/assets/data/get-assets";
-import { checkAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
+import { checkAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import {
   labelAssetEnum,
   parseAssetCategory,
@@ -68,7 +68,8 @@ const COLUMNS: Array<{ header: string; key: string; width: number }> = [
 ];
 
 export async function GET(request: NextRequest) {
-  const access = await checkAssetsViewAccess();
+  // Rows are limited to the export scope inside getAssetRegisterExportRows.
+  const access = await checkAssetAccess("export");
   if (!access.ok) {
     return new Response(
       access.status === 401 ? "Unauthorized" : "Forbidden",

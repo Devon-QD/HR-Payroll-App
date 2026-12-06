@@ -15,7 +15,11 @@ import {
   parseExpectedUpdatedAt,
 } from "@/src/lib/db-concurrency";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
-import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import {
+  requireAssetActor,
+  type AssetAccess,
+} from "@/src/modules/assets/authz/get-asset-access";
+import type { AssetAction } from "@/src/modules/assets/authz/asset-actions";
 import {
   parseAssetAssignmentType,
   parseAssetCategory,
@@ -37,6 +41,13 @@ import {
   type AssetDisposalStatus,
 } from "@/src/modules/assets/lib/asset-loan";
 import { listChildAssets } from "@/src/modules/assets/lib/asset-kit";
+import { loadCategoryCatalogue } from "@/src/modules/assets/data/get-asset-categories";
+import {
+  effectiveFields,
+  legacyCategoryFor,
+  mergeAttributes,
+  validateAttributes,
+} from "@/src/modules/assets/lib/asset-fields";
 
 export type AssetFormState = {
   status: "idle" | "error";
@@ -48,7 +59,7 @@ export async function loadAssetAssignEmployees(): Promise<AssetEmployeeOption[]>
   if (!(await isFeatureEnabled("assets"))) {
     return [];
   }
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("assign");
   if (!actor.ok) {
     return [];
   }
@@ -128,6 +139,124 @@ async function allocateAssetNumber(
 async function resolveOrganizationId(): Promise<string | null> {
   return getDefaultOrganizationId();
 }
+
+/** Out-of-scope assets look exactly like missing ones. */
+const ASSET_NOT_FOUND = "Asset not found.";
+
+/** One asset by id, inside the actor's scope for the action. */
+function scopedAssetWhere(
+  access: AssetAccess,
+  action: AssetAction,
+  assetId: string,
+  organizationId: string,
+): Prisma.AssetWhereInput {
+  return { AND: [{ id: assetId, organizationId, archivedAt: null }, access.where(action)] };
+}
+
+/**
+ * Kit children move with their parent, so the actor needs the action on
+ * every child too — otherwise a parent in scope could carry an out-of-scope
+ * child along.
+ */
+async function kitChildrenInScope(
+  access: AssetAccess,
+  action: AssetAction,
+  assetId: string,
+  organizationId: string,
+): Promise<boolean> {
+  if (access.canEverywhere(action)) return true;
+  const outside = await prisma.asset.count({
+    where: {
+      parentAssetId: assetId,
+      organizationId,
+      archivedAt: null,
+      NOT: access.where(action),
+    },
+  });
+  return outside === 0;
+}
+
+type ResolvedCategory =
+  | {
+      ok: true;
+      categoryDefinitionId: string | null;
+      /** Built-in category kept in step with the configured one. */
+      category: ReturnType<typeof parseAssetCategory> & string;
+      /** Undefined = leave stored attributes as they are. */
+      attributes: Prisma.InputJsonValue | undefined;
+    }
+  | { ok: false; message: string; fieldErrors?: Record<string, string> };
+
+/**
+ * The configured category chosen on the form, its built-in category, and its
+ * checked field values. Without one (nothing set up, or an old draft) the
+ * built-in category on the form stands; an asset that already has a
+ * configured category keeps it.
+ */
+async function resolveAssetCategory(
+  organizationId: string,
+  formData: FormData,
+  formCategory: ReturnType<typeof parseAssetCategory> & string,
+  existing: { categoryDefinitionId: string | null; attributes: unknown } | null,
+): Promise<ResolvedCategory> {
+  const chosen = textValue(formData, "categoryDefinitionId") || null;
+  const categoryId = chosen ?? existing?.categoryDefinitionId ?? null;
+  if (!categoryId) {
+    return { ok: true, categoryDefinitionId: null, category: formCategory, attributes: undefined };
+  }
+  const catalogue = await loadCategoryCatalogue(organizationId);
+  const node = catalogue.nodes.find((n) => n.id === categoryId);
+  // A retired category may stay on the asset that has it, but is not offered.
+  if (!node || (!node.isActive && categoryId !== existing?.categoryDefinitionId)) {
+    return { ok: false, message: "Choose a category from the list." };
+  }
+  const category = legacyCategoryFor(categoryId, catalogue.nodes);
+  if (!chosen) {
+    // Form without the category picker: keep the category and its values.
+    return { ok: true, categoryDefinitionId: categoryId, category, attributes: undefined };
+  }
+  const previous =
+    existing?.attributes && typeof existing.attributes === "object" && !Array.isArray(existing.attributes)
+      ? (existing.attributes as Record<string, unknown>)
+      : null;
+  const fields = effectiveFields(categoryId, catalogue.nodes, catalogue.fields);
+  const checked = validateAttributes(fields, (name) => textValue(formData, name), previous);
+  if (!checked.ok) {
+    return {
+      ok: false,
+      message: Object.values(checked.errors)[0] ?? "Review the category details.",
+      fieldErrors: checked.errors,
+    };
+  }
+  return {
+    ok: true,
+    categoryDefinitionId: categoryId,
+    category,
+    attributes: mergeAttributes(previous, fields, checked.values) as Prisma.InputJsonValue,
+  };
+}
+
+/**
+ * The responsible department on the form. A form without the field (an old
+ * draft) keeps what the asset has; an inactive department may stay on the
+ * asset that has it but is not offered for new choices.
+ */
+async function resolveResponsibleDepartment(
+  organizationId: string,
+  formData: FormData,
+  existingId: string | null,
+): Promise<{ ok: true; departmentId: string | null } | { ok: false; message: string }> {
+  if (!formData.has("responsibleDepartmentId")) return { ok: true, departmentId: existingId };
+  const chosen = textValue(formData, "responsibleDepartmentId") || null;
+  if (!chosen || chosen === existingId) return { ok: true, departmentId: chosen };
+  const found = await prisma.department.count({ where: { id: chosen, organizationId, isActive: true } });
+  return found > 0
+    ? { ok: true, departmentId: chosen }
+    : { ok: false, message: "Choose a responsible department from the list." };
+}
+
+const KIT_OUT_OF_SCOPE_MESSAGE =
+  "An item paired with this asset is outside your asset access. Ask an asset administrator.";
 
 function validateAssetFields(formData: FormData) {
   const fieldErrors: Record<string, string> = {};
@@ -222,6 +351,7 @@ type ExecuteAssetReturnInput = {
   audit: Awaited<ReturnType<typeof getAuditRequestMetadata>>;
   /** When set, asset must currently be assigned to this employee. */
   expectedEmployeeId?: string | null;
+  access: AssetAccess;
 };
 
 type ExecuteAssetReturnResult =
@@ -250,14 +380,19 @@ async function executeAssetReturn(
     notes,
     audit,
     expectedEmployeeId,
+    access,
   } = input;
 
   const asset = await prisma.asset.findFirst({
-    where: { id: assetId, organizationId, archivedAt: null },
+    where: scopedAssetWhere(access, "assign", assetId, organizationId),
   });
 
   if (!asset) {
-    return { ok: false, message: "Asset not found." };
+    return { ok: false, message: ASSET_NOT_FOUND };
+  }
+
+  if (!(await kitChildrenInScope(access, "assign", assetId, organizationId))) {
+    return { ok: false, message: KIT_OUT_OF_SCOPE_MESSAGE };
   }
 
   if (
@@ -454,7 +589,7 @@ export async function createAsset(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("register");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -472,6 +607,34 @@ export async function createAsset(
   if (!organizationId) {
     return { status: "error", message: "No organization is configured." };
   }
+  const resolved = await resolveAssetCategory(
+    organizationId,
+    formData,
+    validation.values.category,
+    null,
+  );
+  if (!resolved.ok) {
+    return { status: "error", message: resolved.message, fieldErrors: resolved.fieldErrors };
+  }
+  validation.values.category = resolved.category;
+  const department = await resolveResponsibleDepartment(organizationId, formData, null);
+  if (!department.ok) return { status: "error", message: department.message };
+  const facts = {
+    category: resolved.category,
+    locationId: validation.values.locationId ?? null,
+    categoryDefinitionId: resolved.categoryDefinitionId,
+    responsibleDepartmentId: department.departmentId,
+  };
+  if (!actor.access.canOn("register", facts)) {
+    return {
+      status: "error",
+      message: "Your asset access does not cover that category, location and department.",
+    };
+  }
+  // Cost needs edit_financial for where the asset will sit.
+  if (!actor.access.canOn("edit_financial", facts)) {
+    validation.values.purchaseCost = null;
+  }
   const audit = await getAuditRequestMetadata(formData);
 
   try {
@@ -482,6 +645,9 @@ export async function createAsset(
           organizationId,
           assetNumber,
           ...validation.values,
+          categoryDefinitionId: resolved.categoryDefinitionId,
+          responsibleDepartmentId: department.departmentId,
+          ...(resolved.attributes !== undefined ? { attributes: resolved.attributes } : {}),
           // Create as stock unless status already ASSIGNED — assignment is a separate action.
           assignedEmployeeId: null,
           status:
@@ -504,6 +670,8 @@ export async function createAsset(
             assetNumber: asset.assetNumber,
             assetType: asset.assetType,
             serialNumber: asset.serialNumber,
+            categoryDefinitionId: asset.categoryDefinitionId,
+            responsibleDepartmentId: asset.responsibleDepartmentId,
           },
           ...audit,
         },
@@ -546,7 +714,7 @@ export async function updateAsset(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("edit");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -571,23 +739,59 @@ export async function updateAsset(
   }
 
   const existing = await prisma.asset.findFirst({
-    where: {
-      id,
-      organizationId,
-      archivedAt: null,
-    },
+    where: scopedAssetWhere(actor.access, "edit", id, organizationId),
     select: {
       id: true,
       assetNumber: true,
       assignedEmployeeId: true,
       status: true,
       organizationId: true,
+      category: true,
+      locationId: true,
+      categoryDefinitionId: true,
+      attributes: true,
+      responsibleDepartmentId: true,
     },
   });
 
   if (!existing) {
-    return { status: "error", message: "Asset not found." };
+    return { status: "error", message: ASSET_NOT_FOUND };
   }
+
+  const resolved = await resolveAssetCategory(
+    organizationId,
+    formData,
+    validation.values.category,
+    existing,
+  );
+  if (!resolved.ok) {
+    return { status: "error", message: resolved.message, fieldErrors: resolved.fieldErrors };
+  }
+  validation.values.category = resolved.category;
+  const department = await resolveResponsibleDepartment(
+    organizationId,
+    formData,
+    existing.responsibleDepartmentId,
+  );
+  if (!department.ok) return { status: "error", message: department.message };
+
+  // Rule 5: moving an asset to another category, location or department
+  // needs edit on both sides, so nobody can move an asset into (or out of)
+  // their reach.
+  const nextFacts = {
+    category: resolved.category,
+    locationId: validation.values.locationId ?? null,
+    categoryDefinitionId: resolved.categoryDefinitionId,
+    responsibleDepartmentId: department.departmentId,
+  };
+  if (!actor.access.canMove("edit", existing, nextFacts)) {
+    return {
+      status: "error",
+      message: "Your asset access does not cover the new category, group, location or department.",
+    };
+  }
+  // Without edit_financial the cost field is hidden; keep the stored value.
+  const keepCost = !actor.access.canOn("edit_financial", existing);
 
   // Keep custody status in sync: employee or office assignment stays ASSIGNED.
   const isInCustody =
@@ -602,8 +806,13 @@ export async function updateAsset(
     nullableText(formData, "expectedUpdatedAt"),
   );
   const audit = await getAuditRequestMetadata(formData);
+  const { purchaseCost, currencyCode, ...nonFinancial } = validation.values;
   const updateData = {
-    ...validation.values,
+    ...nonFinancial,
+    ...(keepCost ? {} : { purchaseCost, currencyCode }),
+    categoryDefinitionId: resolved.categoryDefinitionId,
+    responsibleDepartmentId: department.departmentId,
+    ...(resolved.attributes !== undefined ? { attributes: resolved.attributes } : {}),
     status: nextStatus,
     assignedEmployeeId: existing.assignedEmployeeId,
   };
@@ -635,6 +844,19 @@ export async function updateAsset(
           entityType: "Asset",
           entityId: id,
           description: `Updated asset ${existing.assetNumber}.`,
+          ...(existing.categoryDefinitionId !== resolved.categoryDefinitionId ||
+          existing.responsibleDepartmentId !== department.departmentId
+            ? {
+                oldValues: {
+                  categoryDefinitionId: existing.categoryDefinitionId,
+                  responsibleDepartmentId: existing.responsibleDepartmentId,
+                },
+                newValues: {
+                  categoryDefinitionId: resolved.categoryDefinitionId,
+                  responsibleDepartmentId: department.departmentId,
+                },
+              }
+            : {}),
           ...audit,
         },
       });
@@ -668,7 +890,7 @@ export async function assignAsset(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("assign");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -730,11 +952,31 @@ export async function assignAsset(
   }
 
   const asset = await prisma.asset.findFirst({
-    where: { id: assetId, organizationId, archivedAt: null },
+    where: scopedAssetWhere(actor.access, "assign", assetId, organizationId),
   });
 
   if (!asset) {
-    return { status: "error", message: "Asset not found." };
+    return { status: "error", message: ASSET_NOT_FOUND };
+  }
+
+  // Assigning to an office moves the asset there: needs assign on both sides.
+  if (
+    assigneeKind === "location" &&
+    !actor.access.canMove("assign", asset, {
+      category: asset.category,
+      locationId,
+      categoryDefinitionId: asset.categoryDefinitionId,
+      responsibleDepartmentId: asset.responsibleDepartmentId,
+    })
+  ) {
+    return {
+      status: "error",
+      message: "Your asset access does not cover that location.",
+    };
+  }
+
+  if (!(await kitChildrenInScope(actor.access, "assign", assetId, organizationId))) {
+    return { status: "error", message: KIT_OUT_OF_SCOPE_MESSAGE };
   }
 
   const pairedRefusal = pairedChildAssignRefusal(asset);
@@ -825,6 +1067,13 @@ export async function assignAsset(
       : assigneeKind === "location"
         ? (assignmentTypeParsed ?? "OFFICE")
         : (assignmentTypeParsed ?? "ISSUE");
+
+  if (effectiveType === "TRANSFER" && !actor.access.canOn("transfer", asset)) {
+    return {
+      status: "error",
+      message: "This asset is already assigned. Transferring it needs transfer access.",
+    };
+  }
 
   // expectedReturnAt: required for LOAN; optional otherwise. Metrics/jobs read open rows.
   if (effectiveType === "LOAN" && !expectedReturnAt) {
@@ -1041,7 +1290,7 @@ export async function returnAsset(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("assign");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -1065,6 +1314,7 @@ export async function returnAsset(
     nextStatus: parsed.nextStatus,
     notes: parsed.notes,
     audit: await getAuditRequestMetadata(formData),
+    access: actor.access,
   });
 
   if (!result.ok) {
@@ -1088,7 +1338,7 @@ export type ReturnEmployeeAssetState = {
  *
  * FormData: assetId, employeeId, returnedAt (YYYY-MM-DD),
  * optional conditionAtReturn, nextStatus, notes.
- * Authz: assets.manage.
+ * Authz: assign on this asset (and any paired children).
  */
 export async function returnEmployeeAsset(
   _previousState: ReturnEmployeeAssetState,
@@ -1098,7 +1348,7 @@ export async function returnEmployeeAsset(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("assign");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -1127,6 +1377,7 @@ export async function returnEmployeeAsset(
     nextStatus: parsed.nextStatus,
     notes: parsed.notes,
     audit: await getAuditRequestMetadata(formData),
+    access: actor.access,
     expectedEmployeeId: employeeId,
   });
 
@@ -1152,7 +1403,7 @@ export async function updateAssetAssignment(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("assign");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -1210,7 +1461,12 @@ export async function updateAssetAssignment(
   }
 
   const assignment = await prisma.assetAssignment.findFirst({
-    where: { id: assignmentId, assetId, organizationId },
+    where: {
+      id: assignmentId,
+      assetId,
+      organizationId,
+      asset: actor.access.where("assign"),
+    },
     select: {
       id: true,
       assignedAt: true,
@@ -1361,7 +1617,7 @@ export async function disposeAsset(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("approve_disposal");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -1411,11 +1667,15 @@ export async function disposeAsset(
   }
 
   const asset = await prisma.asset.findFirst({
-    where: { id: assetId, organizationId, archivedAt: null },
+    where: scopedAssetWhere(actor.access, "approve_disposal", assetId, organizationId),
   });
 
   if (!asset) {
-    return { status: "error", message: "Asset not found." };
+    return { status: "error", message: ASSET_NOT_FOUND };
+  }
+
+  if (!(await kitChildrenInScope(actor.access, "approve_disposal", assetId, organizationId))) {
+    return { status: "error", message: KIT_OUT_OF_SCOPE_MESSAGE };
   }
 
   if (asset.parentAssetId) {

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { storedFileContentDisposition } from "@/src/lib/stored-file";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import {
   readAssetDocumentFile,
@@ -30,10 +30,9 @@ export async function GET(
     return new Response("Not found", { status: 404 });
   }
 
-  const capabilities = await getUserCapabilities();
-  if (
-    !capabilities?.canAny("assets.view", "assets.manage")
-  ) {
+  // Attachments follow the asset's scope: out of scope is "not found".
+  const access = await getAssetAccess();
+  if (!access?.can("view")) {
     return new Response("Not found", { status: 404 });
   }
 
@@ -42,7 +41,7 @@ export async function GET(
       id: documentId,
       assetId,
       organizationId: user.organizationId,
-      asset: { archivedAt: null },
+      asset: { AND: [{ archivedAt: null }, access.where("view")] },
     },
     select: {
       storedFile: {

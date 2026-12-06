@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { BriefcaseBusiness, Building2, Save } from "lucide-react";
+import { BriefcaseBusiness, Building2, Network, Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,99 @@ import type {
 } from "@/src/modules/hr/data/get-people-structure";
 import { POSITION_SYSTEM_ROLE_OPTIONS } from "@/src/modules/auth/lib/position-system-roles";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import {
+  DEPARTMENT_KINDS,
+  DEPARTMENT_KIND_LABELS,
+  departmentPathLabel,
+  departmentSubtree,
+  departmentTreeOrder,
+} from "@/src/modules/assets/lib/department-tree";
+
+export type DepartmentStructureOptions = {
+  departments: Array<{ id: string; parentId: string | null; name: string; isActive: boolean }>;
+  positions: Array<{ id: string; label: string }>;
+};
+
+const selectClass = "mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm";
+
+/** Where the department sits, its type, cost centre and head (slice 1d). */
+function DepartmentStructureFields({
+  department,
+  options,
+}: {
+  department?: DepartmentProfileRecord | null;
+  options: DepartmentStructureOptions;
+}) {
+  // A department cannot sit inside itself or its own sub-departments.
+  const blocked = department ? departmentSubtree(department.id, options.departments) : new Set<string>();
+  const parents = departmentTreeOrder(
+    options.departments.filter(
+      (d) => !blocked.has(d.id) && (d.isActive || d.id === department?.parentId),
+    ),
+  );
+  return (
+    <section data-testid="department-structure">
+      <div className="mb-4 flex items-center gap-2">
+        <Network className="size-4 text-muted-foreground" />
+        <h2 className="text-[0.9375rem] font-semibold text-heading">Structure</h2>
+      </div>
+      <div className="grid gap-5 md:grid-cols-2">
+        <div>
+          <FieldLabel htmlFor="parentId">Sits inside</FieldLabel>
+          <select id="parentId" name="parentId" defaultValue={department?.parentId ?? ""} className={selectClass}>
+            <option value="">Top level</option>
+            {parents.map((d) => (
+              <option key={d.id} value={d.id}>
+                {departmentPathLabel(d.id, options.departments)}
+              </option>
+            ))}
+          </select>
+          <FieldHint className="mt-1.5">
+            Assets and access set on a division also cover its departments, units and teams.
+          </FieldHint>
+        </div>
+        <div>
+          <FieldLabel htmlFor="kind">Type</FieldLabel>
+          <select id="kind" name="kind" defaultValue={department?.kind ?? ""} className={selectClass}>
+            <option value="">Not classified</option>
+            {DEPARTMENT_KINDS.map((kind) => (
+              <option key={kind} value={kind}>
+                {DEPARTMENT_KIND_LABELS[kind]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <FieldLabel htmlFor="costCentre">Cost centre</FieldLabel>
+          <Input id="costCentre" name="costCentre" maxLength={40} defaultValue={department?.costCentre ?? ""} className="mt-2 font-mono" />
+        </div>
+        <div>
+          <FieldLabel htmlFor="budgetRef">Budget reference</FieldLabel>
+          <Input id="budgetRef" name="budgetRef" maxLength={40} defaultValue={department?.budgetRef ?? ""} className="mt-2 font-mono" />
+        </div>
+        <div className="md:col-span-2">
+          <FieldLabel htmlFor="managerPositionId">Head of department (position)</FieldLabel>
+          <select
+            id="managerPositionId"
+            name="managerPositionId"
+            defaultValue={department?.managerPositionId ?? ""}
+            className={selectClass}
+          >
+            <option value="">Not set</option>
+            {options.positions.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+          <FieldHint className="mt-1.5">
+            A position, not a person, so it carries over when the holder changes.
+          </FieldHint>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const initialState: StructureFormState = {
   status: "idle",
@@ -49,8 +142,11 @@ function useStructureMessage(state: StructureFormState) {
 
 export function DepartmentRecordForm({
   department,
+  structureOptions,
 }: {
   department?: DepartmentProfileRecord | null;
+  /** Omitted: the structure fields are not shown (and left as they are). */
+  structureOptions?: DepartmentStructureOptions;
 }) {
   const action = department ? updateDepartment : createDepartment;
 
@@ -155,6 +251,10 @@ export function DepartmentRecordForm({
             )}
           </div>
         </section>
+
+        {structureOptions ? (
+          <DepartmentStructureFields department={department} options={structureOptions} />
+        ) : null}
       </PageShell>
     </form>
   );

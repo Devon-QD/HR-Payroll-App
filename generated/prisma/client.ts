@@ -159,6 +159,19 @@ export type ModuleStatus = Prisma.ModuleStatusModel
  */
 export type Department = Prisma.DepartmentModel
 /**
+ * Model DepartmentName
+ * A department's earlier names and codes (slice 1d). Renames add a row;
+ * the department keeps its id, so assets and history stay attached.
+ */
+export type DepartmentName = Prisma.DepartmentNameModel
+/**
+ * Model DepartmentAssetRole
+ * Who answers for a department's assets (slice 1d): custodian, alternate,
+ * asset officer, technical authority. Effective-dated; ending a role keeps
+ * the row. An employee may hold roles in several departments.
+ */
+export type DepartmentAssetRole = Prisma.DepartmentAssetRoleModel
+/**
  * Model Position
  * 
  */
@@ -814,10 +827,21 @@ export type RecordDraft = Prisma.RecordDraftModel
  */
 export type RecordComment = Prisma.RecordCommentModel
 /**
- * Model AssetCountSnapshot
+ * Model AssetAccessGrant
  * Asset register counts at the start of each month (first scheduler run of
  * the month), so the Assets tiles can show the change since then. Written
  * once per organisation and month; never updated.
+ * Scoped asset access (asset platform slice 1a). Gives one user, or every
+ * holder of one role, a set of asset actions limited to some categories
+ * and/or locations. Evaluated server-side by
+ * src/modules/assets/authz/asset-scope.ts: deny by default; every scope
+ * condition within a grant must match; separate grants add up per action.
+ * Revoked, not deleted, so the history stays (audit events mirror changes).
+ */
+export type AssetAccessGrant = Prisma.AssetAccessGrantModel
+/**
+ * Model AssetCountSnapshot
+ * 
  */
 export type AssetCountSnapshot = Prisma.AssetCountSnapshotModel
 /**
@@ -899,3 +923,41 @@ export type AppraisalRound = Prisma.AppraisalRoundModel
  * new version; earlier versions are kept.
  */
 export type PositionJobDescriptionFile = Prisma.PositionJobDescriptionFileModel
+/**
+ * Model AssetManagementGroup
+ * Asset management group (slice 1b): the team that looks after a family of
+ * assets (ICT, Furniture, Fleet…). Membership alone grants nothing; a group
+ * is a subject for access grants and a scope dimension.
+ */
+export type AssetManagementGroup = Prisma.AssetManagementGroupModel
+/**
+ * Model AssetGroupMember
+ * A person in a management group over a period. Ended, never deleted.
+ */
+export type AssetGroupMember = Prisma.AssetGroupMemberModel
+/**
+ * Model AssetCategoryDefinition
+ * Configurable asset category (slice 1b), a tree. Retired, never deleted.
+ */
+export type AssetCategoryDefinition = Prisma.AssetCategoryDefinitionModel
+/**
+ * Model AssetFieldDefinition
+ * A category-specific field. Children inherit their ancestors' fields.
+ */
+export type AssetFieldDefinition = Prisma.AssetFieldDefinitionModel
+/**
+ * Model LocationName
+ * A location's names over time (slice 1c). The open row matches
+ * Location.name. A rename never points a record at a different place.
+ */
+export type LocationName = Prisma.LocationNameModel
+/**
+ * Model LocationAlias
+ * Other names people use for a location (search and duplicate checks).
+ */
+export type LocationAlias = Prisma.LocationAliasModel
+/**
+ * Model LocationRedirect
+ * A merged duplicate: old ids, links and QR codes resolve to the survivor.
+ */
+export type LocationRedirect = Prisma.LocationRedirectModel

@@ -14,7 +14,7 @@ import {
   StartVerificationCampaignButton,
 } from "@/src/modules/assets/components/verification-campaign-forms";
 import { getVerificationCampaignById } from "@/src/modules/assets/data/get-verifications";
-import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
+import { requireVerificationAccess } from "@/src/modules/assets/data/require-assets-access";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
@@ -35,12 +35,11 @@ export default async function VerificationCampaignDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const capabilities = await requireAssetsViewAccess();
+  const { canManage } = await requireVerificationAccess();
   const { id } = await params;
   const campaign = await getVerificationCampaignById(id);
   if (!campaign) notFound();
 
-  const canManage = capabilities.can("assets.manage");
   const scanHref = `/assets/by-tag?mode=verify&campaign=${campaign.id}`;
 
   return (

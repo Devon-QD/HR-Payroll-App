@@ -31,6 +31,11 @@ export type DepartmentMinAggregateOutputType = {
   code: string | null
   description: string | null
   isActive: boolean | null
+  parentId: string | null
+  kind: string | null
+  costCentre: string | null
+  budgetRef: string | null
+  managerPositionId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -42,6 +47,11 @@ export type DepartmentMaxAggregateOutputType = {
   code: string | null
   description: string | null
   isActive: boolean | null
+  parentId: string | null
+  kind: string | null
+  costCentre: string | null
+  budgetRef: string | null
+  managerPositionId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,6 +63,11 @@ export type DepartmentCountAggregateOutputType = {
   code: number
   description: number
   isActive: number
+  parentId: number
+  kind: number
+  costCentre: number
+  budgetRef: number
+  managerPositionId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -66,6 +81,11 @@ export type DepartmentMinAggregateInputType = {
   code?: true
   description?: true
   isActive?: true
+  parentId?: true
+  kind?: true
+  costCentre?: true
+  budgetRef?: true
+  managerPositionId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -77,6 +97,11 @@ export type DepartmentMaxAggregateInputType = {
   code?: true
   description?: true
   isActive?: true
+  parentId?: true
+  kind?: true
+  costCentre?: true
+  budgetRef?: true
+  managerPositionId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -88,6 +113,11 @@ export type DepartmentCountAggregateInputType = {
   code?: true
   description?: true
   isActive?: true
+  parentId?: true
+  kind?: true
+  costCentre?: true
+  budgetRef?: true
+  managerPositionId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -172,6 +202,11 @@ export type DepartmentGroupByOutputType = {
   code: string | null
   description: string | null
   isActive: boolean
+  parentId: string | null
+  kind: string | null
+  costCentre: string | null
+  budgetRef: string | null
+  managerPositionId: string | null
   createdAt: Date
   updatedAt: Date
   _count: DepartmentCountAggregateOutputType | null
@@ -204,9 +239,20 @@ export type DepartmentWhereInput = {
   code?: Prisma.StringNullableFilter<"Department"> | string | null
   description?: Prisma.StringNullableFilter<"Department"> | string | null
   isActive?: Prisma.BoolFilter<"Department"> | boolean
+  parentId?: Prisma.StringNullableFilter<"Department"> | string | null
+  kind?: Prisma.StringNullableFilter<"Department"> | string | null
+  costCentre?: Prisma.StringNullableFilter<"Department"> | string | null
+  budgetRef?: Prisma.StringNullableFilter<"Department"> | string | null
+  managerPositionId?: Prisma.StringNullableFilter<"Department"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  parent?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  children?: Prisma.DepartmentListRelationFilter
+  managerPosition?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
+  names?: Prisma.DepartmentNameListRelationFilter
+  assetRoles?: Prisma.DepartmentAssetRoleListRelationFilter
+  responsibleForAssets?: Prisma.AssetListRelationFilter
   positions?: Prisma.PositionListRelationFilter
   subDepartmentPositions?: Prisma.PositionListRelationFilter
   employees?: Prisma.EmployeeListRelationFilter
@@ -221,9 +267,20 @@ export type DepartmentOrderByWithRelationInput = {
   code?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  parentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrderInput | Prisma.SortOrder
+  costCentre?: Prisma.SortOrderInput | Prisma.SortOrder
+  budgetRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  managerPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  parent?: Prisma.DepartmentOrderByWithRelationInput
+  children?: Prisma.DepartmentOrderByRelationAggregateInput
+  managerPosition?: Prisma.PositionOrderByWithRelationInput
+  names?: Prisma.DepartmentNameOrderByRelationAggregateInput
+  assetRoles?: Prisma.DepartmentAssetRoleOrderByRelationAggregateInput
+  responsibleForAssets?: Prisma.AssetOrderByRelationAggregateInput
   positions?: Prisma.PositionOrderByRelationAggregateInput
   subDepartmentPositions?: Prisma.PositionOrderByRelationAggregateInput
   employees?: Prisma.EmployeeOrderByRelationAggregateInput
@@ -243,9 +300,20 @@ export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
   code?: Prisma.StringNullableFilter<"Department"> | string | null
   description?: Prisma.StringNullableFilter<"Department"> | string | null
   isActive?: Prisma.BoolFilter<"Department"> | boolean
+  parentId?: Prisma.StringNullableFilter<"Department"> | string | null
+  kind?: Prisma.StringNullableFilter<"Department"> | string | null
+  costCentre?: Prisma.StringNullableFilter<"Department"> | string | null
+  budgetRef?: Prisma.StringNullableFilter<"Department"> | string | null
+  managerPositionId?: Prisma.StringNullableFilter<"Department"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  parent?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  children?: Prisma.DepartmentListRelationFilter
+  managerPosition?: Prisma.XOR<Prisma.PositionNullableScalarRelationFilter, Prisma.PositionWhereInput> | null
+  names?: Prisma.DepartmentNameListRelationFilter
+  assetRoles?: Prisma.DepartmentAssetRoleListRelationFilter
+  responsibleForAssets?: Prisma.AssetListRelationFilter
   positions?: Prisma.PositionListRelationFilter
   subDepartmentPositions?: Prisma.PositionListRelationFilter
   employees?: Prisma.EmployeeListRelationFilter
@@ -260,6 +328,11 @@ export type DepartmentOrderByWithAggregationInput = {
   code?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  parentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrderInput | Prisma.SortOrder
+  costCentre?: Prisma.SortOrderInput | Prisma.SortOrder
+  budgetRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  managerPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DepartmentCountOrderByAggregateInput
@@ -277,6 +350,11 @@ export type DepartmentScalarWhereWithAggregatesInput = {
   code?: Prisma.StringNullableWithAggregatesFilter<"Department"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Department"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Department"> | boolean
+  parentId?: Prisma.StringNullableWithAggregatesFilter<"Department"> | string | null
+  kind?: Prisma.StringNullableWithAggregatesFilter<"Department"> | string | null
+  costCentre?: Prisma.StringNullableWithAggregatesFilter<"Department"> | string | null
+  budgetRef?: Prisma.StringNullableWithAggregatesFilter<"Department"> | string | null
+  managerPositionId?: Prisma.StringNullableWithAggregatesFilter<"Department"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Department"> | Date | string
 }
@@ -287,9 +365,18 @@ export type DepartmentCreateInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -304,8 +391,17 @@ export type DepartmentUncheckedCreateInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -319,9 +415,18 @@ export type DepartmentUpdateInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -336,8 +441,17 @@ export type DepartmentUncheckedUpdateInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -352,6 +466,11 @@ export type DepartmentCreateManyInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -362,6 +481,9 @@ export type DepartmentUpdateManyMutationInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -373,6 +495,11 @@ export type DepartmentUncheckedUpdateManyInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -385,6 +512,11 @@ export type DepartmentListRelationFilter = {
 
 export type DepartmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type DepartmentNullableScalarRelationFilter = {
+  is?: Prisma.DepartmentWhereInput | null
+  isNot?: Prisma.DepartmentWhereInput | null
 }
 
 export type DepartmentOrganizationIdNameCompoundUniqueInput = {
@@ -404,6 +536,11 @@ export type DepartmentCountOrderByAggregateInput = {
   code?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  costCentre?: Prisma.SortOrder
+  budgetRef?: Prisma.SortOrder
+  managerPositionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -415,6 +552,11 @@ export type DepartmentMaxOrderByAggregateInput = {
   code?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  costCentre?: Prisma.SortOrder
+  budgetRef?: Prisma.SortOrder
+  managerPositionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -426,6 +568,11 @@ export type DepartmentMinOrderByAggregateInput = {
   code?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  costCentre?: Prisma.SortOrder
+  budgetRef?: Prisma.SortOrder
+  managerPositionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -433,11 +580,6 @@ export type DepartmentMinOrderByAggregateInput = {
 export type DepartmentScalarRelationFilter = {
   is?: Prisma.DepartmentWhereInput
   isNot?: Prisma.DepartmentWhereInput
-}
-
-export type DepartmentNullableScalarRelationFilter = {
-  is?: Prisma.DepartmentWhereInput | null
-  isNot?: Prisma.DepartmentWhereInput | null
 }
 
 export type DepartmentCreateNestedManyWithoutOrganizationInput = {
@@ -482,6 +624,92 @@ export type DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.DepartmentScalarWhereInput | Prisma.DepartmentScalarWhereInput[]
 }
 
+export type DepartmentCreateNestedOneWithoutChildrenInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutChildrenInput, Prisma.DepartmentUncheckedCreateWithoutChildrenInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutChildrenInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentCreateNestedManyWithoutParentInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutParentInput, Prisma.DepartmentUncheckedCreateWithoutParentInput> | Prisma.DepartmentCreateWithoutParentInput[] | Prisma.DepartmentUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutParentInput | Prisma.DepartmentCreateOrConnectWithoutParentInput[]
+  createMany?: Prisma.DepartmentCreateManyParentInputEnvelope
+  connect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+}
+
+export type DepartmentUncheckedCreateNestedManyWithoutParentInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutParentInput, Prisma.DepartmentUncheckedCreateWithoutParentInput> | Prisma.DepartmentCreateWithoutParentInput[] | Prisma.DepartmentUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutParentInput | Prisma.DepartmentCreateOrConnectWithoutParentInput[]
+  createMany?: Prisma.DepartmentCreateManyParentInputEnvelope
+  connect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+}
+
+export type DepartmentUpdateOneWithoutChildrenNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutChildrenInput, Prisma.DepartmentUncheckedCreateWithoutChildrenInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutChildrenInput
+  upsert?: Prisma.DepartmentUpsertWithoutChildrenInput
+  disconnect?: Prisma.DepartmentWhereInput | boolean
+  delete?: Prisma.DepartmentWhereInput | boolean
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutChildrenInput, Prisma.DepartmentUpdateWithoutChildrenInput>, Prisma.DepartmentUncheckedUpdateWithoutChildrenInput>
+}
+
+export type DepartmentUpdateManyWithoutParentNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutParentInput, Prisma.DepartmentUncheckedCreateWithoutParentInput> | Prisma.DepartmentCreateWithoutParentInput[] | Prisma.DepartmentUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutParentInput | Prisma.DepartmentCreateOrConnectWithoutParentInput[]
+  upsert?: Prisma.DepartmentUpsertWithWhereUniqueWithoutParentInput | Prisma.DepartmentUpsertWithWhereUniqueWithoutParentInput[]
+  createMany?: Prisma.DepartmentCreateManyParentInputEnvelope
+  set?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  disconnect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  delete?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  connect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  update?: Prisma.DepartmentUpdateWithWhereUniqueWithoutParentInput | Prisma.DepartmentUpdateWithWhereUniqueWithoutParentInput[]
+  updateMany?: Prisma.DepartmentUpdateManyWithWhereWithoutParentInput | Prisma.DepartmentUpdateManyWithWhereWithoutParentInput[]
+  deleteMany?: Prisma.DepartmentScalarWhereInput | Prisma.DepartmentScalarWhereInput[]
+}
+
+export type DepartmentUncheckedUpdateManyWithoutParentNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutParentInput, Prisma.DepartmentUncheckedCreateWithoutParentInput> | Prisma.DepartmentCreateWithoutParentInput[] | Prisma.DepartmentUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutParentInput | Prisma.DepartmentCreateOrConnectWithoutParentInput[]
+  upsert?: Prisma.DepartmentUpsertWithWhereUniqueWithoutParentInput | Prisma.DepartmentUpsertWithWhereUniqueWithoutParentInput[]
+  createMany?: Prisma.DepartmentCreateManyParentInputEnvelope
+  set?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  disconnect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  delete?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  connect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  update?: Prisma.DepartmentUpdateWithWhereUniqueWithoutParentInput | Prisma.DepartmentUpdateWithWhereUniqueWithoutParentInput[]
+  updateMany?: Prisma.DepartmentUpdateManyWithWhereWithoutParentInput | Prisma.DepartmentUpdateManyWithWhereWithoutParentInput[]
+  deleteMany?: Prisma.DepartmentScalarWhereInput | Prisma.DepartmentScalarWhereInput[]
+}
+
+export type DepartmentCreateNestedOneWithoutNamesInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutNamesInput, Prisma.DepartmentUncheckedCreateWithoutNamesInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutNamesInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentUpdateOneRequiredWithoutNamesNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutNamesInput, Prisma.DepartmentUncheckedCreateWithoutNamesInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutNamesInput
+  upsert?: Prisma.DepartmentUpsertWithoutNamesInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutNamesInput, Prisma.DepartmentUpdateWithoutNamesInput>, Prisma.DepartmentUncheckedUpdateWithoutNamesInput>
+}
+
+export type DepartmentCreateNestedOneWithoutAssetRolesInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetRolesInput, Prisma.DepartmentUncheckedCreateWithoutAssetRolesInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutAssetRolesInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentUpdateOneRequiredWithoutAssetRolesNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetRolesInput, Prisma.DepartmentUncheckedCreateWithoutAssetRolesInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutAssetRolesInput
+  upsert?: Prisma.DepartmentUpsertWithoutAssetRolesInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutAssetRolesInput, Prisma.DepartmentUpdateWithoutAssetRolesInput>, Prisma.DepartmentUncheckedUpdateWithoutAssetRolesInput>
+}
+
 export type DepartmentCreateNestedOneWithoutPositionsInput = {
   create?: Prisma.XOR<Prisma.DepartmentCreateWithoutPositionsInput, Prisma.DepartmentUncheckedCreateWithoutPositionsInput>
   connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutPositionsInput
@@ -492,6 +720,20 @@ export type DepartmentCreateNestedOneWithoutSubDepartmentPositionsInput = {
   create?: Prisma.XOR<Prisma.DepartmentCreateWithoutSubDepartmentPositionsInput, Prisma.DepartmentUncheckedCreateWithoutSubDepartmentPositionsInput>
   connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutSubDepartmentPositionsInput
   connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentCreateNestedManyWithoutManagerPositionInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutManagerPositionInput, Prisma.DepartmentUncheckedCreateWithoutManagerPositionInput> | Prisma.DepartmentCreateWithoutManagerPositionInput[] | Prisma.DepartmentUncheckedCreateWithoutManagerPositionInput[]
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutManagerPositionInput | Prisma.DepartmentCreateOrConnectWithoutManagerPositionInput[]
+  createMany?: Prisma.DepartmentCreateManyManagerPositionInputEnvelope
+  connect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+}
+
+export type DepartmentUncheckedCreateNestedManyWithoutManagerPositionInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutManagerPositionInput, Prisma.DepartmentUncheckedCreateWithoutManagerPositionInput> | Prisma.DepartmentCreateWithoutManagerPositionInput[] | Prisma.DepartmentUncheckedCreateWithoutManagerPositionInput[]
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutManagerPositionInput | Prisma.DepartmentCreateOrConnectWithoutManagerPositionInput[]
+  createMany?: Prisma.DepartmentCreateManyManagerPositionInputEnvelope
+  connect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
 }
 
 export type DepartmentUpdateOneRequiredWithoutPositionsNestedInput = {
@@ -510,6 +752,34 @@ export type DepartmentUpdateOneWithoutSubDepartmentPositionsNestedInput = {
   delete?: Prisma.DepartmentWhereInput | boolean
   connect?: Prisma.DepartmentWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutSubDepartmentPositionsInput, Prisma.DepartmentUpdateWithoutSubDepartmentPositionsInput>, Prisma.DepartmentUncheckedUpdateWithoutSubDepartmentPositionsInput>
+}
+
+export type DepartmentUpdateManyWithoutManagerPositionNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutManagerPositionInput, Prisma.DepartmentUncheckedCreateWithoutManagerPositionInput> | Prisma.DepartmentCreateWithoutManagerPositionInput[] | Prisma.DepartmentUncheckedCreateWithoutManagerPositionInput[]
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutManagerPositionInput | Prisma.DepartmentCreateOrConnectWithoutManagerPositionInput[]
+  upsert?: Prisma.DepartmentUpsertWithWhereUniqueWithoutManagerPositionInput | Prisma.DepartmentUpsertWithWhereUniqueWithoutManagerPositionInput[]
+  createMany?: Prisma.DepartmentCreateManyManagerPositionInputEnvelope
+  set?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  disconnect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  delete?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  connect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  update?: Prisma.DepartmentUpdateWithWhereUniqueWithoutManagerPositionInput | Prisma.DepartmentUpdateWithWhereUniqueWithoutManagerPositionInput[]
+  updateMany?: Prisma.DepartmentUpdateManyWithWhereWithoutManagerPositionInput | Prisma.DepartmentUpdateManyWithWhereWithoutManagerPositionInput[]
+  deleteMany?: Prisma.DepartmentScalarWhereInput | Prisma.DepartmentScalarWhereInput[]
+}
+
+export type DepartmentUncheckedUpdateManyWithoutManagerPositionNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutManagerPositionInput, Prisma.DepartmentUncheckedCreateWithoutManagerPositionInput> | Prisma.DepartmentCreateWithoutManagerPositionInput[] | Prisma.DepartmentUncheckedCreateWithoutManagerPositionInput[]
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutManagerPositionInput | Prisma.DepartmentCreateOrConnectWithoutManagerPositionInput[]
+  upsert?: Prisma.DepartmentUpsertWithWhereUniqueWithoutManagerPositionInput | Prisma.DepartmentUpsertWithWhereUniqueWithoutManagerPositionInput[]
+  createMany?: Prisma.DepartmentCreateManyManagerPositionInputEnvelope
+  set?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  disconnect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  delete?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  connect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+  update?: Prisma.DepartmentUpdateWithWhereUniqueWithoutManagerPositionInput | Prisma.DepartmentUpdateWithWhereUniqueWithoutManagerPositionInput[]
+  updateMany?: Prisma.DepartmentUpdateManyWithWhereWithoutManagerPositionInput | Prisma.DepartmentUpdateManyWithWhereWithoutManagerPositionInput[]
+  deleteMany?: Prisma.DepartmentScalarWhereInput | Prisma.DepartmentScalarWhereInput[]
 }
 
 export type DepartmentCreateNestedOneWithoutEmployeesInput = {
@@ -558,14 +828,39 @@ export type DepartmentUpdateOneWithoutEmploymentContractsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutEmploymentContractsInput, Prisma.DepartmentUpdateWithoutEmploymentContractsInput>, Prisma.DepartmentUncheckedUpdateWithoutEmploymentContractsInput>
 }
 
+export type DepartmentCreateNestedOneWithoutResponsibleForAssetsInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutResponsibleForAssetsInput, Prisma.DepartmentUncheckedCreateWithoutResponsibleForAssetsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutResponsibleForAssetsInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutResponsibleForAssetsInput, Prisma.DepartmentUncheckedCreateWithoutResponsibleForAssetsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutResponsibleForAssetsInput
+  upsert?: Prisma.DepartmentUpsertWithoutResponsibleForAssetsInput
+  disconnect?: Prisma.DepartmentWhereInput | boolean
+  delete?: Prisma.DepartmentWhereInput | boolean
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutResponsibleForAssetsInput, Prisma.DepartmentUpdateWithoutResponsibleForAssetsInput>, Prisma.DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput>
+}
+
 export type DepartmentCreateWithoutOrganizationInput = {
   id?: string
   name: string
   code?: string | null
   description?: string | null
   isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -579,8 +874,17 @@ export type DepartmentUncheckedCreateWithoutOrganizationInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -624,8 +928,423 @@ export type DepartmentScalarWhereInput = {
   code?: Prisma.StringNullableFilter<"Department"> | string | null
   description?: Prisma.StringNullableFilter<"Department"> | string | null
   isActive?: Prisma.BoolFilter<"Department"> | boolean
+  parentId?: Prisma.StringNullableFilter<"Department"> | string | null
+  kind?: Prisma.StringNullableFilter<"Department"> | string | null
+  costCentre?: Prisma.StringNullableFilter<"Department"> | string | null
+  budgetRef?: Prisma.StringNullableFilter<"Department"> | string | null
+  managerPositionId?: Prisma.StringNullableFilter<"Department"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
+}
+
+export type DepartmentCreateWithoutChildrenInput = {
+  id?: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutChildrenInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutChildrenInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutChildrenInput, Prisma.DepartmentUncheckedCreateWithoutChildrenInput>
+}
+
+export type DepartmentCreateWithoutParentInput = {
+  id?: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutParentInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutParentInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutParentInput, Prisma.DepartmentUncheckedCreateWithoutParentInput>
+}
+
+export type DepartmentCreateManyParentInputEnvelope = {
+  data: Prisma.DepartmentCreateManyParentInput | Prisma.DepartmentCreateManyParentInput[]
+  skipDuplicates?: boolean
+}
+
+export type DepartmentUpsertWithoutChildrenInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutChildrenInput, Prisma.DepartmentUncheckedUpdateWithoutChildrenInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutChildrenInput, Prisma.DepartmentUncheckedCreateWithoutChildrenInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutChildrenInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutChildrenInput, Prisma.DepartmentUncheckedUpdateWithoutChildrenInput>
+}
+
+export type DepartmentUpdateWithoutChildrenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutChildrenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUpsertWithWhereUniqueWithoutParentInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutParentInput, Prisma.DepartmentUncheckedUpdateWithoutParentInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutParentInput, Prisma.DepartmentUncheckedCreateWithoutParentInput>
+}
+
+export type DepartmentUpdateWithWhereUniqueWithoutParentInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutParentInput, Prisma.DepartmentUncheckedUpdateWithoutParentInput>
+}
+
+export type DepartmentUpdateManyWithWhereWithoutParentInput = {
+  where: Prisma.DepartmentScalarWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateManyMutationInput, Prisma.DepartmentUncheckedUpdateManyWithoutParentInput>
+}
+
+export type DepartmentCreateWithoutNamesInput = {
+  id?: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutNamesInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutNamesInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutNamesInput, Prisma.DepartmentUncheckedCreateWithoutNamesInput>
+}
+
+export type DepartmentUpsertWithoutNamesInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutNamesInput, Prisma.DepartmentUncheckedUpdateWithoutNamesInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutNamesInput, Prisma.DepartmentUncheckedCreateWithoutNamesInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutNamesInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutNamesInput, Prisma.DepartmentUncheckedUpdateWithoutNamesInput>
+}
+
+export type DepartmentUpdateWithoutNamesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutNamesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentCreateWithoutAssetRolesInput = {
+  id?: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutAssetRolesInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutAssetRolesInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetRolesInput, Prisma.DepartmentUncheckedCreateWithoutAssetRolesInput>
+}
+
+export type DepartmentUpsertWithoutAssetRolesInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutAssetRolesInput, Prisma.DepartmentUncheckedUpdateWithoutAssetRolesInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutAssetRolesInput, Prisma.DepartmentUncheckedCreateWithoutAssetRolesInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutAssetRolesInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutAssetRolesInput, Prisma.DepartmentUncheckedUpdateWithoutAssetRolesInput>
+}
+
+export type DepartmentUpdateWithoutAssetRolesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutAssetRolesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutPositionsInput = {
@@ -634,9 +1353,18 @@ export type DepartmentCreateWithoutPositionsInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
@@ -650,8 +1378,17 @@ export type DepartmentUncheckedCreateWithoutPositionsInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
@@ -669,9 +1406,18 @@ export type DepartmentCreateWithoutSubDepartmentPositionsInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
@@ -685,8 +1431,17 @@ export type DepartmentUncheckedCreateWithoutSubDepartmentPositionsInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
@@ -696,6 +1451,64 @@ export type DepartmentUncheckedCreateWithoutSubDepartmentPositionsInput = {
 export type DepartmentCreateOrConnectWithoutSubDepartmentPositionsInput = {
   where: Prisma.DepartmentWhereUniqueInput
   create: Prisma.XOR<Prisma.DepartmentCreateWithoutSubDepartmentPositionsInput, Prisma.DepartmentUncheckedCreateWithoutSubDepartmentPositionsInput>
+}
+
+export type DepartmentCreateWithoutManagerPositionInput = {
+  id?: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutManagerPositionInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutManagerPositionInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutManagerPositionInput, Prisma.DepartmentUncheckedCreateWithoutManagerPositionInput>
+}
+
+export type DepartmentCreateManyManagerPositionInputEnvelope = {
+  data: Prisma.DepartmentCreateManyManagerPositionInput | Prisma.DepartmentCreateManyManagerPositionInput[]
+  skipDuplicates?: boolean
 }
 
 export type DepartmentUpsertWithoutPositionsInput = {
@@ -715,9 +1528,18 @@ export type DepartmentUpdateWithoutPositionsInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
@@ -731,8 +1553,17 @@ export type DepartmentUncheckedUpdateWithoutPositionsInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -756,9 +1587,18 @@ export type DepartmentUpdateWithoutSubDepartmentPositionsInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
@@ -772,12 +1612,37 @@ export type DepartmentUncheckedUpdateWithoutSubDepartmentPositionsInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUpsertWithWhereUniqueWithoutManagerPositionInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutManagerPositionInput, Prisma.DepartmentUncheckedUpdateWithoutManagerPositionInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutManagerPositionInput, Prisma.DepartmentUncheckedCreateWithoutManagerPositionInput>
+}
+
+export type DepartmentUpdateWithWhereUniqueWithoutManagerPositionInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutManagerPositionInput, Prisma.DepartmentUncheckedUpdateWithoutManagerPositionInput>
+}
+
+export type DepartmentUpdateManyWithWhereWithoutManagerPositionInput = {
+  where: Prisma.DepartmentScalarWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateManyMutationInput, Prisma.DepartmentUncheckedUpdateManyWithoutManagerPositionInput>
 }
 
 export type DepartmentCreateWithoutEmployeesInput = {
@@ -786,9 +1651,18 @@ export type DepartmentCreateWithoutEmployeesInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
@@ -802,8 +1676,17 @@ export type DepartmentUncheckedCreateWithoutEmployeesInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
@@ -832,9 +1715,18 @@ export type DepartmentUpdateWithoutEmployeesInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
@@ -848,8 +1740,17 @@ export type DepartmentUncheckedUpdateWithoutEmployeesInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -862,9 +1763,18 @@ export type DepartmentCreateWithoutEmployeeAssignmentsInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -878,8 +1788,17 @@ export type DepartmentUncheckedCreateWithoutEmployeeAssignmentsInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -908,9 +1827,18 @@ export type DepartmentUpdateWithoutEmployeeAssignmentsInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -924,8 +1852,17 @@ export type DepartmentUncheckedUpdateWithoutEmployeeAssignmentsInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -938,9 +1875,18 @@ export type DepartmentCreateWithoutEmploymentContractsInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
@@ -954,8 +1900,17 @@ export type DepartmentUncheckedCreateWithoutEmploymentContractsInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
   positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
   subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
   employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
@@ -984,9 +1939,18 @@ export type DepartmentUpdateWithoutEmploymentContractsInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -1000,12 +1964,133 @@ export type DepartmentUncheckedUpdateWithoutEmploymentContractsInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentCreateWithoutResponsibleForAssetsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutResponsibleForAssetsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutResponsibleForAssetsInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutResponsibleForAssetsInput, Prisma.DepartmentUncheckedCreateWithoutResponsibleForAssetsInput>
+}
+
+export type DepartmentUpsertWithoutResponsibleForAssetsInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutResponsibleForAssetsInput, Prisma.DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutResponsibleForAssetsInput, Prisma.DepartmentUncheckedCreateWithoutResponsibleForAssetsInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutResponsibleForAssetsInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutResponsibleForAssetsInput, Prisma.DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput>
+}
+
+export type DepartmentUpdateWithoutResponsibleForAssetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateManyOrganizationInput = {
@@ -1014,6 +2099,11 @@ export type DepartmentCreateManyOrganizationInput = {
   code?: string | null
   description?: string | null
   isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1024,8 +2114,17 @@ export type DepartmentUpdateWithoutOrganizationInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
@@ -1039,8 +2138,17 @@ export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
   positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
   subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
   employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -1054,6 +2162,167 @@ export type DepartmentUncheckedUpdateManyWithoutOrganizationInput = {
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DepartmentCreateManyParentInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DepartmentUpdateWithoutParentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutParentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateManyWithoutParentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DepartmentCreateManyManagerPositionInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DepartmentUpdateWithoutManagerPositionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutManagerPositionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateManyWithoutManagerPositionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1064,6 +2333,10 @@ export type DepartmentUncheckedUpdateManyWithoutOrganizationInput = {
  */
 
 export type DepartmentCountOutputType = {
+  children: number
+  names: number
+  assetRoles: number
+  responsibleForAssets: number
   positions: number
   subDepartmentPositions: number
   employees: number
@@ -1072,6 +2345,10 @@ export type DepartmentCountOutputType = {
 }
 
 export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  children?: boolean | DepartmentCountOutputTypeCountChildrenArgs
+  names?: boolean | DepartmentCountOutputTypeCountNamesArgs
+  assetRoles?: boolean | DepartmentCountOutputTypeCountAssetRolesArgs
+  responsibleForAssets?: boolean | DepartmentCountOutputTypeCountResponsibleForAssetsArgs
   positions?: boolean | DepartmentCountOutputTypeCountPositionsArgs
   subDepartmentPositions?: boolean | DepartmentCountOutputTypeCountSubDepartmentPositionsArgs
   employees?: boolean | DepartmentCountOutputTypeCountEmployeesArgs
@@ -1087,6 +2364,34 @@ export type DepartmentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.E
    * Select specific fields to fetch from the DepartmentCountOutputType
    */
   select?: Prisma.DepartmentCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountChildrenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DepartmentWhereInput
+}
+
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountNamesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DepartmentNameWhereInput
+}
+
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountAssetRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DepartmentAssetRoleWhereInput
+}
+
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountResponsibleForAssetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetWhereInput
 }
 
 /**
@@ -1132,9 +2437,20 @@ export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   code?: boolean
   description?: boolean
   isActive?: boolean
+  parentId?: boolean
+  kind?: boolean
+  costCentre?: boolean
+  budgetRef?: boolean
+  managerPositionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  parent?: boolean | Prisma.Department$parentArgs<ExtArgs>
+  children?: boolean | Prisma.Department$childrenArgs<ExtArgs>
+  managerPosition?: boolean | Prisma.Department$managerPositionArgs<ExtArgs>
+  names?: boolean | Prisma.Department$namesArgs<ExtArgs>
+  assetRoles?: boolean | Prisma.Department$assetRolesArgs<ExtArgs>
+  responsibleForAssets?: boolean | Prisma.Department$responsibleForAssetsArgs<ExtArgs>
   positions?: boolean | Prisma.Department$positionsArgs<ExtArgs>
   subDepartmentPositions?: boolean | Prisma.Department$subDepartmentPositionsArgs<ExtArgs>
   employees?: boolean | Prisma.Department$employeesArgs<ExtArgs>
@@ -1150,9 +2466,16 @@ export type DepartmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   code?: boolean
   description?: boolean
   isActive?: boolean
+  parentId?: boolean
+  kind?: boolean
+  costCentre?: boolean
+  budgetRef?: boolean
+  managerPositionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  parent?: boolean | Prisma.Department$parentArgs<ExtArgs>
+  managerPosition?: boolean | Prisma.Department$managerPositionArgs<ExtArgs>
 }, ExtArgs["result"]["department"]>
 
 export type DepartmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1162,9 +2485,16 @@ export type DepartmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   code?: boolean
   description?: boolean
   isActive?: boolean
+  parentId?: boolean
+  kind?: boolean
+  costCentre?: boolean
+  budgetRef?: boolean
+  managerPositionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  parent?: boolean | Prisma.Department$parentArgs<ExtArgs>
+  managerPosition?: boolean | Prisma.Department$managerPositionArgs<ExtArgs>
 }, ExtArgs["result"]["department"]>
 
 export type DepartmentSelectScalar = {
@@ -1174,13 +2504,24 @@ export type DepartmentSelectScalar = {
   code?: boolean
   description?: boolean
   isActive?: boolean
+  parentId?: boolean
+  kind?: boolean
+  costCentre?: boolean
+  budgetRef?: boolean
+  managerPositionId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DepartmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "code" | "description" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["department"]>
+export type DepartmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "code" | "description" | "isActive" | "parentId" | "kind" | "costCentre" | "budgetRef" | "managerPositionId" | "createdAt" | "updatedAt", ExtArgs["result"]["department"]>
 export type DepartmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  parent?: boolean | Prisma.Department$parentArgs<ExtArgs>
+  children?: boolean | Prisma.Department$childrenArgs<ExtArgs>
+  managerPosition?: boolean | Prisma.Department$managerPositionArgs<ExtArgs>
+  names?: boolean | Prisma.Department$namesArgs<ExtArgs>
+  assetRoles?: boolean | Prisma.Department$assetRolesArgs<ExtArgs>
+  responsibleForAssets?: boolean | Prisma.Department$responsibleForAssetsArgs<ExtArgs>
   positions?: boolean | Prisma.Department$positionsArgs<ExtArgs>
   subDepartmentPositions?: boolean | Prisma.Department$subDepartmentPositionsArgs<ExtArgs>
   employees?: boolean | Prisma.Department$employeesArgs<ExtArgs>
@@ -1190,15 +2531,25 @@ export type DepartmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 export type DepartmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  parent?: boolean | Prisma.Department$parentArgs<ExtArgs>
+  managerPosition?: boolean | Prisma.Department$managerPositionArgs<ExtArgs>
 }
 export type DepartmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  parent?: boolean | Prisma.Department$parentArgs<ExtArgs>
+  managerPosition?: boolean | Prisma.Department$managerPositionArgs<ExtArgs>
 }
 
 export type $DepartmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Department"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    parent: Prisma.$DepartmentPayload<ExtArgs> | null
+    children: Prisma.$DepartmentPayload<ExtArgs>[]
+    managerPosition: Prisma.$PositionPayload<ExtArgs> | null
+    names: Prisma.$DepartmentNamePayload<ExtArgs>[]
+    assetRoles: Prisma.$DepartmentAssetRolePayload<ExtArgs>[]
+    responsibleForAssets: Prisma.$AssetPayload<ExtArgs>[]
     positions: Prisma.$PositionPayload<ExtArgs>[]
     subDepartmentPositions: Prisma.$PositionPayload<ExtArgs>[]
     employees: Prisma.$EmployeePayload<ExtArgs>[]
@@ -1212,6 +2563,20 @@ export type $DepartmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     code: string | null
     description: string | null
     isActive: boolean
+    /**
+     * Department this one sits inside (slice 1d). Null = top level.
+     */
+    parentId: string | null
+    /**
+     * DIVISION | DEPARTMENT | UNIT | SECTION | TEAM (department-tree.ts). Null = not classified yet.
+     */
+    kind: string | null
+    costCentre: string | null
+    budgetRef: string | null
+    /**
+     * The position that heads this department (used for asset approvals later).
+     */
+    managerPositionId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["department"]>
@@ -1609,6 +2974,12 @@ readonly fields: DepartmentFieldRefs;
 export interface Prisma__DepartmentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  parent<T extends Prisma.Department$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$parentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  children<T extends Prisma.Department$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  managerPosition<T extends Prisma.Department$managerPositionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$managerPositionArgs<ExtArgs>>): Prisma.Prisma__PositionClient<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  names<T extends Prisma.Department$namesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$namesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentNamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assetRoles<T extends Prisma.Department$assetRolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$assetRolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentAssetRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  responsibleForAssets<T extends Prisma.Department$responsibleForAssetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$responsibleForAssetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   positions<T extends Prisma.Department$positionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$positionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subDepartmentPositions<T extends Prisma.Department$subDepartmentPositionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$subDepartmentPositionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   employees<T extends Prisma.Department$employeesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1649,6 +3020,11 @@ export interface DepartmentFieldRefs {
   readonly code: Prisma.FieldRef<"Department", 'String'>
   readonly description: Prisma.FieldRef<"Department", 'String'>
   readonly isActive: Prisma.FieldRef<"Department", 'Boolean'>
+  readonly parentId: Prisma.FieldRef<"Department", 'String'>
+  readonly kind: Prisma.FieldRef<"Department", 'String'>
+  readonly costCentre: Prisma.FieldRef<"Department", 'String'>
+  readonly budgetRef: Prisma.FieldRef<"Department", 'String'>
+  readonly managerPositionId: Prisma.FieldRef<"Department", 'String'>
   readonly createdAt: Prisma.FieldRef<"Department", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Department", 'DateTime'>
 }
@@ -2049,6 +3425,140 @@ export type DepartmentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Departments to delete.
    */
   limit?: number
+}
+
+/**
+ * Department.parent
+ */
+export type Department$parentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Department
+   */
+  select?: Prisma.DepartmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Department
+   */
+  omit?: Prisma.DepartmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepartmentInclude<ExtArgs> | null
+  where?: Prisma.DepartmentWhereInput
+}
+
+/**
+ * Department.children
+ */
+export type Department$childrenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Department
+   */
+  select?: Prisma.DepartmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Department
+   */
+  omit?: Prisma.DepartmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepartmentInclude<ExtArgs> | null
+  where?: Prisma.DepartmentWhereInput
+  orderBy?: Prisma.DepartmentOrderByWithRelationInput | Prisma.DepartmentOrderByWithRelationInput[]
+  cursor?: Prisma.DepartmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DepartmentScalarFieldEnum | Prisma.DepartmentScalarFieldEnum[]
+}
+
+/**
+ * Department.managerPosition
+ */
+export type Department$managerPositionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Position
+   */
+  select?: Prisma.PositionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Position
+   */
+  omit?: Prisma.PositionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PositionInclude<ExtArgs> | null
+  where?: Prisma.PositionWhereInput
+}
+
+/**
+ * Department.names
+ */
+export type Department$namesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DepartmentName
+   */
+  select?: Prisma.DepartmentNameSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DepartmentName
+   */
+  omit?: Prisma.DepartmentNameOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepartmentNameInclude<ExtArgs> | null
+  where?: Prisma.DepartmentNameWhereInput
+  orderBy?: Prisma.DepartmentNameOrderByWithRelationInput | Prisma.DepartmentNameOrderByWithRelationInput[]
+  cursor?: Prisma.DepartmentNameWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DepartmentNameScalarFieldEnum | Prisma.DepartmentNameScalarFieldEnum[]
+}
+
+/**
+ * Department.assetRoles
+ */
+export type Department$assetRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DepartmentAssetRole
+   */
+  select?: Prisma.DepartmentAssetRoleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DepartmentAssetRole
+   */
+  omit?: Prisma.DepartmentAssetRoleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepartmentAssetRoleInclude<ExtArgs> | null
+  where?: Prisma.DepartmentAssetRoleWhereInput
+  orderBy?: Prisma.DepartmentAssetRoleOrderByWithRelationInput | Prisma.DepartmentAssetRoleOrderByWithRelationInput[]
+  cursor?: Prisma.DepartmentAssetRoleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DepartmentAssetRoleScalarFieldEnum | Prisma.DepartmentAssetRoleScalarFieldEnum[]
+}
+
+/**
+ * Department.responsibleForAssets
+ */
+export type Department$responsibleForAssetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Asset
+   */
+  select?: Prisma.AssetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Asset
+   */
+  omit?: Prisma.AssetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetInclude<ExtArgs> | null
+  where?: Prisma.AssetWhereInput
+  orderBy?: Prisma.AssetOrderByWithRelationInput | Prisma.AssetOrderByWithRelationInput[]
+  cursor?: Prisma.AssetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetScalarFieldEnum | Prisma.AssetScalarFieldEnum[]
 }
 
 /**

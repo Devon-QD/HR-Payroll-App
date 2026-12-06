@@ -4,7 +4,7 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { CreateVerificationCampaignForm } from "@/src/modules/assets/components/verification-campaign-forms";
 import { getAssetLocations } from "@/src/modules/assets/data/get-assets";
-import { requireAssetsManageAccess } from "@/src/modules/assets/data/require-assets-access";
+import { requireVerificationAccess } from "@/src/modules/assets/data/require-assets-access";
 
 export const metadata: Metadata = {
   title: "New verification campaign",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function NewVerificationCampaignPage() {
-  await requireAssetsManageAccess();
+  await requireVerificationAccess("manage");
   const locations = await getAssetLocations();
 
   return (

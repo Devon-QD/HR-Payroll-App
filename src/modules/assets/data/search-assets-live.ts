@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { assetWhereFor } from "@/src/modules/assets/authz/get-asset-access";
 import {
   ASSET_SEARCH_MIN_LENGTH,
   ENTITY_SEARCH_LIMIT,
@@ -34,6 +35,7 @@ export async function searchAssetsLive(
 
   const rows = await prisma.asset.findMany({
     where: {
+      AND: [await assetWhereFor("view")],
       organizationId,
       archivedAt: null,
       OR: [

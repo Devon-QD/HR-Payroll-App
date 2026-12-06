@@ -13,7 +13,7 @@ import {
   type ListUrlState,
 } from "@/src/lib/collection-url";
 import { listVerificationCampaigns } from "@/src/modules/assets/data/get-verifications";
-import { requireAssetsViewAccess } from "@/src/modules/assets/data/require-assets-access";
+import { requireVerificationAccess } from "@/src/modules/assets/data/require-assets-access";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 
 export const metadata: Metadata = {
@@ -36,12 +36,11 @@ export default async function AssetVerificationsPage({
 }: {
   searchParams: Promise<{ sort?: string; order?: string }>;
 }) {
-  const [capabilities, params] = await Promise.all([
-    requireAssetsViewAccess(),
+  const [{ canManage }, params] = await Promise.all([
+    requireVerificationAccess(),
     searchParams,
   ]);
   const campaigns = await listVerificationCampaigns();
-  const canManage = capabilities.can("assets.manage");
 
   const sortField =
     params.sort && params.sort in SORT_ACCESSORS ? params.sort : undefined;

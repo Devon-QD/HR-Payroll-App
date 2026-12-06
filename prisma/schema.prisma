@@ -756,6 +756,9 @@ model Organization {
   appraisalTemplates    AppraisalTemplate[]
   appraisalRounds       AppraisalRound[]
   positionJobDescriptionFiles PositionJobDescriptionFile[]
+  assetAccessGrants     AssetAccessGrant[]
+  assetManagementGroups AssetManagementGroup[]
+  assetCategoryDefinitions AssetCategoryDefinition[]
 
   @@index([status])
   @@map("organizations")
@@ -899,6 +902,8 @@ model User {
   mfaRecoveryCodes                                 UserMfaRecoveryCode[]
   authTokens                                       UserAuthToken[]                    @relation("UserAuthTokenOwner")
   issuedAuthTokens                                 UserAuthToken[]                    @relation("UserAuthTokenIssuer")
+  assetAccessGrants AssetAccessGrant[] @relation("AssetAccessGrantSubject")
+  assetGroupMemberships AssetGroupMember[] @relation("AssetGroupMemberUser")
 
   @@index([organizationId, status])
   @@map("users")
@@ -1043,6 +1048,7 @@ model Role {
   organization Organization?    @relation(fields: [organizationId], references: [id])
   users        UserRole[]
   permissions  RolePermission[]
+  assetAccessGrants AssetAccessGrant[]
 
   @@unique([organizationId, code])
   @@map("roles")
@@ -1157,12 +1163,24 @@ model Location {
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
 
+  /// Asset platform slice 1c: place in the physical tree (null = top level).
+  parentId       String?
+  /// SITE | BUILDING | FLOOR | ZONE | ROOM | STORAGE | AREA (location-tree.ts). Null = not yet classified.
+  kind           String?
+
   organization Organization @relation(fields: [organizationId], references: [id])
   assets            Asset[]
   assetAssignments  AssetAssignment[]
+  parent            Location?          @relation("LocationTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children          Location[]         @relation("LocationTree")
+  names             LocationName[]
+  aliases           LocationAlias[]
+  redirectsFrom     LocationRedirect[] @relation("LocationRedirectFrom")
+  redirectsTo       LocationRedirect[] @relation("LocationRedirectTo")
 
   @@unique([organizationId, code])
   @@index([organizationId, status])
+  @@index([parentId])
   @@map("locations")
   @@schema("core")
 }
@@ -1332,10 +1350,24 @@ model Department {
   code           String?
   description    String?
   isActive       Boolean  @default(true)
+  /// Department this one sits inside (slice 1d). Null = top level.
+  parentId          String?
+  /// DIVISION | DEPARTMENT | UNIT | SECTION | TEAM (department-tree.ts). Null = not classified yet.
+  kind              String?
+  costCentre        String?
+  budgetRef         String?
+  /// The position that heads this department (used for asset approvals later).
+  managerPositionId String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   organization            Organization         @relation(fields: [organizationId], references: [id])
+  parent                  Department?          @relation("DepartmentTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children                Department[]         @relation("DepartmentTree")
+  managerPosition         Position?            @relation("DepartmentManagerPosition", fields: [managerPositionId], references: [id], onDelete: SetNull)
+  names                   DepartmentName[]
+  assetRoles              DepartmentAssetRole[]
+  responsibleForAssets    Asset[]              @relation("AssetResponsibleDepartment")
   positions               Position[]
   subDepartmentPositions  Position[]           @relation("PositionSubDepartment")
   employees               Employee[]
@@ -1344,7 +1376,56 @@ model Department {
 
   @@unique([organizationId, name])
   @@unique([organizationId, code])
+  @@index([parentId])
   @@map("departments")
+  @@schema("hr")
+}
+
+/// A department's earlier names and codes (slice 1d). Renames add a row;
+/// the department keeps its id, so assets and history stay attached.
+model DepartmentName {
+  id              String    @id @default(cuid())
+  departmentId    String
+  name            String
+  code            String?
+  effectiveFrom   DateTime
+  effectiveUntil  DateTime?
+  reason          String?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@index([departmentId, effectiveFrom])
+  @@map("department_names")
+  @@schema("hr")
+}
+
+/// Who answers for a department's assets (slice 1d): custodian, alternate,
+/// asset officer, technical authority. Effective-dated; ending a role keeps
+/// the row. An employee may hold roles in several departments.
+model DepartmentAssetRole {
+  id              String    @id @default(cuid())
+  departmentId    String
+  employeeId      String
+  /// CUSTODIAN | ALTERNATE | ASSET_OFFICER | TECH_AUTHORITY (department-tree.ts).
+  role            String
+  effectiveFrom   DateTime  @default(now())
+  effectiveUntil  DateTime?
+  note            String?
+  createdByUserId String?
+  endedAt         DateTime?
+  endedByUserId   String?
+  endReason       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  employee   Employee   @relation("DepartmentAssetRoleEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([departmentId, endedAt])
+  @@index([employeeId, endedAt])
+  @@map("department_asset_roles")
   @@schema("hr")
 }
 
@@ -1376,6 +1457,7 @@ model Position {
   directReports            Position[]               @relation("PositionHierarchy")
   headOfDepartmentPosition Position?                @relation("PositionDepartmentHead", fields: [headOfDepartmentPositionId], references: [id], onDelete: SetNull)
   headedPositions          Position[]               @relation("PositionDepartmentHead")
+  managedDepartments       Department[]             @relation("DepartmentManagerPosition")
   employees                Employee[]
   assignments              EmployeeAssignment[]
   /// Current assignments that override their seat’s default reports-to to this position.
@@ -1497,6 +1579,7 @@ model Employee {
   assignedAssets Asset[] @relation("AssetCurrentAssignee")
   assetAssignments AssetAssignment[]
   assetEssReports AssetEssReport[]
+  departmentAssetRoles DepartmentAssetRole[] @relation("DepartmentAssetRoleEmployee")
 
   user User?
 
@@ -5096,6 +5179,14 @@ model Asset {
   locationId           String?
   /// Parent in a kit (e.g. desktop). Children point here (e.g. monitor).
   parentAssetId        String?
+  /// Configurable category (slice 1b). Null for assets registered before
+  /// categories were set up; `category` (enum) stays in step for them.
+  categoryDefinitionId String?
+  /// Category-specific values, validated against AssetFieldDefinition.
+  attributes           Json?
+  /// Accountable department (slice 1d). Null until set; department-scoped
+  /// grants never match an asset without one.
+  responsibleDepartmentId String?
   archivedAt           DateTime?
   createdAt            DateTime       @default(now())
   updatedAt            DateTime       @updatedAt
@@ -5109,6 +5200,8 @@ model Asset {
   documents        AssetDocument[]
   essReports       AssetEssReport[]
   verificationLines AssetVerificationLine[]
+  categoryDefinition AssetCategoryDefinition? @relation(fields: [categoryDefinitionId], references: [id], onDelete: Restrict)
+  responsibleDepartment Department? @relation("AssetResponsibleDepartment", fields: [responsibleDepartmentId], references: [id], onDelete: Restrict)
 
   @@unique([organizationId, assetNumber])
   @@unique([organizationId, serialNumber])
@@ -5122,6 +5215,8 @@ model Asset {
   @@index([assignedEmployeeId])
   @@index([locationId])
   @@index([parentAssetId])
+  @@index([categoryDefinitionId])
+  @@index([responsibleDepartmentId])
   @@map("assets")
   @@schema("assets")
 }
@@ -6355,6 +6450,63 @@ model RecordComment {
 /// Asset register counts at the start of each month (first scheduler run of
 /// the month), so the Assets tiles can show the change since then. Written
 /// once per organisation and month; never updated.
+/// Scoped asset access (asset platform slice 1a). Gives one user, or every
+/// holder of one role, a set of asset actions limited to some categories
+/// and/or locations. Evaluated server-side by
+/// src/modules/assets/authz/asset-scope.ts: deny by default; every scope
+/// condition within a grant must match; separate grants add up per action.
+/// Revoked, not deleted, so the history stays (audit events mirror changes).
+model AssetAccessGrant {
+  id                   String    @id @default(cuid())
+  organizationId       String
+  /// Subject: exactly one of userId / roleId / memberGroupId (CHECK constraint).
+  userId               String?
+  roleId               String?
+  /// Subject: everyone who is an active member of this management group.
+  memberGroupId        String?
+  /// Action codes from ASSET_ACTIONS (asset-actions.ts).
+  actions              String[]
+  /// True only for a grant that deliberately covers every category and
+  /// location. A grant with empty scope lists and this false matches nothing.
+  organisationWide     Boolean   @default(false)
+  /// Category codes (today the AssetCategory enum values). Empty = any.
+  categoryCodes        String[]
+  /// Location ids. Empty = any; non-empty never matches an asset with no location.
+  locationIds          String[]
+  /// Management group ids. Empty = any. An asset's group comes from its
+  /// category definition (or, before it has one, its legacy category).
+  managementGroupIds   String[]  @default([])
+  /// Responsible department ids (slice 1d). Empty = any; a department covers
+  /// its sub-departments; non-empty never matches an asset with no department.
+  departmentIds        String[]  @default([])
+  effectiveFrom        DateTime  @default(now())
+  effectiveUntil       DateTime?
+  reason               String?
+  /// Delegation: a child grant is never wider and never outlives its parent.
+  delegatedFromGrantId String?
+  createdByUserId      String?
+  revokedAt            DateTime?
+  revokedByUserId      String?
+  revokeReason         String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user          User?              @relation("AssetAccessGrantSubject", fields: [userId], references: [id], onDelete: Cascade)
+  role          Role?              @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  memberGroup   AssetManagementGroup? @relation(fields: [memberGroupId], references: [id], onDelete: Cascade)
+  delegatedFrom AssetAccessGrant?  @relation("AssetAccessGrantDelegation", fields: [delegatedFromGrantId], references: [id], onDelete: Restrict)
+  delegations   AssetAccessGrant[] @relation("AssetAccessGrantDelegation")
+
+  @@index([organizationId, revokedAt])
+  @@index([userId, revokedAt])
+  @@index([roleId, revokedAt])
+  @@index([memberGroupId, revokedAt])
+  @@index([delegatedFromGrantId])
+  @@map("asset_access_grants")
+  @@schema("assets")
+}
+
 model AssetCountSnapshot {
   id             String   @id @default(cuid())
   organizationId String
@@ -6819,4 +6971,169 @@ model PositionJobDescriptionFile {
   @@index([storedFileId])
   @@map("position_job_description_files")
   @@schema("hr")
+}
+
+/// Asset management group (slice 1b): the team that looks after a family of
+/// assets (ICT, Furniture, Fleet…). Membership alone grants nothing; a group
+/// is a subject for access grants and a scope dimension.
+model AssetManagementGroup {
+  id             String    @id @default(cuid())
+  organizationId String
+  code           String
+  name           String
+  description    String?
+  isActive       Boolean   @default(true)
+  sortOrder      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      AssetGroupMember[]
+  categories   AssetCategoryDefinition[]
+  grants       AssetAccessGrant[]
+
+  @@unique([organizationId, code])
+  @@map("asset_management_groups")
+  @@schema("assets")
+}
+
+/// A person in a management group over a period. Ended, never deleted.
+model AssetGroupMember {
+  id              String    @id @default(cuid())
+  groupId         String
+  userId          String
+  /// PRIMARY | ALTERNATE | OFFICER | VIEWER (asset-groups.ts).
+  memberRole      String    @default("OFFICER")
+  effectiveFrom   DateTime  @default(now())
+  effectiveUntil  DateTime?
+  createdByUserId String?
+  endedAt         DateTime?
+  endedByUserId   String?
+  endReason       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  group AssetManagementGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User                 @relation("AssetGroupMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, endedAt])
+  @@index([userId, endedAt])
+  @@map("asset_group_members")
+  @@schema("assets")
+}
+
+/// Configurable asset category (slice 1b), a tree. Retired, never deleted.
+model AssetCategoryDefinition {
+  id                String         @id @default(cuid())
+  organizationId    String
+  code              String
+  name              String
+  description       String?
+  parentId          String?
+  /// Owning group. Null = not yet decided (only organisation-wide or
+  /// category grants reach these assets).
+  managementGroupId String?
+  /// The built-in category this one corresponds to. Assets registered before
+  /// categories existed belong to the definition with their legacy category.
+  legacyCategory    AssetCategory?
+  isActive          Boolean        @default(true)
+  sortOrder         Int            @default(0)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  organization    Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  parent          AssetCategoryDefinition?  @relation("AssetCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children        AssetCategoryDefinition[] @relation("AssetCategoryTree")
+  managementGroup AssetManagementGroup?     @relation(fields: [managementGroupId], references: [id], onDelete: Restrict)
+  fields          AssetFieldDefinition[]
+  assets          Asset[]
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, legacyCategory])
+  @@index([parentId])
+  @@index([managementGroupId])
+  @@map("asset_category_definitions")
+  @@schema("assets")
+}
+
+/// A category-specific field. Children inherit their ancestors' fields.
+model AssetFieldDefinition {
+  id                   String   @id @default(cuid())
+  categoryDefinitionId String
+  /// Stable key in Asset.attributes (lowercase, digits, underscore).
+  key                  String
+  label                String
+  /// TEXT | NUMBER | DATE | SELECT | BOOLEAN (asset-fields.ts).
+  fieldType            String   @default("TEXT")
+  required             Boolean  @default(false)
+  options              String[]
+  helpText             String?
+  isActive             Boolean  @default(true)
+  sortOrder            Int      @default(0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  category AssetCategoryDefinition @relation(fields: [categoryDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryDefinitionId, key])
+  @@map("asset_field_definitions")
+  @@schema("assets")
+}
+
+/// A location's names over time (slice 1c). The open row matches
+/// Location.name. A rename never points a record at a different place.
+model LocationName {
+  id              String    @id @default(cuid())
+  locationId      String
+  name            String
+  effectiveFrom   DateTime
+  effectiveUntil  DateTime?
+  reason          String?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([locationId, effectiveFrom])
+  @@map("location_names")
+  @@schema("core")
+}
+
+/// Other names people use for a location (search and duplicate checks).
+model LocationAlias {
+  id              String   @id @default(cuid())
+  locationId      String
+  alias           String
+  /// Lower-cased, spacing and punctuation folded (location-tree.ts).
+  normalized      String
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, normalized])
+  @@index([normalized])
+  @@map("location_aliases")
+  @@schema("core")
+}
+
+/// A merged duplicate: old ids, links and QR codes resolve to the survivor.
+model LocationRedirect {
+  id             String   @id @default(cuid())
+  organizationId String
+  fromLocationId String   @unique
+  toLocationId   String
+  reason         String?
+  /// What the merge moved (counts per table), for the record.
+  summary        Json?
+  mergedByUserId String?
+  mergedAt       DateTime @default(now())
+
+  from Location @relation("LocationRedirectFrom", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  to   Location @relation("LocationRedirectTo", fields: [toLocationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([toLocationId])
+  @@map("location_redirects")
+  @@schema("core")
 }

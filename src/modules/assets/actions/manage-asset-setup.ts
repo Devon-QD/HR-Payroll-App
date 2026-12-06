@@ -1,0 +1,563 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
+import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
+import { requireCapability } from "@/src/modules/auth/data/get-user-capabilities";
+import type { AssetAction } from "@/src/modules/assets/authz/asset-actions";
+import {
+  activeMembershipWhere,
+  getAssetAccess,
+} from "@/src/modules/assets/authz/get-asset-access";
+import { ASSET_CATEGORIES } from "@/src/modules/assets/lib/asset-enums";
+import {
+  FIELD_KEY_PATTERN,
+  SETUP_CODE_PATTERN,
+  isAssetFieldType,
+  parseFieldOptions,
+  wouldCreateCycle,
+} from "@/src/modules/assets/lib/asset-fields";
+import {
+  STARTER_CATEGORIES,
+  STARTER_GROUPS,
+  isAssetGroupMemberRole,
+} from "@/src/modules/assets/lib/asset-groups";
+
+export type AssetSetupFormState = {
+  status: "idle" | "error" | "success";
+  message: string;
+};
+
+const SETUP_PATH = "/assets/setup";
+
+function text(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+const checked = (formData: FormData, key: string) => text(formData, key) === "on";
+
+function dateOnly(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+const fail = (message: string): AssetSetupFormState => ({ status: "error", message });
+const done = (message: string): AssetSetupFormState => {
+  revalidatePath(SETUP_PATH);
+  revalidatePath("/assets/access");
+  return { status: "success", message };
+};
+
+/**
+ * Setup is organisation-wide by nature: categories and groups decide who sees
+ * what, so only someone holding the action on every asset may change them.
+ */
+async function requireSetupActor(action: AssetAction) {
+  if (!(await isFeatureEnabled("assets"))) {
+    return { ok: false as const, message: "Asset management is not enabled." };
+  }
+  try {
+    await requireCapability();
+  } catch (error) {
+    return {
+      ok: false as const,
+      message: error instanceof Error ? error.message : "Sign in again to continue.",
+    };
+  }
+  const access = await getAssetAccess();
+  if (!access || !access.canEverywhere(action)) {
+    return { ok: false as const, message: "You do not have permission to perform this action." };
+  }
+  return {
+    ok: true as const,
+    userId: access.capabilities.userId,
+    organizationId: access.organizationId,
+  };
+}
+
+type AuditInput = {
+  action: string;
+  entityType: string;
+  entityId: string;
+  description: string;
+  oldValues?: Prisma.InputJsonValue;
+  newValues?: Prisma.InputJsonValue;
+};
+
+async function audit(
+  tx: Prisma.TransactionClient,
+  actor: { userId: string; organizationId: string },
+  formData: FormData,
+  input: AuditInput,
+) {
+  await tx.auditEvent.create({
+    data: {
+      userId: actor.userId,
+      organizationId: actor.organizationId,
+      moduleKey: "assets",
+      ...input,
+      ...(await getAuditRequestMetadata(formData)),
+    },
+  });
+}
+
+const isUniqueViolation = (error: unknown) =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+
+// ── Groups ────────────────────────────────────────────────────────────────
+
+export async function createAssetGroup(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const code = text(formData, "code").toUpperCase();
+  const name = text(formData, "name");
+  const description = text(formData, "description") || null;
+  if (!SETUP_CODE_PATTERN.test(code)) {
+    return fail("Code: 2–40 capital letters, digits or underscores, starting with a letter.");
+  }
+  if (name.length < 2) return fail("Enter a name.");
+  try {
+    await prisma.$transaction(async (tx) => {
+      const group = await tx.assetManagementGroup.create({
+        data: { organizationId: actor.organizationId, code, name, description },
+      });
+      await audit(tx, actor, formData, {
+        action: "ASSET_GROUP_CREATED",
+        entityType: "AssetManagementGroup",
+        entityId: group.id,
+        description: `Created asset management group ${name}.`,
+        newValues: { code, name, description },
+      });
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) return fail("A group with that code already exists.");
+    throw error;
+  }
+  return done("Group added.");
+}
+
+export async function updateAssetGroup(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const id = text(formData, "id");
+  const name = text(formData, "name");
+  const description = text(formData, "description") || null;
+  const isActive = checked(formData, "isActive");
+  if (name.length < 2) return fail("Enter a name.");
+  const existing = await prisma.assetManagementGroup.findFirst({
+    where: { id, organizationId: actor.organizationId },
+    select: { id: true, name: true, description: true, isActive: true },
+  });
+  if (!existing) return fail("That group was not found.");
+  await prisma.$transaction(async (tx) => {
+    await tx.assetManagementGroup.update({ where: { id }, data: { name, description, isActive } });
+    await audit(tx, actor, formData, {
+      action: "ASSET_GROUP_UPDATED",
+      entityType: "AssetManagementGroup",
+      entityId: id,
+      description:
+        existing.isActive && !isActive
+          ? `Retired asset management group ${name}; grants given to its members stop applying.`
+          : `Updated asset management group ${name}.`,
+      oldValues: {
+        name: existing.name,
+        description: existing.description,
+        isActive: existing.isActive,
+      },
+      newValues: { name, description, isActive },
+    });
+  });
+  return done(isActive ? "Group saved." : "Group retired.");
+}
+
+// ── Members (they can receive access, so this is permission management) ──
+
+export async function addAssetGroupMember(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("manage_permissions");
+  if (!actor.ok) return fail(actor.message);
+  const groupId = text(formData, "groupId");
+  const userId = text(formData, "userId");
+  const memberRole = text(formData, "memberRole") || "OFFICER";
+  const untilRaw = text(formData, "effectiveUntil");
+  const effectiveUntil = untilRaw ? dateOnly(untilRaw) : null;
+  if (!isAssetGroupMemberRole(memberRole)) return fail("Choose a member role.");
+  if (untilRaw && (!effectiveUntil || effectiveUntil <= new Date())) {
+    return fail("The end date must be a future date (YYYY-MM-DD).");
+  }
+  const [group, user, current] = await Promise.all([
+    prisma.assetManagementGroup.findFirst({
+      where: { id: groupId, organizationId: actor.organizationId, isActive: true },
+      select: { id: true, name: true },
+    }),
+    prisma.user.findFirst({
+      where: { id: userId, organizationId: actor.organizationId, isActive: true },
+      select: { id: true },
+    }),
+    prisma.assetGroupMember.count({
+      where: { groupId, userId, ...activeMembershipWhere(new Date()) },
+    }),
+  ]);
+  if (!group) return fail("That group was not found.");
+  if (!user) return fail("That person was not found.");
+  if (current > 0) return fail("That person is already a member. End the membership first to change it.");
+  await prisma.$transaction(async (tx) => {
+    const member = await tx.assetGroupMember.create({
+      data: { groupId, userId, memberRole, effectiveUntil, createdByUserId: actor.userId },
+    });
+    await audit(tx, actor, formData, {
+      action: "ASSET_GROUP_MEMBER_ADDED",
+      entityType: "AssetGroupMember",
+      entityId: member.id,
+      description: `Added a member to ${group.name}.`,
+      newValues: {
+        groupId,
+        userId,
+        memberRole,
+        effectiveUntil: effectiveUntil?.toISOString() ?? null,
+      },
+    });
+  });
+  return done("Member added.");
+}
+
+export async function endAssetGroupMember(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("manage_permissions");
+  if (!actor.ok) return fail(actor.message);
+  const id = text(formData, "memberId");
+  const reason = text(formData, "reason");
+  if (reason.length < 3) return fail("Add a short reason.");
+  const member = await prisma.assetGroupMember.findFirst({
+    where: { id, endedAt: null, group: { organizationId: actor.organizationId } },
+    select: { id: true, userId: true, memberRole: true, groupId: true, group: { select: { name: true } } },
+  });
+  if (!member) return fail("That membership was not found.");
+  const now = new Date();
+  await prisma.$transaction(async (tx) => {
+    await tx.assetGroupMember.update({
+      where: { id },
+      data: { endedAt: now, endedByUserId: actor.userId, endReason: reason },
+    });
+    await audit(tx, actor, formData, {
+      action: "ASSET_GROUP_MEMBER_ENDED",
+      entityType: "AssetGroupMember",
+      entityId: id,
+      description: `Ended a membership of ${member.group.name}.`,
+      oldValues: { groupId: member.groupId, userId: member.userId, memberRole: member.memberRole },
+      newValues: { endedAt: now.toISOString(), reason },
+    });
+  });
+  return done("Membership ended.");
+}
+
+// ── Categories ────────────────────────────────────────────────────────────
+
+async function categoryFacts(organizationId: string, parentId: string | null, groupId: string | null) {
+  const [nodes, group] = await Promise.all([
+    prisma.assetCategoryDefinition.findMany({
+      where: { organizationId },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        parentId: true,
+        managementGroupId: true,
+        legacyCategory: true,
+        isActive: true,
+        sortOrder: true,
+      },
+    }),
+    groupId
+      ? prisma.assetManagementGroup.findFirst({
+          where: { id: groupId, organizationId, isActive: true },
+          select: { id: true },
+        })
+      : Promise.resolve(null),
+  ]);
+  const parent = parentId ? nodes.find((node) => node.id === parentId && node.isActive) : null;
+  return { nodes, parentOk: !parentId || Boolean(parent), groupOk: !groupId || Boolean(group) };
+}
+
+export async function createAssetCategory(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const code = text(formData, "code").toUpperCase();
+  const name = text(formData, "name");
+  const description = text(formData, "description") || null;
+  const parentId = text(formData, "parentId") || null;
+  const managementGroupId = text(formData, "managementGroupId") || null;
+  const legacyRaw = text(formData, "legacyCategory");
+  const legacyCategory = (ASSET_CATEGORIES as readonly string[]).includes(legacyRaw)
+    ? (legacyRaw as (typeof ASSET_CATEGORIES)[number])
+    : null;
+  if (!SETUP_CODE_PATTERN.test(code)) {
+    return fail("Code: 2–40 capital letters, digits or underscores, starting with a letter.");
+  }
+  if (name.length < 2) return fail("Enter a name.");
+  if (legacyRaw && !legacyCategory) return fail("Unknown built-in category.");
+  const facts = await categoryFacts(actor.organizationId, parentId, managementGroupId);
+  if (!facts.parentOk) return fail("The parent category was not found.");
+  if (!facts.groupOk) return fail("That group was not found.");
+  try {
+    await prisma.$transaction(async (tx) => {
+      const category = await tx.assetCategoryDefinition.create({
+        data: {
+          organizationId: actor.organizationId,
+          code,
+          name,
+          description,
+          parentId,
+          managementGroupId,
+          legacyCategory,
+        },
+      });
+      await audit(tx, actor, formData, {
+        action: "ASSET_CATEGORY_CREATED",
+        entityType: "AssetCategoryDefinition",
+        entityId: category.id,
+        description: `Created asset category ${name}.`,
+        newValues: { code, name, description, parentId, managementGroupId, legacyCategory },
+      });
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return fail(
+        legacyCategory
+          ? "That code is taken, or another category already stands for that built-in category."
+          : "A category with that code already exists.",
+      );
+    }
+    throw error;
+  }
+  return done("Category added.");
+}
+
+export async function updateAssetCategory(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const id = text(formData, "id");
+  const name = text(formData, "name");
+  const description = text(formData, "description") || null;
+  const parentId = text(formData, "parentId") || null;
+  const managementGroupId = text(formData, "managementGroupId") || null;
+  const isActive = checked(formData, "isActive");
+  if (name.length < 2) return fail("Enter a name.");
+  const facts = await categoryFacts(actor.organizationId, parentId, managementGroupId);
+  const existing = facts.nodes.find((node) => node.id === id);
+  if (!existing) return fail("That category was not found.");
+  if (!facts.parentOk) return fail("The parent category was not found.");
+  if (!facts.groupOk) return fail("That group was not found.");
+  if (parentId === id || wouldCreateCycle(id, parentId, facts.nodes)) {
+    return fail("A category cannot sit under itself or one of its own sub-categories.");
+  }
+  const old = await prisma.assetCategoryDefinition.findUniqueOrThrow({
+    where: { id },
+    select: { name: true, description: true, parentId: true, managementGroupId: true, isActive: true },
+  });
+  const groupChanged = old.managementGroupId !== managementGroupId || old.parentId !== parentId;
+  await prisma.$transaction(async (tx) => {
+    await tx.assetCategoryDefinition.update({
+      where: { id },
+      data: { name, description, parentId, managementGroupId, isActive },
+    });
+    await audit(tx, actor, formData, {
+      action: "ASSET_CATEGORY_UPDATED",
+      entityType: "AssetCategoryDefinition",
+      entityId: id,
+      description: groupChanged
+        ? `Updated asset category ${name}; its assets may now belong to a different group.`
+        : `Updated asset category ${name}.`,
+      oldValues: old,
+      newValues: { name, description, parentId, managementGroupId, isActive },
+    });
+  });
+  return done(isActive ? "Category saved." : "Category retired. Its assets keep it.");
+}
+
+// ── Fields ────────────────────────────────────────────────────────────────
+
+export async function createAssetField(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const categoryDefinitionId = text(formData, "categoryDefinitionId");
+  const key = text(formData, "key").toLowerCase();
+  const label = text(formData, "label");
+  const fieldType = text(formData, "fieldType") || "TEXT";
+  const required = checked(formData, "required");
+  const options = parseFieldOptions(text(formData, "options"));
+  const helpText = text(formData, "helpText") || null;
+  if (!FIELD_KEY_PATTERN.test(key)) {
+    return fail("Key: lower-case letters, digits or underscores, starting with a letter (40 at most).");
+  }
+  if (label.length < 2) return fail("Enter a label.");
+  if (!isAssetFieldType(fieldType)) return fail("Choose a field type.");
+  if (fieldType === "SELECT" && options.length < 2) return fail("A choice list needs at least two options.");
+  const category = await prisma.assetCategoryDefinition.findFirst({
+    where: { id: categoryDefinitionId, organizationId: actor.organizationId },
+    select: { id: true, name: true },
+  });
+  if (!category) return fail("That category was not found.");
+  try {
+    await prisma.$transaction(async (tx) => {
+      const field = await tx.assetFieldDefinition.create({
+        data: {
+          categoryDefinitionId,
+          key,
+          label,
+          fieldType,
+          required,
+          options: fieldType === "SELECT" ? options : [],
+          helpText,
+        },
+      });
+      await audit(tx, actor, formData, {
+        action: "ASSET_FIELD_CREATED",
+        entityType: "AssetFieldDefinition",
+        entityId: field.id,
+        description: `Added field ${label} to ${category.name}.`,
+        newValues: { categoryDefinitionId, key, label, fieldType, required, options, helpText },
+      });
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) return fail("This category already has a field with that key.");
+    throw error;
+  }
+  return done("Field added.");
+}
+
+/** Key and type are fixed once created, so stored values keep their meaning. */
+export async function updateAssetField(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const id = text(formData, "id");
+  const label = text(formData, "label");
+  const required = checked(formData, "required");
+  const isActive = checked(formData, "isActive");
+  const helpText = text(formData, "helpText") || null;
+  const options = parseFieldOptions(text(formData, "options"));
+  if (label.length < 2) return fail("Enter a label.");
+  const existing = await prisma.assetFieldDefinition.findFirst({
+    where: { id, category: { organizationId: actor.organizationId } },
+    select: { label: true, fieldType: true, required: true, options: true, helpText: true, isActive: true },
+  });
+  if (!existing) return fail("That field was not found.");
+  if (existing.fieldType === "SELECT") {
+    if (options.length < 2) return fail("A choice list needs at least two options.");
+    // Values already chosen stay valid on the assets that have them; the
+    // option only disappears from the form.
+  }
+  await prisma.$transaction(async (tx) => {
+    await tx.assetFieldDefinition.update({
+      where: { id },
+      data: {
+        label,
+        required,
+        isActive,
+        helpText,
+        options: existing.fieldType === "SELECT" ? options : [],
+      },
+    });
+    await audit(tx, actor, formData, {
+      action: "ASSET_FIELD_UPDATED",
+      entityType: "AssetFieldDefinition",
+      entityId: id,
+      description: `Updated field ${label}.`,
+      oldValues: existing,
+      newValues: { label, required, isActive, helpText, options },
+    });
+  });
+  return done(isActive ? "Field saved." : "Field retired. Values already entered are kept.");
+}
+
+// ── Starter set ───────────────────────────────────────────────────────────
+
+/**
+ * Adds the suggested groups and one category per built-in category. Only
+ * adds what is missing; never changes a group or category that exists.
+ */
+export async function addStarterAssetSetup(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const added = await prisma.$transaction(async (tx) => {
+    const [groups, categories] = await Promise.all([
+      tx.assetManagementGroup.findMany({
+        where: { organizationId: actor.organizationId },
+        select: { id: true, code: true },
+      }),
+      tx.assetCategoryDefinition.findMany({
+        where: { organizationId: actor.organizationId },
+        select: { code: true, legacyCategory: true },
+      }),
+    ]);
+    const groupId = new Map(groups.map((g) => [g.code, g.id]));
+    const newGroups: string[] = [];
+    for (const [index, group] of STARTER_GROUPS.entries()) {
+      if (groupId.has(group.code)) continue;
+      const created = await tx.assetManagementGroup.create({
+        data: { organizationId: actor.organizationId, ...group, sortOrder: index },
+      });
+      groupId.set(group.code, created.id);
+      newGroups.push(group.code);
+    }
+    const codes = new Set(categories.map((c) => c.code));
+    const legacy = new Set(categories.map((c) => c.legacyCategory).filter(Boolean));
+    const newCategories: string[] = [];
+    for (const [index, category] of STARTER_CATEGORIES.entries()) {
+      if (codes.has(category.code) || legacy.has(category.legacyCategory)) continue;
+      await tx.assetCategoryDefinition.create({
+        data: {
+          organizationId: actor.organizationId,
+          code: category.code,
+          name: category.name,
+          legacyCategory: category.legacyCategory,
+          managementGroupId: category.groupCode ? (groupId.get(category.groupCode) ?? null) : null,
+          sortOrder: index,
+        },
+      });
+      newCategories.push(category.code);
+    }
+    if (newGroups.length + newCategories.length > 0) {
+      await audit(tx, actor, formData, {
+        action: "ASSET_SETUP_STARTER_ADDED",
+        entityType: "Organization",
+        entityId: actor.organizationId,
+        description: "Added the suggested asset groups and categories.",
+        newValues: { groups: newGroups, categories: newCategories },
+      });
+    }
+    return { groups: newGroups.length, categories: newCategories.length };
+  });
+  if (added.groups + added.categories === 0) return done("Everything suggested is already set up.");
+  return done(`Added ${added.groups} group(s) and ${added.categories} category(s).`);
+}

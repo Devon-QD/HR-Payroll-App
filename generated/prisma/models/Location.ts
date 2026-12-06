@@ -42,6 +42,8 @@ export type LocationMinAggregateOutputType = {
   effectiveUntil: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  parentId: string | null
+  kind: string | null
 }
 
 export type LocationMaxAggregateOutputType = {
@@ -62,6 +64,8 @@ export type LocationMaxAggregateOutputType = {
   effectiveUntil: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  parentId: string | null
+  kind: string | null
 }
 
 export type LocationCountAggregateOutputType = {
@@ -82,6 +86,8 @@ export type LocationCountAggregateOutputType = {
   effectiveUntil: number
   createdAt: number
   updatedAt: number
+  parentId: number
+  kind: number
   _all: number
 }
 
@@ -104,6 +110,8 @@ export type LocationMinAggregateInputType = {
   effectiveUntil?: true
   createdAt?: true
   updatedAt?: true
+  parentId?: true
+  kind?: true
 }
 
 export type LocationMaxAggregateInputType = {
@@ -124,6 +132,8 @@ export type LocationMaxAggregateInputType = {
   effectiveUntil?: true
   createdAt?: true
   updatedAt?: true
+  parentId?: true
+  kind?: true
 }
 
 export type LocationCountAggregateInputType = {
@@ -144,6 +154,8 @@ export type LocationCountAggregateInputType = {
   effectiveUntil?: true
   createdAt?: true
   updatedAt?: true
+  parentId?: true
+  kind?: true
   _all?: true
 }
 
@@ -237,6 +249,8 @@ export type LocationGroupByOutputType = {
   effectiveUntil: Date | null
   createdAt: Date
   updatedAt: Date
+  parentId: string | null
+  kind: string | null
   _count: LocationCountAggregateOutputType | null
   _min: LocationMinAggregateOutputType | null
   _max: LocationMaxAggregateOutputType | null
@@ -278,9 +292,17 @@ export type LocationWhereInput = {
   effectiveUntil?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Location"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Location"> | Date | string
+  parentId?: Prisma.StringNullableFilter<"Location"> | string | null
+  kind?: Prisma.StringNullableFilter<"Location"> | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   assets?: Prisma.AssetListRelationFilter
   assetAssignments?: Prisma.AssetAssignmentListRelationFilter
+  parent?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
+  children?: Prisma.LocationListRelationFilter
+  names?: Prisma.LocationNameListRelationFilter
+  aliases?: Prisma.LocationAliasListRelationFilter
+  redirectsFrom?: Prisma.LocationRedirectListRelationFilter
+  redirectsTo?: Prisma.LocationRedirectListRelationFilter
 }
 
 export type LocationOrderByWithRelationInput = {
@@ -301,9 +323,17 @@ export type LocationOrderByWithRelationInput = {
   effectiveUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  parentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   assets?: Prisma.AssetOrderByRelationAggregateInput
   assetAssignments?: Prisma.AssetAssignmentOrderByRelationAggregateInput
+  parent?: Prisma.LocationOrderByWithRelationInput
+  children?: Prisma.LocationOrderByRelationAggregateInput
+  names?: Prisma.LocationNameOrderByRelationAggregateInput
+  aliases?: Prisma.LocationAliasOrderByRelationAggregateInput
+  redirectsFrom?: Prisma.LocationRedirectOrderByRelationAggregateInput
+  redirectsTo?: Prisma.LocationRedirectOrderByRelationAggregateInput
 }
 
 export type LocationWhereUniqueInput = Prisma.AtLeast<{
@@ -328,9 +358,17 @@ export type LocationWhereUniqueInput = Prisma.AtLeast<{
   effectiveUntil?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Location"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Location"> | Date | string
+  parentId?: Prisma.StringNullableFilter<"Location"> | string | null
+  kind?: Prisma.StringNullableFilter<"Location"> | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   assets?: Prisma.AssetListRelationFilter
   assetAssignments?: Prisma.AssetAssignmentListRelationFilter
+  parent?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
+  children?: Prisma.LocationListRelationFilter
+  names?: Prisma.LocationNameListRelationFilter
+  aliases?: Prisma.LocationAliasListRelationFilter
+  redirectsFrom?: Prisma.LocationRedirectListRelationFilter
+  redirectsTo?: Prisma.LocationRedirectListRelationFilter
 }, "id" | "organizationId_code">
 
 export type LocationOrderByWithAggregationInput = {
@@ -351,6 +389,8 @@ export type LocationOrderByWithAggregationInput = {
   effectiveUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  parentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.LocationCountOrderByAggregateInput
   _max?: Prisma.LocationMaxOrderByAggregateInput
   _min?: Prisma.LocationMinOrderByAggregateInput
@@ -377,6 +417,8 @@ export type LocationScalarWhereWithAggregatesInput = {
   effectiveUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"Location"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Location"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Location"> | Date | string
+  parentId?: Prisma.StringNullableWithAggregatesFilter<"Location"> | string | null
+  kind?: Prisma.StringNullableWithAggregatesFilter<"Location"> | string | null
 }
 
 export type LocationCreateInput = {
@@ -396,9 +438,16 @@ export type LocationCreateInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  kind?: string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
 }
 
 export type LocationUncheckedCreateInput = {
@@ -419,8 +468,15 @@ export type LocationUncheckedCreateInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
 }
 
 export type LocationUpdateInput = {
@@ -440,9 +496,16 @@ export type LocationUpdateInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
 }
 
 export type LocationUncheckedUpdateInput = {
@@ -463,8 +526,15 @@ export type LocationUncheckedUpdateInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
 }
 
 export type LocationCreateManyInput = {
@@ -485,6 +555,8 @@ export type LocationCreateManyInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
 }
 
 export type LocationUpdateManyMutationInput = {
@@ -504,6 +576,7 @@ export type LocationUpdateManyMutationInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type LocationUncheckedUpdateManyInput = {
@@ -524,6 +597,8 @@ export type LocationUncheckedUpdateManyInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type LocationListRelationFilter = {
@@ -534,6 +609,11 @@ export type LocationListRelationFilter = {
 
 export type LocationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type LocationNullableScalarRelationFilter = {
+  is?: Prisma.LocationWhereInput | null
+  isNot?: Prisma.LocationWhereInput | null
 }
 
 export type LocationOrganizationIdCodeCompoundUniqueInput = {
@@ -559,6 +639,8 @@ export type LocationCountOrderByAggregateInput = {
   effectiveUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
 }
 
 export type LocationMaxOrderByAggregateInput = {
@@ -579,6 +661,8 @@ export type LocationMaxOrderByAggregateInput = {
   effectiveUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
 }
 
 export type LocationMinOrderByAggregateInput = {
@@ -599,11 +683,13 @@ export type LocationMinOrderByAggregateInput = {
   effectiveUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
 }
 
-export type LocationNullableScalarRelationFilter = {
-  is?: Prisma.LocationWhereInput | null
-  isNot?: Prisma.LocationWhereInput | null
+export type LocationScalarRelationFilter = {
+  is?: Prisma.LocationWhereInput
+  isNot?: Prisma.LocationWhereInput
 }
 
 export type LocationCreateNestedManyWithoutOrganizationInput = {
@@ -648,6 +734,64 @@ export type LocationUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
 }
 
+export type LocationCreateNestedOneWithoutChildrenInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutChildrenInput, Prisma.LocationUncheckedCreateWithoutChildrenInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutChildrenInput
+  connect?: Prisma.LocationWhereUniqueInput
+}
+
+export type LocationCreateNestedManyWithoutParentInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutParentInput, Prisma.LocationUncheckedCreateWithoutParentInput> | Prisma.LocationCreateWithoutParentInput[] | Prisma.LocationUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutParentInput | Prisma.LocationCreateOrConnectWithoutParentInput[]
+  createMany?: Prisma.LocationCreateManyParentInputEnvelope
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+}
+
+export type LocationUncheckedCreateNestedManyWithoutParentInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutParentInput, Prisma.LocationUncheckedCreateWithoutParentInput> | Prisma.LocationCreateWithoutParentInput[] | Prisma.LocationUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutParentInput | Prisma.LocationCreateOrConnectWithoutParentInput[]
+  createMany?: Prisma.LocationCreateManyParentInputEnvelope
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+}
+
+export type LocationUpdateOneWithoutChildrenNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutChildrenInput, Prisma.LocationUncheckedCreateWithoutChildrenInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutChildrenInput
+  upsert?: Prisma.LocationUpsertWithoutChildrenInput
+  disconnect?: Prisma.LocationWhereInput | boolean
+  delete?: Prisma.LocationWhereInput | boolean
+  connect?: Prisma.LocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutChildrenInput, Prisma.LocationUpdateWithoutChildrenInput>, Prisma.LocationUncheckedUpdateWithoutChildrenInput>
+}
+
+export type LocationUpdateManyWithoutParentNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutParentInput, Prisma.LocationUncheckedCreateWithoutParentInput> | Prisma.LocationCreateWithoutParentInput[] | Prisma.LocationUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutParentInput | Prisma.LocationCreateOrConnectWithoutParentInput[]
+  upsert?: Prisma.LocationUpsertWithWhereUniqueWithoutParentInput | Prisma.LocationUpsertWithWhereUniqueWithoutParentInput[]
+  createMany?: Prisma.LocationCreateManyParentInputEnvelope
+  set?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  disconnect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  delete?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  update?: Prisma.LocationUpdateWithWhereUniqueWithoutParentInput | Prisma.LocationUpdateWithWhereUniqueWithoutParentInput[]
+  updateMany?: Prisma.LocationUpdateManyWithWhereWithoutParentInput | Prisma.LocationUpdateManyWithWhereWithoutParentInput[]
+  deleteMany?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
+}
+
+export type LocationUncheckedUpdateManyWithoutParentNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutParentInput, Prisma.LocationUncheckedCreateWithoutParentInput> | Prisma.LocationCreateWithoutParentInput[] | Prisma.LocationUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutParentInput | Prisma.LocationCreateOrConnectWithoutParentInput[]
+  upsert?: Prisma.LocationUpsertWithWhereUniqueWithoutParentInput | Prisma.LocationUpsertWithWhereUniqueWithoutParentInput[]
+  createMany?: Prisma.LocationCreateManyParentInputEnvelope
+  set?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  disconnect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  delete?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  connect?: Prisma.LocationWhereUniqueInput | Prisma.LocationWhereUniqueInput[]
+  update?: Prisma.LocationUpdateWithWhereUniqueWithoutParentInput | Prisma.LocationUpdateWithWhereUniqueWithoutParentInput[]
+  updateMany?: Prisma.LocationUpdateManyWithWhereWithoutParentInput | Prisma.LocationUpdateManyWithWhereWithoutParentInput[]
+  deleteMany?: Prisma.LocationScalarWhereInput | Prisma.LocationScalarWhereInput[]
+}
+
 export type LocationCreateNestedOneWithoutAssetsInput = {
   create?: Prisma.XOR<Prisma.LocationCreateWithoutAssetsInput, Prisma.LocationUncheckedCreateWithoutAssetsInput>
   connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAssetsInput
@@ -680,6 +824,62 @@ export type LocationUpdateOneWithoutAssetAssignmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutAssetAssignmentsInput, Prisma.LocationUpdateWithoutAssetAssignmentsInput>, Prisma.LocationUncheckedUpdateWithoutAssetAssignmentsInput>
 }
 
+export type LocationCreateNestedOneWithoutNamesInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutNamesInput, Prisma.LocationUncheckedCreateWithoutNamesInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutNamesInput
+  connect?: Prisma.LocationWhereUniqueInput
+}
+
+export type LocationUpdateOneRequiredWithoutNamesNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutNamesInput, Prisma.LocationUncheckedCreateWithoutNamesInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutNamesInput
+  upsert?: Prisma.LocationUpsertWithoutNamesInput
+  connect?: Prisma.LocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutNamesInput, Prisma.LocationUpdateWithoutNamesInput>, Prisma.LocationUncheckedUpdateWithoutNamesInput>
+}
+
+export type LocationCreateNestedOneWithoutAliasesInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAliasesInput, Prisma.LocationUncheckedCreateWithoutAliasesInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAliasesInput
+  connect?: Prisma.LocationWhereUniqueInput
+}
+
+export type LocationUpdateOneRequiredWithoutAliasesNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutAliasesInput, Prisma.LocationUncheckedCreateWithoutAliasesInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutAliasesInput
+  upsert?: Prisma.LocationUpsertWithoutAliasesInput
+  connect?: Prisma.LocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutAliasesInput, Prisma.LocationUpdateWithoutAliasesInput>, Prisma.LocationUncheckedUpdateWithoutAliasesInput>
+}
+
+export type LocationCreateNestedOneWithoutRedirectsFromInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutRedirectsFromInput, Prisma.LocationUncheckedCreateWithoutRedirectsFromInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutRedirectsFromInput
+  connect?: Prisma.LocationWhereUniqueInput
+}
+
+export type LocationCreateNestedOneWithoutRedirectsToInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutRedirectsToInput, Prisma.LocationUncheckedCreateWithoutRedirectsToInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutRedirectsToInput
+  connect?: Prisma.LocationWhereUniqueInput
+}
+
+export type LocationUpdateOneRequiredWithoutRedirectsFromNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutRedirectsFromInput, Prisma.LocationUncheckedCreateWithoutRedirectsFromInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutRedirectsFromInput
+  upsert?: Prisma.LocationUpsertWithoutRedirectsFromInput
+  connect?: Prisma.LocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutRedirectsFromInput, Prisma.LocationUpdateWithoutRedirectsFromInput>, Prisma.LocationUncheckedUpdateWithoutRedirectsFromInput>
+}
+
+export type LocationUpdateOneRequiredWithoutRedirectsToNestedInput = {
+  create?: Prisma.XOR<Prisma.LocationCreateWithoutRedirectsToInput, Prisma.LocationUncheckedCreateWithoutRedirectsToInput>
+  connectOrCreate?: Prisma.LocationCreateOrConnectWithoutRedirectsToInput
+  upsert?: Prisma.LocationUpsertWithoutRedirectsToInput
+  connect?: Prisma.LocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LocationUpdateToOneWithWhereWithoutRedirectsToInput, Prisma.LocationUpdateWithoutRedirectsToInput>, Prisma.LocationUncheckedUpdateWithoutRedirectsToInput>
+}
+
 export type LocationCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -697,8 +897,15 @@ export type LocationCreateWithoutOrganizationInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  kind?: string | null
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
 }
 
 export type LocationUncheckedCreateWithoutOrganizationInput = {
@@ -718,8 +925,15 @@ export type LocationUncheckedCreateWithoutOrganizationInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
 }
 
 export type LocationCreateOrConnectWithoutOrganizationInput = {
@@ -769,6 +983,218 @@ export type LocationScalarWhereInput = {
   effectiveUntil?: Prisma.DateTimeNullableFilter<"Location"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Location"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Location"> | Date | string
+  parentId?: Prisma.StringNullableFilter<"Location"> | string | null
+  kind?: Prisma.StringNullableFilter<"Location"> | string | null
+}
+
+export type LocationCreateWithoutChildrenInput = {
+  id?: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  kind?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
+}
+
+export type LocationUncheckedCreateWithoutChildrenInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
+}
+
+export type LocationCreateOrConnectWithoutChildrenInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutChildrenInput, Prisma.LocationUncheckedCreateWithoutChildrenInput>
+}
+
+export type LocationCreateWithoutParentInput = {
+  id?: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  kind?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
+}
+
+export type LocationUncheckedCreateWithoutParentInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  kind?: string | null
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
+}
+
+export type LocationCreateOrConnectWithoutParentInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutParentInput, Prisma.LocationUncheckedCreateWithoutParentInput>
+}
+
+export type LocationCreateManyParentInputEnvelope = {
+  data: Prisma.LocationCreateManyParentInput | Prisma.LocationCreateManyParentInput[]
+  skipDuplicates?: boolean
+}
+
+export type LocationUpsertWithoutChildrenInput = {
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutChildrenInput, Prisma.LocationUncheckedUpdateWithoutChildrenInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutChildrenInput, Prisma.LocationUncheckedCreateWithoutChildrenInput>
+  where?: Prisma.LocationWhereInput
+}
+
+export type LocationUpdateToOneWithWhereWithoutChildrenInput = {
+  where?: Prisma.LocationWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutChildrenInput, Prisma.LocationUncheckedUpdateWithoutChildrenInput>
+}
+
+export type LocationUpdateWithoutChildrenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutChildrenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
+}
+
+export type LocationUpsertWithWhereUniqueWithoutParentInput = {
+  where: Prisma.LocationWhereUniqueInput
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutParentInput, Prisma.LocationUncheckedUpdateWithoutParentInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutParentInput, Prisma.LocationUncheckedCreateWithoutParentInput>
+}
+
+export type LocationUpdateWithWhereUniqueWithoutParentInput = {
+  where: Prisma.LocationWhereUniqueInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutParentInput, Prisma.LocationUncheckedUpdateWithoutParentInput>
+}
+
+export type LocationUpdateManyWithWhereWithoutParentInput = {
+  where: Prisma.LocationScalarWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateManyMutationInput, Prisma.LocationUncheckedUpdateManyWithoutParentInput>
 }
 
 export type LocationCreateWithoutAssetsInput = {
@@ -788,8 +1214,15 @@ export type LocationCreateWithoutAssetsInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  kind?: string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
 }
 
 export type LocationUncheckedCreateWithoutAssetsInput = {
@@ -810,7 +1243,14 @@ export type LocationUncheckedCreateWithoutAssetsInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
   assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
 }
 
 export type LocationCreateOrConnectWithoutAssetsInput = {
@@ -846,8 +1286,15 @@ export type LocationUpdateWithoutAssetsInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutAssetsInput = {
@@ -868,7 +1315,14 @@ export type LocationUncheckedUpdateWithoutAssetsInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
 }
 
 export type LocationCreateWithoutAssetAssignmentsInput = {
@@ -888,8 +1342,15 @@ export type LocationCreateWithoutAssetAssignmentsInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  kind?: string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
   assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
 }
 
 export type LocationUncheckedCreateWithoutAssetAssignmentsInput = {
@@ -910,7 +1371,14 @@ export type LocationUncheckedCreateWithoutAssetAssignmentsInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
   assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
 }
 
 export type LocationCreateOrConnectWithoutAssetAssignmentsInput = {
@@ -946,8 +1414,15 @@ export type LocationUpdateWithoutAssetAssignmentsInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutAssetAssignmentsInput = {
@@ -968,7 +1443,526 @@ export type LocationUncheckedUpdateWithoutAssetAssignmentsInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
+}
+
+export type LocationCreateWithoutNamesInput = {
+  id?: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  kind?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
+}
+
+export type LocationUncheckedCreateWithoutNamesInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
+}
+
+export type LocationCreateOrConnectWithoutNamesInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutNamesInput, Prisma.LocationUncheckedCreateWithoutNamesInput>
+}
+
+export type LocationUpsertWithoutNamesInput = {
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutNamesInput, Prisma.LocationUncheckedUpdateWithoutNamesInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutNamesInput, Prisma.LocationUncheckedCreateWithoutNamesInput>
+  where?: Prisma.LocationWhereInput
+}
+
+export type LocationUpdateToOneWithWhereWithoutNamesInput = {
+  where?: Prisma.LocationWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutNamesInput, Prisma.LocationUncheckedUpdateWithoutNamesInput>
+}
+
+export type LocationUpdateWithoutNamesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutNamesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
+}
+
+export type LocationCreateWithoutAliasesInput = {
+  id?: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  kind?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
+}
+
+export type LocationUncheckedCreateWithoutAliasesInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
+}
+
+export type LocationCreateOrConnectWithoutAliasesInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutAliasesInput, Prisma.LocationUncheckedCreateWithoutAliasesInput>
+}
+
+export type LocationUpsertWithoutAliasesInput = {
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutAliasesInput, Prisma.LocationUncheckedUpdateWithoutAliasesInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutAliasesInput, Prisma.LocationUncheckedCreateWithoutAliasesInput>
+  where?: Prisma.LocationWhereInput
+}
+
+export type LocationUpdateToOneWithWhereWithoutAliasesInput = {
+  where?: Prisma.LocationWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutAliasesInput, Prisma.LocationUncheckedUpdateWithoutAliasesInput>
+}
+
+export type LocationUpdateWithoutAliasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutAliasesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
+}
+
+export type LocationCreateWithoutRedirectsFromInput = {
+  id?: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  kind?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsTo?: Prisma.LocationRedirectCreateNestedManyWithoutToInput
+}
+
+export type LocationUncheckedCreateWithoutRedirectsFromInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutToInput
+}
+
+export type LocationCreateOrConnectWithoutRedirectsFromInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutRedirectsFromInput, Prisma.LocationUncheckedCreateWithoutRedirectsFromInput>
+}
+
+export type LocationCreateWithoutRedirectsToInput = {
+  id?: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  kind?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutLocationsInput
+  assets?: Prisma.AssetCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutLocationInput
+  parent?: Prisma.LocationCreateNestedOneWithoutChildrenInput
+  children?: Prisma.LocationCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectCreateNestedManyWithoutFromInput
+}
+
+export type LocationUncheckedCreateWithoutRedirectsToInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutLocationInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutLocationInput
+  children?: Prisma.LocationUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.LocationNameUncheckedCreateNestedManyWithoutLocationInput
+  aliases?: Prisma.LocationAliasUncheckedCreateNestedManyWithoutLocationInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedCreateNestedManyWithoutFromInput
+}
+
+export type LocationCreateOrConnectWithoutRedirectsToInput = {
+  where: Prisma.LocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LocationCreateWithoutRedirectsToInput, Prisma.LocationUncheckedCreateWithoutRedirectsToInput>
+}
+
+export type LocationUpsertWithoutRedirectsFromInput = {
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutRedirectsFromInput, Prisma.LocationUncheckedUpdateWithoutRedirectsFromInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutRedirectsFromInput, Prisma.LocationUncheckedCreateWithoutRedirectsFromInput>
+  where?: Prisma.LocationWhereInput
+}
+
+export type LocationUpdateToOneWithWhereWithoutRedirectsFromInput = {
+  where?: Prisma.LocationWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutRedirectsFromInput, Prisma.LocationUncheckedUpdateWithoutRedirectsFromInput>
+}
+
+export type LocationUpdateWithoutRedirectsFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutRedirectsFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
+}
+
+export type LocationUpsertWithoutRedirectsToInput = {
+  update: Prisma.XOR<Prisma.LocationUpdateWithoutRedirectsToInput, Prisma.LocationUncheckedUpdateWithoutRedirectsToInput>
+  create: Prisma.XOR<Prisma.LocationCreateWithoutRedirectsToInput, Prisma.LocationUncheckedCreateWithoutRedirectsToInput>
+  where?: Prisma.LocationWhereInput
+}
+
+export type LocationUpdateToOneWithWhereWithoutRedirectsToInput = {
+  where?: Prisma.LocationWhereInput
+  data: Prisma.XOR<Prisma.LocationUpdateWithoutRedirectsToInput, Prisma.LocationUncheckedUpdateWithoutRedirectsToInput>
+}
+
+export type LocationUpdateWithoutRedirectsToInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutRedirectsToInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
 }
 
 export type LocationCreateManyOrganizationInput = {
@@ -988,6 +1982,8 @@ export type LocationCreateManyOrganizationInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  parentId?: string | null
+  kind?: string | null
 }
 
 export type LocationUpdateWithoutOrganizationInput = {
@@ -1007,8 +2003,15 @@ export type LocationUpdateWithoutOrganizationInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  parent?: Prisma.LocationUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
 }
 
 export type LocationUncheckedUpdateWithoutOrganizationInput = {
@@ -1028,8 +2031,15 @@ export type LocationUncheckedUpdateWithoutOrganizationInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
   assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
 }
 
 export type LocationUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1049,6 +2059,106 @@ export type LocationUncheckedUpdateManyWithoutOrganizationInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type LocationCreateManyParentInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  locationType: string
+  addressLine1?: string | null
+  addressLine2?: string | null
+  city?: string | null
+  region?: string | null
+  countryCode?: string
+  postalCode?: string | null
+  timeZone?: string
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  kind?: string | null
+}
+
+export type LocationUpdateWithoutParentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLocationsNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUpdateManyWithoutToNestedInput
+}
+
+export type LocationUncheckedUpdateWithoutParentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutLocationNestedInput
+  assetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutLocationNestedInput
+  children?: Prisma.LocationUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.LocationNameUncheckedUpdateManyWithoutLocationNestedInput
+  aliases?: Prisma.LocationAliasUncheckedUpdateManyWithoutLocationNestedInput
+  redirectsFrom?: Prisma.LocationRedirectUncheckedUpdateManyWithoutFromNestedInput
+  redirectsTo?: Prisma.LocationRedirectUncheckedUpdateManyWithoutToNestedInput
+}
+
+export type LocationUncheckedUpdateManyWithoutParentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  locationType?: Prisma.StringFieldUpdateOperationsInput | string
+  addressLine1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  addressLine2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  countryCode?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1059,11 +2169,21 @@ export type LocationUncheckedUpdateManyWithoutOrganizationInput = {
 export type LocationCountOutputType = {
   assets: number
   assetAssignments: number
+  children: number
+  names: number
+  aliases: number
+  redirectsFrom: number
+  redirectsTo: number
 }
 
 export type LocationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assets?: boolean | LocationCountOutputTypeCountAssetsArgs
   assetAssignments?: boolean | LocationCountOutputTypeCountAssetAssignmentsArgs
+  children?: boolean | LocationCountOutputTypeCountChildrenArgs
+  names?: boolean | LocationCountOutputTypeCountNamesArgs
+  aliases?: boolean | LocationCountOutputTypeCountAliasesArgs
+  redirectsFrom?: boolean | LocationCountOutputTypeCountRedirectsFromArgs
+  redirectsTo?: boolean | LocationCountOutputTypeCountRedirectsToArgs
 }
 
 /**
@@ -1090,6 +2210,41 @@ export type LocationCountOutputTypeCountAssetAssignmentsArgs<ExtArgs extends run
   where?: Prisma.AssetAssignmentWhereInput
 }
 
+/**
+ * LocationCountOutputType without action
+ */
+export type LocationCountOutputTypeCountChildrenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocationWhereInput
+}
+
+/**
+ * LocationCountOutputType without action
+ */
+export type LocationCountOutputTypeCountNamesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocationNameWhereInput
+}
+
+/**
+ * LocationCountOutputType without action
+ */
+export type LocationCountOutputTypeCountAliasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocationAliasWhereInput
+}
+
+/**
+ * LocationCountOutputType without action
+ */
+export type LocationCountOutputTypeCountRedirectsFromArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocationRedirectWhereInput
+}
+
+/**
+ * LocationCountOutputType without action
+ */
+export type LocationCountOutputTypeCountRedirectsToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocationRedirectWhereInput
+}
+
 
 export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1109,9 +2264,17 @@ export type LocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   effectiveUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  parentId?: boolean
+  kind?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assets?: boolean | Prisma.Location$assetsArgs<ExtArgs>
   assetAssignments?: boolean | Prisma.Location$assetAssignmentsArgs<ExtArgs>
+  parent?: boolean | Prisma.Location$parentArgs<ExtArgs>
+  children?: boolean | Prisma.Location$childrenArgs<ExtArgs>
+  names?: boolean | Prisma.Location$namesArgs<ExtArgs>
+  aliases?: boolean | Prisma.Location$aliasesArgs<ExtArgs>
+  redirectsFrom?: boolean | Prisma.Location$redirectsFromArgs<ExtArgs>
+  redirectsTo?: boolean | Prisma.Location$redirectsToArgs<ExtArgs>
   _count?: boolean | Prisma.LocationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["location"]>
 
@@ -1133,7 +2296,10 @@ export type LocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   effectiveUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  parentId?: boolean
+  kind?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  parent?: boolean | Prisma.Location$parentArgs<ExtArgs>
 }, ExtArgs["result"]["location"]>
 
 export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1154,7 +2320,10 @@ export type LocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   effectiveUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  parentId?: boolean
+  kind?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  parent?: boolean | Prisma.Location$parentArgs<ExtArgs>
 }, ExtArgs["result"]["location"]>
 
 export type LocationSelectScalar = {
@@ -1175,20 +2344,30 @@ export type LocationSelectScalar = {
   effectiveUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  parentId?: boolean
+  kind?: boolean
 }
 
-export type LocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "locationType" | "addressLine1" | "addressLine2" | "city" | "region" | "countryCode" | "postalCode" | "timeZone" | "status" | "effectiveFrom" | "effectiveUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["location"]>
+export type LocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "locationType" | "addressLine1" | "addressLine2" | "city" | "region" | "countryCode" | "postalCode" | "timeZone" | "status" | "effectiveFrom" | "effectiveUntil" | "createdAt" | "updatedAt" | "parentId" | "kind", ExtArgs["result"]["location"]>
 export type LocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assets?: boolean | Prisma.Location$assetsArgs<ExtArgs>
   assetAssignments?: boolean | Prisma.Location$assetAssignmentsArgs<ExtArgs>
+  parent?: boolean | Prisma.Location$parentArgs<ExtArgs>
+  children?: boolean | Prisma.Location$childrenArgs<ExtArgs>
+  names?: boolean | Prisma.Location$namesArgs<ExtArgs>
+  aliases?: boolean | Prisma.Location$aliasesArgs<ExtArgs>
+  redirectsFrom?: boolean | Prisma.Location$redirectsFromArgs<ExtArgs>
+  redirectsTo?: boolean | Prisma.Location$redirectsToArgs<ExtArgs>
   _count?: boolean | Prisma.LocationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LocationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  parent?: boolean | Prisma.Location$parentArgs<ExtArgs>
 }
 export type LocationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  parent?: boolean | Prisma.Location$parentArgs<ExtArgs>
 }
 
 export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1197,6 +2376,12 @@ export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     organization: Prisma.$OrganizationPayload<ExtArgs>
     assets: Prisma.$AssetPayload<ExtArgs>[]
     assetAssignments: Prisma.$AssetAssignmentPayload<ExtArgs>[]
+    parent: Prisma.$LocationPayload<ExtArgs> | null
+    children: Prisma.$LocationPayload<ExtArgs>[]
+    names: Prisma.$LocationNamePayload<ExtArgs>[]
+    aliases: Prisma.$LocationAliasPayload<ExtArgs>[]
+    redirectsFrom: Prisma.$LocationRedirectPayload<ExtArgs>[]
+    redirectsTo: Prisma.$LocationRedirectPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1216,6 +2401,14 @@ export type $LocationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     effectiveUntil: Date | null
     createdAt: Date
     updatedAt: Date
+    /**
+     * Asset platform slice 1c: place in the physical tree (null = top level).
+     */
+    parentId: string | null
+    /**
+     * SITE | BUILDING | FLOOR | ZONE | ROOM | STORAGE | AREA (location-tree.ts). Null = not yet classified.
+     */
+    kind: string | null
   }, ExtArgs["result"]["location"]>
   composites: {}
 }
@@ -1613,6 +2806,12 @@ export interface Prisma__LocationClient<T, Null = never, ExtArgs extends runtime
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   assets<T extends Prisma.Location$assetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$assetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetAssignments<T extends Prisma.Location$assetAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$assetAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  parent<T extends Prisma.Location$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$parentArgs<ExtArgs>>): Prisma.Prisma__LocationClient<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  children<T extends Prisma.Location$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  names<T extends Prisma.Location$namesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$namesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationNamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aliases<T extends Prisma.Location$aliasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$aliasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationAliasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  redirectsFrom<T extends Prisma.Location$redirectsFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$redirectsFromArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationRedirectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  redirectsTo<T extends Prisma.Location$redirectsToArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Location$redirectsToArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocationRedirectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1659,6 +2858,8 @@ export interface LocationFieldRefs {
   readonly effectiveUntil: Prisma.FieldRef<"Location", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Location", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Location", 'DateTime'>
+  readonly parentId: Prisma.FieldRef<"Location", 'String'>
+  readonly kind: Prisma.FieldRef<"Location", 'String'>
 }
     
 
@@ -2105,6 +3306,145 @@ export type Location$assetAssignmentsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.AssetAssignmentScalarFieldEnum | Prisma.AssetAssignmentScalarFieldEnum[]
+}
+
+/**
+ * Location.parent
+ */
+export type Location$parentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Location
+   */
+  select?: Prisma.LocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Location
+   */
+  omit?: Prisma.LocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocationInclude<ExtArgs> | null
+  where?: Prisma.LocationWhereInput
+}
+
+/**
+ * Location.children
+ */
+export type Location$childrenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Location
+   */
+  select?: Prisma.LocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Location
+   */
+  omit?: Prisma.LocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocationInclude<ExtArgs> | null
+  where?: Prisma.LocationWhereInput
+  orderBy?: Prisma.LocationOrderByWithRelationInput | Prisma.LocationOrderByWithRelationInput[]
+  cursor?: Prisma.LocationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocationScalarFieldEnum | Prisma.LocationScalarFieldEnum[]
+}
+
+/**
+ * Location.names
+ */
+export type Location$namesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LocationName
+   */
+  select?: Prisma.LocationNameSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LocationName
+   */
+  omit?: Prisma.LocationNameOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocationNameInclude<ExtArgs> | null
+  where?: Prisma.LocationNameWhereInput
+  orderBy?: Prisma.LocationNameOrderByWithRelationInput | Prisma.LocationNameOrderByWithRelationInput[]
+  cursor?: Prisma.LocationNameWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocationNameScalarFieldEnum | Prisma.LocationNameScalarFieldEnum[]
+}
+
+/**
+ * Location.aliases
+ */
+export type Location$aliasesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LocationAlias
+   */
+  select?: Prisma.LocationAliasSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LocationAlias
+   */
+  omit?: Prisma.LocationAliasOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocationAliasInclude<ExtArgs> | null
+  where?: Prisma.LocationAliasWhereInput
+  orderBy?: Prisma.LocationAliasOrderByWithRelationInput | Prisma.LocationAliasOrderByWithRelationInput[]
+  cursor?: Prisma.LocationAliasWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocationAliasScalarFieldEnum | Prisma.LocationAliasScalarFieldEnum[]
+}
+
+/**
+ * Location.redirectsFrom
+ */
+export type Location$redirectsFromArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LocationRedirect
+   */
+  select?: Prisma.LocationRedirectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LocationRedirect
+   */
+  omit?: Prisma.LocationRedirectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocationRedirectInclude<ExtArgs> | null
+  where?: Prisma.LocationRedirectWhereInput
+  orderBy?: Prisma.LocationRedirectOrderByWithRelationInput | Prisma.LocationRedirectOrderByWithRelationInput[]
+  cursor?: Prisma.LocationRedirectWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocationRedirectScalarFieldEnum | Prisma.LocationRedirectScalarFieldEnum[]
+}
+
+/**
+ * Location.redirectsTo
+ */
+export type Location$redirectsToArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LocationRedirect
+   */
+  select?: Prisma.LocationRedirectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LocationRedirect
+   */
+  omit?: Prisma.LocationRedirectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocationRedirectInclude<ExtArgs> | null
+  where?: Prisma.LocationRedirectWhereInput
+  orderBy?: Prisma.LocationRedirectOrderByWithRelationInput | Prisma.LocationRedirectOrderByWithRelationInput[]
+  cursor?: Prisma.LocationRedirectWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocationRedirectScalarFieldEnum | Prisma.LocationRedirectScalarFieldEnum[]
 }
 
 /**

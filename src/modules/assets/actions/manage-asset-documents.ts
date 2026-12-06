@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
-import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireAssetActor } from "@/src/modules/assets/authz/get-asset-access";
 import { getDefaultOrganizationId } from "@/src/modules/assets/data/get-assets";
 import { parseAssetDocumentKind } from "@/src/modules/assets/lib/asset-enums";
 import {
@@ -42,7 +42,7 @@ export async function uploadAssetDocument(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("manage_documents");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -66,7 +66,9 @@ export async function uploadAssetDocument(
   }
 
   const asset = await prisma.asset.findFirst({
-    where: { id: assetId, organizationId, archivedAt: null },
+    where: {
+      AND: [{ id: assetId, organizationId, archivedAt: null }, actor.access.where("manage_documents")],
+    },
     select: { id: true, assetNumber: true },
   });
 
@@ -143,7 +145,7 @@ export async function deleteAssetDocument(
     return { status: "error", message: "Assets are not enabled." };
   }
 
-  const actor = await requireActor("assets.manage");
+  const actor = await requireAssetActor("manage_documents");
   if (!actor.ok) {
     return { status: "error", message: actor.message };
   }
@@ -159,7 +161,7 @@ export async function deleteAssetDocument(
   }
 
   const document = await prisma.assetDocument.findFirst({
-    where: { id: documentId, organizationId },
+    where: { id: documentId, organizationId, asset: actor.access.where("manage_documents") },
     select: {
       id: true,
       assetId: true,

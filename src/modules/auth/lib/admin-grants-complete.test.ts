@@ -35,6 +35,8 @@ const NON_PERMISSION_KEYS = new Set([
   "payroll.payslip.released",
   "payroll.workforce_statutory_defaults",
   "people.self_service_profile_photo",
+  // Client-only nav marker for scoped asset grants (get-asset-access.ts), never stored.
+  "assets.scoped_view",
 ]);
 
 function collectFiles(target: string, out: string[] = []): string[] {

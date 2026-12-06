@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { assetWhereFor } from "@/src/modules/assets/authz/get-asset-access";
 import {
   boardTermState,
   type BoardTermState,
@@ -86,6 +87,11 @@ export async function countAssetsHeld(
   employeeId: string,
 ): Promise<number> {
   return prisma.asset.count({
-    where: { organizationId, archivedAt: null, assignedEmployeeId: employeeId },
+    where: {
+      AND: [await assetWhereFor("view")],
+      organizationId,
+      archivedAt: null,
+      assignedEmployeeId: employeeId,
+    },
   });
 }

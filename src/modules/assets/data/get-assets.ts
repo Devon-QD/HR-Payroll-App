@@ -11,6 +11,11 @@ import type {
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { assetAttentionRequiredWhere } from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { warrantyFilterCutoff } from "@/src/modules/assets/lib/asset-enums";
+import { getLocationOptions } from "@/src/modules/assets/data/get-locations";
+import {
+  assetWhereFor,
+  getAssetAccess,
+} from "@/src/modules/assets/authz/get-asset-access";
 
 export type AssetRegisterFilters = {
   query?: string;
@@ -115,10 +120,12 @@ function toDateOnlyIso(value: Date | null | undefined): string | null {
 function buildWhere(
   organizationId: string,
   filters: AssetRegisterFilters,
+  scope: Prisma.AssetWhereInput,
 ): Prisma.AssetWhereInput {
   const and: Prisma.AssetWhereInput[] = [
     { organizationId },
     { archivedAt: null },
+    scope,
   ];
 
   if (filters.status) {
@@ -346,8 +353,29 @@ function mapRegisterRow(row: {
   };
 }
 
+/** Register rows the signed-in user may view (asset access scope applied). */
 export async function getAssetRegister(
   filters: AssetRegisterFilters = {},
+): Promise<AssetRegisterData> {
+  return loadAssetRegister(filters, await assetWhereFor("view"));
+}
+
+/**
+ * ESS: the employee's own currently assigned assets. Needs no asset grant;
+ * the caller must have checked people.profile.view_own for this employee.
+ */
+export async function getMyAssetRegister(
+  employeeId: string,
+): Promise<AssetRegisterData> {
+  return loadAssetRegister(
+    { assignedEmployeeId: employeeId, pageSize: 200 },
+    { assignedEmployeeId: employeeId },
+  );
+}
+
+async function loadAssetRegister(
+  filters: AssetRegisterFilters,
+  scope: Prisma.AssetWhereInput,
 ): Promise<AssetRegisterData> {
   const organizationId = await getDefaultOrganizationId();
 
@@ -355,7 +383,7 @@ export async function getAssetRegister(
     return { rows: [], totalCount: 0, page: 1, pageSize: REGISTER_PAGE_SIZE, totalPages: 0 };
   }
 
-  const where = buildWhere(organizationId, filters);
+  const where = buildWhere(organizationId, filters, scope);
   const pageSize =
     filters.pageSize && filters.pageSize > 0
       ? Math.min(filters.pageSize, 500)
@@ -398,7 +426,7 @@ export async function getAssetRegisterExportRows(
   }
 
   const rows = await prisma.asset.findMany({
-    where: buildWhere(organizationId, filters),
+    where: buildWhere(organizationId, filters, await assetWhereFor("export")),
     orderBy: [{ assetNumber: "asc" }],
     select: assetExportSelect,
   });
@@ -444,6 +472,12 @@ export type AssetDetail = {
   assignedEmployeeId: string | null;
   locationId: string | null;
   parentAssetId: string | null;
+  /** Configurable category (null for assets registered before categories). */
+  categoryDefinitionId: string | null;
+  /** Category-specific values (see asset-fields.ts). */
+  attributes: Record<string, unknown> | null;
+  /** Accountable department (slice 1d). */
+  responsibleDepartmentId: string | null;
   assignedEmployee: {
     id: string;
     employeeNumber: string;
@@ -500,6 +534,13 @@ const kitMemberSelect = {
   condition: true,
 } satisfies Prisma.AssetSelect;
 
+/** Stored attributes as a plain object (anything else reads as none). */
+export function attributeRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
 function mapAssetDetail(asset: {
   id: string;
   assetNumber: string;
@@ -526,6 +567,9 @@ function mapAssetDetail(asset: {
   assignedEmployeeId: string | null;
   locationId: string | null;
   parentAssetId: string | null;
+  categoryDefinitionId: string | null;
+  attributes: unknown;
+  responsibleDepartmentId: string | null;
   assignedEmployee: AssetDetail["assignedEmployee"];
   location: AssetDetail["location"];
   parentAsset: AssetDetail["parentAsset"];
@@ -570,6 +614,9 @@ function mapAssetDetail(asset: {
     assignedEmployeeId: asset.assignedEmployeeId,
     locationId: asset.locationId,
     parentAssetId: asset.parentAssetId,
+    categoryDefinitionId: asset.categoryDefinitionId,
+    attributes: attributeRecord(asset.attributes),
+    responsibleDepartmentId: asset.responsibleDepartmentId,
     assignedEmployee: asset.assignedEmployee,
     location: asset.location,
     parentAsset: asset.parentAsset,
@@ -652,8 +699,13 @@ export const getAssetById = cache(async function getAssetById(
     return null;
   }
 
+  const access = await getAssetAccess();
+  if (!access) {
+    return null;
+  }
+
   const asset = await prisma.asset.findFirst({
-    where: { id, organizationId, archivedAt: null },
+    where: { AND: [{ id, organizationId, archivedAt: null }, access.where("view")] },
     include: assetDetailInclude,
   });
 
@@ -661,7 +713,8 @@ export const getAssetById = cache(async function getAssetById(
     return null;
   }
 
-  return mapAssetDetail(asset);
+  const detail = mapAssetDetail(asset);
+  return access.canOn("view_cost", asset) ? detail : { ...detail, purchaseCost: null };
 });
 
 /**
@@ -755,8 +808,13 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
     return null;
   }
 
+  const access = await getAssetAccess();
+  if (!access) {
+    return null;
+  }
+
   const asset = await prisma.asset.findFirst({
-    where: { id, organizationId, archivedAt: null },
+    where: { AND: [{ id, organizationId, archivedAt: null }, access.where("edit")] },
     select: {
       id: true,
       assetNumber: true,
@@ -783,6 +841,9 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
       assignedEmployeeId: true,
       locationId: true,
       parentAssetId: true,
+      categoryDefinitionId: true,
+      attributes: true,
+      responsibleDepartmentId: true,
       assignedEmployee: {
         select: {
           id: true,
@@ -823,9 +884,16 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
     assignedEmployee: asset.assignedEmployee,
     location: asset.location,
     parentAssetId: asset.parentAssetId ?? null,
+    categoryDefinitionId: asset.categoryDefinitionId,
+    attributes: attributeRecord(asset.attributes),
+    responsibleDepartmentId: asset.responsibleDepartmentId,
     purchaseDate: toDateOnlyIso(asset.purchaseDate),
     receivedDate: toDateOnlyIso(asset.receivedDate),
-    purchaseCost: asset.purchaseCost?.toString() ?? null,
+    // Withheld (and left untouched on save) without view_cost on this asset.
+    purchaseCost:
+      access.canOn("view_cost", asset) || access.canOn("edit_financial", asset)
+      ? (asset.purchaseCost?.toString() ?? null)
+      : null,
     warrantyEndsOn: toDateOnlyIso(asset.warrantyEndsOn),
     supplierName: asset.supplierName,
     supplierRef: asset.supplierRef,
@@ -875,6 +943,7 @@ export const getPairableChildAssets = cache(async function getPairableChildAsset
 
   return prisma.asset.findMany({
     where: {
+      AND: [await assetWhereFor("edit")],
       organizationId,
       archivedAt: null,
       id: { not: parentAssetId },
@@ -909,18 +978,9 @@ export const getAssetLocations = cache(async function getAssetLocations(): Promi
     return [];
   }
 
-  return prisma.location.findMany({
-    where: {
-      organizationId,
-      status: "ACTIVE",
-    },
-    orderBy: { name: "asc" },
-    select: {
-      id: true,
-      code: true,
-      name: true,
-    },
-  });
+  // Tree order, named by full path ("HQ › Level 3 › Conference Room").
+  const options = await getLocationOptions(organizationId);
+  return options.map(({ id, code, name }) => ({ id, code, name }));
 });
 
 /** Staff and Board members for the assign UI — call only when the assign form opens. */
@@ -978,6 +1038,7 @@ export async function getAvailablePoolAssets(
 
   return prisma.asset.findMany({
     where: {
+      AND: [await assetWhereFor("assign")],
       organizationId,
       archivedAt: null,
       status: "AVAILABLE",
@@ -1013,7 +1074,7 @@ export async function countOverdueLoanAssignments(
       organizationId: orgId,
       returnedAt: null,
       expectedReturnAt: { not: null, lt: today },
-      asset: { archivedAt: null },
+      asset: { AND: [{ archivedAt: null }, await assetWhereFor("view")] },
     },
   });
 }

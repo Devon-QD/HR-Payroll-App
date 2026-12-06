@@ -12,6 +12,7 @@ import { getMotionMode } from "@/src/modules/appearance/data/get-motion-mode";
 import { MOTION_COOKIE, MOTION_SCRIPT, parseMotionPreference } from "@/src/lib/theme/motion";
 import { getOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import { getSessionContext } from "@/src/modules/auth/data/get-session-context";
+import { getScopedAssetNavPermissions } from "@/src/modules/assets/authz/get-asset-access";
 import {
   COLOR_SCHEME_COOKIE,
   COLOR_SCHEME_SCRIPT,
@@ -96,6 +97,13 @@ export default async function RootLayout({
   // on the server, so the first paint already has the right colours.
   // "system" is resolved by the inline script before paint; it may add
   // `dark` to <html>, hence suppressHydrationWarning (that element only).
+  // Scoped asset grants are not role permissions; give the client nav a
+  // marker so the Assets entry appears. UI only: the server never reads it.
+  const scopedNavPermissions =
+    capabilities && !capabilities.canAny("assets.view", "assets.manage")
+      ? await getScopedAssetNavPermissions()
+      : [];
+
   return (
     <html
       lang="en"
@@ -129,7 +137,7 @@ export default async function RootLayout({
           capabilities={
             capabilities
               ? {
-                  permissions: capabilities.permissions,
+                  permissions: [...capabilities.permissions, ...scopedNavPermissions],
                   roleCodes: capabilities.roleCodes,
                   employeeId: capabilities.employeeId,
                   isSystemAdmin: capabilities.isSystemAdmin,

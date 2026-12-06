@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { notFound, redirect } from "next/navigation";
 import {
   HolderAssetsSections,
@@ -44,7 +45,8 @@ export default async function BoardMemberAssetsPage({
     redirect(`/assets/holders/${id}`);
   }
 
-  const canManage = capabilities.can("assets.manage");
+  // Assign / return controls follow assign grants; actions re-check each asset.
+  const canManage = Boolean((await getAssetAccess())?.can("assign"));
   const loaded = await loadHolderAssets(id, organizationId, canManage);
   const redirectTo = `${boardMemberRecordHref(id)}/assets`;
 

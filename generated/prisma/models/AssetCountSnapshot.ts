@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model AssetCountSnapshot
- * Asset register counts at the start of each month (first scheduler run of
- * the month), so the Assets tiles can show the change since then. Written
- * once per organisation and month; never updated.
+ * 
  */
 export type AssetCountSnapshotModel = runtime.Types.Result.DefaultSelection<Prisma.$AssetCountSnapshotPayload>
 

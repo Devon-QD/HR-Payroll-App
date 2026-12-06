@@ -1,0 +1,372 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  addAssetGroupMember,
+  addStarterAssetSetup,
+  createAssetCategory,
+  createAssetField,
+  createAssetGroup,
+  endAssetGroupMember,
+  updateAssetCategory,
+  updateAssetField,
+  updateAssetGroup,
+  type AssetSetupFormState,
+} from "@/src/modules/assets/actions/manage-asset-setup";
+import type { AssetSetupCategory, AssetSetupGroup } from "@/src/modules/assets/data/get-asset-categories";
+import { ASSET_CATEGORIES, labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
+import {
+  ASSET_FIELD_TYPES,
+  ASSET_FIELD_TYPE_LABELS,
+  type FieldDefinition,
+} from "@/src/modules/assets/lib/asset-fields";
+import {
+  ASSET_GROUP_MEMBER_ROLES,
+  ASSET_GROUP_MEMBER_ROLE_LABELS,
+} from "@/src/modules/assets/lib/asset-groups";
+
+const initialState: AssetSetupFormState = { status: "idle", message: "" };
+
+type Option = { id: string; label: string };
+
+const selectClass = "mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
+const labelClass = "text-xs text-muted-foreground";
+
+/** Form with toast feedback; resets after a successful create. */
+function useSetupAction(
+  action: (state: AssetSetupFormState, formData: FormData) => Promise<AssetSetupFormState>,
+) {
+  const [state, formAction, pending] = useActionState(action, initialState);
+  useEffect(() => {
+    if (state.status === "error") toast.error(state.message);
+    if (state.status === "success" && state.message) toast.success(state.message);
+  }, [state]);
+  return { state, formAction, pending };
+}
+
+export function StarterSetupForm() {
+  const { formAction, pending } = useSetupAction(addStarterAssetSetup);
+  return (
+    <form action={formAction}>
+      <Button type="submit" variant="outline" disabled={pending}>
+        {pending ? "Adding…" : "Add suggested groups and categories"}
+      </Button>
+    </form>
+  );
+}
+
+export function NewGroupForm() {
+  const { formAction, pending } = useSetupAction(createAssetGroup);
+  return (
+    <form action={formAction} className="grid gap-3 sm:grid-cols-[10rem_1fr_1fr_auto] sm:items-end">
+      <label className={labelClass}>
+        Code
+        <Input name="code" required placeholder="e.g. ICT" className="mt-1 uppercase" />
+      </label>
+      <label className={labelClass}>
+        Name
+        <Input name="name" required placeholder="e.g. ICT" className="mt-1" />
+      </label>
+      <label className={labelClass}>
+        Description
+        <Input name="description" className="mt-1" />
+      </label>
+      <Button type="submit" disabled={pending}>
+        {pending ? "Adding…" : "Add group"}
+      </Button>
+    </form>
+  );
+}
+
+export function EditGroupForm({ group }: { group: AssetSetupGroup }) {
+  const { formAction, pending } = useSetupAction(updateAssetGroup);
+  return (
+    <form action={formAction} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+      <input type="hidden" name="id" value={group.id} />
+      <label className={labelClass}>
+        Name
+        <Input name="name" required defaultValue={group.name} className="mt-1" />
+      </label>
+      <label className={labelClass}>
+        Description
+        <Input name="description" defaultValue={group.description ?? ""} className="mt-1" />
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="isActive" defaultChecked={group.isActive} className="size-4" />
+        Active
+      </label>
+      <Button type="submit" size="sm" variant="outline" disabled={pending}>
+        {pending ? "Saving…" : "Save"}
+      </Button>
+    </form>
+  );
+}
+
+export function AddMemberForm({ groupId, users }: { groupId: string; users: Option[] }) {
+  const { formAction, pending } = useSetupAction(addAssetGroupMember);
+  return (
+    <form action={formAction} className="grid gap-3 sm:grid-cols-[1fr_10rem_10rem_auto] sm:items-end">
+      <input type="hidden" name="groupId" value={groupId} />
+      <label className={labelClass}>
+        Person
+        <select name="userId" required className={selectClass} defaultValue="">
+          <option value="" disabled>
+            Choose a person
+          </option>
+          {users.map((user) => (
+            <option key={user.id} value={user.id}>
+              {user.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={labelClass}>
+        As
+        <select name="memberRole" className={selectClass} defaultValue="OFFICER">
+          {ASSET_GROUP_MEMBER_ROLES.map((role) => (
+            <option key={role} value={role}>
+              {ASSET_GROUP_MEMBER_ROLE_LABELS[role]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={labelClass}>
+        Until (optional)
+        <Input type="date" name="effectiveUntil" className="mt-1" />
+      </label>
+      <Button type="submit" size="sm" disabled={pending}>
+        {pending ? "Adding…" : "Add member"}
+      </Button>
+    </form>
+  );
+}
+
+export function EndMemberForm({ memberId }: { memberId: string }) {
+  const { formAction, pending } = useSetupAction(endAssetGroupMember);
+  return (
+    <form action={formAction} className="flex items-center gap-2">
+      <input type="hidden" name="memberId" value={memberId} />
+      <Input
+        name="reason"
+        required
+        minLength={3}
+        placeholder="Reason"
+        aria-label="Reason for ending the membership"
+        className="h-8 w-32"
+      />
+      <Button type="submit" size="sm" variant="outline" disabled={pending}>
+        {pending ? "Ending…" : "End"}
+      </Button>
+    </form>
+  );
+}
+
+function CategoryFields({
+  category,
+  categories,
+  groups,
+}: {
+  category?: AssetSetupCategory;
+  categories: AssetSetupCategory[];
+  groups: Option[];
+}) {
+  return (
+    <>
+      <label className={labelClass}>
+        Name
+        <Input name="name" required defaultValue={category?.name ?? ""} className="mt-1" />
+      </label>
+      <label className={labelClass}>
+        Inside (optional)
+        <select name="parentId" className={selectClass} defaultValue={category?.parentId ?? ""}>
+          <option value="">Top level</option>
+          {categories
+            .filter((c) => c.isActive && c.id !== category?.id)
+            .map((c) => (
+              <option key={c.id} value={c.id}>
+                {"  ".repeat(c.depth)}
+                {c.name}
+              </option>
+            ))}
+        </select>
+      </label>
+      <label className={labelClass}>
+        Managed by
+        <select
+          name="managementGroupId"
+          className={selectClass}
+          defaultValue={category?.groupId ?? ""}
+        >
+          <option value="">{category?.parentId ? "Same as the parent" : "No group yet"}</option>
+          {groups.map((group) => (
+            <option key={group.id} value={group.id}>
+              {group.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={`${labelClass} sm:col-span-2`}>
+        Description
+        <Input name="description" defaultValue={category?.description ?? ""} className="mt-1" />
+      </label>
+    </>
+  );
+}
+
+export function NewCategoryForm({
+  categories,
+  groups,
+}: {
+  categories: AssetSetupCategory[];
+  groups: Option[];
+}) {
+  const { formAction, pending } = useSetupAction(createAssetCategory);
+  const usedLegacy = new Set(categories.map((c) => c.legacyCategory).filter(Boolean));
+  return (
+    <form action={formAction} className="grid gap-3 sm:grid-cols-3 sm:items-end">
+      <label className={labelClass}>
+        Code
+        <Input name="code" required placeholder="e.g. LAPTOPS" className="mt-1 uppercase" />
+      </label>
+      <CategoryFields categories={categories} groups={groups} />
+      <label className={labelClass}>
+        Stands for built-in category (optional)
+        <select name="legacyCategory" className={selectClass} defaultValue="">
+          <option value="">None</option>
+          {ASSET_CATEGORIES.filter((code) => !usedLegacy.has(code)).map((code) => (
+            <option key={code} value={code}>
+              {labelAssetEnum(code)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Adding…" : "Add category"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function EditCategoryForm({
+  category,
+  categories,
+  groups,
+}: {
+  category: AssetSetupCategory;
+  categories: AssetSetupCategory[];
+  groups: Option[];
+}) {
+  const { formAction, pending } = useSetupAction(updateAssetCategory);
+  return (
+    <form action={formAction} className="grid gap-3 sm:grid-cols-3 sm:items-end">
+      <input type="hidden" name="id" value={category.id} />
+      <CategoryFields category={category} categories={categories} groups={groups} />
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="isActive" defaultChecked={category.isActive} className="size-4" />
+        Active (offered when registering)
+      </label>
+      <div>
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          {pending ? "Saving…" : "Save category"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function NewFieldForm({ categoryId }: { categoryId: string }) {
+  const { formAction, pending } = useSetupAction(createAssetField);
+  const [fieldType, setFieldType] = useState("TEXT");
+  return (
+    <form action={formAction} className="grid gap-3 sm:grid-cols-4 sm:items-end">
+      <input type="hidden" name="categoryDefinitionId" value={categoryId} />
+      <label className={labelClass}>
+        Label
+        <Input name="label" required placeholder="e.g. RAM (GB)" className="mt-1" />
+      </label>
+      <label className={labelClass}>
+        Key
+        <Input name="key" required placeholder="e.g. ram_gb" className="mt-1 lowercase" />
+      </label>
+      <label className={labelClass}>
+        Type
+        <select
+          name="fieldType"
+          className={selectClass}
+          value={fieldType}
+          onChange={(event) => setFieldType(event.target.value)}
+        >
+          {ASSET_FIELD_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {ASSET_FIELD_TYPE_LABELS[type]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="required" className="size-4" />
+        Required
+      </label>
+      {fieldType === "SELECT" ? (
+        <label className={`${labelClass} sm:col-span-2`}>
+          Options (one per line)
+          <Textarea name="options" rows={3} className="mt-1" />
+        </label>
+      ) : null}
+      <label className={`${labelClass} sm:col-span-2`}>
+        Help text (optional)
+        <Input name="helpText" className="mt-1" />
+      </label>
+      <div>
+        <Button type="submit" size="sm" disabled={pending}>
+          {pending ? "Adding…" : "Add field"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function EditFieldForm({ field }: { field: FieldDefinition }) {
+  const { formAction, pending } = useSetupAction(updateAssetField);
+  return (
+    <form action={formAction} className="grid gap-3 sm:grid-cols-4 sm:items-end">
+      <input type="hidden" name="id" value={field.id} />
+      <label className={labelClass}>
+        Label
+        <Input name="label" required defaultValue={field.label} className="mt-1" />
+      </label>
+      <label className={`${labelClass} sm:col-span-2`}>
+        Help text
+        <Input name="helpText" defaultValue={field.helpText ?? ""} className="mt-1" />
+      </label>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" name="required" defaultChecked={field.required} className="size-4" />
+          Required
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" name="isActive" defaultChecked={field.isActive} className="size-4" />
+          Active
+        </label>
+      </div>
+      {field.fieldType === "SELECT" ? (
+        <label className={`${labelClass} sm:col-span-2`}>
+          Options (one per line)
+          <Textarea name="options" rows={3} defaultValue={field.options.join("\n")} className="mt-1" />
+        </label>
+      ) : null}
+      <div>
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          {pending ? "Saving…" : "Save field"}
+        </Button>
+      </div>
+    </form>
+  );
+}

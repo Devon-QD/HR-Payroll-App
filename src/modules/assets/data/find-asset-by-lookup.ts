@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { assetWhereFor } from "@/src/modules/assets/authz/get-asset-access";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { normalizeAssetLookupQuery } from "@/src/modules/assets/lib/asset-lookup";
 
@@ -22,9 +23,12 @@ export const findAssetByLookupQuery = cache(async function findAssetByLookupQuer
 
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return null;
+  // Out-of-scope assets resolve as "not found" — a scan reveals nothing.
+  const scope = await assetWhereFor("view");
 
   const byTag = await prisma.asset.findFirst({
     where: {
+      AND: [scope],
       organizationId,
       archivedAt: null,
       assetTag: { equals: q, mode: "insensitive" },
@@ -36,6 +40,7 @@ export const findAssetByLookupQuery = cache(async function findAssetByLookupQuer
 
   return prisma.asset.findFirst({
     where: {
+      AND: [scope],
       organizationId,
       archivedAt: null,
       assetNumber: { equals: q, mode: "insensitive" },

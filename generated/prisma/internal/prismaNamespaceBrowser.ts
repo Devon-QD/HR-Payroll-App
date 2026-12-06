@@ -73,6 +73,8 @@ export const ModelName = {
   NumberingSequence: 'NumberingSequence',
   ModuleStatus: 'ModuleStatus',
   Department: 'Department',
+  DepartmentName: 'DepartmentName',
+  DepartmentAssetRole: 'DepartmentAssetRole',
   Position: 'Position',
   Employee: 'Employee',
   LeaveWorkflowProfile: 'LeaveWorkflowProfile',
@@ -194,6 +196,7 @@ export const ModelName = {
   EmployeeChangeRequest: 'EmployeeChangeRequest',
   RecordDraft: 'RecordDraft',
   RecordComment: 'RecordComment',
+  AssetAccessGrant: 'AssetAccessGrant',
   AssetCountSnapshot: 'AssetCountSnapshot',
   SystemHealthCheck: 'SystemHealthCheck',
   Policy: 'Policy',
@@ -207,7 +210,14 @@ export const ModelName = {
   AppraisalTemplateSection: 'AppraisalTemplateSection',
   AppraisalTemplateQuestion: 'AppraisalTemplateQuestion',
   AppraisalRound: 'AppraisalRound',
-  PositionJobDescriptionFile: 'PositionJobDescriptionFile'
+  PositionJobDescriptionFile: 'PositionJobDescriptionFile',
+  AssetManagementGroup: 'AssetManagementGroup',
+  AssetGroupMember: 'AssetGroupMember',
+  AssetCategoryDefinition: 'AssetCategoryDefinition',
+  AssetFieldDefinition: 'AssetFieldDefinition',
+  LocationName: 'LocationName',
+  LocationAlias: 'LocationAlias',
+  LocationRedirect: 'LocationRedirect'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -455,7 +465,9 @@ export const LocationScalarFieldEnum = {
   effectiveFrom: 'effectiveFrom',
   effectiveUntil: 'effectiveUntil',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  parentId: 'parentId',
+  kind: 'kind'
 } as const
 
 export type LocationScalarFieldEnum = (typeof LocationScalarFieldEnum)[keyof typeof LocationScalarFieldEnum]
@@ -593,11 +605,50 @@ export const DepartmentScalarFieldEnum = {
   code: 'code',
   description: 'description',
   isActive: 'isActive',
+  parentId: 'parentId',
+  kind: 'kind',
+  costCentre: 'costCentre',
+  budgetRef: 'budgetRef',
+  managerPositionId: 'managerPositionId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof typeof DepartmentScalarFieldEnum]
+
+
+export const DepartmentNameScalarFieldEnum = {
+  id: 'id',
+  departmentId: 'departmentId',
+  name: 'name',
+  code: 'code',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  reason: 'reason',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type DepartmentNameScalarFieldEnum = (typeof DepartmentNameScalarFieldEnum)[keyof typeof DepartmentNameScalarFieldEnum]
+
+
+export const DepartmentAssetRoleScalarFieldEnum = {
+  id: 'id',
+  departmentId: 'departmentId',
+  employeeId: 'employeeId',
+  role: 'role',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  note: 'note',
+  createdByUserId: 'createdByUserId',
+  endedAt: 'endedAt',
+  endedByUserId: 'endedByUserId',
+  endReason: 'endReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DepartmentAssetRoleScalarFieldEnum = (typeof DepartmentAssetRoleScalarFieldEnum)[keyof typeof DepartmentAssetRoleScalarFieldEnum]
 
 
 export const PositionScalarFieldEnum = {
@@ -2627,6 +2678,9 @@ export const AssetScalarFieldEnum = {
   assignedEmployeeId: 'assignedEmployeeId',
   locationId: 'locationId',
   parentAssetId: 'parentAssetId',
+  categoryDefinitionId: 'categoryDefinitionId',
+  attributes: 'attributes',
+  responsibleDepartmentId: 'responsibleDepartmentId',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3284,6 +3338,33 @@ export const RecordCommentScalarFieldEnum = {
 export type RecordCommentScalarFieldEnum = (typeof RecordCommentScalarFieldEnum)[keyof typeof RecordCommentScalarFieldEnum]
 
 
+export const AssetAccessGrantScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  roleId: 'roleId',
+  memberGroupId: 'memberGroupId',
+  actions: 'actions',
+  organisationWide: 'organisationWide',
+  categoryCodes: 'categoryCodes',
+  locationIds: 'locationIds',
+  managementGroupIds: 'managementGroupIds',
+  departmentIds: 'departmentIds',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  reason: 'reason',
+  delegatedFromGrantId: 'delegatedFromGrantId',
+  createdByUserId: 'createdByUserId',
+  revokedAt: 'revokedAt',
+  revokedByUserId: 'revokedByUserId',
+  revokeReason: 'revokeReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetAccessGrantScalarFieldEnum = (typeof AssetAccessGrantScalarFieldEnum)[keyof typeof AssetAccessGrantScalarFieldEnum]
+
+
 export const AssetCountSnapshotScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -3538,6 +3619,115 @@ export const PositionJobDescriptionFileScalarFieldEnum = {
 } as const
 
 export type PositionJobDescriptionFileScalarFieldEnum = (typeof PositionJobDescriptionFileScalarFieldEnum)[keyof typeof PositionJobDescriptionFileScalarFieldEnum]
+
+
+export const AssetManagementGroupScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetManagementGroupScalarFieldEnum = (typeof AssetManagementGroupScalarFieldEnum)[keyof typeof AssetManagementGroupScalarFieldEnum]
+
+
+export const AssetGroupMemberScalarFieldEnum = {
+  id: 'id',
+  groupId: 'groupId',
+  userId: 'userId',
+  memberRole: 'memberRole',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  createdByUserId: 'createdByUserId',
+  endedAt: 'endedAt',
+  endedByUserId: 'endedByUserId',
+  endReason: 'endReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetGroupMemberScalarFieldEnum = (typeof AssetGroupMemberScalarFieldEnum)[keyof typeof AssetGroupMemberScalarFieldEnum]
+
+
+export const AssetCategoryDefinitionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  parentId: 'parentId',
+  managementGroupId: 'managementGroupId',
+  legacyCategory: 'legacyCategory',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetCategoryDefinitionScalarFieldEnum = (typeof AssetCategoryDefinitionScalarFieldEnum)[keyof typeof AssetCategoryDefinitionScalarFieldEnum]
+
+
+export const AssetFieldDefinitionScalarFieldEnum = {
+  id: 'id',
+  categoryDefinitionId: 'categoryDefinitionId',
+  key: 'key',
+  label: 'label',
+  fieldType: 'fieldType',
+  required: 'required',
+  options: 'options',
+  helpText: 'helpText',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetFieldDefinitionScalarFieldEnum = (typeof AssetFieldDefinitionScalarFieldEnum)[keyof typeof AssetFieldDefinitionScalarFieldEnum]
+
+
+export const LocationNameScalarFieldEnum = {
+  id: 'id',
+  locationId: 'locationId',
+  name: 'name',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  reason: 'reason',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type LocationNameScalarFieldEnum = (typeof LocationNameScalarFieldEnum)[keyof typeof LocationNameScalarFieldEnum]
+
+
+export const LocationAliasScalarFieldEnum = {
+  id: 'id',
+  locationId: 'locationId',
+  alias: 'alias',
+  normalized: 'normalized',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type LocationAliasScalarFieldEnum = (typeof LocationAliasScalarFieldEnum)[keyof typeof LocationAliasScalarFieldEnum]
+
+
+export const LocationRedirectScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  fromLocationId: 'fromLocationId',
+  toLocationId: 'toLocationId',
+  reason: 'reason',
+  summary: 'summary',
+  mergedByUserId: 'mergedByUserId',
+  mergedAt: 'mergedAt'
+} as const
+
+export type LocationRedirectScalarFieldEnum = (typeof LocationRedirectScalarFieldEnum)[keyof typeof LocationRedirectScalarFieldEnum]
 
 
 export const SortOrder = {

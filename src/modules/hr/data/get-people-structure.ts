@@ -105,6 +105,17 @@ export type DepartmentProfileRecord = {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  /** Hierarchy (asset platform slice 1d). */
+  parentId: string | null;
+  kind: string | null;
+  costCentre: string | null;
+  budgetRef: string | null;
+  managerPositionId: string | null;
+  parent: { id: string; name: string } | null;
+  managerPosition: { id: string; title: string } | null;
+  children: { id: string; name: string; isActive: boolean }[];
+  /** Earlier names and codes, oldest first. */
+  names: { id: string; name: string; code: string | null; effectiveFrom: string; effectiveUntil: string | null }[];
   positions: {
     id: string;
     title: string;
@@ -138,6 +149,18 @@ export async function getDepartmentProfile(
       isActive: true,
       createdAt: true,
       updatedAt: true,
+      parentId: true,
+      kind: true,
+      costCentre: true,
+      budgetRef: true,
+      managerPositionId: true,
+      parent: { select: { id: true, name: true } },
+      managerPosition: { select: { id: true, title: true } },
+      children: { orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } },
+      names: {
+        orderBy: { effectiveFrom: "asc" },
+        select: { id: true, name: true, code: true, effectiveFrom: true, effectiveUntil: true },
+      },
       positions: {
         orderBy: {
           title: "asc",
@@ -194,6 +217,21 @@ export async function getDepartmentProfile(
     isActive: department.isActive,
     createdAt: department.createdAt.toISOString(),
     updatedAt: department.updatedAt.toISOString(),
+    parentId: department.parentId,
+    kind: department.kind,
+    costCentre: department.costCentre,
+    budgetRef: department.budgetRef,
+    managerPositionId: department.managerPositionId,
+    parent: department.parent,
+    managerPosition: department.managerPosition,
+    children: department.children,
+    names: department.names.map((n) => ({
+      id: n.id,
+      name: n.name,
+      code: n.code,
+      effectiveFrom: n.effectiveFrom.toISOString(),
+      effectiveUntil: n.effectiveUntil?.toISOString() ?? null,
+    })),
     positions: department.positions.map((position) => ({
       id: position.id,
       title: position.title,
