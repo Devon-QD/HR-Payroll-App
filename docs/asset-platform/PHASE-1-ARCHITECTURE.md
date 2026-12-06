@@ -492,3 +492,42 @@ Retiring needs the place empty of assets and active sub-places.
 **Not yet:** functional spaces and the relocation programme (slice 2d); "as of" location names in reports
 (the rule exists — `locationNameAsOf` — reports adopt it with Phase 3); register search by location name;
 location requests from people without `manage_locations`.
+
+## 14. Slice 1d — as built
+
+**Schema** (migration `20261225090000_department_tree_and_asset_roles`, additive only): `hr.departments`
+gains nullable `parentId`, `kind` (DIVISION / DEPARTMENT / UNIT / SECTION / TEAM), `costCentre`, `budgetRef`
+and `managerPositionId` (a position, so it survives a change of holder); new tables `department_names`
+(name and code history) and `department_asset_roles` (CUSTODIAN / ALTERNATE / ASSET_OFFICER /
+TECH_AUTHORITY → employee, effective-dated; ending keeps the row). `assets.assets` gains nullable
+`responsibleDepartmentId`; `asset_access_grants` gains `departmentIds`. No existing row is written: today's
+departments stay top-level and unclassified, and assets have no responsible department until one is set
+(backfill is slice 1e).
+
+**Where it is kept:** the tree belongs to HR. People › Organization's department form gains a Structure
+section (sits inside, type, cost centre, budget reference, head position). A form that does not send those
+fields (an inline "new department") leaves them unchanged. Renaming or recoding a department writes history
+(the first change also records the name it had since it was created); the department keeps its id, so
+employees, positions, assets and grants stay attached. Deleting a department in HR is now refused while it
+has sub-departments, assets, custodian history or access grants that name it (and the database refuses the
+first three as well); the existing delete behaviour is otherwise unchanged.
+
+**Access:** a grant may be limited to responsible departments; a department covers its sub-departments in
+both the compiled filter and the per-asset check, ANDed with category, group and location. A grant limited
+to departments never matches an asset with no responsible department. Changing an asset's department needs
+`edit` on both the old and the new department; delegations may name a unit inside the parent grant's
+division.
+
+**Assets:** the registration and edit forms have a responsible department picker (full paths; an inactive
+department may stay on the asset that has it). Drafts carry it through review and approval. The asset page
+shows it under Quick facts.
+
+**Screens:** `/assets/departments` (tree with current roles; a unit without its own custodian shows the one
+it inherits from above; asset counts for whole-register viewers) and `/assets/departments/[id]` (roles over
+time, sub-departments, names over time, assets of it and its sub-departments within the viewer's scope).
+Adding and ending roles needs organisation-wide `manage_permissions`, as for management group members. One
+current custodian per department; alternates and officers may be several.
+
+**Not yet:** roles do not grant access by themselves (grants still do); custodian sign-off on transfers and
+disposals arrives with movements (slice 2c); "as of" department names in reports (Phase 3); merging
+duplicate departments.

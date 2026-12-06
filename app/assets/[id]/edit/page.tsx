@@ -7,6 +7,7 @@ import {
 } from "@/src/modules/assets/data/get-assets";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { AssetForm } from "@/src/modules/assets/components/asset-form";
+import { getDepartmentOptions } from "@/src/modules/assets/data/get-departments";
 import { getRegistrationCategories } from "@/src/modules/assets/data/get-asset-categories";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
@@ -39,10 +40,10 @@ export default async function EditAssetPage({
   if (!asset) {
     notFound();
   }
-  const categories = await getRegistrationCategories(
-    access.organizationId,
-    asset.categoryDefinitionId,
-  );
+  const [categories, departments] = await Promise.all([
+    getRegistrationCategories(access.organizationId, asset.categoryDefinitionId),
+    getDepartmentOptions(access.organizationId, asset.responsibleDepartmentId),
+  ]);
 
   return (
     <>
@@ -52,6 +53,7 @@ export default async function EditAssetPage({
         locations={locations}
         canEditCost={access.canOn("edit_financial", asset)}
         categories={categories}
+        departments={departments}
       />
     </>
   );

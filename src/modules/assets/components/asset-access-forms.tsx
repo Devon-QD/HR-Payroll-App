@@ -130,7 +130,7 @@ export function GiveAssetAccessForm({
           Every asset in the organisation
         </label>
         {organisationWide ? null : (
-          <div className={`grid gap-4 ${options.groups.length > 0 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {options.groups.length > 0 ? (
               <div className="grid content-start gap-1.5">
                 <span className="text-xs text-muted-foreground">
@@ -167,6 +167,23 @@ export function GiveAssetAccessForm({
                     <label key={location.id} className="flex items-center gap-2 py-0.5 text-sm">
                       <input type="checkbox" name="locationIds" value={location.id} className="size-4" />
                       {location.label}
+                    </label>
+                  ))
+                )}
+              </div>
+            </div>
+            <div className="grid content-start gap-1.5">
+              <span className="text-xs text-muted-foreground">
+                Responsible departments, with their sub-departments (none ticked = any department)
+              </span>
+              <div className="max-h-48 overflow-y-auto rounded-md border border-border/70 p-2">
+                {options.departments.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No departments set up.</p>
+                ) : (
+                  options.departments.map((department) => (
+                    <label key={department.id} className="flex items-center gap-2 py-0.5 text-sm">
+                      <input type="checkbox" name="departmentIds" value={department.id} className="size-4" />
+                      {department.label}
                     </label>
                   ))
                 )}

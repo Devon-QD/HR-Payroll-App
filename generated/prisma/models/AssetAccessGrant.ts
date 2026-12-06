@@ -81,6 +81,7 @@ export type AssetAccessGrantCountAggregateOutputType = {
   categoryCodes: number
   locationIds: number
   managementGroupIds: number
+  departmentIds: number
   effectiveFrom: number
   effectiveUntil: number
   reason: number
@@ -144,6 +145,7 @@ export type AssetAccessGrantCountAggregateInputType = {
   categoryCodes?: true
   locationIds?: true
   managementGroupIds?: true
+  departmentIds?: true
   effectiveFrom?: true
   effectiveUntil?: true
   reason?: true
@@ -240,6 +242,7 @@ export type AssetAccessGrantGroupByOutputType = {
   categoryCodes: string[]
   locationIds: string[]
   managementGroupIds: string[]
+  departmentIds: string[]
   effectiveFrom: Date
   effectiveUntil: Date | null
   reason: string | null
@@ -284,6 +287,7 @@ export type AssetAccessGrantWhereInput = {
   categoryCodes?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   locationIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   managementGroupIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
+  departmentIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   effectiveFrom?: Prisma.DateTimeFilter<"AssetAccessGrant"> | Date | string
   effectiveUntil?: Prisma.DateTimeNullableFilter<"AssetAccessGrant"> | Date | string | null
   reason?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
@@ -313,6 +317,7 @@ export type AssetAccessGrantOrderByWithRelationInput = {
   categoryCodes?: Prisma.SortOrder
   locationIds?: Prisma.SortOrder
   managementGroupIds?: Prisma.SortOrder
+  departmentIds?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -345,6 +350,7 @@ export type AssetAccessGrantWhereUniqueInput = Prisma.AtLeast<{
   categoryCodes?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   locationIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   managementGroupIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
+  departmentIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   effectiveFrom?: Prisma.DateTimeFilter<"AssetAccessGrant"> | Date | string
   effectiveUntil?: Prisma.DateTimeNullableFilter<"AssetAccessGrant"> | Date | string | null
   reason?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
@@ -374,6 +380,7 @@ export type AssetAccessGrantOrderByWithAggregationInput = {
   categoryCodes?: Prisma.SortOrder
   locationIds?: Prisma.SortOrder
   managementGroupIds?: Prisma.SortOrder
+  departmentIds?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -403,6 +410,7 @@ export type AssetAccessGrantScalarWhereWithAggregatesInput = {
   categoryCodes?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   locationIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   managementGroupIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
+  departmentIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   effectiveFrom?: Prisma.DateTimeWithAggregatesFilter<"AssetAccessGrant"> | Date | string
   effectiveUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"AssetAccessGrant"> | Date | string | null
   reason?: Prisma.StringNullableWithAggregatesFilter<"AssetAccessGrant"> | string | null
@@ -422,6 +430,7 @@ export type AssetAccessGrantCreateInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -450,6 +459,7 @@ export type AssetAccessGrantUncheckedCreateInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -470,6 +480,7 @@ export type AssetAccessGrantUpdateInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -498,6 +509,7 @@ export type AssetAccessGrantUncheckedUpdateInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -522,6 +534,7 @@ export type AssetAccessGrantCreateManyInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -541,6 +554,7 @@ export type AssetAccessGrantUpdateManyMutationInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -563,6 +577,7 @@ export type AssetAccessGrantUncheckedUpdateManyInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -601,6 +616,7 @@ export type AssetAccessGrantCountOrderByAggregateInput = {
   categoryCodes?: Prisma.SortOrder
   locationIds?: Prisma.SortOrder
   managementGroupIds?: Prisma.SortOrder
+  departmentIds?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveUntil?: Prisma.SortOrder
   reason?: Prisma.SortOrder
@@ -793,6 +809,10 @@ export type AssetAccessGrantCreatemanagementGroupIdsInput = {
   set: string[]
 }
 
+export type AssetAccessGrantCreatedepartmentIdsInput = {
+  set: string[]
+}
+
 export type AssetAccessGrantCreateNestedOneWithoutDelegationsInput = {
   create?: Prisma.XOR<Prisma.AssetAccessGrantCreateWithoutDelegationsInput, Prisma.AssetAccessGrantUncheckedCreateWithoutDelegationsInput>
   connectOrCreate?: Prisma.AssetAccessGrantCreateOrConnectWithoutDelegationsInput
@@ -829,6 +849,11 @@ export type AssetAccessGrantUpdatelocationIdsInput = {
 }
 
 export type AssetAccessGrantUpdatemanagementGroupIdsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type AssetAccessGrantUpdatedepartmentIdsInput = {
   set?: string[]
   push?: string | string[]
 }
@@ -920,6 +945,7 @@ export type AssetAccessGrantCreateWithoutOrganizationInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -946,6 +972,7 @@ export type AssetAccessGrantUncheckedCreateWithoutOrganizationInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -999,6 +1026,7 @@ export type AssetAccessGrantScalarWhereInput = {
   categoryCodes?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   locationIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   managementGroupIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
+  departmentIds?: Prisma.StringNullableListFilter<"AssetAccessGrant">
   effectiveFrom?: Prisma.DateTimeFilter<"AssetAccessGrant"> | Date | string
   effectiveUntil?: Prisma.DateTimeNullableFilter<"AssetAccessGrant"> | Date | string | null
   reason?: Prisma.StringNullableFilter<"AssetAccessGrant"> | string | null
@@ -1018,6 +1046,7 @@ export type AssetAccessGrantCreateWithoutUserInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1044,6 +1073,7 @@ export type AssetAccessGrantUncheckedCreateWithoutUserInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1090,6 +1120,7 @@ export type AssetAccessGrantCreateWithoutRoleInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1116,6 +1147,7 @@ export type AssetAccessGrantUncheckedCreateWithoutRoleInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1162,6 +1194,7 @@ export type AssetAccessGrantCreateWithoutDelegationsInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1189,6 +1222,7 @@ export type AssetAccessGrantUncheckedCreateWithoutDelegationsInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1213,6 +1247,7 @@ export type AssetAccessGrantCreateWithoutDelegatedFromInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1240,6 +1275,7 @@ export type AssetAccessGrantUncheckedCreateWithoutDelegatedFromInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1280,6 +1316,7 @@ export type AssetAccessGrantUpdateWithoutDelegationsInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1307,6 +1344,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutDelegationsInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1342,6 +1380,7 @@ export type AssetAccessGrantCreateWithoutMemberGroupInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1368,6 +1407,7 @@ export type AssetAccessGrantUncheckedCreateWithoutMemberGroupInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1417,6 +1457,7 @@ export type AssetAccessGrantCreateManyOrganizationInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1436,6 +1477,7 @@ export type AssetAccessGrantUpdateWithoutOrganizationInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1462,6 +1504,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutOrganizationInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1485,6 +1528,7 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutOrganizationInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1507,6 +1551,7 @@ export type AssetAccessGrantCreateManyUserInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1526,6 +1571,7 @@ export type AssetAccessGrantUpdateWithoutUserInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1552,6 +1598,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutUserInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1575,6 +1622,7 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutUserInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1597,6 +1645,7 @@ export type AssetAccessGrantCreateManyRoleInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1616,6 +1665,7 @@ export type AssetAccessGrantUpdateWithoutRoleInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1642,6 +1692,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutRoleInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1665,6 +1716,7 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutRoleInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1688,6 +1740,7 @@ export type AssetAccessGrantCreateManyDelegatedFromInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1706,6 +1759,7 @@ export type AssetAccessGrantUpdateWithoutDelegatedFromInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1733,6 +1787,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutDelegatedFromInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1756,6 +1811,7 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutDelegatedFromInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1777,6 +1833,7 @@ export type AssetAccessGrantCreateManyMemberGroupInput = {
   categoryCodes?: Prisma.AssetAccessGrantCreatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantCreatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantCreatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantCreatedepartmentIdsInput | string[]
   effectiveFrom?: Date | string
   effectiveUntil?: Date | string | null
   reason?: string | null
@@ -1796,6 +1853,7 @@ export type AssetAccessGrantUpdateWithoutMemberGroupInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1822,6 +1880,7 @@ export type AssetAccessGrantUncheckedUpdateWithoutMemberGroupInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1845,6 +1904,7 @@ export type AssetAccessGrantUncheckedUpdateManyWithoutMemberGroupInput = {
   categoryCodes?: Prisma.AssetAccessGrantUpdatecategoryCodesInput | string[]
   locationIds?: Prisma.AssetAccessGrantUpdatelocationIdsInput | string[]
   managementGroupIds?: Prisma.AssetAccessGrantUpdatemanagementGroupIdsInput | string[]
+  departmentIds?: Prisma.AssetAccessGrantUpdatedepartmentIdsInput | string[]
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1899,6 +1959,7 @@ export type AssetAccessGrantSelect<ExtArgs extends runtime.Types.Extensions.Inte
   categoryCodes?: boolean
   locationIds?: boolean
   managementGroupIds?: boolean
+  departmentIds?: boolean
   effectiveFrom?: boolean
   effectiveUntil?: boolean
   reason?: boolean
@@ -1929,6 +1990,7 @@ export type AssetAccessGrantSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   categoryCodes?: boolean
   locationIds?: boolean
   managementGroupIds?: boolean
+  departmentIds?: boolean
   effectiveFrom?: boolean
   effectiveUntil?: boolean
   reason?: boolean
@@ -1957,6 +2019,7 @@ export type AssetAccessGrantSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   categoryCodes?: boolean
   locationIds?: boolean
   managementGroupIds?: boolean
+  departmentIds?: boolean
   effectiveFrom?: boolean
   effectiveUntil?: boolean
   reason?: boolean
@@ -1985,6 +2048,7 @@ export type AssetAccessGrantSelectScalar = {
   categoryCodes?: boolean
   locationIds?: boolean
   managementGroupIds?: boolean
+  departmentIds?: boolean
   effectiveFrom?: boolean
   effectiveUntil?: boolean
   reason?: boolean
@@ -1997,7 +2061,7 @@ export type AssetAccessGrantSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AssetAccessGrantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "userId" | "roleId" | "memberGroupId" | "actions" | "organisationWide" | "categoryCodes" | "locationIds" | "managementGroupIds" | "effectiveFrom" | "effectiveUntil" | "reason" | "delegatedFromGrantId" | "createdByUserId" | "revokedAt" | "revokedByUserId" | "revokeReason" | "createdAt" | "updatedAt", ExtArgs["result"]["assetAccessGrant"]>
+export type AssetAccessGrantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "userId" | "roleId" | "memberGroupId" | "actions" | "organisationWide" | "categoryCodes" | "locationIds" | "managementGroupIds" | "departmentIds" | "effectiveFrom" | "effectiveUntil" | "reason" | "delegatedFromGrantId" | "createdByUserId" | "revokedAt" | "revokedByUserId" | "revokeReason" | "createdAt" | "updatedAt", ExtArgs["result"]["assetAccessGrant"]>
 export type AssetAccessGrantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.AssetAccessGrant$userArgs<ExtArgs>
@@ -2066,6 +2130,11 @@ export type $AssetAccessGrantPayload<ExtArgs extends runtime.Types.Extensions.In
      * category definition (or, before it has one, its legacy category).
      */
     managementGroupIds: string[]
+    /**
+     * Responsible department ids (slice 1d). Empty = any; a department covers
+     * its sub-departments; non-empty never matches an asset with no department.
+     */
+    departmentIds: string[]
     effectiveFrom: Date
     effectiveUntil: Date | null
     reason: string | null
@@ -2518,6 +2587,7 @@ export interface AssetAccessGrantFieldRefs {
   readonly categoryCodes: Prisma.FieldRef<"AssetAccessGrant", 'String[]'>
   readonly locationIds: Prisma.FieldRef<"AssetAccessGrant", 'String[]'>
   readonly managementGroupIds: Prisma.FieldRef<"AssetAccessGrant", 'String[]'>
+  readonly departmentIds: Prisma.FieldRef<"AssetAccessGrant", 'String[]'>
   readonly effectiveFrom: Prisma.FieldRef<"AssetAccessGrant", 'DateTime'>
   readonly effectiveUntil: Prisma.FieldRef<"AssetAccessGrant", 'DateTime'>
   readonly reason: Prisma.FieldRef<"AssetAccessGrant", 'String'>

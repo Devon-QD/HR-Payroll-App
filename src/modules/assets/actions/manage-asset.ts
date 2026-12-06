@@ -236,6 +236,25 @@ async function resolveAssetCategory(
   };
 }
 
+/**
+ * The responsible department on the form. A form without the field (an old
+ * draft) keeps what the asset has; an inactive department may stay on the
+ * asset that has it but is not offered for new choices.
+ */
+async function resolveResponsibleDepartment(
+  organizationId: string,
+  formData: FormData,
+  existingId: string | null,
+): Promise<{ ok: true; departmentId: string | null } | { ok: false; message: string }> {
+  if (!formData.has("responsibleDepartmentId")) return { ok: true, departmentId: existingId };
+  const chosen = textValue(formData, "responsibleDepartmentId") || null;
+  if (!chosen || chosen === existingId) return { ok: true, departmentId: chosen };
+  const found = await prisma.department.count({ where: { id: chosen, organizationId, isActive: true } });
+  return found > 0
+    ? { ok: true, departmentId: chosen }
+    : { ok: false, message: "Choose a responsible department from the list." };
+}
+
 const KIT_OUT_OF_SCOPE_MESSAGE =
   "An item paired with this asset is outside your asset access. Ask an asset administrator.";
 
@@ -598,15 +617,18 @@ export async function createAsset(
     return { status: "error", message: resolved.message, fieldErrors: resolved.fieldErrors };
   }
   validation.values.category = resolved.category;
+  const department = await resolveResponsibleDepartment(organizationId, formData, null);
+  if (!department.ok) return { status: "error", message: department.message };
   const facts = {
     category: resolved.category,
     locationId: validation.values.locationId ?? null,
     categoryDefinitionId: resolved.categoryDefinitionId,
+    responsibleDepartmentId: department.departmentId,
   };
   if (!actor.access.canOn("register", facts)) {
     return {
       status: "error",
-      message: "Your asset access does not cover that category and location.",
+      message: "Your asset access does not cover that category, location and department.",
     };
   }
   // Cost needs edit_financial for where the asset will sit.
@@ -624,6 +646,7 @@ export async function createAsset(
           assetNumber,
           ...validation.values,
           categoryDefinitionId: resolved.categoryDefinitionId,
+          responsibleDepartmentId: department.departmentId,
           ...(resolved.attributes !== undefined ? { attributes: resolved.attributes } : {}),
           // Create as stock unless status already ASSIGNED — assignment is a separate action.
           assignedEmployeeId: null,
@@ -648,6 +671,7 @@ export async function createAsset(
             assetType: asset.assetType,
             serialNumber: asset.serialNumber,
             categoryDefinitionId: asset.categoryDefinitionId,
+            responsibleDepartmentId: asset.responsibleDepartmentId,
           },
           ...audit,
         },
@@ -726,6 +750,7 @@ export async function updateAsset(
       locationId: true,
       categoryDefinitionId: true,
       attributes: true,
+      responsibleDepartmentId: true,
     },
   });
 
@@ -743,18 +768,26 @@ export async function updateAsset(
     return { status: "error", message: resolved.message, fieldErrors: resolved.fieldErrors };
   }
   validation.values.category = resolved.category;
+  const department = await resolveResponsibleDepartment(
+    organizationId,
+    formData,
+    existing.responsibleDepartmentId,
+  );
+  if (!department.ok) return { status: "error", message: department.message };
 
-  // Rule 5: moving an asset to another category or location needs edit on
-  // both sides, so nobody can move an asset into (or out of) their reach.
+  // Rule 5: moving an asset to another category, location or department
+  // needs edit on both sides, so nobody can move an asset into (or out of)
+  // their reach.
   const nextFacts = {
     category: resolved.category,
     locationId: validation.values.locationId ?? null,
     categoryDefinitionId: resolved.categoryDefinitionId,
+    responsibleDepartmentId: department.departmentId,
   };
   if (!actor.access.canMove("edit", existing, nextFacts)) {
     return {
       status: "error",
-      message: "Your asset access does not cover the new category, group or location.",
+      message: "Your asset access does not cover the new category, group, location or department.",
     };
   }
   // Without edit_financial the cost field is hidden; keep the stored value.
@@ -778,6 +811,7 @@ export async function updateAsset(
     ...nonFinancial,
     ...(keepCost ? {} : { purchaseCost, currencyCode }),
     categoryDefinitionId: resolved.categoryDefinitionId,
+    responsibleDepartmentId: department.departmentId,
     ...(resolved.attributes !== undefined ? { attributes: resolved.attributes } : {}),
     status: nextStatus,
     assignedEmployeeId: existing.assignedEmployeeId,
@@ -810,10 +844,17 @@ export async function updateAsset(
           entityType: "Asset",
           entityId: id,
           description: `Updated asset ${existing.assetNumber}.`,
-          ...(existing.categoryDefinitionId !== resolved.categoryDefinitionId
+          ...(existing.categoryDefinitionId !== resolved.categoryDefinitionId ||
+          existing.responsibleDepartmentId !== department.departmentId
             ? {
-                oldValues: { categoryDefinitionId: existing.categoryDefinitionId },
-                newValues: { categoryDefinitionId: resolved.categoryDefinitionId },
+                oldValues: {
+                  categoryDefinitionId: existing.categoryDefinitionId,
+                  responsibleDepartmentId: existing.responsibleDepartmentId,
+                },
+                newValues: {
+                  categoryDefinitionId: resolved.categoryDefinitionId,
+                  responsibleDepartmentId: department.departmentId,
+                },
               }
             : {}),
           ...audit,
@@ -925,6 +966,7 @@ export async function assignAsset(
       category: asset.category,
       locationId,
       categoryDefinitionId: asset.categoryDefinitionId,
+      responsibleDepartmentId: asset.responsibleDepartmentId,
     })
   ) {
     return {

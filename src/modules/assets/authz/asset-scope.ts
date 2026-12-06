@@ -4,13 +4,14 @@
  * Rules (docs/asset-platform/PHASE-1-ARCHITECTURE.md §6.2):
  *  1. Deny by default: no matching grant, no access (counts included).
  *  2. Within a grant, AND: the action is in the grant, and the asset's category,
- *     management group and location are all inside the grant's scope. A
- *     location covers everything inside it (a building covers its rooms).
+ *     management group, location and responsible department are all inside
+ *     the grant's scope. A location covers everything inside it (a building
+ *     covers its rooms); a department covers its sub-departments.
  *  3. Across grants, OR per action. Grants are never blended into a wider one:
  *     "furniture anywhere" + "ICT in Room 301" does not give ICT anywhere.
  *  4. A grant with empty scope lists covers everything only when it is
  *     explicitly organisation-wide; otherwise it covers nothing.
- *  5. Changing an asset's scope (category, group, location) needs the action on both
+ *  5. Changing an asset's scope (category, group, location, department) needs the action on both
  *     the before and the after, so nobody can move an asset into their reach.
  *
  * Pure: no database, no session. The server loader is `get-asset-access.ts`.
@@ -31,6 +32,8 @@ export type AssetGrant = {
   locationIds: readonly string[];
   /** Management group ids. Empty = any. */
   managementGroupIds: readonly string[];
+  /** Responsible department ids (with their sub-departments). Empty = any. */
+  departmentIds: readonly string[];
 };
 
 /** The scope-relevant facts about one asset. */
@@ -39,6 +42,8 @@ export type AssetScopeFacts = {
   locationId: string | null;
   /** Required so no caller can forget it: the group comes from it. */
   categoryDefinitionId: string | null;
+  /** Required for the same reason (slice 1d). */
+  responsibleDepartmentId: string | null;
 };
 
 /**
@@ -54,35 +59,36 @@ export type AssetGroupIndex = {
   legacyCategoryGroups: ReadonlyMap<string, string | null>;
   /** locationId → parent locationId (the physical tree, slice 1c). */
   locationParents?: ReadonlyMap<string, string | null>;
+  /** departmentId → parent departmentId (slice 1d). */
+  departmentParents?: ReadonlyMap<string, string | null>;
 };
 
 export const EMPTY_GROUP_INDEX: AssetGroupIndex = {
   definitionGroups: new Map(),
   legacyCategoryGroups: new Map(),
   locationParents: new Map(),
+  departmentParents: new Map(),
 };
 
-/** True when the location is one of `within` or inside one of them. */
-export function locationIsWithin(
-  locationId: string,
-  within: readonly string[],
-  index: AssetGroupIndex,
-): boolean {
+type Parents = ReadonlyMap<string, string | null> | undefined;
+
+/** True when `id` is one of `within` or sits under one of them. */
+function isWithin(id: string, within: readonly string[], parents: Parents): boolean {
   const wanted = new Set(within);
   const seen = new Set<string>();
-  let current: string | null | undefined = locationId;
+  let current: string | null | undefined = id;
   while (current && !seen.has(current)) {
     if (wanted.has(current)) return true;
     seen.add(current);
-    current = index.locationParents?.get(current);
+    current = parents?.get(current);
   }
   return false;
 }
 
-/** The locations and every location inside them. */
-export function expandLocationIds(ids: readonly string[], index: AssetGroupIndex): string[] {
+/** The ids and every id below them. */
+function expandIds(ids: readonly string[], parents: Parents): string[] {
   const children = new Map<string, string[]>();
-  for (const [id, parent] of index.locationParents ?? []) {
+  for (const [id, parent] of parents ?? []) {
     if (parent) children.set(parent, [...(children.get(parent) ?? []), id]);
   }
   const out = new Set<string>();
@@ -94,6 +100,26 @@ export function expandLocationIds(ids: readonly string[], index: AssetGroupIndex
     stack.push(...(children.get(next) ?? []));
   }
   return [...out];
+}
+
+/** True when the location is one of `within` or inside one of them. */
+export function locationIsWithin(locationId: string, within: readonly string[], index: AssetGroupIndex): boolean {
+  return isWithin(locationId, within, index.locationParents);
+}
+
+/** The locations and every location inside them. */
+export function expandLocationIds(ids: readonly string[], index: AssetGroupIndex): string[] {
+  return expandIds(ids, index.locationParents);
+}
+
+/** True when the department is one of `within` or a sub-department of one. */
+export function departmentIsWithin(departmentId: string, within: readonly string[], index: AssetGroupIndex): boolean {
+  return isWithin(departmentId, within, index.departmentParents);
+}
+
+/** The departments and all their sub-departments. */
+export function expandDepartmentIds(ids: readonly string[], index: AssetGroupIndex): string[] {
+  return expandIds(ids, index.departmentParents);
 }
 
 export function effectiveGroupId(asset: AssetScopeFacts, index: AssetGroupIndex): string | null {
@@ -126,7 +152,8 @@ export function grantIsUnrestricted(grant: AssetGrant): boolean {
     grant.organisationWide &&
     grant.categoryCodes.length === 0 &&
     grant.locationIds.length === 0 &&
-    grant.managementGroupIds.length === 0
+    grant.managementGroupIds.length === 0 &&
+    grant.departmentIds.length === 0
   );
 }
 
@@ -137,7 +164,8 @@ export function grantIsUsable(grant: AssetGrant): boolean {
   return (
     grant.categoryCodes.length > 0 ||
     grant.locationIds.length > 0 ||
-    grant.managementGroupIds.length > 0
+    grant.managementGroupIds.length > 0 ||
+    grant.departmentIds.length > 0
   );
 }
 
@@ -159,6 +187,14 @@ export function grantCoversAsset(
   if (grant.managementGroupIds.length > 0) {
     const groupId = effectiveGroupId(asset, index);
     if (!groupId || !grant.managementGroupIds.includes(groupId)) return false;
+  }
+  if (grant.departmentIds.length > 0) {
+    if (
+      !asset.responsibleDepartmentId ||
+      !departmentIsWithin(asset.responsibleDepartmentId, grant.departmentIds, index)
+    ) {
+      return false;
+    }
   }
   return true;
 }
@@ -218,6 +254,9 @@ function grantWhere(grant: AssetGrant, index: AssetGroupIndex): Prisma.AssetWher
     // Groups with no categories yet hold no assets.
     if (!inGroups) return null;
     conditions.push(inGroups);
+  }
+  if (grant.departmentIds.length > 0) {
+    conditions.push({ responsibleDepartmentId: { in: expandDepartmentIds(grant.departmentIds, index) } });
   }
   if (conditions.length === 0) return null;
   return conditions.length === 1 ? conditions[0] : { AND: conditions };
@@ -300,6 +339,10 @@ export function grantIsWithin(
     (parent.locationIds.length === 0 ||
       (child.locationIds.length > 0 &&
         child.locationIds.every((id) => locationIsWithin(id, parent.locationIds, index)))) &&
-    narrows(child.managementGroupIds, parent.managementGroupIds)
+    narrows(child.managementGroupIds, parent.managementGroupIds) &&
+    // A sub-department of the parent's department is narrower, too.
+    (parent.departmentIds.length === 0 ||
+      (child.departmentIds.length > 0 &&
+        child.departmentIds.every((id) => departmentIsWithin(id, parent.departmentIds, index))))
   );
 }

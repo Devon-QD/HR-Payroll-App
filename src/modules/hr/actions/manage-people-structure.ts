@@ -9,6 +9,10 @@ import { parsePositionSystemRoleCode } from "@/src/modules/auth/lib/position-sys
 import { syncEmployeeAccessRoles } from "@/src/modules/auth/services/provision-employee-user";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import {
+  parseDepartmentStructure,
+  recordDepartmentRename,
+} from "@/src/modules/hr/lib/department-structure";
 
 export type StructureFormState = {
   status: "idle" | "success" | "error" | "conflict";
@@ -175,6 +179,11 @@ export async function createDepartment(
       };
     }
 
+    const structure = await parseDepartmentStructure(formData, organization.id, null);
+    if (!structure.ok) {
+      return { status: "error", message: structure.message };
+    }
+
     const metadata = await getAuditRequestMetadata(formData);
 
     const department = await prisma.$transaction(async (transaction) => {
@@ -185,6 +194,7 @@ export async function createDepartment(
           code,
           description,
           isActive: true,
+          ...structure.values,
         },
       });
 
@@ -201,6 +211,11 @@ export async function createDepartment(
             code: created.code,
             description: created.description,
             isActive: created.isActive,
+            parentId: created.parentId,
+            kind: created.kind,
+            costCentre: created.costCentre,
+            budgetRef: created.budgetRef,
+            managerPositionId: created.managerPositionId,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
@@ -333,6 +348,11 @@ export async function updateDepartment(
       };
     }
 
+    const structure = await parseDepartmentStructure(formData, current.organizationId, id);
+    if (!structure.ok) {
+      return { status: "error", message: structure.message };
+    }
+
     const metadata = await getAuditRequestMetadata(formData);
 
     const result = await prisma.$transaction(async (transaction) => {
@@ -346,12 +366,22 @@ export async function updateDepartment(
           code,
           description,
           isActive,
+          ...structure.values,
         },
       });
 
       if (updateResult.count !== 1) {
         return false;
       }
+
+      // The department keeps its id; its earlier name and code stay findable.
+      await recordDepartmentRename(transaction, {
+        departmentId: id,
+        createdAt: current.createdAt,
+        before: { name: current.name, code: current.code },
+        after: { name, code },
+        userId: actor.actor.userId,
+      });
 
       const updated = await transaction.department.findUniqueOrThrow({
         where: {
@@ -372,12 +402,22 @@ export async function updateDepartment(
             code: current.code,
             description: current.description,
             isActive: current.isActive,
+            parentId: current.parentId,
+            kind: current.kind,
+            costCentre: current.costCentre,
+            budgetRef: current.budgetRef,
+            managerPositionId: current.managerPositionId,
           },
           newValues: {
             name: updated.name,
             code: updated.code,
             description: updated.description,
             isActive: updated.isActive,
+            parentId: updated.parentId,
+            kind: updated.kind,
+            costCentre: updated.costCentre,
+            budgetRef: updated.budgetRef,
+            managerPositionId: updated.managerPositionId,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,

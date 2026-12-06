@@ -419,6 +419,8 @@ export const ModelName = {
   NumberingSequence: 'NumberingSequence',
   ModuleStatus: 'ModuleStatus',
   Department: 'Department',
+  DepartmentName: 'DepartmentName',
+  DepartmentAssetRole: 'DepartmentAssetRole',
   Position: 'Position',
   Employee: 'Employee',
   LeaveWorkflowProfile: 'LeaveWorkflowProfile',
@@ -577,7 +579,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "locationName" | "locationAlias" | "locationRedirect"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "locationName" | "locationAlias" | "locationRedirect"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2206,6 +2208,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DepartmentCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DepartmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    DepartmentName: {
+      payload: Prisma.$DepartmentNamePayload<ExtArgs>
+      fields: Prisma.DepartmentNameFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DepartmentNameFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DepartmentNameFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload>
+        }
+        findFirst: {
+          args: Prisma.DepartmentNameFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DepartmentNameFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload>
+        }
+        findMany: {
+          args: Prisma.DepartmentNameFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload>[]
+        }
+        create: {
+          args: Prisma.DepartmentNameCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload>
+        }
+        createMany: {
+          args: Prisma.DepartmentNameCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DepartmentNameCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload>[]
+        }
+        delete: {
+          args: Prisma.DepartmentNameDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload>
+        }
+        update: {
+          args: Prisma.DepartmentNameUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload>
+        }
+        deleteMany: {
+          args: Prisma.DepartmentNameDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DepartmentNameUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DepartmentNameUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload>[]
+        }
+        upsert: {
+          args: Prisma.DepartmentNameUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentNamePayload>
+        }
+        aggregate: {
+          args: Prisma.DepartmentNameAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDepartmentName>
+        }
+        groupBy: {
+          args: Prisma.DepartmentNameGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepartmentNameGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DepartmentNameCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepartmentNameCountAggregateOutputType> | number
+        }
+      }
+    }
+    DepartmentAssetRole: {
+      payload: Prisma.$DepartmentAssetRolePayload<ExtArgs>
+      fields: Prisma.DepartmentAssetRoleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DepartmentAssetRoleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DepartmentAssetRoleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload>
+        }
+        findFirst: {
+          args: Prisma.DepartmentAssetRoleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DepartmentAssetRoleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload>
+        }
+        findMany: {
+          args: Prisma.DepartmentAssetRoleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload>[]
+        }
+        create: {
+          args: Prisma.DepartmentAssetRoleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload>
+        }
+        createMany: {
+          args: Prisma.DepartmentAssetRoleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DepartmentAssetRoleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload>[]
+        }
+        delete: {
+          args: Prisma.DepartmentAssetRoleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload>
+        }
+        update: {
+          args: Prisma.DepartmentAssetRoleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload>
+        }
+        deleteMany: {
+          args: Prisma.DepartmentAssetRoleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DepartmentAssetRoleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DepartmentAssetRoleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload>[]
+        }
+        upsert: {
+          args: Prisma.DepartmentAssetRoleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentAssetRolePayload>
+        }
+        aggregate: {
+          args: Prisma.DepartmentAssetRoleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDepartmentAssetRole>
+        }
+        groupBy: {
+          args: Prisma.DepartmentAssetRoleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepartmentAssetRoleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DepartmentAssetRoleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepartmentAssetRoleCountAggregateOutputType> | number
         }
       }
     }
@@ -13199,11 +13349,50 @@ export const DepartmentScalarFieldEnum = {
   code: 'code',
   description: 'description',
   isActive: 'isActive',
+  parentId: 'parentId',
+  kind: 'kind',
+  costCentre: 'costCentre',
+  budgetRef: 'budgetRef',
+  managerPositionId: 'managerPositionId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof typeof DepartmentScalarFieldEnum]
+
+
+export const DepartmentNameScalarFieldEnum = {
+  id: 'id',
+  departmentId: 'departmentId',
+  name: 'name',
+  code: 'code',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  reason: 'reason',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type DepartmentNameScalarFieldEnum = (typeof DepartmentNameScalarFieldEnum)[keyof typeof DepartmentNameScalarFieldEnum]
+
+
+export const DepartmentAssetRoleScalarFieldEnum = {
+  id: 'id',
+  departmentId: 'departmentId',
+  employeeId: 'employeeId',
+  role: 'role',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  note: 'note',
+  createdByUserId: 'createdByUserId',
+  endedAt: 'endedAt',
+  endedByUserId: 'endedByUserId',
+  endReason: 'endReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DepartmentAssetRoleScalarFieldEnum = (typeof DepartmentAssetRoleScalarFieldEnum)[keyof typeof DepartmentAssetRoleScalarFieldEnum]
 
 
 export const PositionScalarFieldEnum = {
@@ -15235,6 +15424,7 @@ export const AssetScalarFieldEnum = {
   parentAssetId: 'parentAssetId',
   categoryDefinitionId: 'categoryDefinitionId',
   attributes: 'attributes',
+  responsibleDepartmentId: 'responsibleDepartmentId',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -15903,6 +16093,7 @@ export const AssetAccessGrantScalarFieldEnum = {
   categoryCodes: 'categoryCodes',
   locationIds: 'locationIds',
   managementGroupIds: 'managementGroupIds',
+  departmentIds: 'departmentIds',
   effectiveFrom: 'effectiveFrom',
   effectiveUntil: 'effectiveUntil',
   reason: 'reason',
@@ -18630,6 +18821,8 @@ export type GlobalOmitConfig = {
   numberingSequence?: Prisma.NumberingSequenceOmit
   moduleStatus?: Prisma.ModuleStatusOmit
   department?: Prisma.DepartmentOmit
+  departmentName?: Prisma.DepartmentNameOmit
+  departmentAssetRole?: Prisma.DepartmentAssetRoleOmit
   position?: Prisma.PositionOmit
   employee?: Prisma.EmployeeOmit
   leaveWorkflowProfile?: Prisma.LeaveWorkflowProfileOmit

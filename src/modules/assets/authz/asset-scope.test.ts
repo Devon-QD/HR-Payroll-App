@@ -24,24 +24,24 @@ const FINANCE = "loc-finance";
 type TestAsset = AssetScopeFacts & { id: string };
 
 const furniture: TestAsset[] = [
-  { id: "desk", category: "FURNITURE", locationId: GM_OFFICE, categoryDefinitionId: null },
-  { id: "chair", category: "FURNITURE", locationId: GM_OFFICE, categoryDefinitionId: null },
-  { id: "visitor-1", category: "FURNITURE", locationId: GM_OFFICE, categoryDefinitionId: null },
-  { id: "visitor-2", category: "FURNITURE", locationId: GM_OFFICE, categoryDefinitionId: null },
-  { id: "cabinet", category: "FURNITURE", locationId: GM_OFFICE, categoryDefinitionId: null },
+  { id: "desk", category: "FURNITURE", locationId: GM_OFFICE, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "chair", category: "FURNITURE", locationId: GM_OFFICE, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "visitor-1", category: "FURNITURE", locationId: GM_OFFICE, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "visitor-2", category: "FURNITURE", locationId: GM_OFFICE, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "cabinet", category: "FURNITURE", locationId: GM_OFFICE, categoryDefinitionId: null, responsibleDepartmentId: null },
 ];
 const ict: TestAsset[] = [
-  { id: "desktop", category: "COMPUTER_EQUIPMENT", locationId: GM_OFFICE, categoryDefinitionId: null },
-  { id: "monitor-1", category: "COMPUTER_EQUIPMENT", locationId: GM_OFFICE, categoryDefinitionId: null },
-  { id: "monitor-2", category: "COMPUTER_EQUIPMENT", locationId: GM_OFFICE, categoryDefinitionId: null },
-  { id: "ups", category: "COMPUTER_EQUIPMENT", locationId: GM_OFFICE, categoryDefinitionId: null },
-  { id: "telephone", category: "OFFICE_EQUIPMENT", locationId: GM_OFFICE, categoryDefinitionId: null },
-  { id: "laptop", category: "COMPUTER_EQUIPMENT", locationId: null, categoryDefinitionId: null },
-  { id: "mobile", category: "MOBILE_DEVICES", locationId: null, categoryDefinitionId: null },
+  { id: "desktop", category: "COMPUTER_EQUIPMENT", locationId: GM_OFFICE, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "monitor-1", category: "COMPUTER_EQUIPMENT", locationId: GM_OFFICE, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "monitor-2", category: "COMPUTER_EQUIPMENT", locationId: GM_OFFICE, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "ups", category: "COMPUTER_EQUIPMENT", locationId: GM_OFFICE, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "telephone", category: "OFFICE_EQUIPMENT", locationId: GM_OFFICE, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "laptop", category: "COMPUTER_EQUIPMENT", locationId: null, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "mobile", category: "MOBILE_DEVICES", locationId: null, categoryDefinitionId: null, responsibleDepartmentId: null },
 ];
 const elsewhere: TestAsset[] = [
-  { id: "store-desk", category: "FURNITURE", locationId: STORE, categoryDefinitionId: null },
-  { id: "finance-printer", category: "OFFICE_EQUIPMENT", locationId: FINANCE, categoryDefinitionId: null },
+  { id: "store-desk", category: "FURNITURE", locationId: STORE, categoryDefinitionId: null, responsibleDepartmentId: null },
+  { id: "finance-printer", category: "OFFICE_EQUIPMENT", locationId: FINANCE, categoryDefinitionId: null, responsibleDepartmentId: null },
 ];
 const ALL = [...furniture, ...ict, ...elsewhere];
 
@@ -53,6 +53,7 @@ function grant(partial: Partial<AssetGrant> & Pick<AssetGrant, "actions">): Asse
     categoryCodes: [],
     locationIds: [],
     managementGroupIds: [],
+    departmentIds: [],
     ...partial,
   };
 }

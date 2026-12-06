@@ -51,17 +51,17 @@ const index: AssetGroupIndex = {
 
 type TestAsset = AssetScopeFacts & { id: string };
 const assets: TestAsset[] = [
-  { id: "laptop", category: "COMPUTER_EQUIPMENT", categoryDefinitionId: "cat-laptops", locationId: null },
-  { id: "old-desktop", category: "COMPUTER_EQUIPMENT", categoryDefinitionId: null, locationId: GM_OFFICE },
-  { id: "desk", category: "FURNITURE", categoryDefinitionId: "cat-desks", locationId: GM_OFFICE },
-  { id: "old-chair", category: "FURNITURE", categoryDefinitionId: null, locationId: GM_OFFICE },
+  { id: "laptop", category: "COMPUTER_EQUIPMENT", categoryDefinitionId: "cat-laptops", locationId: null, responsibleDepartmentId: null },
+  { id: "old-desktop", category: "COMPUTER_EQUIPMENT", categoryDefinitionId: null, locationId: GM_OFFICE, responsibleDepartmentId: null },
+  { id: "desk", category: "FURNITURE", categoryDefinitionId: "cat-desks", locationId: GM_OFFICE, responsibleDepartmentId: null },
+  { id: "old-chair", category: "FURNITURE", categoryDefinitionId: null, locationId: GM_OFFICE, responsibleDepartmentId: null },
   // Stored as OTHER, but its configured category puts it with Facilities.
-  { id: "wall-ac", category: "OTHER", categoryDefinitionId: "cat-ac", locationId: GM_OFFICE },
-  { id: "phone", category: "OFFICE_EQUIPMENT", categoryDefinitionId: null, locationId: GM_OFFICE },
-  { id: "printer", category: "OFFICE_EQUIPMENT", categoryDefinitionId: "cat-office", locationId: null },
+  { id: "wall-ac", category: "OTHER", categoryDefinitionId: "cat-ac", locationId: GM_OFFICE, responsibleDepartmentId: null },
+  { id: "phone", category: "OFFICE_EQUIPMENT", categoryDefinitionId: null, locationId: GM_OFFICE, responsibleDepartmentId: null },
+  { id: "printer", category: "OFFICE_EQUIPMENT", categoryDefinitionId: "cat-office", locationId: null, responsibleDepartmentId: null },
   // Legacy category says ICT, configured category says Furniture: the
   // configured one wins.
-  { id: "monitor-arm", category: "COMPUTER_EQUIPMENT", categoryDefinitionId: "cat-desks", locationId: null },
+  { id: "monitor-arm", category: "COMPUTER_EQUIPMENT", categoryDefinitionId: "cat-desks", locationId: null, responsibleDepartmentId: null },
 ];
 
 function grant(partial: Partial<AssetGrant> & Pick<AssetGrant, "actions">): AssetGrant {
@@ -72,6 +72,7 @@ function grant(partial: Partial<AssetGrant> & Pick<AssetGrant, "actions">): Asse
     categoryCodes: [],
     locationIds: [],
     managementGroupIds: [],
+    departmentIds: [],
     ...partial,
   };
 }
@@ -206,6 +207,7 @@ describe("delegation and validation with groups", () => {
     categoryCodes: [],
     locationIds: [],
     managementGroupIds: [ICT],
+    departmentIds: [],
     effectiveFrom: new Date("2027-01-01T00:00:00Z"),
     effectiveUntil: null,
     reason: null,
@@ -214,6 +216,7 @@ describe("delegation and validation with groups", () => {
   const context: GrantValidationContext = {
     knownLocationIds: new Set(),
     knownGroupIds: new Set([ICT]),
+    knownDepartmentIds: new Set(),
     subjectExists: true,
     actorIsAdministrator: true,
     parent: null,

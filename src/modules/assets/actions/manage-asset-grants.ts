@@ -89,9 +89,10 @@ export async function createAssetAccessGrant(
   const delegatedFromGrantId = text(formData, "delegatedFromGrantId") || null;
   const locationIds = list(formData, "locationIds");
   const managementGroupIds = list(formData, "managementGroupIds");
+  const departmentIds = list(formData, "departmentIds");
 
   const now = new Date();
-  const [subjectExists, locations, groups, parent, scopeIndex] = await Promise.all([
+  const [subjectExists, locations, groups, departments, parent, scopeIndex] = await Promise.all([
     !subjectId
       ? Promise.resolve(false)
       : subjectKind === "user"
@@ -123,6 +124,12 @@ export async function createAssetAccessGrant(
           select: { id: true },
         })
       : Promise.resolve([]),
+    departmentIds.length
+      ? prisma.department.findMany({
+          where: { organizationId, id: { in: departmentIds }, isActive: true },
+          select: { id: true },
+        })
+      : Promise.resolve([]),
     delegatedFromGrantId
       ? prisma.assetAccessGrant.findFirst({
           where: {
@@ -139,6 +146,7 @@ export async function createAssetAccessGrant(
             categoryCodes: true,
             locationIds: true,
             managementGroupIds: true,
+            departmentIds: true,
             effectiveUntil: true,
           },
         })
@@ -155,6 +163,7 @@ export async function createAssetAccessGrant(
       categoryCodes: list(formData, "categoryCodes"),
       locationIds,
       managementGroupIds,
+      departmentIds,
       effectiveFrom,
       effectiveUntil,
       reason: text(formData, "reason") || null,
@@ -163,6 +172,7 @@ export async function createAssetAccessGrant(
     {
       knownLocationIds: new Set(locations.map((row) => row.id)),
       knownGroupIds: new Set(groups.map((row) => row.id)),
+      knownDepartmentIds: new Set(departments.map((row) => row.id)),
       scopeIndex,
       subjectExists,
       actorIsAdministrator: access.canEverywhere("manage_permissions"),
@@ -173,6 +183,7 @@ export async function createAssetAccessGrant(
             source: "user",
             actions: parent.actions.filter(isAssetAction),
             managementGroupIds: parent.managementGroupIds ?? [],
+            departmentIds: parent.departmentIds ?? [],
           }
         : null,
     },
@@ -193,6 +204,7 @@ export async function createAssetAccessGrant(
         categoryCodes: grant.categoryCodes,
         locationIds: grant.locationIds,
         managementGroupIds: grant.managementGroupIds,
+        departmentIds: grant.departmentIds,
         effectiveFrom: grant.effectiveFrom,
         effectiveUntil: grant.effectiveUntil,
         reason: grant.reason,
@@ -219,6 +231,7 @@ export async function createAssetAccessGrant(
           categoryCodes: grant.categoryCodes,
           locationIds: grant.locationIds,
           managementGroupIds: grant.managementGroupIds,
+          departmentIds: grant.departmentIds,
           effectiveFrom: grant.effectiveFrom.toISOString(),
           effectiveUntil: grant.effectiveUntil?.toISOString() ?? null,
           reason: grant.reason,
@@ -263,6 +276,7 @@ export async function revokeAssetAccessGrant(
       categoryCodes: true,
       locationIds: true,
       managementGroupIds: true,
+      departmentIds: true,
       organisationWide: true,
       delegatedFromGrantId: true,
       createdByUserId: true,
@@ -315,6 +329,7 @@ export async function revokeAssetAccessGrant(
                 categoryCodes: target.categoryCodes,
                 locationIds: target.locationIds,
                 managementGroupIds: target.managementGroupIds,
+                departmentIds: target.departmentIds,
               }
             : { delegatedFrom: target.id },
         newValues: { revokedAt: now.toISOString(), reason },

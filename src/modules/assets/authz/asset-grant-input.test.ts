@@ -18,6 +18,7 @@ function input(partial: Partial<AssetGrantInput> = {}): AssetGrantInput {
     categoryCodes: ["FURNITURE"],
     locationIds: [],
     managementGroupIds: [],
+    departmentIds: [],
     effectiveFrom: from,
     effectiveUntil: null,
     reason: null,
@@ -29,6 +30,7 @@ function input(partial: Partial<AssetGrantInput> = {}): AssetGrantInput {
 const admin: GrantValidationContext = {
   knownLocationIds: new Set(["loc-gm"]),
   knownGroupIds: new Set(["grp-ict", "grp-furniture"]),
+  knownDepartmentIds: new Set(),
   subjectExists: true,
   actorIsAdministrator: true,
   parent: null,
@@ -55,7 +57,7 @@ describe("validateAssetGrantInput", () => {
     ["unknown action", input({ actions: ["delete_everything"] }), "Unknown action"],
     ["unknown category", input({ categoryCodes: ["HVAC"] }), "Unknown category"],
     ["unknown location", input({ locationIds: ["loc-gone"] }), "no longer exists"],
-    ["no scope, not org-wide", input({ categoryCodes: [] }), "at least one group, category or location"],
+    ["no scope, not org-wide", input({ categoryCodes: [] }), "at least one group, category, department or location"],
     ["org-wide with limits", input({ organisationWide: true }), "cannot also be limited"],
     ["end before start", input({ effectiveUntil: from }), "after the start"],
   ])("rejects %s", (_label, value, message) => {
@@ -83,6 +85,7 @@ describe("validateAssetGrantInput", () => {
       categoryCodes: ["FURNITURE"],
       locationIds: [],
       managementGroupIds: [],
+      departmentIds: [],
       effectiveUntil: new Date("2027-06-30T00:00:00Z"),
       userId: "user-furniture",
     };

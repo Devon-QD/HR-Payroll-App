@@ -10,6 +10,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { syncEmployeeAccessRoles } from "@/src/modules/auth/services/provision-employee-user";
 import { canDeleteDepartment } from "@/src/modules/hr/lib/can-delete-department";
+import { departmentDeleteBlocker } from "@/src/modules/assets/lib/department-tree";
 
 export type DeleteDepartmentState = {
   status: "idle" | "error";
@@ -67,6 +68,9 @@ export async function deleteDepartment(
           positions: true,
           employees: true,
           employeeAssignments: true,
+          children: true,
+          assetRoles: true,
+          responsibleForAssets: true,
         },
       },
     },
@@ -90,6 +94,19 @@ export async function deleteDepartment(
       status: "error",
       message: deletionCheck.reason,
     };
+  }
+
+  // The department tree and asset records hold on to it (slice 1d).
+  const assetBlocker = departmentDeleteBlocker({
+    children: department._count.children,
+    assetRoles: department._count.assetRoles,
+    assets: department._count.responsibleForAssets,
+    grants: await prisma.assetAccessGrant.count({
+      where: { organizationId: department.organizationId, departmentIds: { has: department.id } },
+    }),
+  });
+  if (assetBlocker) {
+    return { status: "error", message: assetBlocker };
   }
 
   const metadata = await getAuditRequestMetadata(formData);

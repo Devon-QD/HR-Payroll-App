@@ -2,7 +2,9 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { activeGrantWhere } from "@/src/modules/assets/authz/get-asset-access";
+import { getDepartmentOptions, loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
 import { getLocationOptions } from "@/src/modules/assets/data/get-locations";
+import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
 
 export type AssetGrantRow = {
   id: string;
@@ -12,6 +14,7 @@ export type AssetGrantRow = {
   categoryCodes: string[];
   locations: Array<{ id: string; label: string }>;
   groups: Array<{ id: string; label: string }>;
+  departments: Array<{ id: string; label: string }>;
   effectiveFrom: string;
   effectiveUntil: string | null;
   reason: string | null;
@@ -28,6 +31,7 @@ export type AssetGrantOptions = {
   roles: Array<{ id: string; label: string }>;
   locations: Array<{ id: string; label: string }>;
   groups: Array<{ id: string; label: string }>;
+  departments: Array<{ id: string; label: string }>;
 };
 
 const name = (person: { firstName: string; lastName: string } | null) =>
@@ -51,6 +55,7 @@ export async function listAssetGrants(organizationId: string): Promise<AssetGran
         categoryCodes: true,
         locationIds: true,
         managementGroupIds: true,
+        departmentIds: true,
         effectiveFrom: true,
         effectiveUntil: true,
         reason: true,
@@ -74,7 +79,7 @@ export async function listAssetGrants(organizationId: string): Promise<AssetGran
     ...new Set(rows.flatMap((row) => (row.createdByUserId ? [row.createdByUserId] : []))),
   ];
   const groupIds = [...new Set(rows.flatMap((row) => row.managementGroupIds ?? []))];
-  const [locations, creators, groups] = await Promise.all([
+  const [locations, creators, groups, departmentNodes] = await Promise.all([
     locationIds.length
       ? prisma.location.findMany({
           where: { organizationId, id: { in: locationIds } },
@@ -93,7 +98,9 @@ export async function listAssetGrants(organizationId: string): Promise<AssetGran
           select: { id: true, name: true },
         })
       : Promise.resolve([]),
+    loadDepartmentNodes(organizationId),
   ]);
+  const departmentIds = new Set(departmentNodes.map((d) => d.id));
   const groupLabel = new Map(groups.map((g) => [g.id, g.name]));
   const locationLabel = new Map(locations.map((l) => [l.id, `${l.code} — ${l.name}`]));
   const creatorLabel = new Map(creators.map((c) => [c.id, name(c)]));
@@ -121,6 +128,10 @@ export async function listAssetGrants(organizationId: string): Promise<AssetGran
       id,
       label: groupLabel.get(id) ?? "Removed group",
     })),
+    departments: (row.departmentIds ?? []).map((id) => ({
+      id,
+      label: departmentIds.has(id) ? departmentPathLabel(id, departmentNodes) : "Removed department",
+    })),
     effectiveFrom: row.effectiveFrom.toISOString(),
     effectiveUntil: row.effectiveUntil?.toISOString() ?? null,
     reason: row.reason,
@@ -133,7 +144,7 @@ export async function listAssetGrants(organizationId: string): Promise<AssetGran
 }
 
 export async function getAssetGrantOptions(organizationId: string): Promise<AssetGrantOptions> {
-  const [users, roles, locations, groups] = await Promise.all([
+  const [users, roles, locations, groups, departments] = await Promise.all([
     prisma.user.findMany({
       where: { organizationId, isActive: true },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
@@ -150,11 +161,13 @@ export async function getAssetGrantOptions(organizationId: string): Promise<Asse
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       select: { id: true, name: true },
     }),
+    getDepartmentOptions(organizationId),
   ]);
   return {
     users: users.map((u) => ({ id: u.id, label: `${name(u)} · ${u.email}` })),
     roles: roles.map((r) => ({ id: r.id, label: `${r.name} (${r.code})` })),
     locations: locations.map((l) => ({ id: l.id, label: `${l.code} — ${l.name}` })),
     groups: groups.map((g) => ({ id: g.id, label: g.name })),
+    departments: departments.map((d) => ({ id: d.id, label: d.label })),
   };
 }

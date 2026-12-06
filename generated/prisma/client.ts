@@ -159,6 +159,19 @@ export type ModuleStatus = Prisma.ModuleStatusModel
  */
 export type Department = Prisma.DepartmentModel
 /**
+ * Model DepartmentName
+ * A department's earlier names and codes (slice 1d). Renames add a row;
+ * the department keeps its id, so assets and history stay attached.
+ */
+export type DepartmentName = Prisma.DepartmentNameModel
+/**
+ * Model DepartmentAssetRole
+ * Who answers for a department's assets (slice 1d): custodian, alternate,
+ * asset officer, technical authority. Effective-dated; ending a role keeps
+ * the row. An employee may hold roles in several departments.
+ */
+export type DepartmentAssetRole = Prisma.DepartmentAssetRoleModel
+/**
  * Model Position
  * 
  */

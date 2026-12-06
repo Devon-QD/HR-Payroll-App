@@ -58,7 +58,7 @@ function useLocationAction(
 function DuplicateNotice({ state }: { state: LocationFormState }) {
   if (state.status !== "duplicate" || !state.duplicates) return null;
   return (
-    <div role="alert" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm sm:col-span-full">
+    <div role="alert" className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm sm:col-span-full">
       <p className="font-medium">{state.message}</p>
       <ul className="mt-2 list-disc pl-5">
         {state.duplicates.map((d) => (

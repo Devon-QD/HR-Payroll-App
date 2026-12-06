@@ -36,6 +36,7 @@ function scopeLabel(row: AssetGrantRow): string {
     ...(row.groups.length ? [row.groups.map((g) => g.label).join(", ")] : []),
     row.categoryCodes.length ? row.categoryCodes.map(labelAssetEnum).join(", ") : "Any category",
     row.locations.length ? row.locations.map((l) => l.label).join(", ") : "any location",
+    ...(row.departments.length ? [`responsible: ${row.departments.map((d) => d.label).join(", ")}`] : []),
   ];
   return parts.join(" · ");
 }

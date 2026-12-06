@@ -51,6 +51,7 @@ export function permissionGrants(capabilities: Pick<UserCapabilities, "can">): A
       categoryCodes: [],
       locationIds: [],
       managementGroupIds: [],
+      departmentIds: [],
     }));
 }
 

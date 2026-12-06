@@ -159,6 +159,7 @@ export function AssetDetailView({
   detailBasePath = "/assets",
   initialSection = "profile",
   categoryDisplay = null,
+  responsibleDepartment = null,
 }: {
   asset: AssetDetail;
   documents?: AssetDocumentRow[];
@@ -172,6 +173,8 @@ export function AssetDetailView({
   initialSection?: AssetDetailSection;
   /** Configured category, its group and its field values (when it has one). */
   categoryDisplay?: AssetCategoryDisplay | null;
+  /** Accountable department, as a full path (slice 1d). */
+  responsibleDepartment?: { id: string; label: string } | null;
 }) {
   const { mode } = useAssetWorkspaceMode();
   const [section, setSection] = useState<AssetDetailSection>(
@@ -455,6 +458,9 @@ export function AssetDetailView({
           />
         ) : null}
         <QuickFact label="Warranty" value={warrantyText} />
+        {responsibleDepartment && !isSelfService ? (
+          <QuickFact label="Department" value={responsibleDepartment.label} />
+        ) : null}
       </QuickFactsGroup>
       <QuickFactsGroup title="Custodian">
         {asset.assignedEmployee ? (

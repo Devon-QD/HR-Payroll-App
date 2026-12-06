@@ -15,6 +15,8 @@ import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
+import { loadDepartmentNodes } from "@/src/modules/assets/data/get-departments";
+import { departmentPathLabel } from "@/src/modules/assets/lib/department-tree";
 
 export const dynamic = "force-dynamic";
 
@@ -66,11 +68,18 @@ export default async function AssetDetailPage({
 
   // Management controls follow this asset's scope; each action re-checks.
   const canManage = access.canOn("edit", asset);
-  const [options, pairableChildren, categoryDisplay] = await Promise.all([
+  const [options, pairableChildren, categoryDisplay, departments] = await Promise.all([
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     getAssetCategoryDisplay(access.organizationId, asset),
+    asset.responsibleDepartmentId ? loadDepartmentNodes(access.organizationId) : Promise.resolve([]),
   ]);
+  const responsibleDepartment = asset.responsibleDepartmentId
+    ? {
+        id: asset.responsibleDepartmentId,
+        label: departmentPathLabel(asset.responsibleDepartmentId, departments),
+      }
+    : null;
 
   return (
     <>
@@ -83,6 +92,7 @@ export default async function AssetDetailPage({
         pairableChildren={pairableChildren}
         initialSection={initialSection}
         categoryDisplay={categoryDisplay}
+        responsibleDepartment={responsibleDepartment}
       />
       {comments ? (
         <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">

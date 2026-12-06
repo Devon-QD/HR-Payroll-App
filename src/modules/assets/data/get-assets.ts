@@ -476,6 +476,8 @@ export type AssetDetail = {
   categoryDefinitionId: string | null;
   /** Category-specific values (see asset-fields.ts). */
   attributes: Record<string, unknown> | null;
+  /** Accountable department (slice 1d). */
+  responsibleDepartmentId: string | null;
   assignedEmployee: {
     id: string;
     employeeNumber: string;
@@ -567,6 +569,7 @@ function mapAssetDetail(asset: {
   parentAssetId: string | null;
   categoryDefinitionId: string | null;
   attributes: unknown;
+  responsibleDepartmentId: string | null;
   assignedEmployee: AssetDetail["assignedEmployee"];
   location: AssetDetail["location"];
   parentAsset: AssetDetail["parentAsset"];
@@ -613,6 +616,7 @@ function mapAssetDetail(asset: {
     parentAssetId: asset.parentAssetId,
     categoryDefinitionId: asset.categoryDefinitionId,
     attributes: attributeRecord(asset.attributes),
+    responsibleDepartmentId: asset.responsibleDepartmentId,
     assignedEmployee: asset.assignedEmployee,
     location: asset.location,
     parentAsset: asset.parentAsset,
@@ -839,6 +843,7 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
       parentAssetId: true,
       categoryDefinitionId: true,
       attributes: true,
+      responsibleDepartmentId: true,
       assignedEmployee: {
         select: {
           id: true,
@@ -881,6 +886,7 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
     parentAssetId: asset.parentAssetId ?? null,
     categoryDefinitionId: asset.categoryDefinitionId,
     attributes: attributeRecord(asset.attributes),
+    responsibleDepartmentId: asset.responsibleDepartmentId,
     purchaseDate: toDateOnlyIso(asset.purchaseDate),
     receivedDate: toDateOnlyIso(asset.receivedDate),
     // Withheld (and left untouched on save) without view_cost on this asset.

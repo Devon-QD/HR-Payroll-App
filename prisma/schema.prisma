@@ -1350,10 +1350,24 @@ model Department {
   code           String?
   description    String?
   isActive       Boolean  @default(true)
+  /// Department this one sits inside (slice 1d). Null = top level.
+  parentId          String?
+  /// DIVISION | DEPARTMENT | UNIT | SECTION | TEAM (department-tree.ts). Null = not classified yet.
+  kind              String?
+  costCentre        String?
+  budgetRef         String?
+  /// The position that heads this department (used for asset approvals later).
+  managerPositionId String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   organization            Organization         @relation(fields: [organizationId], references: [id])
+  parent                  Department?          @relation("DepartmentTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children                Department[]         @relation("DepartmentTree")
+  managerPosition         Position?            @relation("DepartmentManagerPosition", fields: [managerPositionId], references: [id], onDelete: SetNull)
+  names                   DepartmentName[]
+  assetRoles              DepartmentAssetRole[]
+  responsibleForAssets    Asset[]              @relation("AssetResponsibleDepartment")
   positions               Position[]
   subDepartmentPositions  Position[]           @relation("PositionSubDepartment")
   employees               Employee[]
@@ -1362,7 +1376,56 @@ model Department {
 
   @@unique([organizationId, name])
   @@unique([organizationId, code])
+  @@index([parentId])
   @@map("departments")
+  @@schema("hr")
+}
+
+/// A department's earlier names and codes (slice 1d). Renames add a row;
+/// the department keeps its id, so assets and history stay attached.
+model DepartmentName {
+  id              String    @id @default(cuid())
+  departmentId    String
+  name            String
+  code            String?
+  effectiveFrom   DateTime
+  effectiveUntil  DateTime?
+  reason          String?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@index([departmentId, effectiveFrom])
+  @@map("department_names")
+  @@schema("hr")
+}
+
+/// Who answers for a department's assets (slice 1d): custodian, alternate,
+/// asset officer, technical authority. Effective-dated; ending a role keeps
+/// the row. An employee may hold roles in several departments.
+model DepartmentAssetRole {
+  id              String    @id @default(cuid())
+  departmentId    String
+  employeeId      String
+  /// CUSTODIAN | ALTERNATE | ASSET_OFFICER | TECH_AUTHORITY (department-tree.ts).
+  role            String
+  effectiveFrom   DateTime  @default(now())
+  effectiveUntil  DateTime?
+  note            String?
+  createdByUserId String?
+  endedAt         DateTime?
+  endedByUserId   String?
+  endReason       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  employee   Employee   @relation("DepartmentAssetRoleEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([departmentId, endedAt])
+  @@index([employeeId, endedAt])
+  @@map("department_asset_roles")
   @@schema("hr")
 }
 
@@ -1394,6 +1457,7 @@ model Position {
   directReports            Position[]               @relation("PositionHierarchy")
   headOfDepartmentPosition Position?                @relation("PositionDepartmentHead", fields: [headOfDepartmentPositionId], references: [id], onDelete: SetNull)
   headedPositions          Position[]               @relation("PositionDepartmentHead")
+  managedDepartments       Department[]             @relation("DepartmentManagerPosition")
   employees                Employee[]
   assignments              EmployeeAssignment[]
   /// Current assignments that override their seat’s default reports-to to this position.
@@ -1515,6 +1579,7 @@ model Employee {
   assignedAssets Asset[] @relation("AssetCurrentAssignee")
   assetAssignments AssetAssignment[]
   assetEssReports AssetEssReport[]
+  departmentAssetRoles DepartmentAssetRole[] @relation("DepartmentAssetRoleEmployee")
 
   user User?
 
@@ -5119,6 +5184,9 @@ model Asset {
   categoryDefinitionId String?
   /// Category-specific values, validated against AssetFieldDefinition.
   attributes           Json?
+  /// Accountable department (slice 1d). Null until set; department-scoped
+  /// grants never match an asset without one.
+  responsibleDepartmentId String?
   archivedAt           DateTime?
   createdAt            DateTime       @default(now())
   updatedAt            DateTime       @updatedAt
@@ -5133,6 +5201,7 @@ model Asset {
   essReports       AssetEssReport[]
   verificationLines AssetVerificationLine[]
   categoryDefinition AssetCategoryDefinition? @relation(fields: [categoryDefinitionId], references: [id], onDelete: Restrict)
+  responsibleDepartment Department? @relation("AssetResponsibleDepartment", fields: [responsibleDepartmentId], references: [id], onDelete: Restrict)
 
   @@unique([organizationId, assetNumber])
   @@unique([organizationId, serialNumber])
@@ -5147,6 +5216,7 @@ model Asset {
   @@index([locationId])
   @@index([parentAssetId])
   @@index([categoryDefinitionId])
+  @@index([responsibleDepartmentId])
   @@map("assets")
   @@schema("assets")
 }
@@ -6406,6 +6476,9 @@ model AssetAccessGrant {
   /// Management group ids. Empty = any. An asset's group comes from its
   /// category definition (or, before it has one, its legacy category).
   managementGroupIds   String[]  @default([])
+  /// Responsible department ids (slice 1d). Empty = any; a department covers
+  /// its sub-departments; non-empty never matches an asset with no department.
+  departmentIds        String[]  @default([])
   effectiveFrom        DateTime  @default(now())
   effectiveUntil       DateTime?
   reason               String?

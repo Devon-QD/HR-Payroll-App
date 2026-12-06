@@ -10,6 +10,8 @@ export const SERVER_ACTION_AUTH_HELPERS = [
   "assertSession",
   "requireCurrentUser",
   "requireCurrentEmployeeUser",
+  // Asset actions: requireCapability() first, then the scoped asset check.
+  "requireAssetActor",
 ] as const;
 
 /**

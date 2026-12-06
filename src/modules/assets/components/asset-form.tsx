@@ -46,6 +46,7 @@ export function AssetForm({
   draftId,
   canEditCost = true,
   categories = [],
+  departments = [],
 }: {
   asset?: AssetDetail | null;
   locations: AssetLocationOption[];
@@ -55,6 +56,8 @@ export function AssetForm({
   canEditCost?: boolean;
   /** Configured categories; empty = the built-in list (nothing set up yet). */
   categories?: RegistrationCategory[];
+  /** Departments in tree order (full path labels). */
+  departments?: Array<{ id: string; label: string }>;
 }) {
   // A new asset is entered for review; a second person approves it, which
   // creates the record (owner decision, 3 Dec 2026).
@@ -374,6 +377,28 @@ export function AssetForm({
             ))}
           </select>
         </label>
+
+        {departments.length > 0 ? (
+          <label className="grid gap-1.5 text-sm md:col-span-2">
+            <span className="font-medium">Responsible department</span>
+            <select
+              name="responsibleDepartmentId"
+              defaultValue={asset?.responsibleDepartmentId ?? ""}
+              className="h-9 rounded-md border border-input bg-transparent px-3"
+            >
+              <option value="">Not set</option>
+              {departments.map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.label}
+                </option>
+              ))}
+            </select>
+            <span className="text-xs text-muted-foreground">
+              The department accountable for this asset. Moving it to another department is checked
+              against your access on both sides.
+            </span>
+          </label>
+        ) : null}
 
         <label className="grid gap-1.5 text-sm md:col-span-2">
           <span className="font-medium">Description</span>

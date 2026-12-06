@@ -52,14 +52,17 @@ export function roomNumbers(value: string): string[] {
   return [...normalizeLocationName(value).matchAll(/\b(\d+[a-z]?)\b/g)].map((m) => m[1]);
 }
 
-function byId(nodes: readonly LocationNode[]) {
+/** Anything kept as a parent/child tree (locations, departments). */
+export type TreeNode = { id: string; parentId: string | null; name: string };
+
+function byId<T extends TreeNode>(nodes: readonly T[]) {
   return new Map(nodes.map((node) => [node.id, node]));
 }
 
-/** The location and its ancestors, root first. Stops on a loop. */
-export function locationAncestry(id: string, nodes: readonly LocationNode[]): LocationNode[] {
+/** The node and its ancestors, root first. Stops on a loop. */
+export function locationAncestry<T extends TreeNode>(id: string, nodes: readonly T[]): T[] {
   const index = byId(nodes);
-  const chain: LocationNode[] = [];
+  const chain: T[] = [];
   const seen = new Set<string>();
   let current = index.get(id);
   while (current && !seen.has(current.id)) {
@@ -71,14 +74,14 @@ export function locationAncestry(id: string, nodes: readonly LocationNode[]): Lo
 }
 
 /** "HQ › Level 3 › Conference Room" — always shown, since names repeat per floor. */
-export function locationPathLabel(id: string, nodes: readonly LocationNode[]): string {
+export function locationPathLabel(id: string, nodes: readonly TreeNode[]): string {
   return locationAncestry(id, nodes)
     .map((node) => node.name)
     .join(" › ");
 }
 
 /** The location and everything below it. */
-export function locationSubtree(id: string, nodes: readonly LocationNode[]): Set<string> {
+export function locationSubtree(id: string, nodes: readonly TreeNode[]): Set<string> {
   const children = new Map<string, string[]>();
   for (const node of nodes) {
     if (node.parentId) children.set(node.parentId, [...(children.get(node.parentId) ?? []), node.id]);
@@ -97,23 +100,23 @@ export function locationSubtree(id: string, nodes: readonly LocationNode[]): Set
 export function locationWouldCreateCycle(
   id: string,
   parentId: string | null,
-  nodes: readonly LocationNode[],
+  nodes: readonly TreeNode[],
 ): boolean {
   if (!parentId) return false;
   return parentId === id || locationSubtree(id, nodes).has(parentId);
 }
 
 /** Depth-first tree order with depth, siblings by name. Orphans show at the top. */
-export function locationTreeOrder(
-  nodes: readonly LocationNode[],
-): Array<LocationNode & { depth: number }> {
+export function locationTreeOrder<T extends TreeNode>(
+  nodes: readonly T[],
+): Array<T & { depth: number }> {
   const ids = new Set(nodes.map((node) => node.id));
-  const children = new Map<string | null, LocationNode[]>();
+  const children = new Map<string | null, T[]>();
   for (const node of nodes) {
     const parent = node.parentId && ids.has(node.parentId) ? node.parentId : null;
     children.set(parent, [...(children.get(parent) ?? []), node]);
   }
-  const out: Array<LocationNode & { depth: number }> = [];
+  const out: Array<T & { depth: number }> = [];
   const seen = new Set<string>();
   const visit = (parentId: string | null, depth: number) => {
     for (const node of [...(children.get(parentId) ?? [])].sort((a, b) => a.name.localeCompare(b.name))) {
@@ -185,7 +188,7 @@ export function findDuplicateLocations(
  */
 export function locationNameAsOf(
   currentName: string,
-  history: readonly Pick<LocationNameRow, "name" | "effectiveFrom" | "effectiveUntil">[],
+  history: readonly { name: string; effectiveFrom: Date | string; effectiveUntil: Date | string | null }[],
   date: Date,
 ): string {
   const at = date.getTime();

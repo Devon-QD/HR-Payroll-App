@@ -43,9 +43,9 @@ export function activeMembershipWhere(now: Date): Prisma.AssetGroupMemberWhereIn
   };
 }
 
-/** Which group each category belongs to, and the location tree, for the scope rules. */
+/** Which group each category belongs to, and the location and department trees, for the scope rules. */
 export async function loadAssetGroupIndex(organizationId: string): Promise<AssetGroupIndex> {
-  const [definitions, locations] = await Promise.all([
+  const [definitions, locations, departments] = await Promise.all([
     prisma.assetCategoryDefinition.findMany({
       where: { organizationId },
       // Retired categories still own the assets registered under them.
@@ -53,6 +53,8 @@ export async function loadAssetGroupIndex(organizationId: string): Promise<Asset
     }),
     // Every location (retired ones too): a grant on a building covers its rooms.
     prisma.location.findMany({ where: { organizationId }, select: { id: true, parentId: true } }),
+    // Every department (inactive ones too): a grant on a division covers its units.
+    prisma.department.findMany({ where: { organizationId }, select: { id: true, parentId: true } }),
   ]);
   const nodes = definitions.map((d) => ({
     ...d,
@@ -70,6 +72,7 @@ export async function loadAssetGroupIndex(organizationId: string): Promise<Asset
         .map((d) => [d.legacyCategory as string, groupFor(d.id, nodes)]),
     ),
     locationParents: new Map(locations.map((l) => [l.id, l.parentId])),
+    departmentParents: new Map(departments.map((d) => [d.id, d.parentId])),
   };
 }
 
@@ -126,6 +129,7 @@ export async function loadStoredGrants(
       categoryCodes: true,
       locationIds: true,
       managementGroupIds: true,
+      departmentIds: true,
     },
   });
 
@@ -137,6 +141,7 @@ export async function loadStoredGrants(
     categoryCodes: row.categoryCodes,
     locationIds: row.locationIds,
     managementGroupIds: row.managementGroupIds ?? [],
+    departmentIds: row.departmentIds ?? [],
   }));
 }
 

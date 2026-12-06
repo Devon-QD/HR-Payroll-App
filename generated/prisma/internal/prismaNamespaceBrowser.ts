@@ -73,6 +73,8 @@ export const ModelName = {
   NumberingSequence: 'NumberingSequence',
   ModuleStatus: 'ModuleStatus',
   Department: 'Department',
+  DepartmentName: 'DepartmentName',
+  DepartmentAssetRole: 'DepartmentAssetRole',
   Position: 'Position',
   Employee: 'Employee',
   LeaveWorkflowProfile: 'LeaveWorkflowProfile',
@@ -603,11 +605,50 @@ export const DepartmentScalarFieldEnum = {
   code: 'code',
   description: 'description',
   isActive: 'isActive',
+  parentId: 'parentId',
+  kind: 'kind',
+  costCentre: 'costCentre',
+  budgetRef: 'budgetRef',
+  managerPositionId: 'managerPositionId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type DepartmentScalarFieldEnum = (typeof DepartmentScalarFieldEnum)[keyof typeof DepartmentScalarFieldEnum]
+
+
+export const DepartmentNameScalarFieldEnum = {
+  id: 'id',
+  departmentId: 'departmentId',
+  name: 'name',
+  code: 'code',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  reason: 'reason',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type DepartmentNameScalarFieldEnum = (typeof DepartmentNameScalarFieldEnum)[keyof typeof DepartmentNameScalarFieldEnum]
+
+
+export const DepartmentAssetRoleScalarFieldEnum = {
+  id: 'id',
+  departmentId: 'departmentId',
+  employeeId: 'employeeId',
+  role: 'role',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  note: 'note',
+  createdByUserId: 'createdByUserId',
+  endedAt: 'endedAt',
+  endedByUserId: 'endedByUserId',
+  endReason: 'endReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DepartmentAssetRoleScalarFieldEnum = (typeof DepartmentAssetRoleScalarFieldEnum)[keyof typeof DepartmentAssetRoleScalarFieldEnum]
 
 
 export const PositionScalarFieldEnum = {
@@ -2639,6 +2680,7 @@ export const AssetScalarFieldEnum = {
   parentAssetId: 'parentAssetId',
   categoryDefinitionId: 'categoryDefinitionId',
   attributes: 'attributes',
+  responsibleDepartmentId: 'responsibleDepartmentId',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3307,6 +3349,7 @@ export const AssetAccessGrantScalarFieldEnum = {
   categoryCodes: 'categoryCodes',
   locationIds: 'locationIds',
   managementGroupIds: 'managementGroupIds',
+  departmentIds: 'departmentIds',
   effectiveFrom: 'effectiveFrom',
   effectiveUntil: 'effectiveUntil',
   reason: 'reason',

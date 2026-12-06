@@ -8,6 +8,7 @@ import { DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
 import { AssetForm } from "@/src/modules/assets/components/asset-form";
 import { getAssetLocations } from "@/src/modules/assets/data/get-assets";
 import { getRegistrationCategories } from "@/src/modules/assets/data/get-asset-categories";
+import { getDepartmentOptions } from "@/src/modules/assets/data/get-departments";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
@@ -29,9 +30,10 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
   if (!capabilities) redirect("/login");
   if (!capabilities.canAny(...DRAFT_PERMISSIONS.ASSET.submit)) notFound();
 
-  const [locations, categories, draft] = await Promise.all([
+  const [locations, categories, departments, draft] = await Promise.all([
     getAssetLocations(),
     organizationId ? getRegistrationCategories(organizationId) : Promise.resolve([]),
+    organizationId ? getDepartmentOptions(organizationId) : Promise.resolve([]),
     params.draft && organizationId
       ? getReturnedDraftForEdit(organizationId, "ASSET", params.draft, capabilities.userId)
       : Promise.resolve(null),
@@ -39,7 +41,7 @@ export default async function NewAssetPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <AssetForm locations={locations} categories={categories} draftId={draft?.id} />
+      <AssetForm locations={locations} categories={categories} departments={departments} draftId={draft?.id} />
       {draft ? <DraftPrefill formTestId="asset-form" payload={draft.payload} /> : null}
     </>
   );

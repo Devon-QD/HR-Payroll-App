@@ -160,9 +160,10 @@ describe("location grants cover everything inside the location", () => {
     categoryCodes: [],
     locationIds: [],
     managementGroupIds: [],
+    departmentIds: [],
     ...partial,
   });
-  const asset = (locationId: string | null) => ({ category: "FURNITURE", locationId, categoryDefinitionId: null });
+  const asset = (locationId: string | null) => ({ category: "FURNITURE", locationId, categoryDefinitionId: null, responsibleDepartmentId: null });
   const hqOfficer = [grant({ actions: ["view"], locationIds: ["hq"] })];
 
   it("a building grant reaches its rooms, not the other building", () => {

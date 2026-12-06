@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   BriefcaseBusiness,
+  Network,
   UsersRound,
 } from "lucide-react";
 
@@ -15,6 +16,8 @@ import { DepartmentDetailActions } from "@/src/modules/hr/components/department-
 import { getDepartmentProfile } from "@/src/modules/hr/data/get-people-structure";
 import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
+import { formatDisplayDate } from "@/src/lib/format";
+import { DEPARTMENT_KIND_LABELS, isDepartmentKind } from "@/src/modules/assets/lib/department-tree";
 
 export const metadata: Metadata = {
   title: "Department",
@@ -63,6 +66,80 @@ export default async function DepartmentPage({
             ) : undefined
           }
         />
+
+        <section data-testid="department-structure-summary">
+          <div className="mb-4 flex items-center gap-2">
+            <Network className="size-4 text-muted-foreground" />
+            <h2 className="text-[0.9375rem] font-semibold text-heading">Structure</h2>
+          </div>
+          <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-xs text-muted-foreground">Sits inside</dt>
+              <dd>
+                {department.parent ? (
+                  <Link href={`/people/structure/departments/${department.parent.id}`} className="hover:underline">
+                    {department.parent.name}
+                  </Link>
+                ) : (
+                  "Top level"
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Type</dt>
+              <dd>
+                {department.kind && isDepartmentKind(department.kind)
+                  ? DEPARTMENT_KIND_LABELS[department.kind]
+                  : "Not classified"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Cost centre · budget reference</dt>
+              <dd className="font-mono">
+                {department.costCentre || "—"} · {department.budgetRef || "—"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Head of department</dt>
+              <dd>
+                {department.managerPosition ? (
+                  <Link
+                    href={`/people/structure/positions/${department.managerPosition.id}`}
+                    className="hover:underline"
+                  >
+                    {department.managerPosition.title}
+                  </Link>
+                ) : (
+                  "Not set"
+                )}
+              </dd>
+            </div>
+            {department.children.length > 0 ? (
+              <div className="sm:col-span-2">
+                <dt className="text-xs text-muted-foreground">Inside it</dt>
+                <dd className="flex flex-wrap gap-x-3">
+                  {department.children.map((child) => (
+                    <Link key={child.id} href={`/people/structure/departments/${child.id}`} className="hover:underline">
+                      {child.name}
+                      {child.isActive ? "" : " (inactive)"}
+                    </Link>
+                  ))}
+                </dd>
+              </div>
+            ) : null}
+            {department.names.some((n) => n.effectiveUntil) ? (
+              <div className="sm:col-span-2">
+                <dt className="text-xs text-muted-foreground">Earlier names</dt>
+                <dd>
+                  {department.names
+                    .filter((n) => n.effectiveUntil)
+                    .map((n) => `${n.name}${n.code ? ` (${n.code})` : ""} until ${formatDisplayDate(n.effectiveUntil!.slice(0, 10))}`)
+                    .join(" · ")}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        </section>
 
         <section>
           <div className="mb-4 flex items-center gap-2">

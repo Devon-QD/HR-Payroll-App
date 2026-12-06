@@ -18,6 +18,7 @@ export type AssetGrantInput = {
   categoryCodes: string[];
   locationIds: string[];
   managementGroupIds: string[];
+  departmentIds: string[];
   effectiveFrom: Date;
   effectiveUntil: Date | null;
   reason: string | null;
@@ -31,6 +32,8 @@ export type GrantValidationContext = {
   knownLocationIds: ReadonlySet<string>;
   /** Management group ids that exist (and are active) in the organisation. */
   knownGroupIds: ReadonlySet<string>;
+  /** Department ids that exist (and are active) in the organisation. */
+  knownDepartmentIds: ReadonlySet<string>;
   /** The subject exists in the organisation. */
   subjectExists: boolean;
   /** Actor may manage asset permissions organisation-wide. */
@@ -38,7 +41,7 @@ export type GrantValidationContext = {
   /** For delegation: the parent grant, when it belongs to the actor and is active. */
   parent: (AssetGrant & { effectiveUntil: Date | null; userId: string | null }) | null;
   actorUserId: string;
-  /** Location tree, so a delegation may name a room inside the parent's building. */
+  /** Location and department trees, so a delegation may name a room inside the parent's building. */
   scopeIndex?: AssetGroupIndex;
 };
 
@@ -77,19 +80,25 @@ export function validateAssetGrantInput(
     return { ok: false, message: "One of the chosen management groups no longer exists." };
   }
 
-  const limited = categoryCodes.length + locationIds.length + managementGroupIds.length > 0;
+  const departmentIds = unique(input.departmentIds);
+  if (departmentIds.some((id) => !context.knownDepartmentIds.has(id))) {
+    return { ok: false, message: "One of the chosen departments no longer exists." };
+  }
+
+  const limited =
+    categoryCodes.length + locationIds.length + managementGroupIds.length + departmentIds.length > 0;
   if (input.organisationWide && limited) {
     return {
       ok: false,
       message:
-        "An organisation-wide grant cannot also be limited to groups, categories or locations.",
+        "An organisation-wide grant cannot also be limited to groups, categories, departments or locations.",
     };
   }
   if (!input.organisationWide && !limited) {
     return {
       ok: false,
       message:
-        "Limit the grant to at least one group, category or location, or make it organisation-wide.",
+        "Limit the grant to at least one group, category, department or location, or make it organisation-wide.",
     };
   }
 
@@ -107,6 +116,7 @@ export function validateAssetGrantInput(
     categoryCodes,
     locationIds,
     managementGroupIds,
+    departmentIds,
   };
 
   if (input.delegatedFromGrantId) {
@@ -131,6 +141,7 @@ export function validateAssetGrantInput(
       categoryCodes: grant.categoryCodes,
       locationIds: grant.locationIds,
       managementGroupIds: grant.managementGroupIds,
+      departmentIds: grant.departmentIds,
     };
     if (!grantIsWithin(child, parent, context.scopeIndex)) {
       return { ok: false, message: "A delegation cannot be wider than the grant it comes from." };

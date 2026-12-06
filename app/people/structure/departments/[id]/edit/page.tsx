@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { DepartmentRecordForm } from "@/src/modules/hr/components/structure-record-form";
 import { getDepartmentProfile } from "@/src/modules/hr/data/get-people-structure";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { getDepartmentStructureOptions } from "@/src/modules/hr/lib/department-structure";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const metadata: Metadata = {
@@ -22,16 +24,17 @@ export default async function EditDepartmentPage({
   await requirePeopleManageAccess();
 
   const { id } = await params;
-  const department = await getDepartmentProfile(id);
+  const [department, organizationId] = await Promise.all([getDepartmentProfile(id), getSessionOrganizationId()]);
 
   if (!department) {
     notFound();
   }
+  const structureOptions = organizationId ? await getDepartmentStructureOptions(organizationId) : undefined;
 
   return (
     <>
       <BreadcrumbRecordName href={`/people/structure/departments/${department.id}`} name={department.name} />
-      <DepartmentRecordForm department={department} />
+      <DepartmentRecordForm department={department} structureOptions={structureOptions} />
     </>
   );
 }
