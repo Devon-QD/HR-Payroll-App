@@ -1,5 +1,58 @@
 [
   {
+    "version": "v0.59.0",
+    "title": "TD4 phase D: corrections and amendments",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Reports → TD4 → an employee's name → Amend"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When an approved or issued certificate no longer matches the TD4 (for example after a pay item is moved to another TD4 field), it can be amended: a reason is required and the before/after differences are shown.",
+                "children": []
+              },
+              {
+                "text": "The amendment is a new draft version and goes through the same approval as before (the person who amends it can't approve it).",
+                "children": []
+              },
+              {
+                "text": "Issuing it marks the earlier version Superseded. If the year's return was already filed, the TD4 page flags that an amended return is needed.",
+                "children": []
+              },
+              {
+                "text": "Version history shows what changed in each version.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "My Profile → Pay → TD4"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Employees see the corrected certificate, marked Corrected, and can tell Accounts about a mistake through Request help.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-06",
+    "live": true
+  },
+  {
     "version": "v0.58.0",
     "title": "TD4 phase C: certificates, approval and the return record",
     "sections": [
