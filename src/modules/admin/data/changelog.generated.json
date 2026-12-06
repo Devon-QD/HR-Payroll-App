@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.57.0",
+    "title": "TD4 phase B: every figure explained",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Reports → TD4 → an employee's name** (new page)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every TD4 figure with a plain-language explanation: weeks employed (and the date they're counted from), remuneration, commission, allowances, previous years' income, gross earnings, NIS, PAYE and Health Surcharge (weeks at each rate).",
+                "children": []
+              },
+              {
+                "text": "Open a figure to see the months and pay items behind it; each month opens its payslip. An opening balance (pay from us before EdgeConnect) shows as its own line.",
+                "children": []
+              },
+              {
+                "text": "What was left off the TD4 (for example expense reimbursements), and why.",
+                "children": []
+              },
+              {
+                "text": "A month-by-month table whose totals are the TD4, and a check that the payslips match the year-end payroll report.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-06",
+    "live": true
+  },
+  {
     "version": "v0.56.0",
     "title": "TD4 phase A: partial years and pay item fields",
     "sections": [
