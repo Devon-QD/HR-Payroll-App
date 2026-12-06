@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -37,15 +37,24 @@ type Option = { id: string; label: string };
 const selectClass = "mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
 const labelClass = "text-xs text-muted-foreground";
 
-/** Form with toast feedback; resets after a successful create. */
+/**
+ * Form with toast feedback; resets after a successful create. The toast is
+ * raised from the action's result, not from an effect: some forms (the
+ * suggested set) leave the refreshed page on success, so an effect would
+ * never run and nothing would confirm the change.
+ */
 function useSetupAction(
   action: (state: AssetSetupFormState, formData: FormData) => Promise<AssetSetupFormState>,
 ) {
-  const [state, formAction, pending] = useActionState(action, initialState);
-  useEffect(() => {
-    if (state.status === "error") toast.error(state.message);
-    if (state.status === "success" && state.message) toast.success(state.message);
-  }, [state]);
+  const [state, formAction, pending] = useActionState(
+    async (previous: AssetSetupFormState, formData: FormData) => {
+      const result = await action(previous, formData);
+      if (result.status === "error") toast.error(result.message);
+      if (result.status === "success" && result.message) toast.success(result.message);
+      return result;
+    },
+    initialState,
+  );
   return { state, formAction, pending };
 }
 
