@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -16,14 +15,17 @@ const idle: Td4ActionState = { status: "idle", message: "" };
 /** Draft a corrected version of an approved or issued certificate, with the reason and what changes. */
 export function Td4AmendForm({ employeeId, year, differences }: { employeeId: string; year: number; differences: Td4FieldDifference[] }) {
   const router = useRouter();
-  const [state, onSubmit, pending] = useKeepValuesFormAction(amendTd4Certificate, idle);
-  useEffect(() => {
-    if (state.status === "success") {
-      toast.success(state.message);
+  // Report the result as soon as the action returns: on success the page
+  // refreshes without this form (the latest version is now a draft), so an
+  // effect here would never run and the confirmation would be lost.
+  const [, onSubmit, pending] = useKeepValuesFormAction(async (previous: Td4ActionState, formData: FormData) => {
+    const result = await amendTd4Certificate(previous, formData);
+    if (result.status === "success") {
+      toast.success(result.message);
       router.refresh();
-    } else if (state.status === "error") toast.error(state.message);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a new result arrives
-  }, [state]);
+    } else if (result.status === "error") toast.error(result.message);
+    return result;
+  }, idle);
   return (
     <form onSubmit={onSubmit} className="space-y-3 rounded-lg border border-warning/40 bg-warning-bg/40 p-4" data-testid="td4-amend-form">
       <input type="hidden" name="employeeId" value={employeeId} />
