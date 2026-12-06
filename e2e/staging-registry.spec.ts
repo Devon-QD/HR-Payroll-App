@@ -1,0 +1,150 @@
+import { expect, test, type Page } from "playwright/test";
+
+/**
+ * Administrative Registry on STAGING (staging data only; never production):
+ *  - an employee-only login cannot open the Registry or its settings
+ *  - the administrator switches the Registry on
+ *  - creates a numbering sequence, checks and publishes its format
+ *  - creates a reference type on that sequence
+ *  - generates two references: consecutive numbers, matching the preview
+ *  - finds a reference in the register by its subject
+ *  - cancels one: it stays in the register (Cancelled tab) and the next
+ *    generated reference does not reuse its number
+ */
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+
+test.skip(
+  !/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !EMPLOYEE || !PASSWORD,
+  "staging only",
+);
+test.describe.configure({ mode: "serial" });
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
+
+const RUN = Date.now().toString(36).toUpperCase().slice(-6);
+const PREFIX = `E2E${RUN}`;
+const SEQUENCE = `E2E Notes ${RUN}`;
+const TYPE = `E2E Note ${RUN}`;
+const TYPE_CODE = `N${RUN}`;
+const YEAR = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Port_of_Spain", year: "numeric" }).format(new Date());
+
+let sequenceId = "";
+const issued: string[] = [];
+
+const visible = (page: Page, id: string) => page.getByTestId(id).filter({ visible: true });
+
+async function signIn(page: Page, email: string) {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(email);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+}
+
+async function generate(page: Page, subject: string): Promise<string> {
+  await page.goto("/registry/new");
+  const typeSelect = page.locator('select[name="referenceTypeId"]').first();
+  const value = await typeSelect.evaluate((el, wanted) => {
+    const option = [...(el as HTMLSelectElement).options].find((o) => o.text.includes(wanted));
+    return option?.value ?? null;
+  }, TYPE);
+  expect(value, "the new type is offered").not.toBeNull();
+  await typeSelect.selectOption(value!);
+  const preview = visible(page, "reference-preview");
+  await expect(preview).toContainText(`${PREFIX}/${YEAR}/`, { timeout: 15_000 });
+  const previewed = ((await preview.textContent()) ?? "").match(new RegExp(`${PREFIX}/${YEAR}/\\d+`))?.[0];
+  await page.locator('input[name="subject"]').first().fill(subject);
+  await page.locator('textarea[name="description"]').first().fill(`Staging check ${RUN}`);
+  await page.getByRole("button", { name: "Generate & Register" }).first().click();
+  const reference = (await visible(page, "issued-reference").textContent({ timeout: 20_000 }))!.trim();
+  expect(reference).toMatch(new RegExp(`^${PREFIX}/${YEAR}/\\d{3}$`));
+  expect(reference, "the preview showed the number that was issued").toBe(previewed);
+  return reference;
+}
+
+test("an employee-only login cannot open the Registry or its settings", async ({ page }) => {
+  await signIn(page, EMPLOYEE);
+  for (const path of ["/registry", "/registry/new", "/settings/registry", "/settings/registry/sequences"]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+  }
+});
+
+test("the administrator switches the Registry on", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/settings/registry");
+  const toggle = page.locator('input[name="enabled"]').first();
+  if (!(await toggle.isChecked())) await toggle.check();
+  await page.locator('input[name="displayName"]').first().fill("Registry");
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await expect(page.getByText("Registry is on.").first()).toBeVisible({ timeout: 15_000 });
+  await page.goto("/registry");
+  await expect(page.getByRole("heading", { name: "Registry" }).first()).toBeVisible();
+});
+
+test("a numbering sequence is created, checked and published", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/settings/registry/sequences/new");
+  await page.locator('input[name="name"]').first().fill(SEQUENCE);
+  await page.locator('input[name="pattern"]').first().fill("{PREFIX}/{YYYY}/{SEQ}");
+  await page.locator('input[name="prefix"]').first().fill(PREFIX);
+  await page.locator('select[name="resetPolicy"]').first().selectOption("CALENDAR_YEAR");
+  await expect(visible(page, "sequence-preview-next")).toHaveText(`${PREFIX}/${YEAR}/001`);
+  await page.getByRole("button", { name: "Create sequence" }).first().click();
+  await page.waitForURL(/\/settings\/registry\/sequences\/[^/]+$/, { timeout: 20_000 });
+  sequenceId = page.url().split("/").pop()!;
+
+  await page.getByRole("button", { name: "Check before publishing" }).first().click();
+  await expect(page.getByText("Ready to publish.").first()).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Publish this format" }).first().click();
+  await expect(page.getByText(/is now in use/).first()).toBeVisible({ timeout: 15_000 });
+  await page.reload();
+  await expect(page.getByText("Format in use").first()).toBeVisible();
+  await expect(page.getByText(`${PREFIX}/${YEAR}/001`).first()).toBeVisible();
+});
+
+test("a reference type is created on that sequence and switched on", async ({ page }) => {
+  expect(sequenceId).not.toBe("");
+  await signIn(page, ADMIN);
+  await page.goto("/settings/registry/types/new");
+  await page.locator('input[name="name"]').first().fill(TYPE);
+  await page.locator('input[name="code"]').first().fill(TYPE_CODE);
+  await page.locator('select[name="sequenceId"]').first().selectOption(sequenceId);
+  await page.locator('input[name="isActive"]').first().check();
+  await page.getByRole("button", { name: "Save type" }).first().click();
+  await page.waitForURL(/\/settings\/registry\/types$/, { timeout: 20_000 });
+  await expect(page.getByRole("link", { name: TYPE }).first()).toBeVisible();
+});
+
+test("two references are issued with consecutive numbers", async ({ page }) => {
+  await signIn(page, ADMIN);
+  issued.push(await generate(page, `First staging reference ${RUN}`));
+  issued.push(await generate(page, `Second staging reference ${RUN}`));
+  const [first, second] = issued.map((reference) => Number(reference.split("/").pop()));
+  expect(second).toBe(first! + 1);
+});
+
+test("the register finds a reference by its subject", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto(`/registry?query=${encodeURIComponent(`Second staging reference ${RUN}`)}`);
+  await expect(page.getByText(issued[1]!).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(issued[0]!)).toHaveCount(0);
+});
+
+test("a cancelled reference stays in the register and its number is not reused", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto(`/registry?query=${encodeURIComponent(issued[0]!)}`);
+  await page.getByRole("link", { name: `Open ${issued[0]!}` }).first().click();
+  await page.waitForURL(/\/registry\/[^/]+$/);
+  await page.getByRole("button", { name: "Cancel or void" }).first().click();
+  await page.locator('textarea[name="reason"]').first().fill("Withdrawn during the staging check");
+  await page.getByRole("button", { name: "Confirm" }).first().click();
+  await expect(page.getByText(/cancelled\. The number will not be reissued\./).first()).toBeVisible({ timeout: 15_000 });
+
+  await page.goto(`/registry?view=cancelled&query=${encodeURIComponent(issued[0]!)}`);
+  await expect(page.getByText(issued[0]!).first()).toBeVisible({ timeout: 15_000 });
+
+  const third = await generate(page, `Third staging reference ${RUN}`);
+  expect(Number(third.split("/").pop())).toBe(Number(issued[1]!.split("/").pop()) + 1);
+});
