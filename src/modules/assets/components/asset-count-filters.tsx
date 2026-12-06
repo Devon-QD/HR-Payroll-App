@@ -26,7 +26,7 @@ export function AssetCountFilters({
   ariaLabel?: string;
 }) {
   return (
-    <nav aria-label={ariaLabel} className="flex flex-wrap gap-2" data-testid="asset-count-filters">
+    <nav aria-label={ariaLabel} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" data-testid="asset-count-filters">
       {items.map((item) => (
         <Link
           key={item.key}
@@ -34,7 +34,7 @@ export function AssetCountFilters({
           aria-current={item.active ? "page" : undefined}
           title={item.hint}
           className={cn(
-            "inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors xl:min-h-9",
+            "inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors xl:min-h-9",
             item.active
               ? "border-primary bg-primary/10 text-primary"
               : "border-border bg-card text-foreground hover:bg-muted",

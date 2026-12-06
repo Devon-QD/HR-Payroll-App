@@ -230,6 +230,8 @@ function registerColumns({
   columns.push({
     id: "category",
     header: "Category",
+    // Phone cards stay short: name, holder and warranty, status (open the asset for the rest).
+    card: "hidden",
     // The configured category once classified; until then the built-in one, greyed.
     cell: (row) =>
       row.categoryName ?? (
@@ -241,6 +243,7 @@ function registerColumns({
   columns.push({
     id: "custodian",
     header: "Holder",
+    card: "subtitle",
     interactive: linkAssignees,
     cell: (row) => <AssigneeCell row={row} linkAssignees={linkAssignees} />,
   });
@@ -248,6 +251,7 @@ function registerColumns({
     columns.push({
       id: "location",
       header: "Location",
+      card: "hidden",
       cell: (row) =>
         storedLocationName(row) ?? <span className="text-muted-foreground">—</span>,
     });
@@ -256,6 +260,7 @@ function registerColumns({
     columns.push({
       id: "department",
       header: "Department",
+      card: "hidden",
       cell: (row) => row.departmentName ?? <span className="text-muted-foreground">Not set</span>,
     });
   }
@@ -263,6 +268,7 @@ function registerColumns({
     columns.push({
       id: "condition",
       header: "Condition",
+      card: "hidden",
       cell: (row) => (
         <span className={conditionClass(row.condition)}>
           {labelAssetEnum(row.condition)}
@@ -274,6 +280,7 @@ function registerColumns({
     {
       id: "warranty",
       header: "Warranty",
+      card: "subtitle",
       cell: (row) => {
         const warranty = warrantyPresentation(row.warrantyEndsOn);
         return (

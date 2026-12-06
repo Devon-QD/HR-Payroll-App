@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -34,6 +35,31 @@ import {
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { pageShellClassName } from "@/src/components/layout/page-shell";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+
+const selectClass = "h-9 rounded-md border border-input bg-transparent px-3";
+
+const sections = [
+  { id: "asset-identity", label: "Identity" },
+  { id: "asset-category", label: "Category and details" },
+  { id: "asset-purchase", label: "Purchase and warranty" },
+  { id: "asset-placement", label: "Placement" },
+  { id: "asset-notes", label: "Notes" },
+];
+
+function FormSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="scroll-mt-24 rounded-xl border border-border bg-card p-5"
+    >
+      <h2 id={`${id}-title`} className="text-base font-semibold">
+        {title}
+      </h2>
+      <div className="mt-4 grid items-start gap-5 md:grid-cols-2">{children}</div>
+    </section>
+  );
+}
 
 const initialState: AssetFormState = {
   status: "idle",
@@ -72,6 +98,11 @@ export function AssetForm({
   );
   const selectedCategory = categories.find((category) => category.id === categoryId) ?? null;
 
+  const inCustody = Boolean(asset?.assignedEmployeeId || asset?.status === "ASSIGNED");
+  const cancelHref = asset ? `/assets/${asset.id}` : "/assets";
+  const holder = asset?.assignedEmployee ?? null;
+  const holderName = holder ? `${holder.preferredName ?? holder.firstName} ${holder.lastName}`.trim() : null;
+
   useEffect(() => {
     if (state.status === "error") {
       toast.error(state.message);
@@ -81,7 +112,7 @@ export function AssetForm({
   return (
     <form
       onSubmit={formAction}
-      className={pageShellClassName("md")}
+      className={pageShellClassName("lg")}
       data-testid="asset-form"
     >
       {asset ? <input type="hidden" name="id" value={asset.id} /> : <input type="hidden" name="draftKind" value="ASSET" />}
@@ -102,9 +133,7 @@ export function AssetForm({
             : "Enter company hardware or property. Someone else on the assets team reviews and approves it, which adds it to the register."
         }
         actions={
-          <FormPageActions
-            cancelHref={asset ? `/assets/${asset.id}` : "/assets"}
-          >
+          <FormPageActions cancelHref={cancelHref}>
             <Button type="submit" disabled={pending}>
               <Save />
               {pending ? "Saving…" : asset ? "Save asset" : "Submit for review"}
@@ -122,314 +151,318 @@ export function AssetForm({
         </div>
       ) : null}
 
-      <section className="grid gap-5 md:grid-cols-2">
-        {useDefinitions ? (
-          <label className="grid gap-1.5 text-sm">
-            <span className="font-medium">Category</span>
-            <select
-              name="categoryDefinitionId"
-              required={!asset || Boolean(asset.categoryDefinitionId)}
-              value={categoryId}
-              onChange={(event) => setCategoryId(event.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-3"
+      <div className="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start">
+        <nav
+          aria-label="Form sections"
+          className="hidden lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-1"
+        >
+          {sections.map((section) => (
+            <a
+              key={section.id}
+              href={`#${section.id}`}
+              className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              <option value="" disabled={!asset || Boolean(asset.categoryDefinitionId)}>
-                {asset && !asset.categoryDefinitionId
-                  ? `${labelAssetEnum(asset.category)} (not yet in a category)`
-                  : "Choose a category"}
-              </option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {"\u00a0\u00a0".repeat(category.depth)}
-                  {category.name}
-                </option>
-              ))}
-            </select>
-            {/* The server works this out from the category; sent for drafts and old assets. */}
-            <input
-              type="hidden"
-              name="category"
-              value={selectedCategory?.legacyCategory ?? asset?.category ?? "OTHER"}
-            />
-            {selectedCategory?.groupName ? (
-              <span className="text-xs text-muted-foreground">
-                Managed by {selectedCategory.groupName}
-              </span>
-            ) : null}
-          </label>
-        ) : (
-          <label className="grid gap-1.5 text-sm">
-            <span className="font-medium">Category</span>
-            <select
-              name="category"
-              required
-              defaultValue={asset?.category ?? "COMPUTER_EQUIPMENT"}
-              className="h-9 rounded-md border border-input bg-transparent px-3"
-            >
-              {ASSET_CATEGORIES.map((value) => (
-                <option key={value} value={value}>
-                  {labelAssetEnum(value)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Type</span>
-          <select
-            name="assetType"
-            required
-            value={assetType}
-            onChange={(event) =>
-              setAssetType(event.target.value as AssetTypeValue)
-            }
-            className="h-9 rounded-md border border-input bg-transparent px-3"
-          >
-            {ASSET_TYPES.map((value) => (
-              <option key={value} value={value}>
-                {labelAssetEnum(value)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Status</span>
-          <select
-            name="status"
-            required
-            defaultValue={
-              asset?.assignedEmployeeId || asset?.status === "ASSIGNED"
-                ? "ASSIGNED"
-                : (asset?.status ?? "AVAILABLE")
-            }
-            disabled={Boolean(
-              asset?.assignedEmployeeId || asset?.status === "ASSIGNED",
-            )}
-            className="h-9 rounded-md border border-input bg-transparent px-3 disabled:opacity-70"
-          >
-            {ASSET_STATUSES.filter((value) => !isAssetDisposalStatus(value)).map(
-              (value) => (
-                <option key={value} value={value}>
-                  {labelAssetEnum(value)}
-                </option>
-              ),
-            )}
-          </select>
-          {asset?.assignedEmployeeId || asset?.status === "ASSIGNED" ? (
-            <>
-              <input type="hidden" name="status" value="ASSIGNED" />
-              <span className="text-xs text-muted-foreground">
-                Status stays Assigned while this asset is in custody. Use
-                Return on the asset page to change it.
-              </span>
-            </>
-          ) : (
-            <span className="text-xs text-muted-foreground">
-              Retired / lost / stolen use Dispose on the asset page (guided
-              audit).
-            </span>
-          )}
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Condition</span>
-          <select
-            name="condition"
-            required
-            defaultValue={asset?.condition ?? "GOOD"}
-            className="h-9 rounded-md border border-input bg-transparent px-3"
-          >
-            {ASSET_CONDITIONS.map((value) => (
-              <option key={value} value={value}>
-                {labelAssetEnum(value)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Manufacturer / brand</span>
-          <Input
-            name="manufacturer"
-            defaultValue={asset?.manufacturer ?? ""}
-            placeholder="e.g. Dell"
-          />
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Model</span>
-          <Input
-            name="modelName"
-            defaultValue={asset?.modelName ?? ""}
-            placeholder="e.g. Latitude 5540"
-          />
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Asset tag</span>
-          <Input
-            name="assetTag"
-            defaultValue={asset?.assetTag ?? ""}
-            placeholder="Physical sticker / inventory tag"
-          />
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Serial / service tag</span>
-          <Input
-            name="serialNumber"
-            defaultValue={asset?.serialNumber ?? ""}
-            placeholder="Unique device identifier"
-          />
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Device name</span>
-          <Input
-            name="computerName"
-            defaultValue={asset?.computerName ?? ""}
-            placeholder="e.g. OFFICE-PRINTER-01"
-          />
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Purchase date</span>
-          <Input
-            type="date"
-            name="purchaseDate"
-            defaultValue={asset?.purchaseDate ?? ""}
-          />
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Received date</span>
-          <Input
-            type="date"
-            name="receivedDate"
-            defaultValue={asset?.receivedDate ?? ""}
-          />
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Warranty ends</span>
-          <Input
-            type="date"
-            name="warrantyEndsOn"
-            defaultValue={asset?.warrantyEndsOn ?? ""}
-          />
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Supplier</span>
-          <Input
-            name="supplierName"
-            defaultValue={asset?.supplierName ?? ""}
-            placeholder="Vendor / reseller name"
-          />
-        </label>
-
-        <label className="grid gap-1.5 text-sm">
-          <span className="font-medium">Supplier ref</span>
-          <Input
-            name="supplierRef"
-            defaultValue={asset?.supplierRef ?? ""}
-            placeholder="PO / invoice / claim #"
-          />
-        </label>
-
-        {canEditCost ? (
-          <>
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Purchase cost</span>
-              <Input
-                name="purchaseCost"
-                inputMode="decimal"
-                defaultValue={asset?.purchaseCost ?? ""}
-                placeholder="0.00"
-              />
-            </label>
-
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Currency</span>
-              <Input
-                name="currencyCode"
-                defaultValue={asset?.currencyCode ?? "TTD"}
-                maxLength={3}
-              />
-            </label>
-          </>
-        ) : null}
-
-        <label className="grid gap-1.5 text-sm md:col-span-2">
-          <span className="font-medium">Storage location</span>
-          <select
-            name="locationId"
-            defaultValue={asset?.locationId ?? ""}
-            className="h-9 rounded-md border border-input bg-transparent px-3"
-          >
-            <option value="">Not set</option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>
-                {location.name} ({location.code})
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {departments.length > 0 ? (
-          <label className="grid gap-1.5 text-sm md:col-span-2">
-            <span className="font-medium">Responsible department</span>
-            <select
-              name="responsibleDepartmentId"
-              defaultValue={asset?.responsibleDepartmentId ?? ""}
-              className="h-9 rounded-md border border-input bg-transparent px-3"
-            >
-              <option value="">Not set</option>
-              {departments.map((department) => (
-                <option key={department.id} value={department.id}>
-                  {department.label}
-                </option>
-              ))}
-            </select>
-            <span className="text-xs text-muted-foreground">
-              The department accountable for this asset. Moving it to another department is checked
-              against your access on both sides.
-            </span>
-          </label>
-        ) : null}
-
-        <label className="grid gap-1.5 text-sm md:col-span-2">
-          <span className="font-medium">Description</span>
-          <Textarea
-            name="description"
-            defaultValue={asset?.description ?? ""}
-            rows={2}
-          />
-        </label>
-
-        <label className="grid gap-1.5 text-sm md:col-span-2">
-          <span className="font-medium">Notes</span>
-          <Textarea name="notes" defaultValue={asset?.notes ?? ""} rows={3} />
-        </label>
-      </section>
-
-      {selectedCategory && selectedCategory.fields.length > 0 ? (
-        <section className="mt-6 grid gap-5 md:grid-cols-2" data-testid="asset-category-fields">
-          <h2 className="text-sm font-semibold md:col-span-2">
-            {selectedCategory.name} details
-          </h2>
-          {selectedCategory.fields.map((field) => (
-            <AttributeInput
-              // Remount when the category changes so values don't carry over.
-              key={`${selectedCategory.id}:${field.key}`}
-              field={field}
-              value={asset?.attributes?.[field.key]}
-            />
+              {section.label}
+              {section.id === "asset-category" && selectedCategory?.fields.some((f) => f.required) ? (
+                <span className="ml-1 text-warning-ink" aria-label="has required details">
+                  •
+                </span>
+              ) : null}
+            </a>
           ))}
-        </section>
-      ) : null}
+        </nav>
+
+        <div className="grid min-w-0 gap-6">
+          <FormSection id="asset-identity" title="Identity">
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Type</span>
+              <select
+                name="assetType"
+                required
+                value={assetType}
+                onChange={(event) => setAssetType(event.target.value as AssetTypeValue)}
+                className={selectClass}
+              >
+                {ASSET_TYPES.map((value) => (
+                  <option key={value} value={value}>
+                    {labelAssetEnum(value)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Manufacturer / brand</span>
+              <Input name="manufacturer" defaultValue={asset?.manufacturer ?? ""} placeholder="e.g. Dell" />
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Model</span>
+              <Input name="modelName" defaultValue={asset?.modelName ?? ""} placeholder="e.g. Latitude 5540" />
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Serial / service tag</span>
+              <Input
+                name="serialNumber"
+                defaultValue={asset?.serialNumber ?? ""}
+                placeholder="Unique device identifier"
+              />
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Device name</span>
+              <Input
+                name="computerName"
+                defaultValue={asset?.computerName ?? ""}
+                placeholder="e.g. OFFICE-PRINTER-01"
+              />
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">
+                Asset tag
+                {asset && !asset.assetTag ? (
+                  <span className="ml-2 text-xs font-normal text-warning-ink">Missing: add the sticker number</span>
+                ) : null}
+              </span>
+              <Input
+                name="assetTag"
+                defaultValue={asset?.assetTag ?? ""}
+                placeholder="Physical sticker / inventory tag"
+              />
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Condition</span>
+              <select name="condition" required defaultValue={asset?.condition ?? "GOOD"} className={selectClass}>
+                {ASSET_CONDITIONS.map((value) => (
+                  <option key={value} value={value}>
+                    {labelAssetEnum(value)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Status</span>
+              <select
+                name="status"
+                required
+                defaultValue={inCustody ? "ASSIGNED" : (asset?.status ?? "AVAILABLE")}
+                disabled={inCustody}
+                className={`${selectClass} disabled:opacity-70`}
+              >
+                {ASSET_STATUSES.filter((value) => !isAssetDisposalStatus(value)).map((value) => (
+                  <option key={value} value={value}>
+                    {labelAssetEnum(value)}
+                  </option>
+                ))}
+              </select>
+              {inCustody ? (
+                <>
+                  <input type="hidden" name="status" value="ASSIGNED" />
+                  <span className="text-xs text-muted-foreground">
+                    Stays Assigned while someone holds it. Use Return or move on the asset page to change it.
+                  </span>
+                </>
+              ) : (
+                <span className="text-xs text-muted-foreground">
+                  Retired, lost or stolen: use Dispose on the asset page.
+                </span>
+              )}
+            </label>
+          </FormSection>
+
+          <FormSection id="asset-category" title="Category and details">
+            {useDefinitions ? (
+              <label className="grid gap-1.5 text-sm md:col-span-2">
+                <span className="font-medium">Category</span>
+                <select
+                  name="categoryDefinitionId"
+                  required={!asset || Boolean(asset.categoryDefinitionId)}
+                  value={categoryId}
+                  onChange={(event) => setCategoryId(event.target.value)}
+                  className={selectClass}
+                >
+                  <option value="" disabled={!asset || Boolean(asset.categoryDefinitionId)}>
+                    {asset && !asset.categoryDefinitionId
+                      ? `${labelAssetEnum(asset.category)} (not yet in a category)`
+                      : "Choose a category"}
+                  </option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {"  ".repeat(category.depth)}
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+                {/* The server works this out from the category; sent for drafts and old assets. */}
+                <input
+                  type="hidden"
+                  name="category"
+                  value={selectedCategory?.legacyCategory ?? asset?.category ?? "OTHER"}
+                />
+                {selectedCategory?.groupName ? (
+                  <span className="text-xs text-muted-foreground">
+                    Looked after by <span className="font-medium text-foreground">{selectedCategory.groupName}</span>
+                  </span>
+                ) : null}
+              </label>
+            ) : (
+              <label className="grid gap-1.5 text-sm md:col-span-2">
+                <span className="font-medium">Category</span>
+                <select
+                  name="category"
+                  required
+                  defaultValue={asset?.category ?? "COMPUTER_EQUIPMENT"}
+                  className={selectClass}
+                >
+                  {ASSET_CATEGORIES.map((value) => (
+                    <option key={value} value={value}>
+                      {labelAssetEnum(value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            {selectedCategory && selectedCategory.fields.length > 0 ? (
+              <div className="grid gap-5 md:col-span-2 md:grid-cols-2" data-testid="asset-category-fields">
+                <h3 className="text-sm font-semibold md:col-span-2">{selectedCategory.name} details</h3>
+                {selectedCategory.fields.map((field) => (
+                  <AttributeInput
+                    // Remount when the category changes so values don't carry over.
+                    key={`${selectedCategory.id}:${field.key}`}
+                    field={field}
+                    value={asset?.attributes?.[field.key]}
+                  />
+                ))}
+              </div>
+            ) : useDefinitions && selectedCategory ? (
+              <p className="text-sm text-muted-foreground md:col-span-2">This category asks for no extra details.</p>
+            ) : null}
+          </FormSection>
+
+          <FormSection id="asset-purchase" title="Purchase and warranty">
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Purchase date</span>
+              <Input type="date" name="purchaseDate" defaultValue={asset?.purchaseDate ?? ""} />
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Received date</span>
+              <Input type="date" name="receivedDate" defaultValue={asset?.receivedDate ?? ""} />
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Warranty ends</span>
+              <Input type="date" name="warrantyEndsOn" defaultValue={asset?.warrantyEndsOn ?? ""} />
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Supplier</span>
+              <Input name="supplierName" defaultValue={asset?.supplierName ?? ""} placeholder="Vendor / reseller name" />
+            </label>
+
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Supplier ref</span>
+              <Input name="supplierRef" defaultValue={asset?.supplierRef ?? ""} placeholder="PO / invoice / claim #" />
+            </label>
+
+            {canEditCost ? (
+              <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
+                <label className="grid gap-1.5 text-sm">
+                  <span className="font-medium">Purchase cost</span>
+                  <Input
+                    name="purchaseCost"
+                    inputMode="decimal"
+                    defaultValue={asset?.purchaseCost ?? ""}
+                    placeholder="0.00"
+                  />
+                </label>
+                <label className="grid gap-1.5 text-sm">
+                  <span className="font-medium">Currency</span>
+                  <Input name="currencyCode" defaultValue={asset?.currencyCode ?? "TTD"} maxLength={3} />
+                </label>
+              </div>
+            ) : null}
+          </FormSection>
+
+          <FormSection id="asset-placement" title="Placement">
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">Storage location</span>
+              <select name="locationId" defaultValue={asset?.locationId ?? ""} className={selectClass}>
+                <option value="">Not set</option>
+                {locations.map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name} ({location.code})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {departments.length > 0 ? (
+              <label className="grid gap-1.5 text-sm">
+                <span className="font-medium">Responsible department</span>
+                <select
+                  name="responsibleDepartmentId"
+                  defaultValue={asset?.responsibleDepartmentId ?? ""}
+                  className={selectClass}
+                >
+                  <option value="">Not set</option>
+                  {departments.map((department) => (
+                    <option key={department.id} value={department.id}>
+                      {department.label}
+                    </option>
+                  ))}
+                </select>
+                <span className="text-xs text-muted-foreground">
+                  Moving it to another department is checked against your access on both sides.
+                </span>
+              </label>
+            ) : null}
+
+            {asset ? (
+              <p className="text-sm text-muted-foreground md:col-span-2">
+                {holderName ? (
+                  <>
+                    Held by <span className="font-medium text-foreground">{holderName}</span>.{" "}
+                  </>
+                ) : null}
+                Use Return or move on the asset page to change who holds it.
+              </p>
+            ) : null}
+          </FormSection>
+
+          <FormSection id="asset-notes" title="Notes">
+            <label className="grid gap-1.5 text-sm md:col-span-2">
+              <span className="font-medium">Description</span>
+              <Textarea
+                name="description"
+                defaultValue={asset?.description ?? ""}
+                rows={2}
+                placeholder="Anything worth knowing about this asset"
+              />
+            </label>
+
+            <label className="grid gap-1.5 text-sm md:col-span-2">
+              <span className="font-medium">Notes</span>
+              <Textarea name="notes" defaultValue={asset?.notes ?? ""} rows={3} />
+            </label>
+          </FormSection>
+        </div>
+      </div>
+
+      <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
+        <Button variant="outline" nativeButton={false} render={<Link href={cancelHref} />}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={pending}>
+          <Save />
+          {pending ? "Saving…" : asset ? "Save asset" : "Submit for review"}
+        </Button>
+      </div>
     </form>
   );
 }

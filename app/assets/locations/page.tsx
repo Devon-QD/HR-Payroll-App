@@ -145,7 +145,7 @@ export default async function LocationsPage({
             {needsType > 0 && canManage ? (
               <p className="text-sm text-warning-ink">
                 {plural(needsType, "location")} need{needsType === 1 ? "s" : ""} a type.{" "}
-                <Link href="/assets/setup/classify" className="font-medium underline underline-offset-2">
+                <Link href="/assets/setup/classify?step=locations" className="font-medium underline underline-offset-2">
                   Classify records
                 </Link>
               </p>
