@@ -80,7 +80,7 @@ export async function saveConcurrentAppointment(
   const concurrentModels = configuration.models.filter(
     (model) =>
       model.recordKind === "CONCURRENT" &&
-      ((model.isActive && configuration.document.models[model.code]?.enabled !== false) ||
+      ((model.isActive && configuration.document.models[model.code]?.enabled === true) ||
         model.id === existing?.employmentModelId),
   );
   const submittedCode = readModelCode(formData) || existing?.employmentModel.code || "ACTING";

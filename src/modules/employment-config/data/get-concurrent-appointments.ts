@@ -323,7 +323,7 @@ export async function getConcurrentFormSetup(
   const models = configuration.models.filter(
     (model) =>
       model.recordKind === "CONCURRENT" &&
-      ((model.isActive && document.models[model.code]?.enabled !== false) || model.code === appointment?.modelCode),
+      ((model.isActive && document.models[model.code]?.enabled === true) || model.code === appointment?.modelCode),
   );
   const values = appointment ? await loadRecordValues(appointment.id, configuration.customFields) : new Map<string, StoredValue>();
   const active = configuration.customFields.filter((field) => field.isActive);

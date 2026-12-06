@@ -421,6 +421,6 @@ export function selectableContractModels(configuration: EmploymentConfiguration,
   return configuration.models.filter(
     (model) =>
       model.recordKind === "CONTRACT" &&
-      ((model.isActive && configuration.document.models[model.code]?.enabled !== false) || model.id === currentModelId),
+      ((model.isActive && configuration.document.models[model.code]?.enabled === true) || model.id === currentModelId),
   );
 }

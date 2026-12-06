@@ -144,13 +144,13 @@ export function validateConfigDocument(
   const issues: ValidationIssue[] = [];
   const byCode = new Map(models.map((model) => [model.code, model]));
   const defaultModel = byCode.get(document.defaultModelCode);
-  if (!defaultModel || !defaultModel.isActive || document.models[defaultModel.code]?.enabled === false) {
+  if (!defaultModel || !defaultModel.isActive || document.models[defaultModel.code]?.enabled !== true) {
     issues.push({ level: "error", message: "The default employment model must exist and be enabled." });
   } else if (defaultModel.recordKind !== "CONTRACT") {
     issues.push({ level: "error", message: "The default employment model must be a contract-backed model, not an acting/concurrent one." });
   }
   const enabledContractModels = models.filter(
-    (model) => model.isActive && model.recordKind === "CONTRACT" && document.models[model.code]?.enabled !== false,
+    (model) => model.isActive && model.recordKind === "CONTRACT" && document.models[model.code]?.enabled === true,
   );
   if (enabledContractModels.length === 0) {
     issues.push({ level: "error", message: "At least one contract-backed employment model must be enabled." });
