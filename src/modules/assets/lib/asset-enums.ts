@@ -12,7 +12,16 @@ export const ASSET_STATUSES = [
   "STOLEN",
 ] as const;
 
-export const ASSET_CONDITIONS = ["NEW", "GOOD", "FAIR", "POOR"] as const;
+export const ASSET_CONDITIONS = [
+  "NEW",
+  "EXCELLENT",
+  "GOOD",
+  "FAIR",
+  "POOR",
+  "DAMAGED",
+  "BEYOND_REPAIR",
+  "NOT_ASSESSED",
+] as const;
 
 export const ASSET_CATEGORIES = [
   "COMPUTER_EQUIPMENT",

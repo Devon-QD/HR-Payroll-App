@@ -16480,6 +16480,16 @@ export const AssetScalarFieldEnum = {
   categoryDefinitionId: 'categoryDefinitionId',
   attributes: 'attributes',
   responsibleDepartmentId: 'responsibleDepartmentId',
+  purchaseDatePrecision: 'purchaseDatePrecision',
+  receivedDatePrecision: 'receivedDatePrecision',
+  warrantyEndsOnPrecision: 'warrantyEndsOnPrecision',
+  purchaseCostCertainty: 'purchaseCostCertainty',
+  whereabouts: 'whereabouts',
+  whereaboutsRecordedAt: 'whereaboutsRecordedAt',
+  serialNumberKey: 'serialNumberKey',
+  assetTagKey: 'assetTagKey',
+  isHistoricalRecord: 'isHistoricalRecord',
+  informationSource: 'informationSource',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -16504,6 +16514,8 @@ export const AssetAssignmentScalarFieldEnum = {
   assignedByUserId: 'assignedByUserId',
   receiptAcknowledgedAt: 'receiptAcknowledgedAt',
   receiptAcknowledgedByUserId: 'receiptAcknowledgedByUserId',
+  originalAssignedOn: 'originalAssignedOn',
+  originalAssignedPrecision: 'originalAssignedPrecision',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -74,9 +74,10 @@ function warrantyPresentation(warrantyEndsOn: string | null): {
 }
 
 function conditionClass(condition: string): string {
-  if (condition === "NEW" || condition === "GOOD") return "text-success";
+  if (condition === "NEW" || condition === "EXCELLENT" || condition === "GOOD") return "text-success";
   if (condition === "FAIR") return "text-warning-ink";
-  if (condition === "POOR") return "text-destructive";
+  if (condition === "POOR" || condition === "DAMAGED" || condition === "BEYOND_REPAIR") return "text-destructive";
+  if (condition === "NOT_ASSESSED") return "text-muted-foreground";
   return "text-foreground";
 }
 

@@ -4,6 +4,7 @@ import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
+import { assetIdentifierConflictMessage } from "@/src/modules/assets/lib/asset-identifier-conflict";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -667,15 +668,9 @@ export async function createAsset(
     revalidateAssetPaths(created.id);
     redirect(`/assets/${created.id}`);
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      return {
-        status: "error",
-        message:
-          "That serial number is already registered. Check the register or clear the serial.",
-      };
+    const identifierConflict = assetIdentifierConflictMessage(error);
+    if (identifierConflict) {
+      return { status: "error", message: identifierConflict };
     }
 
     if (error instanceof Error && error.message === "ASSET_SEQUENCE_MISSING") {
@@ -849,15 +844,9 @@ export async function updateAsset(
     if (error instanceof ConcurrentChangeError) {
       return { status: "error", message: error.message };
     }
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      return {
-        status: "error",
-        message:
-          "That serial number is already registered. Check the register or clear the serial.",
-      };
+    const identifierConflict = assetIdentifierConflictMessage(error);
+    if (identifierConflict) {
+      return { status: "error", message: identifierConflict };
     }
     throw error;
   }
