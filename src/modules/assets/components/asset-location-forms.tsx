@@ -18,21 +18,40 @@ import {
 } from "@/src/modules/assets/actions/manage-locations";
 import { LOCATION_KINDS, LOCATION_KIND_LABELS } from "@/src/modules/assets/lib/location-tree";
 
-const initialState: LocationFormState = { status: "idle", message: "" };
+type KeptState = LocationFormState & { values: Record<string, string>; submission: number };
+const initialKeptState: KeptState = { status: "idle", message: "", values: {}, submission: 0 };
 const selectClass = "mt-1 flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm";
 const labelClass = "text-xs text-muted-foreground";
 
 export type LocationOption = { id: string; name: string; depth: number };
 
+/**
+ * React clears a form after its action runs. When a save is refused or
+ * flagged as a possible duplicate, the form is rebuilt (new `key`) with what
+ * the person typed, so "Add it anyway" resends it; after a success it is
+ * rebuilt from the saved values.
+ */
 function useLocationAction(
   action: (state: LocationFormState, formData: FormData) => Promise<LocationFormState>,
 ) {
-  const [state, formAction, pending] = useActionState(action, initialState);
+  const [state, formAction, pending] = useActionState(
+    async (previous: KeptState, formData: FormData): Promise<KeptState> => {
+      const result = await action(previous, formData);
+      const values: Record<string, string> = {};
+      for (const [key, value] of formData) if (typeof value === "string") values[key] = value;
+      return { ...result, values, submission: previous.submission + 1 };
+    },
+    initialKeptState,
+  );
   useEffect(() => {
     if (state.status === "error") toast.error(state.message);
     if (state.status === "success" && state.message) toast.success(state.message);
   }, [state]);
-  return { state, formAction, pending };
+  const refused = state.status === "error" || state.status === "duplicate";
+  /** The value to show: what was typed if the save was refused, else `fallback`. */
+  const kept = (name: string, fallback = "") => (refused ? (state.values[name] ?? "") : fallback);
+  const keptChecked = (name: string) => refused && state.values[name] === "on";
+  return { state, formAction, pending, formKey: state.submission, kept, keptChecked };
 }
 
 /** Shown when a save looks like an existing place; saving again confirms. */
@@ -95,24 +114,24 @@ function KindSelect({ defaultValue }: { defaultValue?: string | null }) {
 }
 
 export function NewLocationForm({ options }: { options: LocationOption[] }) {
-  const { state, formAction, pending } = useLocationAction(createLocation);
+  const { state, formAction, pending, formKey, kept } = useLocationAction(createLocation);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-4 sm:items-end" data-testid="new-location-form">
+    <form key={formKey} action={formAction} className="grid gap-3 sm:grid-cols-4 sm:items-end" data-testid="new-location-form">
       <label className={labelClass}>
         Code
-        <Input name="code" required placeholder="e.g. HQ-L3-301" className="mt-1 uppercase" />
+        <Input name="code" required defaultValue={kept("code")} placeholder="e.g. HQ-L3-301" className="mt-1 uppercase" />
       </label>
       <label className={labelClass}>
         Name
-        <Input name="name" required placeholder="e.g. Room 301" className="mt-1" />
+        <Input name="name" required defaultValue={kept("name")} placeholder="e.g. Room 301" className="mt-1" />
       </label>
       <label className={labelClass}>
         Kind
-        <KindSelect />
+        <KindSelect defaultValue={kept("kind")} />
       </label>
       <label className={labelClass}>
         Inside
-        <ParentSelect options={options} />
+        <ParentSelect options={options} defaultValue={kept("parentId")} />
       </label>
       <DuplicateNotice state={state} />
       <div>
@@ -125,24 +144,24 @@ export function NewLocationForm({ options }: { options: LocationOption[] }) {
 }
 
 export function RenameLocationForm({ id, name }: { id: string; name: string }) {
-  const { state, formAction, pending } = useLocationAction(renameLocation);
+  const { state, formAction, pending, formKey, kept, keptChecked } = useLocationAction(renameLocation);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-3 sm:items-end" data-testid="rename-location-form">
+    <form key={formKey} action={formAction} className="grid gap-3 sm:grid-cols-3 sm:items-end" data-testid="rename-location-form">
       <input type="hidden" name="id" value={id} />
       <label className={labelClass}>
         New name
-        <Input name="name" required defaultValue={name} className="mt-1" />
+        <Input name="name" required defaultValue={kept("name", name)} className="mt-1" />
       </label>
       <label className={labelClass}>
         From (optional)
-        <Input type="date" name="effectiveFrom" className="mt-1" />
+        <Input type="date" name="effectiveFrom" defaultValue={kept("effectiveFrom")} className="mt-1" />
       </label>
       <label className={labelClass}>
         Reason
-        <Input name="reason" placeholder="e.g. Renumbered by facilities" className="mt-1" />
+        <Input name="reason" defaultValue={kept("reason")} placeholder="e.g. Renumbered by facilities" className="mt-1" />
       </label>
       <label className="flex items-start gap-2 text-sm sm:col-span-full">
-        <input type="checkbox" name="samePlace" required className="mt-0.5 size-4" />
+        <input type="checkbox" name="samePlace" required defaultChecked={keptChecked("samePlace")} className="mt-0.5 size-4" />
         <span>
           This is the same physical place with a new name. (A room in a different building is a new
           location, not a rename.)
@@ -159,13 +178,13 @@ export function RenameLocationForm({ id, name }: { id: string; name: string }) {
 }
 
 export function AddAliasForm({ id }: { id: string }) {
-  const { formAction, pending } = useLocationAction(addLocationAlias);
+  const { formAction, pending, formKey, kept } = useLocationAction(addLocationAlias);
   return (
-    <form action={formAction} className="flex flex-wrap items-end gap-2">
+    <form key={formKey} action={formAction} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="id" value={id} />
       <label className={labelClass}>
         Another name people use
-        <Input name="alias" required placeholder="e.g. GM's office" className="mt-1 w-56" />
+        <Input name="alias" required defaultValue={kept("alias")} placeholder="e.g. GM's office" className="mt-1 w-56" />
       </label>
       <Button type="submit" size="sm" variant="outline" disabled={pending}>
         Add
@@ -175,9 +194,9 @@ export function AddAliasForm({ id }: { id: string }) {
 }
 
 export function RemoveAliasButton({ aliasId }: { aliasId: string }) {
-  const { formAction, pending } = useLocationAction(removeLocationAlias);
+  const { formAction, pending, formKey } = useLocationAction(removeLocationAlias);
   return (
-    <form action={formAction} className="inline">
+    <form key={formKey} action={formAction} className="inline">
       <input type="hidden" name="aliasId" value={aliasId} />
       <Button type="submit" size="sm" variant="ghost" disabled={pending} aria-label="Remove this name">
         Remove
@@ -197,17 +216,17 @@ export function PlaceLocationForm({
   kind: string | null;
   options: LocationOption[];
 }) {
-  const { formAction, pending } = useLocationAction(placeLocation);
+  const { formAction, pending, formKey, kept } = useLocationAction(placeLocation);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-3 sm:items-end">
+    <form key={formKey} action={formAction} className="grid gap-3 sm:grid-cols-3 sm:items-end">
       <input type="hidden" name="id" value={id} />
       <label className={labelClass}>
         Kind
-        <KindSelect defaultValue={kind} />
+        <KindSelect defaultValue={kept("kind", kind ?? "")} />
       </label>
       <label className={`${labelClass} sm:col-span-2`}>
         Inside
-        <ParentSelect options={options} defaultValue={parentId} excludeId={id} />
+        <ParentSelect options={options} defaultValue={kept("parentId", parentId ?? "")} excludeId={id} />
       </label>
       <div>
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
@@ -219,15 +238,15 @@ export function PlaceLocationForm({
 }
 
 export function LocationActiveForm({ id, active }: { id: string; active: boolean }) {
-  const { formAction, pending } = useLocationAction(setLocationActive);
+  const { formAction, pending, formKey, kept } = useLocationAction(setLocationActive);
   return (
-    <form action={formAction} className="flex flex-wrap items-end gap-2">
+    <form key={formKey} action={formAction} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="active" value={active ? "no" : "yes"} />
       {active ? (
         <label className={labelClass}>
           Reason
-          <Input name="reason" required minLength={3} className="mt-1 w-56" />
+          <Input name="reason" required minLength={3} defaultValue={kept("reason")} className="mt-1 w-56" />
         </label>
       ) : null}
       <Button type="submit" size="sm" variant="outline" disabled={pending}>
@@ -246,14 +265,14 @@ export function MergeLocationForm({
   options: LocationOption[];
   preview: string;
 }) {
-  const { formAction, pending } = useLocationAction(mergeLocation);
+  const { formAction, pending, formKey, kept, keptChecked } = useLocationAction(mergeLocation);
   return (
-    <form action={formAction} className="grid gap-3" data-testid="merge-location-form">
+    <form key={formKey} action={formAction} className="grid gap-3" data-testid="merge-location-form">
       <input type="hidden" name="id" value={id} />
       <p className="text-sm text-muted-foreground">{preview}</p>
       <label className={labelClass}>
         Keep this record instead
-        <select name="targetId" required className={selectClass} defaultValue="">
+        <select name="targetId" required className={selectClass} defaultValue={kept("targetId")}>
           <option value="" disabled>
             Choose the record to keep
           </option>
@@ -268,10 +287,10 @@ export function MergeLocationForm({
       </label>
       <label className={labelClass}>
         Reason
-        <Input name="reason" required minLength={3} className="mt-1" />
+        <Input name="reason" required minLength={3} defaultValue={kept("reason")} className="mt-1" />
       </label>
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="confirmSamePlace" required className="mt-0.5 size-4" />
+        <input type="checkbox" name="confirmSamePlace" required defaultChecked={keptChecked("confirmSamePlace")} className="mt-0.5 size-4" />
         <span>Both records are the same physical place.</span>
       </label>
       <div>
