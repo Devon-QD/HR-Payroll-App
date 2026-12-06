@@ -979,3 +979,49 @@ export type EmploymentConfigVersion = Prisma.EmploymentConfigVersionModel
  * the configuration document. A view never changes any employment record.
  */
 export type EmploymentRegisterUserView = Prisma.EmploymentRegisterUserViewModel
+/**
+ * Model NumberingSchemeVersion
+ * One immutable configuration of an OFFICIAL numbering sequence. Publishing
+ * a revision adds a new version; issued references keep the version they
+ * were made with and are never re-rendered from a later one.
+ */
+export type NumberingSchemeVersion = Prisma.NumberingSchemeVersionModel
+/**
+ * Model NumberingCounter
+ * Last value issued for one sequence in one numbering period and scope.
+ * Allocation is a single INSERT … ON CONFLICT DO UPDATE … RETURNING, so
+ * concurrent issuers queue on this row.
+ */
+export type NumberingCounter = Prisma.NumberingCounterModel
+/**
+ * Model NumberIssuance
+ * Permanent record of every official reference: issued by EdgeConnect or
+ * imported from an earlier register. Never deleted or reused.
+ */
+export type NumberIssuance = Prisma.NumberIssuanceModel
+/**
+ * Model RegistryReferenceType
+ * 
+ */
+export type RegistryReferenceType = Prisma.RegistryReferenceTypeModel
+/**
+ * Model RegistryDestination
+ * Authorities and destinations (Board of Directors, Executive Council…).
+ */
+export type RegistryDestination = Prisma.RegistryDestinationModel
+/**
+ * Model RegistryCategory
+ * 
+ */
+export type RegistryCategory = Prisma.RegistryCategoryModel
+/**
+ * Model RegistryRecord
+ * The central administrative record behind every official reference.
+ * Valid on its own: no employee, contract, asset or project is required.
+ */
+export type RegistryRecord = Prisma.RegistryRecordModel
+/**
+ * Model RegistryRecordActivity
+ * Append-only updates and amendment history for a registry record.
+ */
+export type RegistryRecordActivity = Prisma.RegistryRecordActivityModel

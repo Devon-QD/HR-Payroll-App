@@ -439,6 +439,34 @@ export const permissions = [
     name: "Manage confidential disciplinary and grievance cases",
     moduleKey: "hr",
   },
+  // --- Administrative Registry and official numbering. Added by migration
+  // 20261227090000_registry_numbering; granted to SYSTEM_ADMINISTRATOR only.
+  // Each organisation decides which roles issue and view references.
+  { code: "registry.generate", name: "Generate official references and view your own", moduleKey: "registry" },
+  { code: "registry.view_department", name: "View references from your own department", moduleKey: "registry" },
+  { code: "registry.view", name: "View the organisation-wide register", moduleKey: "registry" },
+  { code: "registry.view_confidential", name: "View confidential and restricted references", moduleKey: "registry" },
+  { code: "registry.edit", name: "Edit particulars and add updates on references you can view", moduleKey: "registry" },
+  { code: "registry.cancel", name: "Cancel or void issued references", moduleKey: "registry" },
+  { code: "registry.export", name: "Export the register", moduleKey: "registry" },
+  { code: "registry.manage", name: "Manage reference types, authorities, categories, imports and Registry settings", moduleKey: "registry" },
+  { code: "registry.numbering.manage", name: "Manage official numbering sequences", moduleKey: "registry" },
+] as const
+
+/**
+ * Registry permissions (migration 20261227090000_registry_numbering). Only
+ * SYSTEM_ADMINISTRATOR receives them; no catalogue role is changed.
+ */
+export const registryPermissionCodes = [
+  "registry.generate",
+  "registry.view_department",
+  "registry.view",
+  "registry.view_confidential",
+  "registry.edit",
+  "registry.cancel",
+  "registry.export",
+  "registry.manage",
+  "registry.numbering.manage",
 ] as const
 
 /**

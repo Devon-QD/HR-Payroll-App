@@ -56,6 +56,7 @@ import {
   persistContractEmployment,
   prepareContractEmployment,
 } from "@/src/modules/employment-config/services/contract-employment";
+import { allocateSystemReference } from "@/src/modules/numbering/services/numbering-service";
 
 function toIsoDate(value: Date | null | undefined): string | null {
   return value ? value.toISOString().slice(0, 10) : null;
@@ -165,31 +166,10 @@ async function allocateContractNumber(
   organizationId: string,
   transaction: Prisma.TransactionClient,
 ): Promise<string> {
-  const sequence = await transaction.numberingSequence.findFirst({
-    where: {
-      organizationId,
-      sequenceCode: "CONTRACT",
-      isActive: true,
-    },
-  });
-
-  if (!sequence) {
-    throw new Error("CONTRACT_SEQUENCE_MISSING");
-  }
-
-  const updatedSequence = await transaction.numberingSequence.update({
-    where: { id: sequence.id },
-    data: {
-      currentNumber: { increment: 1 },
-      version: { increment: 1 },
-    },
-  });
-
-  return formatSequenceReference({
-    value: updatedSequence.currentNumber,
-    minimumLength: updatedSequence.minimumLength,
-    prefix: updatedSequence.prefix,
-    suffix: updatedSequence.suffix,
+  return allocateSystemReference(transaction, {
+    organizationId,
+    sequenceCode: "CONTRACT",
+    missingError: "CONTRACT_SEQUENCE_MISSING",
   });
 }
 

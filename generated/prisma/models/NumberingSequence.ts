@@ -50,6 +50,11 @@ export type NumberingSequenceMinAggregateOutputType = {
   lastResetAt: Date | null
   isActive: boolean | null
   version: number | null
+  kind: string | null
+  name: string | null
+  description: string | null
+  archivedAt: Date | null
+  createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +71,11 @@ export type NumberingSequenceMaxAggregateOutputType = {
   lastResetAt: Date | null
   isActive: boolean | null
   version: number | null
+  kind: string | null
+  name: string | null
+  description: string | null
+  archivedAt: Date | null
+  createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -82,6 +92,11 @@ export type NumberingSequenceCountAggregateOutputType = {
   lastResetAt: number
   isActive: number
   version: number
+  kind: number
+  name: number
+  description: number
+  archivedAt: number
+  createdByUserId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -112,6 +127,11 @@ export type NumberingSequenceMinAggregateInputType = {
   lastResetAt?: true
   isActive?: true
   version?: true
+  kind?: true
+  name?: true
+  description?: true
+  archivedAt?: true
+  createdByUserId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -128,6 +148,11 @@ export type NumberingSequenceMaxAggregateInputType = {
   lastResetAt?: true
   isActive?: true
   version?: true
+  kind?: true
+  name?: true
+  description?: true
+  archivedAt?: true
+  createdByUserId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -144,6 +169,11 @@ export type NumberingSequenceCountAggregateInputType = {
   lastResetAt?: true
   isActive?: true
   version?: true
+  kind?: true
+  name?: true
+  description?: true
+  archivedAt?: true
+  createdByUserId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -247,6 +277,11 @@ export type NumberingSequenceGroupByOutputType = {
   lastResetAt: Date | null
   isActive: boolean
   version: number
+  kind: string
+  name: string | null
+  description: string | null
+  archivedAt: Date | null
+  createdByUserId: string | null
   createdAt: Date
   updatedAt: Date
   _count: NumberingSequenceCountAggregateOutputType | null
@@ -286,9 +321,18 @@ export type NumberingSequenceWhereInput = {
   lastResetAt?: Prisma.DateTimeNullableFilter<"NumberingSequence"> | Date | string | null
   isActive?: Prisma.BoolFilter<"NumberingSequence"> | boolean
   version?: Prisma.IntFilter<"NumberingSequence"> | number
+  kind?: Prisma.StringFilter<"NumberingSequence"> | string
+  name?: Prisma.StringNullableFilter<"NumberingSequence"> | string | null
+  description?: Prisma.StringNullableFilter<"NumberingSequence"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"NumberingSequence"> | Date | string | null
+  createdByUserId?: Prisma.StringNullableFilter<"NumberingSequence"> | string | null
   createdAt?: Prisma.DateTimeFilter<"NumberingSequence"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"NumberingSequence"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  schemeVersions?: Prisma.NumberingSchemeVersionListRelationFilter
+  counters?: Prisma.NumberingCounterListRelationFilter
+  issuances?: Prisma.NumberIssuanceListRelationFilter
+  referenceTypes?: Prisma.RegistryReferenceTypeListRelationFilter
 }
 
 export type NumberingSequenceOrderByWithRelationInput = {
@@ -303,9 +347,18 @@ export type NumberingSequenceOrderByWithRelationInput = {
   lastResetAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  schemeVersions?: Prisma.NumberingSchemeVersionOrderByRelationAggregateInput
+  counters?: Prisma.NumberingCounterOrderByRelationAggregateInput
+  issuances?: Prisma.NumberIssuanceOrderByRelationAggregateInput
+  referenceTypes?: Prisma.RegistryReferenceTypeOrderByRelationAggregateInput
 }
 
 export type NumberingSequenceWhereUniqueInput = Prisma.AtLeast<{
@@ -324,9 +377,18 @@ export type NumberingSequenceWhereUniqueInput = Prisma.AtLeast<{
   lastResetAt?: Prisma.DateTimeNullableFilter<"NumberingSequence"> | Date | string | null
   isActive?: Prisma.BoolFilter<"NumberingSequence"> | boolean
   version?: Prisma.IntFilter<"NumberingSequence"> | number
+  kind?: Prisma.StringFilter<"NumberingSequence"> | string
+  name?: Prisma.StringNullableFilter<"NumberingSequence"> | string | null
+  description?: Prisma.StringNullableFilter<"NumberingSequence"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"NumberingSequence"> | Date | string | null
+  createdByUserId?: Prisma.StringNullableFilter<"NumberingSequence"> | string | null
   createdAt?: Prisma.DateTimeFilter<"NumberingSequence"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"NumberingSequence"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  schemeVersions?: Prisma.NumberingSchemeVersionListRelationFilter
+  counters?: Prisma.NumberingCounterListRelationFilter
+  issuances?: Prisma.NumberIssuanceListRelationFilter
+  referenceTypes?: Prisma.RegistryReferenceTypeListRelationFilter
 }, "id" | "organizationId_sequenceCode">
 
 export type NumberingSequenceOrderByWithAggregationInput = {
@@ -341,6 +403,11 @@ export type NumberingSequenceOrderByWithAggregationInput = {
   lastResetAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.NumberingSequenceCountOrderByAggregateInput
@@ -365,6 +432,11 @@ export type NumberingSequenceScalarWhereWithAggregatesInput = {
   lastResetAt?: Prisma.DateTimeNullableWithAggregatesFilter<"NumberingSequence"> | Date | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"NumberingSequence"> | boolean
   version?: Prisma.IntWithAggregatesFilter<"NumberingSequence"> | number
+  kind?: Prisma.StringWithAggregatesFilter<"NumberingSequence"> | string
+  name?: Prisma.StringNullableWithAggregatesFilter<"NumberingSequence"> | string | null
+  description?: Prisma.StringNullableWithAggregatesFilter<"NumberingSequence"> | string | null
+  archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"NumberingSequence"> | Date | string | null
+  createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"NumberingSequence"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"NumberingSequence"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"NumberingSequence"> | Date | string
 }
@@ -380,9 +452,18 @@ export type NumberingSequenceCreateInput = {
   lastResetAt?: Date | string | null
   isActive?: boolean
   version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutNumberingSequencesInput
+  schemeVersions?: Prisma.NumberingSchemeVersionCreateNestedManyWithoutSequenceInput
+  counters?: Prisma.NumberingCounterCreateNestedManyWithoutSequenceInput
+  issuances?: Prisma.NumberIssuanceCreateNestedManyWithoutSequenceInput
+  referenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutSequenceInput
 }
 
 export type NumberingSequenceUncheckedCreateInput = {
@@ -397,8 +478,17 @@ export type NumberingSequenceUncheckedCreateInput = {
   lastResetAt?: Date | string | null
   isActive?: boolean
   version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUncheckedCreateNestedManyWithoutSequenceInput
+  counters?: Prisma.NumberingCounterUncheckedCreateNestedManyWithoutSequenceInput
+  issuances?: Prisma.NumberIssuanceUncheckedCreateNestedManyWithoutSequenceInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutSequenceInput
 }
 
 export type NumberingSequenceUpdateInput = {
@@ -412,9 +502,18 @@ export type NumberingSequenceUpdateInput = {
   lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNumberingSequencesNestedInput
+  schemeVersions?: Prisma.NumberingSchemeVersionUpdateManyWithoutSequenceNestedInput
+  counters?: Prisma.NumberingCounterUpdateManyWithoutSequenceNestedInput
+  issuances?: Prisma.NumberIssuanceUpdateManyWithoutSequenceNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutSequenceNestedInput
 }
 
 export type NumberingSequenceUncheckedUpdateInput = {
@@ -429,8 +528,17 @@ export type NumberingSequenceUncheckedUpdateInput = {
   lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUncheckedUpdateManyWithoutSequenceNestedInput
+  counters?: Prisma.NumberingCounterUncheckedUpdateManyWithoutSequenceNestedInput
+  issuances?: Prisma.NumberIssuanceUncheckedUpdateManyWithoutSequenceNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutSequenceNestedInput
 }
 
 export type NumberingSequenceCreateManyInput = {
@@ -445,6 +553,11 @@ export type NumberingSequenceCreateManyInput = {
   lastResetAt?: Date | string | null
   isActive?: boolean
   version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -460,6 +573,11 @@ export type NumberingSequenceUpdateManyMutationInput = {
   lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -476,6 +594,11 @@ export type NumberingSequenceUncheckedUpdateManyInput = {
   lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -507,6 +630,11 @@ export type NumberingSequenceCountOrderByAggregateInput = {
   lastResetAt?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -529,6 +657,11 @@ export type NumberingSequenceMaxOrderByAggregateInput = {
   lastResetAt?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -545,6 +678,11 @@ export type NumberingSequenceMinOrderByAggregateInput = {
   lastResetAt?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -553,6 +691,16 @@ export type NumberingSequenceSumOrderByAggregateInput = {
   currentNumber?: Prisma.SortOrder
   minimumLength?: Prisma.SortOrder
   version?: Prisma.SortOrder
+}
+
+export type NumberingSequenceScalarRelationFilter = {
+  is?: Prisma.NumberingSequenceWhereInput
+  isNot?: Prisma.NumberingSequenceWhereInput
+}
+
+export type NumberingSequenceNullableScalarRelationFilter = {
+  is?: Prisma.NumberingSequenceWhereInput | null
+  isNot?: Prisma.NumberingSequenceWhereInput | null
 }
 
 export type NumberingSequenceCreateNestedManyWithoutOrganizationInput = {
@@ -609,6 +757,64 @@ export type EnumSequenceResetFrequencyFieldUpdateOperationsInput = {
   set?: $Enums.SequenceResetFrequency
 }
 
+export type NumberingSequenceCreateNestedOneWithoutSchemeVersionsInput = {
+  create?: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutSchemeVersionsInput, Prisma.NumberingSequenceUncheckedCreateWithoutSchemeVersionsInput>
+  connectOrCreate?: Prisma.NumberingSequenceCreateOrConnectWithoutSchemeVersionsInput
+  connect?: Prisma.NumberingSequenceWhereUniqueInput
+}
+
+export type NumberingSequenceUpdateOneRequiredWithoutSchemeVersionsNestedInput = {
+  create?: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutSchemeVersionsInput, Prisma.NumberingSequenceUncheckedCreateWithoutSchemeVersionsInput>
+  connectOrCreate?: Prisma.NumberingSequenceCreateOrConnectWithoutSchemeVersionsInput
+  upsert?: Prisma.NumberingSequenceUpsertWithoutSchemeVersionsInput
+  connect?: Prisma.NumberingSequenceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.NumberingSequenceUpdateToOneWithWhereWithoutSchemeVersionsInput, Prisma.NumberingSequenceUpdateWithoutSchemeVersionsInput>, Prisma.NumberingSequenceUncheckedUpdateWithoutSchemeVersionsInput>
+}
+
+export type NumberingSequenceCreateNestedOneWithoutCountersInput = {
+  create?: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutCountersInput, Prisma.NumberingSequenceUncheckedCreateWithoutCountersInput>
+  connectOrCreate?: Prisma.NumberingSequenceCreateOrConnectWithoutCountersInput
+  connect?: Prisma.NumberingSequenceWhereUniqueInput
+}
+
+export type NumberingSequenceUpdateOneRequiredWithoutCountersNestedInput = {
+  create?: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutCountersInput, Prisma.NumberingSequenceUncheckedCreateWithoutCountersInput>
+  connectOrCreate?: Prisma.NumberingSequenceCreateOrConnectWithoutCountersInput
+  upsert?: Prisma.NumberingSequenceUpsertWithoutCountersInput
+  connect?: Prisma.NumberingSequenceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.NumberingSequenceUpdateToOneWithWhereWithoutCountersInput, Prisma.NumberingSequenceUpdateWithoutCountersInput>, Prisma.NumberingSequenceUncheckedUpdateWithoutCountersInput>
+}
+
+export type NumberingSequenceCreateNestedOneWithoutIssuancesInput = {
+  create?: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutIssuancesInput, Prisma.NumberingSequenceUncheckedCreateWithoutIssuancesInput>
+  connectOrCreate?: Prisma.NumberingSequenceCreateOrConnectWithoutIssuancesInput
+  connect?: Prisma.NumberingSequenceWhereUniqueInput
+}
+
+export type NumberingSequenceUpdateOneRequiredWithoutIssuancesNestedInput = {
+  create?: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutIssuancesInput, Prisma.NumberingSequenceUncheckedCreateWithoutIssuancesInput>
+  connectOrCreate?: Prisma.NumberingSequenceCreateOrConnectWithoutIssuancesInput
+  upsert?: Prisma.NumberingSequenceUpsertWithoutIssuancesInput
+  connect?: Prisma.NumberingSequenceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.NumberingSequenceUpdateToOneWithWhereWithoutIssuancesInput, Prisma.NumberingSequenceUpdateWithoutIssuancesInput>, Prisma.NumberingSequenceUncheckedUpdateWithoutIssuancesInput>
+}
+
+export type NumberingSequenceCreateNestedOneWithoutReferenceTypesInput = {
+  create?: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutReferenceTypesInput, Prisma.NumberingSequenceUncheckedCreateWithoutReferenceTypesInput>
+  connectOrCreate?: Prisma.NumberingSequenceCreateOrConnectWithoutReferenceTypesInput
+  connect?: Prisma.NumberingSequenceWhereUniqueInput
+}
+
+export type NumberingSequenceUpdateOneWithoutReferenceTypesNestedInput = {
+  create?: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutReferenceTypesInput, Prisma.NumberingSequenceUncheckedCreateWithoutReferenceTypesInput>
+  connectOrCreate?: Prisma.NumberingSequenceCreateOrConnectWithoutReferenceTypesInput
+  upsert?: Prisma.NumberingSequenceUpsertWithoutReferenceTypesInput
+  disconnect?: Prisma.NumberingSequenceWhereInput | boolean
+  delete?: Prisma.NumberingSequenceWhereInput | boolean
+  connect?: Prisma.NumberingSequenceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.NumberingSequenceUpdateToOneWithWhereWithoutReferenceTypesInput, Prisma.NumberingSequenceUpdateWithoutReferenceTypesInput>, Prisma.NumberingSequenceUncheckedUpdateWithoutReferenceTypesInput>
+}
+
 export type NumberingSequenceCreateWithoutOrganizationInput = {
   id?: string
   sequenceCode: string
@@ -620,8 +826,17 @@ export type NumberingSequenceCreateWithoutOrganizationInput = {
   lastResetAt?: Date | string | null
   isActive?: boolean
   version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionCreateNestedManyWithoutSequenceInput
+  counters?: Prisma.NumberingCounterCreateNestedManyWithoutSequenceInput
+  issuances?: Prisma.NumberIssuanceCreateNestedManyWithoutSequenceInput
+  referenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutSequenceInput
 }
 
 export type NumberingSequenceUncheckedCreateWithoutOrganizationInput = {
@@ -635,8 +850,17 @@ export type NumberingSequenceUncheckedCreateWithoutOrganizationInput = {
   lastResetAt?: Date | string | null
   isActive?: boolean
   version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUncheckedCreateNestedManyWithoutSequenceInput
+  counters?: Prisma.NumberingCounterUncheckedCreateNestedManyWithoutSequenceInput
+  issuances?: Prisma.NumberIssuanceUncheckedCreateNestedManyWithoutSequenceInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutSequenceInput
 }
 
 export type NumberingSequenceCreateOrConnectWithoutOrganizationInput = {
@@ -680,8 +904,461 @@ export type NumberingSequenceScalarWhereInput = {
   lastResetAt?: Prisma.DateTimeNullableFilter<"NumberingSequence"> | Date | string | null
   isActive?: Prisma.BoolFilter<"NumberingSequence"> | boolean
   version?: Prisma.IntFilter<"NumberingSequence"> | number
+  kind?: Prisma.StringFilter<"NumberingSequence"> | string
+  name?: Prisma.StringNullableFilter<"NumberingSequence"> | string | null
+  description?: Prisma.StringNullableFilter<"NumberingSequence"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"NumberingSequence"> | Date | string | null
+  createdByUserId?: Prisma.StringNullableFilter<"NumberingSequence"> | string | null
   createdAt?: Prisma.DateTimeFilter<"NumberingSequence"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"NumberingSequence"> | Date | string
+}
+
+export type NumberingSequenceCreateWithoutSchemeVersionsInput = {
+  id?: string
+  sequenceCode: string
+  prefix?: string | null
+  suffix?: string | null
+  currentNumber?: bigint | number
+  minimumLength?: number
+  resetFrequency?: $Enums.SequenceResetFrequency
+  lastResetAt?: Date | string | null
+  isActive?: boolean
+  version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutNumberingSequencesInput
+  counters?: Prisma.NumberingCounterCreateNestedManyWithoutSequenceInput
+  issuances?: Prisma.NumberIssuanceCreateNestedManyWithoutSequenceInput
+  referenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutSequenceInput
+}
+
+export type NumberingSequenceUncheckedCreateWithoutSchemeVersionsInput = {
+  id?: string
+  organizationId: string
+  sequenceCode: string
+  prefix?: string | null
+  suffix?: string | null
+  currentNumber?: bigint | number
+  minimumLength?: number
+  resetFrequency?: $Enums.SequenceResetFrequency
+  lastResetAt?: Date | string | null
+  isActive?: boolean
+  version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  counters?: Prisma.NumberingCounterUncheckedCreateNestedManyWithoutSequenceInput
+  issuances?: Prisma.NumberIssuanceUncheckedCreateNestedManyWithoutSequenceInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutSequenceInput
+}
+
+export type NumberingSequenceCreateOrConnectWithoutSchemeVersionsInput = {
+  where: Prisma.NumberingSequenceWhereUniqueInput
+  create: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutSchemeVersionsInput, Prisma.NumberingSequenceUncheckedCreateWithoutSchemeVersionsInput>
+}
+
+export type NumberingSequenceUpsertWithoutSchemeVersionsInput = {
+  update: Prisma.XOR<Prisma.NumberingSequenceUpdateWithoutSchemeVersionsInput, Prisma.NumberingSequenceUncheckedUpdateWithoutSchemeVersionsInput>
+  create: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutSchemeVersionsInput, Prisma.NumberingSequenceUncheckedCreateWithoutSchemeVersionsInput>
+  where?: Prisma.NumberingSequenceWhereInput
+}
+
+export type NumberingSequenceUpdateToOneWithWhereWithoutSchemeVersionsInput = {
+  where?: Prisma.NumberingSequenceWhereInput
+  data: Prisma.XOR<Prisma.NumberingSequenceUpdateWithoutSchemeVersionsInput, Prisma.NumberingSequenceUncheckedUpdateWithoutSchemeVersionsInput>
+}
+
+export type NumberingSequenceUpdateWithoutSchemeVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sequenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suffix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentNumber?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  minimumLength?: Prisma.IntFieldUpdateOperationsInput | number
+  resetFrequency?: Prisma.EnumSequenceResetFrequencyFieldUpdateOperationsInput | $Enums.SequenceResetFrequency
+  lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutNumberingSequencesNestedInput
+  counters?: Prisma.NumberingCounterUpdateManyWithoutSequenceNestedInput
+  issuances?: Prisma.NumberIssuanceUpdateManyWithoutSequenceNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutSequenceNestedInput
+}
+
+export type NumberingSequenceUncheckedUpdateWithoutSchemeVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  sequenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suffix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentNumber?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  minimumLength?: Prisma.IntFieldUpdateOperationsInput | number
+  resetFrequency?: Prisma.EnumSequenceResetFrequencyFieldUpdateOperationsInput | $Enums.SequenceResetFrequency
+  lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  counters?: Prisma.NumberingCounterUncheckedUpdateManyWithoutSequenceNestedInput
+  issuances?: Prisma.NumberIssuanceUncheckedUpdateManyWithoutSequenceNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutSequenceNestedInput
+}
+
+export type NumberingSequenceCreateWithoutCountersInput = {
+  id?: string
+  sequenceCode: string
+  prefix?: string | null
+  suffix?: string | null
+  currentNumber?: bigint | number
+  minimumLength?: number
+  resetFrequency?: $Enums.SequenceResetFrequency
+  lastResetAt?: Date | string | null
+  isActive?: boolean
+  version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutNumberingSequencesInput
+  schemeVersions?: Prisma.NumberingSchemeVersionCreateNestedManyWithoutSequenceInput
+  issuances?: Prisma.NumberIssuanceCreateNestedManyWithoutSequenceInput
+  referenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutSequenceInput
+}
+
+export type NumberingSequenceUncheckedCreateWithoutCountersInput = {
+  id?: string
+  organizationId: string
+  sequenceCode: string
+  prefix?: string | null
+  suffix?: string | null
+  currentNumber?: bigint | number
+  minimumLength?: number
+  resetFrequency?: $Enums.SequenceResetFrequency
+  lastResetAt?: Date | string | null
+  isActive?: boolean
+  version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUncheckedCreateNestedManyWithoutSequenceInput
+  issuances?: Prisma.NumberIssuanceUncheckedCreateNestedManyWithoutSequenceInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutSequenceInput
+}
+
+export type NumberingSequenceCreateOrConnectWithoutCountersInput = {
+  where: Prisma.NumberingSequenceWhereUniqueInput
+  create: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutCountersInput, Prisma.NumberingSequenceUncheckedCreateWithoutCountersInput>
+}
+
+export type NumberingSequenceUpsertWithoutCountersInput = {
+  update: Prisma.XOR<Prisma.NumberingSequenceUpdateWithoutCountersInput, Prisma.NumberingSequenceUncheckedUpdateWithoutCountersInput>
+  create: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutCountersInput, Prisma.NumberingSequenceUncheckedCreateWithoutCountersInput>
+  where?: Prisma.NumberingSequenceWhereInput
+}
+
+export type NumberingSequenceUpdateToOneWithWhereWithoutCountersInput = {
+  where?: Prisma.NumberingSequenceWhereInput
+  data: Prisma.XOR<Prisma.NumberingSequenceUpdateWithoutCountersInput, Prisma.NumberingSequenceUncheckedUpdateWithoutCountersInput>
+}
+
+export type NumberingSequenceUpdateWithoutCountersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sequenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suffix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentNumber?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  minimumLength?: Prisma.IntFieldUpdateOperationsInput | number
+  resetFrequency?: Prisma.EnumSequenceResetFrequencyFieldUpdateOperationsInput | $Enums.SequenceResetFrequency
+  lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutNumberingSequencesNestedInput
+  schemeVersions?: Prisma.NumberingSchemeVersionUpdateManyWithoutSequenceNestedInput
+  issuances?: Prisma.NumberIssuanceUpdateManyWithoutSequenceNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutSequenceNestedInput
+}
+
+export type NumberingSequenceUncheckedUpdateWithoutCountersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  sequenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suffix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentNumber?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  minimumLength?: Prisma.IntFieldUpdateOperationsInput | number
+  resetFrequency?: Prisma.EnumSequenceResetFrequencyFieldUpdateOperationsInput | $Enums.SequenceResetFrequency
+  lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUncheckedUpdateManyWithoutSequenceNestedInput
+  issuances?: Prisma.NumberIssuanceUncheckedUpdateManyWithoutSequenceNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutSequenceNestedInput
+}
+
+export type NumberingSequenceCreateWithoutIssuancesInput = {
+  id?: string
+  sequenceCode: string
+  prefix?: string | null
+  suffix?: string | null
+  currentNumber?: bigint | number
+  minimumLength?: number
+  resetFrequency?: $Enums.SequenceResetFrequency
+  lastResetAt?: Date | string | null
+  isActive?: boolean
+  version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutNumberingSequencesInput
+  schemeVersions?: Prisma.NumberingSchemeVersionCreateNestedManyWithoutSequenceInput
+  counters?: Prisma.NumberingCounterCreateNestedManyWithoutSequenceInput
+  referenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutSequenceInput
+}
+
+export type NumberingSequenceUncheckedCreateWithoutIssuancesInput = {
+  id?: string
+  organizationId: string
+  sequenceCode: string
+  prefix?: string | null
+  suffix?: string | null
+  currentNumber?: bigint | number
+  minimumLength?: number
+  resetFrequency?: $Enums.SequenceResetFrequency
+  lastResetAt?: Date | string | null
+  isActive?: boolean
+  version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUncheckedCreateNestedManyWithoutSequenceInput
+  counters?: Prisma.NumberingCounterUncheckedCreateNestedManyWithoutSequenceInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutSequenceInput
+}
+
+export type NumberingSequenceCreateOrConnectWithoutIssuancesInput = {
+  where: Prisma.NumberingSequenceWhereUniqueInput
+  create: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutIssuancesInput, Prisma.NumberingSequenceUncheckedCreateWithoutIssuancesInput>
+}
+
+export type NumberingSequenceUpsertWithoutIssuancesInput = {
+  update: Prisma.XOR<Prisma.NumberingSequenceUpdateWithoutIssuancesInput, Prisma.NumberingSequenceUncheckedUpdateWithoutIssuancesInput>
+  create: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutIssuancesInput, Prisma.NumberingSequenceUncheckedCreateWithoutIssuancesInput>
+  where?: Prisma.NumberingSequenceWhereInput
+}
+
+export type NumberingSequenceUpdateToOneWithWhereWithoutIssuancesInput = {
+  where?: Prisma.NumberingSequenceWhereInput
+  data: Prisma.XOR<Prisma.NumberingSequenceUpdateWithoutIssuancesInput, Prisma.NumberingSequenceUncheckedUpdateWithoutIssuancesInput>
+}
+
+export type NumberingSequenceUpdateWithoutIssuancesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sequenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suffix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentNumber?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  minimumLength?: Prisma.IntFieldUpdateOperationsInput | number
+  resetFrequency?: Prisma.EnumSequenceResetFrequencyFieldUpdateOperationsInput | $Enums.SequenceResetFrequency
+  lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutNumberingSequencesNestedInput
+  schemeVersions?: Prisma.NumberingSchemeVersionUpdateManyWithoutSequenceNestedInput
+  counters?: Prisma.NumberingCounterUpdateManyWithoutSequenceNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutSequenceNestedInput
+}
+
+export type NumberingSequenceUncheckedUpdateWithoutIssuancesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  sequenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suffix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentNumber?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  minimumLength?: Prisma.IntFieldUpdateOperationsInput | number
+  resetFrequency?: Prisma.EnumSequenceResetFrequencyFieldUpdateOperationsInput | $Enums.SequenceResetFrequency
+  lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUncheckedUpdateManyWithoutSequenceNestedInput
+  counters?: Prisma.NumberingCounterUncheckedUpdateManyWithoutSequenceNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutSequenceNestedInput
+}
+
+export type NumberingSequenceCreateWithoutReferenceTypesInput = {
+  id?: string
+  sequenceCode: string
+  prefix?: string | null
+  suffix?: string | null
+  currentNumber?: bigint | number
+  minimumLength?: number
+  resetFrequency?: $Enums.SequenceResetFrequency
+  lastResetAt?: Date | string | null
+  isActive?: boolean
+  version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutNumberingSequencesInput
+  schemeVersions?: Prisma.NumberingSchemeVersionCreateNestedManyWithoutSequenceInput
+  counters?: Prisma.NumberingCounterCreateNestedManyWithoutSequenceInput
+  issuances?: Prisma.NumberIssuanceCreateNestedManyWithoutSequenceInput
+}
+
+export type NumberingSequenceUncheckedCreateWithoutReferenceTypesInput = {
+  id?: string
+  organizationId: string
+  sequenceCode: string
+  prefix?: string | null
+  suffix?: string | null
+  currentNumber?: bigint | number
+  minimumLength?: number
+  resetFrequency?: $Enums.SequenceResetFrequency
+  lastResetAt?: Date | string | null
+  isActive?: boolean
+  version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUncheckedCreateNestedManyWithoutSequenceInput
+  counters?: Prisma.NumberingCounterUncheckedCreateNestedManyWithoutSequenceInput
+  issuances?: Prisma.NumberIssuanceUncheckedCreateNestedManyWithoutSequenceInput
+}
+
+export type NumberingSequenceCreateOrConnectWithoutReferenceTypesInput = {
+  where: Prisma.NumberingSequenceWhereUniqueInput
+  create: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutReferenceTypesInput, Prisma.NumberingSequenceUncheckedCreateWithoutReferenceTypesInput>
+}
+
+export type NumberingSequenceUpsertWithoutReferenceTypesInput = {
+  update: Prisma.XOR<Prisma.NumberingSequenceUpdateWithoutReferenceTypesInput, Prisma.NumberingSequenceUncheckedUpdateWithoutReferenceTypesInput>
+  create: Prisma.XOR<Prisma.NumberingSequenceCreateWithoutReferenceTypesInput, Prisma.NumberingSequenceUncheckedCreateWithoutReferenceTypesInput>
+  where?: Prisma.NumberingSequenceWhereInput
+}
+
+export type NumberingSequenceUpdateToOneWithWhereWithoutReferenceTypesInput = {
+  where?: Prisma.NumberingSequenceWhereInput
+  data: Prisma.XOR<Prisma.NumberingSequenceUpdateWithoutReferenceTypesInput, Prisma.NumberingSequenceUncheckedUpdateWithoutReferenceTypesInput>
+}
+
+export type NumberingSequenceUpdateWithoutReferenceTypesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sequenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suffix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentNumber?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  minimumLength?: Prisma.IntFieldUpdateOperationsInput | number
+  resetFrequency?: Prisma.EnumSequenceResetFrequencyFieldUpdateOperationsInput | $Enums.SequenceResetFrequency
+  lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutNumberingSequencesNestedInput
+  schemeVersions?: Prisma.NumberingSchemeVersionUpdateManyWithoutSequenceNestedInput
+  counters?: Prisma.NumberingCounterUpdateManyWithoutSequenceNestedInput
+  issuances?: Prisma.NumberIssuanceUpdateManyWithoutSequenceNestedInput
+}
+
+export type NumberingSequenceUncheckedUpdateWithoutReferenceTypesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  sequenceCode?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suffix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  currentNumber?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  minimumLength?: Prisma.IntFieldUpdateOperationsInput | number
+  resetFrequency?: Prisma.EnumSequenceResetFrequencyFieldUpdateOperationsInput | $Enums.SequenceResetFrequency
+  lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUncheckedUpdateManyWithoutSequenceNestedInput
+  counters?: Prisma.NumberingCounterUncheckedUpdateManyWithoutSequenceNestedInput
+  issuances?: Prisma.NumberIssuanceUncheckedUpdateManyWithoutSequenceNestedInput
 }
 
 export type NumberingSequenceCreateManyOrganizationInput = {
@@ -695,6 +1372,11 @@ export type NumberingSequenceCreateManyOrganizationInput = {
   lastResetAt?: Date | string | null
   isActive?: boolean
   version?: number
+  kind?: string
+  name?: string | null
+  description?: string | null
+  archivedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -710,8 +1392,17 @@ export type NumberingSequenceUpdateWithoutOrganizationInput = {
   lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUpdateManyWithoutSequenceNestedInput
+  counters?: Prisma.NumberingCounterUpdateManyWithoutSequenceNestedInput
+  issuances?: Prisma.NumberIssuanceUpdateManyWithoutSequenceNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutSequenceNestedInput
 }
 
 export type NumberingSequenceUncheckedUpdateWithoutOrganizationInput = {
@@ -725,8 +1416,17 @@ export type NumberingSequenceUncheckedUpdateWithoutOrganizationInput = {
   lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  schemeVersions?: Prisma.NumberingSchemeVersionUncheckedUpdateManyWithoutSequenceNestedInput
+  counters?: Prisma.NumberingCounterUncheckedUpdateManyWithoutSequenceNestedInput
+  issuances?: Prisma.NumberIssuanceUncheckedUpdateManyWithoutSequenceNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutSequenceNestedInput
 }
 
 export type NumberingSequenceUncheckedUpdateManyWithoutOrganizationInput = {
@@ -740,10 +1440,71 @@ export type NumberingSequenceUncheckedUpdateManyWithoutOrganizationInput = {
   lastResetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type NumberingSequenceCountOutputType
+ */
+
+export type NumberingSequenceCountOutputType = {
+  schemeVersions: number
+  counters: number
+  issuances: number
+  referenceTypes: number
+}
+
+export type NumberingSequenceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  schemeVersions?: boolean | NumberingSequenceCountOutputTypeCountSchemeVersionsArgs
+  counters?: boolean | NumberingSequenceCountOutputTypeCountCountersArgs
+  issuances?: boolean | NumberingSequenceCountOutputTypeCountIssuancesArgs
+  referenceTypes?: boolean | NumberingSequenceCountOutputTypeCountReferenceTypesArgs
+}
+
+/**
+ * NumberingSequenceCountOutputType without action
+ */
+export type NumberingSequenceCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NumberingSequenceCountOutputType
+   */
+  select?: Prisma.NumberingSequenceCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * NumberingSequenceCountOutputType without action
+ */
+export type NumberingSequenceCountOutputTypeCountSchemeVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NumberingSchemeVersionWhereInput
+}
+
+/**
+ * NumberingSequenceCountOutputType without action
+ */
+export type NumberingSequenceCountOutputTypeCountCountersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NumberingCounterWhereInput
+}
+
+/**
+ * NumberingSequenceCountOutputType without action
+ */
+export type NumberingSequenceCountOutputTypeCountIssuancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NumberIssuanceWhereInput
+}
+
+/**
+ * NumberingSequenceCountOutputType without action
+ */
+export type NumberingSequenceCountOutputTypeCountReferenceTypesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RegistryReferenceTypeWhereInput
+}
 
 
 export type NumberingSequenceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -758,9 +1519,19 @@ export type NumberingSequenceSelect<ExtArgs extends runtime.Types.Extensions.Int
   lastResetAt?: boolean
   isActive?: boolean
   version?: boolean
+  kind?: boolean
+  name?: boolean
+  description?: boolean
+  archivedAt?: boolean
+  createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  schemeVersions?: boolean | Prisma.NumberingSequence$schemeVersionsArgs<ExtArgs>
+  counters?: boolean | Prisma.NumberingSequence$countersArgs<ExtArgs>
+  issuances?: boolean | Prisma.NumberingSequence$issuancesArgs<ExtArgs>
+  referenceTypes?: boolean | Prisma.NumberingSequence$referenceTypesArgs<ExtArgs>
+  _count?: boolean | Prisma.NumberingSequenceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["numberingSequence"]>
 
 export type NumberingSequenceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -775,6 +1546,11 @@ export type NumberingSequenceSelectCreateManyAndReturn<ExtArgs extends runtime.T
   lastResetAt?: boolean
   isActive?: boolean
   version?: boolean
+  kind?: boolean
+  name?: boolean
+  description?: boolean
+  archivedAt?: boolean
+  createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -792,6 +1568,11 @@ export type NumberingSequenceSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   lastResetAt?: boolean
   isActive?: boolean
   version?: boolean
+  kind?: boolean
+  name?: boolean
+  description?: boolean
+  archivedAt?: boolean
+  createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -809,13 +1590,23 @@ export type NumberingSequenceSelectScalar = {
   lastResetAt?: boolean
   isActive?: boolean
   version?: boolean
+  kind?: boolean
+  name?: boolean
+  description?: boolean
+  archivedAt?: boolean
+  createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type NumberingSequenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "sequenceCode" | "prefix" | "suffix" | "currentNumber" | "minimumLength" | "resetFrequency" | "lastResetAt" | "isActive" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["numberingSequence"]>
+export type NumberingSequenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "sequenceCode" | "prefix" | "suffix" | "currentNumber" | "minimumLength" | "resetFrequency" | "lastResetAt" | "isActive" | "version" | "kind" | "name" | "description" | "archivedAt" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["numberingSequence"]>
 export type NumberingSequenceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  schemeVersions?: boolean | Prisma.NumberingSequence$schemeVersionsArgs<ExtArgs>
+  counters?: boolean | Prisma.NumberingSequence$countersArgs<ExtArgs>
+  issuances?: boolean | Prisma.NumberingSequence$issuancesArgs<ExtArgs>
+  referenceTypes?: boolean | Prisma.NumberingSequence$referenceTypesArgs<ExtArgs>
+  _count?: boolean | Prisma.NumberingSequenceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type NumberingSequenceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -828,6 +1619,10 @@ export type $NumberingSequencePayload<ExtArgs extends runtime.Types.Extensions.I
   name: "NumberingSequence"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    schemeVersions: Prisma.$NumberingSchemeVersionPayload<ExtArgs>[]
+    counters: Prisma.$NumberingCounterPayload<ExtArgs>[]
+    issuances: Prisma.$NumberIssuancePayload<ExtArgs>[]
+    referenceTypes: Prisma.$RegistryReferenceTypePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -841,6 +1636,21 @@ export type $NumberingSequencePayload<ExtArgs extends runtime.Types.Extensions.I
     lastResetAt: Date | null
     isActive: boolean
     version: number
+    /**
+     * SYSTEM: internal identifiers (employee, contract, asset, pay run…),
+     * counted in `currentNumber` and formatted prefix + number + suffix.
+     * OFFICIAL: administrative references (Registry), formatted from the
+     * effective NumberingSchemeVersion and counted per period/scope in
+     * NumberingCounter; `currentNumber` is not used.
+     */
+    kind: string
+    /**
+     * Display name for OFFICIAL sequences ("Board Notes").
+     */
+    name: string | null
+    description: string | null
+    archivedAt: Date | null
+    createdByUserId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["numberingSequence"]>
@@ -1238,6 +2048,10 @@ readonly fields: NumberingSequenceFieldRefs;
 export interface Prisma__NumberingSequenceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  schemeVersions<T extends Prisma.NumberingSequence$schemeVersionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NumberingSequence$schemeVersionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NumberingSchemeVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  counters<T extends Prisma.NumberingSequence$countersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NumberingSequence$countersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NumberingCounterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  issuances<T extends Prisma.NumberingSequence$issuancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NumberingSequence$issuancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NumberIssuancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  referenceTypes<T extends Prisma.NumberingSequence$referenceTypesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NumberingSequence$referenceTypesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryReferenceTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1278,6 +2092,11 @@ export interface NumberingSequenceFieldRefs {
   readonly lastResetAt: Prisma.FieldRef<"NumberingSequence", 'DateTime'>
   readonly isActive: Prisma.FieldRef<"NumberingSequence", 'Boolean'>
   readonly version: Prisma.FieldRef<"NumberingSequence", 'Int'>
+  readonly kind: Prisma.FieldRef<"NumberingSequence", 'String'>
+  readonly name: Prisma.FieldRef<"NumberingSequence", 'String'>
+  readonly description: Prisma.FieldRef<"NumberingSequence", 'String'>
+  readonly archivedAt: Prisma.FieldRef<"NumberingSequence", 'DateTime'>
+  readonly createdByUserId: Prisma.FieldRef<"NumberingSequence", 'String'>
   readonly createdAt: Prisma.FieldRef<"NumberingSequence", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"NumberingSequence", 'DateTime'>
 }
@@ -1678,6 +2497,102 @@ export type NumberingSequenceDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many NumberingSequences to delete.
    */
   limit?: number
+}
+
+/**
+ * NumberingSequence.schemeVersions
+ */
+export type NumberingSequence$schemeVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NumberingSchemeVersion
+   */
+  select?: Prisma.NumberingSchemeVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NumberingSchemeVersion
+   */
+  omit?: Prisma.NumberingSchemeVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NumberingSchemeVersionInclude<ExtArgs> | null
+  where?: Prisma.NumberingSchemeVersionWhereInput
+  orderBy?: Prisma.NumberingSchemeVersionOrderByWithRelationInput | Prisma.NumberingSchemeVersionOrderByWithRelationInput[]
+  cursor?: Prisma.NumberingSchemeVersionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NumberingSchemeVersionScalarFieldEnum | Prisma.NumberingSchemeVersionScalarFieldEnum[]
+}
+
+/**
+ * NumberingSequence.counters
+ */
+export type NumberingSequence$countersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NumberingCounter
+   */
+  select?: Prisma.NumberingCounterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NumberingCounter
+   */
+  omit?: Prisma.NumberingCounterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NumberingCounterInclude<ExtArgs> | null
+  where?: Prisma.NumberingCounterWhereInput
+  orderBy?: Prisma.NumberingCounterOrderByWithRelationInput | Prisma.NumberingCounterOrderByWithRelationInput[]
+  cursor?: Prisma.NumberingCounterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NumberingCounterScalarFieldEnum | Prisma.NumberingCounterScalarFieldEnum[]
+}
+
+/**
+ * NumberingSequence.issuances
+ */
+export type NumberingSequence$issuancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NumberIssuance
+   */
+  select?: Prisma.NumberIssuanceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NumberIssuance
+   */
+  omit?: Prisma.NumberIssuanceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NumberIssuanceInclude<ExtArgs> | null
+  where?: Prisma.NumberIssuanceWhereInput
+  orderBy?: Prisma.NumberIssuanceOrderByWithRelationInput | Prisma.NumberIssuanceOrderByWithRelationInput[]
+  cursor?: Prisma.NumberIssuanceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NumberIssuanceScalarFieldEnum | Prisma.NumberIssuanceScalarFieldEnum[]
+}
+
+/**
+ * NumberingSequence.referenceTypes
+ */
+export type NumberingSequence$referenceTypesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistryReferenceType
+   */
+  select?: Prisma.RegistryReferenceTypeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistryReferenceType
+   */
+  omit?: Prisma.RegistryReferenceTypeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistryReferenceTypeInclude<ExtArgs> | null
+  where?: Prisma.RegistryReferenceTypeWhereInput
+  orderBy?: Prisma.RegistryReferenceTypeOrderByWithRelationInput | Prisma.RegistryReferenceTypeOrderByWithRelationInput[]
+  cursor?: Prisma.RegistryReferenceTypeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RegistryReferenceTypeScalarFieldEnum | Prisma.RegistryReferenceTypeScalarFieldEnum[]
 }
 
 /**

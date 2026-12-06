@@ -30,6 +30,9 @@ export async function getNumberingSequences(): Promise<
   const sequences = await prisma.numberingSequence.findMany({
     where: {
       organizationId: organization.id,
+      // Official (Registry) sequences are managed in Settings → Registry &
+      // Numbering with versioned formats; this page edits system counters.
+      kind: "SYSTEM",
     },
     orderBy: {
       sequenceCode: "asc",

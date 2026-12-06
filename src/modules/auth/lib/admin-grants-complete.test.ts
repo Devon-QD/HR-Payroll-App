@@ -26,6 +26,7 @@ const NON_PERMISSION_KEYS = new Set([
   "leave.workflow",
   "leave.year",
   "messages.enabled",
+  "registry.settings",
   "payroll.ach.export_settings",
   "payroll.ach.trace_sequence",
   "payroll.employer_filing",

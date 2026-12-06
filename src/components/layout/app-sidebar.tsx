@@ -144,7 +144,10 @@ export function AppSidebar() {
               )}
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {section.items.filter((item) => item.feature !== "messages" || counts.messages !== null).map((item) => {
+                  {section.items
+                    .filter((item) => item.feature !== "messages" || counts.messages !== null)
+                    .filter((item) => item.feature !== "registry" || chrome.registry.enabled)
+                    .map((item) => {
                     const isActive =
                       item.href === "/"
                         ? pathname === "/"
@@ -159,10 +162,10 @@ export function AppSidebar() {
                         <SidebarMenuButton
                           render={<Link href={item.href} />}
                           isActive={isActive}
-                          tooltip={item.title}
+                          tooltip={item.feature === "registry" ? chrome.registry.label : item.title}
                         >
                           <Icon />
-                          <span>{item.title}</span>
+                          <span>{item.feature === "registry" ? chrome.registry.label : item.title}</span>
                         </SidebarMenuButton>
                         {item.badge ? <NavCountBadge kind={item.badge} counts={counts} /> : null}
                       </SidebarMenuItem>

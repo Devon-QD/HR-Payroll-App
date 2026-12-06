@@ -26,6 +26,7 @@ describe("settings hub catalog", () => {
     expect(settingsGroups.map((group) => group.id)).toEqual([
       "organization",
       "workflows",
+      "registry",
       "people",
       "leave",
       "payroll",

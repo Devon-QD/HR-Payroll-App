@@ -7,6 +7,11 @@ import { DEFAULT_BRAND_ACCENT } from "@/src/lib/theme/brand-accent";
 import { loadBrandAccent } from "@/src/modules/admin/data/get-brand-accent";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { ORG_LOGO_SETTING_CODE } from "@/src/modules/appearance/lib/org-logo";
+import {
+  DEFAULT_REGISTRY_SETTINGS,
+  REGISTRY_SETTING_CODE,
+  parseRegistrySettings,
+} from "@/src/modules/registry/lib/registry-rules";
 
 /**
  * Live chrome for sidebar / shell / email branding.
@@ -31,6 +36,8 @@ export type ApplicationChrome = {
   logoOnTile: boolean;
   /** "Staging" etc. from APP_ENVIRONMENT; null in production (no badge). */
   environmentLabel: string | null;
+  /** Registry workspace: on/off and the organisation's name for it. */
+  registry: { enabled: boolean; label: string };
 };
 
 const organizationIdentitySelect = {
@@ -59,10 +66,25 @@ async function loadLogoVersion(organizationId: string): Promise<{ version: numbe
   return { version: rows[0]?.version ?? null, tile: rows[0]?.tile ?? false };
 }
 
+async function loadRegistryChrome(organizationId: string): Promise<ApplicationChrome["registry"]> {
+  const row = await prisma.domainSetting.findUnique({
+    where: { organizationId_settingCode: { organizationId, settingCode: REGISTRY_SETTING_CODE } },
+    select: { value: true, status: true },
+  });
+  const settings = row && row.status === "ACTIVE" ? parseRegistrySettings(row.value) : DEFAULT_REGISTRY_SETTINGS;
+  return { enabled: settings.enabled, label: settings.displayName };
+}
+
+const REGISTRY_OFF: ApplicationChrome["registry"] = {
+  enabled: false,
+  label: DEFAULT_REGISTRY_SETTINGS.displayName,
+};
+
 function chromeFromOrganization(
   organization: OrganizationIdentity | null,
   brandAccent: string,
   logo: { version: number | null; tile: boolean } = { version: null, tile: false },
+  registry: ApplicationChrome["registry"] = REGISTRY_OFF,
 ): ApplicationChrome {
   const organizationName =
     organization?.name?.trim() ||
@@ -85,13 +107,14 @@ function chromeFromOrganization(
     logoVersion: logo.version,
     logoOnTile: logo.tile,
     environmentLabel: environmentLabel(),
+    registry,
   };
 }
 
 export const getApplicationChrome = cache(
   async (): Promise<ApplicationChrome> => {
     const organizationId = await getSessionOrganizationId();
-    const [organization, brandAccent, logo] = await Promise.all([
+    const [organization, brandAccent, logo, registry] = await Promise.all([
       organizationId
         ? prisma.organization.findFirst({
             where: { id: organizationId },
@@ -102,9 +125,10 @@ export const getApplicationChrome = cache(
         ? loadBrandAccent(organizationId)
         : Promise.resolve(DEFAULT_BRAND_ACCENT),
       organizationId ? loadLogoVersion(organizationId) : Promise.resolve({ version: null, tile: false }),
+      organizationId ? loadRegistryChrome(organizationId).catch(() => REGISTRY_OFF) : Promise.resolve(REGISTRY_OFF),
     ]);
 
-    return chromeFromOrganization(organization, brandAccent, logo);
+    return chromeFromOrganization(organization, brandAccent, logo, registry);
   },
 );
 

@@ -48,6 +48,7 @@ import {
   mergeAttributes,
   validateAttributes,
 } from "@/src/modules/assets/lib/asset-fields";
+import { allocateSystemReference } from "@/src/modules/numbering/services/numbering-service";
 
 export type AssetFormState = {
   status: "idle" | "error";
@@ -112,27 +113,10 @@ async function allocateAssetNumber(
   organizationId: string,
   transaction: Prisma.TransactionClient,
 ): Promise<string> {
-  const sequence = await transaction.numberingSequence.findFirst({
-    where: { organizationId, sequenceCode: "ASSET", isActive: true },
-  });
-
-  if (!sequence) {
-    throw new Error("ASSET_SEQUENCE_MISSING");
-  }
-
-  const updatedSequence = await transaction.numberingSequence.update({
-    where: { id: sequence.id },
-    data: {
-      currentNumber: { increment: 1 },
-      version: { increment: 1 },
-    },
-  });
-
-  return formatSequenceReference({
-    value: updatedSequence.currentNumber,
-    minimumLength: updatedSequence.minimumLength,
-    prefix: updatedSequence.prefix,
-    suffix: updatedSequence.suffix,
+  return allocateSystemReference(transaction, {
+    organizationId,
+    sequenceCode: "ASSET",
+    missingError: "ASSET_SEQUENCE_MISSING",
   });
 }
 

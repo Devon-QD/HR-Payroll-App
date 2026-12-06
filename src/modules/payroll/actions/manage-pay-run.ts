@@ -94,6 +94,7 @@ import {
   periodSalaryOverrideDelta,
 } from "@/src/modules/payroll/lib/pay-run-draft-adjustments";
 import { roundToCents } from "@/src/modules/payroll/lib/money";
+import { allocateSystemReference } from "@/src/modules/numbering/services/numbering-service";
 
 export type PayRunFormState = {
   status: "idle" | "error" | "success";
@@ -238,31 +239,10 @@ async function allocatePayRunNumber(
   transaction: Prisma.TransactionClient,
   organizationId: string,
 ): Promise<string> {
-  const sequence = await transaction.numberingSequence.findFirst({
-    where: {
-      organizationId,
-      sequenceCode: "PAY_RUN",
-      isActive: true,
-    },
-  });
-
-  if (!sequence) {
-    throw new Error("The PAY_RUN numbering sequence is not configured.");
-  }
-
-  const updatedSequence = await transaction.numberingSequence.update({
-    where: { id: sequence.id },
-    data: {
-      currentNumber: { increment: 1 },
-      version: { increment: 1 },
-    },
-  });
-
-  return formatSequenceReference({
-    value: updatedSequence.currentNumber,
-    minimumLength: updatedSequence.minimumLength,
-    prefix: updatedSequence.prefix,
-    suffix: updatedSequence.suffix,
+  return allocateSystemReference(transaction, {
+    organizationId,
+    sequenceCode: "PAY_RUN",
+    missingError: "The PAY_RUN numbering sequence is not configured.",
   });
 }
 

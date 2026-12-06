@@ -1,0 +1,220 @@
+import { Prisma } from "@/generated/prisma/client";
+import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
+import {
+  NumberingError,
+  localDateIn,
+  periodKeyFor,
+  renderReference,
+  schemeConfigFromRow,
+  scopeKeyFor,
+  type LocalDate,
+  type SchemeConfig,
+} from "@/src/modules/numbering/lib/numbering-format";
+
+/**
+ * The one numbering service every module uses.
+ *
+ * - SYSTEM sequences (employee, contract, asset, pay run, ER-… numbers):
+ *   `allocateSystemReference` — one counter per sequence, prefix + number +
+ *   suffix, exactly as before this service existed.
+ * - OFFICIAL sequences (Registry references): `allocateOfficialReference` —
+ *   versioned pattern, reset periods, department scopes, a counter per
+ *   period/scope and a permanent issuance row written by the caller in the
+ *   same transaction.
+ *
+ * Both allocate with a single UPDATE / INSERT … ON CONFLICT on the counter
+ * row, so concurrent callers queue on that row lock and can never receive
+ * the same value; a failed transaction rolls the counter back with it.
+ */
+
+type Tx = Prisma.TransactionClient;
+
+// ---------------------------------------------------------------------------
+// SYSTEM sequences
+// ---------------------------------------------------------------------------
+
+export type SystemSequenceRow = {
+  id: string;
+  currentNumber: bigint;
+  minimumLength: number;
+  prefix: string | null;
+  suffix: string | null;
+};
+
+/**
+ * Takes the next value of an active SYSTEM sequence. Returns the updated
+ * row so callers with their own formatting (employee/Board numbers) can use
+ * it; most callers want `allocateSystemReference`.
+ */
+export async function allocateSystemSequenceValue(
+  tx: Tx,
+  input: { organizationId: string; sequenceCode: string; missingError: string },
+): Promise<SystemSequenceRow> {
+  const sequence = await tx.numberingSequence.findFirst({
+    where: {
+      organizationId: input.organizationId,
+      sequenceCode: input.sequenceCode,
+      isActive: true,
+    },
+  });
+  if (!sequence) throw new Error(input.missingError);
+  return tx.numberingSequence.update({
+    where: { id: sequence.id },
+    data: { currentNumber: { increment: 1 }, version: { increment: 1 } },
+  });
+}
+
+export async function allocateSystemReference(
+  tx: Tx,
+  input: { organizationId: string; sequenceCode: string; missingError: string },
+): Promise<string> {
+  const updated = await allocateSystemSequenceValue(tx, input);
+  return formatSequenceReference({
+    value: updated.currentNumber,
+    minimumLength: updated.minimumLength,
+    prefix: updated.prefix,
+    suffix: updated.suffix,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// OFFICIAL sequences
+// ---------------------------------------------------------------------------
+
+export type SchemeVersionRow = Prisma.NumberingSchemeVersionGetPayload<object>;
+
+/** The published version in force at `at` (latest effective, highest number). */
+export async function findEffectiveVersion(
+  db: Tx,
+  sequenceId: string,
+  at: Date,
+): Promise<SchemeVersionRow | null> {
+  return db.numberingSchemeVersion.findFirst({
+    where: { sequenceId, status: { in: ["PUBLISHED", "SUPERSEDED"] }, effectiveFrom: { lte: at } },
+    orderBy: [{ effectiveFrom: "desc" }, { versionNumber: "desc" }],
+  });
+}
+
+export type CodeContext = {
+  departmentCode: string | null;
+  divisionCode: string | null;
+};
+
+/**
+ * Department and division codes for {DEPT} / {DIV}: the department's own
+ * code, and the code of the nearest ancestor classified as a DIVISION.
+ */
+export async function resolveDepartmentCodes(
+  db: Tx,
+  organizationId: string,
+  departmentId: string | null | undefined,
+): Promise<CodeContext> {
+  if (!departmentId) return { departmentCode: null, divisionCode: null };
+  const department = await db.department.findFirst({
+    where: { id: departmentId, organizationId },
+    select: { code: true, kind: true, parentId: true },
+  });
+  if (!department) throw new NumberingError("The originating department was not found.");
+  let divisionCode: string | null = department.kind === "DIVISION" ? department.code : null;
+  let parentId = department.parentId;
+  for (let depth = 0; !divisionCode && parentId && depth < 10; depth += 1) {
+    const parent = await db.department.findFirst({
+      where: { id: parentId, organizationId },
+      select: { code: true, kind: true, parentId: true },
+    });
+    if (!parent) break;
+    if (parent.kind === "DIVISION") divisionCode = parent.code;
+    parentId = parent.parentId;
+  }
+  return { departmentCode: department.code, divisionCode };
+}
+
+export type OfficialAllocation = {
+  reference: string;
+  sequenceValue: bigint;
+  periodKey: string;
+  scopeKey: string;
+  schemeVersionId: string;
+};
+
+/**
+ * Allocates the next official reference of an OFFICIAL sequence. Must run
+ * inside the caller's transaction, which then writes the NumberIssuance
+ * (whose unique constraints are the last line of defence against a
+ * duplicate reference). Throws NumberingError with a user-facing message.
+ */
+export async function allocateOfficialReference(
+  tx: Tx,
+  input: {
+    organizationId: string;
+    sequenceId: string;
+    timeZone: string;
+    at: Date;
+    typeCode: string | null;
+    departmentId: string | null;
+  },
+): Promise<OfficialAllocation> {
+  const sequence = await tx.numberingSequence.findFirst({
+    where: { id: input.sequenceId, organizationId: input.organizationId },
+    select: { id: true, kind: true, isActive: true, archivedAt: true, name: true },
+  });
+  if (!sequence || sequence.kind !== "OFFICIAL") {
+    throw new NumberingError("The numbering sequence for this reference type was not found.");
+  }
+  if (!sequence.isActive || sequence.archivedAt) {
+    throw new NumberingError(`The ${sequence.name ?? "numbering"} sequence is suspended. Ask an administrator to reactivate it.`);
+  }
+  const version = await findEffectiveVersion(tx, sequence.id, input.at);
+  if (!version) {
+    throw new NumberingError("The numbering sequence has no published format yet.");
+  }
+  const config = schemeConfigFromRow(version);
+  const date = localDateIn(input.at, input.timeZone);
+  const periodKey = periodKeyFor(date, config);
+  const scopeKey = scopeKeyFor(config.scope, input.departmentId);
+  const codes = await resolveDepartmentCodes(tx, input.organizationId, input.departmentId);
+
+  const rows = await tx.$queryRaw<Array<{ lastValue: bigint }>>`
+    INSERT INTO "core"."numbering_counters"
+      ("id", "organizationId", "sequenceId", "periodKey", "scopeKey", "lastValue", "createdAt", "updatedAt")
+    VALUES
+      (${"nc_" + crypto.randomUUID().replaceAll("-", "")}, ${input.organizationId}, ${sequence.id},
+       ${periodKey}, ${scopeKey}, ${BigInt(config.startValue)}, NOW(), NOW())
+    ON CONFLICT ("sequenceId", "periodKey", "scopeKey")
+    DO UPDATE SET "lastValue" = "numbering_counters"."lastValue" + 1, "updatedAt" = NOW()
+    RETURNING "lastValue"`;
+  const value = rows[0]?.lastValue;
+  if (value === undefined) throw new NumberingError("The number could not be allocated. Try again.");
+
+  const reference = renderReference(config, value, {
+    date,
+    typeCode: input.typeCode,
+    departmentCode: codes.departmentCode,
+    divisionCode: codes.divisionCode,
+  });
+  return { reference, sequenceValue: BigInt(value), periodKey, scopeKey, schemeVersionId: version.id };
+}
+
+/** Counter value for the period/scope (null when nothing issued yet). */
+export async function readCounter(
+  db: Tx,
+  sequenceId: string,
+  periodKey: string,
+  scopeKey: string,
+): Promise<bigint | null> {
+  const counter = await db.numberingCounter.findUnique({
+    where: { sequenceId_periodKey_scopeKey: { sequenceId, periodKey, scopeKey } },
+    select: { lastValue: true },
+  });
+  return counter?.lastValue ?? null;
+}
+
+/** Current period key for a version at `at` in the organisation's zone. */
+export function currentPeriod(
+  config: SchemeConfig,
+  at: Date,
+  timeZone: string,
+): { date: LocalDate; periodKey: string } {
+  const date = localDateIn(at, timeZone);
+  return { date, periodKey: periodKeyFor(date, config) };
+}

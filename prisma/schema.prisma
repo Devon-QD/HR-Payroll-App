@@ -686,6 +686,14 @@ model Organization {
   employmentRecords          EmploymentRecord[]
   employmentConfigVersions   EmploymentConfigVersion[]
   employmentRegisterUserViews EmploymentRegisterUserView[]
+  numberingSchemeVersions     NumberingSchemeVersion[]
+  numberingCounters           NumberingCounter[]
+  numberIssuances             NumberIssuance[]
+  registryReferenceTypes      RegistryReferenceType[]
+  registryDestinations        RegistryDestination[]
+  registryCategories          RegistryCategory[]
+  registryRecords             RegistryRecord[]
+  registryRecordActivities    RegistryRecordActivity[]
 
   leaveTypes            LeaveType[]
   leaveEntitlementRules LeaveEntitlementRule[]
@@ -1324,10 +1332,25 @@ model NumberingSequence {
   lastResetAt    DateTime?
   isActive       Boolean                @default(true)
   version        Int                    @default(1)
+  /// SYSTEM: internal identifiers (employee, contract, asset, pay run…),
+  /// counted in `currentNumber` and formatted prefix + number + suffix.
+  /// OFFICIAL: administrative references (Registry), formatted from the
+  /// effective NumberingSchemeVersion and counted per period/scope in
+  /// NumberingCounter; `currentNumber` is not used.
+  kind            String                 @default("SYSTEM")
+  /// Display name for OFFICIAL sequences ("Board Notes").
+  name            String?
+  description     String?
+  archivedAt      DateTime?
+  createdByUserId String?
   createdAt      DateTime               @default(now())
   updatedAt      DateTime               @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id])
+  organization   Organization             @relation(fields: [organizationId], references: [id])
+  schemeVersions NumberingSchemeVersion[]
+  counters       NumberingCounter[]
+  issuances      NumberIssuance[]
+  referenceTypes RegistryReferenceType[]
 
   @@unique([organizationId, sequenceCode])
   @@index([organizationId, isActive])
@@ -1380,6 +1403,7 @@ model Department {
   employeeAssignments     EmployeeAssignment[]
   employmentContracts     EmploymentContract[]
   employmentRecords       EmploymentRecord[]   @relation("EmploymentRecordDepartment")
+  registryRecords         RegistryRecord[]     @relation("RegistryRecordDepartment")
 
   @@unique([organizationId, name])
   @@unique([organizationId, code])
@@ -7362,4 +7386,271 @@ model EmploymentRegisterUserView {
   @@index([organizationId])
   @@map("employment_register_user_views")
   @@schema("hr")
+}
+
+// ---------------------------------------------------------------------------
+// Universal numbering engine (official references) and Administrative
+// Registry. See docs/registry/IMPLEMENTATION-REPORT.md.
+// ---------------------------------------------------------------------------
+
+/// One immutable configuration of an OFFICIAL numbering sequence. Publishing
+/// a revision adds a new version; issued references keep the version they
+/// were made with and are never re-rendered from a later one.
+model NumberingSchemeVersion {
+  id                String    @id @default(cuid())
+  organizationId    String
+  sequenceId        String
+  versionNumber     Int
+  /// DRAFT | PUBLISHED | SUPERSEDED. Which published version applies is
+  /// decided by `effectiveFrom` (a future one is "scheduled").
+  status            String    @default("DRAFT")
+  /// Controlled tokens only: {ORG} {PREFIX} {TYPE} {DEPT} {DIV} {YYYY} {YY}
+  /// {FY} {MM} {SEQ} {SUFFIX}, plus literal letters, digits and / - . _ space.
+  pattern           String
+  prefix            String?
+  orgCode           String?
+  suffix            String?
+  /// Minimum digits of {SEQ}; longer values are never truncated.
+  padding           Int       @default(3)
+  /// CONTINUOUS | CALENDAR_YEAR | FINANCIAL_YEAR | MONTHLY
+  resetPolicy       String    @default("CONTINUOUS")
+  fyStartMonth      Int       @default(1)
+  fyStartDay        Int       @default(1)
+  /// YYYY/YYYY | YYYY-YYYY | FYYYYY | YY/YY | YYYY
+  fyFormat          String    @default("YYYY/YYYY")
+  /// ORGANISATION | DEPARTMENT (a separate counter per department).
+  scope             String    @default("ORGANISATION")
+  /// First value of a new period/scope counter.
+  startValue        Int       @default(1)
+  effectiveFrom     DateTime  @default(now())
+  notes             String?
+  createdByUserId   String?
+  publishedByUserId String?
+  publishedAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  organization Organization      @relation(fields: [organizationId], references: [id])
+  sequence     NumberingSequence @relation(fields: [sequenceId], references: [id], onDelete: Restrict)
+  issuances    NumberIssuance[]
+
+  @@unique([sequenceId, versionNumber])
+  @@index([organizationId, sequenceId, status])
+  @@map("numbering_scheme_versions")
+  @@schema("core")
+}
+
+/// Last value issued for one sequence in one numbering period and scope.
+/// Allocation is a single INSERT … ON CONFLICT DO UPDATE … RETURNING, so
+/// concurrent issuers queue on this row.
+model NumberingCounter {
+  id             String   @id @default(cuid())
+  organizationId String
+  sequenceId     String
+  /// ALL | Y2026 | FY2026 | M2026-03
+  periodKey      String
+  /// ORG | DEPT:<departmentId>
+  scopeKey       String   @default("ORG")
+  lastValue      BigInt   @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization      @relation(fields: [organizationId], references: [id])
+  sequence     NumberingSequence @relation(fields: [sequenceId], references: [id], onDelete: Restrict)
+
+  @@unique([sequenceId, periodKey, scopeKey])
+  @@index([organizationId])
+  @@map("numbering_counters")
+  @@schema("core")
+}
+
+/// Permanent record of every official reference: issued by EdgeConnect or
+/// imported from an earlier register. Never deleted or reused.
+model NumberIssuance {
+  id                    String    @id @default(cuid())
+  organizationId        String
+  sequenceId            String
+  schemeVersionId       String?
+  periodKey             String?
+  scopeKey              String?
+  sequenceValue         BigInt?
+  reference             String
+  /// ISSUED | CANCELLED | VOIDED | IMPORTED
+  status                String    @default("ISSUED")
+  /// GENERATED (allocated here) | IMPORTED (from a historical register)
+  origin                String    @default("GENERATED")
+  /// Client token for one Generate click: retries return the same issuance.
+  idempotencyKey        String?
+  registryRecordId      String?   @unique
+  issuedByUserId        String?
+  issuedAt              DateTime  @default(now())
+  statusReason          String?
+  statusChangedAt       DateTime?
+  statusChangedByUserId String?
+
+  organization   Organization            @relation(fields: [organizationId], references: [id])
+  sequence       NumberingSequence       @relation(fields: [sequenceId], references: [id], onDelete: Restrict)
+  schemeVersion  NumberingSchemeVersion? @relation(fields: [schemeVersionId], references: [id], onDelete: Restrict)
+  registryRecord RegistryRecord?         @relation(fields: [registryRecordId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, reference])
+  @@unique([organizationId, idempotencyKey])
+  @@unique([sequenceId, periodKey, scopeKey, sequenceValue])
+  @@index([sequenceId, issuedAt])
+  @@map("number_issuances")
+  @@schema("core")
+}
+
+model RegistryReferenceType {
+  id                     String   @id @default(cuid())
+  organizationId         String
+  code                   String
+  name                   String
+  description            String?
+  sequenceId             String?
+  defaultDestinationId   String?
+  defaultCategoryId      String?
+  /// NUMBERING_ONLY | TRACKING | WORKFLOW
+  trackingMode           String   @default("NUMBERING_ONLY")
+  descriptionRequired    Boolean  @default(true)
+  /// NORMAL | CONFIDENTIAL | RESTRICTED
+  defaultConfidentiality String   @default("NORMAL")
+  /// Departments whose staff may issue this type. Empty = any issuer.
+  issuingDepartmentIds   String[] @default([])
+  isActive               Boolean  @default(true)
+  sortOrder              Int      @default(0)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  organization       Organization         @relation(fields: [organizationId], references: [id])
+  sequence           NumberingSequence?   @relation(fields: [sequenceId], references: [id], onDelete: Restrict)
+  defaultDestination RegistryDestination? @relation(fields: [defaultDestinationId], references: [id], onDelete: SetNull)
+  defaultCategory    RegistryCategory?    @relation(fields: [defaultCategoryId], references: [id], onDelete: SetNull)
+  records            RegistryRecord[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, isActive])
+  @@map("registry_reference_types")
+  @@schema("core")
+}
+
+/// Authorities and destinations (Board of Directors, Executive Council…).
+model RegistryDestination {
+  id             String   @id @default(cuid())
+  organizationId String
+  code           String
+  name           String
+  description    String?
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization            @relation(fields: [organizationId], references: [id])
+  referenceTypes RegistryReferenceType[]
+  records        RegistryRecord[]
+
+  @@unique([organizationId, code])
+  @@map("registry_destinations")
+  @@schema("core")
+}
+
+model RegistryCategory {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization            @relation(fields: [organizationId], references: [id])
+  referenceTypes RegistryReferenceType[]
+  records        RegistryRecord[]
+
+  @@unique([organizationId, name])
+  @@map("registry_categories")
+  @@schema("core")
+}
+
+/// The central administrative record behind every official reference.
+/// Valid on its own: no employee, contract, asset or project is required.
+model RegistryRecord {
+  id                 String    @id @default(cuid())
+  organizationId     String
+  referenceTypeId    String
+  /// Copy of the issuance's reference (null while a draft).
+  referenceNumber    String?
+  subject            String
+  description        String?
+  departmentId       String?
+  destinationId      String?
+  categoryId         String?
+  responsibleOfficer String?
+  /// The administrative date the record relates to (optional).
+  recordDate         DateTime? @db.Date
+  /// NORMAL | CONFIDENTIAL | RESTRICTED (enforced on every read).
+  confidentiality    String    @default("NORMAL")
+  /// DRAFT | ISSUED | CANCELLED | VOIDED | IMPORTED
+  issuanceStatus     String    @default("DRAFT")
+  /// Administrative submission status, separate from issuance.
+  adminStatus        String    @default("ISSUED")
+  submittedAt        DateTime? @db.Date
+  meetingDate        DateTime? @db.Date
+  agendaItem         String?
+  decisionDate       DateTime? @db.Date
+  decisionReference  String?
+  minuteNumber       String?
+  outcome            String?
+  conditions         String?
+  followUpDate       DateTime? @db.Date
+  estimatedAmount    Decimal?  @db.Decimal(18, 2)
+  approvedAmount     Decimal?  @db.Decimal(18, 2)
+  fundingSource      String?
+  budgetReference    String?
+  notes              String?
+  createdByUserId    String?
+  archivedAt         DateTime?
+  version            Int       @default(1)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  organization  Organization             @relation(fields: [organizationId], references: [id])
+  referenceType RegistryReferenceType    @relation(fields: [referenceTypeId], references: [id], onDelete: Restrict)
+  department    Department?              @relation("RegistryRecordDepartment", fields: [departmentId], references: [id], onDelete: Restrict)
+  destination   RegistryDestination?     @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  category      RegistryCategory?        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  issuance      NumberIssuance?
+  activities    RegistryRecordActivity[]
+
+  @@unique([organizationId, referenceNumber])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, referenceTypeId, createdAt])
+  @@index([organizationId, departmentId])
+  @@index([organizationId, createdByUserId])
+  @@map("registry_records")
+  @@schema("core")
+}
+
+/// Append-only updates and amendment history for a registry record.
+model RegistryRecordActivity {
+  id             String   @id @default(cuid())
+  organizationId String
+  recordId       String
+  /// ISSUED | IMPORTED | NOTE | AMENDED | STATUS | CANCELLED | VOIDED | ARCHIVED | RESTORED
+  kind           String
+  message        String?
+  field          String?
+  previousValue  String?
+  newValue       String?
+  reason         String?
+  userId         String?
+  createdAt      DateTime @default(now())
+
+  organization Organization   @relation(fields: [organizationId], references: [id])
+  record       RegistryRecord @relation(fields: [recordId], references: [id], onDelete: Restrict)
+
+  @@index([recordId, createdAt])
+  @@map("registry_record_activities")
+  @@schema("core")
 }

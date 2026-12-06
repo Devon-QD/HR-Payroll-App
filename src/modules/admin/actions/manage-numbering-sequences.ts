@@ -71,6 +71,7 @@ export async function saveNumberingSequences(
           where: {
             id: sequenceId,
             ...inOrg(organizationId),
+            kind: "SYSTEM",
           },
         });
 
@@ -322,6 +323,7 @@ export async function resetNumberingSequence(
         where: {
           id,
           ...inOrg(organizationId),
+          kind: "SYSTEM",
         },
       });
 

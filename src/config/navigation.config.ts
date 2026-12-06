@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BookMarked,
   Briefcase,
   ClipboardCheck,
   ClipboardList,
@@ -65,7 +66,7 @@ export type NavItem = {
    * Shown only while this organisation feature is on (the sidebar asks the
    * server; the command palette leaves such items out).
    */
-  feature?: "messages";
+  feature?: "messages" | "registry";
   /** Not offered to Board members (payroll-only; e.g. the help desk). */
   hideForBoard?: boolean;
 };
@@ -220,6 +221,17 @@ export const navigationConfig: NavSection[] = [
     label: "Organisation",
     showLabel: true,
     items: [
+      {
+        // Administrative Registry: official references for any matter.
+        // Shown only while the organisation has it switched on; the title
+        // is the organisation's own name for it (Settings → Registry).
+        title: "Registry",
+        href: "/registry",
+        icon: BookMarked,
+        module: "core",
+        anyOf: ["registry.generate", "registry.view_department", "registry.view", "registry.manage"],
+        feature: "registry",
+      },
       {
         title: "Settings",
         href: "/settings",

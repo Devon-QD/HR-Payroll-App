@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRightLeft,
+  BookMarked,
+  FolderInput,
   BookOpenCheck,
   Banknote,
   Building2,
@@ -41,6 +43,7 @@ import { PAYROLL_VIEW_CAPABILITIES } from "@/src/modules/auth/lib/capability-che
 export type SettingsGroupId =
   | "organization"
   | "workflows"
+  | "registry"
   | "people"
   | "leave"
   | "payroll"
@@ -75,6 +78,9 @@ export type SettingsGroup = {
 const ADMINISTRATION_VIEW = ["administration.view"] as const;
 const PAYROLL_VIEW = PAYROLL_VIEW_CAPABILITIES;
 const LEAVE_MANAGE = ["leave.manage"] as const;
+const REGISTRY_MANAGE = ["registry.manage"] as const;
+const REGISTRY_NUMBERING = ["registry.numbering.manage"] as const;
+const REGISTRY_SETTINGS = ["registry.manage", "registry.numbering.manage"] as const;
 const PEOPLE_MANAGE = ["people.manage"] as const;
 const CONTRACTS_MANAGE = ["contracts.manage", "people.manage"] as const;
 /** Same as the guard on /settings/approvals. */
@@ -168,6 +174,49 @@ export const settingsGroups: readonly SettingsGroup[] = [
         href: "/contracts/workflow",
         icon: Workflow,
         anyOf: CONTRACTS_MANAGE,
+      },
+    ],
+  },
+  {
+    id: "registry",
+    label: "Registry & Numbering",
+    description:
+      "Official reference numbers: what can be numbered, how numbers look, and who issues them.",
+    items: [
+      {
+        label: "Registry",
+        description: "Switch the Registry on, name it, and see what is set up.",
+        href: "/settings/registry",
+        icon: BookMarked,
+        anyOf: REGISTRY_SETTINGS,
+      },
+      {
+        label: "Reference types",
+        description: "Board Notes, Secretary's Notes, memoranda… each with its sequence, tracking and issuers.",
+        href: "/settings/registry/types",
+        icon: Tags,
+        anyOf: REGISTRY_MANAGE,
+      },
+      {
+        label: "Numbering sequences",
+        description: "Formats, reset periods, opening numbers and history of official references.",
+        href: "/settings/registry/sequences",
+        icon: Hash,
+        anyOf: REGISTRY_NUMBERING,
+      },
+      {
+        label: "Authorities & categories",
+        description: "Destinations such as the Board or Executive Council, and subject categories.",
+        href: "/settings/registry/lists",
+        icon: Landmark,
+        anyOf: REGISTRY_MANAGE,
+      },
+      {
+        label: "Import earlier register",
+        description: "Bring in references issued before EdgeConnect, without issuing new numbers.",
+        href: "/settings/registry/import",
+        icon: FolderInput,
+        anyOf: REGISTRY_MANAGE,
       },
     ],
   },

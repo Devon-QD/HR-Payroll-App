@@ -223,7 +223,15 @@ export const ModelName = {
   EmploymentRecord: 'EmploymentRecord',
   EmploymentFieldValue: 'EmploymentFieldValue',
   EmploymentConfigVersion: 'EmploymentConfigVersion',
-  EmploymentRegisterUserView: 'EmploymentRegisterUserView'
+  EmploymentRegisterUserView: 'EmploymentRegisterUserView',
+  NumberingSchemeVersion: 'NumberingSchemeVersion',
+  NumberingCounter: 'NumberingCounter',
+  NumberIssuance: 'NumberIssuance',
+  RegistryReferenceType: 'RegistryReferenceType',
+  RegistryDestination: 'RegistryDestination',
+  RegistryCategory: 'RegistryCategory',
+  RegistryRecord: 'RegistryRecord',
+  RegistryRecordActivity: 'RegistryRecordActivity'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -583,6 +591,11 @@ export const NumberingSequenceScalarFieldEnum = {
   lastResetAt: 'lastResetAt',
   isActive: 'isActive',
   version: 'version',
+  kind: 'kind',
+  name: 'name',
+  description: 'description',
+  archivedAt: 'archivedAt',
+  createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3862,6 +3875,178 @@ export const EmploymentRegisterUserViewScalarFieldEnum = {
 } as const
 
 export type EmploymentRegisterUserViewScalarFieldEnum = (typeof EmploymentRegisterUserViewScalarFieldEnum)[keyof typeof EmploymentRegisterUserViewScalarFieldEnum]
+
+
+export const NumberingSchemeVersionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  sequenceId: 'sequenceId',
+  versionNumber: 'versionNumber',
+  status: 'status',
+  pattern: 'pattern',
+  prefix: 'prefix',
+  orgCode: 'orgCode',
+  suffix: 'suffix',
+  padding: 'padding',
+  resetPolicy: 'resetPolicy',
+  fyStartMonth: 'fyStartMonth',
+  fyStartDay: 'fyStartDay',
+  fyFormat: 'fyFormat',
+  scope: 'scope',
+  startValue: 'startValue',
+  effectiveFrom: 'effectiveFrom',
+  notes: 'notes',
+  createdByUserId: 'createdByUserId',
+  publishedByUserId: 'publishedByUserId',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NumberingSchemeVersionScalarFieldEnum = (typeof NumberingSchemeVersionScalarFieldEnum)[keyof typeof NumberingSchemeVersionScalarFieldEnum]
+
+
+export const NumberingCounterScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  sequenceId: 'sequenceId',
+  periodKey: 'periodKey',
+  scopeKey: 'scopeKey',
+  lastValue: 'lastValue',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NumberingCounterScalarFieldEnum = (typeof NumberingCounterScalarFieldEnum)[keyof typeof NumberingCounterScalarFieldEnum]
+
+
+export const NumberIssuanceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  sequenceId: 'sequenceId',
+  schemeVersionId: 'schemeVersionId',
+  periodKey: 'periodKey',
+  scopeKey: 'scopeKey',
+  sequenceValue: 'sequenceValue',
+  reference: 'reference',
+  status: 'status',
+  origin: 'origin',
+  idempotencyKey: 'idempotencyKey',
+  registryRecordId: 'registryRecordId',
+  issuedByUserId: 'issuedByUserId',
+  issuedAt: 'issuedAt',
+  statusReason: 'statusReason',
+  statusChangedAt: 'statusChangedAt',
+  statusChangedByUserId: 'statusChangedByUserId'
+} as const
+
+export type NumberIssuanceScalarFieldEnum = (typeof NumberIssuanceScalarFieldEnum)[keyof typeof NumberIssuanceScalarFieldEnum]
+
+
+export const RegistryReferenceTypeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  sequenceId: 'sequenceId',
+  defaultDestinationId: 'defaultDestinationId',
+  defaultCategoryId: 'defaultCategoryId',
+  trackingMode: 'trackingMode',
+  descriptionRequired: 'descriptionRequired',
+  defaultConfidentiality: 'defaultConfidentiality',
+  issuingDepartmentIds: 'issuingDepartmentIds',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryReferenceTypeScalarFieldEnum = (typeof RegistryReferenceTypeScalarFieldEnum)[keyof typeof RegistryReferenceTypeScalarFieldEnum]
+
+
+export const RegistryDestinationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryDestinationScalarFieldEnum = (typeof RegistryDestinationScalarFieldEnum)[keyof typeof RegistryDestinationScalarFieldEnum]
+
+
+export const RegistryCategoryScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryCategoryScalarFieldEnum = (typeof RegistryCategoryScalarFieldEnum)[keyof typeof RegistryCategoryScalarFieldEnum]
+
+
+export const RegistryRecordScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  referenceTypeId: 'referenceTypeId',
+  referenceNumber: 'referenceNumber',
+  subject: 'subject',
+  description: 'description',
+  departmentId: 'departmentId',
+  destinationId: 'destinationId',
+  categoryId: 'categoryId',
+  responsibleOfficer: 'responsibleOfficer',
+  recordDate: 'recordDate',
+  confidentiality: 'confidentiality',
+  issuanceStatus: 'issuanceStatus',
+  adminStatus: 'adminStatus',
+  submittedAt: 'submittedAt',
+  meetingDate: 'meetingDate',
+  agendaItem: 'agendaItem',
+  decisionDate: 'decisionDate',
+  decisionReference: 'decisionReference',
+  minuteNumber: 'minuteNumber',
+  outcome: 'outcome',
+  conditions: 'conditions',
+  followUpDate: 'followUpDate',
+  estimatedAmount: 'estimatedAmount',
+  approvedAmount: 'approvedAmount',
+  fundingSource: 'fundingSource',
+  budgetReference: 'budgetReference',
+  notes: 'notes',
+  createdByUserId: 'createdByUserId',
+  archivedAt: 'archivedAt',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryRecordScalarFieldEnum = (typeof RegistryRecordScalarFieldEnum)[keyof typeof RegistryRecordScalarFieldEnum]
+
+
+export const RegistryRecordActivityScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  recordId: 'recordId',
+  kind: 'kind',
+  message: 'message',
+  field: 'field',
+  previousValue: 'previousValue',
+  newValue: 'newValue',
+  reason: 'reason',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type RegistryRecordActivityScalarFieldEnum = (typeof RegistryRecordActivityScalarFieldEnum)[keyof typeof RegistryRecordActivityScalarFieldEnum]
 
 
 export const SortOrder = {

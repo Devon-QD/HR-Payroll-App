@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookMarked,
   CalendarPlus,
   PackagePlus,
   Plus,
@@ -77,6 +78,9 @@ export function AppHeader() {
       : null,
     can("assets.manage")
       ? { href: "/assets/new", label: "New asset", icon: PackagePlus }
+      : null,
+    chrome.registry.enabled && can("registry.generate")
+      ? { href: "/registry/new", label: "Generate reference", icon: BookMarked }
       : null,
   ].filter((action) => action !== null);
   return (

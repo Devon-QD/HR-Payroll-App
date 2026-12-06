@@ -39,6 +39,7 @@ import {
 } from "@/src/modules/hr/services/grant-employee-sign-in";
 import { planEmployeeSignIn } from "@/src/modules/hr/lib/employee-sign-in";
 import { alertBoardAssetReturnsAfterChange } from "@/src/modules/assets/services/notify-board-asset-returns";
+import { allocateSystemSequenceValue } from "@/src/modules/numbering/services/numbering-service";
 
 export type EmployeeFormState = {
   status: "idle" | "error" | "conflict";
@@ -401,32 +402,10 @@ export async function createEmployee(
       const sequenceCode = employeeSequenceCodeFor(
         validation.values.workforceCategory,
       );
-      const sequence = await transaction.numberingSequence.findFirst({
-        where: {
-          organizationId: organization.id,
-          sequenceCode,
-          isActive: true,
-        },
-      });
-
-      if (!sequence) {
-        throw new Error(
-          `The ${sequenceCode} numbering sequence is not configured.`,
-        );
-      }
-
-      const updatedSequence = await transaction.numberingSequence.update({
-        where: {
-          id: sequence.id,
-        },
-        data: {
-          currentNumber: {
-            increment: 1,
-          },
-          version: {
-            increment: 1,
-          },
-        },
+      const updatedSequence = await allocateSystemSequenceValue(transaction, {
+        organizationId: organization.id,
+        sequenceCode,
+        missingError: `The ${sequenceCode} numbering sequence is not configured.`,
       });
 
       const employeeNumber = formatNewEmployeeNumber(

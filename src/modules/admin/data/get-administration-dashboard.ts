@@ -127,6 +127,7 @@ export async function getAdministrationDashboard(): Promise<AdministrationDashbo
     prisma.numberingSequence.count({
       where: {
         organizationId: organization.id,
+        kind: "SYSTEM",
         isActive: true,
       },
     }),

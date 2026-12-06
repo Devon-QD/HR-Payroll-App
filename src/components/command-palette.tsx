@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
+  BookMarked,
   Briefcase,
   CalendarDays,
   ClipboardList,
@@ -32,6 +33,7 @@ import {
   type PaletteRecentItem,
 } from "@/src/lib/command-palette-recents";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
+import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
 import {
   ASSET_SEARCH_MIN_LENGTH,
   PAY_RUN_SEARCH_MIN_LENGTH,
@@ -77,6 +79,20 @@ type PayRunHit = {
   periodName: string;
   periodKey: string;
 };
+
+type ReferenceHit = {
+  id: string;
+  referenceNumber: string;
+  subject: string;
+  typeName: string;
+};
+
+const REFERENCE_SEARCH_MIN_LENGTH = 2;
+const REFERENCE_SEARCH_PERMS = [
+  "registry.generate",
+  "registry.view_department",
+  "registry.view",
+] as const;
 
 const SEARCH_DEBOUNCE_MS = 200;
 const PEOPLE_SEARCH_PERMS = [
@@ -294,12 +310,16 @@ export function CommandPalette() {
   const [people, setPeople] = useState<PeopleHit[]>([]);
   const [assets, setAssets] = useState<AssetHit[]>([]);
   const [payRuns, setPayRuns] = useState<PayRunHit[]>([]);
+  const [references, setReferences] = useState<ReferenceHit[]>([]);
+  const chrome = useApplicationChrome();
   const [searching, setSearching] = useState(false);
   const requestIdRef = useRef(0);
 
   const canSearchPeople = canAny(...PEOPLE_SEARCH_PERMS);
   const canSearchAssets = canAny(...ASSET_SEARCH_PERMS);
   const canSearchPayRuns = canAny(...PAYROLL_VIEW_CAPABILITIES);
+  const canSearchReferences =
+    chrome.registry.enabled && canAny(...REFERENCE_SEARCH_PERMS);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -332,6 +352,7 @@ export function CommandPalette() {
     setPeople([]);
     setAssets([]);
     setPayRuns([]);
+    setReferences([]);
   }, [open, user?.id]);
 
   useEffect(() => {
@@ -344,12 +365,15 @@ export function CommandPalette() {
       canSearchAssets && trimmed.length >= ASSET_SEARCH_MIN_LENGTH;
     const wantPayRuns =
       canSearchPayRuns && trimmed.length >= PAY_RUN_SEARCH_MIN_LENGTH;
+    const wantReferences =
+      canSearchReferences && trimmed.length >= REFERENCE_SEARCH_MIN_LENGTH;
 
-    if (!wantPeople && !wantAssets && !wantPayRuns) {
+    if (!wantPeople && !wantAssets && !wantPayRuns && !wantReferences) {
       requestIdRef.current += 1;
       setPeople([]);
       setAssets([]);
       setPayRuns([]);
+      setReferences([]);
       setSearching(false);
       return;
     }
@@ -432,6 +456,30 @@ export function CommandPalette() {
             setPayRuns([]);
           }
 
+          if (wantReferences) {
+            fetches.push(
+              fetch(
+                `/api/registry/search?query=${encodeURIComponent(trimmed)}`,
+                { credentials: "same-origin", cache: "no-store" },
+              )
+                .then(async (response) => {
+                  if (!response.ok) return;
+                  const payload = (await response.json()) as {
+                    references?: ReferenceHit[];
+                  };
+                  if (requestId !== requestIdRef.current) return;
+                  setReferences(
+                    Array.isArray(payload.references) ? payload.references : [],
+                  );
+                })
+                .catch(() => {
+                  if (requestId === requestIdRef.current) setReferences([]);
+                }),
+            );
+          } else {
+            setReferences([]);
+          }
+
           await Promise.all(fetches);
         } finally {
           if (requestId === requestIdRef.current) {
@@ -448,6 +496,7 @@ export function CommandPalette() {
     canSearchPeople,
     canSearchAssets,
     canSearchPayRuns,
+    canSearchReferences,
   ]);
 
   const navCommands = useMemo(() => {
@@ -570,13 +619,26 @@ export function CommandPalette() {
     }));
   }, [payRuns]);
 
+  const referenceCommands = useMemo((): PaletteCommand[] => {
+    return references.map((reference) => ({
+      id: `reference-${reference.id}`,
+      label: reference.referenceNumber,
+      href: `/registry/${reference.id}`,
+      group: "References",
+      keywords: `${reference.subject} ${reference.typeName}`,
+      anyOf: [...REFERENCE_SEARCH_PERMS],
+      icon: BookMarked,
+      detail: `${reference.typeName} · ${reference.subject}`,
+    }));
+  }, [references]);
+
   const userId = user?.id ?? null;
 
   const run = useCallback(
     (command: PaletteCommand) => {
       if (userId) {
         const next = recordPaletteRecent(userId, {
-          id: command.id.replace(/^(recent-|person-|asset-|payrun-)/, ""),
+          id: command.id.replace(/^(recent-|person-|asset-|payrun-|reference-)/, ""),
           label: command.label,
           href: command.href,
           anyOf: command.anyOf ? [...command.anyOf] : undefined,
@@ -616,6 +678,7 @@ export function CommandPalette() {
     ...peopleCommands,
     ...assetCommands,
     ...payRunCommands,
+    ...referenceCommands,
     ...staticCommands,
   ];
 

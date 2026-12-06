@@ -16,6 +16,7 @@ const ApplicationChromeContext = createContext<ApplicationChrome>({
   logoVersion: null,
   logoOnTile: false,
   environmentLabel: null,
+  registry: { enabled: false, label: "Registry" },
 });
 
 const OrgThemeContext = createContext<OrgTheme>(DEFAULT_ORG_THEME);
