@@ -1,5 +1,68 @@
 [
   {
+    "version": "v0.64.0",
+    "title": "Assets enterprise phase A: groundwork for uncertain history and duplicate identifiers",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Assets → condition"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Four more conditions: Excellent, Damaged, Beyond repair and Not assessed.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Duplicate serial numbers and tags"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Serial numbers and asset tags are compared ignoring spaces, dashes and case, so \"PF-4X 7821\" and \"pf4x7821\" are the same serial. A duplicate is refused with a plain message.",
+                "children": []
+              },
+              {
+                "text": "Placeholders such as \"N/A\", \"TBD\", \"none\" or \"unknown\" count as no identifier and never clash.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Groundwork (not yet on screen)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The database can now record how certain old information is: purchase, received and warranty dates as exact, month, year, estimated, unknown or not applicable; the original issue date of a custody record; whether a cost is known, estimated, unknown or confirmed zero; and where an asset actually is beside its home location. The forms and the asset page use these in later phases.",
+                "children": []
+              },
+              {
+                "text": "Lifecycle, operational, assignment and verification status are worked out in one place, so every page will show the same answer.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-06",
+    "live": false
+  },
+  {
     "version": "v0.63.0",
     "title": "Administrative Registry and Employment configuration",
     "sections": [
