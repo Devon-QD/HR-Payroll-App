@@ -5091,6 +5091,11 @@ enum AssetCondition {
   GOOD
   FAIR
   POOR
+  /// Added in the enterprise foundation (phase A).
+  EXCELLENT
+  DAMAGED
+  BEYOND_REPAIR
+  NOT_ASSESSED
 
   @@schema("assets")
 }
@@ -5187,6 +5192,28 @@ model Asset {
   /// Accountable department (slice 1d). Null until set; department-scoped
   /// grants never match an asset without one.
   responsibleDepartmentId String?
+  /// How certain each historical date is (phase A): EXACT, MONTH, YEAR,
+  /// ESTIMATED, UNKNOWN or NOT_APPLICABLE. Null = not recorded; a date
+  /// entered before phase A reads as recorded (see asset-certainty.ts).
+  purchaseDatePrecision   String?
+  receivedDatePrecision   String?
+  warrantyEndsOnPrecision String?
+  /// KNOWN, ESTIMATED, UNKNOWN, CONFIRMED_ZERO or NOT_APPLICABLE. Null =
+  /// not recorded. Unknown is never treated as zero.
+  purchaseCostCertainty   String?
+  /// Recorded whereabouts, separate from the administrative home
+  /// (`locationId`). Null = not recorded. Not live tracking.
+  whereabouts             String?
+  whereaboutsRecordedAt   DateTime?
+  /// Normalised serial number and asset tag for duplicate checks. Kept by a
+  /// database trigger; never written by the application. Placeholder values
+  /// ("N/A", "unknown", blank) normalise to null and never collide.
+  serialNumberKey         String?
+  assetTagKey             String?
+  /// Entered from an earlier register (paper, spreadsheet), not newly acquired.
+  isHistoricalRecord      Boolean        @default(false)
+  /// Where historical information came from, e.g. "2019 ICT inventory".
+  informationSource       String?
   archivedAt           DateTime?
   createdAt            DateTime       @default(now())
   updatedAt            DateTime       @updatedAt
@@ -5205,6 +5232,8 @@ model Asset {
 
   @@unique([organizationId, assetNumber])
   @@unique([organizationId, serialNumber])
+  @@unique([organizationId, serialNumberKey])
+  @@unique([organizationId, assetTagKey])
   @@index([organizationId, status])
   /// Hub / Needs you counts: exclude archived then filter by status.
   @@index([organizationId, archivedAt, status])
@@ -5241,6 +5270,11 @@ model AssetAssignment {
   /// ESS: employee confirmed physical receipt of this open custody row.
   receiptAcknowledgedAt        DateTime?
   receiptAcknowledgedByUserId  String?
+  /// When custody really began, if it predates the record (phase A).
+  /// `assignedAt` stays the moment it was recorded in EdgeConnect.
+  originalAssignedOn        DateTime? @db.Date
+  /// EXACT, MONTH, YEAR, ESTIMATED, UNKNOWN. Null = not a historical entry.
+  originalAssignedPrecision String?
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
 

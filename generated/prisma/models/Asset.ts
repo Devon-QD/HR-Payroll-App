@@ -61,6 +61,16 @@ export type AssetMinAggregateOutputType = {
   parentAssetId: string | null
   categoryDefinitionId: string | null
   responsibleDepartmentId: string | null
+  purchaseDatePrecision: string | null
+  receivedDatePrecision: string | null
+  warrantyEndsOnPrecision: string | null
+  purchaseCostCertainty: string | null
+  whereabouts: string | null
+  whereaboutsRecordedAt: Date | null
+  serialNumberKey: string | null
+  assetTagKey: string | null
+  isHistoricalRecord: boolean | null
+  informationSource: string | null
   archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -93,6 +103,16 @@ export type AssetMaxAggregateOutputType = {
   parentAssetId: string | null
   categoryDefinitionId: string | null
   responsibleDepartmentId: string | null
+  purchaseDatePrecision: string | null
+  receivedDatePrecision: string | null
+  warrantyEndsOnPrecision: string | null
+  purchaseCostCertainty: string | null
+  whereabouts: string | null
+  whereaboutsRecordedAt: Date | null
+  serialNumberKey: string | null
+  assetTagKey: string | null
+  isHistoricalRecord: boolean | null
+  informationSource: string | null
   archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -126,6 +146,16 @@ export type AssetCountAggregateOutputType = {
   categoryDefinitionId: number
   attributes: number
   responsibleDepartmentId: number
+  purchaseDatePrecision: number
+  receivedDatePrecision: number
+  warrantyEndsOnPrecision: number
+  purchaseCostCertainty: number
+  whereabouts: number
+  whereaboutsRecordedAt: number
+  serialNumberKey: number
+  assetTagKey: number
+  isHistoricalRecord: number
+  informationSource: number
   archivedAt: number
   createdAt: number
   updatedAt: number
@@ -168,6 +198,16 @@ export type AssetMinAggregateInputType = {
   parentAssetId?: true
   categoryDefinitionId?: true
   responsibleDepartmentId?: true
+  purchaseDatePrecision?: true
+  receivedDatePrecision?: true
+  warrantyEndsOnPrecision?: true
+  purchaseCostCertainty?: true
+  whereabouts?: true
+  whereaboutsRecordedAt?: true
+  serialNumberKey?: true
+  assetTagKey?: true
+  isHistoricalRecord?: true
+  informationSource?: true
   archivedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -200,6 +240,16 @@ export type AssetMaxAggregateInputType = {
   parentAssetId?: true
   categoryDefinitionId?: true
   responsibleDepartmentId?: true
+  purchaseDatePrecision?: true
+  receivedDatePrecision?: true
+  warrantyEndsOnPrecision?: true
+  purchaseCostCertainty?: true
+  whereabouts?: true
+  whereaboutsRecordedAt?: true
+  serialNumberKey?: true
+  assetTagKey?: true
+  isHistoricalRecord?: true
+  informationSource?: true
   archivedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -233,6 +283,16 @@ export type AssetCountAggregateInputType = {
   categoryDefinitionId?: true
   attributes?: true
   responsibleDepartmentId?: true
+  purchaseDatePrecision?: true
+  receivedDatePrecision?: true
+  warrantyEndsOnPrecision?: true
+  purchaseCostCertainty?: true
+  whereabouts?: true
+  whereaboutsRecordedAt?: true
+  serialNumberKey?: true
+  assetTagKey?: true
+  isHistoricalRecord?: true
+  informationSource?: true
   archivedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -353,6 +413,16 @@ export type AssetGroupByOutputType = {
   categoryDefinitionId: string | null
   attributes: runtime.JsonValue | null
   responsibleDepartmentId: string | null
+  purchaseDatePrecision: string | null
+  receivedDatePrecision: string | null
+  warrantyEndsOnPrecision: string | null
+  purchaseCostCertainty: string | null
+  whereabouts: string | null
+  whereaboutsRecordedAt: Date | null
+  serialNumberKey: string | null
+  assetTagKey: string | null
+  isHistoricalRecord: boolean
+  informationSource: string | null
   archivedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -409,6 +479,16 @@ export type AssetWhereInput = {
   categoryDefinitionId?: Prisma.StringNullableFilter<"Asset"> | string | null
   attributes?: Prisma.JsonNullableFilter<"Asset">
   responsibleDepartmentId?: Prisma.StringNullableFilter<"Asset"> | string | null
+  purchaseDatePrecision?: Prisma.StringNullableFilter<"Asset"> | string | null
+  receivedDatePrecision?: Prisma.StringNullableFilter<"Asset"> | string | null
+  warrantyEndsOnPrecision?: Prisma.StringNullableFilter<"Asset"> | string | null
+  purchaseCostCertainty?: Prisma.StringNullableFilter<"Asset"> | string | null
+  whereabouts?: Prisma.StringNullableFilter<"Asset"> | string | null
+  whereaboutsRecordedAt?: Prisma.DateTimeNullableFilter<"Asset"> | Date | string | null
+  serialNumberKey?: Prisma.StringNullableFilter<"Asset"> | string | null
+  assetTagKey?: Prisma.StringNullableFilter<"Asset"> | string | null
+  isHistoricalRecord?: Prisma.BoolFilter<"Asset"> | boolean
+  informationSource?: Prisma.StringNullableFilter<"Asset"> | string | null
   archivedAt?: Prisma.DateTimeNullableFilter<"Asset"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
@@ -453,6 +533,16 @@ export type AssetOrderByWithRelationInput = {
   categoryDefinitionId?: Prisma.SortOrderInput | Prisma.SortOrder
   attributes?: Prisma.SortOrderInput | Prisma.SortOrder
   responsibleDepartmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  purchaseDatePrecision?: Prisma.SortOrderInput | Prisma.SortOrder
+  receivedDatePrecision?: Prisma.SortOrderInput | Prisma.SortOrder
+  warrantyEndsOnPrecision?: Prisma.SortOrderInput | Prisma.SortOrder
+  purchaseCostCertainty?: Prisma.SortOrderInput | Prisma.SortOrder
+  whereabouts?: Prisma.SortOrderInput | Prisma.SortOrder
+  whereaboutsRecordedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  serialNumberKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  assetTagKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  isHistoricalRecord?: Prisma.SortOrder
+  informationSource?: Prisma.SortOrderInput | Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -473,6 +563,8 @@ export type AssetWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   organizationId_assetNumber?: Prisma.AssetOrganizationIdAssetNumberCompoundUniqueInput
   organizationId_serialNumber?: Prisma.AssetOrganizationIdSerialNumberCompoundUniqueInput
+  organizationId_serialNumberKey?: Prisma.AssetOrganizationIdSerialNumberKeyCompoundUniqueInput
+  organizationId_assetTagKey?: Prisma.AssetOrganizationIdAssetTagKeyCompoundUniqueInput
   AND?: Prisma.AssetWhereInput | Prisma.AssetWhereInput[]
   OR?: Prisma.AssetWhereInput[]
   NOT?: Prisma.AssetWhereInput | Prisma.AssetWhereInput[]
@@ -502,6 +594,16 @@ export type AssetWhereUniqueInput = Prisma.AtLeast<{
   categoryDefinitionId?: Prisma.StringNullableFilter<"Asset"> | string | null
   attributes?: Prisma.JsonNullableFilter<"Asset">
   responsibleDepartmentId?: Prisma.StringNullableFilter<"Asset"> | string | null
+  purchaseDatePrecision?: Prisma.StringNullableFilter<"Asset"> | string | null
+  receivedDatePrecision?: Prisma.StringNullableFilter<"Asset"> | string | null
+  warrantyEndsOnPrecision?: Prisma.StringNullableFilter<"Asset"> | string | null
+  purchaseCostCertainty?: Prisma.StringNullableFilter<"Asset"> | string | null
+  whereabouts?: Prisma.StringNullableFilter<"Asset"> | string | null
+  whereaboutsRecordedAt?: Prisma.DateTimeNullableFilter<"Asset"> | Date | string | null
+  serialNumberKey?: Prisma.StringNullableFilter<"Asset"> | string | null
+  assetTagKey?: Prisma.StringNullableFilter<"Asset"> | string | null
+  isHistoricalRecord?: Prisma.BoolFilter<"Asset"> | boolean
+  informationSource?: Prisma.StringNullableFilter<"Asset"> | string | null
   archivedAt?: Prisma.DateTimeNullableFilter<"Asset"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
@@ -516,7 +618,7 @@ export type AssetWhereUniqueInput = Prisma.AtLeast<{
   verificationLines?: Prisma.AssetVerificationLineListRelationFilter
   categoryDefinition?: Prisma.XOR<Prisma.AssetCategoryDefinitionNullableScalarRelationFilter, Prisma.AssetCategoryDefinitionWhereInput> | null
   responsibleDepartment?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
-}, "id" | "organizationId_assetNumber" | "organizationId_serialNumber">
+}, "id" | "organizationId_assetNumber" | "organizationId_serialNumber" | "organizationId_serialNumberKey" | "organizationId_assetTagKey">
 
 export type AssetOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -546,6 +648,16 @@ export type AssetOrderByWithAggregationInput = {
   categoryDefinitionId?: Prisma.SortOrderInput | Prisma.SortOrder
   attributes?: Prisma.SortOrderInput | Prisma.SortOrder
   responsibleDepartmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  purchaseDatePrecision?: Prisma.SortOrderInput | Prisma.SortOrder
+  receivedDatePrecision?: Prisma.SortOrderInput | Prisma.SortOrder
+  warrantyEndsOnPrecision?: Prisma.SortOrderInput | Prisma.SortOrder
+  purchaseCostCertainty?: Prisma.SortOrderInput | Prisma.SortOrder
+  whereabouts?: Prisma.SortOrderInput | Prisma.SortOrder
+  whereaboutsRecordedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  serialNumberKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  assetTagKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  isHistoricalRecord?: Prisma.SortOrder
+  informationSource?: Prisma.SortOrderInput | Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -587,6 +699,16 @@ export type AssetScalarWhereWithAggregatesInput = {
   categoryDefinitionId?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
   attributes?: Prisma.JsonNullableWithAggregatesFilter<"Asset">
   responsibleDepartmentId?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  purchaseDatePrecision?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  receivedDatePrecision?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  warrantyEndsOnPrecision?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  purchaseCostCertainty?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  whereabouts?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  whereaboutsRecordedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Asset"> | Date | string | null
+  serialNumberKey?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  assetTagKey?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  isHistoricalRecord?: Prisma.BoolWithAggregatesFilter<"Asset"> | boolean
+  informationSource?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
   archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Asset"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Asset"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Asset"> | Date | string
@@ -614,6 +736,16 @@ export type AssetCreateInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -658,6 +790,16 @@ export type AssetUncheckedCreateInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -690,6 +832,16 @@ export type AssetUpdateInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -734,6 +886,16 @@ export type AssetUncheckedUpdateInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -772,6 +934,16 @@ export type AssetCreateManyInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -799,6 +971,16 @@ export type AssetUpdateManyMutationInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -832,6 +1014,16 @@ export type AssetUncheckedUpdateManyInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -862,6 +1054,16 @@ export type AssetOrganizationIdSerialNumberCompoundUniqueInput = {
   serialNumber: string
 }
 
+export type AssetOrganizationIdSerialNumberKeyCompoundUniqueInput = {
+  organizationId: string
+  serialNumberKey: string
+}
+
+export type AssetOrganizationIdAssetTagKeyCompoundUniqueInput = {
+  organizationId: string
+  assetTagKey: string
+}
+
 export type AssetCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
@@ -890,6 +1092,16 @@ export type AssetCountOrderByAggregateInput = {
   categoryDefinitionId?: Prisma.SortOrder
   attributes?: Prisma.SortOrder
   responsibleDepartmentId?: Prisma.SortOrder
+  purchaseDatePrecision?: Prisma.SortOrder
+  receivedDatePrecision?: Prisma.SortOrder
+  warrantyEndsOnPrecision?: Prisma.SortOrder
+  purchaseCostCertainty?: Prisma.SortOrder
+  whereabouts?: Prisma.SortOrder
+  whereaboutsRecordedAt?: Prisma.SortOrder
+  serialNumberKey?: Prisma.SortOrder
+  assetTagKey?: Prisma.SortOrder
+  isHistoricalRecord?: Prisma.SortOrder
+  informationSource?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -926,6 +1138,16 @@ export type AssetMaxOrderByAggregateInput = {
   parentAssetId?: Prisma.SortOrder
   categoryDefinitionId?: Prisma.SortOrder
   responsibleDepartmentId?: Prisma.SortOrder
+  purchaseDatePrecision?: Prisma.SortOrder
+  receivedDatePrecision?: Prisma.SortOrder
+  warrantyEndsOnPrecision?: Prisma.SortOrder
+  purchaseCostCertainty?: Prisma.SortOrder
+  whereabouts?: Prisma.SortOrder
+  whereaboutsRecordedAt?: Prisma.SortOrder
+  serialNumberKey?: Prisma.SortOrder
+  assetTagKey?: Prisma.SortOrder
+  isHistoricalRecord?: Prisma.SortOrder
+  informationSource?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -958,6 +1180,16 @@ export type AssetMinOrderByAggregateInput = {
   parentAssetId?: Prisma.SortOrder
   categoryDefinitionId?: Prisma.SortOrder
   responsibleDepartmentId?: Prisma.SortOrder
+  purchaseDatePrecision?: Prisma.SortOrder
+  receivedDatePrecision?: Prisma.SortOrder
+  warrantyEndsOnPrecision?: Prisma.SortOrder
+  purchaseCostCertainty?: Prisma.SortOrder
+  whereabouts?: Prisma.SortOrder
+  whereaboutsRecordedAt?: Prisma.SortOrder
+  serialNumberKey?: Prisma.SortOrder
+  assetTagKey?: Prisma.SortOrder
+  isHistoricalRecord?: Prisma.SortOrder
+  informationSource?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1334,6 +1566,16 @@ export type AssetCreateWithoutOrganizationInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1376,6 +1618,16 @@ export type AssetUncheckedCreateWithoutOrganizationInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1443,6 +1695,16 @@ export type AssetScalarWhereInput = {
   categoryDefinitionId?: Prisma.StringNullableFilter<"Asset"> | string | null
   attributes?: Prisma.JsonNullableFilter<"Asset">
   responsibleDepartmentId?: Prisma.StringNullableFilter<"Asset"> | string | null
+  purchaseDatePrecision?: Prisma.StringNullableFilter<"Asset"> | string | null
+  receivedDatePrecision?: Prisma.StringNullableFilter<"Asset"> | string | null
+  warrantyEndsOnPrecision?: Prisma.StringNullableFilter<"Asset"> | string | null
+  purchaseCostCertainty?: Prisma.StringNullableFilter<"Asset"> | string | null
+  whereabouts?: Prisma.StringNullableFilter<"Asset"> | string | null
+  whereaboutsRecordedAt?: Prisma.DateTimeNullableFilter<"Asset"> | Date | string | null
+  serialNumberKey?: Prisma.StringNullableFilter<"Asset"> | string | null
+  assetTagKey?: Prisma.StringNullableFilter<"Asset"> | string | null
+  isHistoricalRecord?: Prisma.BoolFilter<"Asset"> | boolean
+  informationSource?: Prisma.StringNullableFilter<"Asset"> | string | null
   archivedAt?: Prisma.DateTimeNullableFilter<"Asset"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
@@ -1470,6 +1732,16 @@ export type AssetCreateWithoutLocationInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1512,6 +1784,16 @@ export type AssetUncheckedCreateWithoutLocationInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1570,6 +1852,16 @@ export type AssetCreateWithoutResponsibleDepartmentInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1612,6 +1904,16 @@ export type AssetUncheckedCreateWithoutResponsibleDepartmentInput = {
   parentAssetId?: string | null
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1670,6 +1972,16 @@ export type AssetCreateWithoutAssignedEmployeeInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1712,6 +2024,16 @@ export type AssetUncheckedCreateWithoutAssignedEmployeeInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1770,6 +2092,16 @@ export type AssetCreateWithoutChildAssetsInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1813,6 +2145,16 @@ export type AssetUncheckedCreateWithoutChildAssetsInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1849,6 +2191,16 @@ export type AssetCreateWithoutParentAssetInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1891,6 +2243,16 @@ export type AssetUncheckedCreateWithoutParentAssetInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1944,6 +2306,16 @@ export type AssetUpdateWithoutChildAssetsInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1987,6 +2359,16 @@ export type AssetUncheckedUpdateWithoutChildAssetsInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2034,6 +2416,16 @@ export type AssetCreateWithoutAssignmentsInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2077,6 +2469,16 @@ export type AssetUncheckedCreateWithoutAssignmentsInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2124,6 +2526,16 @@ export type AssetUpdateWithoutAssignmentsInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2167,6 +2579,16 @@ export type AssetUncheckedUpdateWithoutAssignmentsInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2198,6 +2620,16 @@ export type AssetCreateWithoutEssReportsInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2241,6 +2673,16 @@ export type AssetUncheckedCreateWithoutEssReportsInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2288,6 +2730,16 @@ export type AssetUpdateWithoutEssReportsInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2331,6 +2783,16 @@ export type AssetUncheckedUpdateWithoutEssReportsInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2362,6 +2824,16 @@ export type AssetCreateWithoutDocumentsInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2405,6 +2877,16 @@ export type AssetUncheckedCreateWithoutDocumentsInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2452,6 +2934,16 @@ export type AssetUpdateWithoutDocumentsInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2495,6 +2987,16 @@ export type AssetUncheckedUpdateWithoutDocumentsInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2526,6 +3028,16 @@ export type AssetCreateWithoutVerificationLinesInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2569,6 +3081,16 @@ export type AssetUncheckedCreateWithoutVerificationLinesInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2616,6 +3138,16 @@ export type AssetUpdateWithoutVerificationLinesInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2659,6 +3191,16 @@ export type AssetUncheckedUpdateWithoutVerificationLinesInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2690,6 +3232,16 @@ export type AssetCreateWithoutCategoryDefinitionInput = {
   supplierRef?: string | null
   notes?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2732,6 +3284,16 @@ export type AssetUncheckedCreateWithoutCategoryDefinitionInput = {
   parentAssetId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2795,6 +3357,16 @@ export type AssetCreateManyOrganizationInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2822,6 +3394,16 @@ export type AssetUpdateWithoutOrganizationInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2864,6 +3446,16 @@ export type AssetUncheckedUpdateWithoutOrganizationInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2901,6 +3493,16 @@ export type AssetUncheckedUpdateManyWithoutOrganizationInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2933,6 +3535,16 @@ export type AssetCreateManyLocationInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2960,6 +3572,16 @@ export type AssetUpdateWithoutLocationInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3002,6 +3624,16 @@ export type AssetUncheckedUpdateWithoutLocationInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3039,6 +3671,16 @@ export type AssetUncheckedUpdateManyWithoutLocationInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3071,6 +3713,16 @@ export type AssetCreateManyResponsibleDepartmentInput = {
   parentAssetId?: string | null
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3098,6 +3750,16 @@ export type AssetUpdateWithoutResponsibleDepartmentInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3140,6 +3802,16 @@ export type AssetUncheckedUpdateWithoutResponsibleDepartmentInput = {
   parentAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3177,6 +3849,16 @@ export type AssetUncheckedUpdateManyWithoutResponsibleDepartmentInput = {
   parentAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3209,6 +3891,16 @@ export type AssetCreateManyAssignedEmployeeInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3236,6 +3928,16 @@ export type AssetUpdateWithoutAssignedEmployeeInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3278,6 +3980,16 @@ export type AssetUncheckedUpdateWithoutAssignedEmployeeInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3315,6 +4027,16 @@ export type AssetUncheckedUpdateManyWithoutAssignedEmployeeInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3347,6 +4069,16 @@ export type AssetCreateManyParentAssetInput = {
   categoryDefinitionId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3374,6 +4106,16 @@ export type AssetUpdateWithoutParentAssetInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3416,6 +4158,16 @@ export type AssetUncheckedUpdateWithoutParentAssetInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3453,6 +4205,16 @@ export type AssetUncheckedUpdateManyWithoutParentAssetInput = {
   categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3485,6 +4247,16 @@ export type AssetCreateManyCategoryDefinitionInput = {
   parentAssetId?: string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3512,6 +4284,16 @@ export type AssetUpdateWithoutCategoryDefinitionInput = {
   supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3554,6 +4336,16 @@ export type AssetUncheckedUpdateWithoutCategoryDefinitionInput = {
   parentAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3591,6 +4383,16 @@ export type AssetUncheckedUpdateManyWithoutCategoryDefinitionInput = {
   parentAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3691,6 +4493,16 @@ export type AssetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   categoryDefinitionId?: boolean
   attributes?: boolean
   responsibleDepartmentId?: boolean
+  purchaseDatePrecision?: boolean
+  receivedDatePrecision?: boolean
+  warrantyEndsOnPrecision?: boolean
+  purchaseCostCertainty?: boolean
+  whereabouts?: boolean
+  whereaboutsRecordedAt?: boolean
+  serialNumberKey?: boolean
+  assetTagKey?: boolean
+  isHistoricalRecord?: boolean
+  informationSource?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3736,6 +4548,16 @@ export type AssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   categoryDefinitionId?: boolean
   attributes?: boolean
   responsibleDepartmentId?: boolean
+  purchaseDatePrecision?: boolean
+  receivedDatePrecision?: boolean
+  warrantyEndsOnPrecision?: boolean
+  purchaseCostCertainty?: boolean
+  whereabouts?: boolean
+  whereaboutsRecordedAt?: boolean
+  serialNumberKey?: boolean
+  assetTagKey?: boolean
+  isHistoricalRecord?: boolean
+  informationSource?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3775,6 +4597,16 @@ export type AssetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   categoryDefinitionId?: boolean
   attributes?: boolean
   responsibleDepartmentId?: boolean
+  purchaseDatePrecision?: boolean
+  receivedDatePrecision?: boolean
+  warrantyEndsOnPrecision?: boolean
+  purchaseCostCertainty?: boolean
+  whereabouts?: boolean
+  whereaboutsRecordedAt?: boolean
+  serialNumberKey?: boolean
+  assetTagKey?: boolean
+  isHistoricalRecord?: boolean
+  informationSource?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3814,12 +4646,22 @@ export type AssetSelectScalar = {
   categoryDefinitionId?: boolean
   attributes?: boolean
   responsibleDepartmentId?: boolean
+  purchaseDatePrecision?: boolean
+  receivedDatePrecision?: boolean
+  warrantyEndsOnPrecision?: boolean
+  purchaseCostCertainty?: boolean
+  whereabouts?: boolean
+  whereaboutsRecordedAt?: boolean
+  serialNumberKey?: boolean
+  assetTagKey?: boolean
+  isHistoricalRecord?: boolean
+  informationSource?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "assetNumber" | "assetTag" | "category" | "assetType" | "manufacturer" | "modelName" | "computerName" | "serialNumber" | "description" | "status" | "condition" | "purchaseDate" | "receivedDate" | "purchaseCost" | "currencyCode" | "warrantyEndsOn" | "supplierName" | "supplierRef" | "notes" | "assignedEmployeeId" | "locationId" | "parentAssetId" | "categoryDefinitionId" | "attributes" | "responsibleDepartmentId" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["asset"]>
+export type AssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "assetNumber" | "assetTag" | "category" | "assetType" | "manufacturer" | "modelName" | "computerName" | "serialNumber" | "description" | "status" | "condition" | "purchaseDate" | "receivedDate" | "purchaseCost" | "currencyCode" | "warrantyEndsOn" | "supplierName" | "supplierRef" | "notes" | "assignedEmployeeId" | "locationId" | "parentAssetId" | "categoryDefinitionId" | "attributes" | "responsibleDepartmentId" | "purchaseDatePrecision" | "receivedDatePrecision" | "warrantyEndsOnPrecision" | "purchaseCostCertainty" | "whereabouts" | "whereaboutsRecordedAt" | "serialNumberKey" | "assetTagKey" | "isHistoricalRecord" | "informationSource" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["asset"]>
 export type AssetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignedEmployee?: boolean | Prisma.Asset$assignedEmployeeArgs<ExtArgs>
@@ -3917,6 +4759,40 @@ export type $AssetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
      * grants never match an asset without one.
      */
     responsibleDepartmentId: string | null
+    /**
+     * How certain each historical date is (phase A): EXACT, MONTH, YEAR,
+     * ESTIMATED, UNKNOWN or NOT_APPLICABLE. Null = not recorded; a date
+     * entered before phase A reads as recorded (see asset-certainty.ts).
+     */
+    purchaseDatePrecision: string | null
+    receivedDatePrecision: string | null
+    warrantyEndsOnPrecision: string | null
+    /**
+     * KNOWN, ESTIMATED, UNKNOWN, CONFIRMED_ZERO or NOT_APPLICABLE. Null =
+     * not recorded. Unknown is never treated as zero.
+     */
+    purchaseCostCertainty: string | null
+    /**
+     * Recorded whereabouts, separate from the administrative home
+     * (`locationId`). Null = not recorded. Not live tracking.
+     */
+    whereabouts: string | null
+    whereaboutsRecordedAt: Date | null
+    /**
+     * Normalised serial number and asset tag for duplicate checks. Kept by a
+     * database trigger; never written by the application. Placeholder values
+     * ("N/A", "unknown", blank) normalise to null and never collide.
+     */
+    serialNumberKey: string | null
+    assetTagKey: string | null
+    /**
+     * Entered from an earlier register (paper, spreadsheet), not newly acquired.
+     */
+    isHistoricalRecord: boolean
+    /**
+     * Where historical information came from, e.g. "2019 ICT inventory".
+     */
+    informationSource: string | null
     archivedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -4381,6 +5257,16 @@ export interface AssetFieldRefs {
   readonly categoryDefinitionId: Prisma.FieldRef<"Asset", 'String'>
   readonly attributes: Prisma.FieldRef<"Asset", 'Json'>
   readonly responsibleDepartmentId: Prisma.FieldRef<"Asset", 'String'>
+  readonly purchaseDatePrecision: Prisma.FieldRef<"Asset", 'String'>
+  readonly receivedDatePrecision: Prisma.FieldRef<"Asset", 'String'>
+  readonly warrantyEndsOnPrecision: Prisma.FieldRef<"Asset", 'String'>
+  readonly purchaseCostCertainty: Prisma.FieldRef<"Asset", 'String'>
+  readonly whereabouts: Prisma.FieldRef<"Asset", 'String'>
+  readonly whereaboutsRecordedAt: Prisma.FieldRef<"Asset", 'DateTime'>
+  readonly serialNumberKey: Prisma.FieldRef<"Asset", 'String'>
+  readonly assetTagKey: Prisma.FieldRef<"Asset", 'String'>
+  readonly isHistoricalRecord: Prisma.FieldRef<"Asset", 'Boolean'>
+  readonly informationSource: Prisma.FieldRef<"Asset", 'String'>
   readonly archivedAt: Prisma.FieldRef<"Asset", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Asset", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Asset", 'DateTime'>

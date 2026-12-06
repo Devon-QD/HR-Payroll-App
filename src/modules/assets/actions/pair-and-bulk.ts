@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
+import { assetIdentifierConflictMessage } from "@/src/modules/assets/lib/asset-identifier-conflict";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -591,15 +592,9 @@ export async function bulkReceiveAssets(
       createdIds[0] ? `/assets/${createdIds[0]}` : "/assets",
     );
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      return {
-        status: "error",
-        message:
-          "A serial number in this batch is already registered. Check the register.",
-      };
+    const identifierConflict = assetIdentifierConflictMessage(error, true);
+    if (identifierConflict) {
+      return { status: "error", message: identifierConflict };
     }
     if (error instanceof Error && error.message === "ASSET_SEQUENCE_MISSING") {
       return {
