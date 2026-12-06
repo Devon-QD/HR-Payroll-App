@@ -64,9 +64,15 @@ export function Td4AnnualReturnView({ data, canChange = false }: { data: Td4Annu
                 {employerIssues.map((issue) => (
                   <li key={issue.message}>
                     {issue.message}{" "}
-                    <Link href={issue.href ?? "/payroll/settings/filing"} className="text-primary underline-offset-4 hover:underline">
-                      {issue.href ? "Open" : "Open employer filing details"}
-                    </Link>
+                    {issue.href?.startsWith("#") ? (
+                      <a href={issue.href} className="text-primary underline-offset-4 hover:underline">
+                        Answer now
+                      </a>
+                    ) : (
+                      <Link href={issue.href ?? "/payroll/settings/filing"} className="text-primary underline-offset-4 hover:underline">
+                        {issue.href ? "Open" : "Open employer filing details"}
+                      </Link>
+                    )}
                   </li>
                 ))}
                 {employeeIssues.map((issue) => (

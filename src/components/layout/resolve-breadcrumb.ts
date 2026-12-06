@@ -71,6 +71,7 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   email: "System email",
   paye: "PAYE",
   nis: "NIS",
+  td4: "TD4",
   "class-z": "Class Z",
   health: "Health Surcharge",
   templates: "Letter templates",

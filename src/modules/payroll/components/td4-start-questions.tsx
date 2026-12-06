@@ -82,7 +82,7 @@ export function Td4StartQuestions({ questions, year, canChange }: { questions: T
   if (questions.length === 0) return null;
   const open = questions.filter((question) => question.paidBeforeEdgeConnect === null && !question.hasOpeningBalance).length;
   return (
-    <section className="space-y-3 rounded-xl border border-border bg-card p-5" data-testid="td4-start-questions">
+    <section id="when-we-started-paying" className="scroll-mt-20 space-y-3 rounded-xl border border-border bg-card p-5" data-testid="td4-start-questions">
       <div className="space-y-1">
         <h2 className="text-sm font-semibold text-heading">When we started paying each person</h2>
         <p className="text-xs text-muted-foreground">

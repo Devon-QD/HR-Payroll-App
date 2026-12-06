@@ -203,9 +203,6 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
           hasOpeningBalance: Boolean(opening),
           paidFrom: isoDate(paidFrom),
         });
-        if (answer == null && !opening) {
-          extraIssues.push({ ...who, kind: "question", message: `Hired before their first EdgeConnect payslip (${MONTH.format(firstStart)}): did we pay them before then? Answer under "When we started paying each person".` });
-        }
         if (answer === true && !opening) {
           extraIssues.push({ ...who, href: payrollHref, message: `We paid them before ${MONTH.format(firstStart)}: enter that pay as an opening balance (gross, PAYE, NIS, Health Surcharge) on their payroll page.` });
         }
@@ -254,6 +251,16 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
     }),
     ...extraIssues,
   ];
+  const unanswered = startQuestions.filter((question) => question.paidBeforeEdgeConnect === null && !question.hasOpeningBalance).length;
+  if (unanswered > 0) {
+    issues.push({
+      employeeId: null,
+      employeeName: "Start dates",
+      kind: "question",
+      href: "#when-we-started-paying",
+      message: `${unanswered} ${unanswered === 1 ? "person was" : "people were"} hired before their first EdgeConnect payslip. Say whether we paid them before then under "When we started paying each person".`,
+    });
+  }
   const unconfirmedPayItems = unconfirmedTd4Items(earningNames, mapping);
   if (unconfirmedPayItems.length > 0) {
     issues.push({
