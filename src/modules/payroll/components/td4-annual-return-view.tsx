@@ -178,7 +178,9 @@ export function Td4AnnualReturnView({ data, canChange = false }: { data: Td4Annu
                 {records.map((record) => (
                   <tr key={record.employeeId} className="border-b border-border/50">
                     <td className="py-2 pr-3">
-                      <p className="font-medium">{record.employeeName}</p>
+                      <Link href={`/reports/payroll/td4/${record.employeeId}?year=${year}`} className="font-medium text-primary underline-offset-4 hover:underline" data-testid="td4-employee-link">
+                        {record.employeeName}
+                      </Link>
                       <p className="text-xs text-muted-foreground">{record.employeeNumber}</p>
                     </td>
                     <td className="py-2 pr-3 text-xs tabular-nums text-muted-foreground">

@@ -70,6 +70,19 @@ function toNumber(value: { toString(): string } | null | undefined) {
   return value == null ? 0 : Number(value.toString());
 }
 
+/** The TD4 field for each payslip line, from Payroll → Settings → TD4 pay items. */
+export async function loadTd4FieldResolver(organizationId: string) {
+  const [row, categories] = await Promise.all([
+    prisma.domainSetting.findUnique({
+      where: { organizationId_settingCode: { organizationId, settingCode: TD4_MAPPING_SETTING_CODE } },
+      select: { value: true, status: true },
+    }),
+    prisma.allowanceCategory.findMany({ where: { organizationId }, select: { name: true } }),
+  ]);
+  const mapping = parseTd4Mapping(row && row.status === "ACTIVE" ? row.value : null);
+  return { mapping, fieldFor: td4FieldResolver(mapping, categories.map((category) => category.name)) };
+}
+
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -80,7 +93,7 @@ const isoDate = (date: Date) => date.toISOString().slice(0, 10);
  */
 export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn> {
   const organization = await resolvePayrollOrganization();
-  const [employer, slips, years, mappingRow, categories, openings, answers, payDates] = await Promise.all([
+  const [employer, slips, years, { mapping, fieldFor }, openings, answers, payDates] = await Promise.all([
     getEmployerFiling(organization.id),
     prisma.payslip.findMany({
       where: { organizationId: organization.id, status: "POSTED", payrollPeriod: { year } },
@@ -101,11 +114,7 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
       distinct: ["year"],
       orderBy: { year: "desc" },
     }),
-    prisma.domainSetting.findUnique({
-      where: { organizationId_settingCode: { organizationId: organization.id, settingCode: TD4_MAPPING_SETTING_CODE } },
-      select: { value: true, status: true },
-    }),
-    prisma.allowanceCategory.findMany({ where: { organizationId: organization.id }, select: { name: true } }),
+    loadTd4FieldResolver(organization.id),
     prisma.employeeOpeningYtdBalance.findMany({
       where: { organizationId: organization.id, taxYear: year },
       select: { employeeId: true, asOfDate: true, verified: true, grossPayYtd: true, taxableIncomeYtd: true, payeDeductedYtd: true, nisEmployeeYtd: true, healthSurchargeYtd: true },
@@ -121,8 +130,6 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
     }),
   ]);
 
-  const mapping = parseTd4Mapping(mappingRow && mappingRow.status === "ACTIVE" ? mappingRow.value : null);
-  const fieldFor = td4FieldResolver(mapping, categories.map((category) => category.name));
   const openingByEmployee = new Map(openings.map((opening) => [opening.employeeId, opening]));
   const answerByEmployee = new Map(answers.map((answer) => [answer.employeeId, answer.paidBeforeEdgeConnect]));
   const firstPeriodStart = new Map<string, Date>();
@@ -237,6 +244,7 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
         healthSurchargeWeeksLower: Math.min(52, totals.healthWeeksLower),
         healthSurchargeAmount: centsToAmount(totals.healthCents),
         td4Type: "Income" as const,
+        weeksFrom: isoDate(paidFrom),
       };
     })
     .sort((a, b) => a.employeeName.localeCompare(b.employeeName));

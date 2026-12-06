@@ -97,6 +97,8 @@ export type Td4Record = {
   healthSurchargeWeeksLower: number;
   healthSurchargeAmount: number;
   td4Type: Td4Type;
+  /** ISO date weeks employed are counted from (when we started paying them in the year). Not in the file. */
+  weeksFrom?: string;
 };
 
 /** One posted payslip, reduced to what the TD4 needs. */
@@ -427,4 +429,48 @@ export function checkTd4Records(input: {
 
 export function centsToAmount(cents: number) {
   return fromCents(cents);
+}
+
+/** One earning line of a payslip and where it went on the TD4. */
+export type Td4LineBreakdown = { label: string; field: Td4LineField; cents: number };
+
+/** One payslip split into TD4 fields (cents), for "where does this figure come from". */
+export type Td4SlipBreakdown = {
+  lines: Td4LineBreakdown[];
+  fieldCents: Record<Exclude<Td4LineField, "notReported">, number>;
+  grossCents: number;
+  notReportedCents: number;
+  payeCents: number;
+  nisCents: number;
+  healthCents: number;
+  healthWeeksHigher: number;
+  healthWeeksLower: number;
+};
+
+/**
+ * The same split `sumTd4Payslips` uses with pay item settings, kept per
+ * payslip and per line. Summing every slip's breakdown gives the TD4 record
+ * (before any opening balance).
+ */
+export function td4SlipBreakdown(slip: Td4PayslipInput, fieldFor: (label: string) => Td4LineField): Td4SlipBreakdown {
+  const totals = sumTd4Payslips([slip], fieldFor);
+  const lines = slip.earnings.map((line) => ({ label: line.label, field: fieldFor(line.label), cents: toCents(line.amount) }));
+  return {
+    lines,
+    fieldCents: {
+      remuneration: totals.remunerationCents,
+      commission: totals.commissionCents,
+      allowanceIt76: totals.allowanceIt76Cents,
+      travelAllowance: totals.travelCents,
+      otherAllowance: totals.otherAllowanceCents,
+      previousIncome: totals.previousIncomeCents,
+    },
+    grossCents: totals.grossEarningsCents,
+    notReportedCents: lines.filter((line) => line.field === "notReported").reduce((sum, line) => addCents(sum, line.cents), 0),
+    payeCents: totals.payeCents,
+    nisCents: totals.nisCents,
+    healthCents: totals.healthCents,
+    healthWeeksHigher: totals.healthWeeksHigher,
+    healthWeeksLower: totals.healthWeeksLower,
+  };
 }

@@ -74,3 +74,26 @@ test("TD4 pay items, start-date answers and weeks employed", async ({ browser })
   expect(lines).toHaveLength(rows);
   for (const line of lines) expect(line.split(",")).toHaveLength(27);
 });
+
+test("TD4 employee page: every figure opens the months and payslips behind it", async ({ browser }) => {
+  const page = await signIn(browser);
+  await page.goto("/reports/payroll/td4?year=2026");
+  const link = page.getByTestId("td4-employee-link").first();
+  await expect(link).toBeVisible({ timeout: SETTLE });
+  await link.click();
+  await expect(page.getByTestId("td4-employee-detail")).toBeVisible({ timeout: SETTLE });
+  const months = await page.getByTestId("td4-month-row").count();
+  expect(months).toBeGreaterThan(0);
+  await expect(page.getByTestId("td4-tie-out")).toContainText("Matches the year-end payroll report");
+
+  // Opening a figure lists months that open their payslip.
+  await page.getByTestId("td4-field-gross").locator("summary").click();
+  const monthLink = page.getByTestId("td4-field-gross").locator("a").first();
+  await expect(monthLink).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/td4-employee.png`, fullPage: true }).catch(() => undefined);
+  const href = await monthLink.getAttribute("href");
+  expect(href).toMatch(/^\/payroll\/runs\/[^/]+\/payslips\/[^/]+$/);
+  const payslip = await page.request.get(href!);
+  expect(payslip.ok()).toBe(true);
+  console.log(`td4: employee page has ${months} months`);
+});

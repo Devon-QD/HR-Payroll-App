@@ -15,6 +15,7 @@ import {
   healthWeeksFromAmount,
   sumTd4Payslips,
   TD4_FIELDS,
+  td4SlipBreakdown,
   td4NeedsPaidBeforeAnswer,
   td4PaidFromDate,
   td4MergeFieldName,
@@ -257,5 +258,21 @@ describe("TD4 partial years", () => {
     expect(blocksTd4(health!)).toBe(false);
     expect(blocksTd4({ employeeId: null, employeeName: "x", message: "y" })).toBe(true);
     expect(blocksTd4({ employeeId: null, employeeName: "x", message: "y", kind: "question" })).toBe(true);
+  });
+});
+
+describe("TD4 per-payslip breakdown", () => {
+  it("adds up to the same totals as the annual sum, and lists what was left out", () => {
+    const fieldFor = td4FieldResolver(parseTd4Mapping({ items: { Bonus: "previousIncome" } }), ["Travelling Allowance", "Phone Allowance"]);
+    const totals = sumTd4Payslips(slips, fieldFor);
+    const parts = slips.map((slip) => td4SlipBreakdown(slip, fieldFor));
+    const add = (pick: (part: (typeof parts)[number]) => number) => parts.reduce((sum, part) => sum + pick(part), 0);
+    expect(add((part) => part.grossCents)).toBe(totals.grossEarningsCents);
+    expect(add((part) => part.fieldCents.remuneration)).toBe(totals.remunerationCents);
+    expect(add((part) => part.fieldCents.previousIncome)).toBe(100000);
+    expect(add((part) => part.payeCents)).toBe(totals.payeCents);
+    expect(add((part) => part.healthWeeksHigher)).toBe(totals.healthWeeksHigher);
+    expect(parts[1].notReportedCents).toBe(15000);
+    expect(parts[1].lines.find((line) => line.label.startsWith("Expense"))?.field).toBe("notReported");
   });
 });
