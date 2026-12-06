@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.56.0",
+    "title": "TD4 phase A: partial years and pay item fields",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "TD4s cover only what we paid"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Pay from a previous employer is that employer's TD4; EdgeConnect never asks for it.",
+                "children": []
+              },
+              {
+                "text": "**Weeks employed** now count from when we started paying the person: their first EdgeConnect payslip (or hire date, if later). Before, they counted from the hire date, so someone hired in March and first paid in September showed about 43 weeks.",
+                "children": []
+              },
+              {
+                "text": "**Reports → TD4 → When we started paying each person** (new): everyone hired before their first EdgeConnect payslip of the year, with **No, new to us** / **Yes, we paid them**. Saved per person per year and audited. \"Things to fix\" shows one line until all are answered.",
+                "children": []
+              },
+              {
+                "text": "**Yes** means an opening balance (pay from us before EdgeConnect) is needed; verified opening balances are now added to the TD4. Unverified ones, or ones that overlap EdgeConnect months, block filing.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Payroll → Settings → TD4 pay items** (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Which TD4 field each pay item goes in: remuneration, commission, allowance (IT 76), travel allowance, other allowance, previous years' income, or not on the TD4. Base salary is always remuneration; expense reimbursements are never on it. Payroll setup only; audited.",
+                "children": []
+              },
+              {
+                "text": "Until saved, every item keeps today's treatment (contract allowances → other allowance; \"travel…\" → travel allowance), so no figure changes.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**New \"worth checking\" warnings** (don't block filing)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Pay items not yet confirmed; pay dated outside the income year; more Health Surcharge weeks than weeks employed; opening balance Health Surcharge that isn't a whole number of weeks.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-06",
+    "live": true
+  },
+  {
     "version": "v0.55.0",
     "title": "Animations setting, sidebar branding",
     "sections": [
