@@ -1171,6 +1171,26 @@ export const PayrollComponentCategory = {
 export type PayrollComponentCategory = (typeof PayrollComponentCategory)[keyof typeof PayrollComponentCategory]
 
 
+export const Td4CertificateStatus = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  ISSUED: 'ISSUED',
+  SUPERSEDED: 'SUPERSEDED'
+} as const
+
+export type Td4CertificateStatus = (typeof Td4CertificateStatus)[keyof typeof Td4CertificateStatus]
+
+
+export const Td4FilingStatus = {
+  NOT_FILED: 'NOT_FILED',
+  SUBMITTED: 'SUBMITTED',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type Td4FilingStatus = (typeof Td4FilingStatus)[keyof typeof Td4FilingStatus]
+
+
 export const AssetStatus = {
   AVAILABLE: 'AVAILABLE',
   ASSIGNED: 'ASSIGNED',

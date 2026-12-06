@@ -92,6 +92,8 @@ approver_for() {
 asset_approver="$(approver_for assets.manage)"
 employee_id="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "select \"employeeId\" from core.users where email = '$employee'")"
 people_approver="$(approver_for people.manage)"
+# TD4 certificates: someone who approves payroll, other than the admin who generates the drafts.
+payroll_approver="$(approver_for payroll.pay_runs.approve)"
 # Appraisals: the General Manager's login (the default final approver is the
 # "General Manager" position), someone outside the appraisal (an employee-only
 # login other than the test employee and supervisor), and the employee's
@@ -179,7 +181,7 @@ playwright() {
     -e E2E_BOARD_EMAIL="$board_email" -e E2E_BOARD_IDS="$board_ids" -e E2E_BOARD_NAMES="$board_names" \
     -e E2E_STAFF_ACTIVE="$staff_active" \
     -e E2E_NEXT_STAFF_NUMBER="${next_staff_number:-}" -e E2E_PAID_EMPLOYEE_ID="${paid_employee_id:-}" \
-    -e E2E_ASSET_APPROVER_EMAIL="$asset_approver" -e E2E_PEOPLE_APPROVER_EMAIL="$people_approver" -e E2E_EMPLOYEE_ID="$employee_id" \
+    -e E2E_ASSET_APPROVER_EMAIL="$asset_approver" -e E2E_PEOPLE_APPROVER_EMAIL="$people_approver" -e E2E_PAYROLL_APPROVER_EMAIL="$payroll_approver" -e E2E_EMPLOYEE_ID="$employee_id" \
     -e E2E_GM_EMAIL="$gm_email" -e E2E_APPRAISAL_OUTSIDER_EMAIL="$appraisal_outsider" -e E2E_EMPLOYEE_POSITION_ID="$employee_position_id" \
     -e E2E_LEAVE_YEAR_EMAIL="${ly_email:-}" -e E2E_VACATION_TYPE_ID="${ly_vac_type:-}" -e E2E_LEAVE_YEAR_PHASE="${ly_phase:-}" \
     -e E2E_CY_EMAIL="${cy_email:-}" -e E2E_CONTRACT_YEAR_PHASE="${cy_phase:-}" \
@@ -196,7 +198,7 @@ BASELINE_FLAG="${1:-}"
 
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
-playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-mfa-switch.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-baseline.spec.ts}
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-mfa-switch.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-baseline.spec.ts}
 
 # Board numbering and deleting a person (v0.51.0): the spec saved the ids of
 # the staff and Board member it added and then deleted. Check in the database

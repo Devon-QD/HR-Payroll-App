@@ -26,6 +26,7 @@ export const EXPENSE_WORKFLOW_SETTING_CODE = "expense.workflow";
 export const PAYROLL_APPROVAL_SETTING_CODE: Record<string, string> = {
   "payroll:run": "approval_policy.payroll_run",
   "payroll:payment_batch": "approval_policy.payment_batch",
+  "payroll:td4": "approval_policy.td4",
 };
 
 export function defaultPayrollConfig(processKey: string): PayrollConfig {

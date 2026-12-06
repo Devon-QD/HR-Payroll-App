@@ -1,0 +1,83 @@
+import Link from "next/link";
+
+import { Badge } from "@/components/ui/badge";
+import { formatDisplayDate } from "@/src/lib/format";
+import { Td4CertificateTypeForm } from "@/src/modules/payroll/components/td4-certificate-type-form";
+import type { Td4CertificateVersion } from "@/src/modules/payroll/data/get-td4-certificates";
+import type { Td4Record } from "@/src/modules/payroll/lib/td4";
+import { sameTd4Figures, TD4_CERTIFICATE_STATUS_LABEL } from "@/src/modules/payroll/lib/td4-certificates";
+
+const when = (iso: string | null) => (iso ? formatDisplayDate(new Date(iso)) : null);
+
+/** Certificate versions for one person and year, with the certificate type. */
+export function Td4CertificateHistory({
+  year,
+  record,
+  versions,
+  canChange,
+  amendSlot,
+}: {
+  year: number;
+  record: Td4Record;
+  versions: Td4CertificateVersion[];
+  canChange: boolean;
+  /** Phase D: the amendment form, shown when the issued certificate no longer matches. */
+  amendSlot?: React.ReactNode;
+}) {
+  const head = versions[0];
+  const locked = Boolean(head && (head.status === "APPROVED" || head.status === "ISSUED"));
+  const changed = Boolean(head && head.status !== "SUPERSEDED" && head.figures && !sameTd4Figures(head.figures, record));
+  return (
+    <section className="space-y-3 rounded-xl border border-border bg-card p-5" data-testid="td4-certificate-history">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-sm font-semibold text-heading">Certificate</h2>
+          <p className="text-xs text-muted-foreground">
+            {head ? `Version ${head.version}: ${TD4_CERTIFICATE_STATUS_LABEL[head.status]}.` : "No certificate yet: generate drafts on the TD4 page."}
+            {changed ? " The TD4 has changed since this certificate was made." : ""}
+          </p>
+        </div>
+        <Td4CertificateTypeForm employeeId={record.employeeId} year={year} current={record.td4Type} disabled={!canChange || locked} />
+      </div>
+      {locked && canChange ? <p className="text-xs text-muted-foreground">The type can&apos;t change once approved; amend the certificate instead.</p> : null}
+      {changed && amendSlot ? amendSlot : null}
+      {versions.length > 0 ? (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
+              <th className="py-2 pr-3 font-medium">Version</th>
+              <th className="py-2 pr-3 font-medium">Status</th>
+              <th className="py-2 pr-3 font-medium">Dates</th>
+              <th className="py-2 pr-3 font-medium">Reason</th>
+              <th className="py-2 font-medium" />
+            </tr>
+          </thead>
+          <tbody>
+            {versions.map((version) => (
+              <tr key={version.id} className="border-b border-border/50 align-top" data-testid="td4-certificate-version">
+                <td className="py-2 pr-3 tabular-nums">
+                  {version.version} · {version.certificateType}
+                </td>
+                <td className="py-2 pr-3">
+                  <Badge variant={version.status === "ISSUED" ? "success" : version.status === "APPROVED" ? "info" : "secondary"}>{TD4_CERTIFICATE_STATUS_LABEL[version.status]}</Badge>
+                </td>
+                <td className="py-2 pr-3 text-xs text-muted-foreground">
+                  Prepared {when(version.preparedAt)}
+                  {version.approvedAt ? ` · approved ${when(version.approvedAt)}` : ""}
+                  {version.issuedAt ? ` · issued ${when(version.issuedAt)}` : ""}
+                  {version.supersededAt ? ` · replaced ${when(version.supersededAt)}` : ""}
+                </td>
+                <td className="py-2 pr-3 text-xs text-muted-foreground">{version.amendmentReason ?? "—"}</td>
+                <td className="py-2 text-right">
+                  <Link href={`/reports/payroll/td4/print?certificate=${version.id}`} target="_blank" className="text-xs text-primary underline-offset-4 hover:underline">
+                    Print
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+    </section>
+  );
+}

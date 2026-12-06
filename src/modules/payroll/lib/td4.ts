@@ -15,6 +15,10 @@ import { addCents, fromCents, toCents } from "@/src/modules/payroll/lib/money";
 export const TD4_TYPES = ["Income", "Pension", "Severance"] as const;
 export type Td4Type = (typeof TD4_TYPES)[number];
 
+export function parseTd4Type(value: unknown): Td4Type {
+  return (TD4_TYPES as readonly unknown[]).includes(value) ? (value as Td4Type) : "Income";
+}
+
 /** The 27 fields of the e-Tax TD-4 Supplementary Record, in file order. */
 export const TD4_FIELDS = [
   { key: "incomeYear", name: "Income Year", required: true },

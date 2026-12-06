@@ -33,7 +33,7 @@ export default async function MyPayslipHistoryPage() {
 
   return (
     <div className="space-y-4">
-      {isBoard ? null : <MePaySwitch current="payslips" />}
+      <MePaySwitch current="payslips" showExpenses={!isBoard} />
       <SelfServicePayslipHistory
         items={history.items}
         emptyMessage="No posted payslips yet. Official history appears here after payroll posts a run."

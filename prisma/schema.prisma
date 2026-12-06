@@ -725,6 +725,8 @@ model Organization {
   employeePriorEmploymentYtds EmployeePriorEmploymentYtd[]
   employeeOpeningYtdBalances  EmployeeOpeningYtdBalance[]
   td4EmployeeYears            Td4EmployeeYear[]
+  td4Certificates             Td4Certificate[]
+  td4EmployerFilings          Td4EmployerFiling[]
   employeePayrollStatutoryOverrides EmployeePayrollStatutoryOverride[]
   employeeAnnualPayrollProjections EmployeeAnnualPayrollProjection[]
   employeeTaxYearAdjustments EmployeeTaxYearAdjustment[]
@@ -1458,6 +1460,7 @@ model Employee {
   priorEmploymentYtds EmployeePriorEmploymentYtd[]
   openingYtdBalances  EmployeeOpeningYtdBalance[]
   td4EmployeeYears    Td4EmployeeYear[]
+  td4Certificates     Td4Certificate[]
   statutoryOverrides  EmployeePayrollStatutoryOverride[]
   annualPayrollProjections EmployeeAnnualPayrollProjection[]
   taxYearAdjustments  EmployeeTaxYearAdjustment[]
@@ -4698,7 +4701,10 @@ model Td4EmployeeYear {
   incomeYear            Int
   /// false: TD4 covers EdgeConnect pay only (new to us, or unpaid before).
   /// true: we paid them earlier in the year; an opening balance is needed.
-  paidBeforeEdgeConnect Boolean
+  /// null: not answered yet (the row exists for the certificate type).
+  paidBeforeEdgeConnect Boolean?
+  /// TD4 type for this person's certificate: Income, Pension or Severance.
+  certificateType       String   @default("Income")
   decidedByUserId       String?
   decidedAt             DateTime @default(now())
   createdAt             DateTime @default(now())
@@ -4710,6 +4716,81 @@ model Td4EmployeeYear {
   @@unique([organizationId, employeeId, incomeYear])
   @@index([employeeId])
   @@map("td4_employee_years")
+  @@schema("payroll")
+}
+
+enum Td4CertificateStatus {
+  DRAFT
+  APPROVED
+  ISSUED
+  SUPERSEDED
+
+  @@schema("payroll")
+}
+
+/// A TD4 certificate for one employee and income year. Figures are frozen
+/// (the TD4 record as JSON) when drafted and can't change once approved;
+/// a correction is a new version, and the old one is kept as SUPERSEDED.
+model Td4Certificate {
+  id                        String               @id @default(cuid())
+  organizationId            String
+  employeeId                String
+  incomeYear                Int
+  version                   Int                  @default(1)
+  status                    Td4CertificateStatus @default(DRAFT)
+  certificateType           String               @default("Income")
+  figures                   Json
+  preparedByUserId          String?
+  preparedAt                DateTime             @default(now())
+  approvedByUserId          String?
+  approvedAt                DateTime?
+  issuedByUserId            String?
+  issuedAt                  DateTime?
+  supersededAt              DateTime?
+  supersededByCertificateId String?
+  /// Why this version replaces an earlier one (amendments only).
+  amendmentReason           String?
+  createdAt                 DateTime             @default(now())
+  updatedAt                 DateTime             @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, employeeId, incomeYear, version])
+  @@index([organizationId, incomeYear, status])
+  @@index([employeeId, status])
+  @@map("td4_certificates")
+  @@schema("payroll")
+}
+
+enum Td4FilingStatus {
+  NOT_FILED
+  SUBMITTED
+  ACCEPTED
+  REJECTED
+
+  @@schema("payroll")
+}
+
+/// The employer's TD4 return for an income year: when it was uploaded to
+/// e-Tax and what the IRD said. Recorded by hand; EdgeConnect doesn't file.
+model Td4EmployerFiling {
+  id                       String          @id @default(cuid())
+  organizationId           String
+  incomeYear               Int
+  status                   Td4FilingStatus @default(NOT_FILED)
+  submittedOn              DateTime?       @db.Date
+  acknowledgementReference String?
+  notes                    String?
+  amendedReturnNeeded      Boolean         @default(false)
+  recordedByUserId         String?
+  createdAt                DateTime        @default(now())
+  updatedAt                DateTime        @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, incomeYear])
+  @@map("td4_employer_filings")
   @@schema("payroll")
 }
 

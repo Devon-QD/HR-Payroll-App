@@ -11,6 +11,7 @@ import {
 } from "@/src/modules/payroll/lib/td4-mapping";
 import {
   addTd4OpeningBalance,
+  parseTd4Type,
   blocksTd4,
   centsToAmount,
   checkTd4Records,
@@ -121,7 +122,7 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
     }),
     prisma.td4EmployeeYear.findMany({
       where: { organizationId: organization.id, incomeYear: year },
-      select: { employeeId: true, paidBeforeEdgeConnect: true },
+      select: { employeeId: true, paidBeforeEdgeConnect: true, certificateType: true },
     }),
     // Pay dates of this year's runs (bank file effective dates), to catch pay that lands in another year.
     prisma.achPaymentBatch.findMany({
@@ -132,6 +133,7 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
 
   const openingByEmployee = new Map(openings.map((opening) => [opening.employeeId, opening]));
   const answerByEmployee = new Map(answers.map((answer) => [answer.employeeId, answer.paidBeforeEdgeConnect]));
+  const typeByEmployee = new Map(answers.map((answer) => [answer.employeeId, parseTd4Type(answer.certificateType)]));
   const firstPeriodStart = new Map<string, Date>();
   const earningNames = new Set<string>();
 
@@ -243,7 +245,7 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
         healthSurchargeWeeksHigher: Math.min(52, totals.healthWeeksHigher),
         healthSurchargeWeeksLower: Math.min(52, totals.healthWeeksLower),
         healthSurchargeAmount: centsToAmount(totals.healthCents),
-        td4Type: "Income" as const,
+        td4Type: typeByEmployee.get(employee.id) ?? "Income",
         weeksFrom: isoDate(paidFrom),
       };
     })

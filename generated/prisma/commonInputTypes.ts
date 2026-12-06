@@ -2078,6 +2078,53 @@ export type EnumPayrollLineItemCodeWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumPayrollLineItemCodeFilter<$PrismaModel>
 }
 
+export type BoolNullableFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
+}
+
+export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+}
+
+export type EnumTd4CertificateStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.Td4CertificateStatus | Prisma.EnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.Td4CertificateStatus[] | Prisma.ListEnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Td4CertificateStatus[] | Prisma.ListEnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTd4CertificateStatusFilter<$PrismaModel> | $Enums.Td4CertificateStatus
+}
+
+export type EnumTd4CertificateStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Td4CertificateStatus | Prisma.EnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.Td4CertificateStatus[] | Prisma.ListEnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Td4CertificateStatus[] | Prisma.ListEnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTd4CertificateStatusWithAggregatesFilter<$PrismaModel> | $Enums.Td4CertificateStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTd4CertificateStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTd4CertificateStatusFilter<$PrismaModel>
+}
+
+export type EnumTd4FilingStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.Td4FilingStatus | Prisma.EnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.Td4FilingStatus[] | Prisma.ListEnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Td4FilingStatus[] | Prisma.ListEnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTd4FilingStatusFilter<$PrismaModel> | $Enums.Td4FilingStatus
+}
+
+export type EnumTd4FilingStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Td4FilingStatus | Prisma.EnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.Td4FilingStatus[] | Prisma.ListEnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Td4FilingStatus[] | Prisma.ListEnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTd4FilingStatusWithAggregatesFilter<$PrismaModel> | $Enums.Td4FilingStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTd4FilingStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTd4FilingStatusFilter<$PrismaModel>
+}
+
 export type EnumPayrollComponentKindFilter<$PrismaModel = never> = {
   equals?: $Enums.PayrollComponentKind | Prisma.EnumPayrollComponentKindFieldRefInput<$PrismaModel>
   in?: $Enums.PayrollComponentKind[] | Prisma.ListEnumPayrollComponentKindFieldRefInput<$PrismaModel>
@@ -2449,11 +2496,6 @@ export type EnumWorkflowInstanceStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumWorkflowInstanceStatusFilter<$PrismaModel> | $Enums.WorkflowInstanceStatus
 }
 
-export type BoolNullableFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
-}
-
 export type EnumWorkflowInstanceModeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.WorkflowInstanceMode | Prisma.EnumWorkflowInstanceModeFieldRefInput<$PrismaModel>
   in?: $Enums.WorkflowInstanceMode[] | Prisma.ListEnumWorkflowInstanceModeFieldRefInput<$PrismaModel>
@@ -2472,14 +2514,6 @@ export type EnumWorkflowInstanceStatusWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumWorkflowInstanceStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumWorkflowInstanceStatusFilter<$PrismaModel>
-}
-
-export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
 }
 
 export type EnumWorkflowRouteSourceNullableFilter<$PrismaModel = never> = {
@@ -4998,6 +5032,53 @@ export type NestedEnumPayrollLineItemCodeWithAggregatesFilter<$PrismaModel = nev
   _max?: Prisma.NestedEnumPayrollLineItemCodeFilter<$PrismaModel>
 }
 
+export type NestedBoolNullableFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
+}
+
+export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumTd4CertificateStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.Td4CertificateStatus | Prisma.EnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.Td4CertificateStatus[] | Prisma.ListEnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Td4CertificateStatus[] | Prisma.ListEnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTd4CertificateStatusFilter<$PrismaModel> | $Enums.Td4CertificateStatus
+}
+
+export type NestedEnumTd4CertificateStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Td4CertificateStatus | Prisma.EnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.Td4CertificateStatus[] | Prisma.ListEnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Td4CertificateStatus[] | Prisma.ListEnumTd4CertificateStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTd4CertificateStatusWithAggregatesFilter<$PrismaModel> | $Enums.Td4CertificateStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTd4CertificateStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTd4CertificateStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumTd4FilingStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.Td4FilingStatus | Prisma.EnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.Td4FilingStatus[] | Prisma.ListEnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Td4FilingStatus[] | Prisma.ListEnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTd4FilingStatusFilter<$PrismaModel> | $Enums.Td4FilingStatus
+}
+
+export type NestedEnumTd4FilingStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Td4FilingStatus | Prisma.EnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.Td4FilingStatus[] | Prisma.ListEnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Td4FilingStatus[] | Prisma.ListEnumTd4FilingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTd4FilingStatusWithAggregatesFilter<$PrismaModel> | $Enums.Td4FilingStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTd4FilingStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTd4FilingStatusFilter<$PrismaModel>
+}
+
 export type NestedEnumPayrollComponentKindFilter<$PrismaModel = never> = {
   equals?: $Enums.PayrollComponentKind | Prisma.EnumPayrollComponentKindFieldRefInput<$PrismaModel>
   in?: $Enums.PayrollComponentKind[] | Prisma.ListEnumPayrollComponentKindFieldRefInput<$PrismaModel>
@@ -5369,11 +5450,6 @@ export type NestedEnumWorkflowInstanceStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumWorkflowInstanceStatusFilter<$PrismaModel> | $Enums.WorkflowInstanceStatus
 }
 
-export type NestedBoolNullableFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
-}
-
 export type NestedEnumWorkflowInstanceModeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.WorkflowInstanceMode | Prisma.EnumWorkflowInstanceModeFieldRefInput<$PrismaModel>
   in?: $Enums.WorkflowInstanceMode[] | Prisma.ListEnumWorkflowInstanceModeFieldRefInput<$PrismaModel>
@@ -5392,14 +5468,6 @@ export type NestedEnumWorkflowInstanceStatusWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumWorkflowInstanceStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumWorkflowInstanceStatusFilter<$PrismaModel>
-}
-
-export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
-  not?: Prisma.NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumWorkflowRouteSourceNullableFilter<$PrismaModel = never> = {

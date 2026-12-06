@@ -31,14 +31,14 @@ export async function payRunPreparers(payRun: { id: string; createdById: string 
  */
 export async function checkPayrollApprover(input: {
   organizationId: string;
-  processKey: "payroll:run" | "payroll:payment_batch";
+  processKey: "payroll:run" | "payroll:payment_batch" | "payroll:td4";
   actor: { userId: string; employeeId: string | null; permissions: readonly string[] };
   preparerUserIds: readonly (string | null)[];
 }): Promise<{ ok: true } | { ok: false; message: string }> {
   const process = editableProcess(input.processKey)!;
   const config = (await readLiveConfig(input.organizationId, process)) as PayrollConfig;
   const step = config.approver;
-  const thing = input.processKey === "payroll:run" ? "pay run" : "payment file";
+  const thing = input.processKey === "payroll:run" ? "pay run" : input.processKey === "payroll:td4" ? "TD4 certificate" : "payment file";
 
   if (step.assigneeKind === "CAPABILITY") {
     const code = step.capabilityCode ?? DEFAULT_PAYROLL_APPROVER[input.processKey]!;

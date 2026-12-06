@@ -554,6 +554,19 @@ export type PayrollLineItem = Prisma.PayrollLineItemModel
  */
 export type Td4EmployeeYear = Prisma.Td4EmployeeYearModel
 /**
+ * Model Td4Certificate
+ * A TD4 certificate for one employee and income year. Figures are frozen
+ * (the TD4 record as JSON) when drafted and can't change once approved;
+ * a correction is a new version, and the old one is kept as SUPERSEDED.
+ */
+export type Td4Certificate = Prisma.Td4CertificateModel
+/**
+ * Model Td4EmployerFiling
+ * The employer's TD4 return for an income year: when it was uploaded to
+ * e-Tax and what the IRD said. Recorded by hand; EdgeConnect doesn't file.
+ */
+export type Td4EmployerFiling = Prisma.Td4EmployerFilingModel
+/**
  * Model PayrollComponentDefinition
  * 
  */

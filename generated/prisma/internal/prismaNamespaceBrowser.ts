@@ -148,6 +148,8 @@ export const ModelName = {
   Payslip: 'Payslip',
   PayrollLineItem: 'PayrollLineItem',
   Td4EmployeeYear: 'Td4EmployeeYear',
+  Td4Certificate: 'Td4Certificate',
+  Td4EmployerFiling: 'Td4EmployerFiling',
   PayrollComponentDefinition: 'PayrollComponentDefinition',
   EmployeePayrollRecurringItem: 'EmployeePayrollRecurringItem',
   Notification: 'Notification',
@@ -2413,6 +2415,7 @@ export const Td4EmployeeYearScalarFieldEnum = {
   employeeId: 'employeeId',
   incomeYear: 'incomeYear',
   paidBeforeEdgeConnect: 'paidBeforeEdgeConnect',
+  certificateType: 'certificateType',
   decidedByUserId: 'decidedByUserId',
   decidedAt: 'decidedAt',
   createdAt: 'createdAt',
@@ -2420,6 +2423,48 @@ export const Td4EmployeeYearScalarFieldEnum = {
 } as const
 
 export type Td4EmployeeYearScalarFieldEnum = (typeof Td4EmployeeYearScalarFieldEnum)[keyof typeof Td4EmployeeYearScalarFieldEnum]
+
+
+export const Td4CertificateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  incomeYear: 'incomeYear',
+  version: 'version',
+  status: 'status',
+  certificateType: 'certificateType',
+  figures: 'figures',
+  preparedByUserId: 'preparedByUserId',
+  preparedAt: 'preparedAt',
+  approvedByUserId: 'approvedByUserId',
+  approvedAt: 'approvedAt',
+  issuedByUserId: 'issuedByUserId',
+  issuedAt: 'issuedAt',
+  supersededAt: 'supersededAt',
+  supersededByCertificateId: 'supersededByCertificateId',
+  amendmentReason: 'amendmentReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type Td4CertificateScalarFieldEnum = (typeof Td4CertificateScalarFieldEnum)[keyof typeof Td4CertificateScalarFieldEnum]
+
+
+export const Td4EmployerFilingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  incomeYear: 'incomeYear',
+  status: 'status',
+  submittedOn: 'submittedOn',
+  acknowledgementReference: 'acknowledgementReference',
+  notes: 'notes',
+  amendedReturnNeeded: 'amendedReturnNeeded',
+  recordedByUserId: 'recordedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type Td4EmployerFilingScalarFieldEnum = (typeof Td4EmployerFilingScalarFieldEnum)[keyof typeof Td4EmployerFilingScalarFieldEnum]
 
 
 export const PayrollComponentDefinitionScalarFieldEnum = {

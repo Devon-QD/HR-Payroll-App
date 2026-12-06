@@ -494,6 +494,8 @@ export const ModelName = {
   Payslip: 'Payslip',
   PayrollLineItem: 'PayrollLineItem',
   Td4EmployeeYear: 'Td4EmployeeYear',
+  Td4Certificate: 'Td4Certificate',
+  Td4EmployerFiling: 'Td4EmployerFiling',
   PayrollComponentDefinition: 'PayrollComponentDefinition',
   EmployeePayrollRecurringItem: 'EmployeePayrollRecurringItem',
   Notification: 'Notification',
@@ -567,7 +569,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -7749,6 +7751,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Td4Certificate: {
+      payload: Prisma.$Td4CertificatePayload<ExtArgs>
+      fields: Prisma.Td4CertificateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.Td4CertificateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.Td4CertificateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload>
+        }
+        findFirst: {
+          args: Prisma.Td4CertificateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.Td4CertificateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload>
+        }
+        findMany: {
+          args: Prisma.Td4CertificateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload>[]
+        }
+        create: {
+          args: Prisma.Td4CertificateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload>
+        }
+        createMany: {
+          args: Prisma.Td4CertificateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.Td4CertificateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload>[]
+        }
+        delete: {
+          args: Prisma.Td4CertificateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload>
+        }
+        update: {
+          args: Prisma.Td4CertificateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload>
+        }
+        deleteMany: {
+          args: Prisma.Td4CertificateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.Td4CertificateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.Td4CertificateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload>[]
+        }
+        upsert: {
+          args: Prisma.Td4CertificateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4CertificatePayload>
+        }
+        aggregate: {
+          args: Prisma.Td4CertificateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTd4Certificate>
+        }
+        groupBy: {
+          args: Prisma.Td4CertificateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Td4CertificateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.Td4CertificateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Td4CertificateCountAggregateOutputType> | number
+        }
+      }
+    }
+    Td4EmployerFiling: {
+      payload: Prisma.$Td4EmployerFilingPayload<ExtArgs>
+      fields: Prisma.Td4EmployerFilingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.Td4EmployerFilingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.Td4EmployerFilingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload>
+        }
+        findFirst: {
+          args: Prisma.Td4EmployerFilingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.Td4EmployerFilingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload>
+        }
+        findMany: {
+          args: Prisma.Td4EmployerFilingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload>[]
+        }
+        create: {
+          args: Prisma.Td4EmployerFilingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload>
+        }
+        createMany: {
+          args: Prisma.Td4EmployerFilingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.Td4EmployerFilingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload>[]
+        }
+        delete: {
+          args: Prisma.Td4EmployerFilingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload>
+        }
+        update: {
+          args: Prisma.Td4EmployerFilingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload>
+        }
+        deleteMany: {
+          args: Prisma.Td4EmployerFilingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.Td4EmployerFilingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.Td4EmployerFilingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload>[]
+        }
+        upsert: {
+          args: Prisma.Td4EmployerFilingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$Td4EmployerFilingPayload>
+        }
+        aggregate: {
+          args: Prisma.Td4EmployerFilingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTd4EmployerFiling>
+        }
+        groupBy: {
+          args: Prisma.Td4EmployerFilingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Td4EmployerFilingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.Td4EmployerFilingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Td4EmployerFilingCountAggregateOutputType> | number
+        }
+      }
+    }
     PayrollComponentDefinition: {
       payload: Prisma.$PayrollComponentDefinitionPayload<ExtArgs>
       fields: Prisma.PayrollComponentDefinitionFieldRefs
@@ -14269,6 +14419,7 @@ export const Td4EmployeeYearScalarFieldEnum = {
   employeeId: 'employeeId',
   incomeYear: 'incomeYear',
   paidBeforeEdgeConnect: 'paidBeforeEdgeConnect',
+  certificateType: 'certificateType',
   decidedByUserId: 'decidedByUserId',
   decidedAt: 'decidedAt',
   createdAt: 'createdAt',
@@ -14276,6 +14427,48 @@ export const Td4EmployeeYearScalarFieldEnum = {
 } as const
 
 export type Td4EmployeeYearScalarFieldEnum = (typeof Td4EmployeeYearScalarFieldEnum)[keyof typeof Td4EmployeeYearScalarFieldEnum]
+
+
+export const Td4CertificateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  incomeYear: 'incomeYear',
+  version: 'version',
+  status: 'status',
+  certificateType: 'certificateType',
+  figures: 'figures',
+  preparedByUserId: 'preparedByUserId',
+  preparedAt: 'preparedAt',
+  approvedByUserId: 'approvedByUserId',
+  approvedAt: 'approvedAt',
+  issuedByUserId: 'issuedByUserId',
+  issuedAt: 'issuedAt',
+  supersededAt: 'supersededAt',
+  supersededByCertificateId: 'supersededByCertificateId',
+  amendmentReason: 'amendmentReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type Td4CertificateScalarFieldEnum = (typeof Td4CertificateScalarFieldEnum)[keyof typeof Td4CertificateScalarFieldEnum]
+
+
+export const Td4EmployerFilingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  incomeYear: 'incomeYear',
+  status: 'status',
+  submittedOn: 'submittedOn',
+  acknowledgementReference: 'acknowledgementReference',
+  notes: 'notes',
+  amendedReturnNeeded: 'amendedReturnNeeded',
+  recordedByUserId: 'recordedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type Td4EmployerFilingScalarFieldEnum = (typeof Td4EmployerFilingScalarFieldEnum)[keyof typeof Td4EmployerFilingScalarFieldEnum]
 
 
 export const PayrollComponentDefinitionScalarFieldEnum = {
@@ -16799,6 +16992,34 @@ export type ListEnumPayrollLineItemCodeFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'Td4CertificateStatus'
+ */
+export type EnumTd4CertificateStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Td4CertificateStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'Td4CertificateStatus[]'
+ */
+export type ListEnumTd4CertificateStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Td4CertificateStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Td4FilingStatus'
+ */
+export type EnumTd4FilingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Td4FilingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'Td4FilingStatus[]'
+ */
+export type ListEnumTd4FilingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Td4FilingStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'PayrollComponentKind'
  */
 export type EnumPayrollComponentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayrollComponentKind'>
@@ -17745,6 +17966,8 @@ export type GlobalOmitConfig = {
   payslip?: Prisma.PayslipOmit
   payrollLineItem?: Prisma.PayrollLineItemOmit
   td4EmployeeYear?: Prisma.Td4EmployeeYearOmit
+  td4Certificate?: Prisma.Td4CertificateOmit
+  td4EmployerFiling?: Prisma.Td4EmployerFilingOmit
   payrollComponentDefinition?: Prisma.PayrollComponentDefinitionOmit
   employeePayrollRecurringItem?: Prisma.EmployeePayrollRecurringItemOmit
   notification?: Prisma.NotificationOmit

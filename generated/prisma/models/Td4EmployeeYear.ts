@@ -42,6 +42,7 @@ export type Td4EmployeeYearMinAggregateOutputType = {
   employeeId: string | null
   incomeYear: number | null
   paidBeforeEdgeConnect: boolean | null
+  certificateType: string | null
   decidedByUserId: string | null
   decidedAt: Date | null
   createdAt: Date | null
@@ -54,6 +55,7 @@ export type Td4EmployeeYearMaxAggregateOutputType = {
   employeeId: string | null
   incomeYear: number | null
   paidBeforeEdgeConnect: boolean | null
+  certificateType: string | null
   decidedByUserId: string | null
   decidedAt: Date | null
   createdAt: Date | null
@@ -66,6 +68,7 @@ export type Td4EmployeeYearCountAggregateOutputType = {
   employeeId: number
   incomeYear: number
   paidBeforeEdgeConnect: number
+  certificateType: number
   decidedByUserId: number
   decidedAt: number
   createdAt: number
@@ -88,6 +91,7 @@ export type Td4EmployeeYearMinAggregateInputType = {
   employeeId?: true
   incomeYear?: true
   paidBeforeEdgeConnect?: true
+  certificateType?: true
   decidedByUserId?: true
   decidedAt?: true
   createdAt?: true
@@ -100,6 +104,7 @@ export type Td4EmployeeYearMaxAggregateInputType = {
   employeeId?: true
   incomeYear?: true
   paidBeforeEdgeConnect?: true
+  certificateType?: true
   decidedByUserId?: true
   decidedAt?: true
   createdAt?: true
@@ -112,6 +117,7 @@ export type Td4EmployeeYearCountAggregateInputType = {
   employeeId?: true
   incomeYear?: true
   paidBeforeEdgeConnect?: true
+  certificateType?: true
   decidedByUserId?: true
   decidedAt?: true
   createdAt?: true
@@ -210,7 +216,8 @@ export type Td4EmployeeYearGroupByOutputType = {
   organizationId: string
   employeeId: string
   incomeYear: number
-  paidBeforeEdgeConnect: boolean
+  paidBeforeEdgeConnect: boolean | null
+  certificateType: string
   decidedByUserId: string | null
   decidedAt: Date
   createdAt: Date
@@ -245,7 +252,8 @@ export type Td4EmployeeYearWhereInput = {
   organizationId?: Prisma.StringFilter<"Td4EmployeeYear"> | string
   employeeId?: Prisma.StringFilter<"Td4EmployeeYear"> | string
   incomeYear?: Prisma.IntFilter<"Td4EmployeeYear"> | number
-  paidBeforeEdgeConnect?: Prisma.BoolFilter<"Td4EmployeeYear"> | boolean
+  paidBeforeEdgeConnect?: Prisma.BoolNullableFilter<"Td4EmployeeYear"> | boolean | null
+  certificateType?: Prisma.StringFilter<"Td4EmployeeYear"> | string
   decidedByUserId?: Prisma.StringNullableFilter<"Td4EmployeeYear"> | string | null
   decidedAt?: Prisma.DateTimeFilter<"Td4EmployeeYear"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Td4EmployeeYear"> | Date | string
@@ -259,7 +267,8 @@ export type Td4EmployeeYearOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   employeeId?: Prisma.SortOrder
   incomeYear?: Prisma.SortOrder
-  paidBeforeEdgeConnect?: Prisma.SortOrder
+  paidBeforeEdgeConnect?: Prisma.SortOrderInput | Prisma.SortOrder
+  certificateType?: Prisma.SortOrder
   decidedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -277,7 +286,8 @@ export type Td4EmployeeYearWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.StringFilter<"Td4EmployeeYear"> | string
   employeeId?: Prisma.StringFilter<"Td4EmployeeYear"> | string
   incomeYear?: Prisma.IntFilter<"Td4EmployeeYear"> | number
-  paidBeforeEdgeConnect?: Prisma.BoolFilter<"Td4EmployeeYear"> | boolean
+  paidBeforeEdgeConnect?: Prisma.BoolNullableFilter<"Td4EmployeeYear"> | boolean | null
+  certificateType?: Prisma.StringFilter<"Td4EmployeeYear"> | string
   decidedByUserId?: Prisma.StringNullableFilter<"Td4EmployeeYear"> | string | null
   decidedAt?: Prisma.DateTimeFilter<"Td4EmployeeYear"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Td4EmployeeYear"> | Date | string
@@ -291,7 +301,8 @@ export type Td4EmployeeYearOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrder
   employeeId?: Prisma.SortOrder
   incomeYear?: Prisma.SortOrder
-  paidBeforeEdgeConnect?: Prisma.SortOrder
+  paidBeforeEdgeConnect?: Prisma.SortOrderInput | Prisma.SortOrder
+  certificateType?: Prisma.SortOrder
   decidedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -311,7 +322,8 @@ export type Td4EmployeeYearScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.StringWithAggregatesFilter<"Td4EmployeeYear"> | string
   employeeId?: Prisma.StringWithAggregatesFilter<"Td4EmployeeYear"> | string
   incomeYear?: Prisma.IntWithAggregatesFilter<"Td4EmployeeYear"> | number
-  paidBeforeEdgeConnect?: Prisma.BoolWithAggregatesFilter<"Td4EmployeeYear"> | boolean
+  paidBeforeEdgeConnect?: Prisma.BoolNullableWithAggregatesFilter<"Td4EmployeeYear"> | boolean | null
+  certificateType?: Prisma.StringWithAggregatesFilter<"Td4EmployeeYear"> | string
   decidedByUserId?: Prisma.StringNullableWithAggregatesFilter<"Td4EmployeeYear"> | string | null
   decidedAt?: Prisma.DateTimeWithAggregatesFilter<"Td4EmployeeYear"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Td4EmployeeYear"> | Date | string
@@ -321,7 +333,8 @@ export type Td4EmployeeYearScalarWhereWithAggregatesInput = {
 export type Td4EmployeeYearCreateInput = {
   id?: string
   incomeYear: number
-  paidBeforeEdgeConnect: boolean
+  paidBeforeEdgeConnect?: boolean | null
+  certificateType?: string
   decidedByUserId?: string | null
   decidedAt?: Date | string
   createdAt?: Date | string
@@ -335,7 +348,8 @@ export type Td4EmployeeYearUncheckedCreateInput = {
   organizationId: string
   employeeId: string
   incomeYear: number
-  paidBeforeEdgeConnect: boolean
+  paidBeforeEdgeConnect?: boolean | null
+  certificateType?: string
   decidedByUserId?: string | null
   decidedAt?: Date | string
   createdAt?: Date | string
@@ -345,7 +359,8 @@ export type Td4EmployeeYearUncheckedCreateInput = {
 export type Td4EmployeeYearUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   incomeYear?: Prisma.IntFieldUpdateOperationsInput | number
-  paidBeforeEdgeConnect?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paidBeforeEdgeConnect?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateType?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -359,7 +374,8 @@ export type Td4EmployeeYearUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   incomeYear?: Prisma.IntFieldUpdateOperationsInput | number
-  paidBeforeEdgeConnect?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paidBeforeEdgeConnect?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateType?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -371,7 +387,8 @@ export type Td4EmployeeYearCreateManyInput = {
   organizationId: string
   employeeId: string
   incomeYear: number
-  paidBeforeEdgeConnect: boolean
+  paidBeforeEdgeConnect?: boolean | null
+  certificateType?: string
   decidedByUserId?: string | null
   decidedAt?: Date | string
   createdAt?: Date | string
@@ -381,7 +398,8 @@ export type Td4EmployeeYearCreateManyInput = {
 export type Td4EmployeeYearUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   incomeYear?: Prisma.IntFieldUpdateOperationsInput | number
-  paidBeforeEdgeConnect?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paidBeforeEdgeConnect?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateType?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -393,7 +411,8 @@ export type Td4EmployeeYearUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   incomeYear?: Prisma.IntFieldUpdateOperationsInput | number
-  paidBeforeEdgeConnect?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paidBeforeEdgeConnect?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateType?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -422,6 +441,7 @@ export type Td4EmployeeYearCountOrderByAggregateInput = {
   employeeId?: Prisma.SortOrder
   incomeYear?: Prisma.SortOrder
   paidBeforeEdgeConnect?: Prisma.SortOrder
+  certificateType?: Prisma.SortOrder
   decidedByUserId?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -438,6 +458,7 @@ export type Td4EmployeeYearMaxOrderByAggregateInput = {
   employeeId?: Prisma.SortOrder
   incomeYear?: Prisma.SortOrder
   paidBeforeEdgeConnect?: Prisma.SortOrder
+  certificateType?: Prisma.SortOrder
   decidedByUserId?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -450,6 +471,7 @@ export type Td4EmployeeYearMinOrderByAggregateInput = {
   employeeId?: Prisma.SortOrder
   incomeYear?: Prisma.SortOrder
   paidBeforeEdgeConnect?: Prisma.SortOrder
+  certificateType?: Prisma.SortOrder
   decidedByUserId?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -544,10 +566,15 @@ export type Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput = {
   deleteMany?: Prisma.Td4EmployeeYearScalarWhereInput | Prisma.Td4EmployeeYearScalarWhereInput[]
 }
 
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
+}
+
 export type Td4EmployeeYearCreateWithoutOrganizationInput = {
   id?: string
   incomeYear: number
-  paidBeforeEdgeConnect: boolean
+  paidBeforeEdgeConnect?: boolean | null
+  certificateType?: string
   decidedByUserId?: string | null
   decidedAt?: Date | string
   createdAt?: Date | string
@@ -559,7 +586,8 @@ export type Td4EmployeeYearUncheckedCreateWithoutOrganizationInput = {
   id?: string
   employeeId: string
   incomeYear: number
-  paidBeforeEdgeConnect: boolean
+  paidBeforeEdgeConnect?: boolean | null
+  certificateType?: string
   decidedByUserId?: string | null
   decidedAt?: Date | string
   createdAt?: Date | string
@@ -600,7 +628,8 @@ export type Td4EmployeeYearScalarWhereInput = {
   organizationId?: Prisma.StringFilter<"Td4EmployeeYear"> | string
   employeeId?: Prisma.StringFilter<"Td4EmployeeYear"> | string
   incomeYear?: Prisma.IntFilter<"Td4EmployeeYear"> | number
-  paidBeforeEdgeConnect?: Prisma.BoolFilter<"Td4EmployeeYear"> | boolean
+  paidBeforeEdgeConnect?: Prisma.BoolNullableFilter<"Td4EmployeeYear"> | boolean | null
+  certificateType?: Prisma.StringFilter<"Td4EmployeeYear"> | string
   decidedByUserId?: Prisma.StringNullableFilter<"Td4EmployeeYear"> | string | null
   decidedAt?: Prisma.DateTimeFilter<"Td4EmployeeYear"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Td4EmployeeYear"> | Date | string
@@ -610,7 +639,8 @@ export type Td4EmployeeYearScalarWhereInput = {
 export type Td4EmployeeYearCreateWithoutEmployeeInput = {
   id?: string
   incomeYear: number
-  paidBeforeEdgeConnect: boolean
+  paidBeforeEdgeConnect?: boolean | null
+  certificateType?: string
   decidedByUserId?: string | null
   decidedAt?: Date | string
   createdAt?: Date | string
@@ -622,7 +652,8 @@ export type Td4EmployeeYearUncheckedCreateWithoutEmployeeInput = {
   id?: string
   organizationId: string
   incomeYear: number
-  paidBeforeEdgeConnect: boolean
+  paidBeforeEdgeConnect?: boolean | null
+  certificateType?: string
   decidedByUserId?: string | null
   decidedAt?: Date | string
   createdAt?: Date | string
@@ -659,7 +690,8 @@ export type Td4EmployeeYearCreateManyOrganizationInput = {
   id?: string
   employeeId: string
   incomeYear: number
-  paidBeforeEdgeConnect: boolean
+  paidBeforeEdgeConnect?: boolean | null
+  certificateType?: string
   decidedByUserId?: string | null
   decidedAt?: Date | string
   createdAt?: Date | string
@@ -669,7 +701,8 @@ export type Td4EmployeeYearCreateManyOrganizationInput = {
 export type Td4EmployeeYearUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   incomeYear?: Prisma.IntFieldUpdateOperationsInput | number
-  paidBeforeEdgeConnect?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paidBeforeEdgeConnect?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateType?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -681,7 +714,8 @@ export type Td4EmployeeYearUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   incomeYear?: Prisma.IntFieldUpdateOperationsInput | number
-  paidBeforeEdgeConnect?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paidBeforeEdgeConnect?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateType?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -692,7 +726,8 @@ export type Td4EmployeeYearUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   incomeYear?: Prisma.IntFieldUpdateOperationsInput | number
-  paidBeforeEdgeConnect?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paidBeforeEdgeConnect?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateType?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -703,7 +738,8 @@ export type Td4EmployeeYearCreateManyEmployeeInput = {
   id?: string
   organizationId: string
   incomeYear: number
-  paidBeforeEdgeConnect: boolean
+  paidBeforeEdgeConnect?: boolean | null
+  certificateType?: string
   decidedByUserId?: string | null
   decidedAt?: Date | string
   createdAt?: Date | string
@@ -713,7 +749,8 @@ export type Td4EmployeeYearCreateManyEmployeeInput = {
 export type Td4EmployeeYearUpdateWithoutEmployeeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   incomeYear?: Prisma.IntFieldUpdateOperationsInput | number
-  paidBeforeEdgeConnect?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paidBeforeEdgeConnect?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateType?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -725,7 +762,8 @@ export type Td4EmployeeYearUncheckedUpdateWithoutEmployeeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   incomeYear?: Prisma.IntFieldUpdateOperationsInput | number
-  paidBeforeEdgeConnect?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paidBeforeEdgeConnect?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateType?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -736,7 +774,8 @@ export type Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   incomeYear?: Prisma.IntFieldUpdateOperationsInput | number
-  paidBeforeEdgeConnect?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paidBeforeEdgeConnect?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  certificateType?: Prisma.StringFieldUpdateOperationsInput | string
   decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -751,6 +790,7 @@ export type Td4EmployeeYearSelect<ExtArgs extends runtime.Types.Extensions.Inter
   employeeId?: boolean
   incomeYear?: boolean
   paidBeforeEdgeConnect?: boolean
+  certificateType?: boolean
   decidedByUserId?: boolean
   decidedAt?: boolean
   createdAt?: boolean
@@ -765,6 +805,7 @@ export type Td4EmployeeYearSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   employeeId?: boolean
   incomeYear?: boolean
   paidBeforeEdgeConnect?: boolean
+  certificateType?: boolean
   decidedByUserId?: boolean
   decidedAt?: boolean
   createdAt?: boolean
@@ -779,6 +820,7 @@ export type Td4EmployeeYearSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   employeeId?: boolean
   incomeYear?: boolean
   paidBeforeEdgeConnect?: boolean
+  certificateType?: boolean
   decidedByUserId?: boolean
   decidedAt?: boolean
   createdAt?: boolean
@@ -793,13 +835,14 @@ export type Td4EmployeeYearSelectScalar = {
   employeeId?: boolean
   incomeYear?: boolean
   paidBeforeEdgeConnect?: boolean
+  certificateType?: boolean
   decidedByUserId?: boolean
   decidedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type Td4EmployeeYearOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "incomeYear" | "paidBeforeEdgeConnect" | "decidedByUserId" | "decidedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["td4EmployeeYear"]>
+export type Td4EmployeeYearOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "incomeYear" | "paidBeforeEdgeConnect" | "certificateType" | "decidedByUserId" | "decidedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["td4EmployeeYear"]>
 export type Td4EmployeeYearInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -827,8 +870,13 @@ export type $Td4EmployeeYearPayload<ExtArgs extends runtime.Types.Extensions.Int
     /**
      * false: TD4 covers EdgeConnect pay only (new to us, or unpaid before).
      * true: we paid them earlier in the year; an opening balance is needed.
+     * null: not answered yet (the row exists for the certificate type).
      */
-    paidBeforeEdgeConnect: boolean
+    paidBeforeEdgeConnect: boolean | null
+    /**
+     * TD4 type for this person's certificate: Income, Pension or Severance.
+     */
+    certificateType: string
     decidedByUserId: string | null
     decidedAt: Date
     createdAt: Date
@@ -1263,6 +1311,7 @@ export interface Td4EmployeeYearFieldRefs {
   readonly employeeId: Prisma.FieldRef<"Td4EmployeeYear", 'String'>
   readonly incomeYear: Prisma.FieldRef<"Td4EmployeeYear", 'Int'>
   readonly paidBeforeEdgeConnect: Prisma.FieldRef<"Td4EmployeeYear", 'Boolean'>
+  readonly certificateType: Prisma.FieldRef<"Td4EmployeeYear", 'String'>
   readonly decidedByUserId: Prisma.FieldRef<"Td4EmployeeYear", 'String'>
   readonly decidedAt: Prisma.FieldRef<"Td4EmployeeYear", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Td4EmployeeYear", 'DateTime'>

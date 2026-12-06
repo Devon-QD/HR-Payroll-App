@@ -8,6 +8,10 @@ import { formatDisplayDate } from "@/src/lib/format";
 import type { Td4AnnualReturn } from "@/src/modules/payroll/data/get-td4-annual-return";
 import { ReportEmptyState, ReportGenerateButton, ReportLayout } from "@/src/modules/reports/components/report-layout";
 import { Td4StartQuestions } from "@/src/modules/payroll/components/td4-start-questions";
+import { Td4CertificatesPanel } from "@/src/modules/payroll/components/td4-certificates-panel";
+import type { Td4CertificateOverview } from "@/src/modules/payroll/data/get-td4-certificates";
+import { TD4_CERTIFICATE_STATUS_LABEL } from "@/src/modules/payroll/lib/td4-certificates";
+import { Badge } from "@/components/ui/badge";
 import { blocksTd4, type Td4Issue } from "@/src/modules/payroll/lib/td4";
 
 function IssueLink({ issue }: { issue: Td4Issue }) {
@@ -26,7 +30,17 @@ function Money({ value }: { value: number }) {
   return <MoneyAmount value={value} currency="TTD" size="sm" align="end" />;
 }
 
-export function Td4AnnualReturnView({ data, canChange = false }: { data: Td4AnnualReturn; canChange?: boolean }) {
+export function Td4AnnualReturnView({
+  data,
+  certificates,
+  canChange = false,
+  canApprove = false,
+}: {
+  data: Td4AnnualReturn;
+  certificates?: Td4CertificateOverview;
+  canChange?: boolean;
+  canApprove?: boolean;
+}) {
   const { year, records, issues, totals, employer, ready } = data;
   const blocking = issues.filter(blocksTd4);
   const warnings = issues.filter((issue) => !blocksTd4(issue));
@@ -104,6 +118,10 @@ export function Td4AnnualReturnView({ data, canChange = false }: { data: Td4Annu
 
         <Td4StartQuestions questions={data.startQuestions} year={year} canChange={canChange} />
 
+        {certificates ? (
+          <Td4CertificatesPanel year={year} overview={certificates} ready={ready} employees={records.length} canPrepare={canChange} canApprove={canApprove} />
+        ) : null}
+
         <section className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2 lg:grid-cols-5" data-testid="td4-summary">
           <div>
             <p className="text-xs text-muted-foreground">Employees</p>
@@ -160,7 +178,7 @@ export function Td4AnnualReturnView({ data, canChange = false }: { data: Td4Annu
 
         <section>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[60rem] text-sm" data-testid="td4-table">
+            <table className="w-full min-w-[66rem] text-sm" data-testid="td4-table">
               <thead>
                 <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-3 font-medium">Employee</th>
@@ -171,7 +189,8 @@ export function Td4AnnualReturnView({ data, canChange = false }: { data: Td4Annu
                   <th className="py-2 pr-3 text-right font-medium">Gross</th>
                   <th className="py-2 pr-3 text-right font-medium">NIS</th>
                   <th className="py-2 pr-3 text-right font-medium">Income tax</th>
-                  <th className="py-2 text-right font-medium">Health</th>
+                  <th className="py-2 pr-3 text-right font-medium">Health</th>
+                  <th className="py-2 font-medium">Certificate</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,7 +213,20 @@ export function Td4AnnualReturnView({ data, canChange = false }: { data: Td4Annu
                     <td className="py-2 pr-3 text-right"><Money value={record.grossEarnings} /></td>
                     <td className="py-2 pr-3 text-right"><Money value={record.nisDeducted} /></td>
                     <td className="py-2 pr-3 text-right"><Money value={record.incomeTax} /></td>
-                    <td className="py-2 text-right"><Money value={record.healthSurchargeAmount} /></td>
+                    <td className="py-2 pr-3 text-right"><Money value={record.healthSurchargeAmount} /></td>
+                    <td className="py-2" data-testid="td4-cert-status">
+                      {(() => {
+                        const cert = certificates?.byEmployee[record.employeeId];
+                        if (!cert) return <span className="text-xs text-muted-foreground">{TD4_CERTIFICATE_STATUS_LABEL.NONE}</span>;
+                        return (
+                          <Badge variant={cert.status === "ISSUED" ? "success" : cert.status === "APPROVED" ? "info" : "secondary"}>
+                            {TD4_CERTIFICATE_STATUS_LABEL[cert.status]}
+                            {cert.version > 1 ? ` v${cert.version}` : ""}
+                            {cert.matchesLive ? "" : " · changed"}
+                          </Badge>
+                        );
+                      })()}
+                    </td>
                   </tr>
                 ))}
               </tbody>

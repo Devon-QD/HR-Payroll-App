@@ -274,11 +274,14 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
   });
   const ach = waiting(achWaiting);
   // Pay runs and payment files follow their editable route (Settings → Approval policies).
-  const [runRoute, batchRoute, runRow, batchRow] = await Promise.all([
+  const [runRoute, batchRoute, runRow, batchRow, td4Route, td4Row, td4Waiting] = await Promise.all([
     readLiveConfig(organizationId, editableProcess("payroll:run")!) as Promise<PayrollConfig>,
     readLiveConfig(organizationId, editableProcess("payroll:payment_batch")!) as Promise<PayrollConfig>,
     setting(organizationId, PAYROLL_APPROVAL_SETTING_CODE["payroll:run"]!),
     setting(organizationId, PAYROLL_APPROVAL_SETTING_CODE["payroll:payment_batch"]!),
+    readLiveConfig(organizationId, editableProcess("payroll:td4")!) as Promise<PayrollConfig>,
+    setting(organizationId, PAYROLL_APPROVAL_SETTING_CODE["payroll:td4"]!),
+    prisma.td4Certificate.aggregate({ where: { organizationId, status: "DRAFT" }, _count: true, _min: { preparedAt: true } }),
   ]);
   const routed = (route: PayrollConfig, row: { updatedAt: Date } | null): Partial<PolicyView> => ({
     steps: [
@@ -308,6 +311,11 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       ...routed(batchRoute, batchRow),
       pending: ach.count,
       oldestPendingAt: iso(ach.oldest),
+    }),
+    payrollBuiltIn("payroll:td4", "TD4 certificates", "Payroll generates TD4 drafts for the year", "payroll.pay_runs.approve", {
+      ...routed(td4Route, td4Row),
+      pending: td4Waiting._count,
+      oldestPendingAt: iso(td4Waiting._min.preparedAt),
     }),
     payrollBuiltIn("payroll:statutory_override", "Statutory override", "Payroll overrides NIS / PAYE for a person", "payroll.statutory_override.approve"),
     payrollBuiltIn("payroll:tax_adjustment", "Tax-year adjustment", "Payroll records a tax adjustment", "payroll.tax_adjustments.approve"),

@@ -689,10 +689,6 @@ export type EnumWorkflowInstanceStatusFieldUpdateOperationsInput = {
   set?: $Enums.WorkflowInstanceStatus
 }
 
-export type NullableBoolFieldUpdateOperationsInput = {
-  set?: boolean | null
-}
-
 export type WorkflowInstanceCreateNestedOneWithoutTasksInput = {
   create?: Prisma.XOR<Prisma.WorkflowInstanceCreateWithoutTasksInput, Prisma.WorkflowInstanceUncheckedCreateWithoutTasksInput>
   connectOrCreate?: Prisma.WorkflowInstanceCreateOrConnectWithoutTasksInput

@@ -58,6 +58,7 @@ export const EDITABLE_PROCESSES: readonly EditableProcess[] = [
   { key: "contract:employment", name: "Employment contract", module: "People", type: "contract", editPermissions: ["contracts.manage", "people.manage"] },
   { key: "payroll:run", name: "Pay run", module: "Payroll", type: "payroll", editPermissions: ["payroll.setup", "administration.manage"] },
   { key: "payroll:payment_batch", name: "Salary payment file (ACH)", module: "Payroll", type: "payroll", editPermissions: ["payroll.setup", "administration.manage"] },
+  { key: "payroll:td4", name: "TD4 certificates", module: "Payroll", type: "payroll", editPermissions: ["payroll.setup", "administration.manage"] },
   { key: "people:appraisal", name: "Performance appraisal", module: "People", type: "appraisal", editPermissions: ["people.manage"] },
 ];
 
@@ -65,6 +66,7 @@ export const EDITABLE_PROCESSES: readonly EditableProcess[] = [
 export const DEFAULT_PAYROLL_APPROVER: Record<string, string> = {
   "payroll:run": "payroll.pay_runs.approve",
   "payroll:payment_batch": "payroll.payment_batches.approve",
+  "payroll:td4": "payroll.pay_runs.approve",
 };
 
 export function editableProcess(key: string): EditableProcess | null {

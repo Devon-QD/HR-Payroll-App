@@ -202,7 +202,8 @@ export function isMeProfileTabActive(pathname: string, href: string): boolean {
       pathname === "/me/payslip" ||
       pathname.startsWith("/me/payslip/") ||
       pathname === "/me/expenses" ||
-      pathname.startsWith("/me/expenses/")
+      pathname.startsWith("/me/expenses/") ||
+      pathname === "/me/td4"
     );
   }
   return pathname === href || pathname.startsWith(`${href}/`);
