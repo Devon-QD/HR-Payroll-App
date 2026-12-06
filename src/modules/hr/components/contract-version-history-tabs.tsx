@@ -19,9 +19,12 @@ function label(value: string): string {
 export function ContractVersionHistoryTabs({
   employeeId,
   previousVersions,
+  showPay = true,
 }: {
   employeeId: string;
   previousVersions: EmploymentContractProfile["previousVersions"];
+  /** False when the viewer may not see remuneration. */
+  showPay?: boolean;
 }) {
   const [tab, setTab] = useState<"current" | "previous">("current");
 
@@ -116,16 +119,18 @@ export function ContractVersionHistoryTabs({
                 </p>
               </div>
 
-              <div>
-                <p className="text-xs text-muted-foreground">Base salary</p>
-                <div className="mt-1.5">
-                  <MoneyAmount
-                    value={version.baseSalary}
-                    currency={version.currency}
-                    size="card"
-                  />
+              {showPay ? (
+                <div>
+                  <p className="text-xs text-muted-foreground">Base salary</p>
+                  <div className="mt-1.5">
+                    <MoneyAmount
+                      value={version.baseSalary}
+                      currency={version.currency}
+                      size="card"
+                    />
+                  </div>
                 </div>
-              </div>
+              ) : null}
             </Link>
           ))}
         </div>

@@ -85,10 +85,11 @@ export default async function EmploymentContractPage({
   const probationStatus = resolveProbationStatus(contract.probationEndDate);
   // Header, Quick Facts and overview follow the published employment
   // configuration for the record's model; field access is applied last.
+  const viewerAccess = viewerAccessFor(access.capabilities, id);
   const display = await getContractDisplay({
     contract,
     compensation,
-    access: viewerAccessFor(access.capabilities, id),
+    access: viewerAccess,
   });
   const closeHref = `/people/employees/${id}/contracts/${contract.id}/close`;
 
@@ -327,7 +328,12 @@ export default async function EmploymentContractPage({
 
       <ContractVersionHistoryTabs
         employeeId={id}
-        previousVersions={contract.previousVersions}
+        previousVersions={
+          viewerAccess.remuneration
+            ? contract.previousVersions
+            : contract.previousVersions.map((version) => ({ ...version, baseSalary: "" }))
+        }
+        showPay={viewerAccess.remuneration}
       />
 
       <EmploymentOverviewSections

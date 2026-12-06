@@ -18,6 +18,7 @@ import { getEmployeeContractHistory } from "@/src/modules/hr/data/get-employment
 import { resolveEmployeeContractAccess } from "@/src/modules/hr/data/require-people-access";
 import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
+import { viewerAccessFor } from "@/src/modules/employment-config/data/load-employment-config";
 
 export const metadata: Metadata = {
   title: "Employment Contracts",
@@ -45,6 +46,8 @@ export default async function EmployeeContractsPage({
     notFound();
   }
 
+  // Pay is removed from the data, not just hidden, when the viewer may not see it.
+  const showPay = viewerAccessFor(access.capabilities, id).remuneration;
   const displayName = `${history.employee.firstName} ${history.employee.lastName}`;
   const lifecycleHref = employeeLifecycleHref(
     history.employee.id,
@@ -94,7 +97,12 @@ export default async function EmployeeContractsPage({
     <>
       <EmployeeContractHistoryPanel
         employeeId={history.employee.id}
-        contracts={history.contracts}
+        contracts={
+          showPay
+            ? history.contracts
+            : history.contracts.map((contract) => ({ ...contract, baseSalary: "", allowanceItems: [] }))
+        }
+        showPay={showPay}
       />
       <ConcurrentAppointmentsPanel
         employeeId={history.employee.id}

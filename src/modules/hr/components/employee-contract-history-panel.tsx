@@ -96,9 +96,12 @@ export function EmployeeContractHistoryPanel({
   employeeId,
   contracts,
   emptyMessage = "No employment contracts yet. Create a contract to start this person’s history.",
+  showPay = true,
 }: {
   employeeId: string;
   contracts: EmploymentContractListRecord[];
+  /** False when the viewer may not see remuneration: pay columns are left out. */
+  showPay?: boolean;
   emptyMessage?: string;
 }) {
   if (contracts.length === 0) {
@@ -130,13 +133,17 @@ export function EmployeeContractHistoryPanel({
                   ? formatDisplayDate(contract.endDate)
                   : "No end date",
               ].join(" · ")}
-              meta={[
-                `${money(contract.baseSalary, contract.currency)} base`,
-                ...contract.allowanceItems.map(
-                  (allowance) =>
-                    `${allowance.categoryName} ${money(allowance.amount, contract.currency)}`,
-                ),
-              ].join(" · ")}
+              meta={
+                showPay
+                  ? [
+                      `${money(contract.baseSalary, contract.currency)} base`,
+                      ...contract.allowanceItems.map(
+                        (allowance) =>
+                          `${allowance.categoryName} ${money(allowance.amount, contract.currency)}`,
+                      ),
+                    ].join(" · ")
+                  : undefined
+              }
               badges={<ContractStatusBadges contract={contract} />}
             />
           );
@@ -152,8 +159,8 @@ export function EmployeeContractHistoryPanel({
                 <th className="px-3 py-3 font-medium">Start date</th>
                 <th className="px-3 py-3 font-medium">End date</th>
                 <th className="px-3 py-3 font-medium">Probation</th>
-                <th className="px-3 py-3 font-medium">Base salary</th>
-                {allowanceHeadings.length === 0 ? (
+                {showPay ? <th className="px-3 py-3 font-medium">Base salary</th> : null}
+                {!showPay ? null : allowanceHeadings.length === 0 ? (
                   <th className="px-3 py-3 font-medium">Allowances</th>
                 ) : (
                   allowanceHeadings.map((heading) => (
@@ -195,14 +202,16 @@ export function EmployeeContractHistoryPanel({
                         ? formatDisplayDate(contract.probationEndDate)
                         : "—"}
                     </td>
-                    <td className="px-3 py-4">
-                      <MoneyAmount
-                        value={contract.baseSalary}
-                        currency={contract.currency}
-                        size="sm"
-                      />
-                    </td>
-                    {allowanceHeadings.length === 0 ? (
+                    {showPay ? (
+                      <td className="px-3 py-4">
+                        <MoneyAmount
+                          value={contract.baseSalary}
+                          currency={contract.currency}
+                          size="sm"
+                        />
+                      </td>
+                    ) : null}
+                    {!showPay ? null : allowanceHeadings.length === 0 ? (
                       <td className="px-3 py-4 text-muted-foreground">None</td>
                     ) : (
                       allowanceHeadings.map((heading) => {
