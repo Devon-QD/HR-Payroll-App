@@ -1,3 +1,4 @@
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import {
   getContractMonitoringDashboard,
   type ContractMonitoringRecord,
@@ -23,6 +24,8 @@ export type ContractExpiryReport = {
   window: ContractExpiryWindow;
   rows: ContractExpiryReportRow[];
   summary: ReturnType<typeof buildContractExpirySummary>;
+  /** Salary is left out for viewers without contracts.remuneration.view. */
+  salaryVisible: boolean;
 };
 
 /** Current employment contracts with end dates, filtered by expiry window. */
@@ -39,5 +42,15 @@ export async function getContractExpiryReport(input?: {
       contractMatchesExpiryWindow(contract, window),
   );
 
-  return { window, rows, summary };
+  // Field-level security: remuneration is removed (not blanked in the UI
+  // only) for viewers without contract remuneration access, in the page,
+  // the print view and the export alike.
+  const capabilities = await getUserCapabilities();
+  const salaryVisible = Boolean(capabilities?.can("contracts.remuneration.view"));
+  return {
+    window,
+    rows: salaryVisible ? rows : rows.map((row) => ({ ...row, baseSalary: "" })),
+    summary,
+    salaryVisible,
+  };
 }

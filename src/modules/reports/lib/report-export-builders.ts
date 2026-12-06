@@ -791,8 +791,12 @@ export function buildContractExpiryExportTable(
       { header: "Type", key: "contractType", width: 14 },
       { header: "End date", key: "endDate", kind: "date", width: 12 },
       { header: "Expiry", key: "expiryLabel", width: 14 },
-      { header: "Salary", key: "baseSalary", kind: "number", width: 12 },
-      { header: "Currency", key: "currency", width: 10 },
+      ...(data.salaryVisible
+        ? [
+            { header: "Salary", key: "baseSalary", kind: "number" as const, width: 12 },
+            { header: "Currency", key: "currency", width: 10 },
+          ]
+        : []),
     ],
     rows: data.rows.map((row) => ({
       employeeNumber: row.employeeNumber,
@@ -802,8 +806,7 @@ export function buildContractExpiryExportTable(
       contractType: row.contractType.replaceAll("_", " "),
       endDate: row.endDate ?? "",
       expiryLabel: expiryLabel(row.expiryCategory),
-      baseSalary: Number(row.baseSalary),
-      currency: row.currency,
+      ...(data.salaryVisible ? { baseSalary: Number(row.baseSalary), currency: row.currency } : {}),
     })),
   };
 }

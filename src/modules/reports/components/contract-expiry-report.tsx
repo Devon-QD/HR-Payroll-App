@@ -133,7 +133,7 @@ export function ContractExpiryReportView({
             "Type",
             "End date",
             "Expiry",
-            "Salary",
+            ...(data.salaryVisible ? ["Salary"] : []),
           ]}
         >
           {data.rows.map((row) => (
@@ -171,9 +171,11 @@ export function ContractExpiryReportView({
                   {expiryLabel(row.expiryCategory)}
                 </Badge>
               </ReportTableCell>
-              <ReportTableCell className="tabular-nums text-xs">
-                {row.baseSalary} {row.currency}
-              </ReportTableCell>
+              {data.salaryVisible ? (
+                <ReportTableCell className="tabular-nums text-xs">
+                  {row.baseSalary} {row.currency}
+                </ReportTableCell>
+              ) : null}
             </ReportTableRow>
           ))}
         </ReportTable>

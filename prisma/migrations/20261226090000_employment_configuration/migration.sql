@@ -372,11 +372,13 @@ FROM (VALUES
 ON CONFLICT ("code") DO NOTHING;
 
 -- 5a. Keep today's behaviour: every role that can see or manage contracts
+--     (contracts.view, contracts.manage, or people.manage, which opens the
+--     contract pages)
 --     today can still see their remuneration.
 INSERT INTO "core"."role_permissions" ("roleId", "permissionId", "grantedAt", "createdAt", "updatedAt")
 SELECT DISTINCT rp."roleId", p."id", CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 FROM "core"."role_permissions" rp
-JOIN "core"."permissions" held ON held."id" = rp."permissionId" AND held."code" IN ('contracts.view', 'contracts.manage')
+JOIN "core"."permissions" held ON held."id" = rp."permissionId" AND held."code" IN ('contracts.view', 'contracts.manage', 'people.manage')
 JOIN "core"."permissions" p ON p."code" = 'contracts.remuneration.view' AND p."isActive" = true
 ON CONFLICT ("roleId", "permissionId") DO NOTHING;
 

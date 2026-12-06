@@ -800,7 +800,7 @@ export function ContractExpiryPrintContent({
         "Type",
         "End date",
         "Expiry",
-        "Salary",
+        ...(data.salaryVisible ? ["Salary"] : []),
       ]}
     >
       {data.rows.map((row) => (
@@ -818,9 +818,11 @@ export function ContractExpiryPrintContent({
             {formatDisplayDate(row.endDate, { fallback: "—" })}
           </ReportPrintTableCell>
           <ReportPrintTableCell>{expiryLabel(row.expiryCategory)}</ReportPrintTableCell>
-          <ReportPrintTableCell align="right">
-            {row.baseSalary} {row.currency}
-          </ReportPrintTableCell>
+          {data.salaryVisible ? (
+            <ReportPrintTableCell align="right">
+              {row.baseSalary} {row.currency}
+            </ReportPrintTableCell>
+          ) : null}
         </ReportPrintTableRow>
       ))}
     </ReportPrintTable>

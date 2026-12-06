@@ -60,17 +60,17 @@ export const permissions = [
   {
     code: "employment_config.view",
     name: "View employment configuration",
-    moduleKey: "employment_config",
+    moduleKey: "contracts",
   },
   {
     code: "employment_config.manage",
     name: "Edit employment configuration drafts, models and custom fields",
-    moduleKey: "employment_config",
+    moduleKey: "contracts",
   },
   {
     code: "employment_config.publish",
     name: "Publish employment configuration",
-    moduleKey: "employment_config",
+    moduleKey: "contracts",
   },
   {
     code: "assets.view",
