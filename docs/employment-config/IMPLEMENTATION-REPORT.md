@@ -186,7 +186,22 @@ Nothing is invented: no dates, references, scales or approvals. The flagged reco
   - `lib/presentation.test.ts`
 - **Typecheck**: `tsc --noEmit` is clean.
 - **Lint**: clean on every changed file, except two warnings that were already present in `employment-contract-form.tsx`.
-- **Migration**: applied twice on the staging data copy (see §4).
+- **Migration**: applied twice on the staging data copy (see §4), then applied by the app on staging at start-up (24 / 24 records).
+- **Production image**: built through the host guard (`turhc-connect-app:employment-config`, 210 s) and deployed to staging on refreshed, anonymised data.
+- **Staging E2E**, on 2026-12-06:
+  - **Default suite:** 143 passed. Two navigations failed with `net::ERR_TOO_MANY_RETRIES` (edge proxy connection drops, not assertions); both spec files then passed in full (15 / 15).
+  - **New spec** `e2e/staging-employment-config.spec.ts` (5 / 5):
+    - the workspace and register List/Board views work;
+    - a custom field is created, captured for fixed-term contracts and published;
+    - a value entered on a contract persists after reload;
+    - hiding the field removes it from the page and keeps the value, which shows again when the field is re-enabled;
+    - the file route returns 404 for an unknown record.
+
+    It is now part of the default suite.
+  - **Asset specs**, run separately:
+    - asset-platform: 5 / 5;
+    - departments and locations: 10 / 10;
+    - classify, alone on a fresh staging: 2 passed and 1 failed. The failing test needs assets without a responsible department, and the latest backup has none ("0 without one") because production's assets are already classified. The failure comes from the data, not this change.
 - **Guard tests**: several existing repository guards (frozen role grants, Board staff-only, read-only boxes, settings hub) initially failed and now pass. The new grants are declared as later additive grants, following the existing precedent.
 
 ### Main specification scenarios
@@ -196,13 +211,13 @@ Nothing is invented: no dates, references, scales or approvals. The flagged reco
 | 1 | TURHC fixed-term | Built-in configuration reproduces the existing page (unit). The migration maps all 24 staging contracts as fixed-term or temporary. |
 | 2 | Permanent appointment | Template hides expiration, gratuity and contract number. Salary scale and increments are shown when recorded (unit). |
 | 3 | Mixed models | Each record resolves its own model layout (unit) |
-| 4 | Acting appointment | Overlap guard; substantive record untouched; separate pages. **E2E pending.** |
-| 5 | Custom field (Cabinet Minute Reference) | Required for one model, optional for another (unit). Persistence after reload is **E2E pending**. |
-| 6 | Hide a field with data | Values kept; re-enabling restores (unit and design) |
+| 4 | Acting appointment | Overlap guard; substantive record untouched; separate pages. **No E2E yet.** |
+| 5 | Custom field (Cabinet Minute Reference) | Required for one model, optional for another (unit). Created, published, entered and persisted after reload (staging E2E). |
+| 6 | Hide a field with data | Hidden, value kept, shown again when re-enabled (staging E2E) |
 | 7 | Required validation | Front end and back end (unit for the back end) |
 | 8 | Permissions | Server-side removal on all surfaces listed in §7; download route 404s |
 | 9 | Historical integrity | The migration changes no existing row. Publishing never rewrites records. |
-| 10 | Regression | Full unit suite passes. **Staging E2E pending** (see §9). |
+| 10 | Regression | Full unit suite and the staging E2E suites pass (see above) |
 
 ### Supplementary tests 1–20
 
@@ -210,11 +225,14 @@ Covered by unit tests: 1, 2, 3, 5, 6, 7, 8, 10, 11, 13, 18 (register, overview, 
 
 By construction, these areas' code is unchanged: 14 (leave), 15 (allowance amendments), 16 (gratuity) and 17 (payroll). Nothing in them reads the new tables.
 
-These still need the staging E2E run: 4, 9, 12 (List/Board), 19 (responsive layout: container queries at 44rem and 22rem) and 20.
+Covered by staging E2E: 9, 10, 12 (List/Board), 20 (existing suites over the real anonymised records).
+
+Not yet covered by an automated browser test: 4 (acting appointments) and 19 (responsive layout: container queries at 44rem and 22rem). Both need a manual check on staging.
 
 ## 9. Remaining limitations
 
-- **Staging E2E has not been run yet.** Another session was using the shared staging stack. The production image builds under its own tag. The staging run (default specs, then asset specs on their own) must pass before anyone considers a production deployment. No production change has been made.
+- **No production change has been made.** Production deployment needs explicit approval.
+- **Still to check by hand on staging:** acting appointments (create, overlap guard, close), narrow screen widths, and a viewer without remuneration access.
 - **Acting allowance is display-only.** Payroll does not pay it; it still has to be entered as a payroll allowance.
 - **Salary scale and increments are reference-only.** Increments are not applied automatically.
 - **Pension is display-only.** There is no estimate or eligibility check.
@@ -267,6 +285,6 @@ These still need the staging E2E run: 4, 9, 12 (List/Board), 19 (responsive layo
 
 **Database changes:** see §3 (one additive migration).
 
-**Regression results:** see §8. Unit, typecheck and lint pass. Staging E2E is pending.
+**Regression results:** see §8. Unit tests, typecheck, lint, the production build and the staging E2E suites pass. The one classify failure is caused by the data.
 
 **Outstanding limitations:** see §9 and §10.
