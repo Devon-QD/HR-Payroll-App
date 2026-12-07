@@ -1,5 +1,56 @@
 [
   {
+    "version": "v0.67.0",
+    "title": "A clearer asset page",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Asset page (Assets → an asset)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Header:** the make and model is the title, with the asset number, category and device name underneath and status and condition chips beside them. The Standard/Advanced switch is no longer on this page (it stays on the register and the asset form).",
+                "children": []
+              },
+              {
+                "text": "**Summary strip:** four tiles at the top — custodian (and since when), location (and department), condition (and usage), verification (and when it was last seen). Custodian and verification open their tabs.",
+                "children": []
+              },
+              {
+                "text": "**Attention required** is one compact list; each item links to the tab that deals with it.",
+                "children": []
+              },
+              {
+                "text": "**Details** list what is recorded and name the rest in one line (\"Not recorded: ownership, mobility · Add\") instead of a grid of dashes. Usage, ownership and mobility are named as missing only once the organisation has those lists.",
+                "children": []
+              },
+              {
+                "text": "**Side column** (stays in view on wide screens): identifiers with copy buttons and Print label; custody with the current holder, its history and Transfer/Assign; purchase and warranty with days left (and a bar when the purchase date is exact); paired items.",
+                "children": []
+              },
+              {
+                "text": "**Comments** sit inside the page width; on phones they come after the side cards.",
+                "children": []
+              },
+              {
+                "text": "The six tabs are unchanged. Employees viewing their own asset still see the overview only (no cost, other custodians or audit trail).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-07",
+    "live": false
+  },
+  {
     "version": "v0.66.0",
     "title": "Assets enterprise phases C and D: classification, historical custody, asset overview",
     "sections": [
