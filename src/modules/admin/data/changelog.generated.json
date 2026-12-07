@@ -1,5 +1,102 @@
 [
   {
+    "version": "v0.72.0",
+    "title": "Simpler Registry set-up",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Settings → Registry is now three steps"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**What do you number?** Each reference type is listed with its next number, e.g. \"Next: BN/2026/049 · Restarts every year\".",
+                "children": []
+              },
+              {
+                "text": "**Who can use it?** The roles that have Registry access and what they can do, with a link to the Roles page.",
+                "children": []
+              },
+              {
+                "text": "**Switch it on.**",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Adding a reference type takes one form"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Name and short code, then how the numbers look: what they start with, the year (calendar, financial or none), digits, and the separator. A live example shows the next reference as you choose.",
+                "children": []
+              },
+              {
+                "text": "If you are continuing a register kept by hand, enter the last number issued (e.g. 48) and numbering carries on from 49.",
+                "children": []
+              },
+              {
+                "text": "Start from a ready-made type such as Board Note, Memo or Outgoing letter.",
+                "children": []
+              },
+              {
+                "text": "No separate numbering sequence to create, check or publish: it is set up for you. Two types can share one set of numbers.",
+                "children": []
+              },
+              {
+                "text": "Changing how numbers look after references were issued asks you to confirm. Issued references keep their numbers.",
+                "children": []
+              },
+              {
+                "text": "Tracking, defaults and which departments may issue it are under \"More options\".",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Example text in every field"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every field shows an example of what to enter, e.g. \"e.g. Proposal to revise the staff travel allowance\".",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Menu"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Settings → Registry & Numbering now has three items: Registry, Destinations & categories, and Import an earlier register. Numbering sequences (version history, per-department counters, scheduled changes) is one link away on the Registry page.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-07",
+    "live": false
+  },
+  {
     "version": "v0.71.0",
     "title": "Tidier contract page",
     "sections": [
