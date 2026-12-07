@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.72.1",
+    "title": "Registry: publish draft-only numbering on save",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A reference type whose numbering was set up on the earlier numbering pages but never published (only a draft) now starts numbering when you open it in Settings → Registry and press Save, even if you change nothing. Before, it stayed \"Not in use\" with no next number.",
+                "children": []
+              },
+              {
+                "text": "Production's existing **BN** type is in this state: after the deploy, open Settings → Registry → BN → Save.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Everything else is as in [v0.72.0](v0.72.0.md)."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-07",
+    "live": false
+  },
+  {
     "version": "v0.72.0",
     "title": "Simpler Registry set-up",
     "sections": [
