@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.71.0",
+    "title": "Tidier contract page",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Contract and appointment pages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The cards now run: **Contract** (or Appointment / Employment particulars), **Allowances**, **Leave entitlement by year**, **Gratuity**, then **Lifecycle**, followed by the document versions and version history.",
+                "children": []
+              },
+              {
+                "text": "The **administrative references** (internal reference, personnel file, Board approval) are now the last row of the first card instead of a card of their own. Empty ones are not shown.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "This is the built-in layout for every employment type. An organisation that publishes its own layout under Settings → Employment keeps its own order."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-07",
+    "live": false
+  },
+  {
     "version": "v0.70.0",
     "title": "Delete and edit what you add",
     "sections": [
