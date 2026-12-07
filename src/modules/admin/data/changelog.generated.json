@@ -1,5 +1,73 @@
 [
   {
+    "version": "v0.69.0",
+    "title": "Clearer appraisal ratings, names on rounds, HR sign-off email",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Appraisals: the ratings table"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The **Self** and **Supervisor** columns now show the names of the employee and the supervisor (with \"Self-rating\" and \"Supervisor\" underneath). Comments under each question say who wrote them. The printable copy matches.",
+                "children": []
+              },
+              {
+                "text": "The **Suggested** column is gone. Final ratings still start as a blend of 70% the supervisor's rating and 30% the self-rating:",
+                "children": [
+                  {
+                    "text": "while setting the finals, the supervisor sees \"70/30 blend\" under each box, and **Reset to …** when they have changed it;",
+                    "children": []
+                  },
+                  {
+                    "text": "afterwards, a final the supervisor changed shows the blend it replaced (for example \"▲ from 2.3\"), and a note under the table says how many were changed.",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Appraisals: Rounds tab"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each round now lists who it appraises: every name when there are three or fewer, otherwise the first three and \"and N more\".",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Appraisals: sign-off"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When the employee and the supervisor have both signed, HR's notification (\"Appraisal signed off, ready for HR\") is now also **emailed**, not just shown in the bell.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-07",
+    "live": false
+  },
+  {
     "version": "v0.68.0",
     "title": "Asset register split view and permanent delete",
     "sections": [

@@ -95,6 +95,11 @@ export default async function AppraisalsPage({ searchParams }: { searchParams: P
                     <p className="text-xs text-muted-foreground">
                       {r.template} · {formatDisplayDate(r.periodStart)} – {formatDisplayDate(r.periodEnd)} · ratings due {formatDisplayDate(r.supervisorDueDate)}
                     </p>
+                    {r.employees.length ? (
+                      <p className="text-xs text-foreground/80" data-testid="appraisal-round-employees">
+                        {r.employees.length <= 3 ? r.employees.join(", ") : `${r.employees.slice(0, 3).join(", ")} and ${r.employees.length - 3} more`}
+                      </p>
+                    ) : null}
                   </div>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span className="tabular-nums">
