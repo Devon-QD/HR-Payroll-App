@@ -91,7 +91,7 @@ test("an employee-only login cannot open the Registry or its settings once it is
 test("a reference type is set up in one step, continuing a register kept by hand", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/settings/registry");
-  await page.getByRole("link", { name: "Add a reference type" }).filter({ visible: true }).first().click();
+  await page.getByRole("button", { name: "Add a reference type" }).filter({ visible: true }).first().click();
   await page.waitForURL(/\/settings\/registry\/types\/new/);
   await page.locator('input[name="name"]').first().fill(TYPE);
   await page.locator('input[name="code"]').first().fill(TYPE_CODE);
@@ -146,7 +146,7 @@ test("changing the format after issuing needs a confirmation and leaves issued r
     .filter({ hasText: TYPE })
     .filter({ visible: true })
     .first()
-    .getByRole("link", { name: "Edit" })
+    .getByRole("button", { name: "Edit" })
     .click();
   await page.waitForURL(/\/settings\/registry\/types\/[^/]+$/);
   await page.locator('label:has(input[name="separator"][value="-"])').first().click();
