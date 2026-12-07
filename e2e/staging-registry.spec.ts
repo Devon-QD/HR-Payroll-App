@@ -4,12 +4,14 @@ import { expect, test, type Page } from "playwright/test";
  * Administrative Registry on STAGING (staging data only; never production):
  *  - the administrator switches the Registry on
  *  - an employee-only login still cannot open the Registry or its settings
- *  - creates a numbering sequence, checks and publishes its format
- *  - creates a reference type on that sequence
- *  - generates two references: consecutive numbers, matching the preview
+ *  - sets up a reference type in one step, continuing a register kept by
+ *    hand (last number 48 → next 049)
+ *  - generates two references: 049 and 050, matching the preview
  *  - finds a reference in the register by its subject
  *  - cancels one: it stays in the register (Cancelled tab) and the next
  *    generated reference does not reuse its number
+ *  - a format change after issuing needs a confirmation; new references use
+ *    it, issued ones keep theirs
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
@@ -24,12 +26,10 @@ test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 
 const RUN = Date.now().toString(36).toUpperCase().slice(-6);
 const PREFIX = `E2E${RUN}`;
-const SEQUENCE = `E2E Notes ${RUN}`;
 const TYPE = `E2E Note ${RUN}`;
 const TYPE_CODE = `N${RUN}`;
 const YEAR = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Port_of_Spain", year: "numeric" }).format(new Date());
 
-let sequenceId = "";
 const issued: string[] = [];
 
 const visible = (page: Page, id: string) => page.getByTestId(id).filter({ visible: true });
@@ -42,7 +42,7 @@ async function signIn(page: Page, email: string) {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 }
 
-async function generate(page: Page, subject: string): Promise<string> {
+async function generate(page: Page, subject: string, sep = "/"): Promise<string> {
   await page.goto("/registry/new");
   const typeSelect = page.locator('select[name="referenceTypeId"]').first();
   const value = await typeSelect.evaluate((el, wanted) => {
@@ -52,13 +52,13 @@ async function generate(page: Page, subject: string): Promise<string> {
   expect(value, "the new type is offered").not.toBeNull();
   await typeSelect.selectOption(value!);
   const preview = visible(page, "reference-preview");
-  await expect(preview).toContainText(`${PREFIX}/${YEAR}/`, { timeout: 15_000 });
-  const previewed = ((await preview.textContent()) ?? "").match(new RegExp(`${PREFIX}/${YEAR}/\\d+`))?.[0];
+  await expect(preview).toContainText(`${PREFIX}${sep}${YEAR}${sep}`, { timeout: 15_000 });
+  const previewed = ((await preview.textContent()) ?? "").match(new RegExp(`${PREFIX}${sep}${YEAR}${sep}\\d+`))?.[0];
   await page.locator('input[name="subject"]').first().fill(subject);
   await page.locator('textarea[name="description"]').first().fill(`Staging check ${RUN}`);
   await page.getByRole("button", { name: "Generate & Register" }).first().click();
   const reference = (await visible(page, "issued-reference").textContent({ timeout: 20_000 }))!.trim();
-  expect(reference).toMatch(new RegExp(`^${PREFIX}/${YEAR}/\\d{3}$`));
+  expect(reference).toMatch(new RegExp(`^${PREFIX}${sep}${YEAR}${sep}\\d{3}$`));
   expect(reference, "the preview showed the number that was issued").toBe(previewed);
   return reference;
 }
@@ -88,46 +88,30 @@ test("an employee-only login cannot open the Registry or its settings once it is
   await expect(page.getByRole("link", { name: "Registry", exact: true })).toHaveCount(0);
 });
 
-test("a numbering sequence is created, checked and published", async ({ page }) => {
+test("a reference type is set up in one step, continuing a register kept by hand", async ({ page }) => {
   await signIn(page, ADMIN);
-  await page.goto("/settings/registry/sequences/new");
-  await page.locator('input[name="name"]').first().fill(SEQUENCE);
-  await page.locator('input[name="pattern"]').first().fill("{PREFIX}/{YYYY}/{SEQ}");
-  await page.locator('input[name="prefix"]').first().fill(PREFIX);
-  await page.locator('select[name="resetPolicy"]').first().selectOption("CALENDAR_YEAR");
-  await expect(visible(page, "sequence-preview-next")).toHaveText(`${PREFIX}/${YEAR}/001`);
-  await page.getByRole("button", { name: "Create sequence" }).first().click();
-  await page.waitForURL(/\/settings\/registry\/sequences\/(?!new$)[^/?]+$/, { timeout: 20_000 });
-  sequenceId = page.url().split("/").pop()!;
-
-  await page.getByRole("button", { name: "Check before publishing" }).first().click();
-  await expect(page.getByText("Ready to publish.").first()).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("button", { name: "Publish this format" }).first().click();
-  await expect(page.getByText(/is now in use/).first()).toBeVisible({ timeout: 15_000 });
-  await page.reload();
-  await expect(page.getByText("Format in use").first()).toBeVisible();
-  await expect(page.getByText(`${PREFIX}/${YEAR}/001`).first()).toBeVisible();
-});
-
-test("a reference type is created on that sequence and switched on", async ({ page }) => {
-  expect(sequenceId).not.toBe("");
-  await signIn(page, ADMIN);
-  await page.goto("/settings/registry/types/new");
+  await page.goto("/settings/registry");
+  await page.getByRole("link", { name: "Add a reference type" }).filter({ visible: true }).first().click();
+  await page.waitForURL(/\/settings\/registry\/types\/new/);
   await page.locator('input[name="name"]').first().fill(TYPE);
   await page.locator('input[name="code"]').first().fill(TYPE_CODE);
-  await page.locator('select[name="sequenceId"]').first().selectOption(sequenceId);
-  await page.locator('input[name="isActive"]').first().check();
-  await page.getByRole("button", { name: "Save type" }).first().click();
-  await page.waitForURL(/\/settings\/registry\/types$/, { timeout: 20_000 });
-  await expect(page.getByRole("link", { name: TYPE }).filter({ visible: true }).first()).toBeVisible();
+  await page.locator('input[name="startsWith"]').first().fill(PREFIX);
+  // Calendar year, 3 digits and "/" are the defaults.
+  await expect(visible(page, "type-format-preview")).toHaveText(`${PREFIX}/${YEAR}/001`);
+  await page.locator('input[name="lastIssued"]').first().fill("48");
+  await expect(visible(page, "type-format-preview")).toHaveText(`${PREFIX}/${YEAR}/049`);
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await page.waitForURL(/\/settings\/registry$/, { timeout: 20_000 });
+  const row = page.getByRole("listitem").filter({ hasText: TYPE }).filter({ visible: true }).first();
+  await expect(row).toContainText(`${PREFIX}/${YEAR}/049`);
+  await expect(row).toContainText("In use");
 });
 
 test("two references are issued with consecutive numbers", async ({ page }) => {
   await signIn(page, ADMIN);
   issued.push(await generate(page, `First staging reference ${RUN}`));
   issued.push(await generate(page, `Second staging reference ${RUN}`));
-  const [first, second] = issued.map((reference) => Number(reference.split("/").pop()));
-  expect(second).toBe(first! + 1);
+  expect(issued).toEqual([`${PREFIX}/${YEAR}/049`, `${PREFIX}/${YEAR}/050`]);
 });
 
 test("the register finds a reference by its subject", async ({ page }) => {
@@ -152,4 +136,29 @@ test("a cancelled reference stays in the register and its number is not reused",
 
   const third = await generate(page, `Third staging reference ${RUN}`);
   expect(Number(third.split("/").pop())).toBe(Number(issued[1]!.split("/").pop()) + 1);
+});
+
+test("changing the format after issuing needs a confirmation and leaves issued references as they were", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/settings/registry");
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: TYPE })
+    .filter({ visible: true })
+    .first()
+    .getByRole("link", { name: "Edit" })
+    .click();
+  await page.waitForURL(/\/settings\/registry\/types\/[^/]+$/);
+  await page.locator('label:has(input[name="separator"][value="-"])').first().click();
+  await expect(visible(page, "type-format-preview")).toHaveText(`${PREFIX}-${YEAR}-052`);
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await expect(page.getByText(/Confirm that new references should use the new format/).first()).toBeVisible({ timeout: 15_000 });
+  await page.locator('input[name="confirmChange"]').first().check();
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await page.waitForURL(/\/settings\/registry$/, { timeout: 20_000 });
+
+  const fourth = await generate(page, `Fourth staging reference ${RUN}`, "-");
+  expect(fourth).toBe(`${PREFIX}-${YEAR}-052`);
+  await page.goto(`/registry?query=${encodeURIComponent(issued[1]!)}`);
+  await expect(page.getByText(issued[1]!).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
 });

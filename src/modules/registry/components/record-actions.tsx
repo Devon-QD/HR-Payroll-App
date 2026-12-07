@@ -58,7 +58,7 @@ export function CancelReferenceDialog({ recordId, reference }: { recordId: strin
           </fieldset>
           <label className={LABEL}>
             Reason
-            <Textarea name="reason" className={AREA} rows={3} required minLength={5} maxLength={1000} />
+            <Textarea name="reason" className={AREA} rows={3} required minLength={5} maxLength={1000} placeholder="e.g. Withdrawn before submission" />
           </label>
           {state.status === "error" ? (
             <p role="alert" className="text-sm text-destructive">

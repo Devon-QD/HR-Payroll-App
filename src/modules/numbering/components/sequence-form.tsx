@@ -133,12 +133,12 @@ export function SequenceForm({
               </label>
               <label className={LABEL}>
                 Code
-                <Input name="code" maxLength={40} className="mt-1.5 font-mono uppercase" placeholder="BOARD_NOTES" />
+                <Input name="code" maxLength={40} className="mt-1.5 font-mono uppercase" placeholder="e.g. BOARD_NOTES" />
                 <span className={HINT}>Internal identifier. Leave blank to use the name.</span>
               </label>
               <label className={`${LABEL} sm:col-span-2`}>
                 Description
-                <Input name="description" maxLength={300} className="mt-1.5" />
+                <Input name="description" maxLength={300} className="mt-1.5" placeholder="Optional, e.g. Numbers for notes to the Board" />
               </label>
             </div>
           </CalmCard>
@@ -157,6 +157,7 @@ export function SequenceForm({
                 maxLength={80}
                 required
                 spellCheck={false}
+                placeholder="e.g. {PREFIX}/{YYYY}/{SEQ}"
               />
               <span className={HINT}>Components in braces; fixed text may use letters, digits, spaces and / - . _ ( ).</span>
             </label>
@@ -176,15 +177,15 @@ export function SequenceForm({
             <div className="grid gap-4 sm:grid-cols-3">
               <label className={LABEL}>
                 Prefix {"{PREFIX}"}
-                <Input name="prefix" value={config.prefix ?? ""} onChange={(event) => set("prefix", event.target.value)} maxLength={20} className="mt-1.5 font-mono" />
+                <Input name="prefix" value={config.prefix ?? ""} onChange={(event) => set("prefix", event.target.value)} maxLength={20} className="mt-1.5 font-mono" placeholder="e.g. BN" />
               </label>
               <label className={LABEL}>
                 Organisation code {"{ORG}"}
-                <Input name="orgCode" value={config.orgCode ?? ""} onChange={(event) => set("orgCode", event.target.value)} maxLength={20} className="mt-1.5 font-mono" />
+                <Input name="orgCode" value={config.orgCode ?? ""} onChange={(event) => set("orgCode", event.target.value)} maxLength={20} className="mt-1.5 font-mono" placeholder="e.g. TURHC" />
               </label>
               <label className={LABEL}>
                 Suffix {"{SUFFIX}"}
-                <Input name="suffix" value={config.suffix ?? ""} onChange={(event) => set("suffix", event.target.value)} maxLength={20} className="mt-1.5 font-mono" />
+                <Input name="suffix" value={config.suffix ?? ""} onChange={(event) => set("suffix", event.target.value)} maxLength={20} className="mt-1.5 font-mono" placeholder="e.g. R" />
               </label>
               <label className={LABEL}>
                 Minimum digits
@@ -206,6 +207,7 @@ export function SequenceForm({
                   value={config.startValue}
                   onChange={(event) => set("startValue", Number(event.target.value))}
                   className="mt-1.5"
+                  placeholder="1"
                 />
                 <span className={HINT}>First number of each new period.</span>
               </label>
@@ -251,7 +253,7 @@ export function SequenceForm({
             </label>
             <label className={LABEL}>
               On day
-              <Input name="fyStartDay" type="number" min={1} max={28} value={config.fyStartDay} onChange={(event) => set("fyStartDay", Number(event.target.value))} className="mt-1.5" />
+              <Input name="fyStartDay" type="number" min={1} max={28} value={config.fyStartDay} onChange={(event) => set("fyStartDay", Number(event.target.value))} className="mt-1.5" placeholder="1" />
             </label>
             <label className={LABEL}>
               Shown as
@@ -276,7 +278,7 @@ export function SequenceForm({
               </label>
               <label className={LABEL}>
                 Change note
-                <Input name="notes" defaultValue={initialNotes} maxLength={300} className="mt-1.5" placeholder="Why the format is changing" />
+                <Input name="notes" defaultValue={initialNotes} maxLength={300} className="mt-1.5" placeholder="e.g. New format from the 2027 financial year" />
               </label>
             </div>
           </CalmCard>

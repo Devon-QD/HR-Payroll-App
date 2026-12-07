@@ -127,7 +127,7 @@ export function SetNextNumberForm({
         )}
         <label className={LABEL}>
           Next number
-          <Input name="nextValue" type="number" min={1} required className="mt-1.5" />
+          <Input name="nextValue" type="number" min={1} required className="mt-1.5" placeholder="e.g. 49" />
         </label>
         <label className={`${LABEL} sm:col-span-2`}>
           Reason
@@ -159,7 +159,7 @@ export function SuspendSequenceForm({ sequenceId, active }: { sequenceId: string
       {active ? (
         <label className={`${LABEL} min-w-64 flex-1`}>
           Reason for suspending
-          <Input name="reason" required minLength={5} maxLength={300} className="mt-1.5" />
+          <Input name="reason" required minLength={5} maxLength={300} className="mt-1.5" placeholder="e.g. Numbering moves to the new financial year format" />
         </label>
       ) : null}
       <Button type="submit" size="sm" variant={active ? "outline" : "secondary"} disabled={pending}>

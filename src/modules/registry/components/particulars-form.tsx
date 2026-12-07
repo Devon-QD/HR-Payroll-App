@@ -52,7 +52,7 @@ export type ParticularsValues = {
 
 const IDLE: RegistryActionState = { status: "idle", message: "" };
 
-function Select({ name, label, value, options, empty = "Not specified" }: { name: string; label: string; value: string; options: Option[]; empty?: string }) {
+function Select({ name, label, value, options, empty = "Not specified (optional)" }: { name: string; label: string; value: string; options: Option[]; empty?: string }) {
   return (
     <label className={LABEL}>
       {label}
@@ -68,11 +68,11 @@ function Select({ name, label, value, options, empty = "Not specified" }: { name
   );
 }
 
-function Text({ name, label, value, type = "text" }: { name: string; label: string; value: string; type?: string }) {
+function Text({ name, label, value, type = "text", placeholder }: { name: string; label: string; value: string; type?: string; placeholder?: string }) {
   return (
     <label className={LABEL}>
       {label}
-      <Input name={name} type={type} defaultValue={value} className="mt-1.5" maxLength={type === "text" ? 200 : undefined} />
+      <Input name={name} type={type} defaultValue={value} className="mt-1.5" maxLength={type === "text" ? 200 : undefined} placeholder={placeholder} />
     </label>
   );
 }
@@ -110,16 +110,16 @@ export function ParticularsForm({
         <div className="space-y-4">
           <label className={LABEL}>
             Subject
-            <Input name="subject" defaultValue={values.subject} className="mt-1.5" maxLength={300} required />
+            <Input name="subject" defaultValue={values.subject} className="mt-1.5" maxLength={300} required placeholder="e.g. Proposal to revise the staff travel allowance" />
           </label>
           <label className={LABEL}>
             Description
-            <Textarea name="description" defaultValue={values.description} className={AREA} rows={5} maxLength={8000} />
+            <Textarea name="description" defaultValue={values.description} className={AREA} rows={5} maxLength={8000} placeholder="What the document is about, in one or two sentences" />
           </label>
           {values.issued ? (
             <label className={LABEL}>
               Reason for change
-              <Input name="reason" className="mt-1.5" maxLength={500} placeholder="Needed if you change the subject or description" />
+              <Input name="reason" className="mt-1.5" maxLength={500} placeholder="e.g. Corrected the title to match the signed note" />
               <span className={HINT}>The original wording is kept in the history either way.</span>
             </label>
           ) : null}
@@ -131,7 +131,7 @@ export function ParticularsForm({
           <Select name="departmentId" label="Originating department" value={values.departmentId} options={departments} />
           <Select name="destinationId" label="Destination" value={values.destinationId} options={destinations} />
           <Select name="categoryId" label="Category" value={values.categoryId} options={categories} />
-          <Text name="responsibleOfficer" label="Responsible officer" value={values.responsibleOfficer} />
+          <Text name="responsibleOfficer" label="Responsible officer" value={values.responsibleOfficer} placeholder="e.g. Human Resources Manager" />
           <Text name="recordDate" label="Administrative date" value={values.recordDate} type="date" />
           <label className={LABEL}>
             Confidentiality
@@ -157,7 +157,7 @@ export function ParticularsForm({
         </div>
         <label className={`${LABEL} mt-4`}>
           Administrative notes
-          <Textarea name="notes" defaultValue={values.notes} className={AREA} rows={2} maxLength={4000} />
+          <Textarea name="notes" defaultValue={values.notes} className={AREA} rows={2} maxLength={4000} placeholder="Anything else the register should show" />
         </label>
       </CalmCard>
 
@@ -167,7 +167,7 @@ export function ParticularsForm({
             <div className="grid gap-4 sm:grid-cols-3">
               <Text name="submittedAt" label="Submission date" value={values.submittedAt} type="date" />
               <Text name="meetingDate" label="Meeting date" value={values.meetingDate} type="date" />
-              <Text name="agendaItem" label="Agenda item" value={values.agendaItem} />
+              <Text name="agendaItem" label="Agenda item" value={values.agendaItem} placeholder="e.g. Item 4.2" />
             </div>
           </CalmCard>
           <CalmCard title="Decision received">
@@ -177,12 +177,12 @@ export function ParticularsForm({
             </p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Text name="decisionDate" label="Decision date" value={values.decisionDate} type="date" />
-              <Text name="decisionReference" label="Decision reference" value={values.decisionReference} />
-              <Text name="minuteNumber" label="Minute / resolution number" value={values.minuteNumber} />
+              <Text name="decisionReference" label="Decision reference" value={values.decisionReference} placeholder="e.g. Board Decision 14/2026" />
+              <Text name="minuteNumber" label="Minute / resolution number" value={values.minuteNumber} placeholder="e.g. Minute 12/2026" />
               <label className={LABEL}>
                 Outcome
                 <select name="outcome" className={CONTROL} defaultValue={values.outcome}>
-                  <option value="">Not recorded</option>
+                  <option value="">Not recorded yet</option>
                   {DECISION_OUTCOMES.map((outcome) => (
                     <option key={outcome} value={outcome}>
                       {DECISION_OUTCOME_LABELS[outcome]}
@@ -194,15 +194,15 @@ export function ParticularsForm({
             </div>
             <label className={`${LABEL} mt-4`}>
               Conditions
-              <Textarea name="conditions" defaultValue={values.conditions} className={AREA} rows={2} maxLength={4000} />
+              <Textarea name="conditions" defaultValue={values.conditions} className={AREA} rows={2} maxLength={4000} placeholder="e.g. Subject to funding being confirmed" />
             </label>
           </CalmCard>
           <CalmCard title="Financial implications">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Text name="estimatedAmount" label="Estimated amount" value={values.estimatedAmount} />
-              <Text name="approvedAmount" label="Approved amount" value={values.approvedAmount} />
-              <Text name="fundingSource" label="Funding source" value={values.fundingSource} />
-              <Text name="budgetReference" label="Budget reference" value={values.budgetReference} />
+              <Text name="estimatedAmount" label="Estimated amount" value={values.estimatedAmount} placeholder="e.g. 25000.00" />
+              <Text name="approvedAmount" label="Approved amount" value={values.approvedAmount} placeholder="e.g. 20000.00" />
+              <Text name="fundingSource" label="Funding source" value={values.fundingSource} placeholder="e.g. Recurrent budget" />
+              <Text name="budgetReference" label="Budget reference" value={values.budgetReference} placeholder="e.g. Vote 02, item 003" />
             </div>
             <p className="mt-3 text-xs text-muted-foreground">For the record only: nothing here affects payroll or payments.</p>
           </CalmCard>

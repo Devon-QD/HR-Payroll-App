@@ -189,7 +189,7 @@ function GenerateRound({
                 maxLength={SUBJECT_MAX}
                 required
                 autoComplete="off"
-                placeholder="e.g. Procurement of network infrastructure"
+                placeholder="e.g. Proposal to revise the staff travel allowance"
                 aria-invalid={Boolean(errors.subject)}
               />
               {errors.subject ? <span className={ERROR}>{errors.subject}</span> : null}
@@ -202,7 +202,7 @@ function GenerateRound({
                 rows={4}
                 maxLength={DESCRIPTION_MAX}
                 required={type?.descriptionRequired !== false}
-                placeholder="What this reference is for, in a sentence or two."
+                placeholder="What the document is about, in one or two sentences"
                 aria-invalid={Boolean(errors.description)}
               />
               {errors.description ? <span className={ERROR}>{errors.description}</span> : null}
@@ -215,14 +215,14 @@ function GenerateRound({
           >
             <p className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
               <Hash className="size-3.5" aria-hidden />
-              Next expected reference
+              Your reference will be
             </p>
             <p className="mt-2 font-mono text-lg font-semibold break-all text-heading">
               {preview?.next ?? <span className="text-sm font-normal text-muted-foreground">{preview?.error ?? "—"}</span>}
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
-              Preview only — not issued. The number is taken when you select Generate &amp; Register; someone else
-              may take this one first.
+              Not issued yet. The number is given when you select Generate &amp; Register; if someone else generates
+              first, you get the next one.
             </p>
           </aside>
         </div>
@@ -253,7 +253,7 @@ function GenerateRound({
                 value={departmentId}
                 onChange={(event) => setDepartmentId(event.target.value)}
               >
-                <option value="">Not specified</option>
+                <option value="">Choose a department (optional)</option>
                 {departments.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.name}
@@ -267,7 +267,7 @@ function GenerateRound({
             <label className={LABEL}>
               Destination
               <select name="destinationId" className={CONTROL} defaultValue={type?.defaultDestinationId ?? ""} key={`d-${typeId}`}>
-                <option value="">Not specified</option>
+                <option value="">Choose where it goes (optional)</option>
                 {destinations.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.name}
@@ -278,7 +278,7 @@ function GenerateRound({
             <label className={LABEL}>
               Category
               <select name="categoryId" className={CONTROL} defaultValue={type?.defaultCategoryId ?? ""} key={`c-${typeId}`}>
-                <option value="">Not specified</option>
+                <option value="">Choose a category (optional)</option>
                 {categories.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.name}
@@ -288,11 +288,12 @@ function GenerateRound({
             </label>
             <label className={LABEL}>
               Responsible officer
-              <Input name="responsibleOfficer" className="mt-1.5" maxLength={120} autoComplete="off" />
+              <Input name="responsibleOfficer" className="mt-1.5" maxLength={120} autoComplete="off" placeholder="e.g. Human Resources Manager" />
             </label>
             <label className={LABEL}>
               Administrative date
               <Input name="recordDate" type="date" className="mt-1.5" />
+              <span className={HINT}>The date on the document, if not today.</span>
               {errors.recordDate ? <span className={ERROR}>{errors.recordDate}</span> : null}
             </label>
             <label className={LABEL}>

@@ -22,12 +22,13 @@ import {
  * under entityType "NumberingSequence" (the numbering history).
  */
 
-type Actor = { userId: string; organizationId: string; timeZone: string };
+export type NumberingActor = { userId: string; organizationId: string; timeZone: string };
+type Actor = NumberingActor;
 const MODULE_KEY = "numbering";
 
 const SEQUENCE_CODE = /^[A-Z][A-Z0-9_]{1,39}$/;
 
-function versionData(config: SchemeConfig) {
+export function versionData(config: SchemeConfig) {
   return {
     pattern: config.pattern.trim(),
     prefix: config.prefix?.trim() || null,
@@ -167,23 +168,41 @@ export async function checkDraftForPublish(actor: Actor, sequenceId: string): Pr
     where: { sequenceId, status: "DRAFT", organizationId: actor.organizationId },
   });
   if (!draft) return { errors: ["There is no draft to publish."], warnings: [], samples: [] };
-  const config = schemeConfigFromRow(draft);
+  const types = await prisma.registryReferenceType.findMany({
+    where: { sequenceId, organizationId: actor.organizationId },
+    select: { code: true },
+  });
+  return checkSchemeForPublish(actor, {
+    config: schemeConfigFromRow(draft),
+    sequenceId,
+    at: draft.effectiveFrom > new Date() ? draft.effectiveFrom : new Date(),
+    typeCodes: types.map((type) => type.code),
+  });
+}
+
+/**
+ * The publish checks for a format that may not be saved yet (sequenceId
+ * null: a new sequence): scheme rules, collisions with the register, and
+ * other sequences producing the same references. `firstValue` overrides the
+ * next number (an opening number from a manual register).
+ */
+export async function checkSchemeForPublish(
+  actor: Actor,
+  input: { config: SchemeConfig; sequenceId: string | null; at: Date; typeCodes: string[]; firstValue?: bigint | null },
+): Promise<PublishCheck> {
+  const { config, at } = input;
+  const sequenceId = input.sequenceId ?? "";
   const { errors, warnings } = validateScheme(config);
   const samples: string[] = [];
   if (errors.length > 0) return { errors, warnings, samples };
 
-  const at = draft.effectiveFrom > new Date() ? draft.effectiveFrom : new Date();
   const date = localDateIn(at, actor.timeZone);
   const periodKey = periodKeyFor(date, config);
 
   // The next three references for every scope this sequence already counts
   // in (or the organisation scope / a sample department when none yet).
-  const counters = await prisma.numberingCounter.findMany({ where: { sequenceId, periodKey } });
-  const types = await prisma.registryReferenceType.findMany({
-    where: { sequenceId, organizationId: actor.organizationId },
-    select: { code: true },
-  });
-  const typeCodes = types.length > 0 ? types.map((type) => type.code) : [SAMPLE_CONTEXT.typeCode!];
+  const counters = input.sequenceId ? await prisma.numberingCounter.findMany({ where: { sequenceId, periodKey } }) : [];
+  const typeCodes = input.typeCodes.length > 0 ? input.typeCodes : [SAMPLE_CONTEXT.typeCode!];
   const scopes =
     counters.length > 0
       ? counters.map((counter) => ({ scopeKey: counter.scopeKey, last: counter.lastValue }))
@@ -197,7 +216,12 @@ export async function checkDraftForPublish(actor: Actor, sequenceId: string): Pr
     if (scope.scopeKey.startsWith("DEPT:")) {
       codes = await resolveDepartmentCodes(prisma, actor.organizationId, scope.scopeKey.slice(5));
     }
-    const first = scope.last === null ? BigInt(config.startValue) : scope.last + BigInt(1);
+    const first =
+      input.firstValue != null && scope.scopeKey === "ORG"
+        ? input.firstValue
+        : scope.last === null
+          ? BigInt(config.startValue)
+          : scope.last + BigInt(1);
     for (const typeCode of typeCodes) {
       for (let offset = 0; offset < 3; offset += 1) {
         try {
@@ -225,7 +249,12 @@ export async function checkDraftForPublish(actor: Actor, sequenceId: string): Pr
 
   // Another sequence with the same shape issues the same strings.
   const others = await prisma.numberingSequence.findMany({
-    where: { organizationId: actor.organizationId, kind: "OFFICIAL", id: { not: sequenceId }, archivedAt: null },
+    where: {
+      organizationId: actor.organizationId,
+      kind: "OFFICIAL",
+      archivedAt: null,
+      ...(input.sequenceId ? { id: { not: input.sequenceId } } : {}),
+    },
     select: { id: true, name: true },
   });
   const probe = (version: SchemeConfig) => {

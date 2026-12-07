@@ -79,7 +79,6 @@ const ADMINISTRATION_VIEW = ["administration.view"] as const;
 const PAYROLL_VIEW = PAYROLL_VIEW_CAPABILITIES;
 const LEAVE_MANAGE = ["leave.manage"] as const;
 const REGISTRY_MANAGE = ["registry.manage"] as const;
-const REGISTRY_NUMBERING = ["registry.numbering.manage"] as const;
 const REGISTRY_SETTINGS = ["registry.manage", "registry.numbering.manage"] as const;
 const PEOPLE_MANAGE = ["people.manage"] as const;
 const CONTRACTS_MANAGE = ["contracts.manage", "people.manage"] as const;
@@ -185,35 +184,21 @@ export const settingsGroups: readonly SettingsGroup[] = [
     items: [
       {
         label: "Registry",
-        description: "Switch the Registry on, name it, and see what is set up.",
+        description: "Set up what you number and how the numbers look, choose who can use it, and switch it on.",
         href: "/settings/registry",
         icon: BookMarked,
         anyOf: REGISTRY_SETTINGS,
       },
       {
-        label: "Reference types",
-        description: "Board Notes, Secretary's Notes, memoranda… each with its sequence, tracking and issuers.",
-        href: "/settings/registry/types",
-        icon: Tags,
-        anyOf: REGISTRY_MANAGE,
-      },
-      {
-        label: "Numbering sequences",
-        description: "Formats, reset periods, opening numbers and history of official references.",
-        href: "/settings/registry/sequences",
-        icon: Hash,
-        anyOf: REGISTRY_NUMBERING,
-      },
-      {
-        label: "Authorities & categories",
-        description: "Destinations such as the Board or Executive Council, and subject categories.",
+        label: "Destinations & categories",
+        description: "Where references are sent, such as the Board, and how they are grouped.",
         href: "/settings/registry/lists",
         icon: Landmark,
         anyOf: REGISTRY_MANAGE,
       },
       {
-        label: "Import earlier register",
-        description: "Bring in references issued before EdgeConnect, without issuing new numbers.",
+        label: "Import an earlier register",
+        description: "Bring in references issued by hand or in another system, exactly as they were.",
         href: "/settings/registry/import",
         icon: FolderInput,
         anyOf: REGISTRY_MANAGE,

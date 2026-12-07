@@ -7,11 +7,13 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { isUniqueConstraintError } from "@/src/lib/db-concurrency";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getRegistryViewer, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { NumberingError, coerceFyFormat } from "@/src/modules/numbering/lib/numbering-format";
+import { SEPARATORS, YEAR_STYLES, type Separator, type YearStyle } from "@/src/modules/numbering/lib/simple-format";
 import { parseImport } from "@/src/modules/registry/lib/import-register";
+import { TypeSetupError, setupReferenceType, type TypeNumbering } from "@/src/modules/registry/services/type-setup-service";
 import {
   CATEGORY_TEMPLATES,
   DESTINATION_TEMPLATES,
-  REFERENCE_TYPE_TEMPLATES,
   REGISTRY_SETTING_CODE,
   coerceConfidentiality,
   coerceTrackingMode,
@@ -86,141 +88,6 @@ export async function saveRegistrySettingsAction(_previous: ConfigState, formDat
   });
   revalidatePath("/", "layout");
   return { status: "success", message: value.enabled ? `${value.displayName} is on.` : `${value.displayName} is off.` };
-}
-
-/** Create or edit a reference type. */
-export async function saveReferenceTypeAction(_previous: ConfigState, formData: FormData): Promise<ConfigState> {
-  const viewer = await manager();
-  if (!viewer) return DENIED;
-  const id = text(formData, "id");
-  const name = text(formData, "name");
-  const code = normaliseCode(text(formData, "code"));
-  if (!name || name.length > 80) return { status: "error", message: "Enter a name (up to 80 characters)." };
-  if (!code) return { status: "error", message: "The short code must be 1–20 capital letters, digits, _ or -." };
-  const sequenceId = text(formData, "sequenceId") || null;
-  const defaultDestinationId = text(formData, "defaultDestinationId") || null;
-  const defaultCategoryId = text(formData, "defaultCategoryId") || null;
-  const issuingDepartmentIds = formData
-    .getAll("issuingDepartmentIds")
-    .filter((value): value is string => typeof value === "string" && value.length > 0);
-
-  // Every linked row must belong to this organisation.
-  const [sequence, destination, category, departments] = await Promise.all([
-    sequenceId
-      ? prisma.numberingSequence.findFirst({
-          where: { id: sequenceId, organizationId: viewer.organizationId, kind: "OFFICIAL" },
-          select: { id: true },
-        })
-      : null,
-    defaultDestinationId
-      ? prisma.registryDestination.findFirst({ where: { id: defaultDestinationId, organizationId: viewer.organizationId }, select: { id: true } })
-      : null,
-    defaultCategoryId
-      ? prisma.registryCategory.findFirst({ where: { id: defaultCategoryId, organizationId: viewer.organizationId }, select: { id: true } })
-      : null,
-    issuingDepartmentIds.length > 0
-      ? prisma.department.count({ where: { id: { in: issuingDepartmentIds }, organizationId: viewer.organizationId } })
-      : 0,
-  ]);
-  if (sequenceId && !sequence) return { status: "error", message: "The numbering sequence was not found." };
-  if (defaultDestinationId && !destination) return { status: "error", message: "The destination was not found." };
-  if (defaultCategoryId && !category) return { status: "error", message: "The category was not found." };
-  if (departments !== issuingDepartmentIds.length) return { status: "error", message: "A department was not found." };
-  if (formData.get("isActive") === "on" && !sequenceId) {
-    return { status: "error", message: "Assign a numbering sequence before switching the type on." };
-  }
-
-  const data = {
-    name,
-    code,
-    description: text(formData, "description") || null,
-    sequenceId,
-    defaultDestinationId,
-    defaultCategoryId,
-    trackingMode: coerceTrackingMode(text(formData, "trackingMode")),
-    descriptionRequired: formData.get("descriptionRequired") === "on",
-    defaultConfidentiality: coerceConfidentiality(text(formData, "defaultConfidentiality")),
-    issuingDepartmentIds,
-    isActive: formData.get("isActive") === "on",
-    sortOrder: Number.parseInt(text(formData, "sortOrder") || "0", 10) || 0,
-  };
-  try {
-    await prisma.$transaction(async (tx) => {
-      const before = id
-        ? await tx.registryReferenceType.findFirst({ where: { id, organizationId: viewer.organizationId } })
-        : null;
-      if (id && !before) throw new Error("NOT_FOUND");
-      const saved = before
-        ? await tx.registryReferenceType.update({ where: { id: before.id }, data })
-        : await tx.registryReferenceType.create({ data: { ...data, organizationId: viewer.organizationId } });
-      await recordAuditEvent(tx, {
-        ...(await getAuditRequestMetadata(formData)),
-        userId: viewer.userId,
-        organizationId: viewer.organizationId,
-        moduleKey: MODULE_KEY,
-        action: before ? "UPDATE" : "CREATE",
-        entityType: "RegistryReferenceType",
-        entityId: saved.id,
-        description: `${before ? "Updated" : "Created"} reference type ${name} (${code})`,
-        oldValues: before ? JSON.parse(JSON.stringify(before)) : null,
-        newValues: JSON.parse(JSON.stringify(data)),
-      });
-    });
-  } catch (error) {
-    if (isUniqueConstraintError(error)) return { status: "error", message: `Another reference type already uses the code ${code}.` };
-    if (error instanceof Error && error.message === "NOT_FOUND") return { status: "error", message: "The reference type was not found." };
-    throw error;
-  }
-  revalidateRegistry();
-  return { status: "success", message: `${name} saved.` };
-}
-
-/** Adds chosen starting templates (skips codes already present). */
-export async function addTypeTemplatesAction(_previous: ConfigState, formData: FormData): Promise<ConfigState> {
-  const viewer = await manager();
-  if (!viewer) return DENIED;
-  const codes = new Set(formData.getAll("template").filter((value): value is string => typeof value === "string"));
-  const chosen = REFERENCE_TYPE_TEMPLATES.filter((template) => codes.has(template.code));
-  if (chosen.length === 0) return { status: "error", message: "Choose at least one template." };
-  const existing = await prisma.registryReferenceType.findMany({
-    where: { organizationId: viewer.organizationId, code: { in: chosen.map((template) => template.code) } },
-    select: { code: true },
-  });
-  const taken = new Set(existing.map((row) => row.code));
-  const toCreate = chosen.filter((template) => !taken.has(template.code));
-  await prisma.$transaction(async (tx) => {
-    for (const [index, template] of toCreate.entries()) {
-      await tx.registryReferenceType.create({
-        data: {
-          organizationId: viewer.organizationId,
-          code: template.code,
-          name: template.name,
-          description: template.description,
-          trackingMode: template.trackingMode,
-          sortOrder: index,
-          // Inactive until a numbering sequence is assigned.
-          isActive: false,
-        },
-      });
-    }
-    await recordAuditEvent(tx, {
-      ...(await getAuditRequestMetadata(formData)),
-      userId: viewer.userId,
-      organizationId: viewer.organizationId,
-      moduleKey: MODULE_KEY,
-      action: "CREATE",
-      entityType: "RegistryReferenceType",
-      description: `Added reference types from templates: ${toCreate.map((template) => template.name).join(", ") || "none"}`,
-    });
-  });
-  revalidateRegistry();
-  return {
-    status: "success",
-    message:
-      toCreate.length === 0
-        ? "Those types already exist."
-        : `Added ${toCreate.length} type${toCreate.length === 1 ? "" : "s"}. Assign each a numbering sequence and switch it on.`,
-  };
 }
 
 export async function saveDestinationAction(_previous: ConfigState, formData: FormData): Promise<ConfigState> {
@@ -469,4 +336,95 @@ export async function importRegisterAction(_previous: ImportState, formData: For
   }
   revalidateRegistry();
   return { status: "success", message: `Imported ${resolved.length} references. No new numbers were issued.`, checked: false, problems: [] };
+}
+
+export type TypeSetupState = ConfigState & {
+  field?: string;
+  needsConfirm?: boolean;
+  typeId?: string;
+  nextReference?: string | null;
+};
+
+function wholeNumber(value: string): bigint | null | "invalid" {
+  if (!value) return null;
+  if (!/^\d{1,15}$/.test(value)) return "invalid";
+  return BigInt(value);
+}
+
+/**
+ * Saves a reference type and its numbering in one step (Settings → Registry
+ * → Add a reference type). See type-setup-service.ts.
+ */
+export async function setupReferenceTypeAction(_previous: TypeSetupState, formData: FormData): Promise<TypeSetupState> {
+  const viewer = await manager();
+  if (!viewer) return DENIED;
+  const name = text(formData, "name");
+  if (!name || name.length > 80) return { status: "error", message: "Enter what you number, e.g. Board Note.", field: "name" };
+  const code = normaliseCode(text(formData, "code"));
+  if (!code) return { status: "error", message: "Enter a short code of 1–20 capital letters or digits, e.g. BN.", field: "code" };
+  const lastIssued = wholeNumber(text(formData, "lastIssued"));
+  if (lastIssued === "invalid") {
+    return { status: "error", message: "Enter the last number as a whole number, e.g. 48.", field: "lastIssued" };
+  }
+
+  const mode = text(formData, "numberingMode");
+  const year = text(formData, "year");
+  const separator = text(formData, "separator");
+  const numbering: TypeNumbering =
+    mode === "shared"
+      ? { mode: "shared", sequenceId: text(formData, "sharedSequenceId") }
+      : mode === "keep"
+        ? { mode: "keep", lastIssued }
+        : {
+            mode: "own",
+            lastIssued,
+            confirmChange: formData.get("confirmChange") === "on",
+            format: {
+              startsWith: text(formData, "startsWith") || code,
+              year: (YEAR_STYLES as readonly string[]).includes(year) ? (year as YearStyle) : "CALENDAR",
+              digits: Math.min(Math.max(Number.parseInt(text(formData, "digits") || "3", 10) || 3, 1), 8),
+              separator: (SEPARATORS as readonly string[]).includes(separator) ? (separator as Separator) : "/",
+              perDepartment: formData.get("perDepartment") === "on",
+              fyStartMonth: Math.min(Math.max(Number.parseInt(text(formData, "fyStartMonth") || "10", 10) || 10, 1), 12),
+              fyFormat: coerceFyFormat(text(formData, "fyFormat")),
+              custom: formData.get("useCustom") === "on" ? text(formData, "customPattern") || null : null,
+            },
+          };
+
+  try {
+    const result = await setupReferenceType(
+      { userId: viewer.userId, organizationId: viewer.organizationId, timeZone: viewer.timeZone },
+      {
+        typeId: text(formData, "id") || null,
+        name,
+        code,
+        description: text(formData, "description") || null,
+        numbering,
+        trackingMode: coerceTrackingMode(text(formData, "trackingMode")),
+        descriptionRequired: formData.get("descriptionRequired") === "on",
+        defaultConfidentiality: coerceConfidentiality(text(formData, "defaultConfidentiality")),
+        defaultDestinationId: text(formData, "defaultDestinationId") || null,
+        defaultCategoryId: text(formData, "defaultCategoryId") || null,
+        issuingDepartmentIds: formData
+          .getAll("issuingDepartmentIds")
+          .filter((value): value is string => typeof value === "string" && value.length > 0),
+        isActive: formData.get("isActive") === "on",
+        sortOrder: Number.parseInt(text(formData, "sortOrder") || "0", 10) || 0,
+      },
+      await getAuditRequestMetadata(formData),
+    );
+    revalidateRegistry();
+    return {
+      status: "success",
+      message: result.nextReference ? `${name} saved. The next reference will be ${result.nextReference}.` : `${name} saved.`,
+      typeId: result.typeId,
+      nextReference: result.nextReference,
+    };
+  } catch (error) {
+    if (error instanceof TypeSetupError) {
+      return { status: "error", message: error.message, field: error.field, needsConfirm: error.needsConfirm };
+    }
+    if (error instanceof NumberingError) return { status: "error", message: error.message, field: "format" };
+    throw error;
+  }
 }
