@@ -24,6 +24,7 @@ import {
   resolveOffboardingTaskAction,
   resolveOnboardingTaskAction,
 } from "@/src/modules/hr/lib/lifecycle-task-actions";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const idle: LifecycleActionState = { status: "idle", message: "" };
 
@@ -378,6 +379,7 @@ export function EmployeeLifecyclePanel({
                 {cancelOnPending ? "Cancelling…" : "Cancel onboarding"}
               </Button>
             </form>
+            <RemoveRecordButton kind="employeeOnboardingCase" id={openOnboarding.id} name="onboarding checklist" />
           </div>
           <ul className="space-y-3">
             {openOnboarding.tasks.map((task) => {
@@ -489,6 +491,7 @@ export function EmployeeLifecyclePanel({
                 {cancelOffPending ? "Cancelling…" : "Cancel offboarding"}
               </Button>
             </form>
+            <RemoveRecordButton kind="employeeOffboardingCase" id={openOffboarding.id} name="offboarding checklist" />
           </div>
           {openCustodyCount > 0 ? (
             <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">

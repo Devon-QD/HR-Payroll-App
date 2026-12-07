@@ -36,6 +36,7 @@ import {
   canHrIssueCorrespondence,
   canHrSupersedeCorrespondence,
 } from "@/src/modules/hr/lib/correspondence-visibility";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 function label(value: string): string {
   return value
@@ -217,11 +218,21 @@ export function CorrespondenceDetailView({
     </Button>
   ) : null;
 
+  const canRemove = canManage && !isSelfService;
   const headerActions = isManagerView
     ? undefined
-    : primaryAction || overflowItems.length > 0 ? (
+    : primaryAction || overflowItems.length > 0 || canRemove ? (
         <PageActionsEnd>
           {primaryAction}
+          {canRemove ? (
+            <RemoveRecordButton
+              kind="employeeCorrespondence"
+              id={detail.id}
+              name={detail.title}
+              size="default"
+              redirectTo={`/people/employees/${detail.employee.id}/documents`}
+            />
+          ) : null}
           <OverflowMenu
             label="Correspondence actions"
             items={overflowItems}

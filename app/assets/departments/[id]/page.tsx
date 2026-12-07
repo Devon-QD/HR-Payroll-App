@@ -14,6 +14,7 @@ import {
   isDepartmentAssetRole,
   isDepartmentKind,
 } from "@/src/modules/assets/lib/department-tree";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 export const metadata: Metadata = {
   title: "Department",
@@ -79,7 +80,12 @@ export default async function AssetDepartmentPage({ params }: { params: Promise<
                       {r.note ? ` · ${r.note}` : ""}
                     </span>
                   </span>
-                  {canManage ? <EndDepartmentRoleForm roleId={r.id} /> : null}
+                  {canManage ? (
+                    <span className="flex items-center gap-1">
+                      <EndDepartmentRoleForm roleId={r.id} />
+                      <RemoveRecordButton kind="departmentAssetRole" id={r.id} name="this role" iconOnly />
+                    </span>
+                  ) : null}
                 </li>
               ))}
             </ul>

@@ -35,6 +35,7 @@ import type {
 } from "@/src/modules/admin/data/get-user-access";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 type UserAccessFormProps = {
   user: UserAccessRecord;
@@ -114,6 +115,9 @@ export function UserAccessForm({
         description={`Account, status, and role assignments for ${user.firstName} ${user.lastName}.`}
         actions={
           <FormPageActions cancelHref={userDetailHref}>
+            {user.employeeId ? null : (
+              <RemoveRecordButton kind="user" id={user.id} name={`${user.firstName} ${user.lastName}`} size="default" redirectTo="/administration/access" />
+            )}
             <Button
               type="submit"
               form="user-access-account-form"

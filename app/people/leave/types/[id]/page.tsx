@@ -13,6 +13,7 @@ import { RebuildLeaveBalancesButton } from "@/src/modules/hr/components/rebuild-
 import { getLeaveTypeDetail } from "@/src/modules/hr/data/get-leave-types";
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { LEAVE_TYPE_CATEGORY_OPTIONS } from "@/src/modules/hr/lib/infer-leave-type-category";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 function categoryLabel(category: string): string {
   return (
@@ -138,6 +139,18 @@ export default async function LeaveTypeDetailPage({
                   {rule.effectiveFrom}
                   {rule.effectiveTo ? ` to ${rule.effectiveTo}` : " onward"}
                 </p>
+                <div className="flex flex-wrap items-start gap-2">
+                  <details className="group flex-1">
+                    <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-sm hover:bg-muted">
+                      <Pencil className="size-3.5" />
+                      Edit rule
+                    </summary>
+                    <div className="mt-3 rounded-lg border border-border p-3">
+                      <LeaveEntitlementRuleForm leaveTypeId={leaveType.id} rule={rule} />
+                    </div>
+                  </details>
+                  <RemoveRecordButton kind="leaveEntitlementRule" id={rule.id} name={rule.name} />
+                </div>
               </article>
             ))}
           </div>

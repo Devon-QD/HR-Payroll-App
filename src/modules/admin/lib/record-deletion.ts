@@ -1,6 +1,6 @@
 /**
  * Organisation switch: may people delete entries made in error or for
- * testing (cases, help requests, expense claims, policies)? On while the
+ * testing (see DELETABLE_RECORDS)? On while the
  * organisation is setting up and testing; switch it off for audit, after
  * which nothing can be deleted and the Delete buttons disappear.
  * Client-safe (no Prisma).
@@ -24,4 +24,8 @@ export const DELETABLE_RECORDS = [
   "Help requests (deleted by HR or the desk)",
   "Expense claims (not on a pay run or paid)",
   "Policies (signatures already given are always kept)",
+  "Appraisals, appraisal rounds and appraisal templates",
+  "Settings lists people add: leave types and rules, holidays, letter templates, allowance and expense categories, pay components, banks, asset groups, categories, fields, classifications and locations, employment models and fields, registry types, destinations and categories, numbering sequences",
+  "Letters, onboarding and offboarding checklists, recurring pay items, asset access grants and department roles, verification campaigns, registry records",
+  "Sign-in accounts not linked to a person (people are deleted from their record)",
 ] as const;

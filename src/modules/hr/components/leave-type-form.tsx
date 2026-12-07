@@ -28,6 +28,7 @@ import {
   LEAVE_YEAR_BASIS_LABELS,
 } from "@/src/modules/hr/lib/leave-year";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const initialState: LeaveTypeFormState = {
   status: "idle",
@@ -100,6 +101,9 @@ export function LeaveTypeForm({
                 : "/people/leave/types"
             }
           >
+            {leaveType ? (
+              <RemoveRecordButton kind="leaveType" id={leaveType.id} name={leaveType.name} size="default" redirectTo="/people/leave/types" />
+            ) : null}
             <Button type="submit" disabled={pending}>
               <Save />
               {pending ? "Saving…" : "Save"}

@@ -46,6 +46,7 @@ import {
   ASSET_GROUP_MEMBER_ROLES,
   ASSET_GROUP_MEMBER_ROLE_LABELS,
 } from "@/src/modules/assets/lib/asset-groups";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const initialState: AssetSetupFormState = { status: "idle", message: "" };
 
@@ -126,9 +127,12 @@ export function EditGroupForm({ group }: { group: AssetSetupGroup }) {
         <input type="checkbox" name="isActive" defaultChecked={group.isActive} className="size-4" />
         Active
       </label>
-      <Button type="submit" size="sm" variant="outline" disabled={pending}>
-        {pending ? "Saving…" : "Save"}
-      </Button>
+      <span className="flex items-center gap-1">
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
+        <RemoveRecordButton kind="assetManagementGroup" id={group.id} name={group.name} iconOnly />
+      </span>
     </form>
   );
 }
@@ -298,10 +302,11 @@ export function EditCategoryForm({
         <input type="checkbox" name="isActive" defaultChecked={category.isActive} className="size-4" />
         Active (offered when registering)
       </label>
-      <div>
+      <div className="flex items-center gap-2">
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Save category"}
         </Button>
+        <RemoveRecordButton kind="assetCategory" id={category.id} name={category.name} />
       </div>
     </form>
   );
@@ -402,10 +407,11 @@ export function EditFieldForm({ field }: { field: FieldDefinition }) {
           <Textarea name="options" rows={3} defaultValue={field.options.join("\n")} className="mt-1" />
         </label>
       ) : null}
-      <div>
+      <div className="flex items-center gap-2">
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Save field"}
         </Button>
+        <RemoveRecordButton kind="assetField" id={field.id} name={field.label} iconOnly />
       </div>
     </form>
   );
@@ -512,10 +518,11 @@ export function EditClassificationForm({ option }: { option: ClassificationOptio
         <input type="checkbox" name="isActive" defaultChecked={option.isActive} className="size-4" />
         Offered
       </label>
-      <div>
+      <div className="flex items-center gap-2">
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Save"}
         </Button>
+        <RemoveRecordButton kind="assetClassification" id={option.id} name={option.label} iconOnly />
       </div>
     </form>
   );

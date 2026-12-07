@@ -38,6 +38,7 @@ import { ConfigFieldsPanel } from "./config-fields-panel";
 import { ConfigDisplayPanel, ConfigLayoutPanel } from "./config-layout-designer";
 import { ConfigRegisterPanel } from "./config-register-panel";
 import { SELECT_CLASS, useConfigAction } from "./use-config-action";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 export type EditorProps = {
   doc: EmploymentConfigDocument;
@@ -588,9 +589,12 @@ function ModelRow({ model, editor }: { model: WorkspaceModel; editor: EditorProp
             <input type="checkbox" name="isActive" defaultChecked={model.isActive} className="size-4" /> Active
             <input type="hidden" name="isActive" value="off" />
           </label>
-          <Button type="submit" size="sm" disabled={pending}>
-            Save
-          </Button>
+          <span className="flex items-center gap-1">
+            <Button type="submit" size="sm" disabled={pending}>
+              Save
+            </Button>
+            <RemoveRecordButton kind="employmentModel" id={model.id} name={model.name} iconOnly />
+          </span>
         </form>
       ) : null}
     </li>

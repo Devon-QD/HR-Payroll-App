@@ -28,6 +28,7 @@ import {
   TRACKING_MODE_HINTS,
   TRACKING_MODE_LABELS,
 } from "@/src/modules/registry/lib/registry-rules";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const IDLE: ConfigState = { status: "idle", message: "" };
 type Option = { id: string; name: string };
@@ -219,6 +220,7 @@ export function ReferenceTypeForm({
         <Button type="button" variant="outline" onClick={() => router.push("/settings/registry/types")}>
           Cancel
         </Button>
+        {values.id ? <RemoveRecordButton kind="registryReferenceType" id={values.id} name={values.name} size="default" redirectTo="/settings/registry/types" /> : null}
       </div>
     </form>
   );
@@ -257,7 +259,7 @@ export function DestinationForm({ value }: { value?: { id: string; name: string;
     if (result.status === "success" && !value) setRound((current) => current + 1);
   });
   return (
-    <form key={round} onSubmit={submitKeepingValues(action)} className="grid items-end gap-3 sm:grid-cols-[1fr_8rem_1fr_auto_auto]">
+    <form key={round} onSubmit={submitKeepingValues(action)} className="grid items-end gap-3 sm:grid-cols-[1fr_8rem_1fr_auto_auto_auto]">
       {value ? <input type="hidden" name="id" value={value.id} /> : null}
       <label className={LABEL}>
         Name
@@ -279,7 +281,8 @@ export function DestinationForm({ value }: { value?: { id: string; name: string;
         {value ? <Save /> : <Plus />}
         {value ? "Save" : "Add"}
       </Button>
-      {state.status === "error" ? <div className="sm:col-span-5"><ErrorLine state={state} /></div> : null}
+      {value ? <RemoveRecordButton kind="registryDestination" id={value.id} name={value.name} iconOnly /> : null}
+      {state.status === "error" ? <div className="sm:col-span-6"><ErrorLine state={state} /></div> : null}
     </form>
   );
 }
@@ -290,7 +293,7 @@ export function CategoryForm({ value }: { value?: { id: string; name: string; is
     if (result.status === "success" && !value) setRound((current) => current + 1);
   });
   return (
-    <form key={round} onSubmit={submitKeepingValues(action)} className="grid items-end gap-3 sm:grid-cols-[1fr_auto_auto]">
+    <form key={round} onSubmit={submitKeepingValues(action)} className="grid items-end gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
       {value ? <input type="hidden" name="id" value={value.id} /> : null}
       <label className={LABEL}>
         Category
@@ -304,7 +307,8 @@ export function CategoryForm({ value }: { value?: { id: string; name: string; is
         {value ? <Save /> : <Plus />}
         {value ? "Save" : "Add"}
       </Button>
-      {state.status === "error" ? <div className="sm:col-span-3"><ErrorLine state={state} /></div> : null}
+      {value ? <RemoveRecordButton kind="registryCategory" id={value.id} name={value.name} iconOnly /> : null}
+      {state.status === "error" ? <div className="sm:col-span-4"><ErrorLine state={state} /></div> : null}
     </form>
   );
 }
