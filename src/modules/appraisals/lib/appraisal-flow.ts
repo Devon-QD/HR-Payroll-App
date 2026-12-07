@@ -137,7 +137,8 @@ export type AppraisalAction =
   | "GM_APPROVE"
   | "RETURN"
   | "CHANGE_SUPERVISOR"
-  | "CANCEL";
+  | "CANCEL"
+  | "DELETE";
 
 export const ACTION_LABEL: Record<AppraisalAction, string> = {
   SELF_RATE: "Rate yourself",
@@ -153,6 +154,7 @@ export const ACTION_LABEL: Record<AppraisalAction, string> = {
   RETURN: "Return to supervisor",
   CHANGE_SUPERVISOR: "Change supervisor",
   CANCEL: "Cancel appraisal",
+  DELETE: "Delete appraisal",
 };
 
 /** Actions that ask the person to do something (To do), not admin tools. */
@@ -189,6 +191,9 @@ export function actionsFor(roles: readonly ViewerRole[], facts: FlowFacts): Appr
   if (reviewsHr || (has("gm") && s === "GM_APPROVAL")) out.push("RETURN");
   if (has("hr") && (s === "RATING" || s === "FINALISING")) out.push("CHANGE_SUPERVISOR");
   if (has("hr") && s !== "APPROVED" && s !== "CANCELLED") out.push("CANCEL");
+  // HR may delete at any stage (to start one over, or clear test data). Never
+  // their own: rolesFor gives the subject only the employee role.
+  if (has("hr")) out.push("DELETE");
   return out;
 }
 

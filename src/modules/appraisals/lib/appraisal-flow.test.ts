@@ -90,8 +90,8 @@ describe("the whole path", () => {
     expect(actionsFor(["employee"], facts)).toEqual(["EMPLOYEE_SIGN"]);
     expect(step({ type: "SUPERVISOR_SIGNED" }, { supervisorSigned: true })).toBe("SIGN_OFF");
     expect(step({ type: "EMPLOYEE_SIGNED" }, { employeeSigned: true })).toBe("HR_REVIEW");
-    expect(actionsFor(["hr"], facts)).toEqual(["CANCEL"]);
-    expect(actionsFor(["hr", "hr_reviewer"], facts)).toEqual(["HR_APPROVE", "RETURN", "CANCEL"]);
+    expect(actionsFor(["hr"], facts)).toEqual(["CANCEL", "DELETE"]);
+    expect(actionsFor(["hr", "hr_reviewer"], facts)).toEqual(["HR_APPROVE", "RETURN", "CANCEL", "DELETE"]);
     expect(actionsFor(["gm"], facts)).toEqual([]);
     expect(step({ type: "HR_APPROVED" })).toBe("GM_APPROVAL");
     expect(actionsFor(["gm"], facts)).toEqual(["GM_APPROVE", "RETURN"]);

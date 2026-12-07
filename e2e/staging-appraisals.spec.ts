@@ -257,3 +257,32 @@ test("HR uploads job description versions; the employee opens only the current o
   const earlier = await me.request.get(earlierHref!);
   expect(earlier.status()).toBe(404);
 });
+
+test("rounds list the people; tables name both raters; HR deletes the appraisal (v0.69.0)", async ({ browser }) => {
+  const hr = await signIn(browser, ADMIN);
+  await hr.goto("/appraisals?tab=rounds");
+  const round = hr.getByTestId("appraisal-rounds").filter({ visible: true }).locator("li", { hasText: ROUND });
+  await expect(round.getByTestId("appraisal-round-employees")).toContainText(EMPLOYEE_NAME, { timeout: SETTLE });
+
+  await openAppraisal(hr);
+  const table = hr.getByTestId("appraisal-comparison").filter({ visible: true });
+  await expect(table.locator("thead")).toContainText(EMPLOYEE_NAME);
+  await expect(table.locator("thead")).toContainText(SUPERVISOR_NAME);
+  await expect(table.locator("thead")).not.toContainText("Suggested");
+  // The supervisor changed one final from the 70/30 blend (2.9 → 3.0).
+  await expect(table.getByTestId("appraisal-final-adjusted")).toHaveCount(1);
+
+  await hr.getByTestId("appraisal-open-delete").filter({ visible: true }).click();
+  const form = hr.getByTestId("appraisal-delete-form").filter({ visible: true });
+  await form.getByTestId("appraisal-delete-reason").fill("E2E: clearing test data.");
+  await form.getByTestId("appraisal-delete-confirm").fill("delete");
+  await form.getByTestId("appraisal-delete-submit").click();
+  await expect(hr.getByText("Type DELETE to confirm.").first()).toBeVisible({ timeout: SETTLE });
+  await form.getByTestId("appraisal-delete-confirm").fill("DELETE");
+  await form.getByTestId("appraisal-delete-submit").click();
+  await expect(hr.getByText(/Appraisal for .* deleted\./).first()).toBeVisible({ timeout: SETTLE });
+  await hr.waitForURL(/\/appraisals\/rounds\/[a-z0-9]+$/, { timeout: SETTLE });
+  await expect(hr.getByTestId("round-appraisals").filter({ visible: true }).getByTestId("appraisal-row")).toHaveCount(0);
+  await hr.goto(appraisalPath);
+  await expect(hr.getByText("Page not found").first()).toBeVisible({ timeout: SETTLE });
+});

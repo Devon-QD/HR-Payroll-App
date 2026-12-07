@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Lock, MessageSquareWarning, PenLine, RotateCcw, Send, ShieldCheck, UserCog, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Lock, MessageSquareWarning, PenLine, RotateCcw, Send, ShieldCheck, Trash2, UserCog, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,7 @@ import {
   approveAppraisalAsGm,
   cancelAppraisal,
   changeAppraisalSupervisor,
+  deleteAppraisal,
   finaliseAppraisal,
   respondToAppraisal,
   reviewAppraisalAsHr,
@@ -595,13 +596,55 @@ function DecisionForm({ detail, who }: { detail: AppraisalDetail; who: "hr" | "g
 // HR tools
 // ---------------------------------------------------------------------------
 
+/** Permanent delete. The page goes away, so toast from the result and navigate. */
+function DeleteAppraisalForm({ detail }: { detail: AppraisalDetail }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const result = await deleteAppraisal(idle, formData);
+      if (result.status === "success") {
+        toast.success(result.message);
+        router.push(result.id ? `/appraisals/rounds/${result.id}` : "/appraisals");
+        router.refresh();
+      } else {
+        setErrors(result.fieldErrors ?? {});
+        toast.error(result.message);
+      }
+    });
+  };
+  return (
+    <form onSubmit={onSubmit} className="space-y-3 rounded-lg border border-destructive/40 p-3" data-testid="appraisal-delete-form">
+      <Hidden detail={detail} />
+      <p className="text-sm">
+        This permanently deletes {detail.employee.name}&apos;s appraisal with all its ratings, comments and signatures. It cannot be undone. To keep a record instead, cancel it.
+        {" "}To do it over, start a new round for {detail.employee.firstName} afterwards.
+      </p>
+      <TextBlock name="reason" label="Why is it being deleted?" required error={errors.reason} testId="appraisal-delete-reason" />
+      <label className="block text-sm font-medium">
+        Type DELETE to confirm
+        <Input name="confirm" autoComplete="off" className="mt-1 max-w-xs" data-testid="appraisal-delete-confirm" aria-invalid={errors.confirm ? true : undefined} />
+        {errors.confirm ? <FieldError>{errors.confirm}</FieldError> : null}
+      </label>
+      <Button type="submit" size="sm" variant="destructive" disabled={pending} data-testid="appraisal-delete-submit">
+        <Trash2 />
+        Delete permanently
+      </Button>
+    </form>
+  );
+}
+
 function HrTools({ detail }: { detail: AppraisalDetail }) {
   const change = useStep(changeAppraisalSupervisor);
   const cancel = useStep(cancelAppraisal);
-  const [open, setOpen] = useState<"change" | "cancel" | null>(null);
+  const [open, setOpen] = useState<"change" | "cancel" | "delete" | null>(null);
   const canChange = detail.actions.includes("CHANGE_SUPERVISOR");
   const canCancel = detail.actions.includes("CANCEL");
-  if (!canChange && !canCancel) return null;
+  const canDelete = detail.actions.includes("DELETE");
+  if (!canChange && !canCancel && !canDelete) return null;
   return (
     <Panel title="HR tools" icon={UserCog} testId="appraisal-hr-tools">
       <div className="flex flex-wrap gap-2">
@@ -617,7 +660,14 @@ function HrTools({ detail }: { detail: AppraisalDetail }) {
             Cancel appraisal
           </Button>
         ) : null}
+        {canDelete ? (
+          <Button type="button" variant="outline" size="sm" className="text-destructive" onClick={() => setOpen(open === "delete" ? null : "delete")} data-testid="appraisal-open-delete">
+            <Trash2 />
+            Delete appraisal
+          </Button>
+        ) : null}
       </div>
+      {open === "delete" ? <DeleteAppraisalForm detail={detail} /> : null}
       {open === "change" ? (
         <form onSubmit={change.onSubmit} className="space-y-3">
           <Hidden detail={detail} />

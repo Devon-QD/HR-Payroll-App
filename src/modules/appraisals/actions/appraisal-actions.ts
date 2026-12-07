@@ -36,7 +36,7 @@ import {
   validateRatings,
 } from "@/src/modules/appraisals/lib/appraisal-scoring";
 import { parseTemplateInput, validateTemplate } from "@/src/modules/appraisals/lib/appraisal-template";
-import { notifyAppraisal, type AppraisalAudience } from "@/src/modules/appraisals/services/appraisal-notifications";
+import { APPRAISAL_RELATED_TYPE, notifyAppraisal, type AppraisalAudience } from "@/src/modules/appraisals/services/appraisal-notifications";
 import {
   parseApprovalRoute,
   resolveApprovalRoute,
@@ -937,6 +937,53 @@ export async function changeAppraisalSupervisor(_previous: AppraisalFormState, f
   });
   refresh(step.appraisalId, step.roundId);
   return ok(`${chosen.name} is now the supervisor.`);
+}
+
+/**
+ * HR deletes an appraisal permanently, at any stage: to start one over or to
+ * clear test data. Its ratings go with it (cascade) and so do the in-app
+ * notifications that link to it. An audit event keeps a snapshot of what it
+ * was. HR cannot delete their own (they only hold the employee role there).
+ */
+export async function deleteAppraisal(_previous: AppraisalFormState, formData: FormData): Promise<AppraisalFormState> {
+  const begun = await beginStep(formData, "DELETE");
+  if (!begun.ok) return begun.state;
+  const step = begun.step;
+  if (text(formData, "confirm", 20) !== "DELETE") return fail("Type DELETE to confirm.", { confirm: "Type DELETE to confirm." });
+  const reason = text(formData, "reason", 500);
+  if (reason.length < 5) return fail("Say why it is being deleted.", { reason: "Say why it is being deleted." });
+  const snapshot = await prisma.performanceAppraisal.findUnique({
+    where: { id: step.appraisalId },
+    select: {
+      title: true,
+      stage: true,
+      employeeId: true,
+      supervisorUserId: true,
+      roundId: true,
+      periodStart: true,
+      periodEnd: true,
+      overallScore: true,
+      overallBand: true,
+      criteria: { select: { title: true, employeeRating: true, supervisorRating: true, finalRating: true } },
+    },
+  });
+  if (!snapshot) return fail("This appraisal is no longer there. Reload the page.");
+  try {
+    await prisma.$transaction(async (tx) => {
+      const gone = await tx.performanceAppraisal.deleteMany({ where: { id: step.appraisalId, updatedAt: step.updatedAt } });
+      if (gone.count !== 1) throw new Conflict();
+      await tx.notification.deleteMany({ where: { relatedType: APPRAISAL_RELATED_TYPE, relatedId: step.appraisalId } });
+    });
+  } catch (error) {
+    if (error instanceof Conflict) return fail(CONFLICT);
+    throw error;
+  }
+  await audit(step.actor, step.organizationId, { type: "PerformanceAppraisal", id: step.appraisalId }, "appraisal.deleted", `Appraisal for ${step.employeeName} (${step.title}) deleted permanently.`, {
+    oldValues: JSON.parse(JSON.stringify(snapshot)) as Prisma.InputJsonValue,
+    newValues: { reason },
+  });
+  refresh(undefined, step.roundId);
+  return ok(`Appraisal for ${step.employeeName} deleted.`, step.roundId ?? undefined);
 }
 
 /** HR cancels an appraisal (kept for the record). */

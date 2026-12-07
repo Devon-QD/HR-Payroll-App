@@ -1,7 +1,7 @@
 [
   {
     "version": "v0.69.0",
-    "title": "Clearer appraisal ratings, names on rounds, HR sign-off email",
+    "title": "Clearer appraisal ratings, names on rounds, HR sign-off email, delete appraisals",
     "sections": [
       {
         "heading": "What's in it",
@@ -57,6 +57,28 @@
             "items": [
               {
                 "text": "When the employee and the supervisor have both signed, HR's notification (\"Appraisal signed off, ready for HR\") is now also **emailed**, not just shown in the bell.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Appraisals: deleting one (HR)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "HR (appraisal administrators) can delete an appraisal permanently at any stage: **HR tools → Delete appraisal**, give a reason and type DELETE. Use it to do an appraisal over (start a new round for the person afterwards) or to clear test data. To keep a record instead, cancel it.",
+                "children": []
+              },
+              {
+                "text": "Its ratings, comments and signatures go with it, and so do the bell notifications that link to it (email history is kept). An `appraisal.deleted` audit event records what it was and why.",
+                "children": []
+              },
+              {
+                "text": "Nobody can delete their own appraisal, even with HR access.",
                 "children": []
               }
             ]
