@@ -6,6 +6,7 @@ import { resolveAssetDetailSection } from "@/src/modules/assets/lib/asset-detail
 import { getAssetDocuments } from "@/src/modules/assets/data/get-asset-documents";
 import { getAssetCategoryDisplay } from "@/src/modules/assets/data/get-asset-categories";
 import { loadAssetHistory, loadAssetVerificationEntries } from "@/src/modules/assets/data/get-asset-overview";
+import { loadClassificationOptions } from "@/src/modules/assets/data/get-asset-classifications";
 import {
   getAssetAssignOptions,
   getAssetById,
@@ -69,7 +70,7 @@ export default async function AssetDetailPage({
 
   // Management controls follow this asset's scope; each action re-checks.
   const canManage = access.canOn("edit", asset);
-  const [options, pairableChildren, categoryDisplay, departments, verification, history] = await Promise.all([
+  const [options, pairableChildren, categoryDisplay, departments, verification, history, classificationOptions] = await Promise.all([
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     getAssetCategoryDisplay(access.organizationId, asset),
@@ -77,6 +78,7 @@ export default async function AssetDetailPage({
     // Read by this asset's id, after the scoped getAssetById above.
     loadAssetVerificationEntries(access.organizationId, asset.id),
     loadAssetHistory(access.organizationId, asset.id),
+    loadClassificationOptions(access.organizationId),
   ]);
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
@@ -99,12 +101,9 @@ export default async function AssetDetailPage({
         responsibleDepartment={responsibleDepartment}
         verification={verification}
         history={history}
+        hasClassifications={classificationOptions.some((option) => option.isActive)}
+        comments={comments ? <RecordComments data={comments} /> : null}
       />
-      {comments ? (
-        <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
-          <RecordComments data={comments} />
-        </div>
-      ) : null}
     </>
   );
 }

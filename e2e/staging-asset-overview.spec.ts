@@ -97,7 +97,9 @@ test("usage saved on an asset shows in its quick facts", async ({ page }) => {
   await form.getByRole("button", { name: /save/i }).first().click();
   await page.waitForURL((url) => !url.pathname.endsWith("/edit"), { timeout: 30_000 });
   await page.goto(path);
-  await expect(page.locator("aside, [class*='nx-qf']").filter({ visible: true }).filter({ hasText: "Usage" }).filter({ hasText: "Personal issue" }).first()).toBeVisible();
+  // Usage shows in the details card and on the condition tile.
+  await expect(page.getByTestId("asset-particulars").filter({ visible: true }).first()).toContainText("Personal issue");
+  await expect(page.getByTestId("asset-stat-condition").filter({ visible: true }).first()).toContainText("Personal issue");
 });
 
 test("the asset page has six tabs and older links still land", async ({ page }) => {
@@ -110,7 +112,14 @@ test("the asset page has six tabs and older links still land", async ({ page }) 
     await expect(tabs.getByRole("button", { name: new RegExp(`^${label}`) })).toBeVisible();
   }
   await expect(page.getByTestId("asset-particulars").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByTestId("asset-summary").filter({ visible: true }).first()).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/asset-overview.png`, fullPage: true });
+  // Phone width: the summary tiles wrap and the page never scrolls sideways.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByTestId("asset-summary").filter({ visible: true }).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/asset-overview-phone.png`, fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   await tabs.getByRole("button", { name: /^History/ }).click();
   await expect(page.getByTestId("asset-section-history").filter({ visible: true }).first()).toBeVisible();
