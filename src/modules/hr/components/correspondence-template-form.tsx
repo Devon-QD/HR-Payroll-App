@@ -18,6 +18,7 @@ import {
 import { defaultAllowsEmployeeResponse } from "@/src/modules/hr/lib/correspondence-response";
 import { CORRESPONDENCE_CATEGORIES } from "@/src/modules/hr/lib/correspondence-visibility";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const initialState: TemplateFormState = {
   status: "idle",
@@ -76,6 +77,9 @@ export function CorrespondenceTemplateForm({
           description="Use {{employeeName}}, {{position}}, {{date}}, {{employeeNumber}}, {{nisNumber}}, and {{birNumber}} placeholders."
           actions={
             <FormPageActions cancelHref={cancelHref}>
+              {mode === "edit" && initial ? (
+                <RemoveRecordButton kind="correspondenceTemplate" id={initial.id} name={initial.name} size="default" redirectTo={cancelHref} />
+              ) : null}
               <Button type="submit" disabled={pending}>
                 <Save />
                 {pending ? "Saving…" : "Save template"}

@@ -24,6 +24,7 @@ import {
 import { SECTION_CATALOGUE, STANDARD_FIELDS } from "@/src/modules/employment-config/lib/standard-fields";
 import type { EditorProps } from "./config-workspace";
 import { SELECT_CLASS, useConfigAction } from "./use-config-action";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const ACCESS_LABELS = { ALL: "Everyone who can view the record", REMUNERATION: "Remuneration access only", HR_ONLY: "HR (contracts / people managers) only" };
 
@@ -281,9 +282,12 @@ export function ConfigFieldsPanel({ doc, update, workspace, canManage }: EditorP
                   </p>
                 </div>
                 {canManage ? (
-                  <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(editing === field.id ? null : field.id)}>
-                    {editing === field.id ? "Close" : "Edit"}
-                  </Button>
+                  <span className="flex items-center gap-1">
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(editing === field.id ? null : field.id)}>
+                      {editing === field.id ? "Close" : "Edit"}
+                    </Button>
+                    <RemoveRecordButton kind="employmentField" id={field.id} name={field.label} iconOnly />
+                  </span>
                 ) : null}
               </div>
               {editing === field.id ? (

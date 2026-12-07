@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { canDeleteAssets } from "@/src/modules/assets/authz/can-delete-assets";
 import { AssetDetailView } from "@/src/modules/assets/components/asset-detail-view";
 import { resolveAssetDetailSection } from "@/src/modules/assets/lib/asset-detail-sections";
 import { getAssetDocuments } from "@/src/modules/assets/data/get-asset-documents";
 import { getAssetCategoryDisplay } from "@/src/modules/assets/data/get-asset-categories";
+import { loadAssetHistory, loadAssetVerificationEntries } from "@/src/modules/assets/data/get-asset-overview";
+import { loadClassificationOptions } from "@/src/modules/assets/data/get-asset-classifications";
 import {
   getAssetAssignOptions,
   getAssetById,
@@ -68,11 +71,15 @@ export default async function AssetDetailPage({
 
   // Management controls follow this asset's scope; each action re-checks.
   const canManage = access.canOn("edit", asset);
-  const [options, pairableChildren, categoryDisplay, departments] = await Promise.all([
+  const [options, pairableChildren, categoryDisplay, departments, verification, history, classificationOptions] = await Promise.all([
     canManage ? getAssetAssignOptions() : Promise.resolve(null),
     canManage ? getPairableChildAssets(id) : Promise.resolve([]),
     getAssetCategoryDisplay(access.organizationId, asset),
     asset.responsibleDepartmentId ? loadDepartmentNodes(access.organizationId) : Promise.resolve([]),
+    // Read by this asset's id, after the scoped getAssetById above.
+    loadAssetVerificationEntries(access.organizationId, asset.id),
+    loadAssetHistory(access.organizationId, asset.id),
+    loadClassificationOptions(access.organizationId),
   ]);
   const responsibleDepartment = asset.responsibleDepartmentId
     ? {
@@ -93,12 +100,12 @@ export default async function AssetDetailPage({
         initialSection={initialSection}
         categoryDisplay={categoryDisplay}
         responsibleDepartment={responsibleDepartment}
+        verification={verification}
+        history={history}
+        hasClassifications={classificationOptions.some((option) => option.isActive)}
+        comments={comments ? <RecordComments data={comments} /> : null}
+        canDelete={canDeleteAssets(access.capabilities) && access.canOn("approve_disposal", asset)}
       />
-      {comments ? (
-        <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
-          <RecordComments data={comments} />
-        </div>
-      ) : null}
     </>
   );
 }

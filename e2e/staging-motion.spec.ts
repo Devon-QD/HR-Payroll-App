@@ -39,7 +39,14 @@ test("animations play on a reduce-motion PC by default; the site and each person
   // Default: on for everyone, even here.
   await page.goto("/administration/appearance");
   await expect(page.getByTestId("motion-form")).toBeVisible({ timeout: SETTLE });
-  await expect(page.getByTestId("motion-mode-on")).toBeChecked();
+  // Production may have changed the setting since the default; start this copy from "on for everyone".
+  if (!(await page.getByTestId("motion-mode-on").isChecked())) {
+    await page.getByTestId("motion-mode-on").check();
+    await page.getByTestId("motion-save").click();
+    await expect(page.getByText("Animations: on for everyone.").first()).toBeVisible({ timeout: SETTLE });
+    await page.reload();
+  }
+  await expect(page.getByTestId("motion-mode-on")).toBeChecked({ timeout: SETTLE });
   expect(await reduced(page)).toBe(false);
   expect(await tokenMs(page)).toBe(260);
 

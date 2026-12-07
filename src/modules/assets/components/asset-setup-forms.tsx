@@ -10,7 +10,12 @@ import {
   addAssetGroupMember,
   addStarterAssetSetup,
   createAssetCategory,
+  addStarterClassifications,
+  applyAssetFieldTemplate,
   createAssetField,
+  createClassification,
+  setCategoryClassificationDefaults,
+  updateClassification,
   createAssetGroup,
   endAssetGroupMember,
   updateAssetCategory,
@@ -20,15 +25,28 @@ import {
 } from "@/src/modules/assets/actions/manage-asset-setup";
 import type { AssetSetupCategory, AssetSetupGroup } from "@/src/modules/assets/data/get-asset-categories";
 import { ASSET_CATEGORIES, labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
+import { ASSET_FIELD_TEMPLATES } from "@/src/modules/assets/lib/asset-field-templates";
+import {
+  CLASSIFICATION_DEFAULT_FIELD,
+  CLASSIFICATION_KINDS,
+  CLASSIFICATION_KIND_LABELS,
+  classificationChoices,
+  type ClassificationKind,
+  type ClassificationOption,
+} from "@/src/modules/assets/lib/asset-classification-lists";
 import {
   ASSET_FIELD_TYPES,
   ASSET_FIELD_TYPE_LABELS,
+  FIELD_ENTRY_LEVELS,
+  FIELD_ENTRY_LEVEL_LABELS,
+  type FieldEntryLevel,
   type FieldDefinition,
 } from "@/src/modules/assets/lib/asset-fields";
 import {
   ASSET_GROUP_MEMBER_ROLES,
   ASSET_GROUP_MEMBER_ROLE_LABELS,
 } from "@/src/modules/assets/lib/asset-groups";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const initialState: AssetSetupFormState = { status: "idle", message: "" };
 
@@ -109,9 +127,12 @@ export function EditGroupForm({ group }: { group: AssetSetupGroup }) {
         <input type="checkbox" name="isActive" defaultChecked={group.isActive} className="size-4" />
         Active
       </label>
-      <Button type="submit" size="sm" variant="outline" disabled={pending}>
-        {pending ? "Saving…" : "Save"}
-      </Button>
+      <span className="flex items-center gap-1">
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
+        <RemoveRecordButton kind="assetManagementGroup" id={group.id} name={group.name} iconOnly />
+      </span>
     </form>
   );
 }
@@ -281,10 +302,11 @@ export function EditCategoryForm({
         <input type="checkbox" name="isActive" defaultChecked={category.isActive} className="size-4" />
         Active (offered when registering)
       </label>
-      <div>
+      <div className="flex items-center gap-2">
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Save category"}
         </Button>
+        <RemoveRecordButton kind="assetCategory" id={category.id} name={category.name} />
       </div>
     </form>
   );
@@ -323,6 +345,13 @@ export function NewFieldForm({ categoryId }: { categoryId: string }) {
         <input type="checkbox" name="required" className="size-4" />
         Required
       </label>
+      <EntryLevelSelect defaultValue="STANDARD" />
+      {fieldType === "NUMBER" ? (
+        <label className={labelClass}>
+          Unit (optional)
+          <Input name="unit" maxLength={20} placeholder="e.g. GB" className="mt-1" />
+        </label>
+      ) : null}
       {fieldType === "SELECT" ? (
         <label className={`${labelClass} @xl:col-span-2`}>
           Options (one per line)
@@ -365,15 +394,175 @@ export function EditFieldForm({ field }: { field: FieldDefinition }) {
           Active
         </label>
       </div>
+      <EntryLevelSelect defaultValue={field.entryLevel ?? "STANDARD"} />
+      {field.fieldType === "NUMBER" ? (
+        <label className={labelClass}>
+          Unit (optional)
+          <Input name="unit" maxLength={20} defaultValue={field.unit ?? ""} placeholder="e.g. GB" className="mt-1" />
+        </label>
+      ) : null}
       {field.fieldType === "SELECT" ? (
         <label className={`${labelClass} @xl:col-span-2`}>
           Options (one per line)
           <Textarea name="options" rows={3} defaultValue={field.options.join("\n")} className="mt-1" />
         </label>
       ) : null}
-      <div>
+      <div className="flex items-center gap-2">
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Save field"}
+        </Button>
+        <RemoveRecordButton kind="assetField" id={field.id} name={field.label} iconOnly />
+      </div>
+    </form>
+  );
+}
+
+/** Which add form shows the field. A required field is always on Standard Add (the server enforces it). */
+function EntryLevelSelect({ defaultValue }: { defaultValue: FieldEntryLevel }) {
+  return (
+    <label className={labelClass}>
+      Shown on
+      <select name="entryLevel" defaultValue={defaultValue} className={selectClass}>
+        {FIELD_ENTRY_LEVELS.map((level) => (
+          <option key={level} value={level}>
+            {FIELD_ENTRY_LEVEL_LABELS[level]}
+          </option>
+        ))}
+      </select>
+      <span className="mt-1 block text-xs font-normal text-muted-foreground">Required fields always show on Standard Add.</span>
+    </label>
+  );
+}
+
+/** Adds a starter template's details to the category; existing fields are left alone. */
+export function ApplyFieldTemplateForm({ categoryId }: { categoryId: string }) {
+  const { formAction, pending } = useSetupAction(applyAssetFieldTemplate);
+  return (
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_auto] @xl:items-end" data-testid="field-template-form">
+      <input type="hidden" name="categoryDefinitionId" value={categoryId} />
+      <label className={labelClass}>
+        Template
+        <select name="templateCode" required defaultValue="" className={selectClass}>
+          <option value="" disabled>
+            Choose a template
+          </option>
+          {ASSET_FIELD_TEMPLATES.map((template) => (
+            <option key={template.code} value={template.code}>
+              {template.name} ({template.fields.map((field) => field.label).join(", ")})
+            </option>
+          ))}
+        </select>
+      </label>
+      <div>
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          {pending ? "Adding…" : "Add these details"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// ── Classification lists (phase C) ────────────────────────────────────────
+
+export function StarterClassificationsForm() {
+  const { formAction, pending } = useSetupAction(addStarterClassifications);
+  return (
+    <form action={formAction}>
+      <Button type="submit" variant="outline" disabled={pending}>
+        {pending ? "Adding…" : "Add suggested values"}
+      </Button>
+    </form>
+  );
+}
+
+export function NewClassificationForm({ kind }: { kind: ClassificationKind }) {
+  const { formAction, pending } = useSetupAction(createClassification);
+  return (
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] @xl:items-end">
+      <input type="hidden" name="kind" value={kind} />
+      <label className={labelClass}>
+        Name
+        <Input name="label" required minLength={2} maxLength={80} className="mt-1" />
+      </label>
+      <label className={labelClass}>
+        Description (optional)
+        <Input name="description" maxLength={200} className="mt-1" />
+      </label>
+      <div>
+        <Button type="submit" size="sm" disabled={pending}>
+          {pending ? "Adding…" : "Add"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function EditClassificationForm({ option }: { option: ClassificationOption }) {
+  const { formAction, pending } = useSetupAction(updateClassification);
+  return (
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_5rem_auto_auto] @xl:items-end">
+      <input type="hidden" name="id" value={option.id} />
+      <label className={labelClass}>
+        Name
+        <Input name="label" required defaultValue={option.label} minLength={2} maxLength={80} className="mt-1" />
+      </label>
+      <label className={labelClass}>
+        Description
+        <Input name="description" defaultValue={option.description ?? ""} maxLength={200} className="mt-1" />
+      </label>
+      <label className={labelClass}>
+        Order
+        <Input name="sortOrder" type="number" defaultValue={option.sortOrder} className="mt-1" />
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="isActive" defaultChecked={option.isActive} className="size-4" />
+        Offered
+      </label>
+      <div className="flex items-center gap-2">
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
+        <RemoveRecordButton kind="assetClassification" id={option.id} name={option.label} iconOnly />
+      </div>
+    </form>
+  );
+}
+
+/** A category's preselected usage, mobility and ownership for new assets. */
+export function CategoryDefaultsForm({
+  categoryId,
+  defaults,
+  options,
+}: {
+  categoryId: string;
+  defaults: Partial<Record<(typeof CLASSIFICATION_DEFAULT_FIELD)[ClassificationKind], string | null>>;
+  options: ClassificationOption[];
+}) {
+  const { formAction, pending } = useSetupAction(setCategoryClassificationDefaults);
+  return (
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end" data-testid="category-defaults-form">
+      <input type="hidden" name="categoryDefinitionId" value={categoryId} />
+      {CLASSIFICATION_KINDS.map((kind) => {
+        const field = CLASSIFICATION_DEFAULT_FIELD[kind];
+        const current = defaults[field] ?? "";
+        return (
+          <label key={kind} className={labelClass}>
+            {CLASSIFICATION_KIND_LABELS[kind]}
+            <select name={field} defaultValue={current} className={selectClass}>
+              <option value="">No default</option>
+              {classificationChoices(options, kind, current).map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                  {option.isActive ? "" : " (retired)"}
+                </option>
+              ))}
+            </select>
+          </label>
+        );
+      })}
+      <div>
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          {pending ? "Saving…" : "Save defaults"}
         </Button>
       </div>
     </form>

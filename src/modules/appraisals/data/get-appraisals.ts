@@ -544,6 +544,8 @@ export type RoundSummary = {
   total: number;
   approved: number;
   byStage: Partial<Record<AppraisalStageValue, number>>;
+  /** Names of the people appraised in the round, A–Z. */
+  employees: string[];
 };
 
 export async function getRounds(organizationId: string): Promise<RoundSummary[]> {
@@ -561,7 +563,10 @@ export async function getRounds(organizationId: string): Promise<RoundSummary[]>
       completeByDate: true,
       audience: true,
       template: { select: { name: true } },
-      appraisals: { where: { employee: staffOnlyEmployeeWhere() }, select: { stage: true } },
+      appraisals: {
+        where: { employee: staffOnlyEmployeeWhere() },
+        select: { stage: true, employee: { select: { firstName: true, lastName: true, preferredName: true } } },
+      },
     },
   });
   return rows.map((r) => {
@@ -581,6 +586,7 @@ export async function getRounds(organizationId: string): Promise<RoundSummary[]>
       total: r.appraisals.length,
       approved: byStage.APPROVED ?? 0,
       byStage,
+      employees: r.appraisals.map((a) => personName(a.employee)).sort((a, b) => a.localeCompare(b)),
     };
   });
 }

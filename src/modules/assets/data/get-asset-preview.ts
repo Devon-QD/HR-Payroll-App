@@ -18,6 +18,8 @@ export type AssetPreview = {
   holder: { name: string; href: string | null; board: boolean } | null;
   location: string | null;
   purchaseDate: string | null;
+  purchaseDatePrecision: string | null;
+  purchaseCostCertainty: string | null;
   warrantyEndsOn: string | null;
   purchaseCost: string | null;
   currencyCode: string;
@@ -70,7 +72,8 @@ export async function getAssetPreview(id: string, now = new Date()): Promise<Ass
   if (verification?.observedAt) {
     activity.push({ at: verification.observedAt.toISOString(), text: `Verified in a count · ${verification.observation.toLowerCase()}` });
   }
-  if (asset.receivedDate) activity.push({ at: asset.receivedDate, text: `Received${asset.supplierName ? ` from ${asset.supplierName}` : ""}` });
+  // Only an exact received date goes on the timeline; an approximate one would sort as if it were known.
+  if (asset.receivedDate && (!asset.receivedDatePrecision || asset.receivedDatePrecision === "EXACT")) activity.push({ at: asset.receivedDate, text: `Received${asset.supplierName ? ` from ${asset.supplierName}` : ""}` });
   activity.sort((a, b) => b.at.localeCompare(a.at));
 
   return {
@@ -85,6 +88,8 @@ export async function getAssetPreview(id: string, now = new Date()): Promise<Ass
     holder,
     location: open?.location?.name ?? asset.location?.name ?? null,
     purchaseDate: asset.purchaseDate,
+    purchaseDatePrecision: asset.purchaseDatePrecision ?? null,
+    purchaseCostCertainty: asset.purchaseCostCertainty ?? null,
     warrantyEndsOn: asset.warrantyEndsOn,
     purchaseCost: asset.purchaseCost,
     currencyCode: asset.currencyCode,

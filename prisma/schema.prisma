@@ -772,6 +772,7 @@ model Organization {
   assetAccessGrants     AssetAccessGrant[]
   assetManagementGroups AssetManagementGroup[]
   assetCategoryDefinitions AssetCategoryDefinition[]
+  assetClassifications     AssetClassification[]
 
   @@index([status])
   @@map("organizations")
@@ -5125,6 +5126,11 @@ enum AssetCondition {
   GOOD
   FAIR
   POOR
+  /// Added in the enterprise foundation (phase A).
+  EXCELLENT
+  DAMAGED
+  BEYOND_REPAIR
+  NOT_ASSESSED
 
   @@schema("assets")
 }
@@ -5221,6 +5227,33 @@ model Asset {
   /// Accountable department (slice 1d). Null until set; department-scoped
   /// grants never match an asset without one.
   responsibleDepartmentId String?
+  /// How certain each historical date is (phase A): EXACT, MONTH, YEAR,
+  /// ESTIMATED, UNKNOWN or NOT_APPLICABLE. Null = not recorded; a date
+  /// entered before phase A reads as recorded (see asset-certainty.ts).
+  purchaseDatePrecision   String?
+  receivedDatePrecision   String?
+  warrantyEndsOnPrecision String?
+  /// KNOWN, ESTIMATED, UNKNOWN, CONFIRMED_ZERO or NOT_APPLICABLE. Null =
+  /// not recorded. Unknown is never treated as zero.
+  purchaseCostCertainty   String?
+  /// Recorded whereabouts, separate from the administrative home
+  /// (`locationId`). Null = not recorded. Not live tracking.
+  whereabouts             String?
+  whereaboutsRecordedAt   DateTime?
+  /// Normalised serial number and asset tag for duplicate checks. Kept by a
+  /// database trigger; never written by the application. Placeholder values
+  /// ("N/A", "unknown", blank) normalise to null and never collide.
+  serialNumberKey         String?
+  assetTagKey             String?
+  /// Entered from an earlier register (paper, spreadsheet), not newly acquired.
+  isHistoricalRecord      Boolean        @default(false)
+  /// Where historical information came from, e.g. "2019 ICT inventory".
+  informationSource       String?
+  /// Classification (phase C): how the asset is used, how it moves and how
+  /// it is held. Each points at the organisation's own list. Null = not set.
+  usageClassificationId     String?
+  mobilityClassificationId  String?
+  ownershipClassificationId String?
   archivedAt           DateTime?
   createdAt            DateTime       @default(now())
   updatedAt            DateTime       @updatedAt
@@ -5236,9 +5269,14 @@ model Asset {
   verificationLines AssetVerificationLine[]
   categoryDefinition AssetCategoryDefinition? @relation(fields: [categoryDefinitionId], references: [id], onDelete: Restrict)
   responsibleDepartment Department? @relation("AssetResponsibleDepartment", fields: [responsibleDepartmentId], references: [id], onDelete: Restrict)
+  usageClassification     AssetClassification? @relation("AssetUsage", fields: [usageClassificationId], references: [id], onDelete: Restrict)
+  mobilityClassification  AssetClassification? @relation("AssetMobility", fields: [mobilityClassificationId], references: [id], onDelete: Restrict)
+  ownershipClassification AssetClassification? @relation("AssetOwnership", fields: [ownershipClassificationId], references: [id], onDelete: Restrict)
 
   @@unique([organizationId, assetNumber])
   @@unique([organizationId, serialNumber])
+  @@unique([organizationId, serialNumberKey])
+  @@unique([organizationId, assetTagKey])
   @@index([organizationId, status])
   /// Hub / Needs you counts: exclude archived then filter by status.
   @@index([organizationId, archivedAt, status])
@@ -5251,6 +5289,9 @@ model Asset {
   @@index([parentAssetId])
   @@index([categoryDefinitionId])
   @@index([responsibleDepartmentId])
+  @@index([usageClassificationId])
+  @@index([mobilityClassificationId])
+  @@index([ownershipClassificationId])
   @@map("assets")
   @@schema("assets")
 }
@@ -5275,6 +5316,11 @@ model AssetAssignment {
   /// ESS: employee confirmed physical receipt of this open custody row.
   receiptAcknowledgedAt        DateTime?
   receiptAcknowledgedByUserId  String?
+  /// When custody really began, if it predates the record (phase A).
+  /// `assignedAt` stays the moment it was recorded in EdgeConnect.
+  originalAssignedOn        DateTime? @db.Date
+  /// EXACT, MONTH, YEAR, ESTIMATED, UNKNOWN. Null = not a historical entry.
+  originalAssignedPrecision String?
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
 
@@ -7070,11 +7116,18 @@ model AssetCategoryDefinition {
   /// The built-in category this one corresponds to. Assets registered before
   /// categories existed belong to the definition with their legacy category.
   legacyCategory    AssetCategory?
+  /// Classification preselected on a new asset in this category (phase C).
+  defaultUsageClassificationId     String?
+  defaultMobilityClassificationId  String?
+  defaultOwnershipClassificationId String?
   isActive          Boolean        @default(true)
   sortOrder         Int            @default(0)
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 
+  defaultUsageClassification     AssetClassification? @relation("CategoryDefaultUsage", fields: [defaultUsageClassificationId], references: [id], onDelete: Restrict)
+  defaultMobilityClassification  AssetClassification? @relation("CategoryDefaultMobility", fields: [defaultMobilityClassificationId], references: [id], onDelete: Restrict)
+  defaultOwnershipClassification AssetClassification? @relation("CategoryDefaultOwnership", fields: [defaultOwnershipClassificationId], references: [id], onDelete: Restrict)
   organization    Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   parent          AssetCategoryDefinition?  @relation("AssetCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
   children        AssetCategoryDefinition[] @relation("AssetCategoryTree")
@@ -7102,6 +7155,11 @@ model AssetFieldDefinition {
   required             Boolean  @default(false)
   options              String[]
   helpText             String?
+  /// STANDARD (shown on Standard Add) | ADVANCED (Advanced Add only). A
+  /// required field is always STANDARD (enterprise phase B).
+  entryLevel           String   @default("STANDARD")
+  /// Unit shown beside a NUMBER value, e.g. "GB" or "BTU".
+  unit                 String?
   isActive             Boolean  @default(true)
   sortOrder            Int      @default(0)
   createdAt            DateTime @default(now())
@@ -7111,6 +7169,38 @@ model AssetFieldDefinition {
 
   @@unique([categoryDefinitionId, key])
   @@map("asset_field_definitions")
+  @@schema("assets")
+}
+
+/// One value in an organisation's asset classification lists (phase C):
+/// USAGE (personal issue, shared, workstation…), MOBILITY (fixed, portable…)
+/// or OWNERSHIP (owned, leased…). Retired values stay on the assets that
+/// have them but are not offered for new choices.
+model AssetClassification {
+  id             String   @id @default(cuid())
+  organizationId String
+  /// USAGE | MOBILITY | OWNERSHIP (asset-classification-lists.ts).
+  kind           String
+  /// Stable per kind (upper case, digits, underscore).
+  code           String
+  label          String
+  description    String?
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization      Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  usageAssets       Asset[]                   @relation("AssetUsage")
+  mobilityAssets    Asset[]                   @relation("AssetMobility")
+  ownershipAssets   Asset[]                   @relation("AssetOwnership")
+  usageDefaults     AssetCategoryDefinition[] @relation("CategoryDefaultUsage")
+  mobilityDefaults  AssetCategoryDefinition[] @relation("CategoryDefaultMobility")
+  ownershipDefaults AssetCategoryDefinition[] @relation("CategoryDefaultOwnership")
+
+  @@unique([organizationId, kind, code])
+  @@index([organizationId, kind, isActive])
+  @@map("asset_classifications")
   @@schema("assets")
 }
 

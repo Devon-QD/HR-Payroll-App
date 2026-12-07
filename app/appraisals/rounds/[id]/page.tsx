@@ -8,7 +8,8 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 import { AppraisalList } from "@/src/modules/appraisals/components/appraisal-list";
-import { CloseRoundButton } from "@/src/modules/appraisals/components/round-form";
+import { CloseRoundButton, EditRoundForm } from "@/src/modules/appraisals/components/round-form";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 import { getRoundDetail } from "@/src/modules/appraisals/data/get-appraisals";
 import { requireAppraisalHr } from "@/src/modules/appraisals/data/require-appraisal-hr";
 import { APPRAISAL_STAGES, STAGE_LABEL } from "@/src/modules/appraisals/lib/appraisal-flow";
@@ -39,8 +40,14 @@ export default async function AppraisalRoundPage({ params }: { params: Promise<{
             ...(round.completeByDate ? [{ label: "Signed off by", value: formatDisplayDate(round.completeByDate) }] : []),
             { label: "People", value: String(round.appraisals.length) },
           ]}
-          actions={round.status === "OPEN" ? <CloseRoundButton roundId={round.id} /> : null}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              {round.status === "OPEN" ? <CloseRoundButton roundId={round.id} /> : null}
+              <RemoveRecordButton kind="appraisalRound" id={round.id} name={round.title} size="default" />
+            </div>
+          }
         />
+        <EditRoundForm round={round} />
         {round.withoutSupervisor > 0 ? (
           <p className="rounded-lg bg-warning-bg p-3 text-sm text-warning-ink" data-testid="round-without-supervisor">
             {round.withoutSupervisor} appraisal{round.withoutSupervisor === 1 ? " has" : "s have"} no supervisor (no reporting line). Open each one and use Change supervisor.

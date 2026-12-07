@@ -357,3 +357,21 @@ describe("change classification", () => {
     expect(errors.some((message) => message.includes("more than once"))).toBe(true);
   });
 });
+
+describe("contract overview order (owner's layout, Dec 2026)", () => {
+  it("puts the administrative references in the first card, then allowances, leave and gratuity", () => {
+    for (const operatingModel of ["STATE_ENTERPRISE", "PUBLIC_SERVICE"] as const) {
+      const document = buildTemplate(operatingModel);
+      for (const [code, layout] of Object.entries(document.models)) {
+        const keys = layout.overview.map((section) => section.key);
+        expect(keys, code).not.toContain("admin_refs");
+        const present = ["allowances", "leave", "gratuity"].filter((key) => keys.includes(key));
+        expect(present.map((key) => keys.indexOf(key)), code).toEqual(present.map((_, i) => i + 1));
+      }
+      const fixed = document.models.FIXED_TERM.overview[0];
+      const fields = fixed.rows.flatMap((row) => row.cells.map((cell) => cell.field));
+      expect(fields).toContain("internal_reference");
+      expect(fields).toContain("personnel_file_ref");
+    }
+  });
+});

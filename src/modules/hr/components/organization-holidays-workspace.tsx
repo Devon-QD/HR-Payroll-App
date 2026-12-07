@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -12,9 +12,11 @@ import { UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import {
   createOrganizationHoliday,
   deactivateOrganizationHoliday,
+  updateOrganizationHoliday,
   type OrganizationHolidayFormState,
 } from "@/src/modules/hr/actions/manage-organization-holiday";
 import type { OrganizationHolidayRecord } from "@/src/modules/hr/data/get-organization-holidays";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const createInitial: OrganizationHolidayFormState = {
   status: "idle",
@@ -27,10 +29,23 @@ export function OrganizationHolidaysWorkspace({
   holidays: OrganizationHolidayRecord[];
 }) {
   const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<OrganizationHolidayRecord | null>(null);
   const [createState, createAction, createPending] = useActionState(
     createOrganizationHoliday,
     createInitial,
   );
+  const [updateState, updateAction, updatePending] = useActionState(
+    updateOrganizationHoliday,
+    createInitial,
+  );
+
+  useEffect(() => {
+    if (updateState.status === "error") toast.error(updateState.message);
+    if (updateState.status === "success") {
+      toast.success(updateState.message);
+      setEditing(null);
+    }
+  }, [updateState]);
   const [deactivateState, deactivateAction, deactivatePending] = useActionState(
     deactivateOrganizationHoliday,
     createInitial,
@@ -63,6 +78,46 @@ export function OrganizationHolidaysWorkspace({
           Add holiday
         </Button>
       </div>
+
+      <CreateModal
+        open={editing !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditing(null);
+        }}
+        title="Edit holiday"
+        description="Public holidays reduce working-day counts for leave."
+        hideFooter
+      >
+        {editing ? (
+          <form action={updateAction} className="grid gap-3" key={editing.id}>
+            <input type="hidden" name="id" value={editing.id} />
+            <div className="space-y-1.5">
+              <label className={UI_TYPOGRAPHY.fieldLabel} htmlFor="edit-name">
+                Holiday name
+              </label>
+              <Input id="edit-name" name="name" defaultValue={editing.name} required />
+            </div>
+            <div className="space-y-1.5">
+              <label className={UI_TYPOGRAPHY.fieldLabel} htmlFor="edit-holidayDate">
+                Date
+              </label>
+              <Input id="edit-holidayDate" name="holidayDate" type="date" defaultValue={editing.holidayDate} required />
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="isRecurring" defaultChecked={editing.isRecurring} className="size-4 rounded border-border" />
+              Recurring yearly
+            </label>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => setEditing(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updatePending}>
+                {updatePending ? "Saving…" : "Save holiday"}
+              </Button>
+            </div>
+          </form>
+        ) : null}
+      </CreateModal>
 
       <CreateModal
         open={createOpen}
@@ -124,6 +179,12 @@ export function OrganizationHolidaysWorkspace({
                     {holiday.isRecurring ? " · recurring yearly" : ""}
                   </p>
                 </div>
+                <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={() => setEditing(holiday)}>
+                  <Pencil />
+                  Edit
+                </Button>
+                <RemoveRecordButton kind="organizationHoliday" id={holiday.id} name={holiday.name} />
                 <form action={deactivateAction}>
                   <input type="hidden" name="id" value={holiday.id} />
                   <Button
@@ -135,6 +196,7 @@ export function OrganizationHolidaysWorkspace({
                     Deactivate
                   </Button>
                 </form>
+                </div>
               </div>
             ))}
           </div>

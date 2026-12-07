@@ -17,6 +17,7 @@ import {
   type PayrollComponentFormState,
 } from "@/src/modules/payroll/actions/manage-payroll-recurring-components";
 import type { EmployeeRecurringItemRecord } from "@/src/modules/payroll/data/get-payroll-recurring-components";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const initialState: PayrollComponentFormState = {
   status: "idle",
@@ -190,6 +191,7 @@ function AssignmentCard({
           Edit
         </Button>
       ) : null}
+      {canManage ? <RemoveRecordButton kind="employeePayrollRecurringItem" id={item.id} name="this recurring item" iconOnly /> : null}
     </div>
   );
 }

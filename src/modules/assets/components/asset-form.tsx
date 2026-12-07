@@ -20,6 +20,16 @@ import type {
   AssetLocationOption,
 } from "@/src/modules/assets/data/get-assets";
 import type { RegistrationCategory } from "@/src/modules/assets/data/get-asset-categories";
+import type { CategoryClassificationDefaults } from "@/src/modules/assets/data/get-asset-classifications";
+import {
+  CLASSIFICATION_ASSET_FIELD,
+  CLASSIFICATION_DEFAULT_FIELD,
+  CLASSIFICATION_KINDS,
+  CLASSIFICATION_KIND_LABELS,
+  classificationChoices,
+  type ClassificationKind,
+  type ClassificationOption,
+} from "@/src/modules/assets/lib/asset-classification-lists";
 import {
   attributeInputName,
   type FieldDefinition,
@@ -35,23 +45,44 @@ import {
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { pageShellClassName } from "@/src/components/layout/page-shell";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import {
+  AdvancedOnly,
+  CostField,
+  EntryModeSwitch,
+  HistoricalDateField,
+  IdentifierInput,
+  useEntryMode,
+  type EntryMode,
+} from "@/src/modules/assets/components/asset-entry-inputs";
 
 const selectClass = "h-9 rounded-md border border-input bg-transparent px-3";
 
-const sections = [
+const sections: Array<{ id: string; label: string; advancedOnly?: boolean }> = [
   { id: "asset-identity", label: "Identity" },
   { id: "asset-category", label: "Category and details" },
   { id: "asset-purchase", label: "Purchase and warranty" },
   { id: "asset-placement", label: "Placement" },
-  { id: "asset-notes", label: "Notes" },
+  { id: "asset-notes", label: "Notes", advancedOnly: true },
+  { id: "asset-record", label: "Record history", advancedOnly: true },
 ];
 
-function FormSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function FormSection({
+  id,
+  title,
+  children,
+  hidden = false,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+  /** Advanced-only section in Standard: kept in the form (values submit), not shown. */
+  hidden?: boolean;
+}) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-24 rounded-xl border border-border bg-card p-5"
+      className={`scroll-mt-24 rounded-xl border border-border bg-card p-5 ${hidden ? "hidden" : ""}`}
     >
       <h2 id={`${id}-title`} className="text-base font-semibold">
         {title}
@@ -73,6 +104,8 @@ export function AssetForm({
   canEditCost = true,
   categories = [],
   departments = [],
+  classificationOptions = [],
+  categoryDefaults = {},
 }: {
   asset?: AssetDetail | null;
   locations: AssetLocationOption[];
@@ -84,6 +117,10 @@ export function AssetForm({
   categories?: RegistrationCategory[];
   /** Departments in tree order (full path labels). */
   departments?: Array<{ id: string; label: string }>;
+  /** Usage, mobility and ownership values (phase C); empty = not set up, no selects. */
+  classificationOptions?: ClassificationOption[];
+  /** Each category's preselected values for a new asset. */
+  categoryDefaults?: Record<string, CategoryClassificationDefaults>;
 }) {
   // A new asset is entered for review; a second person approves it, which
   // creates the record (owner decision, 3 Dec 2026).
@@ -97,6 +134,47 @@ export function AssetForm({
     asset?.categoryDefinitionId ?? "",
   );
   const selectedCategory = categories.find((category) => category.id === categoryId) ?? null;
+  const [classification, setClassification] = useState<Record<ClassificationKind, string>>(() => ({
+    USAGE: asset?.usageClassificationId ?? "",
+    MOBILITY: asset?.mobilityClassificationId ?? "",
+    OWNERSHIP: asset?.ownershipClassificationId ?? "",
+  }));
+  const changeCategory = (nextId: string) => {
+    setCategoryId(nextId);
+    // A new asset takes the category's defaults; an existing one keeps its values.
+    if (asset) return;
+    const defaults = categoryDefaults[nextId];
+    if (!defaults) return;
+    setClassification((current) => {
+      const next = { ...current };
+      for (const kind of CLASSIFICATION_KINDS) {
+        const value = defaults[CLASSIFICATION_DEFAULT_FIELD[kind]];
+        if (value && classificationOptions.some((option) => option.id === value && option.isActive)) next[kind] = value;
+      }
+      return next;
+    });
+  };
+  const [mode, setMode] = useEntryMode();
+  const advancedFields = selectedCategory?.fields.filter((field) => field.entryLevel === "ADVANCED") ?? [];
+  const standardFields = selectedCategory?.fields.filter((field) => field.entryLevel !== "ADVANCED") ?? [];
+  // On edit, how many Advanced-only details already hold something (a hint in Standard).
+  const hiddenFilled = asset
+    ? [
+        asset.computerName,
+        asset.receivedDate,
+        asset.warrantyEndsOn,
+        asset.supplierName,
+        asset.supplierRef,
+        asset.description,
+        asset.notes,
+        asset.informationSource,
+        asset.isHistoricalRecord ? "yes" : null,
+        ...advancedFields.map((field) => {
+          const value = asset.attributes?.[field.key];
+          return value === undefined || value === null || value === "" || value === false ? null : "set";
+        }),
+      ].filter(Boolean).length
+    : 0;
 
   const inCustody = Boolean(asset?.assignedEmployeeId || asset?.status === "ASSIGNED");
   const cancelHref = asset ? `/assets/${asset.id}` : "/assets";
@@ -156,7 +234,7 @@ export function AssetForm({
           aria-label="Form sections"
           className="hidden lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-1"
         >
-          {sections.map((section) => (
+          {sections.filter((section) => mode === "advanced" || !section.advancedOnly).map((section) => (
             <a
               key={section.id}
               href={`#${section.id}`}
@@ -173,6 +251,7 @@ export function AssetForm({
         </nav>
 
         <div className="grid min-w-0 gap-6">
+          <EntryModeSwitch mode={mode} onChange={setMode} hiddenFilled={hiddenFilled} />
           <FormSection id="asset-identity" title="Identity">
             <label className="grid gap-1.5 text-sm">
               <span className="font-medium">Type</span>
@@ -201,37 +280,39 @@ export function AssetForm({
               <Input name="modelName" defaultValue={asset?.modelName ?? ""} placeholder="e.g. Latitude 5540" />
             </label>
 
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Serial / service tag</span>
-              <Input
-                name="serialNumber"
-                defaultValue={asset?.serialNumber ?? ""}
-                placeholder="Unique device identifier"
-              />
-            </label>
+            <IdentifierInput
+              name="serialNumber"
+              label="Serial / service tag"
+              defaultValue={asset?.serialNumber ?? ""}
+              placeholder="Unique device identifier"
+              assetId={asset?.id}
+              draftId={draftId}
+            />
 
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Device name</span>
-              <Input
-                name="computerName"
-                defaultValue={asset?.computerName ?? ""}
-                placeholder="e.g. OFFICE-PRINTER-01"
-              />
-            </label>
+            <AdvancedOnly mode={mode}>
+              <label className="grid gap-1.5 text-sm">
+                <span className="font-medium">Device name</span>
+                <Input
+                  name="computerName"
+                  defaultValue={asset?.computerName ?? ""}
+                  placeholder="e.g. OFFICE-PRINTER-01"
+                />
+              </label>
+            </AdvancedOnly>
 
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">
-                Asset tag
-                {asset && !asset.assetTag ? (
+            <IdentifierInput
+              name="assetTag"
+              label="Asset tag"
+              defaultValue={asset?.assetTag ?? ""}
+              placeholder="Physical sticker / inventory tag"
+              assetId={asset?.id}
+              draftId={draftId}
+              extraLabel={
+                asset && !asset.assetTag ? (
                   <span className="ml-2 text-xs font-normal text-warning-ink">Missing: add the sticker number</span>
-                ) : null}
-              </span>
-              <Input
-                name="assetTag"
-                defaultValue={asset?.assetTag ?? ""}
-                placeholder="Physical sticker / inventory tag"
-              />
-            </label>
+                ) : null
+              }
+            />
 
             <label className="grid gap-1.5 text-sm">
               <span className="font-medium">Condition</span>
@@ -244,6 +325,7 @@ export function AssetForm({
               </select>
             </label>
 
+            <AdvancedOnly mode={mode}>
             <label className="grid gap-1.5 text-sm">
               <span className="font-medium">Status</span>
               <select
@@ -272,6 +354,7 @@ export function AssetForm({
                 </span>
               )}
             </label>
+            </AdvancedOnly>
           </FormSection>
 
           <FormSection id="asset-category" title="Category and details">
@@ -282,7 +365,7 @@ export function AssetForm({
                   name="categoryDefinitionId"
                   required={!asset || Boolean(asset.categoryDefinitionId)}
                   value={categoryId}
-                  onChange={(event) => setCategoryId(event.target.value)}
+                  onChange={(event) => changeCategory(event.target.value)}
                   className={selectClass}
                 >
                   <option value="" disabled={!asset || Boolean(asset.categoryDefinitionId)}>
@@ -327,10 +410,44 @@ export function AssetForm({
               </label>
             )}
 
+            {CLASSIFICATION_KINDS.map((kind) => {
+              const choices = classificationChoices(classificationOptions, kind, classification[kind]);
+              if (choices.length === 0) return null;
+              const select = (
+                <label className="grid gap-1.5 text-sm" key={kind}>
+                  <span className="font-medium">{CLASSIFICATION_KIND_LABELS[kind]}</span>
+                  <select
+                    name={CLASSIFICATION_ASSET_FIELD[kind]}
+                    value={classification[kind]}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setClassification((current) => ({ ...current, [kind]: value }));
+                    }}
+                    className={selectClass}
+                    data-testid={`asset-classification-${kind}`}
+                  >
+                    <option value="">Not set</option>
+                    {choices.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}
+                        {option.isActive ? "" : " (retired)"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              );
+              // Usage is part of the Standard form; mobility and ownership are Advanced.
+              return kind === "USAGE" ? select : (
+                <AdvancedOnly mode={mode} key={kind}>
+                  {select}
+                </AdvancedOnly>
+              );
+            })}
+
             {selectedCategory && selectedCategory.fields.length > 0 ? (
               <div className="grid gap-5 md:col-span-2 md:grid-cols-2" data-testid="asset-category-fields">
                 <h3 className="text-sm font-semibold md:col-span-2">{selectedCategory.name} details</h3>
-                {selectedCategory.fields.map((field) => (
+                {standardFields.map((field) => (
                   <AttributeInput
                     // Remount when the category changes so values don't carry over.
                     key={`${selectedCategory.id}:${field.key}`}
@@ -338,6 +455,23 @@ export function AssetForm({
                     value={asset?.attributes?.[field.key]}
                   />
                 ))}
+                {advancedFields.length > 0 ? (
+                  <AdvancedOnly mode={mode} className="grid gap-5 md:col-span-2 md:grid-cols-2">
+                    {advancedFields.map((field) => (
+                      <AttributeInput
+                        key={`${selectedCategory.id}:${field.key}`}
+                        field={field}
+                        value={asset?.attributes?.[field.key]}
+                      />
+                    ))}
+                  </AdvancedOnly>
+                ) : null}
+                {mode === "standard" && advancedFields.length > 0 ? (
+                  <p className="text-xs text-muted-foreground md:col-span-2">
+                    {advancedFields.length} more {selectedCategory.name} detail{advancedFields.length === 1 ? "" : "s"} in
+                    Advanced.
+                  </p>
+                ) : null}
               </div>
             ) : useDefinitions && selectedCategory ? (
               <p className="text-sm text-muted-foreground md:col-span-2">This category asks for no extra details.</p>
@@ -345,48 +479,55 @@ export function AssetForm({
           </FormSection>
 
           <FormSection id="asset-purchase" title="Purchase and warranty">
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Purchase date</span>
-              <Input type="date" name="purchaseDate" defaultValue={asset?.purchaseDate ?? ""} />
-            </label>
-
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Received date</span>
-              <Input type="date" name="receivedDate" defaultValue={asset?.receivedDate ?? ""} />
-            </label>
-
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Warranty ends</span>
-              <Input type="date" name="warrantyEndsOn" defaultValue={asset?.warrantyEndsOn ?? ""} />
-            </label>
-
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Supplier</span>
-              <Input name="supplierName" defaultValue={asset?.supplierName ?? ""} placeholder="Vendor / reseller name" />
-            </label>
-
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Supplier ref</span>
-              <Input name="supplierRef" defaultValue={asset?.supplierRef ?? ""} placeholder="PO / invoice / claim #" />
-            </label>
+            <HistoricalDateField
+              name="purchaseDate"
+              label="Purchase date"
+              defaultDate={asset?.purchaseDate}
+              defaultPrecision={asset?.purchaseDatePrecision}
+              allowNotApplicable
+            />
 
             {canEditCost ? (
-              <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
-                <label className="grid gap-1.5 text-sm">
-                  <span className="font-medium">Purchase cost</span>
-                  <Input
-                    name="purchaseCost"
-                    inputMode="decimal"
-                    defaultValue={asset?.purchaseCost ?? ""}
-                    placeholder="0.00"
-                  />
-                </label>
-                <label className="grid gap-1.5 text-sm">
-                  <span className="font-medium">Currency</span>
-                  <Input name="currencyCode" defaultValue={asset?.currencyCode ?? "TTD"} maxLength={3} />
-                </label>
-              </div>
+              <CostField
+                defaultCost={asset?.purchaseCost}
+                defaultCertainty={asset?.purchaseCostCertainty}
+                defaultCurrency={asset?.currencyCode ?? "TTD"}
+                mode={mode}
+              />
             ) : null}
+
+            <AdvancedOnly mode={mode}>
+              <HistoricalDateField
+                name="receivedDate"
+                label="Received date"
+                defaultDate={asset?.receivedDate}
+                defaultPrecision={asset?.receivedDatePrecision}
+              />
+            </AdvancedOnly>
+
+            <AdvancedOnly mode={mode}>
+              <HistoricalDateField
+                name="warrantyEndsOn"
+                label="Warranty ends"
+                defaultDate={asset?.warrantyEndsOn}
+                defaultPrecision={asset?.warrantyEndsOnPrecision}
+                allowNotApplicable
+              />
+            </AdvancedOnly>
+
+            <AdvancedOnly mode={mode}>
+              <label className="grid gap-1.5 text-sm">
+                <span className="font-medium">Supplier</span>
+                <Input name="supplierName" defaultValue={asset?.supplierName ?? ""} placeholder="Vendor / reseller name" />
+              </label>
+            </AdvancedOnly>
+
+            <AdvancedOnly mode={mode}>
+              <label className="grid gap-1.5 text-sm">
+                <span className="font-medium">Supplier ref</span>
+                <Input name="supplierRef" defaultValue={asset?.supplierRef ?? ""} placeholder="PO / invoice / claim #" />
+              </label>
+            </AdvancedOnly>
           </FormSection>
 
           <FormSection id="asset-placement" title="Placement">
@@ -435,7 +576,7 @@ export function AssetForm({
             ) : null}
           </FormSection>
 
-          <FormSection id="asset-notes" title="Notes">
+          <FormSection id="asset-notes" title="Notes" hidden={mode === "standard"}>
             <label className="grid gap-1.5 text-sm md:col-span-2">
               <span className="font-medium">Description</span>
               <Textarea
@@ -451,6 +592,8 @@ export function AssetForm({
               <Textarea name="notes" defaultValue={asset?.notes ?? ""} rows={3} />
             </label>
           </FormSection>
+
+          <RecordHistorySection mode={mode} asset={asset ?? null} />
         </div>
       </div>
 
@@ -515,5 +658,38 @@ function AttributeInput({ field, value }: { field: FieldDefinition; value: unkno
       )}
       {hint}
     </label>
+  );
+}
+
+/** Advanced: an asset recorded from an older register, and where the information came from. */
+function RecordHistorySection({ mode, asset }: { mode: EntryMode; asset: AssetDetail | null }) {
+  return (
+    <FormSection id="asset-record" title="Record history" hidden={mode === "standard"}>
+      <input type="hidden" name="historicalRecordShown" value="1" />
+      <label className="flex items-start gap-2 text-sm md:col-span-2">
+        <input
+          type="checkbox"
+          name="isHistoricalRecord"
+          defaultChecked={asset?.isHistoricalRecord ?? false}
+          className="mt-0.5 size-4"
+        />
+        <span>
+          <span className="font-medium">Recorded from an older register</span>
+          <span className="block text-xs text-muted-foreground">
+            The asset was already in use before it was entered here. Unknown dates and costs stay unknown; nothing is
+            filled in for you.
+          </span>
+        </span>
+      </label>
+      <label className="grid gap-1.5 text-sm md:col-span-2">
+        <span className="font-medium">Where the information came from</span>
+        <Input
+          name="informationSource"
+          defaultValue={asset?.informationSource ?? ""}
+          placeholder="e.g. 2019 paper inventory, ICT spreadsheet, physical inspection"
+          maxLength={300}
+        />
+      </label>
+    </FormSection>
   );
 }

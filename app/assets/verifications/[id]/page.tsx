@@ -17,6 +17,7 @@ import { getVerificationCampaignById } from "@/src/modules/assets/data/get-verif
 import { requireVerificationAccess } from "@/src/modules/assets/data/require-assets-access";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,7 @@ export default async function VerificationCampaignDetailPage({
                 {campaign.status === "DRAFT" || campaign.status === "OPEN" ? (
                   <CancelVerificationCampaignButton campaignId={campaign.id} />
                 ) : null}
+                <RemoveRecordButton kind="assetVerificationCampaign" id={campaign.id} name={campaign.name} size="default" />
               </PageActionsEnd>
             ) : null
           }

@@ -922,6 +922,14 @@ export type AssetCategoryDefinition = Prisma.AssetCategoryDefinitionModel
  */
 export type AssetFieldDefinition = Prisma.AssetFieldDefinitionModel
 /**
+ * Model AssetClassification
+ * One value in an organisation's asset classification lists (phase C):
+ * USAGE (personal issue, shared, workstation…), MOBILITY (fixed, portable…)
+ * or OWNERSHIP (owned, leased…). Retired values stay on the assets that
+ * have them but are not offered for new choices.
+ */
+export type AssetClassification = Prisma.AssetClassificationModel
+/**
  * Model LocationName
  * A location's names over time (slice 1c). The open row matches
  * Location.name. A rename never points a record at a different place.

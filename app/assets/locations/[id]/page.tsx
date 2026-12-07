@@ -20,6 +20,7 @@ import {
   getLocationOptions,
 } from "@/src/modules/assets/data/get-locations";
 import { LOCATION_KIND_LABELS, isLocationKind } from "@/src/modules/assets/lib/location-tree";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 export const metadata: Metadata = {
   title: "Location",
@@ -184,6 +185,13 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
             <summary className="cursor-pointer text-sm font-semibold">Merge a duplicate</summary>
             <div className="mt-3">
               <MergeLocationForm id={node.id} options={options} preview={previewText} />
+            </div>
+          </details>
+          <details className="rounded-lg border border-destructive/30 p-4">
+            <summary className="cursor-pointer text-sm font-semibold">Delete</summary>
+            <div className="mt-3 space-y-2">
+              <p className="text-sm text-muted-foreground">Removes a location added by mistake. One with history (custody, inside locations, merges) is retired instead.</p>
+              <RemoveRecordButton kind="location" id={node.id} name={node.name} redirectTo="/assets/locations" />
             </div>
           </details>
         </section>

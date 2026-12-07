@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { activeMembershipWhere } from "@/src/modules/assets/authz/get-asset-access";
 import {
   categoryTreeOrder,
+  effectiveEntryLevel,
   effectiveFields,
   formatAttributeValue,
   groupFor,
@@ -52,6 +53,8 @@ export const loadCategoryCatalogue = cache(async function loadCategoryCatalogue(
         required: true,
         options: true,
         helpText: true,
+        entryLevel: true,
+        unit: true,
         isActive: true,
         sortOrder: true,
       },
@@ -60,7 +63,9 @@ export const loadCategoryCatalogue = cache(async function loadCategoryCatalogue(
   return {
     nodes,
     fields: fields.flatMap((field) =>
-      isAssetFieldType(field.fieldType) ? [{ ...field, fieldType: field.fieldType }] : [],
+      isAssetFieldType(field.fieldType)
+        ? [{ ...field, fieldType: field.fieldType, entryLevel: effectiveEntryLevel(field.entryLevel, field.required) }]
+        : [],
     ),
   };
 });

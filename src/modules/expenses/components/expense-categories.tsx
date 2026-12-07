@@ -10,6 +10,7 @@ import { useToastFormAction } from "@/src/lib/use-toast-action";
 import { formatMoney } from "@/src/lib/format";
 import { saveExpenseCategory, type ExpenseFormState } from "@/src/modules/expenses/actions/manage-expense-claims";
 import type { ExpenseCategoryRow } from "@/src/modules/expenses/data/get-expenses";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const idle: ExpenseFormState = { status: "idle", message: "" };
 const SELECT = "mt-1.5 h-10 w-full rounded-lg border border-input bg-card px-3 text-sm";
@@ -111,7 +112,10 @@ export function ExpenseCategories({ categories }: { categories: ExpenseCategoryR
                   Limit {c.limitAmount === null ? "none" : formatMoney(c.limitAmount)} · receipt {receiptRule(c.receiptRequiredAbove).toLowerCase()}
                 </span>
               </span>
-              <CategoryDrawer category={c} />
+              <span className="flex items-center gap-1">
+                <CategoryDrawer category={c} />
+                <RemoveRecordButton kind="expenseCategory" id={c.id} name={c.name} iconOnly />
+              </span>
             </li>
           ))}
         </ul>

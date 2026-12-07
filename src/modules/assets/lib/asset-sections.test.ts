@@ -29,6 +29,7 @@ describe("asset sections", () => {
     expect(assetSections(access(["edit"])).at(-1)).toMatchObject({ key: "setup", href: "/assets/setup/classify" });
     expect(assetSetupLinks(access(["configure_categories", "manage_permissions", "edit"])).map((l) => l.key)).toEqual([
       "groups",
+      "lists",
       "access",
       "classify",
     ]);

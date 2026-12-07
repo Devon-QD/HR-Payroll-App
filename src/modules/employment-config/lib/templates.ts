@@ -416,9 +416,35 @@ const ALL_MILESTONES = [
   "RETIREMENT",
 ] as const;
 
+/** Cards after the first, in this order; any others keep their place after these. */
+const OVERVIEW_ORDER = ["allowances", "leave", "gratuity"];
+
+/**
+ * Owner's layout (Dec 2026): the first card (Contract / Appointment /
+ * Employment particulars) carries the administrative references as its last
+ * row (each hidden while empty), then Allowances, Leave entitlement by year,
+ * Gratuity, then anything else.
+ */
+export function tidyOverview(layout: ModelLayout): ModelLayout {
+  const [first, ...rest] = layout.overview;
+  if (!first) return layout;
+  const admin = rest.find((entry) => entry.key === "admin_refs");
+  const others = rest.filter((entry) => entry.key !== "admin_refs");
+  const inFirst = new Set(first.rows.flatMap((r) => r.cells.map((c) => c.field)));
+  const adminCells = (admin?.rows.flatMap((r) => r.cells) ?? [])
+    .filter((c) => !inFirst.has(c.field))
+    .map((c) => ({ ...c, emptyDisplay: "HIDE" as const }));
+  const head = adminCells.length ? { ...first, rows: [...first.rows, row(...adminCells)] } : first;
+  const ordered = [
+    ...OVERVIEW_ORDER.map((key) => others.find((entry) => entry.key === key)).filter((entry): entry is OverviewSection => Boolean(entry)),
+    ...others.filter((entry) => !OVERVIEW_ORDER.includes(entry.key)),
+  ];
+  return { ...layout, overview: [head, ...ordered] };
+}
+
 function models(operatingModel: OperatingModel): Record<string, ModelLayout> {
   const isPublic = operatingModel === "PUBLIC_SERVICE";
-  return {
+  const layouts: Record<string, ModelLayout> = {
     FIXED_TERM: fixedTermLayout({ boardRef: !isPublic, endRequired: true }),
     PERMANENT: permanentLayout(),
     TEMPORARY: temporaryLayout(),
@@ -427,6 +453,7 @@ function models(operatingModel: OperatingModel): Record<string, ModelLayout> {
     OTHER_CONTRACT: otherContractLayout(),
     CUSTOM: customLayout(),
   };
+  return Object.fromEntries(Object.entries(layouts).map(([code, layout]) => [code, tidyOverview(layout)]));
 }
 
 export function buildTemplate(operatingModel: OperatingModel): EmploymentConfigDocument {

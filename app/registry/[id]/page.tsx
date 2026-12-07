@@ -28,6 +28,7 @@ import {
   type IssuanceStatus,
 } from "@/src/modules/registry/lib/registry-rules";
 import { FIELD_LABELS } from "@/src/modules/registry/services/registry-service";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 export const metadata: Metadata = { title: "Registry record" };
 export const dynamic = "force-dynamic";
@@ -102,6 +103,7 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
             <CancelReferenceDialog recordId={record.id} reference={reference} />
           ) : null}
           {viewer.canManage || viewer.canCancel ? <ArchiveButton recordId={record.id} archived={Boolean(record.archivedAt)} /> : null}
+          {viewer.canManage ? <RemoveRecordButton kind="registryRecord" id={record.id} name={record.subject} /> : null}
         </>
       }
     />

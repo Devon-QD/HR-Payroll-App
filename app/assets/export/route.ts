@@ -88,7 +88,10 @@ export async function GET(request: NextRequest) {
     department: searchParams.get("department") ?? undefined,
   });
 
+  // Picked rows ("Export selected"); capped, and still limited to the export scope.
+  const ids = [...new Set(searchParams.getAll("id"))].filter((id) => /^[a-z0-9]{10,40}$/.test(id)).slice(0, 500);
   const rows = await getAssetRegisterExportRows({
+    ids: ids.length > 0 ? ids : null,
     query: searchParams.get("query") ?? undefined,
     status: parseAssetStatus(searchParams.get("status") ?? undefined),
     assetType: parseAssetType(searchParams.get("assetType") ?? undefined),

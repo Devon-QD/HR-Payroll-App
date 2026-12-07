@@ -22,6 +22,7 @@ import {
   type TemplateQuestionInput,
   type TemplateSectionInput,
 } from "@/src/modules/appraisals/lib/appraisal-template";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const idle: AppraisalFormState = { status: "idle", message: "" };
 
@@ -189,6 +190,7 @@ export function TemplateEditor({ templateId, initial, initialStatus, usedByRound
           <span className="text-sm text-muted-foreground">
             {t.sections.length} sections · {templateQuestionCount(t)} questions
           </span>
+          {templateId ? <RemoveRecordButton kind="appraisalTemplate" id={templateId} name={t.name} size="default" /> : null}
           <Button type="submit" disabled={pending} data-testid="template-save">
             <Save />
             {pending ? "Saving…" : "Save template"}

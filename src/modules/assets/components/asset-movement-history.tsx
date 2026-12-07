@@ -15,6 +15,7 @@ import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
 import { assetHolderAssetsHref } from "@/src/modules/assets/lib/asset-holder";
 import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
+import { formatHistoricalDate } from "@/src/modules/assets/lib/asset-certainty";
 
 type Assignment = AssetDetail["assignments"][number];
 
@@ -64,7 +65,9 @@ export function AssetMovementHistory({
           {assignments.map((assignment, index) => {
             const outDate = assignment.assignedAt.slice(0, 10);
             const backDate = assignment.returnedAt?.slice(0, 10) ?? null;
-            const daysHeld = custodyDays(outDate, backDate);
+            // Days held only count from an exact start (phase C).
+            const isHistorical = Boolean(assignment.originalAssignedPrecision);
+            const daysHeld = isHistorical ? null : custodyDays(outDate, backDate);
             const isEditing = editingId === assignment.id;
             const isCurrent = !backDate;
 
@@ -119,7 +122,9 @@ export function AssetMovementHistory({
                 <dl className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
                   <div>
                     <span className="font-medium text-foreground">Out · </span>
-                    {formatDisplayDate(outDate)}
+                    {isHistorical
+                      ? `${formatHistoricalDate(assignment.originalAssignedOn, assignment.originalAssignedPrecision)} (recorded ${formatDisplayDate(outDate)})`
+                      : formatDisplayDate(outDate)}
                     {assignment.conditionAtIssue
                       ? ` · ${labelAssetEnum(assignment.conditionAtIssue)}`
                       : ""}

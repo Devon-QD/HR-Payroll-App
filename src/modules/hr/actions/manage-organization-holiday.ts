@@ -125,6 +125,56 @@ export async function createOrganizationHoliday(
   }
 }
 
+/** Edit a holiday's name, date and whether it recurs. */
+export async function updateOrganizationHoliday(
+  _previousState: OrganizationHolidayFormState,
+  formData: FormData,
+): Promise<OrganizationHolidayFormState> {
+  const actor = await requireActor("leave.manage");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+  const id = textValue(formData, "id");
+  const name = textValue(formData, "name");
+  const holidayDate = parseDate(textValue(formData, "holidayDate"));
+  const isRecurring = formData.get("isRecurring") === "on";
+  const fieldErrors: Record<string, string> = {};
+  if (name.length < 2) fieldErrors.name = "Name must contain at least two characters.";
+  if (!holidayDate) fieldErrors.holidayDate = "Enter a valid holiday date.";
+  if (Object.keys(fieldErrors).length > 0) {
+    return { status: "error", message: "Review the holiday details.", fieldErrors };
+  }
+  const organizationId = await requireSessionOrganizationId();
+  const before = await prisma.organizationHoliday.findFirst({ where: { id, organizationId } });
+  if (!before) {
+    return { status: "error", message: "The holiday could not be found." };
+  }
+  const metadata = await getAuditRequestMetadata(formData);
+  await prisma.$transaction(async (tx) => {
+    await tx.organizationHoliday.update({ where: { id }, data: { name, holidayDate: holidayDate!, isRecurring } });
+    await tx.auditEvent.create({
+      data: {
+        userId: actor.actor.userId,
+        organizationId,
+        moduleKey: "hr",
+        action: "UPDATE",
+        entityType: "OrganizationHoliday",
+        entityId: id,
+        description: `Edited organization holiday ${name}.`,
+        oldValues: { name: before.name, holidayDate: before.holidayDate.toISOString().slice(0, 10), isRecurring: before.isRecurring },
+        newValues: { name, holidayDate: holidayDate!.toISOString().slice(0, 10), isRecurring },
+        ipAddress: metadata.ipAddress,
+        userAgent: metadata.userAgent,
+        clientHostName: metadata.clientHostName,
+      },
+    });
+  });
+  revalidatePath("/people/leave/holidays");
+  revalidatePath("/people/leave/new");
+  revalidatePath("/me/leave/new");
+  return { status: "success", message: "Holiday saved." };
+}
+
 export async function deactivateOrganizationHoliday(
   _previousState: OrganizationHolidayFormState,
   formData: FormData,

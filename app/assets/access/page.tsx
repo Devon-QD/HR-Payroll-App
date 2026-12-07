@@ -19,6 +19,7 @@ import {
   type AssetGrantRow,
 } from "@/src/modules/assets/data/get-asset-grants";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 export const metadata: Metadata = {
   title: "Asset access",
@@ -129,7 +130,12 @@ export default async function AssetAccessPage() {
               id: "revoke",
               header: "",
               align: "end",
-              cell: (row) => (row.revokedAt ? null : <RevokeAssetAccessForm grantId={row.id} />),
+              cell: (row) => (
+                <span className="flex items-center justify-end gap-1">
+                  {row.revokedAt ? null : <RevokeAssetAccessForm grantId={row.id} />}
+                  <RemoveRecordButton kind="assetAccessGrant" id={row.id} name="this grant" iconOnly />
+                </span>
+              ),
             },
           ]}
         />

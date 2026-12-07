@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CalmCard } from "@/src/components/record/detail";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import {
   FY_FORMATS,
@@ -562,6 +563,9 @@ export function TypeSetupForm({
         <Button type="button" variant="outline" onClick={() => router.push("/settings/registry")}>
           Cancel
         </Button>
+        {values.id ? (
+          <RemoveRecordButton kind="registryReferenceType" id={values.id} name={values.name} size="default" redirectTo="/settings/registry" />
+        ) : null}
       </div>
     </form>
   );

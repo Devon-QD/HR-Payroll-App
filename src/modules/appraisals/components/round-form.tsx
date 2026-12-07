@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Send } from "lucide-react";
+import { Lock, Pencil, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/src/components/ui/field";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
-import { closeAppraisalRound, createAppraisalRound, type AppraisalFormState } from "@/src/modules/appraisals/actions/appraisal-actions";
+import { closeAppraisalRound, createAppraisalRound, updateAppraisalRound, type AppraisalFormState } from "@/src/modules/appraisals/actions/appraisal-actions";
 
 const idle: AppraisalFormState = { status: "idle", message: "" };
 
@@ -167,6 +167,65 @@ export function CloseRoundButton({ roundId }: { roundId: string }) {
         <Lock />
         Close round
       </Button>
+    </form>
+  );
+}
+
+/** Edit a round's title and due dates (inline, from the round page). */
+export function EditRoundForm({
+  round,
+}: {
+  round: { id: string; title: string; selfDueDate: string; supervisorDueDate: string; completeByDate: string | null };
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [state, onSubmit, pending] = useKeepValuesFormAction(updateAppraisalRound, idle);
+  useEffect(() => {
+    if (state.status === "success") {
+      toast.success(state.message);
+      setOpen(false);
+      router.refresh();
+    } else if (state.status === "error") toast.error(state.message);
+  }, [state, router]);
+  if (!open) {
+    return (
+      <Button type="button" variant="outline" onClick={() => setOpen(true)} data-testid="round-edit-open">
+        <Pencil />
+        Edit round
+      </Button>
+    );
+  }
+  const err = state.fieldErrors ?? {};
+  return (
+    <form onSubmit={onSubmit} className="grid w-full gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2" data-testid="round-edit-form">
+      <input type="hidden" name="roundId" value={round.id} />
+      <label className="block text-sm font-medium sm:col-span-2">
+        Title
+        <Input name="title" defaultValue={round.title} required maxLength={160} className="mt-1" aria-invalid={err.title ? true : undefined} />
+        {err.title ? <FieldError>{err.title}</FieldError> : null}
+      </label>
+      {(
+        [
+          ["selfDueDate", "Self-ratings due", round.selfDueDate, true],
+          ["supervisorDueDate", "Supervisor ratings due", round.supervisorDueDate, true],
+          ["completeByDate", "Signed off by (optional)", round.completeByDate ?? "", false],
+        ] as const
+      ).map(([name, label, value, required]) => (
+        <label key={name} className="block text-sm font-medium">
+          {label}
+          <Input type="date" name={name} defaultValue={value} required={required} className="mt-1" aria-invalid={err[name] ? true : undefined} />
+          {err[name] ? <FieldError>{err[name]}</FieldError> : null}
+        </label>
+      ))}
+      <p className="text-xs text-muted-foreground sm:col-span-2">Appraisals in the round that are still under way take the new title and dates.</p>
+      <div className="flex gap-2 sm:col-span-2">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Save round"}
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
     </form>
   );
 }

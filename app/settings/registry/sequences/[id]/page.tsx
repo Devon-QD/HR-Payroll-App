@@ -19,6 +19,7 @@ import {
   schemeConfigFromRow,
 } from "@/src/modules/numbering/lib/numbering-format";
 import { requireRegistrySettingsViewer } from "@/src/modules/registry/data/registry-access";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 export const metadata: Metadata = { title: "Numbering sequence" };
 export const dynamic = "force-dynamic";
@@ -233,6 +234,12 @@ export default async function SequencePage({ params }: { params: Promise<{ id: s
             <SuspendSequenceForm sequenceId={sequence.id} active={sequence.isActive} />
           </CalmCard>
         ) : null}
+        <CalmCard icon={ShieldAlert} title="Delete">
+          <p className="mb-3 text-sm text-muted-foreground">
+            Deletes a sequence added by mistake. A sequence that has issued numbers, or that a reference type uses, is suspended instead.
+          </p>
+          <RemoveRecordButton kind="numberingSequence" id={sequence.id} name={sequence.name ?? sequence.sequenceCode} redirectTo="/settings/registry/sequences" />
+        </CalmCard>
       </div>
     </PageShell>
   );

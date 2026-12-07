@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Lock, MessageSquareWarning, PenLine, RotateCcw, Send, ShieldCheck, UserCog, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Lock, MessageSquareWarning, PenLine, RotateCcw, Send, ShieldCheck, Trash2, UserCog, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,7 @@ import {
   approveAppraisalAsGm,
   cancelAppraisal,
   changeAppraisalSupervisor,
+  deleteAppraisal,
   finaliseAppraisal,
   respondToAppraisal,
   reviewAppraisalAsHr,
@@ -209,10 +210,42 @@ function RatingPicker({ name, labels, value, onChange }: { name: string; labels:
 // Side by side (read-only) and the finals editor
 // ---------------------------------------------------------------------------
 
+/** The 70/30 formula value for a question, once both ratings are in. */
+function formulaRating(c: CriterionView): number | null {
+  return c.suggestedRating ?? (c.supervisorRating != null && c.employeeRating != null ? suggestedFinalRating(c.supervisorRating, c.employeeRating) : null);
+}
+
+/** True when a final rating differs from the 70/30 formula (compared at one decimal). */
+function isAdjusted(final: number | null, formula: number | null): boolean {
+  return final != null && formula != null && Math.abs(final - formula) >= 0.05;
+}
+
+function RatingCell({ value, labels }: { value: number | null; labels: RatingLabel[] }) {
+  const label = labels.find((l) => l.value === value);
+  return (
+    <td className="px-2 py-2 text-center tabular-nums" title={label ? `${label.value} · ${label.label}` : undefined}>
+      {fmt(value)}
+    </td>
+  );
+}
+
+function PersonHeader({ name, role }: { name: string; role: string }) {
+  return (
+    <th className="px-2 py-2 text-center font-medium normal-case tracking-normal">
+      <span className="block text-foreground">{name}</span>
+      <span className="block text-[0.6875rem] font-normal uppercase tracking-wide text-muted-foreground">{role}</span>
+    </th>
+  );
+}
+
 function ComparisonTable({ detail, finals, onFinal }: { detail: AppraisalDetail; finals?: Record<string, string>; onFinal?: (id: string, v: string) => void }) {
   const v = detail.visibility;
-  const showFinal = v.finalRatings || Boolean(finals);
+  const editing = Boolean(finals && onFinal);
+  const showFinal = v.finalRatings || editing;
   const flagged = detail.criteria.filter((c) => c.gapFlagged).length;
+  const employeeName = detail.employee.name;
+  const supervisorName = detail.supervisor?.name ?? "Supervisor";
+  const adjusted = editing ? 0 : detail.criteria.filter((c) => isAdjusted(c.finalRating, formulaRating(c))).length;
   return (
     <div className="space-y-2">
       {flagged > 0 ? (
@@ -226,55 +259,83 @@ function ComparisonTable({ detail, finals, onFinal }: { detail: AppraisalDetail;
           <thead>
             <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
               <th className="py-2 pr-3 font-medium">Question</th>
-              {v.employeeRatings ? <th className="px-2 py-2 text-center font-medium">Self</th> : null}
-              {v.supervisorRatings ? <th className="px-2 py-2 text-center font-medium">Supervisor</th> : null}
-              {showFinal ? <th className="px-2 py-2 text-center font-medium">Suggested</th> : null}
-              {showFinal ? <th className="px-2 py-2 text-center font-medium">Final</th> : null}
+              {v.employeeRatings ? <PersonHeader name={employeeName} role="Self-rating" /> : null}
+              {v.supervisorRatings ? <PersonHeader name={supervisorName} role="Supervisor" /> : null}
+              {showFinal ? <PersonHeader name="Final" role={editing ? "You set" : "Agreed"} /> : null}
             </tr>
           </thead>
           {sectionsOf(detail.criteria).map((section) => (
             <tbody key={section.title}>
               <tr>
-                <td colSpan={5} className="pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <td colSpan={4} className="pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {section.title}
                 </td>
               </tr>
               {section.items.map((c) => {
-                const suggested = c.suggestedRating ?? (c.supervisorRating != null && c.employeeRating != null ? suggestedFinalRating(c.supervisorRating, c.employeeRating) : null);
+                const formula = formulaRating(c);
                 const finalValue = finals?.[c.id];
-                const finalError = finalValue !== undefined && finalValue !== "" && !isFinalRating(Number(finalValue));
+                const finalNumber = finalValue === undefined || finalValue === "" ? null : Number(finalValue);
+                const finalError = finalNumber != null && !isFinalRating(finalNumber);
                 return (
                   <tr key={c.id} className={`border-b border-border/60 align-top ${c.gapFlagged ? "bg-warning-bg/50" : ""}`} data-gap={c.gapFlagged ? "1" : undefined}>
                     <td className="py-2 pr-3">
                       <p className="font-medium">{c.prompt}</p>
-                      {c.employeeComment ? <p className="mt-1 text-xs text-muted-foreground">Self: {c.employeeComment}</p> : null}
-                      {c.supervisorComment ? <p className="mt-1 text-xs text-muted-foreground">Supervisor: {c.supervisorComment}</p> : null}
+                      {c.employeeComment ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          <span className="font-medium">{employeeName}:</span> {c.employeeComment}
+                        </p>
+                      ) : null}
+                      {c.supervisorComment ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          <span className="font-medium">{supervisorName}:</span> {c.supervisorComment}
+                        </p>
+                      ) : null}
                       {c.gapFlagged ? (
                         <Badge variant="warning" className="mt-1">
                           Gap of {Math.abs((c.supervisorRating ?? 0) - (c.employeeRating ?? 0))}
                         </Badge>
                       ) : null}
                     </td>
-                    {v.employeeRatings ? <td className="px-2 py-2 text-center tabular-nums">{fmt(c.employeeRating)}</td> : null}
-                    {v.supervisorRatings ? <td className="px-2 py-2 text-center tabular-nums">{fmt(c.supervisorRating)}</td> : null}
-                    {showFinal ? <td className="px-2 py-2 text-center tabular-nums text-muted-foreground">{fmt(suggested, 1)}</td> : null}
+                    {v.employeeRatings ? <RatingCell value={c.employeeRating} labels={detail.ratingLabels} /> : null}
+                    {v.supervisorRatings ? <RatingCell value={c.supervisorRating} labels={detail.ratingLabels} /> : null}
                     {showFinal ? (
                       <td className="px-2 py-2 text-center tabular-nums">
                         {finals && onFinal ? (
-                          <Input
-                            type="number"
-                            inputMode="decimal"
-                            step="0.1"
-                            min={RATING_MIN}
-                            max={RATING_MAX}
-                            value={finalValue ?? ""}
-                            onChange={(e) => onFinal(c.id, e.target.value)}
-                            aria-label={`Final rating for ${c.prompt}`}
-                            aria-invalid={finalError || undefined}
-                            className="mx-auto h-8 w-20 text-center"
-                          />
+                          <div className="flex flex-col items-center gap-1">
+                            <Input
+                              type="number"
+                              inputMode="decimal"
+                              step="0.1"
+                              min={RATING_MIN}
+                              max={RATING_MAX}
+                              value={finalValue ?? ""}
+                              onChange={(e) => onFinal(c.id, e.target.value)}
+                              aria-label={`Final rating for ${c.prompt}`}
+                              aria-invalid={finalError || undefined}
+                              className="h-8 w-20 text-center"
+                            />
+                            {formula != null && isAdjusted(finalNumber, formula) ? (
+                              <button
+                                type="button"
+                                className="text-xs text-primary underline-offset-2 hover:underline"
+                                onClick={() => onFinal(c.id, formula.toFixed(1))}
+                                data-testid="appraisal-final-reset"
+                              >
+                                Reset to {formula.toFixed(1)}
+                              </button>
+                            ) : formula != null ? (
+                              <span className="text-xs text-muted-foreground">70/30 blend</span>
+                            ) : null}
+                          </div>
                         ) : (
-                          <span className="font-semibold">{fmt(c.finalRating, 1)}</span>
+                          <>
+                            <span className="font-semibold">{fmt(c.finalRating, 1)}</span>
+                            {isAdjusted(c.finalRating, formula) ? (
+                              <span className="block text-xs text-info" title={`The 70/30 blend gave ${formula!.toFixed(1)}; the supervisor set ${fmt(c.finalRating, 1)}.`} data-testid="appraisal-final-adjusted">
+                                {c.finalRating! > formula! ? "▲" : "▼"} from {formula!.toFixed(1)}
+                              </span>
+                            ) : null}
+                          </>
                         )}
                       </td>
                     ) : null}
@@ -285,6 +346,16 @@ function ComparisonTable({ detail, finals, onFinal }: { detail: AppraisalDetail;
           ))}
         </table>
       </div>
+      {showFinal ? (
+        <p className="text-xs text-muted-foreground" data-testid="appraisal-final-note">
+          Final ratings start as a blend: 70% {supervisorName}&apos;s rating and 30% {employeeName}&apos;s self-rating.
+          {editing
+            ? " Change any of them after you have talked it through."
+            : adjusted > 0
+              ? ` The supervisor changed ${adjusted} of them; the arrow shows the blend it replaced.`
+              : " None were changed."}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -292,8 +363,7 @@ function ComparisonTable({ detail, finals, onFinal }: { detail: AppraisalDetail;
 function initialFinals(detail: AppraisalDetail): Record<string, string> {
   return Object.fromEntries(
     detail.criteria.map((c) => {
-      const value =
-        c.finalRating ?? c.suggestedRating ?? (c.supervisorRating != null && c.employeeRating != null ? suggestedFinalRating(c.supervisorRating, c.employeeRating) : null);
+      const value = c.finalRating ?? formulaRating(c);
       return [c.id, value == null ? "" : value.toFixed(1)];
     }),
   );
@@ -321,7 +391,7 @@ function FinaliseForm({ detail }: { detail: AppraisalDetail }) {
   return (
     <Panel title="Set the final ratings" icon={ShieldCheck} testId="appraisal-finalise-form" tone="attention">
       <p className="text-sm text-muted-foreground">
-        Each final rating is pre-filled with 70% of your rating and 30% of the employee&apos;s. Change any of them (1.0 to 5.0) after you have talked it through. Questions with a gap of 2 or more are highlighted.
+        Each final rating is pre-filled with a blend of 70% your rating and 30% {detail.employee.name}&apos;s. Change any of them (1.0 to 5.0) after you have talked it through; the record shows which ones you changed. Questions with a gap of 2 or more are highlighted.
       </p>
       <form onSubmit={onSubmit} className="space-y-4">
         <Hidden detail={detail} />
@@ -526,13 +596,55 @@ function DecisionForm({ detail, who }: { detail: AppraisalDetail; who: "hr" | "g
 // HR tools
 // ---------------------------------------------------------------------------
 
+/** Permanent delete. The page goes away, so toast from the result and navigate. */
+function DeleteAppraisalForm({ detail }: { detail: AppraisalDetail }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const result = await deleteAppraisal(idle, formData);
+      if (result.status === "success") {
+        toast.success(result.message);
+        router.push(result.id ? `/appraisals/rounds/${result.id}` : "/appraisals");
+        router.refresh();
+      } else {
+        setErrors(result.fieldErrors ?? {});
+        toast.error(result.message);
+      }
+    });
+  };
+  return (
+    <form onSubmit={onSubmit} className="space-y-3 rounded-lg border border-destructive/40 p-3" data-testid="appraisal-delete-form">
+      <Hidden detail={detail} />
+      <p className="text-sm">
+        This permanently deletes {detail.employee.name}&apos;s appraisal with all its ratings, comments and signatures. It cannot be undone. To keep a record instead, cancel it.
+        {" "}To do it over, start a new round for {detail.employee.firstName} afterwards.
+      </p>
+      <TextBlock name="reason" label="Why is it being deleted?" required error={errors.reason} testId="appraisal-delete-reason" />
+      <label className="block text-sm font-medium">
+        Type DELETE to confirm
+        <Input name="confirm" autoComplete="off" className="mt-1 max-w-xs" data-testid="appraisal-delete-confirm" aria-invalid={errors.confirm ? true : undefined} />
+        {errors.confirm ? <FieldError>{errors.confirm}</FieldError> : null}
+      </label>
+      <Button type="submit" size="sm" variant="destructive" disabled={pending} data-testid="appraisal-delete-submit">
+        <Trash2 />
+        Delete permanently
+      </Button>
+    </form>
+  );
+}
+
 function HrTools({ detail }: { detail: AppraisalDetail }) {
   const change = useStep(changeAppraisalSupervisor);
   const cancel = useStep(cancelAppraisal);
-  const [open, setOpen] = useState<"change" | "cancel" | null>(null);
+  const [open, setOpen] = useState<"change" | "cancel" | "delete" | null>(null);
   const canChange = detail.actions.includes("CHANGE_SUPERVISOR");
   const canCancel = detail.actions.includes("CANCEL");
-  if (!canChange && !canCancel) return null;
+  const canDelete = detail.actions.includes("DELETE");
+  if (!canChange && !canCancel && !canDelete) return null;
   return (
     <Panel title="HR tools" icon={UserCog} testId="appraisal-hr-tools">
       <div className="flex flex-wrap gap-2">
@@ -548,7 +660,14 @@ function HrTools({ detail }: { detail: AppraisalDetail }) {
             Cancel appraisal
           </Button>
         ) : null}
+        {canDelete ? (
+          <Button type="button" variant="outline" size="sm" className="text-destructive" onClick={() => setOpen(open === "delete" ? null : "delete")} data-testid="appraisal-open-delete">
+            <Trash2 />
+            Delete appraisal
+          </Button>
+        ) : null}
       </div>
+      {open === "delete" ? <DeleteAppraisalForm detail={detail} /> : null}
       {open === "change" ? (
         <form onSubmit={change.onSubmit} className="space-y-3">
           <Hidden detail={detail} />

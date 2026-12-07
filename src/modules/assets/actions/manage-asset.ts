@@ -4,8 +4,14 @@ import { safeRedirectPath } from "@/src/lib/safe-redirect";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
+import { assetIdentifierConflictMessage } from "@/src/modules/assets/lib/asset-identifier-conflict";
 
 import { prisma } from "@/lib/prisma";
+import {
+  CLASSIFICATION_ASSET_FIELD,
+  CLASSIFICATION_KINDS,
+  type ClassificationKind,
+} from "@/src/modules/assets/lib/asset-classification-lists";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
   ConcurrentChangeError,
@@ -41,6 +47,13 @@ import {
   type AssetDisposalStatus,
 } from "@/src/modules/assets/lib/asset-loan";
 import { listChildAssets } from "@/src/modules/assets/lib/asset-kit";
+import { todayIsoDate } from "@/src/lib/today";
+import {
+  normalizeCost,
+  normalizeHistoricalDate,
+  type CostCertainty,
+  type DatePrecision,
+} from "@/src/modules/assets/lib/asset-certainty";
 import { loadCategoryCatalogue } from "@/src/modules/assets/data/get-asset-categories";
 import {
   effectiveFields,
@@ -95,6 +108,35 @@ function parseRequiredDate(
     return { ok: false, message: `Enter a valid ${key} (YYYY-MM-DD).` };
   }
   return { ok: true, value: parsed };
+}
+
+/**
+ * When custody began (phase C). An exact date is the assignment date, as
+ * before. A month, year, estimate or "unknown" is a historical entry: the
+ * assignment is recorded today and the approximate start is kept beside it,
+ * so days held are never worked out from a guess.
+ */
+function resolveCustodyStart(formData: FormData):
+  | { ok: true; assignedAt: Date; originalAssignedOn: Date | null; originalAssignedPrecision: DatePrecision | null }
+  | { ok: false; message: string } {
+  const precision = nullableText(formData, "assignedAtPrecision");
+  if (!precision || precision === "EXACT") {
+    const exact = parseRequiredDate(formData, "assignedAt");
+    if (!exact.ok) return { ok: false, message: "Enter the date this asset was assigned." };
+    return { ok: true, assignedAt: exact.value, originalAssignedOn: null, originalAssignedPrecision: null };
+  }
+  if (precision === "NOT_APPLICABLE") return { ok: false, message: "Choose how certain the assignment date is." };
+  const normalized = normalizeHistoricalDate("Assigned on", nullableText(formData, "assignedAt"), precision);
+  if (!normalized.ok) return normalized;
+  const recordedOn = new Date(`${todayIsoDate()}T00:00:00.000Z`);
+  const original = normalized.value.date ? new Date(`${normalized.value.date}T00:00:00.000Z`) : null;
+  if (original && original > recordedOn) return { ok: false, message: "The assignment date cannot be in the future." };
+  return {
+    ok: true,
+    assignedAt: recordedOn,
+    originalAssignedOn: original,
+    originalAssignedPrecision: normalized.value.precision,
+  };
 }
 
 function toDateOnlyIso(value: Date): string {
@@ -239,6 +281,41 @@ async function resolveResponsibleDepartment(
     : { ok: false, message: "Choose a responsible department from the list." };
 }
 
+type ClassificationColumns = Partial<
+  Record<"usageClassificationId" | "mobilityClassificationId" | "ownershipClassificationId", string | null>
+>;
+
+/**
+ * Usage, mobility and ownership from the form (phase C). A field missing from
+ * the form (lists not set up, an old draft) leaves the asset as it is. A
+ * chosen value must belong to the organisation, be of the right kind and be
+ * active, or already be on the asset (a retired value may stay).
+ */
+async function resolveClassifications(
+  organizationId: string,
+  formData: FormData,
+  existing: ClassificationColumns | null,
+): Promise<{ ok: true; values: ClassificationColumns } | { ok: false; message: string }> {
+  const values: ClassificationColumns = {};
+  const wanted: Array<{ id: string; kind: ClassificationKind }> = [];
+  for (const kind of CLASSIFICATION_KINDS) {
+    const field = CLASSIFICATION_ASSET_FIELD[kind];
+    if (!formData.has(field)) continue;
+    const chosen = textValue(formData, field) || null;
+    values[field] = chosen;
+    if (chosen && chosen !== existing?.[field]) wanted.push({ id: chosen, kind });
+  }
+  if (wanted.length === 0) return { ok: true, values };
+  const found = await prisma.assetClassification.findMany({
+    where: { organizationId, isActive: true, id: { in: wanted.map((row) => row.id) } },
+    select: { id: true, kind: true },
+  });
+  const ok = wanted.every((row) => found.some((match) => match.id === row.id && match.kind === row.kind));
+  return ok
+    ? { ok: true, values }
+    : { ok: false, message: "Choose usage, mobility and ownership from the lists." };
+}
+
 const KIT_OUT_OF_SCOPE_MESSAGE =
   "An item paired with this asset is outside your asset access. Ask an asset administrator.";
 
@@ -259,25 +336,45 @@ function validateAssetFields(formData: FormData) {
       "Use Dispose / lost / stolen on the asset page — free status edit cannot set disposal statuses.";
   }
 
+  // Cost with its certainty (phase B). A form without the certainty input
+  // (an older draft) is read the old way: any valid amount, stored as before.
   const purchaseCostRaw = nullableText(formData, "purchaseCost");
-  const purchaseCost = parseOptionalDecimal(purchaseCostRaw);
-  if (purchaseCostRaw && !purchaseCost) {
-    fieldErrors.purchaseCost = "Enter a valid amount (e.g. 4500.00).";
+  let purchaseCost: Prisma.Decimal | null = null;
+  let purchaseCostCertainty: CostCertainty | null | undefined = undefined;
+  if (formData.has("purchaseCostCertainty")) {
+    // "Known" or "Estimated" with no amount typed is simply not recorded.
+    const chosen = nullableText(formData, "purchaseCostCertainty");
+    const certainty = !purchaseCostRaw && (chosen === "KNOWN" || chosen === "ESTIMATED") ? null : chosen;
+    const cost = normalizeCost(purchaseCostRaw, certainty);
+    if (!cost.ok) fieldErrors.purchaseCost = cost.message;
+    else {
+      purchaseCost = cost.value.cost === null ? null : new Prisma.Decimal(cost.value.cost);
+      purchaseCostCertainty = cost.value.certainty;
+    }
+  } else {
+    purchaseCost = parseOptionalDecimal(purchaseCostRaw);
+    if (purchaseCostRaw && !purchaseCost) {
+      fieldErrors.purchaseCost = "Enter a valid amount (e.g. 4500.00).";
+    }
   }
 
-  const purchaseDateRaw = nullableText(formData, "purchaseDate");
-  const receivedDateRaw = nullableText(formData, "receivedDate");
-  const warrantyEndsOnRaw = nullableText(formData, "warrantyEndsOn");
+  // Historical dates with how certain they are. Without a precision input the
+  // date is read as an exact date, as before.
+  const dates = {
+    purchaseDate: historicalDate(formData, "purchaseDate", "Purchase date"),
+    receivedDate: historicalDate(formData, "receivedDate", "Received date"),
+    warrantyEndsOn: historicalDate(formData, "warrantyEndsOn", "Warranty end"),
+  };
+  for (const [key, result] of Object.entries(dates)) {
+    if (!result.ok) fieldErrors[key] = result.message;
+  }
+  const dateValue = (key: keyof typeof dates) => {
+    const result = dates[key];
+    return result.ok ? result : { date: null, precision: undefined };
+  };
 
-  if (purchaseDateRaw && !parseOptionalDate(purchaseDateRaw)) {
-    fieldErrors.purchaseDate = "Use YYYY-MM-DD.";
-  }
-  if (receivedDateRaw && !parseOptionalDate(receivedDateRaw)) {
-    fieldErrors.receivedDate = "Use YYYY-MM-DD.";
-  }
-  if (warrantyEndsOnRaw && !parseOptionalDate(warrantyEndsOnRaw)) {
-    fieldErrors.warrantyEndsOn = "Use YYYY-MM-DD.";
-  }
+  // Recorded from an older register (Advanced Add); absent on older forms.
+  const historicalShown = formData.has("historicalRecordShown");
 
   return {
     valid: Object.keys(fieldErrors).length === 0,
@@ -299,11 +396,42 @@ function validateAssetFields(formData: FormData) {
       locationId: nullableText(formData, "locationId"),
       currencyCode: nullableText(formData, "currencyCode") ?? "TTD",
       purchaseCost,
-      purchaseDate: parseOptionalDate(purchaseDateRaw),
-      receivedDate: parseOptionalDate(receivedDateRaw),
-      warrantyEndsOn: parseOptionalDate(warrantyEndsOnRaw),
+      purchaseCostCertainty,
+      purchaseDate: dateValue("purchaseDate").date,
+      purchaseDatePrecision: dateValue("purchaseDate").precision,
+      receivedDate: dateValue("receivedDate").date,
+      receivedDatePrecision: dateValue("receivedDate").precision,
+      warrantyEndsOn: dateValue("warrantyEndsOn").date,
+      warrantyEndsOnPrecision: dateValue("warrantyEndsOn").precision,
+      isHistoricalRecord: historicalShown ? textValue(formData, "isHistoricalRecord") === "on" : undefined,
+      informationSource: historicalShown ? (nullableText(formData, "informationSource")?.slice(0, 300) ?? null) : undefined,
     },
   };
+}
+
+/**
+ * A date and its precision from the form. With a precision input the value
+ * is normalised (a year-only date is stored as 1 January, unknown has no
+ * date); without one, a date is read as exact and the precision is left as
+ * stored (undefined).
+ */
+function historicalDate(
+  formData: FormData,
+  key: "purchaseDate" | "receivedDate" | "warrantyEndsOn",
+  label: string,
+): { ok: true; date: Date | null; precision: DatePrecision | null | undefined } | { ok: false; message: string } {
+  const raw = nullableText(formData, key);
+  const precisionKey = `${key}Precision`;
+  if (!formData.has(precisionKey)) {
+    if (raw && !parseOptionalDate(raw)) return { ok: false, message: `${label}: use YYYY-MM-DD.` };
+    return { ok: true, date: parseOptionalDate(raw), precision: undefined };
+  }
+  // A date precision with no date typed (the form's default) is simply not recorded.
+  const chosen = nullableText(formData, precisionKey);
+  if (!raw && chosen !== "UNKNOWN" && chosen !== "NOT_APPLICABLE") return { ok: true, date: null, precision: null };
+  const result = normalizeHistoricalDate(label, raw, chosen);
+  if (!result.ok) return result;
+  return { ok: true, date: parseOptionalDate(result.value.date), precision: result.value.precision };
 }
 
 function revalidateAssetPaths(assetId?: string, employeeId?: string | null) {
@@ -603,6 +731,8 @@ export async function createAsset(
   validation.values.category = resolved.category;
   const department = await resolveResponsibleDepartment(organizationId, formData, null);
   if (!department.ok) return { status: "error", message: department.message };
+  const classification = await resolveClassifications(organizationId, formData, null);
+  if (!classification.ok) return { status: "error", message: classification.message };
   const facts = {
     category: resolved.category,
     locationId: validation.values.locationId ?? null,
@@ -618,6 +748,7 @@ export async function createAsset(
   // Cost needs edit_financial for where the asset will sit.
   if (!actor.access.canOn("edit_financial", facts)) {
     validation.values.purchaseCost = null;
+    validation.values.purchaseCostCertainty = null;
   }
   const audit = await getAuditRequestMetadata(formData);
 
@@ -631,6 +762,7 @@ export async function createAsset(
           ...validation.values,
           categoryDefinitionId: resolved.categoryDefinitionId,
           responsibleDepartmentId: department.departmentId,
+          ...classification.values,
           ...(resolved.attributes !== undefined ? { attributes: resolved.attributes } : {}),
           // Create as stock unless status already ASSIGNED — assignment is a separate action.
           assignedEmployeeId: null,
@@ -667,15 +799,9 @@ export async function createAsset(
     revalidateAssetPaths(created.id);
     redirect(`/assets/${created.id}`);
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      return {
-        status: "error",
-        message:
-          "That serial number is already registered. Check the register or clear the serial.",
-      };
+    const identifierConflict = assetIdentifierConflictMessage(error);
+    if (identifierConflict) {
+      return { status: "error", message: identifierConflict };
     }
 
     if (error instanceof Error && error.message === "ASSET_SEQUENCE_MISSING") {
@@ -735,6 +861,9 @@ export async function updateAsset(
       categoryDefinitionId: true,
       attributes: true,
       responsibleDepartmentId: true,
+      usageClassificationId: true,
+      mobilityClassificationId: true,
+      ownershipClassificationId: true,
     },
   });
 
@@ -758,6 +887,8 @@ export async function updateAsset(
     existing.responsibleDepartmentId,
   );
   if (!department.ok) return { status: "error", message: department.message };
+  const classification = await resolveClassifications(organizationId, formData, existing);
+  if (!classification.ok) return { status: "error", message: classification.message };
 
   // Rule 5: moving an asset to another category, location or department
   // needs edit on both sides, so nobody can move an asset into (or out of)
@@ -790,12 +921,13 @@ export async function updateAsset(
     nullableText(formData, "expectedUpdatedAt"),
   );
   const audit = await getAuditRequestMetadata(formData);
-  const { purchaseCost, currencyCode, ...nonFinancial } = validation.values;
+  const { purchaseCost, currencyCode, purchaseCostCertainty, ...nonFinancial } = validation.values;
   const updateData = {
     ...nonFinancial,
-    ...(keepCost ? {} : { purchaseCost, currencyCode }),
+    ...(keepCost ? {} : { purchaseCost, currencyCode, purchaseCostCertainty }),
     categoryDefinitionId: resolved.categoryDefinitionId,
     responsibleDepartmentId: department.departmentId,
+    ...classification.values,
     ...(resolved.attributes !== undefined ? { attributes: resolved.attributes } : {}),
     status: nextStatus,
     assignedEmployeeId: existing.assignedEmployeeId,
@@ -849,15 +981,9 @@ export async function updateAsset(
     if (error instanceof ConcurrentChangeError) {
       return { status: "error", message: error.message };
     }
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
-      return {
-        status: "error",
-        message:
-          "That serial number is already registered. Check the register or clear the serial.",
-      };
+    const identifierConflict = assetIdentifierConflictMessage(error);
+    if (identifierConflict) {
+      return { status: "error", message: identifierConflict };
     }
     throw error;
   }
@@ -886,11 +1012,9 @@ export async function assignAsset(
   const notes = nullableText(formData, "notes");
   const conditionAtIssue =
     parseAssetCondition(textValue(formData, "conditionAtIssue")) ?? undefined;
-  const assignedAtResult = parseRequiredDate(formData, "assignedAt");
-  if (!assignedAtResult.ok) {
-    return { status: "error", message: "Enter the date this asset was assigned." };
-  }
-  const assignedAt = assignedAtResult.value;
+  const start = resolveCustodyStart(formData);
+  if (!start.ok) return { status: "error", message: start.message };
+  const { assignedAt, originalAssignedOn, originalAssignedPrecision } = start;
 
   const expectedReturnAtRaw = nullableText(formData, "expectedReturnAt");
   const expectedReturnAt = parseOptionalDate(expectedReturnAtRaw);
@@ -1126,6 +1250,8 @@ export async function assignAsset(
             locationId: assigneeKind === "location" ? locationId : null,
             assignmentType: effectiveType,
             assignedAt,
+            originalAssignedOn,
+            originalAssignedPrecision,
             expectedReturnAt,
             notes:
               target.id === assetId

@@ -14,6 +14,7 @@ import {
   type FinancialInstitutionFormState,
 } from "@/src/modules/payroll/actions/update-financial-institution";
 import type { FinancialInstitutionRecord } from "@/src/modules/payroll/data/get-financial-institutions";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const initialState: FinancialInstitutionFormState = {
   status: "idle",
@@ -207,6 +208,7 @@ function InstitutionRow({
               label={`Actions for ${institution.displayName}`}
               items={overflowItems}
             />
+            <RemoveRecordButton kind="financialInstitution" id={institution.id} name={institution.displayName} iconOnly />
           </form>
         ) : (
           <OverflowMenu

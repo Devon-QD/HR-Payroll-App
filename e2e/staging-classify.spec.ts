@@ -69,7 +69,10 @@ test("the proposed category is confirmed for a group of assets", async ({ page }
 test("the holder's department is confirmed for a group of assets", async ({ page }) => {
   await signIn(page);
   await page.goto("/assets/setup/classify?step=departments");
+  await expect(byTestId(page, "classify-department-section").locator("h2")).toBeVisible();
   const section = byTestId(page, "classify-department").filter({ hasText: "the holder's department" }).first();
+  // Production may already have every department confirmed; then this copy has nothing to propose.
+  test.skip((await section.count()) === 0, "no asset on this staging copy is waiting for its holder's department");
   await expect(section).toBeVisible();
   const ticked = await section.locator('input[name="assetIds"]:checked').count();
   expect(ticked).toBeGreaterThan(0);

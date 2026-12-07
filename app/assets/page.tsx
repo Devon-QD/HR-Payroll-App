@@ -26,6 +26,7 @@ import {
   getAssetRegisterSummary,
 } from "@/src/modules/assets/data/get-asset-attention-metrics";
 import { getAssetRegister } from "@/src/modules/assets/data/get-assets";
+import { canDeleteAssets } from "@/src/modules/assets/authz/can-delete-assets";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { buildListFilterUrl } from "@/src/lib/list-filter-url";
 import {
@@ -276,6 +277,7 @@ export default async function AssetsPage({
             filterOptions={filterOptions}
             previewQuery={keep.toString()}
             selectedId={preview?.id ?? null}
+            bulk={{ canExport: access.can("export"), canDelete: canDeleteAssets(access.capabilities) }}
           />
         }
         aside={

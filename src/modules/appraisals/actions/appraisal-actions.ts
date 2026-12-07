@@ -36,7 +36,7 @@ import {
   validateRatings,
 } from "@/src/modules/appraisals/lib/appraisal-scoring";
 import { parseTemplateInput, validateTemplate } from "@/src/modules/appraisals/lib/appraisal-template";
-import { notifyAppraisal, type AppraisalAudience } from "@/src/modules/appraisals/services/appraisal-notifications";
+import { APPRAISAL_RELATED_TYPE, notifyAppraisal, type AppraisalAudience } from "@/src/modules/appraisals/services/appraisal-notifications";
 import {
   parseApprovalRoute,
   resolveApprovalRoute,
@@ -45,6 +45,8 @@ import {
 } from "@/src/modules/appraisals/services/appraisal-routing";
 import { validateSignature } from "@/src/modules/signoff/lib/sign-off";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
+import { RECORD_DELETION_OFF_MESSAGE } from "@/src/modules/admin/lib/record-deletion";
 
 export type AppraisalFormState = {
   status: "idle" | "error" | "success";
@@ -366,6 +368,49 @@ export async function createAppraisalRound(_previous: AppraisalFormState, formDa
   }
   refresh(undefined, round.id);
   redirect(`/appraisals/rounds/${round.id}`);
+}
+
+/**
+ * HR edits a round's title and due dates. Appraisals in the round that are
+ * still under way take the new title and dates; approved or cancelled ones
+ * keep theirs. The period and template cannot change (ratings depend on them).
+ */
+export async function updateAppraisalRound(_previous: AppraisalFormState, formData: FormData): Promise<AppraisalFormState> {
+  const session = await hrActor();
+  if (!session.ok) return fail(session.message);
+  const roundId = text(formData, "roundId", 40);
+  const round = await prisma.appraisalRound.findFirst({
+    where: { id: roundId, organizationId: session.organizationId },
+    select: { id: true, title: true, selfDueDate: true, supervisorDueDate: true, completeByDate: true },
+  });
+  if (!round) return fail("This round no longer exists.");
+  const title = text(formData, "title", 160);
+  const selfDueDate = dateField(formData, "selfDueDate");
+  const supervisorDueDate = dateField(formData, "supervisorDueDate");
+  const completeByRaw = text(formData, "completeByDate", 10);
+  const completeByDate = completeByRaw ? dateField(formData, "completeByDate") : null;
+  const errors: Record<string, string> = {};
+  if (title.length < 3) errors.title = "Give the round a title.";
+  if (!selfDueDate) errors.selfDueDate = "Enter when self-ratings are due.";
+  if (!supervisorDueDate) errors.supervisorDueDate = "Enter when supervisor ratings are due.";
+  if (selfDueDate && supervisorDueDate && supervisorDueDate < selfDueDate) errors.supervisorDueDate = "Supervisor ratings can't be due before self-ratings.";
+  if (completeByRaw && !completeByDate) errors.completeByDate = "Enter a valid date.";
+  if (completeByDate && supervisorDueDate && completeByDate < supervisorDueDate) errors.completeByDate = "Sign-off can't be due before the supervisor ratings.";
+  if (Object.keys(errors).length) return fail("Check the highlighted fields.", errors);
+  const updated = await prisma.$transaction(async (tx) => {
+    await tx.appraisalRound.update({ where: { id: round.id }, data: { title, selfDueDate: selfDueDate!, supervisorDueDate: supervisorDueDate!, completeByDate } });
+    const moved = await tx.performanceAppraisal.updateMany({
+      where: { roundId: round.id, stage: { notIn: ["APPROVED", "CANCELLED"] } },
+      data: { title, selfDueDate: selfDueDate!, supervisorDueDate: supervisorDueDate!, reviewDueDate: completeByDate ?? supervisorDueDate! },
+    });
+    return moved.count;
+  });
+  await audit(session.actor, session.organizationId, { type: "AppraisalRound", id: round.id }, "appraisal.round.update", `Appraisal round "${title}" edited.`, {
+    oldValues: { title: round.title, selfDueDate: round.selfDueDate.toISOString().slice(0, 10), supervisorDueDate: round.supervisorDueDate.toISOString().slice(0, 10), completeByDate: round.completeByDate?.toISOString().slice(0, 10) ?? null },
+    newValues: { title, selfDueDate: selfDueDate!.toISOString().slice(0, 10), supervisorDueDate: supervisorDueDate!.toISOString().slice(0, 10), completeByDate: completeByDate?.toISOString().slice(0, 10) ?? null, appraisalsUpdated: updated },
+  });
+  refresh(undefined, round.id);
+  return ok(`Round saved${updated ? `; ${updated} appraisal${updated === 1 ? "" : "s"} updated` : ""}.`);
 }
 
 export async function closeAppraisalRound(_previous: AppraisalFormState, formData: FormData): Promise<AppraisalFormState> {
@@ -775,9 +820,10 @@ export async function signAppraisal(_previous: AppraisalFormState, formData: For
       organizationId: step.organizationId,
       appraisalId: step.appraisalId,
       to: routeAudience(route?.hr),
-      title: `Appraisal for HR review: ${step.employeeName}`,
-      message: "The employee and supervisor have both signed. Review it, then send it to the General Manager or return it to the supervisor.",
+      title: `Appraisal signed off, ready for HR: ${step.employeeName}`,
+      message: "The employee and supervisor have both signed. Check it, then send it to the General Manager or return it to the supervisor.",
       actorUserId: step.actor.userId,
+      email: true,
       excludeUserIds: [step.employeeUserId, step.facts.supervisorUserId].filter((v): v is string => Boolean(v)),
     });
   } else {
@@ -936,6 +982,54 @@ export async function changeAppraisalSupervisor(_previous: AppraisalFormState, f
   });
   refresh(step.appraisalId, step.roundId);
   return ok(`${chosen.name} is now the supervisor.`);
+}
+
+/**
+ * HR deletes an appraisal permanently, at any stage: to start one over or to
+ * clear test data. Its ratings go with it (cascade) and so do the in-app
+ * notifications that link to it. An audit event keeps a snapshot of what it
+ * was. HR cannot delete their own (they only hold the employee role there).
+ */
+export async function deleteAppraisal(_previous: AppraisalFormState, formData: FormData): Promise<AppraisalFormState> {
+  const begun = await beginStep(formData, "DELETE");
+  if (!begun.ok) return begun.state;
+  const step = begun.step;
+  if (!(await isRecordDeletionAllowed(step.organizationId))) return fail(RECORD_DELETION_OFF_MESSAGE);
+  if (text(formData, "confirm", 20) !== "DELETE") return fail("Type DELETE to confirm.", { confirm: "Type DELETE to confirm." });
+  const reason = text(formData, "reason", 500);
+  if (reason.length < 5) return fail("Say why it is being deleted.", { reason: "Say why it is being deleted." });
+  const snapshot = await prisma.performanceAppraisal.findUnique({
+    where: { id: step.appraisalId },
+    select: {
+      title: true,
+      stage: true,
+      employeeId: true,
+      supervisorUserId: true,
+      roundId: true,
+      periodStart: true,
+      periodEnd: true,
+      overallScore: true,
+      overallBand: true,
+      criteria: { select: { title: true, employeeRating: true, supervisorRating: true, finalRating: true } },
+    },
+  });
+  if (!snapshot) return fail("This appraisal is no longer there. Reload the page.");
+  try {
+    await prisma.$transaction(async (tx) => {
+      const gone = await tx.performanceAppraisal.deleteMany({ where: { id: step.appraisalId, updatedAt: step.updatedAt } });
+      if (gone.count !== 1) throw new Conflict();
+      await tx.notification.deleteMany({ where: { relatedType: APPRAISAL_RELATED_TYPE, relatedId: step.appraisalId } });
+    });
+  } catch (error) {
+    if (error instanceof Conflict) return fail(CONFLICT);
+    throw error;
+  }
+  await audit(step.actor, step.organizationId, { type: "PerformanceAppraisal", id: step.appraisalId }, "appraisal.deleted", `Appraisal for ${step.employeeName} (${step.title}) deleted permanently.`, {
+    oldValues: JSON.parse(JSON.stringify(snapshot)) as Prisma.InputJsonValue,
+    newValues: { reason },
+  });
+  refresh(undefined, step.roundId);
+  return ok(`Appraisal for ${step.employeeName} deleted.`, step.roundId ?? undefined);
 }
 
 /** HR cancels an appraisal (kept for the record). */

@@ -9,6 +9,7 @@ import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access"
 import { AssetForm } from "@/src/modules/assets/components/asset-form";
 import { getDepartmentOptions } from "@/src/modules/assets/data/get-departments";
 import { getRegistrationCategories } from "@/src/modules/assets/data/get-asset-categories";
+import { loadClassificationOptions } from "@/src/modules/assets/data/get-asset-classifications";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 
 export const dynamic = "force-dynamic";
@@ -40,9 +41,10 @@ export default async function EditAssetPage({
   if (!asset) {
     notFound();
   }
-  const [categories, departments] = await Promise.all([
+  const [categories, departments, classificationOptions] = await Promise.all([
     getRegistrationCategories(access.organizationId, asset.categoryDefinitionId),
     getDepartmentOptions(access.organizationId, asset.responsibleDepartmentId),
+    loadClassificationOptions(access.organizationId),
   ]);
 
   return (
@@ -54,6 +56,7 @@ export default async function EditAssetPage({
         canEditCost={access.canOn("edit_financial", asset)}
         categories={categories}
         departments={departments}
+        classificationOptions={classificationOptions}
       />
     </>
   );

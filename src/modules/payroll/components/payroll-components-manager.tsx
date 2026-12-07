@@ -13,6 +13,7 @@ import {
 } from "@/src/modules/payroll/actions/manage-payroll-recurring-components";
 import type { PayrollComponentDefinitionRecord } from "@/src/modules/payroll/data/get-payroll-recurring-components";
 import { MoneyAmount } from "@/src/components/money-amount";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const initialState: PayrollComponentFormState = {
   status: "idle",
@@ -200,6 +201,7 @@ function DefinitionRow({
           >
             Edit
           </Button>
+          <RemoveRecordButton kind="payrollComponentDefinition" id={definition.id} name={definition.name} iconOnly />
         </td>
       ) : null}
     </tr>

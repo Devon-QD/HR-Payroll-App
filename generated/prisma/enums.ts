@@ -1207,7 +1207,11 @@ export const AssetCondition = {
   NEW: 'NEW',
   GOOD: 'GOOD',
   FAIR: 'FAIR',
-  POOR: 'POOR'
+  POOR: 'POOR',
+  EXCELLENT: 'EXCELLENT',
+  DAMAGED: 'DAMAGED',
+  BEYOND_REPAIR: 'BEYOND_REPAIR',
+  NOT_ASSESSED: 'NOT_ASSESSED'
 } as const
 
 export type AssetCondition = (typeof AssetCondition)[keyof typeof AssetCondition]

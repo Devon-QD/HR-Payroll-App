@@ -20,6 +20,31 @@ export function isAssetFieldType(value: string): value is AssetFieldType {
   return (ASSET_FIELD_TYPES as readonly string[]).includes(value);
 }
 
+/** Which add form shows a field (phase B). Same values as the database check. */
+export const FIELD_ENTRY_LEVELS = ["STANDARD", "ADVANCED"] as const;
+export type FieldEntryLevel = (typeof FIELD_ENTRY_LEVELS)[number];
+
+export const FIELD_ENTRY_LEVEL_LABELS: Record<FieldEntryLevel, string> = {
+  STANDARD: "Standard and Advanced Add",
+  ADVANCED: "Advanced Add only",
+};
+
+/**
+ * The entry level to store: a required field is always on Standard Add, so a
+ * record entered the quick way is never missing something it must have.
+ */
+export function effectiveEntryLevel(value: string | null | undefined, required: boolean): FieldEntryLevel {
+  if (required) return "STANDARD";
+  return value === "ADVANCED" ? "ADVANCED" : "STANDARD";
+}
+
+/** A unit label for a number field: 1–20 characters, or none. */
+export function cleanFieldUnit(fieldType: string, raw: string | null | undefined): string | null {
+  if (fieldType !== "NUMBER") return null;
+  const unit = (raw ?? "").trim();
+  return unit ? unit.slice(0, 20) : null;
+}
+
 /** Same rule as the database CHECK constraint. */
 export const FIELD_KEY_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
 /** Category and group codes: upper case, digits, underscore. */
@@ -48,6 +73,9 @@ export type FieldDefinition = {
   required: boolean;
   options: string[];
   helpText: string | null;
+  /** Absent on rows read before phase B: treated as STANDARD. */
+  entryLevel?: FieldEntryLevel;
+  unit?: string | null;
   isActive: boolean;
   sortOrder: number;
 };
@@ -226,9 +254,10 @@ export function mergeAttributes(
 }
 
 /** How a stored value reads on screen. */
-export function formatAttributeValue(field: Pick<FieldDefinition, "fieldType">, value: unknown): string {
+export function formatAttributeValue(field: Pick<FieldDefinition, "fieldType" | "unit">, value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
   if (field.fieldType === "BOOLEAN") return value === true ? "Yes" : "No";
+  if (field.fieldType === "NUMBER" && field.unit) return `${String(value)} ${field.unit}`;
   return String(value);
 }
 
