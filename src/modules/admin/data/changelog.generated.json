@@ -1,5 +1,76 @@
 [
   {
+    "version": "v0.65.0",
+    "title": "Assets enterprise phase B: Standard and Advanced Add",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Assets → New asset and Edit"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A **Standard / Advanced** switch at the top of the form. Standard asks for the essentials (type, make, model, serial, tag, condition, category, purchase date, cost, location and department). Advanced adds device name, status, received and warranty dates, supplier, notes, every category detail and a new **Record history** section. Switching only hides fields, so nothing typed is lost; each browser remembers the last choice.",
+                "children": []
+              },
+              {
+                "text": "**How certain is it?** Purchase, received and warranty dates can be exact, month and year, year only, estimated, unknown or not applicable. Cost can be known, estimated, unknown, confirmed no cost, or not applicable. Leaving them blank still means \"not recorded\".",
+                "children": []
+              },
+              {
+                "text": "**Record history:** mark an asset as recorded from an older register and say where the information came from.",
+                "children": []
+              },
+              {
+                "text": "**Duplicates:** leaving the serial or tag box checks the register and new assets waiting for review, ignoring spaces, dashes and capitals, with a link to the match. A duplicate is refused when the asset is submitted for review, not first at approval.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Asset page and register preview"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A year-only purchase date shows as \"2019\", never \"1 Jan 2019\"; an estimated cost as \"About …\"; an unknown cost as \"Unknown\", never 0.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Assets → Setup → a category"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each detail can show on Standard and Advanced Add or on Advanced Add only (required details always show on Standard). Number details can have a unit (GB, BTU, km…).",
+                "children": []
+              },
+              {
+                "text": "**Add details from a template:** computer, phone or tablet, printer, air conditioning unit, vehicle, furniture, software licence. Only details the category does not have yet are added; none asks for licence keys or passwords.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-07",
+    "live": false
+  },
+  {
     "version": "v0.64.0",
     "title": "Assets enterprise phase A: groundwork for uncertain history and duplicate identifiers",
     "sections": [
