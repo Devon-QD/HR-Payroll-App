@@ -86,7 +86,7 @@ export function EmploymentContractLifecyclePanel({
   useLifecycleToast(uploadState);
 
   return (
-    <section className="space-y-4 rounded-xl border border-border bg-card px-5 py-5 shadow-card">
+    <section className="space-y-4 rounded-xl border border-border bg-card px-5 py-5 shadow-card" data-testid="contract-lifecycle">
       <div>
         <p className="text-xs text-muted-foreground">Lifecycle</p>
         <p className="mt-1 text-sm font-semibold">

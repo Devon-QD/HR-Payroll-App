@@ -306,6 +306,12 @@ export default async function EmploymentContractPage({
         </div>
       ) : null}
 
+      <EmploymentOverviewSections
+        sections={display.sections}
+        renderWidget={renderWidget}
+        valueClassNames={display.valueClassNames}
+      />
+
       <EmploymentContractLifecyclePanel
         contractId={contract.id}
         employeeId={id}
@@ -334,12 +340,6 @@ export default async function EmploymentContractPage({
             : contract.previousVersions.map((version) => ({ ...version, baseSalary: "" }))
         }
         showPay={viewerAccess.remuneration}
-      />
-
-      <EmploymentOverviewSections
-        sections={display.sections}
-        renderWidget={renderWidget}
-        valueClassNames={display.valueClassNames}
       />
       </RecordShell>
     </PageShell>
