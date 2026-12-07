@@ -20,6 +20,16 @@ import type {
   AssetLocationOption,
 } from "@/src/modules/assets/data/get-assets";
 import type { RegistrationCategory } from "@/src/modules/assets/data/get-asset-categories";
+import type { CategoryClassificationDefaults } from "@/src/modules/assets/data/get-asset-classifications";
+import {
+  CLASSIFICATION_ASSET_FIELD,
+  CLASSIFICATION_DEFAULT_FIELD,
+  CLASSIFICATION_KINDS,
+  CLASSIFICATION_KIND_LABELS,
+  classificationChoices,
+  type ClassificationKind,
+  type ClassificationOption,
+} from "@/src/modules/assets/lib/asset-classification-lists";
 import {
   attributeInputName,
   type FieldDefinition,
@@ -94,6 +104,8 @@ export function AssetForm({
   canEditCost = true,
   categories = [],
   departments = [],
+  classificationOptions = [],
+  categoryDefaults = {},
 }: {
   asset?: AssetDetail | null;
   locations: AssetLocationOption[];
@@ -105,6 +117,10 @@ export function AssetForm({
   categories?: RegistrationCategory[];
   /** Departments in tree order (full path labels). */
   departments?: Array<{ id: string; label: string }>;
+  /** Usage, mobility and ownership values (phase C); empty = not set up, no selects. */
+  classificationOptions?: ClassificationOption[];
+  /** Each category's preselected values for a new asset. */
+  categoryDefaults?: Record<string, CategoryClassificationDefaults>;
 }) {
   // A new asset is entered for review; a second person approves it, which
   // creates the record (owner decision, 3 Dec 2026).
@@ -118,6 +134,26 @@ export function AssetForm({
     asset?.categoryDefinitionId ?? "",
   );
   const selectedCategory = categories.find((category) => category.id === categoryId) ?? null;
+  const [classification, setClassification] = useState<Record<ClassificationKind, string>>(() => ({
+    USAGE: asset?.usageClassificationId ?? "",
+    MOBILITY: asset?.mobilityClassificationId ?? "",
+    OWNERSHIP: asset?.ownershipClassificationId ?? "",
+  }));
+  const changeCategory = (nextId: string) => {
+    setCategoryId(nextId);
+    // A new asset takes the category's defaults; an existing one keeps its values.
+    if (asset) return;
+    const defaults = categoryDefaults[nextId];
+    if (!defaults) return;
+    setClassification((current) => {
+      const next = { ...current };
+      for (const kind of CLASSIFICATION_KINDS) {
+        const value = defaults[CLASSIFICATION_DEFAULT_FIELD[kind]];
+        if (value && classificationOptions.some((option) => option.id === value && option.isActive)) next[kind] = value;
+      }
+      return next;
+    });
+  };
   const [mode, setMode] = useEntryMode();
   const advancedFields = selectedCategory?.fields.filter((field) => field.entryLevel === "ADVANCED") ?? [];
   const standardFields = selectedCategory?.fields.filter((field) => field.entryLevel !== "ADVANCED") ?? [];
@@ -329,7 +365,7 @@ export function AssetForm({
                   name="categoryDefinitionId"
                   required={!asset || Boolean(asset.categoryDefinitionId)}
                   value={categoryId}
-                  onChange={(event) => setCategoryId(event.target.value)}
+                  onChange={(event) => changeCategory(event.target.value)}
                   className={selectClass}
                 >
                   <option value="" disabled={!asset || Boolean(asset.categoryDefinitionId)}>
@@ -373,6 +409,40 @@ export function AssetForm({
                 </select>
               </label>
             )}
+
+            {CLASSIFICATION_KINDS.map((kind) => {
+              const choices = classificationChoices(classificationOptions, kind, classification[kind]);
+              if (choices.length === 0) return null;
+              const select = (
+                <label className="grid gap-1.5 text-sm" key={kind}>
+                  <span className="font-medium">{CLASSIFICATION_KIND_LABELS[kind]}</span>
+                  <select
+                    name={CLASSIFICATION_ASSET_FIELD[kind]}
+                    value={classification[kind]}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setClassification((current) => ({ ...current, [kind]: value }));
+                    }}
+                    className={selectClass}
+                    data-testid={`asset-classification-${kind}`}
+                  >
+                    <option value="">Not set</option>
+                    {choices.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label}
+                        {option.isActive ? "" : " (retired)"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              );
+              // Usage is part of the Standard form; mobility and ownership are Advanced.
+              return kind === "USAGE" ? select : (
+                <AdvancedOnly mode={mode} key={kind}>
+                  {select}
+                </AdvancedOnly>
+              );
+            })}
 
             {selectedCategory && selectedCategory.fields.length > 0 ? (
               <div className="grid gap-5 md:col-span-2 md:grid-cols-2" data-testid="asset-category-fields">

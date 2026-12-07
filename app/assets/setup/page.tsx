@@ -23,6 +23,7 @@ import {
   AddMemberForm,
   EditCategoryForm,
   ApplyFieldTemplateForm,
+  CategoryDefaultsForm,
   EditFieldForm,
   EditGroupForm,
   EndMemberForm,
@@ -32,6 +33,10 @@ import {
   StarterSetupForm,
 } from "@/src/modules/assets/components/asset-setup-forms";
 import { getAssetSetup, type AssetSetupCategory } from "@/src/modules/assets/data/get-asset-categories";
+import {
+  loadCategoryClassificationDefaults,
+  loadClassificationOptions,
+} from "@/src/modules/assets/data/get-asset-classifications";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { ASSET_FIELD_TYPE_LABELS } from "@/src/modules/assets/lib/asset-fields";
 import {
@@ -72,7 +77,11 @@ export default async function AssetSetupPage({
   const params = await searchParams;
   const view = params.view === "categories" ? "categories" : "groups";
 
-  const setup = await getAssetSetup(access.organizationId);
+  const [setup, classificationOptions, categoryDefaults] = await Promise.all([
+    getAssetSetup(access.organizationId),
+    loadClassificationOptions(access.organizationId),
+    loadCategoryClassificationDefaults(access.organizationId),
+  ]);
   const groupOptions = setup.groups
     .filter((group) => group.isActive)
     .map((group) => ({ id: group.id, label: group.name }));
@@ -219,6 +228,31 @@ export default async function AssetSetupPage({
           <summary className="cursor-pointer text-sm font-medium">Add a field</summary>
           <div className="mt-3">
             <NewFieldForm categoryId={pickedCategory.id} />
+          </div>
+        </details>
+        <details className="rounded-lg border border-border/70 p-3">
+          <summary className="cursor-pointer text-sm font-medium">Defaults for new assets</summary>
+          <div className="mt-3 space-y-2">
+            {classificationOptions.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Set up the usage, mobility and ownership lists first under{" "}
+                <Link href="/assets/setup/lists" className="underline">
+                  Usage and ownership
+                </Link>
+                .
+              </p>
+            ) : (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  Preselected when someone registers an asset in this category. They can still change them.
+                </p>
+                <CategoryDefaultsForm
+                  categoryId={pickedCategory.id}
+                  defaults={categoryDefaults[pickedCategory.id] ?? {}}
+                  options={classificationOptions}
+                />
+              </>
+            )}
           </div>
         </details>
         <details className="rounded-lg border border-border/70 p-3">

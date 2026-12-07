@@ -215,6 +215,7 @@ export const ModelName = {
   AssetGroupMember: 'AssetGroupMember',
   AssetCategoryDefinition: 'AssetCategoryDefinition',
   AssetFieldDefinition: 'AssetFieldDefinition',
+  AssetClassification: 'AssetClassification',
   LocationName: 'LocationName',
   LocationAlias: 'LocationAlias',
   LocationRedirect: 'LocationRedirect',
@@ -2710,6 +2711,9 @@ export const AssetScalarFieldEnum = {
   assetTagKey: 'assetTagKey',
   isHistoricalRecord: 'isHistoricalRecord',
   informationSource: 'informationSource',
+  usageClassificationId: 'usageClassificationId',
+  mobilityClassificationId: 'mobilityClassificationId',
+  ownershipClassificationId: 'ownershipClassificationId',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3694,6 +3698,9 @@ export const AssetCategoryDefinitionScalarFieldEnum = {
   parentId: 'parentId',
   managementGroupId: 'managementGroupId',
   legacyCategory: 'legacyCategory',
+  defaultUsageClassificationId: 'defaultUsageClassificationId',
+  defaultMobilityClassificationId: 'defaultMobilityClassificationId',
+  defaultOwnershipClassificationId: 'defaultOwnershipClassificationId',
   isActive: 'isActive',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
@@ -3721,6 +3728,22 @@ export const AssetFieldDefinitionScalarFieldEnum = {
 } as const
 
 export type AssetFieldDefinitionScalarFieldEnum = (typeof AssetFieldDefinitionScalarFieldEnum)[keyof typeof AssetFieldDefinitionScalarFieldEnum]
+
+
+export const AssetClassificationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  code: 'code',
+  label: 'label',
+  description: 'description',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetClassificationScalarFieldEnum = (typeof AssetClassificationScalarFieldEnum)[keyof typeof AssetClassificationScalarFieldEnum]
 
 
 export const LocationNameScalarFieldEnum = {

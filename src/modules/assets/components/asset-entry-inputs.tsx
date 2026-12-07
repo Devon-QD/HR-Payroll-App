@@ -134,12 +134,15 @@ export function HistoricalDateField({
   defaultDate,
   defaultPrecision,
   allowNotApplicable = false,
+  required = false,
 }: {
-  name: "purchaseDate" | "receivedDate" | "warrantyEndsOn";
+  name: "purchaseDate" | "receivedDate" | "warrantyEndsOn" | "assignedAt";
   label: string;
   defaultDate: string | null | undefined;
   defaultPrecision: string | null | undefined;
   allowNotApplicable?: boolean;
+  /** The date box must be filled whenever the precision needs one. */
+  required?: boolean;
 }) {
   const initial = effectiveDatePrecision(defaultDate, defaultPrecision) ?? "EXACT";
   const [precision, setPrecision] = useState<DatePrecision>(initial);
@@ -163,6 +166,7 @@ export function HistoricalDateField({
             max={precision === "YEAR" ? 2100 : undefined}
             placeholder={precision === "YEAR" ? "e.g. 2019" : undefined}
             value={value}
+            required={required}
             onChange={(event) => setValue(event.target.value)}
           />
         ) : (

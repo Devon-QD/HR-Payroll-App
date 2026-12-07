@@ -65,9 +65,7 @@ export default async function MyAssetDetailPage({
       pairableChildren={[]}
       isSelfService
       detailBasePath="/me/assets"
-      initialSection={
-        initialSection === "lifecycle" ? "profile" : initialSection
-      }
+      initialSection={initialSection}
     />
   );
 }

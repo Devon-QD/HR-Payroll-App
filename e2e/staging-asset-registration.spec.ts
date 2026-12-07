@@ -99,11 +99,14 @@ test("an older asset with a year-only purchase date and unknown cost reads as re
   await row.getByRole("button", { name: "Approve and create" }).click();
   await approver.waitForURL(/\/assets\/c[a-z0-9]+/, { timeout: 30_000 });
   const main = approver.locator("main");
-  // A year-only date is never shown as 1 January, and an unknown cost is never 0.
-  await expect(main.getByText("2019", { exact: true }).first()).toBeVisible();
-  await expect(main.getByText("1 Jan 2019")).toHaveCount(0);
-  await expect(main.getByText("Unknown", { exact: true }).first()).toBeVisible();
   await expect(main.getByText("From an older register · 2019 paper inventory").first()).toBeVisible();
+  // Purchase date and cost are on the Financials tab (phase D).
+  await main.getByTestId("asset-detail-tabs").filter({ visible: true }).first().getByRole("button", { name: /^Financials/ }).click();
+  const financials = main.getByTestId("asset-section-financials").filter({ visible: true }).first();
+  // A year-only date is never shown as 1 January, and an unknown cost is never 0.
+  await expect(financials.getByText("2019", { exact: true }).first()).toBeVisible();
+  await expect(main.getByText("1 Jan 2019")).toHaveCount(0);
+  await expect(financials.getByText("Unknown", { exact: true }).first()).toBeVisible();
   if (SHOTS) await approver.screenshot({ path: `${SHOTS}/asset-historical-record.png`, fullPage: true });
   await approverContext.close();
 });

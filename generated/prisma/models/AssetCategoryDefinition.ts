@@ -43,6 +43,9 @@ export type AssetCategoryDefinitionMinAggregateOutputType = {
   parentId: string | null
   managementGroupId: string | null
   legacyCategory: $Enums.AssetCategory | null
+  defaultUsageClassificationId: string | null
+  defaultMobilityClassificationId: string | null
+  defaultOwnershipClassificationId: string | null
   isActive: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -58,6 +61,9 @@ export type AssetCategoryDefinitionMaxAggregateOutputType = {
   parentId: string | null
   managementGroupId: string | null
   legacyCategory: $Enums.AssetCategory | null
+  defaultUsageClassificationId: string | null
+  defaultMobilityClassificationId: string | null
+  defaultOwnershipClassificationId: string | null
   isActive: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -73,6 +79,9 @@ export type AssetCategoryDefinitionCountAggregateOutputType = {
   parentId: number
   managementGroupId: number
   legacyCategory: number
+  defaultUsageClassificationId: number
+  defaultMobilityClassificationId: number
+  defaultOwnershipClassificationId: number
   isActive: number
   sortOrder: number
   createdAt: number
@@ -98,6 +107,9 @@ export type AssetCategoryDefinitionMinAggregateInputType = {
   parentId?: true
   managementGroupId?: true
   legacyCategory?: true
+  defaultUsageClassificationId?: true
+  defaultMobilityClassificationId?: true
+  defaultOwnershipClassificationId?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -113,6 +125,9 @@ export type AssetCategoryDefinitionMaxAggregateInputType = {
   parentId?: true
   managementGroupId?: true
   legacyCategory?: true
+  defaultUsageClassificationId?: true
+  defaultMobilityClassificationId?: true
+  defaultOwnershipClassificationId?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -128,6 +143,9 @@ export type AssetCategoryDefinitionCountAggregateInputType = {
   parentId?: true
   managementGroupId?: true
   legacyCategory?: true
+  defaultUsageClassificationId?: true
+  defaultMobilityClassificationId?: true
+  defaultOwnershipClassificationId?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -230,6 +248,9 @@ export type AssetCategoryDefinitionGroupByOutputType = {
   parentId: string | null
   managementGroupId: string | null
   legacyCategory: $Enums.AssetCategory | null
+  defaultUsageClassificationId: string | null
+  defaultMobilityClassificationId: string | null
+  defaultOwnershipClassificationId: string | null
   isActive: boolean
   sortOrder: number
   createdAt: Date
@@ -268,10 +289,16 @@ export type AssetCategoryDefinitionWhereInput = {
   parentId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
   managementGroupId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
   legacyCategory?: Prisma.EnumAssetCategoryNullableFilter<"AssetCategoryDefinition"> | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
+  defaultMobilityClassificationId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
+  defaultOwnershipClassificationId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
   isActive?: Prisma.BoolFilter<"AssetCategoryDefinition"> | boolean
   sortOrder?: Prisma.IntFilter<"AssetCategoryDefinition"> | number
   createdAt?: Prisma.DateTimeFilter<"AssetCategoryDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AssetCategoryDefinition"> | Date | string
+  defaultUsageClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
+  defaultMobilityClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
+  defaultOwnershipClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   parent?: Prisma.XOR<Prisma.AssetCategoryDefinitionNullableScalarRelationFilter, Prisma.AssetCategoryDefinitionWhereInput> | null
   children?: Prisma.AssetCategoryDefinitionListRelationFilter
@@ -289,10 +316,16 @@ export type AssetCategoryDefinitionOrderByWithRelationInput = {
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   managementGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
   legacyCategory?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultUsageClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultMobilityClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultOwnershipClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  defaultUsageClassification?: Prisma.AssetClassificationOrderByWithRelationInput
+  defaultMobilityClassification?: Prisma.AssetClassificationOrderByWithRelationInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationOrderByWithRelationInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
   parent?: Prisma.AssetCategoryDefinitionOrderByWithRelationInput
   children?: Prisma.AssetCategoryDefinitionOrderByRelationAggregateInput
@@ -315,10 +348,16 @@ export type AssetCategoryDefinitionWhereUniqueInput = Prisma.AtLeast<{
   parentId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
   managementGroupId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
   legacyCategory?: Prisma.EnumAssetCategoryNullableFilter<"AssetCategoryDefinition"> | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
+  defaultMobilityClassificationId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
+  defaultOwnershipClassificationId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
   isActive?: Prisma.BoolFilter<"AssetCategoryDefinition"> | boolean
   sortOrder?: Prisma.IntFilter<"AssetCategoryDefinition"> | number
   createdAt?: Prisma.DateTimeFilter<"AssetCategoryDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AssetCategoryDefinition"> | Date | string
+  defaultUsageClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
+  defaultMobilityClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
+  defaultOwnershipClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   parent?: Prisma.XOR<Prisma.AssetCategoryDefinitionNullableScalarRelationFilter, Prisma.AssetCategoryDefinitionWhereInput> | null
   children?: Prisma.AssetCategoryDefinitionListRelationFilter
@@ -336,6 +375,9 @@ export type AssetCategoryDefinitionOrderByWithAggregationInput = {
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   managementGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
   legacyCategory?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultUsageClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultMobilityClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultOwnershipClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -359,6 +401,9 @@ export type AssetCategoryDefinitionScalarWhereWithAggregatesInput = {
   parentId?: Prisma.StringNullableWithAggregatesFilter<"AssetCategoryDefinition"> | string | null
   managementGroupId?: Prisma.StringNullableWithAggregatesFilter<"AssetCategoryDefinition"> | string | null
   legacyCategory?: Prisma.EnumAssetCategoryNullableWithAggregatesFilter<"AssetCategoryDefinition"> | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.StringNullableWithAggregatesFilter<"AssetCategoryDefinition"> | string | null
+  defaultMobilityClassificationId?: Prisma.StringNullableWithAggregatesFilter<"AssetCategoryDefinition"> | string | null
+  defaultOwnershipClassificationId?: Prisma.StringNullableWithAggregatesFilter<"AssetCategoryDefinition"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"AssetCategoryDefinition"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"AssetCategoryDefinition"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AssetCategoryDefinition"> | Date | string
@@ -375,6 +420,9 @@ export type AssetCategoryDefinitionCreateInput = {
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageDefaultsInput
+  defaultMobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityDefaultsInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipDefaultsInput
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetCategoryDefinitionsInput
   parent?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutChildrenInput
   children?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutParentInput
@@ -392,6 +440,9 @@ export type AssetCategoryDefinitionUncheckedCreateInput = {
   parentId?: string | null
   managementGroupId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -411,6 +462,9 @@ export type AssetCategoryDefinitionUpdateInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageDefaultsNestedInput
+  defaultMobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityDefaultsNestedInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipDefaultsNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetCategoryDefinitionsNestedInput
   parent?: Prisma.AssetCategoryDefinitionUpdateOneWithoutChildrenNestedInput
   children?: Prisma.AssetCategoryDefinitionUpdateManyWithoutParentNestedInput
@@ -428,6 +482,9 @@ export type AssetCategoryDefinitionUncheckedUpdateInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -446,6 +503,9 @@ export type AssetCategoryDefinitionCreateManyInput = {
   parentId?: string | null
   managementGroupId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -473,6 +533,9 @@ export type AssetCategoryDefinitionUncheckedUpdateManyInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -513,6 +576,9 @@ export type AssetCategoryDefinitionCountOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   managementGroupId?: Prisma.SortOrder
   legacyCategory?: Prisma.SortOrder
+  defaultUsageClassificationId?: Prisma.SortOrder
+  defaultMobilityClassificationId?: Prisma.SortOrder
+  defaultOwnershipClassificationId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -532,6 +598,9 @@ export type AssetCategoryDefinitionMaxOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   managementGroupId?: Prisma.SortOrder
   legacyCategory?: Prisma.SortOrder
+  defaultUsageClassificationId?: Prisma.SortOrder
+  defaultMobilityClassificationId?: Prisma.SortOrder
+  defaultOwnershipClassificationId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -547,6 +616,9 @@ export type AssetCategoryDefinitionMinOrderByAggregateInput = {
   parentId?: Prisma.SortOrder
   managementGroupId?: Prisma.SortOrder
   legacyCategory?: Prisma.SortOrder
+  defaultUsageClassificationId?: Prisma.SortOrder
+  defaultMobilityClassificationId?: Prisma.SortOrder
+  defaultOwnershipClassificationId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -734,6 +806,132 @@ export type AssetCategoryDefinitionUpdateOneRequiredWithoutFieldsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AssetCategoryDefinitionUpdateToOneWithWhereWithoutFieldsInput, Prisma.AssetCategoryDefinitionUpdateWithoutFieldsInput>, Prisma.AssetCategoryDefinitionUncheckedUpdateWithoutFieldsInput>
 }
 
+export type AssetCategoryDefinitionCreateNestedManyWithoutDefaultUsageClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultUsageClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultUsageClassificationInputEnvelope
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+}
+
+export type AssetCategoryDefinitionCreateNestedManyWithoutDefaultMobilityClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultMobilityClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultMobilityClassificationInputEnvelope
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+}
+
+export type AssetCategoryDefinitionCreateNestedManyWithoutDefaultOwnershipClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultOwnershipClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultOwnershipClassificationInputEnvelope
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+}
+
+export type AssetCategoryDefinitionUncheckedCreateNestedManyWithoutDefaultUsageClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultUsageClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultUsageClassificationInputEnvelope
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+}
+
+export type AssetCategoryDefinitionUncheckedCreateNestedManyWithoutDefaultMobilityClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultMobilityClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultMobilityClassificationInputEnvelope
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+}
+
+export type AssetCategoryDefinitionUncheckedCreateNestedManyWithoutDefaultOwnershipClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultOwnershipClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultOwnershipClassificationInputEnvelope
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+}
+
+export type AssetCategoryDefinitionUpdateManyWithoutDefaultUsageClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultUsageClassificationInput[]
+  upsert?: Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultUsageClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultUsageClassificationInputEnvelope
+  set?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  disconnect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  delete?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  update?: Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultUsageClassificationInput[]
+  updateMany?: Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultUsageClassificationInput[]
+  deleteMany?: Prisma.AssetCategoryDefinitionScalarWhereInput | Prisma.AssetCategoryDefinitionScalarWhereInput[]
+}
+
+export type AssetCategoryDefinitionUpdateManyWithoutDefaultMobilityClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultMobilityClassificationInput[]
+  upsert?: Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultMobilityClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultMobilityClassificationInputEnvelope
+  set?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  disconnect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  delete?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  update?: Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultMobilityClassificationInput[]
+  updateMany?: Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultMobilityClassificationInput[]
+  deleteMany?: Prisma.AssetCategoryDefinitionScalarWhereInput | Prisma.AssetCategoryDefinitionScalarWhereInput[]
+}
+
+export type AssetCategoryDefinitionUpdateManyWithoutDefaultOwnershipClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultOwnershipClassificationInput[]
+  upsert?: Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultOwnershipClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultOwnershipClassificationInputEnvelope
+  set?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  disconnect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  delete?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  update?: Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultOwnershipClassificationInput[]
+  updateMany?: Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultOwnershipClassificationInput[]
+  deleteMany?: Prisma.AssetCategoryDefinitionScalarWhereInput | Prisma.AssetCategoryDefinitionScalarWhereInput[]
+}
+
+export type AssetCategoryDefinitionUncheckedUpdateManyWithoutDefaultUsageClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultUsageClassificationInput[]
+  upsert?: Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultUsageClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultUsageClassificationInputEnvelope
+  set?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  disconnect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  delete?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  update?: Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultUsageClassificationInput[]
+  updateMany?: Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultUsageClassificationInput[]
+  deleteMany?: Prisma.AssetCategoryDefinitionScalarWhereInput | Prisma.AssetCategoryDefinitionScalarWhereInput[]
+}
+
+export type AssetCategoryDefinitionUncheckedUpdateManyWithoutDefaultMobilityClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultMobilityClassificationInput[]
+  upsert?: Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultMobilityClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultMobilityClassificationInputEnvelope
+  set?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  disconnect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  delete?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  update?: Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultMobilityClassificationInput[]
+  updateMany?: Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultMobilityClassificationInput[]
+  deleteMany?: Prisma.AssetCategoryDefinitionScalarWhereInput | Prisma.AssetCategoryDefinitionScalarWhereInput[]
+}
+
+export type AssetCategoryDefinitionUncheckedUpdateManyWithoutDefaultOwnershipClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput> | Prisma.AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput[] | Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput[]
+  connectOrCreate?: Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionCreateOrConnectWithoutDefaultOwnershipClassificationInput[]
+  upsert?: Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultOwnershipClassificationInput[]
+  createMany?: Prisma.AssetCategoryDefinitionCreateManyDefaultOwnershipClassificationInputEnvelope
+  set?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  disconnect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  delete?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  connect?: Prisma.AssetCategoryDefinitionWhereUniqueInput | Prisma.AssetCategoryDefinitionWhereUniqueInput[]
+  update?: Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultOwnershipClassificationInput[]
+  updateMany?: Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultOwnershipClassificationInput[]
+  deleteMany?: Prisma.AssetCategoryDefinitionScalarWhereInput | Prisma.AssetCategoryDefinitionScalarWhereInput[]
+}
+
 export type AssetCategoryDefinitionCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -744,6 +942,9 @@ export type AssetCategoryDefinitionCreateWithoutOrganizationInput = {
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageDefaultsInput
+  defaultMobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityDefaultsInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipDefaultsInput
   parent?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutChildrenInput
   children?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutParentInput
   managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutCategoriesInput
@@ -759,6 +960,9 @@ export type AssetCategoryDefinitionUncheckedCreateWithoutOrganizationInput = {
   parentId?: string | null
   managementGroupId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -806,6 +1010,9 @@ export type AssetCategoryDefinitionScalarWhereInput = {
   parentId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
   managementGroupId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
   legacyCategory?: Prisma.EnumAssetCategoryNullableFilter<"AssetCategoryDefinition"> | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
+  defaultMobilityClassificationId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
+  defaultOwnershipClassificationId?: Prisma.StringNullableFilter<"AssetCategoryDefinition"> | string | null
   isActive?: Prisma.BoolFilter<"AssetCategoryDefinition"> | boolean
   sortOrder?: Prisma.IntFilter<"AssetCategoryDefinition"> | number
   createdAt?: Prisma.DateTimeFilter<"AssetCategoryDefinition"> | Date | string
@@ -822,6 +1029,9 @@ export type AssetCategoryDefinitionCreateWithoutAssetsInput = {
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageDefaultsInput
+  defaultMobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityDefaultsInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipDefaultsInput
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetCategoryDefinitionsInput
   parent?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutChildrenInput
   children?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutParentInput
@@ -838,6 +1048,9 @@ export type AssetCategoryDefinitionUncheckedCreateWithoutAssetsInput = {
   parentId?: string | null
   managementGroupId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -872,6 +1085,9 @@ export type AssetCategoryDefinitionUpdateWithoutAssetsInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageDefaultsNestedInput
+  defaultMobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityDefaultsNestedInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipDefaultsNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetCategoryDefinitionsNestedInput
   parent?: Prisma.AssetCategoryDefinitionUpdateOneWithoutChildrenNestedInput
   children?: Prisma.AssetCategoryDefinitionUpdateManyWithoutParentNestedInput
@@ -888,6 +1104,9 @@ export type AssetCategoryDefinitionUncheckedUpdateWithoutAssetsInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -906,6 +1125,9 @@ export type AssetCategoryDefinitionCreateWithoutManagementGroupInput = {
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageDefaultsInput
+  defaultMobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityDefaultsInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipDefaultsInput
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetCategoryDefinitionsInput
   parent?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutChildrenInput
   children?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutParentInput
@@ -921,6 +1143,9 @@ export type AssetCategoryDefinitionUncheckedCreateWithoutManagementGroupInput = 
   description?: string | null
   parentId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -966,6 +1191,9 @@ export type AssetCategoryDefinitionCreateWithoutChildrenInput = {
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageDefaultsInput
+  defaultMobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityDefaultsInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipDefaultsInput
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetCategoryDefinitionsInput
   parent?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutChildrenInput
   managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutCategoriesInput
@@ -982,6 +1210,9 @@ export type AssetCategoryDefinitionUncheckedCreateWithoutChildrenInput = {
   parentId?: string | null
   managementGroupId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1005,6 +1236,9 @@ export type AssetCategoryDefinitionCreateWithoutParentInput = {
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageDefaultsInput
+  defaultMobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityDefaultsInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipDefaultsInput
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetCategoryDefinitionsInput
   children?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutParentInput
   managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutCategoriesInput
@@ -1020,6 +1254,9 @@ export type AssetCategoryDefinitionUncheckedCreateWithoutParentInput = {
   description?: string | null
   managementGroupId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1060,6 +1297,9 @@ export type AssetCategoryDefinitionUpdateWithoutChildrenInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageDefaultsNestedInput
+  defaultMobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityDefaultsNestedInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipDefaultsNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetCategoryDefinitionsNestedInput
   parent?: Prisma.AssetCategoryDefinitionUpdateOneWithoutChildrenNestedInput
   managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutCategoriesNestedInput
@@ -1076,6 +1316,9 @@ export type AssetCategoryDefinitionUncheckedUpdateWithoutChildrenInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1110,6 +1353,9 @@ export type AssetCategoryDefinitionCreateWithoutFieldsInput = {
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageDefaultsInput
+  defaultMobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityDefaultsInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipDefaultsInput
   organization: Prisma.OrganizationCreateNestedOneWithoutAssetCategoryDefinitionsInput
   parent?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutChildrenInput
   children?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutParentInput
@@ -1126,6 +1372,9 @@ export type AssetCategoryDefinitionUncheckedCreateWithoutFieldsInput = {
   parentId?: string | null
   managementGroupId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1160,6 +1409,9 @@ export type AssetCategoryDefinitionUpdateWithoutFieldsInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageDefaultsNestedInput
+  defaultMobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityDefaultsNestedInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipDefaultsNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetCategoryDefinitionsNestedInput
   parent?: Prisma.AssetCategoryDefinitionUpdateOneWithoutChildrenNestedInput
   children?: Prisma.AssetCategoryDefinitionUpdateManyWithoutParentNestedInput
@@ -1176,12 +1428,213 @@ export type AssetCategoryDefinitionUncheckedUpdateWithoutFieldsInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutParentNestedInput
   assets?: Prisma.AssetUncheckedUpdateManyWithoutCategoryDefinitionNestedInput
+}
+
+export type AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  legacyCategory?: $Enums.AssetCategory | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  defaultMobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityDefaultsInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipDefaultsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutAssetCategoryDefinitionsInput
+  parent?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutChildrenInput
+  children?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutParentInput
+  managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutCategoriesInput
+  fields?: Prisma.AssetFieldDefinitionCreateNestedManyWithoutCategoryInput
+  assets?: Prisma.AssetCreateNestedManyWithoutCategoryDefinitionInput
+}
+
+export type AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  parentId?: string | null
+  managementGroupId?: string | null
+  legacyCategory?: $Enums.AssetCategory | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutParentInput
+  fields?: Prisma.AssetFieldDefinitionUncheckedCreateNestedManyWithoutCategoryInput
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutCategoryDefinitionInput
+}
+
+export type AssetCategoryDefinitionCreateOrConnectWithoutDefaultUsageClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput>
+}
+
+export type AssetCategoryDefinitionCreateManyDefaultUsageClassificationInputEnvelope = {
+  data: Prisma.AssetCategoryDefinitionCreateManyDefaultUsageClassificationInput | Prisma.AssetCategoryDefinitionCreateManyDefaultUsageClassificationInput[]
+  skipDuplicates?: boolean
+}
+
+export type AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  legacyCategory?: $Enums.AssetCategory | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageDefaultsInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipDefaultsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutAssetCategoryDefinitionsInput
+  parent?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutChildrenInput
+  children?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutParentInput
+  managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutCategoriesInput
+  fields?: Prisma.AssetFieldDefinitionCreateNestedManyWithoutCategoryInput
+  assets?: Prisma.AssetCreateNestedManyWithoutCategoryDefinitionInput
+}
+
+export type AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  parentId?: string | null
+  managementGroupId?: string | null
+  legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutParentInput
+  fields?: Prisma.AssetFieldDefinitionUncheckedCreateNestedManyWithoutCategoryInput
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutCategoryDefinitionInput
+}
+
+export type AssetCategoryDefinitionCreateOrConnectWithoutDefaultMobilityClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput>
+}
+
+export type AssetCategoryDefinitionCreateManyDefaultMobilityClassificationInputEnvelope = {
+  data: Prisma.AssetCategoryDefinitionCreateManyDefaultMobilityClassificationInput | Prisma.AssetCategoryDefinitionCreateManyDefaultMobilityClassificationInput[]
+  skipDuplicates?: boolean
+}
+
+export type AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  legacyCategory?: $Enums.AssetCategory | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageDefaultsInput
+  defaultMobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityDefaultsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutAssetCategoryDefinitionsInput
+  parent?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutChildrenInput
+  children?: Prisma.AssetCategoryDefinitionCreateNestedManyWithoutParentInput
+  managementGroup?: Prisma.AssetManagementGroupCreateNestedOneWithoutCategoriesInput
+  fields?: Prisma.AssetFieldDefinitionCreateNestedManyWithoutCategoryInput
+  assets?: Prisma.AssetCreateNestedManyWithoutCategoryDefinitionInput
+}
+
+export type AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  parentId?: string | null
+  managementGroupId?: string | null
+  legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.AssetCategoryDefinitionUncheckedCreateNestedManyWithoutParentInput
+  fields?: Prisma.AssetFieldDefinitionUncheckedCreateNestedManyWithoutCategoryInput
+  assets?: Prisma.AssetUncheckedCreateNestedManyWithoutCategoryDefinitionInput
+}
+
+export type AssetCategoryDefinitionCreateOrConnectWithoutDefaultOwnershipClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput>
+}
+
+export type AssetCategoryDefinitionCreateManyDefaultOwnershipClassificationInputEnvelope = {
+  data: Prisma.AssetCategoryDefinitionCreateManyDefaultOwnershipClassificationInput | Prisma.AssetCategoryDefinitionCreateManyDefaultOwnershipClassificationInput[]
+  skipDuplicates?: boolean
+}
+
+export type AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultUsageClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionWhereUniqueInput
+  update: Prisma.XOR<Prisma.AssetCategoryDefinitionUpdateWithoutDefaultUsageClassificationInput, Prisma.AssetCategoryDefinitionUncheckedUpdateWithoutDefaultUsageClassificationInput>
+  create: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultUsageClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultUsageClassificationInput>
+}
+
+export type AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultUsageClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionWhereUniqueInput
+  data: Prisma.XOR<Prisma.AssetCategoryDefinitionUpdateWithoutDefaultUsageClassificationInput, Prisma.AssetCategoryDefinitionUncheckedUpdateWithoutDefaultUsageClassificationInput>
+}
+
+export type AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultUsageClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionScalarWhereInput
+  data: Prisma.XOR<Prisma.AssetCategoryDefinitionUpdateManyMutationInput, Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutDefaultUsageClassificationInput>
+}
+
+export type AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultMobilityClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionWhereUniqueInput
+  update: Prisma.XOR<Prisma.AssetCategoryDefinitionUpdateWithoutDefaultMobilityClassificationInput, Prisma.AssetCategoryDefinitionUncheckedUpdateWithoutDefaultMobilityClassificationInput>
+  create: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultMobilityClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultMobilityClassificationInput>
+}
+
+export type AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultMobilityClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionWhereUniqueInput
+  data: Prisma.XOR<Prisma.AssetCategoryDefinitionUpdateWithoutDefaultMobilityClassificationInput, Prisma.AssetCategoryDefinitionUncheckedUpdateWithoutDefaultMobilityClassificationInput>
+}
+
+export type AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultMobilityClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionScalarWhereInput
+  data: Prisma.XOR<Prisma.AssetCategoryDefinitionUpdateManyMutationInput, Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutDefaultMobilityClassificationInput>
+}
+
+export type AssetCategoryDefinitionUpsertWithWhereUniqueWithoutDefaultOwnershipClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionWhereUniqueInput
+  update: Prisma.XOR<Prisma.AssetCategoryDefinitionUpdateWithoutDefaultOwnershipClassificationInput, Prisma.AssetCategoryDefinitionUncheckedUpdateWithoutDefaultOwnershipClassificationInput>
+  create: Prisma.XOR<Prisma.AssetCategoryDefinitionCreateWithoutDefaultOwnershipClassificationInput, Prisma.AssetCategoryDefinitionUncheckedCreateWithoutDefaultOwnershipClassificationInput>
+}
+
+export type AssetCategoryDefinitionUpdateWithWhereUniqueWithoutDefaultOwnershipClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionWhereUniqueInput
+  data: Prisma.XOR<Prisma.AssetCategoryDefinitionUpdateWithoutDefaultOwnershipClassificationInput, Prisma.AssetCategoryDefinitionUncheckedUpdateWithoutDefaultOwnershipClassificationInput>
+}
+
+export type AssetCategoryDefinitionUpdateManyWithWhereWithoutDefaultOwnershipClassificationInput = {
+  where: Prisma.AssetCategoryDefinitionScalarWhereInput
+  data: Prisma.XOR<Prisma.AssetCategoryDefinitionUpdateManyMutationInput, Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutDefaultOwnershipClassificationInput>
 }
 
 export type AssetCategoryDefinitionCreateManyOrganizationInput = {
@@ -1192,6 +1645,9 @@ export type AssetCategoryDefinitionCreateManyOrganizationInput = {
   parentId?: string | null
   managementGroupId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1208,6 +1664,9 @@ export type AssetCategoryDefinitionUpdateWithoutOrganizationInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageDefaultsNestedInput
+  defaultMobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityDefaultsNestedInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipDefaultsNestedInput
   parent?: Prisma.AssetCategoryDefinitionUpdateOneWithoutChildrenNestedInput
   children?: Prisma.AssetCategoryDefinitionUpdateManyWithoutParentNestedInput
   managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutCategoriesNestedInput
@@ -1223,6 +1682,9 @@ export type AssetCategoryDefinitionUncheckedUpdateWithoutOrganizationInput = {
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1240,6 +1702,9 @@ export type AssetCategoryDefinitionUncheckedUpdateManyWithoutOrganizationInput =
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1254,6 +1719,9 @@ export type AssetCategoryDefinitionCreateManyManagementGroupInput = {
   description?: string | null
   parentId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1270,6 +1738,9 @@ export type AssetCategoryDefinitionUpdateWithoutManagementGroupInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageDefaultsNestedInput
+  defaultMobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityDefaultsNestedInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipDefaultsNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetCategoryDefinitionsNestedInput
   parent?: Prisma.AssetCategoryDefinitionUpdateOneWithoutChildrenNestedInput
   children?: Prisma.AssetCategoryDefinitionUpdateManyWithoutParentNestedInput
@@ -1285,6 +1756,9 @@ export type AssetCategoryDefinitionUncheckedUpdateWithoutManagementGroupInput = 
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1302,6 +1776,9 @@ export type AssetCategoryDefinitionUncheckedUpdateManyWithoutManagementGroupInpu
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1316,6 +1793,9 @@ export type AssetCategoryDefinitionCreateManyParentInput = {
   description?: string | null
   managementGroupId?: string | null
   legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1332,6 +1812,9 @@ export type AssetCategoryDefinitionUpdateWithoutParentInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageDefaultsNestedInput
+  defaultMobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityDefaultsNestedInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipDefaultsNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetCategoryDefinitionsNestedInput
   children?: Prisma.AssetCategoryDefinitionUpdateManyWithoutParentNestedInput
   managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutCategoriesNestedInput
@@ -1347,6 +1830,9 @@ export type AssetCategoryDefinitionUncheckedUpdateWithoutParentInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1364,6 +1850,231 @@ export type AssetCategoryDefinitionUncheckedUpdateManyWithoutParentInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssetCategoryDefinitionCreateManyDefaultUsageClassificationInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  parentId?: string | null
+  managementGroupId?: string | null
+  legacyCategory?: $Enums.AssetCategory | null
+  defaultMobilityClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssetCategoryDefinitionCreateManyDefaultMobilityClassificationInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  parentId?: string | null
+  managementGroupId?: string | null
+  legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultOwnershipClassificationId?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssetCategoryDefinitionCreateManyDefaultOwnershipClassificationInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  parentId?: string | null
+  managementGroupId?: string | null
+  legacyCategory?: $Enums.AssetCategory | null
+  defaultUsageClassificationId?: string | null
+  defaultMobilityClassificationId?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssetCategoryDefinitionUpdateWithoutDefaultUsageClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultMobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityDefaultsNestedInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipDefaultsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetCategoryDefinitionsNestedInput
+  parent?: Prisma.AssetCategoryDefinitionUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.AssetCategoryDefinitionUpdateManyWithoutParentNestedInput
+  managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutCategoriesNestedInput
+  fields?: Prisma.AssetFieldDefinitionUpdateManyWithoutCategoryNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutCategoryDefinitionNestedInput
+}
+
+export type AssetCategoryDefinitionUncheckedUpdateWithoutDefaultUsageClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutParentNestedInput
+  fields?: Prisma.AssetFieldDefinitionUncheckedUpdateManyWithoutCategoryNestedInput
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutCategoryDefinitionNestedInput
+}
+
+export type AssetCategoryDefinitionUncheckedUpdateManyWithoutDefaultUsageClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssetCategoryDefinitionUpdateWithoutDefaultMobilityClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageDefaultsNestedInput
+  defaultOwnershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipDefaultsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetCategoryDefinitionsNestedInput
+  parent?: Prisma.AssetCategoryDefinitionUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.AssetCategoryDefinitionUpdateManyWithoutParentNestedInput
+  managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutCategoriesNestedInput
+  fields?: Prisma.AssetFieldDefinitionUpdateManyWithoutCategoryNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutCategoryDefinitionNestedInput
+}
+
+export type AssetCategoryDefinitionUncheckedUpdateWithoutDefaultMobilityClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutParentNestedInput
+  fields?: Prisma.AssetFieldDefinitionUncheckedUpdateManyWithoutCategoryNestedInput
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutCategoryDefinitionNestedInput
+}
+
+export type AssetCategoryDefinitionUncheckedUpdateManyWithoutDefaultMobilityClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultOwnershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssetCategoryDefinitionUpdateWithoutDefaultOwnershipClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultUsageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageDefaultsNestedInput
+  defaultMobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityDefaultsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetCategoryDefinitionsNestedInput
+  parent?: Prisma.AssetCategoryDefinitionUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.AssetCategoryDefinitionUpdateManyWithoutParentNestedInput
+  managementGroup?: Prisma.AssetManagementGroupUpdateOneWithoutCategoriesNestedInput
+  fields?: Prisma.AssetFieldDefinitionUpdateManyWithoutCategoryNestedInput
+  assets?: Prisma.AssetUpdateManyWithoutCategoryDefinitionNestedInput
+}
+
+export type AssetCategoryDefinitionUncheckedUpdateWithoutDefaultOwnershipClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.AssetCategoryDefinitionUncheckedUpdateManyWithoutParentNestedInput
+  fields?: Prisma.AssetFieldDefinitionUncheckedUpdateManyWithoutCategoryNestedInput
+  assets?: Prisma.AssetUncheckedUpdateManyWithoutCategoryDefinitionNestedInput
+}
+
+export type AssetCategoryDefinitionUncheckedUpdateManyWithoutDefaultOwnershipClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legacyCategory?: Prisma.NullableEnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory | null
+  defaultUsageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultMobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1428,10 +2139,16 @@ export type AssetCategoryDefinitionSelect<ExtArgs extends runtime.Types.Extensio
   parentId?: boolean
   managementGroupId?: boolean
   legacyCategory?: boolean
+  defaultUsageClassificationId?: boolean
+  defaultMobilityClassificationId?: boolean
+  defaultOwnershipClassificationId?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  defaultUsageClassification?: boolean | Prisma.AssetCategoryDefinition$defaultUsageClassificationArgs<ExtArgs>
+  defaultMobilityClassification?: boolean | Prisma.AssetCategoryDefinition$defaultMobilityClassificationArgs<ExtArgs>
+  defaultOwnershipClassification?: boolean | Prisma.AssetCategoryDefinition$defaultOwnershipClassificationArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.AssetCategoryDefinition$parentArgs<ExtArgs>
   children?: boolean | Prisma.AssetCategoryDefinition$childrenArgs<ExtArgs>
@@ -1450,10 +2167,16 @@ export type AssetCategoryDefinitionSelectCreateManyAndReturn<ExtArgs extends run
   parentId?: boolean
   managementGroupId?: boolean
   legacyCategory?: boolean
+  defaultUsageClassificationId?: boolean
+  defaultMobilityClassificationId?: boolean
+  defaultOwnershipClassificationId?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  defaultUsageClassification?: boolean | Prisma.AssetCategoryDefinition$defaultUsageClassificationArgs<ExtArgs>
+  defaultMobilityClassification?: boolean | Prisma.AssetCategoryDefinition$defaultMobilityClassificationArgs<ExtArgs>
+  defaultOwnershipClassification?: boolean | Prisma.AssetCategoryDefinition$defaultOwnershipClassificationArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.AssetCategoryDefinition$parentArgs<ExtArgs>
   managementGroup?: boolean | Prisma.AssetCategoryDefinition$managementGroupArgs<ExtArgs>
@@ -1468,10 +2191,16 @@ export type AssetCategoryDefinitionSelectUpdateManyAndReturn<ExtArgs extends run
   parentId?: boolean
   managementGroupId?: boolean
   legacyCategory?: boolean
+  defaultUsageClassificationId?: boolean
+  defaultMobilityClassificationId?: boolean
+  defaultOwnershipClassificationId?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  defaultUsageClassification?: boolean | Prisma.AssetCategoryDefinition$defaultUsageClassificationArgs<ExtArgs>
+  defaultMobilityClassification?: boolean | Prisma.AssetCategoryDefinition$defaultMobilityClassificationArgs<ExtArgs>
+  defaultOwnershipClassification?: boolean | Prisma.AssetCategoryDefinition$defaultOwnershipClassificationArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.AssetCategoryDefinition$parentArgs<ExtArgs>
   managementGroup?: boolean | Prisma.AssetCategoryDefinition$managementGroupArgs<ExtArgs>
@@ -1486,14 +2215,20 @@ export type AssetCategoryDefinitionSelectScalar = {
   parentId?: boolean
   managementGroupId?: boolean
   legacyCategory?: boolean
+  defaultUsageClassificationId?: boolean
+  defaultMobilityClassificationId?: boolean
+  defaultOwnershipClassificationId?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AssetCategoryDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "parentId" | "managementGroupId" | "legacyCategory" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["assetCategoryDefinition"]>
+export type AssetCategoryDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "parentId" | "managementGroupId" | "legacyCategory" | "defaultUsageClassificationId" | "defaultMobilityClassificationId" | "defaultOwnershipClassificationId" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["assetCategoryDefinition"]>
 export type AssetCategoryDefinitionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  defaultUsageClassification?: boolean | Prisma.AssetCategoryDefinition$defaultUsageClassificationArgs<ExtArgs>
+  defaultMobilityClassification?: boolean | Prisma.AssetCategoryDefinition$defaultMobilityClassificationArgs<ExtArgs>
+  defaultOwnershipClassification?: boolean | Prisma.AssetCategoryDefinition$defaultOwnershipClassificationArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.AssetCategoryDefinition$parentArgs<ExtArgs>
   children?: boolean | Prisma.AssetCategoryDefinition$childrenArgs<ExtArgs>
@@ -1503,11 +2238,17 @@ export type AssetCategoryDefinitionInclude<ExtArgs extends runtime.Types.Extensi
   _count?: boolean | Prisma.AssetCategoryDefinitionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AssetCategoryDefinitionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  defaultUsageClassification?: boolean | Prisma.AssetCategoryDefinition$defaultUsageClassificationArgs<ExtArgs>
+  defaultMobilityClassification?: boolean | Prisma.AssetCategoryDefinition$defaultMobilityClassificationArgs<ExtArgs>
+  defaultOwnershipClassification?: boolean | Prisma.AssetCategoryDefinition$defaultOwnershipClassificationArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.AssetCategoryDefinition$parentArgs<ExtArgs>
   managementGroup?: boolean | Prisma.AssetCategoryDefinition$managementGroupArgs<ExtArgs>
 }
 export type AssetCategoryDefinitionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  defaultUsageClassification?: boolean | Prisma.AssetCategoryDefinition$defaultUsageClassificationArgs<ExtArgs>
+  defaultMobilityClassification?: boolean | Prisma.AssetCategoryDefinition$defaultMobilityClassificationArgs<ExtArgs>
+  defaultOwnershipClassification?: boolean | Prisma.AssetCategoryDefinition$defaultOwnershipClassificationArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.AssetCategoryDefinition$parentArgs<ExtArgs>
   managementGroup?: boolean | Prisma.AssetCategoryDefinition$managementGroupArgs<ExtArgs>
@@ -1516,6 +2257,9 @@ export type AssetCategoryDefinitionIncludeUpdateManyAndReturn<ExtArgs extends ru
 export type $AssetCategoryDefinitionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AssetCategoryDefinition"
   objects: {
+    defaultUsageClassification: Prisma.$AssetClassificationPayload<ExtArgs> | null
+    defaultMobilityClassification: Prisma.$AssetClassificationPayload<ExtArgs> | null
+    defaultOwnershipClassification: Prisma.$AssetClassificationPayload<ExtArgs> | null
     organization: Prisma.$OrganizationPayload<ExtArgs>
     parent: Prisma.$AssetCategoryDefinitionPayload<ExtArgs> | null
     children: Prisma.$AssetCategoryDefinitionPayload<ExtArgs>[]
@@ -1540,6 +2284,12 @@ export type $AssetCategoryDefinitionPayload<ExtArgs extends runtime.Types.Extens
      * categories existed belong to the definition with their legacy category.
      */
     legacyCategory: $Enums.AssetCategory | null
+    /**
+     * Classification preselected on a new asset in this category (phase C).
+     */
+    defaultUsageClassificationId: string | null
+    defaultMobilityClassificationId: string | null
+    defaultOwnershipClassificationId: string | null
     isActive: boolean
     sortOrder: number
     createdAt: Date
@@ -1938,6 +2688,9 @@ readonly fields: AssetCategoryDefinitionFieldRefs;
  */
 export interface Prisma__AssetCategoryDefinitionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  defaultUsageClassification<T extends Prisma.AssetCategoryDefinition$defaultUsageClassificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetCategoryDefinition$defaultUsageClassificationArgs<ExtArgs>>): Prisma.Prisma__AssetClassificationClient<runtime.Types.Result.GetResult<Prisma.$AssetClassificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  defaultMobilityClassification<T extends Prisma.AssetCategoryDefinition$defaultMobilityClassificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetCategoryDefinition$defaultMobilityClassificationArgs<ExtArgs>>): Prisma.Prisma__AssetClassificationClient<runtime.Types.Result.GetResult<Prisma.$AssetClassificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  defaultOwnershipClassification<T extends Prisma.AssetCategoryDefinition$defaultOwnershipClassificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetCategoryDefinition$defaultOwnershipClassificationArgs<ExtArgs>>): Prisma.Prisma__AssetClassificationClient<runtime.Types.Result.GetResult<Prisma.$AssetClassificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   parent<T extends Prisma.AssetCategoryDefinition$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetCategoryDefinition$parentArgs<ExtArgs>>): Prisma.Prisma__AssetCategoryDefinitionClient<runtime.Types.Result.GetResult<Prisma.$AssetCategoryDefinitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   children<T extends Prisma.AssetCategoryDefinition$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetCategoryDefinition$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetCategoryDefinitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1981,6 +2734,9 @@ export interface AssetCategoryDefinitionFieldRefs {
   readonly parentId: Prisma.FieldRef<"AssetCategoryDefinition", 'String'>
   readonly managementGroupId: Prisma.FieldRef<"AssetCategoryDefinition", 'String'>
   readonly legacyCategory: Prisma.FieldRef<"AssetCategoryDefinition", 'AssetCategory'>
+  readonly defaultUsageClassificationId: Prisma.FieldRef<"AssetCategoryDefinition", 'String'>
+  readonly defaultMobilityClassificationId: Prisma.FieldRef<"AssetCategoryDefinition", 'String'>
+  readonly defaultOwnershipClassificationId: Prisma.FieldRef<"AssetCategoryDefinition", 'String'>
   readonly isActive: Prisma.FieldRef<"AssetCategoryDefinition", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"AssetCategoryDefinition", 'Int'>
   readonly createdAt: Prisma.FieldRef<"AssetCategoryDefinition", 'DateTime'>
@@ -2383,6 +3139,63 @@ export type AssetCategoryDefinitionDeleteManyArgs<ExtArgs extends runtime.Types.
    * Limit how many AssetCategoryDefinitions to delete.
    */
   limit?: number
+}
+
+/**
+ * AssetCategoryDefinition.defaultUsageClassification
+ */
+export type AssetCategoryDefinition$defaultUsageClassificationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetClassification
+   */
+  select?: Prisma.AssetClassificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetClassification
+   */
+  omit?: Prisma.AssetClassificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetClassificationInclude<ExtArgs> | null
+  where?: Prisma.AssetClassificationWhereInput
+}
+
+/**
+ * AssetCategoryDefinition.defaultMobilityClassification
+ */
+export type AssetCategoryDefinition$defaultMobilityClassificationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetClassification
+   */
+  select?: Prisma.AssetClassificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetClassification
+   */
+  omit?: Prisma.AssetClassificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetClassificationInclude<ExtArgs> | null
+  where?: Prisma.AssetClassificationWhereInput
+}
+
+/**
+ * AssetCategoryDefinition.defaultOwnershipClassification
+ */
+export type AssetCategoryDefinition$defaultOwnershipClassificationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetClassification
+   */
+  select?: Prisma.AssetClassificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetClassification
+   */
+  omit?: Prisma.AssetClassificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetClassificationInclude<ExtArgs> | null
+  where?: Prisma.AssetClassificationWhereInput
 }
 
 /**

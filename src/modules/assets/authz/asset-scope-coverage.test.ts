@@ -29,6 +29,10 @@ const ALLOWED_UNSCOPED: Record<string, string> = {
     "Location administration (organisation-wide manage_locations): retire checks and merge counts.",
   "src/modules/assets/data/find-identifier-matches.ts":
     "Duplicate serial/tag check across the organisation (a duplicate anywhere counts); assets outside the caller's view scope are reported without number, id or name.",
+  "src/modules/assets/data/get-asset-classifications.ts":
+    "Usage counts per classification value on the setup page (organisation-wide configure_categories only).",
+  "src/modules/assets/data/get-asset-overview.ts":
+    "Loads the asset through the scoped getAssetById first; verification lines are read by that asset's id.",
   "src/modules/assets/data/get-asset-preview.ts":
     "Loads the asset through the scoped getAssetById first; the extra read is by that asset's id.",
   "src/modules/assets/data/get-employee-assigned-assets.ts":

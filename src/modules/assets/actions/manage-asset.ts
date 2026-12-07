@@ -7,6 +7,11 @@ import { Prisma } from "@/generated/prisma/client";
 import { assetIdentifierConflictMessage } from "@/src/modules/assets/lib/asset-identifier-conflict";
 
 import { prisma } from "@/lib/prisma";
+import {
+  CLASSIFICATION_ASSET_FIELD,
+  CLASSIFICATION_KINDS,
+  type ClassificationKind,
+} from "@/src/modules/assets/lib/asset-classification-lists";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
   ConcurrentChangeError,
@@ -42,6 +47,7 @@ import {
   type AssetDisposalStatus,
 } from "@/src/modules/assets/lib/asset-loan";
 import { listChildAssets } from "@/src/modules/assets/lib/asset-kit";
+import { todayIsoDate } from "@/src/lib/today";
 import {
   normalizeCost,
   normalizeHistoricalDate,
@@ -102,6 +108,35 @@ function parseRequiredDate(
     return { ok: false, message: `Enter a valid ${key} (YYYY-MM-DD).` };
   }
   return { ok: true, value: parsed };
+}
+
+/**
+ * When custody began (phase C). An exact date is the assignment date, as
+ * before. A month, year, estimate or "unknown" is a historical entry: the
+ * assignment is recorded today and the approximate start is kept beside it,
+ * so days held are never worked out from a guess.
+ */
+function resolveCustodyStart(formData: FormData):
+  | { ok: true; assignedAt: Date; originalAssignedOn: Date | null; originalAssignedPrecision: DatePrecision | null }
+  | { ok: false; message: string } {
+  const precision = nullableText(formData, "assignedAtPrecision");
+  if (!precision || precision === "EXACT") {
+    const exact = parseRequiredDate(formData, "assignedAt");
+    if (!exact.ok) return { ok: false, message: "Enter the date this asset was assigned." };
+    return { ok: true, assignedAt: exact.value, originalAssignedOn: null, originalAssignedPrecision: null };
+  }
+  if (precision === "NOT_APPLICABLE") return { ok: false, message: "Choose how certain the assignment date is." };
+  const normalized = normalizeHistoricalDate("Assigned on", nullableText(formData, "assignedAt"), precision);
+  if (!normalized.ok) return normalized;
+  const recordedOn = new Date(`${todayIsoDate()}T00:00:00.000Z`);
+  const original = normalized.value.date ? new Date(`${normalized.value.date}T00:00:00.000Z`) : null;
+  if (original && original > recordedOn) return { ok: false, message: "The assignment date cannot be in the future." };
+  return {
+    ok: true,
+    assignedAt: recordedOn,
+    originalAssignedOn: original,
+    originalAssignedPrecision: normalized.value.precision,
+  };
 }
 
 function toDateOnlyIso(value: Date): string {
@@ -244,6 +279,41 @@ async function resolveResponsibleDepartment(
   return found > 0
     ? { ok: true, departmentId: chosen }
     : { ok: false, message: "Choose a responsible department from the list." };
+}
+
+type ClassificationColumns = Partial<
+  Record<"usageClassificationId" | "mobilityClassificationId" | "ownershipClassificationId", string | null>
+>;
+
+/**
+ * Usage, mobility and ownership from the form (phase C). A field missing from
+ * the form (lists not set up, an old draft) leaves the asset as it is. A
+ * chosen value must belong to the organisation, be of the right kind and be
+ * active, or already be on the asset (a retired value may stay).
+ */
+async function resolveClassifications(
+  organizationId: string,
+  formData: FormData,
+  existing: ClassificationColumns | null,
+): Promise<{ ok: true; values: ClassificationColumns } | { ok: false; message: string }> {
+  const values: ClassificationColumns = {};
+  const wanted: Array<{ id: string; kind: ClassificationKind }> = [];
+  for (const kind of CLASSIFICATION_KINDS) {
+    const field = CLASSIFICATION_ASSET_FIELD[kind];
+    if (!formData.has(field)) continue;
+    const chosen = textValue(formData, field) || null;
+    values[field] = chosen;
+    if (chosen && chosen !== existing?.[field]) wanted.push({ id: chosen, kind });
+  }
+  if (wanted.length === 0) return { ok: true, values };
+  const found = await prisma.assetClassification.findMany({
+    where: { organizationId, isActive: true, id: { in: wanted.map((row) => row.id) } },
+    select: { id: true, kind: true },
+  });
+  const ok = wanted.every((row) => found.some((match) => match.id === row.id && match.kind === row.kind));
+  return ok
+    ? { ok: true, values }
+    : { ok: false, message: "Choose usage, mobility and ownership from the lists." };
 }
 
 const KIT_OUT_OF_SCOPE_MESSAGE =
@@ -661,6 +731,8 @@ export async function createAsset(
   validation.values.category = resolved.category;
   const department = await resolveResponsibleDepartment(organizationId, formData, null);
   if (!department.ok) return { status: "error", message: department.message };
+  const classification = await resolveClassifications(organizationId, formData, null);
+  if (!classification.ok) return { status: "error", message: classification.message };
   const facts = {
     category: resolved.category,
     locationId: validation.values.locationId ?? null,
@@ -690,6 +762,7 @@ export async function createAsset(
           ...validation.values,
           categoryDefinitionId: resolved.categoryDefinitionId,
           responsibleDepartmentId: department.departmentId,
+          ...classification.values,
           ...(resolved.attributes !== undefined ? { attributes: resolved.attributes } : {}),
           // Create as stock unless status already ASSIGNED — assignment is a separate action.
           assignedEmployeeId: null,
@@ -788,6 +861,9 @@ export async function updateAsset(
       categoryDefinitionId: true,
       attributes: true,
       responsibleDepartmentId: true,
+      usageClassificationId: true,
+      mobilityClassificationId: true,
+      ownershipClassificationId: true,
     },
   });
 
@@ -811,6 +887,8 @@ export async function updateAsset(
     existing.responsibleDepartmentId,
   );
   if (!department.ok) return { status: "error", message: department.message };
+  const classification = await resolveClassifications(organizationId, formData, existing);
+  if (!classification.ok) return { status: "error", message: classification.message };
 
   // Rule 5: moving an asset to another category, location or department
   // needs edit on both sides, so nobody can move an asset into (or out of)
@@ -849,6 +927,7 @@ export async function updateAsset(
     ...(keepCost ? {} : { purchaseCost, currencyCode, purchaseCostCertainty }),
     categoryDefinitionId: resolved.categoryDefinitionId,
     responsibleDepartmentId: department.departmentId,
+    ...classification.values,
     ...(resolved.attributes !== undefined ? { attributes: resolved.attributes } : {}),
     status: nextStatus,
     assignedEmployeeId: existing.assignedEmployeeId,
@@ -933,11 +1012,9 @@ export async function assignAsset(
   const notes = nullableText(formData, "notes");
   const conditionAtIssue =
     parseAssetCondition(textValue(formData, "conditionAtIssue")) ?? undefined;
-  const assignedAtResult = parseRequiredDate(formData, "assignedAt");
-  if (!assignedAtResult.ok) {
-    return { status: "error", message: "Enter the date this asset was assigned." };
-  }
-  const assignedAt = assignedAtResult.value;
+  const start = resolveCustodyStart(formData);
+  if (!start.ok) return { status: "error", message: start.message };
+  const { assignedAt, originalAssignedOn, originalAssignedPrecision } = start;
 
   const expectedReturnAtRaw = nullableText(formData, "expectedReturnAt");
   const expectedReturnAt = parseOptionalDate(expectedReturnAtRaw);
@@ -1173,6 +1250,8 @@ export async function assignAsset(
             locationId: assigneeKind === "location" ? locationId : null,
             assignmentType: effectiveType,
             assignedAt,
+            originalAssignedOn,
+            originalAssignedPrecision,
             expectedReturnAt,
             notes:
               target.id === assetId

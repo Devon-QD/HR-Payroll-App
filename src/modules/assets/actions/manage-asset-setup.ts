@@ -24,6 +24,16 @@ import {
 } from "@/src/modules/assets/lib/asset-fields";
 import { findFieldTemplate, templateFieldsToAdd } from "@/src/modules/assets/lib/asset-field-templates";
 import {
+  CLASSIFICATION_CODE_PATTERN,
+  CLASSIFICATION_DEFAULT_FIELD,
+  CLASSIFICATION_KINDS,
+  CLASSIFICATION_KIND_LABELS,
+  STARTER_CLASSIFICATIONS,
+  classificationCodeFromLabel,
+  isClassificationKind,
+  missingStarterClassifications,
+} from "@/src/modules/assets/lib/asset-classification-lists";
+import {
   STARTER_CATEGORIES,
   STARTER_GROUPS,
   isAssetGroupMemberRole,
@@ -658,4 +668,180 @@ export async function applyAssetFieldTemplate(
       skipped ? `; ${skipped} ${skipped === 1 ? "was" : "were"} already there` : ""
     }.`,
   );
+}
+
+// ── Classification lists (phase C) ────────────────────────────────────────
+
+const LISTS_PATH = "/assets/setup/lists";
+
+const listsDone = (message: string): AssetSetupFormState => {
+  revalidatePath(LISTS_PATH);
+  return done(message);
+};
+
+/** Adds the suggested usage, mobility and ownership values that are missing. Never changes one that exists. */
+export async function addStarterClassifications(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const added = await prisma.$transaction(async (tx) => {
+    const existing = await tx.assetClassification.findMany({
+      where: { organizationId: actor.organizationId },
+      select: { kind: true, code: true },
+    });
+    const missing = missingStarterClassifications(existing);
+    if (missing.length === 0) return 0;
+    await tx.assetClassification.createMany({
+      data: missing.map((row) => ({
+        organizationId: actor.organizationId,
+        kind: row.kind,
+        code: row.code,
+        label: row.label,
+        description: row.description,
+        sortOrder: STARTER_CLASSIFICATIONS.indexOf(row),
+      })),
+    });
+    await audit(tx, actor, formData, {
+      action: "ASSET_CLASSIFICATIONS_STARTER_ADDED",
+      entityType: "Organization",
+      entityId: actor.organizationId,
+      description: `Added ${missing.length} suggested usage, mobility and ownership values.`,
+      newValues: { values: missing.map((row) => `${row.kind}:${row.code}`) },
+    });
+    return missing.length;
+  });
+  return listsDone(added === 0 ? "Every suggested value is already there." : `Added ${added} suggested value${added === 1 ? "" : "s"}.`);
+}
+
+export async function createClassification(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const kind = text(formData, "kind");
+  const label = text(formData, "label");
+  const description = text(formData, "description") || null;
+  if (!isClassificationKind(kind)) return fail("Choose a list.");
+  if (label.length < 2 || label.length > 80) return fail("Enter a name (2 to 80 characters).");
+  const code = text(formData, "code").toUpperCase() || classificationCodeFromLabel(label);
+  if (!CLASSIFICATION_CODE_PATTERN.test(code)) {
+    return fail("Code: capital letters, digits or underscores, starting with a letter (40 at most).");
+  }
+  try {
+    await prisma.$transaction(async (tx) => {
+      const last = await tx.assetClassification.aggregate({
+        where: { organizationId: actor.organizationId, kind },
+        _max: { sortOrder: true },
+      });
+      const created = await tx.assetClassification.create({
+        data: {
+          organizationId: actor.organizationId,
+          kind,
+          code,
+          label,
+          description,
+          sortOrder: (last._max.sortOrder ?? -1) + 1,
+        },
+      });
+      await audit(tx, actor, formData, {
+        action: "ASSET_CLASSIFICATION_CREATED",
+        entityType: "AssetClassification",
+        entityId: created.id,
+        description: `Added ${CLASSIFICATION_KIND_LABELS[kind].toLowerCase()} value ${label}.`,
+        newValues: { kind, code, label, description },
+      });
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) return fail("That list already has a value with this code.");
+    throw error;
+  }
+  return listsDone(`${label} added.`);
+}
+
+/** Rename, describe, reorder or retire. The code and list are fixed, so assets keep their meaning. */
+export async function updateClassification(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const id = text(formData, "id");
+  const label = text(formData, "label");
+  const description = text(formData, "description") || null;
+  const isActive = checked(formData, "isActive");
+  const sortOrder = Number.parseInt(text(formData, "sortOrder") || "0", 10);
+  if (label.length < 2 || label.length > 80) return fail("Enter a name (2 to 80 characters).");
+  const existing = await prisma.assetClassification.findFirst({
+    where: { id, organizationId: actor.organizationId },
+    select: { label: true, description: true, isActive: true, sortOrder: true },
+  });
+  if (!existing) return fail("That value was not found.");
+  await prisma.$transaction(async (tx) => {
+    await tx.assetClassification.update({
+      where: { id },
+      data: { label, description, isActive, sortOrder: Number.isFinite(sortOrder) ? sortOrder : existing.sortOrder },
+    });
+    await audit(tx, actor, formData, {
+      action: "ASSET_CLASSIFICATION_UPDATED",
+      entityType: "AssetClassification",
+      entityId: id,
+      description: `Updated classification value ${label}.`,
+      oldValues: existing,
+      newValues: { label, description, isActive, sortOrder },
+    });
+  });
+  return listsDone(isActive ? "Saved." : "Retired. Assets that have it keep it; it is no longer offered.");
+}
+
+/** A category's preselected usage, mobility and ownership for new assets. */
+export async function setCategoryClassificationDefaults(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const id = text(formData, "categoryDefinitionId");
+  const category = await prisma.assetCategoryDefinition.findFirst({
+    where: { id, organizationId: actor.organizationId },
+    select: {
+      name: true,
+      defaultUsageClassificationId: true,
+      defaultMobilityClassificationId: true,
+      defaultOwnershipClassificationId: true,
+    },
+  });
+  if (!category) return fail("That category was not found.");
+  const options = await prisma.assetClassification.findMany({
+    where: { organizationId: actor.organizationId },
+    select: { id: true, kind: true, isActive: true },
+  });
+  const data: Record<string, string | null> = {};
+  for (const kind of CLASSIFICATION_KINDS) {
+    const field = CLASSIFICATION_DEFAULT_FIELD[kind];
+    const chosen = text(formData, field) || null;
+    if (chosen && chosen !== category[field]) {
+      const option = options.find((row) => row.id === chosen);
+      if (!option || option.kind !== kind || !option.isActive) return fail(`Choose a listed ${CLASSIFICATION_KIND_LABELS[kind].toLowerCase()}.`);
+    }
+    data[field] = chosen;
+  }
+  await prisma.$transaction(async (tx) => {
+    await tx.assetCategoryDefinition.update({ where: { id }, data });
+    await audit(tx, actor, formData, {
+      action: "ASSET_CATEGORY_DEFAULTS_UPDATED",
+      entityType: "AssetCategoryDefinition",
+      entityId: id,
+      description: `Updated the defaults for new assets in ${category.name}.`,
+      oldValues: {
+        defaultUsageClassificationId: category.defaultUsageClassificationId,
+        defaultMobilityClassificationId: category.defaultMobilityClassificationId,
+        defaultOwnershipClassificationId: category.defaultOwnershipClassificationId,
+      },
+      newValues: data,
+    });
+  });
+  return done("Defaults saved. They apply to new assets; existing assets are not changed.");
 }

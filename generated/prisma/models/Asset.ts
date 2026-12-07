@@ -71,6 +71,9 @@ export type AssetMinAggregateOutputType = {
   assetTagKey: string | null
   isHistoricalRecord: boolean | null
   informationSource: string | null
+  usageClassificationId: string | null
+  mobilityClassificationId: string | null
+  ownershipClassificationId: string | null
   archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -113,6 +116,9 @@ export type AssetMaxAggregateOutputType = {
   assetTagKey: string | null
   isHistoricalRecord: boolean | null
   informationSource: string | null
+  usageClassificationId: string | null
+  mobilityClassificationId: string | null
+  ownershipClassificationId: string | null
   archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -156,6 +162,9 @@ export type AssetCountAggregateOutputType = {
   assetTagKey: number
   isHistoricalRecord: number
   informationSource: number
+  usageClassificationId: number
+  mobilityClassificationId: number
+  ownershipClassificationId: number
   archivedAt: number
   createdAt: number
   updatedAt: number
@@ -208,6 +217,9 @@ export type AssetMinAggregateInputType = {
   assetTagKey?: true
   isHistoricalRecord?: true
   informationSource?: true
+  usageClassificationId?: true
+  mobilityClassificationId?: true
+  ownershipClassificationId?: true
   archivedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -250,6 +262,9 @@ export type AssetMaxAggregateInputType = {
   assetTagKey?: true
   isHistoricalRecord?: true
   informationSource?: true
+  usageClassificationId?: true
+  mobilityClassificationId?: true
+  ownershipClassificationId?: true
   archivedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -293,6 +308,9 @@ export type AssetCountAggregateInputType = {
   assetTagKey?: true
   isHistoricalRecord?: true
   informationSource?: true
+  usageClassificationId?: true
+  mobilityClassificationId?: true
+  ownershipClassificationId?: true
   archivedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -423,6 +441,9 @@ export type AssetGroupByOutputType = {
   assetTagKey: string | null
   isHistoricalRecord: boolean
   informationSource: string | null
+  usageClassificationId: string | null
+  mobilityClassificationId: string | null
+  ownershipClassificationId: string | null
   archivedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -489,6 +510,9 @@ export type AssetWhereInput = {
   assetTagKey?: Prisma.StringNullableFilter<"Asset"> | string | null
   isHistoricalRecord?: Prisma.BoolFilter<"Asset"> | boolean
   informationSource?: Prisma.StringNullableFilter<"Asset"> | string | null
+  usageClassificationId?: Prisma.StringNullableFilter<"Asset"> | string | null
+  mobilityClassificationId?: Prisma.StringNullableFilter<"Asset"> | string | null
+  ownershipClassificationId?: Prisma.StringNullableFilter<"Asset"> | string | null
   archivedAt?: Prisma.DateTimeNullableFilter<"Asset"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
@@ -503,6 +527,9 @@ export type AssetWhereInput = {
   verificationLines?: Prisma.AssetVerificationLineListRelationFilter
   categoryDefinition?: Prisma.XOR<Prisma.AssetCategoryDefinitionNullableScalarRelationFilter, Prisma.AssetCategoryDefinitionWhereInput> | null
   responsibleDepartment?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  usageClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
+  mobilityClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
+  ownershipClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
 }
 
 export type AssetOrderByWithRelationInput = {
@@ -543,6 +570,9 @@ export type AssetOrderByWithRelationInput = {
   assetTagKey?: Prisma.SortOrderInput | Prisma.SortOrder
   isHistoricalRecord?: Prisma.SortOrder
   informationSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  usageClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  mobilityClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownershipClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -557,6 +587,9 @@ export type AssetOrderByWithRelationInput = {
   verificationLines?: Prisma.AssetVerificationLineOrderByRelationAggregateInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionOrderByWithRelationInput
   responsibleDepartment?: Prisma.DepartmentOrderByWithRelationInput
+  usageClassification?: Prisma.AssetClassificationOrderByWithRelationInput
+  mobilityClassification?: Prisma.AssetClassificationOrderByWithRelationInput
+  ownershipClassification?: Prisma.AssetClassificationOrderByWithRelationInput
 }
 
 export type AssetWhereUniqueInput = Prisma.AtLeast<{
@@ -604,6 +637,9 @@ export type AssetWhereUniqueInput = Prisma.AtLeast<{
   assetTagKey?: Prisma.StringNullableFilter<"Asset"> | string | null
   isHistoricalRecord?: Prisma.BoolFilter<"Asset"> | boolean
   informationSource?: Prisma.StringNullableFilter<"Asset"> | string | null
+  usageClassificationId?: Prisma.StringNullableFilter<"Asset"> | string | null
+  mobilityClassificationId?: Prisma.StringNullableFilter<"Asset"> | string | null
+  ownershipClassificationId?: Prisma.StringNullableFilter<"Asset"> | string | null
   archivedAt?: Prisma.DateTimeNullableFilter<"Asset"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
@@ -618,6 +654,9 @@ export type AssetWhereUniqueInput = Prisma.AtLeast<{
   verificationLines?: Prisma.AssetVerificationLineListRelationFilter
   categoryDefinition?: Prisma.XOR<Prisma.AssetCategoryDefinitionNullableScalarRelationFilter, Prisma.AssetCategoryDefinitionWhereInput> | null
   responsibleDepartment?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  usageClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
+  mobilityClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
+  ownershipClassification?: Prisma.XOR<Prisma.AssetClassificationNullableScalarRelationFilter, Prisma.AssetClassificationWhereInput> | null
 }, "id" | "organizationId_assetNumber" | "organizationId_serialNumber" | "organizationId_serialNumberKey" | "organizationId_assetTagKey">
 
 export type AssetOrderByWithAggregationInput = {
@@ -658,6 +697,9 @@ export type AssetOrderByWithAggregationInput = {
   assetTagKey?: Prisma.SortOrderInput | Prisma.SortOrder
   isHistoricalRecord?: Prisma.SortOrder
   informationSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  usageClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  mobilityClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownershipClassificationId?: Prisma.SortOrderInput | Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -709,6 +751,9 @@ export type AssetScalarWhereWithAggregatesInput = {
   assetTagKey?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
   isHistoricalRecord?: Prisma.BoolWithAggregatesFilter<"Asset"> | boolean
   informationSource?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  usageClassificationId?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  mobilityClassificationId?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
+  ownershipClassificationId?: Prisma.StringNullableWithAggregatesFilter<"Asset"> | string | null
   archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Asset"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Asset"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Asset"> | Date | string
@@ -760,6 +805,9 @@ export type AssetCreateInput = {
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateInput = {
@@ -800,6 +848,9 @@ export type AssetUncheckedCreateInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -856,6 +907,9 @@ export type AssetUpdateInput = {
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateInput = {
@@ -896,6 +950,9 @@ export type AssetUncheckedUpdateInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -944,6 +1001,9 @@ export type AssetCreateManyInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1024,6 +1084,9 @@ export type AssetUncheckedUpdateManyInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1102,6 +1165,9 @@ export type AssetCountOrderByAggregateInput = {
   assetTagKey?: Prisma.SortOrder
   isHistoricalRecord?: Prisma.SortOrder
   informationSource?: Prisma.SortOrder
+  usageClassificationId?: Prisma.SortOrder
+  mobilityClassificationId?: Prisma.SortOrder
+  ownershipClassificationId?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1148,6 +1214,9 @@ export type AssetMaxOrderByAggregateInput = {
   assetTagKey?: Prisma.SortOrder
   isHistoricalRecord?: Prisma.SortOrder
   informationSource?: Prisma.SortOrder
+  usageClassificationId?: Prisma.SortOrder
+  mobilityClassificationId?: Prisma.SortOrder
+  ownershipClassificationId?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1190,6 +1259,9 @@ export type AssetMinOrderByAggregateInput = {
   assetTagKey?: Prisma.SortOrder
   isHistoricalRecord?: Prisma.SortOrder
   informationSource?: Prisma.SortOrder
+  usageClassificationId?: Prisma.SortOrder
+  mobilityClassificationId?: Prisma.SortOrder
+  ownershipClassificationId?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1544,6 +1616,132 @@ export type AssetUncheckedUpdateManyWithoutCategoryDefinitionNestedInput = {
   deleteMany?: Prisma.AssetScalarWhereInput | Prisma.AssetScalarWhereInput[]
 }
 
+export type AssetCreateNestedManyWithoutUsageClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutUsageClassificationInput, Prisma.AssetUncheckedCreateWithoutUsageClassificationInput> | Prisma.AssetCreateWithoutUsageClassificationInput[] | Prisma.AssetUncheckedCreateWithoutUsageClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutUsageClassificationInput | Prisma.AssetCreateOrConnectWithoutUsageClassificationInput[]
+  createMany?: Prisma.AssetCreateManyUsageClassificationInputEnvelope
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+}
+
+export type AssetCreateNestedManyWithoutMobilityClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutMobilityClassificationInput, Prisma.AssetUncheckedCreateWithoutMobilityClassificationInput> | Prisma.AssetCreateWithoutMobilityClassificationInput[] | Prisma.AssetUncheckedCreateWithoutMobilityClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutMobilityClassificationInput | Prisma.AssetCreateOrConnectWithoutMobilityClassificationInput[]
+  createMany?: Prisma.AssetCreateManyMobilityClassificationInputEnvelope
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+}
+
+export type AssetCreateNestedManyWithoutOwnershipClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutOwnershipClassificationInput, Prisma.AssetUncheckedCreateWithoutOwnershipClassificationInput> | Prisma.AssetCreateWithoutOwnershipClassificationInput[] | Prisma.AssetUncheckedCreateWithoutOwnershipClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutOwnershipClassificationInput | Prisma.AssetCreateOrConnectWithoutOwnershipClassificationInput[]
+  createMany?: Prisma.AssetCreateManyOwnershipClassificationInputEnvelope
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+}
+
+export type AssetUncheckedCreateNestedManyWithoutUsageClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutUsageClassificationInput, Prisma.AssetUncheckedCreateWithoutUsageClassificationInput> | Prisma.AssetCreateWithoutUsageClassificationInput[] | Prisma.AssetUncheckedCreateWithoutUsageClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutUsageClassificationInput | Prisma.AssetCreateOrConnectWithoutUsageClassificationInput[]
+  createMany?: Prisma.AssetCreateManyUsageClassificationInputEnvelope
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+}
+
+export type AssetUncheckedCreateNestedManyWithoutMobilityClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutMobilityClassificationInput, Prisma.AssetUncheckedCreateWithoutMobilityClassificationInput> | Prisma.AssetCreateWithoutMobilityClassificationInput[] | Prisma.AssetUncheckedCreateWithoutMobilityClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutMobilityClassificationInput | Prisma.AssetCreateOrConnectWithoutMobilityClassificationInput[]
+  createMany?: Prisma.AssetCreateManyMobilityClassificationInputEnvelope
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+}
+
+export type AssetUncheckedCreateNestedManyWithoutOwnershipClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutOwnershipClassificationInput, Prisma.AssetUncheckedCreateWithoutOwnershipClassificationInput> | Prisma.AssetCreateWithoutOwnershipClassificationInput[] | Prisma.AssetUncheckedCreateWithoutOwnershipClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutOwnershipClassificationInput | Prisma.AssetCreateOrConnectWithoutOwnershipClassificationInput[]
+  createMany?: Prisma.AssetCreateManyOwnershipClassificationInputEnvelope
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+}
+
+export type AssetUpdateManyWithoutUsageClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutUsageClassificationInput, Prisma.AssetUncheckedCreateWithoutUsageClassificationInput> | Prisma.AssetCreateWithoutUsageClassificationInput[] | Prisma.AssetUncheckedCreateWithoutUsageClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutUsageClassificationInput | Prisma.AssetCreateOrConnectWithoutUsageClassificationInput[]
+  upsert?: Prisma.AssetUpsertWithWhereUniqueWithoutUsageClassificationInput | Prisma.AssetUpsertWithWhereUniqueWithoutUsageClassificationInput[]
+  createMany?: Prisma.AssetCreateManyUsageClassificationInputEnvelope
+  set?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  disconnect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  delete?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  update?: Prisma.AssetUpdateWithWhereUniqueWithoutUsageClassificationInput | Prisma.AssetUpdateWithWhereUniqueWithoutUsageClassificationInput[]
+  updateMany?: Prisma.AssetUpdateManyWithWhereWithoutUsageClassificationInput | Prisma.AssetUpdateManyWithWhereWithoutUsageClassificationInput[]
+  deleteMany?: Prisma.AssetScalarWhereInput | Prisma.AssetScalarWhereInput[]
+}
+
+export type AssetUpdateManyWithoutMobilityClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutMobilityClassificationInput, Prisma.AssetUncheckedCreateWithoutMobilityClassificationInput> | Prisma.AssetCreateWithoutMobilityClassificationInput[] | Prisma.AssetUncheckedCreateWithoutMobilityClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutMobilityClassificationInput | Prisma.AssetCreateOrConnectWithoutMobilityClassificationInput[]
+  upsert?: Prisma.AssetUpsertWithWhereUniqueWithoutMobilityClassificationInput | Prisma.AssetUpsertWithWhereUniqueWithoutMobilityClassificationInput[]
+  createMany?: Prisma.AssetCreateManyMobilityClassificationInputEnvelope
+  set?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  disconnect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  delete?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  update?: Prisma.AssetUpdateWithWhereUniqueWithoutMobilityClassificationInput | Prisma.AssetUpdateWithWhereUniqueWithoutMobilityClassificationInput[]
+  updateMany?: Prisma.AssetUpdateManyWithWhereWithoutMobilityClassificationInput | Prisma.AssetUpdateManyWithWhereWithoutMobilityClassificationInput[]
+  deleteMany?: Prisma.AssetScalarWhereInput | Prisma.AssetScalarWhereInput[]
+}
+
+export type AssetUpdateManyWithoutOwnershipClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutOwnershipClassificationInput, Prisma.AssetUncheckedCreateWithoutOwnershipClassificationInput> | Prisma.AssetCreateWithoutOwnershipClassificationInput[] | Prisma.AssetUncheckedCreateWithoutOwnershipClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutOwnershipClassificationInput | Prisma.AssetCreateOrConnectWithoutOwnershipClassificationInput[]
+  upsert?: Prisma.AssetUpsertWithWhereUniqueWithoutOwnershipClassificationInput | Prisma.AssetUpsertWithWhereUniqueWithoutOwnershipClassificationInput[]
+  createMany?: Prisma.AssetCreateManyOwnershipClassificationInputEnvelope
+  set?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  disconnect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  delete?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  update?: Prisma.AssetUpdateWithWhereUniqueWithoutOwnershipClassificationInput | Prisma.AssetUpdateWithWhereUniqueWithoutOwnershipClassificationInput[]
+  updateMany?: Prisma.AssetUpdateManyWithWhereWithoutOwnershipClassificationInput | Prisma.AssetUpdateManyWithWhereWithoutOwnershipClassificationInput[]
+  deleteMany?: Prisma.AssetScalarWhereInput | Prisma.AssetScalarWhereInput[]
+}
+
+export type AssetUncheckedUpdateManyWithoutUsageClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutUsageClassificationInput, Prisma.AssetUncheckedCreateWithoutUsageClassificationInput> | Prisma.AssetCreateWithoutUsageClassificationInput[] | Prisma.AssetUncheckedCreateWithoutUsageClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutUsageClassificationInput | Prisma.AssetCreateOrConnectWithoutUsageClassificationInput[]
+  upsert?: Prisma.AssetUpsertWithWhereUniqueWithoutUsageClassificationInput | Prisma.AssetUpsertWithWhereUniqueWithoutUsageClassificationInput[]
+  createMany?: Prisma.AssetCreateManyUsageClassificationInputEnvelope
+  set?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  disconnect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  delete?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  update?: Prisma.AssetUpdateWithWhereUniqueWithoutUsageClassificationInput | Prisma.AssetUpdateWithWhereUniqueWithoutUsageClassificationInput[]
+  updateMany?: Prisma.AssetUpdateManyWithWhereWithoutUsageClassificationInput | Prisma.AssetUpdateManyWithWhereWithoutUsageClassificationInput[]
+  deleteMany?: Prisma.AssetScalarWhereInput | Prisma.AssetScalarWhereInput[]
+}
+
+export type AssetUncheckedUpdateManyWithoutMobilityClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutMobilityClassificationInput, Prisma.AssetUncheckedCreateWithoutMobilityClassificationInput> | Prisma.AssetCreateWithoutMobilityClassificationInput[] | Prisma.AssetUncheckedCreateWithoutMobilityClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutMobilityClassificationInput | Prisma.AssetCreateOrConnectWithoutMobilityClassificationInput[]
+  upsert?: Prisma.AssetUpsertWithWhereUniqueWithoutMobilityClassificationInput | Prisma.AssetUpsertWithWhereUniqueWithoutMobilityClassificationInput[]
+  createMany?: Prisma.AssetCreateManyMobilityClassificationInputEnvelope
+  set?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  disconnect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  delete?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  update?: Prisma.AssetUpdateWithWhereUniqueWithoutMobilityClassificationInput | Prisma.AssetUpdateWithWhereUniqueWithoutMobilityClassificationInput[]
+  updateMany?: Prisma.AssetUpdateManyWithWhereWithoutMobilityClassificationInput | Prisma.AssetUpdateManyWithWhereWithoutMobilityClassificationInput[]
+  deleteMany?: Prisma.AssetScalarWhereInput | Prisma.AssetScalarWhereInput[]
+}
+
+export type AssetUncheckedUpdateManyWithoutOwnershipClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetCreateWithoutOwnershipClassificationInput, Prisma.AssetUncheckedCreateWithoutOwnershipClassificationInput> | Prisma.AssetCreateWithoutOwnershipClassificationInput[] | Prisma.AssetUncheckedCreateWithoutOwnershipClassificationInput[]
+  connectOrCreate?: Prisma.AssetCreateOrConnectWithoutOwnershipClassificationInput | Prisma.AssetCreateOrConnectWithoutOwnershipClassificationInput[]
+  upsert?: Prisma.AssetUpsertWithWhereUniqueWithoutOwnershipClassificationInput | Prisma.AssetUpsertWithWhereUniqueWithoutOwnershipClassificationInput[]
+  createMany?: Prisma.AssetCreateManyOwnershipClassificationInputEnvelope
+  set?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  disconnect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  delete?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  connect?: Prisma.AssetWhereUniqueInput | Prisma.AssetWhereUniqueInput[]
+  update?: Prisma.AssetUpdateWithWhereUniqueWithoutOwnershipClassificationInput | Prisma.AssetUpdateWithWhereUniqueWithoutOwnershipClassificationInput[]
+  updateMany?: Prisma.AssetUpdateManyWithWhereWithoutOwnershipClassificationInput | Prisma.AssetUpdateManyWithWhereWithoutOwnershipClassificationInput[]
+  deleteMany?: Prisma.AssetScalarWhereInput | Prisma.AssetScalarWhereInput[]
+}
+
 export type AssetCreateWithoutOrganizationInput = {
   id?: string
   assetNumber: string
@@ -1589,6 +1787,9 @@ export type AssetCreateWithoutOrganizationInput = {
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutOrganizationInput = {
@@ -1628,6 +1829,9 @@ export type AssetUncheckedCreateWithoutOrganizationInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1705,6 +1909,9 @@ export type AssetScalarWhereInput = {
   assetTagKey?: Prisma.StringNullableFilter<"Asset"> | string | null
   isHistoricalRecord?: Prisma.BoolFilter<"Asset"> | boolean
   informationSource?: Prisma.StringNullableFilter<"Asset"> | string | null
+  usageClassificationId?: Prisma.StringNullableFilter<"Asset"> | string | null
+  mobilityClassificationId?: Prisma.StringNullableFilter<"Asset"> | string | null
+  ownershipClassificationId?: Prisma.StringNullableFilter<"Asset"> | string | null
   archivedAt?: Prisma.DateTimeNullableFilter<"Asset"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Asset"> | Date | string
@@ -1755,6 +1962,9 @@ export type AssetCreateWithoutLocationInput = {
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutLocationInput = {
@@ -1794,6 +2004,9 @@ export type AssetUncheckedCreateWithoutLocationInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1875,6 +2088,9 @@ export type AssetCreateWithoutResponsibleDepartmentInput = {
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssetInput
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutResponsibleDepartmentInput = {
@@ -1914,6 +2130,9 @@ export type AssetUncheckedCreateWithoutResponsibleDepartmentInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1995,6 +2214,9 @@ export type AssetCreateWithoutAssignedEmployeeInput = {
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutAssignedEmployeeInput = {
@@ -2034,6 +2256,9 @@ export type AssetUncheckedCreateWithoutAssignedEmployeeInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2115,6 +2340,9 @@ export type AssetCreateWithoutChildAssetsInput = {
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutChildAssetsInput = {
@@ -2155,6 +2383,9 @@ export type AssetUncheckedCreateWithoutChildAssetsInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2214,6 +2445,9 @@ export type AssetCreateWithoutParentAssetInput = {
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutParentAssetInput = {
@@ -2253,6 +2487,9 @@ export type AssetUncheckedCreateWithoutParentAssetInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2329,6 +2566,9 @@ export type AssetUpdateWithoutChildAssetsInput = {
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutChildAssetsInput = {
@@ -2369,6 +2609,9 @@ export type AssetUncheckedUpdateWithoutChildAssetsInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2439,6 +2682,9 @@ export type AssetCreateWithoutAssignmentsInput = {
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutAssignmentsInput = {
@@ -2479,6 +2725,9 @@ export type AssetUncheckedCreateWithoutAssignmentsInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2549,6 +2798,9 @@ export type AssetUpdateWithoutAssignmentsInput = {
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutAssignmentsInput = {
@@ -2589,6 +2841,9 @@ export type AssetUncheckedUpdateWithoutAssignmentsInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2643,6 +2898,9 @@ export type AssetCreateWithoutEssReportsInput = {
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutEssReportsInput = {
@@ -2683,6 +2941,9 @@ export type AssetUncheckedCreateWithoutEssReportsInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2753,6 +3014,9 @@ export type AssetUpdateWithoutEssReportsInput = {
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutEssReportsInput = {
@@ -2793,6 +3057,9 @@ export type AssetUncheckedUpdateWithoutEssReportsInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2847,6 +3114,9 @@ export type AssetCreateWithoutDocumentsInput = {
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutDocumentsInput = {
@@ -2887,6 +3157,9 @@ export type AssetUncheckedCreateWithoutDocumentsInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2957,6 +3230,9 @@ export type AssetUpdateWithoutDocumentsInput = {
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutDocumentsInput = {
@@ -2997,6 +3273,9 @@ export type AssetUncheckedUpdateWithoutDocumentsInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3051,6 +3330,9 @@ export type AssetCreateWithoutVerificationLinesInput = {
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssetInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutVerificationLinesInput = {
@@ -3091,6 +3373,9 @@ export type AssetUncheckedCreateWithoutVerificationLinesInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3161,6 +3446,9 @@ export type AssetUpdateWithoutVerificationLinesInput = {
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutVerificationLinesInput = {
@@ -3201,6 +3489,9 @@ export type AssetUncheckedUpdateWithoutVerificationLinesInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3255,6 +3546,9 @@ export type AssetCreateWithoutCategoryDefinitionInput = {
   essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssetInput
   verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
   responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
 }
 
 export type AssetUncheckedCreateWithoutCategoryDefinitionInput = {
@@ -3294,6 +3588,9 @@ export type AssetUncheckedCreateWithoutCategoryDefinitionInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3328,6 +3625,384 @@ export type AssetUpdateWithWhereUniqueWithoutCategoryDefinitionInput = {
 export type AssetUpdateManyWithWhereWithoutCategoryDefinitionInput = {
   where: Prisma.AssetScalarWhereInput
   data: Prisma.XOR<Prisma.AssetUpdateManyMutationInput, Prisma.AssetUncheckedUpdateManyWithoutCategoryDefinitionInput>
+}
+
+export type AssetCreateWithoutUsageClassificationInput = {
+  id?: string
+  assetNumber: string
+  assetTag?: string | null
+  category?: $Enums.AssetCategory
+  assetType?: $Enums.AssetType
+  manufacturer?: string | null
+  modelName?: string | null
+  computerName?: string | null
+  serialNumber?: string | null
+  description?: string | null
+  status?: $Enums.AssetStatus
+  condition?: $Enums.AssetCondition
+  purchaseDate?: Date | string | null
+  receivedDate?: Date | string | null
+  purchaseCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  warrantyEndsOn?: Date | string | null
+  supplierName?: string | null
+  supplierRef?: string | null
+  notes?: string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAssetsInput
+  assignedEmployee?: Prisma.EmployeeCreateNestedOneWithoutAssignedAssetsInput
+  location?: Prisma.LocationCreateNestedOneWithoutAssetsInput
+  parentAsset?: Prisma.AssetCreateNestedOneWithoutChildAssetsInput
+  childAssets?: Prisma.AssetCreateNestedManyWithoutParentAssetInput
+  assignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssetInput
+  documents?: Prisma.AssetDocumentCreateNestedManyWithoutAssetInput
+  essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssetInput
+  verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
+  categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
+}
+
+export type AssetUncheckedCreateWithoutUsageClassificationInput = {
+  id?: string
+  organizationId: string
+  assetNumber: string
+  assetTag?: string | null
+  category?: $Enums.AssetCategory
+  assetType?: $Enums.AssetType
+  manufacturer?: string | null
+  modelName?: string | null
+  computerName?: string | null
+  serialNumber?: string | null
+  description?: string | null
+  status?: $Enums.AssetStatus
+  condition?: $Enums.AssetCondition
+  purchaseDate?: Date | string | null
+  receivedDate?: Date | string | null
+  purchaseCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  warrantyEndsOn?: Date | string | null
+  supplierName?: string | null
+  supplierRef?: string | null
+  notes?: string | null
+  assignedEmployeeId?: string | null
+  locationId?: string | null
+  parentAssetId?: string | null
+  categoryDefinitionId?: string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  childAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutParentAssetInput
+  assignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssetInput
+  documents?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutAssetInput
+  essReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutAssetInput
+  verificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutAssetInput
+}
+
+export type AssetCreateOrConnectWithoutUsageClassificationInput = {
+  where: Prisma.AssetWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetCreateWithoutUsageClassificationInput, Prisma.AssetUncheckedCreateWithoutUsageClassificationInput>
+}
+
+export type AssetCreateManyUsageClassificationInputEnvelope = {
+  data: Prisma.AssetCreateManyUsageClassificationInput | Prisma.AssetCreateManyUsageClassificationInput[]
+  skipDuplicates?: boolean
+}
+
+export type AssetCreateWithoutMobilityClassificationInput = {
+  id?: string
+  assetNumber: string
+  assetTag?: string | null
+  category?: $Enums.AssetCategory
+  assetType?: $Enums.AssetType
+  manufacturer?: string | null
+  modelName?: string | null
+  computerName?: string | null
+  serialNumber?: string | null
+  description?: string | null
+  status?: $Enums.AssetStatus
+  condition?: $Enums.AssetCondition
+  purchaseDate?: Date | string | null
+  receivedDate?: Date | string | null
+  purchaseCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  warrantyEndsOn?: Date | string | null
+  supplierName?: string | null
+  supplierRef?: string | null
+  notes?: string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAssetsInput
+  assignedEmployee?: Prisma.EmployeeCreateNestedOneWithoutAssignedAssetsInput
+  location?: Prisma.LocationCreateNestedOneWithoutAssetsInput
+  parentAsset?: Prisma.AssetCreateNestedOneWithoutChildAssetsInput
+  childAssets?: Prisma.AssetCreateNestedManyWithoutParentAssetInput
+  assignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssetInput
+  documents?: Prisma.AssetDocumentCreateNestedManyWithoutAssetInput
+  essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssetInput
+  verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
+  categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  ownershipClassification?: Prisma.AssetClassificationCreateNestedOneWithoutOwnershipAssetsInput
+}
+
+export type AssetUncheckedCreateWithoutMobilityClassificationInput = {
+  id?: string
+  organizationId: string
+  assetNumber: string
+  assetTag?: string | null
+  category?: $Enums.AssetCategory
+  assetType?: $Enums.AssetType
+  manufacturer?: string | null
+  modelName?: string | null
+  computerName?: string | null
+  serialNumber?: string | null
+  description?: string | null
+  status?: $Enums.AssetStatus
+  condition?: $Enums.AssetCondition
+  purchaseDate?: Date | string | null
+  receivedDate?: Date | string | null
+  purchaseCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  warrantyEndsOn?: Date | string | null
+  supplierName?: string | null
+  supplierRef?: string | null
+  notes?: string | null
+  assignedEmployeeId?: string | null
+  locationId?: string | null
+  parentAssetId?: string | null
+  categoryDefinitionId?: string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
+  usageClassificationId?: string | null
+  ownershipClassificationId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  childAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutParentAssetInput
+  assignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssetInput
+  documents?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutAssetInput
+  essReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutAssetInput
+  verificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutAssetInput
+}
+
+export type AssetCreateOrConnectWithoutMobilityClassificationInput = {
+  where: Prisma.AssetWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetCreateWithoutMobilityClassificationInput, Prisma.AssetUncheckedCreateWithoutMobilityClassificationInput>
+}
+
+export type AssetCreateManyMobilityClassificationInputEnvelope = {
+  data: Prisma.AssetCreateManyMobilityClassificationInput | Prisma.AssetCreateManyMobilityClassificationInput[]
+  skipDuplicates?: boolean
+}
+
+export type AssetCreateWithoutOwnershipClassificationInput = {
+  id?: string
+  assetNumber: string
+  assetTag?: string | null
+  category?: $Enums.AssetCategory
+  assetType?: $Enums.AssetType
+  manufacturer?: string | null
+  modelName?: string | null
+  computerName?: string | null
+  serialNumber?: string | null
+  description?: string | null
+  status?: $Enums.AssetStatus
+  condition?: $Enums.AssetCondition
+  purchaseDate?: Date | string | null
+  receivedDate?: Date | string | null
+  purchaseCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  warrantyEndsOn?: Date | string | null
+  supplierName?: string | null
+  supplierRef?: string | null
+  notes?: string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAssetsInput
+  assignedEmployee?: Prisma.EmployeeCreateNestedOneWithoutAssignedAssetsInput
+  location?: Prisma.LocationCreateNestedOneWithoutAssetsInput
+  parentAsset?: Prisma.AssetCreateNestedOneWithoutChildAssetsInput
+  childAssets?: Prisma.AssetCreateNestedManyWithoutParentAssetInput
+  assignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssetInput
+  documents?: Prisma.AssetDocumentCreateNestedManyWithoutAssetInput
+  essReports?: Prisma.AssetEssReportCreateNestedManyWithoutAssetInput
+  verificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutAssetInput
+  categoryDefinition?: Prisma.AssetCategoryDefinitionCreateNestedOneWithoutAssetsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleForAssetsInput
+  usageClassification?: Prisma.AssetClassificationCreateNestedOneWithoutUsageAssetsInput
+  mobilityClassification?: Prisma.AssetClassificationCreateNestedOneWithoutMobilityAssetsInput
+}
+
+export type AssetUncheckedCreateWithoutOwnershipClassificationInput = {
+  id?: string
+  organizationId: string
+  assetNumber: string
+  assetTag?: string | null
+  category?: $Enums.AssetCategory
+  assetType?: $Enums.AssetType
+  manufacturer?: string | null
+  modelName?: string | null
+  computerName?: string | null
+  serialNumber?: string | null
+  description?: string | null
+  status?: $Enums.AssetStatus
+  condition?: $Enums.AssetCondition
+  purchaseDate?: Date | string | null
+  receivedDate?: Date | string | null
+  purchaseCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  warrantyEndsOn?: Date | string | null
+  supplierName?: string | null
+  supplierRef?: string | null
+  notes?: string | null
+  assignedEmployeeId?: string | null
+  locationId?: string | null
+  parentAssetId?: string | null
+  categoryDefinitionId?: string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  childAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutParentAssetInput
+  assignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssetInput
+  documents?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutAssetInput
+  essReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutAssetInput
+  verificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutAssetInput
+}
+
+export type AssetCreateOrConnectWithoutOwnershipClassificationInput = {
+  where: Prisma.AssetWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetCreateWithoutOwnershipClassificationInput, Prisma.AssetUncheckedCreateWithoutOwnershipClassificationInput>
+}
+
+export type AssetCreateManyOwnershipClassificationInputEnvelope = {
+  data: Prisma.AssetCreateManyOwnershipClassificationInput | Prisma.AssetCreateManyOwnershipClassificationInput[]
+  skipDuplicates?: boolean
+}
+
+export type AssetUpsertWithWhereUniqueWithoutUsageClassificationInput = {
+  where: Prisma.AssetWhereUniqueInput
+  update: Prisma.XOR<Prisma.AssetUpdateWithoutUsageClassificationInput, Prisma.AssetUncheckedUpdateWithoutUsageClassificationInput>
+  create: Prisma.XOR<Prisma.AssetCreateWithoutUsageClassificationInput, Prisma.AssetUncheckedCreateWithoutUsageClassificationInput>
+}
+
+export type AssetUpdateWithWhereUniqueWithoutUsageClassificationInput = {
+  where: Prisma.AssetWhereUniqueInput
+  data: Prisma.XOR<Prisma.AssetUpdateWithoutUsageClassificationInput, Prisma.AssetUncheckedUpdateWithoutUsageClassificationInput>
+}
+
+export type AssetUpdateManyWithWhereWithoutUsageClassificationInput = {
+  where: Prisma.AssetScalarWhereInput
+  data: Prisma.XOR<Prisma.AssetUpdateManyMutationInput, Prisma.AssetUncheckedUpdateManyWithoutUsageClassificationInput>
+}
+
+export type AssetUpsertWithWhereUniqueWithoutMobilityClassificationInput = {
+  where: Prisma.AssetWhereUniqueInput
+  update: Prisma.XOR<Prisma.AssetUpdateWithoutMobilityClassificationInput, Prisma.AssetUncheckedUpdateWithoutMobilityClassificationInput>
+  create: Prisma.XOR<Prisma.AssetCreateWithoutMobilityClassificationInput, Prisma.AssetUncheckedCreateWithoutMobilityClassificationInput>
+}
+
+export type AssetUpdateWithWhereUniqueWithoutMobilityClassificationInput = {
+  where: Prisma.AssetWhereUniqueInput
+  data: Prisma.XOR<Prisma.AssetUpdateWithoutMobilityClassificationInput, Prisma.AssetUncheckedUpdateWithoutMobilityClassificationInput>
+}
+
+export type AssetUpdateManyWithWhereWithoutMobilityClassificationInput = {
+  where: Prisma.AssetScalarWhereInput
+  data: Prisma.XOR<Prisma.AssetUpdateManyMutationInput, Prisma.AssetUncheckedUpdateManyWithoutMobilityClassificationInput>
+}
+
+export type AssetUpsertWithWhereUniqueWithoutOwnershipClassificationInput = {
+  where: Prisma.AssetWhereUniqueInput
+  update: Prisma.XOR<Prisma.AssetUpdateWithoutOwnershipClassificationInput, Prisma.AssetUncheckedUpdateWithoutOwnershipClassificationInput>
+  create: Prisma.XOR<Prisma.AssetCreateWithoutOwnershipClassificationInput, Prisma.AssetUncheckedCreateWithoutOwnershipClassificationInput>
+}
+
+export type AssetUpdateWithWhereUniqueWithoutOwnershipClassificationInput = {
+  where: Prisma.AssetWhereUniqueInput
+  data: Prisma.XOR<Prisma.AssetUpdateWithoutOwnershipClassificationInput, Prisma.AssetUncheckedUpdateWithoutOwnershipClassificationInput>
+}
+
+export type AssetUpdateManyWithWhereWithoutOwnershipClassificationInput = {
+  where: Prisma.AssetScalarWhereInput
+  data: Prisma.XOR<Prisma.AssetUpdateManyMutationInput, Prisma.AssetUncheckedUpdateManyWithoutOwnershipClassificationInput>
 }
 
 export type AssetCreateManyOrganizationInput = {
@@ -3367,6 +4042,9 @@ export type AssetCreateManyOrganizationInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3417,6 +4095,9 @@ export type AssetUpdateWithoutOrganizationInput = {
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutOrganizationInput = {
@@ -3456,6 +4137,9 @@ export type AssetUncheckedUpdateWithoutOrganizationInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3503,6 +4187,9 @@ export type AssetUncheckedUpdateManyWithoutOrganizationInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3545,6 +4232,9 @@ export type AssetCreateManyLocationInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3595,6 +4285,9 @@ export type AssetUpdateWithoutLocationInput = {
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutLocationInput = {
@@ -3634,6 +4327,9 @@ export type AssetUncheckedUpdateWithoutLocationInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3681,6 +4377,9 @@ export type AssetUncheckedUpdateManyWithoutLocationInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3723,6 +4422,9 @@ export type AssetCreateManyResponsibleDepartmentInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3773,6 +4475,9 @@ export type AssetUpdateWithoutResponsibleDepartmentInput = {
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssetNestedInput
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutResponsibleDepartmentInput = {
@@ -3812,6 +4517,9 @@ export type AssetUncheckedUpdateWithoutResponsibleDepartmentInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3859,6 +4567,9 @@ export type AssetUncheckedUpdateManyWithoutResponsibleDepartmentInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3901,6 +4612,9 @@ export type AssetCreateManyAssignedEmployeeInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3951,6 +4665,9 @@ export type AssetUpdateWithoutAssignedEmployeeInput = {
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutAssignedEmployeeInput = {
@@ -3990,6 +4707,9 @@ export type AssetUncheckedUpdateWithoutAssignedEmployeeInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4037,6 +4757,9 @@ export type AssetUncheckedUpdateManyWithoutAssignedEmployeeInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4079,6 +4802,9 @@ export type AssetCreateManyParentAssetInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4129,6 +4855,9 @@ export type AssetUpdateWithoutParentAssetInput = {
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutParentAssetInput = {
@@ -4168,6 +4897,9 @@ export type AssetUncheckedUpdateWithoutParentAssetInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4215,6 +4947,9 @@ export type AssetUncheckedUpdateManyWithoutParentAssetInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4257,6 +4992,9 @@ export type AssetCreateManyCategoryDefinitionInput = {
   assetTagKey?: string | null
   isHistoricalRecord?: boolean
   informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4307,6 +5045,9 @@ export type AssetUpdateWithoutCategoryDefinitionInput = {
   essReports?: Prisma.AssetEssReportUpdateManyWithoutAssetNestedInput
   verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
   responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
 }
 
 export type AssetUncheckedUpdateWithoutCategoryDefinitionInput = {
@@ -4346,6 +5087,9 @@ export type AssetUncheckedUpdateWithoutCategoryDefinitionInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4393,6 +5137,579 @@ export type AssetUncheckedUpdateManyWithoutCategoryDefinitionInput = {
   assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
   informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssetCreateManyUsageClassificationInput = {
+  id?: string
+  organizationId: string
+  assetNumber: string
+  assetTag?: string | null
+  category?: $Enums.AssetCategory
+  assetType?: $Enums.AssetType
+  manufacturer?: string | null
+  modelName?: string | null
+  computerName?: string | null
+  serialNumber?: string | null
+  description?: string | null
+  status?: $Enums.AssetStatus
+  condition?: $Enums.AssetCondition
+  purchaseDate?: Date | string | null
+  receivedDate?: Date | string | null
+  purchaseCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  warrantyEndsOn?: Date | string | null
+  supplierName?: string | null
+  supplierRef?: string | null
+  notes?: string | null
+  assignedEmployeeId?: string | null
+  locationId?: string | null
+  parentAssetId?: string | null
+  categoryDefinitionId?: string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
+  mobilityClassificationId?: string | null
+  ownershipClassificationId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssetCreateManyMobilityClassificationInput = {
+  id?: string
+  organizationId: string
+  assetNumber: string
+  assetTag?: string | null
+  category?: $Enums.AssetCategory
+  assetType?: $Enums.AssetType
+  manufacturer?: string | null
+  modelName?: string | null
+  computerName?: string | null
+  serialNumber?: string | null
+  description?: string | null
+  status?: $Enums.AssetStatus
+  condition?: $Enums.AssetCondition
+  purchaseDate?: Date | string | null
+  receivedDate?: Date | string | null
+  purchaseCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  warrantyEndsOn?: Date | string | null
+  supplierName?: string | null
+  supplierRef?: string | null
+  notes?: string | null
+  assignedEmployeeId?: string | null
+  locationId?: string | null
+  parentAssetId?: string | null
+  categoryDefinitionId?: string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
+  usageClassificationId?: string | null
+  ownershipClassificationId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssetCreateManyOwnershipClassificationInput = {
+  id?: string
+  organizationId: string
+  assetNumber: string
+  assetTag?: string | null
+  category?: $Enums.AssetCategory
+  assetType?: $Enums.AssetType
+  manufacturer?: string | null
+  modelName?: string | null
+  computerName?: string | null
+  serialNumber?: string | null
+  description?: string | null
+  status?: $Enums.AssetStatus
+  condition?: $Enums.AssetCondition
+  purchaseDate?: Date | string | null
+  receivedDate?: Date | string | null
+  purchaseCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: string
+  warrantyEndsOn?: Date | string | null
+  supplierName?: string | null
+  supplierRef?: string | null
+  notes?: string | null
+  assignedEmployeeId?: string | null
+  locationId?: string | null
+  parentAssetId?: string | null
+  categoryDefinitionId?: string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: string | null
+  purchaseDatePrecision?: string | null
+  receivedDatePrecision?: string | null
+  warrantyEndsOnPrecision?: string | null
+  purchaseCostCertainty?: string | null
+  whereabouts?: string | null
+  whereaboutsRecordedAt?: Date | string | null
+  serialNumberKey?: string | null
+  assetTagKey?: string | null
+  isHistoricalRecord?: boolean
+  informationSource?: string | null
+  usageClassificationId?: string | null
+  mobilityClassificationId?: string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssetUpdateWithoutUsageClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  assetNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  assetTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory
+  assetType?: Prisma.EnumAssetTypeFieldUpdateOperationsInput | $Enums.AssetType
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  computerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssetStatusFieldUpdateOperationsInput | $Enums.AssetStatus
+  condition?: Prisma.EnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition
+  purchaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetsNestedInput
+  assignedEmployee?: Prisma.EmployeeUpdateOneWithoutAssignedAssetsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutAssetsNestedInput
+  parentAsset?: Prisma.AssetUpdateOneWithoutChildAssetsNestedInput
+  childAssets?: Prisma.AssetUpdateManyWithoutParentAssetNestedInput
+  assignments?: Prisma.AssetAssignmentUpdateManyWithoutAssetNestedInput
+  documents?: Prisma.AssetDocumentUpdateManyWithoutAssetNestedInput
+  essReports?: Prisma.AssetEssReportUpdateManyWithoutAssetNestedInput
+  verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
+  categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
+}
+
+export type AssetUncheckedUpdateWithoutUsageClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  assetTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory
+  assetType?: Prisma.EnumAssetTypeFieldUpdateOperationsInput | $Enums.AssetType
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  computerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssetStatusFieldUpdateOperationsInput | $Enums.AssetStatus
+  condition?: Prisma.EnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition
+  purchaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  childAssets?: Prisma.AssetUncheckedUpdateManyWithoutParentAssetNestedInput
+  assignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssetNestedInput
+  documents?: Prisma.AssetDocumentUncheckedUpdateManyWithoutAssetNestedInput
+  essReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutAssetNestedInput
+  verificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutAssetNestedInput
+}
+
+export type AssetUncheckedUpdateManyWithoutUsageClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  assetTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory
+  assetType?: Prisma.EnumAssetTypeFieldUpdateOperationsInput | $Enums.AssetType
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  computerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssetStatusFieldUpdateOperationsInput | $Enums.AssetStatus
+  condition?: Prisma.EnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition
+  purchaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssetUpdateWithoutMobilityClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  assetNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  assetTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory
+  assetType?: Prisma.EnumAssetTypeFieldUpdateOperationsInput | $Enums.AssetType
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  computerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssetStatusFieldUpdateOperationsInput | $Enums.AssetStatus
+  condition?: Prisma.EnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition
+  purchaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetsNestedInput
+  assignedEmployee?: Prisma.EmployeeUpdateOneWithoutAssignedAssetsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutAssetsNestedInput
+  parentAsset?: Prisma.AssetUpdateOneWithoutChildAssetsNestedInput
+  childAssets?: Prisma.AssetUpdateManyWithoutParentAssetNestedInput
+  assignments?: Prisma.AssetAssignmentUpdateManyWithoutAssetNestedInput
+  documents?: Prisma.AssetDocumentUpdateManyWithoutAssetNestedInput
+  essReports?: Prisma.AssetEssReportUpdateManyWithoutAssetNestedInput
+  verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
+  categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  ownershipClassification?: Prisma.AssetClassificationUpdateOneWithoutOwnershipAssetsNestedInput
+}
+
+export type AssetUncheckedUpdateWithoutMobilityClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  assetTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory
+  assetType?: Prisma.EnumAssetTypeFieldUpdateOperationsInput | $Enums.AssetType
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  computerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssetStatusFieldUpdateOperationsInput | $Enums.AssetStatus
+  condition?: Prisma.EnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition
+  purchaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  childAssets?: Prisma.AssetUncheckedUpdateManyWithoutParentAssetNestedInput
+  assignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssetNestedInput
+  documents?: Prisma.AssetDocumentUncheckedUpdateManyWithoutAssetNestedInput
+  essReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutAssetNestedInput
+  verificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutAssetNestedInput
+}
+
+export type AssetUncheckedUpdateManyWithoutMobilityClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  assetTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory
+  assetType?: Prisma.EnumAssetTypeFieldUpdateOperationsInput | $Enums.AssetType
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  computerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssetStatusFieldUpdateOperationsInput | $Enums.AssetStatus
+  condition?: Prisma.EnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition
+  purchaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownershipClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssetUpdateWithoutOwnershipClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  assetNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  assetTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory
+  assetType?: Prisma.EnumAssetTypeFieldUpdateOperationsInput | $Enums.AssetType
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  computerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssetStatusFieldUpdateOperationsInput | $Enums.AssetStatus
+  condition?: Prisma.EnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition
+  purchaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAssetsNestedInput
+  assignedEmployee?: Prisma.EmployeeUpdateOneWithoutAssignedAssetsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutAssetsNestedInput
+  parentAsset?: Prisma.AssetUpdateOneWithoutChildAssetsNestedInput
+  childAssets?: Prisma.AssetUpdateManyWithoutParentAssetNestedInput
+  assignments?: Prisma.AssetAssignmentUpdateManyWithoutAssetNestedInput
+  documents?: Prisma.AssetDocumentUpdateManyWithoutAssetNestedInput
+  essReports?: Prisma.AssetEssReportUpdateManyWithoutAssetNestedInput
+  verificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutAssetNestedInput
+  categoryDefinition?: Prisma.AssetCategoryDefinitionUpdateOneWithoutAssetsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleForAssetsNestedInput
+  usageClassification?: Prisma.AssetClassificationUpdateOneWithoutUsageAssetsNestedInput
+  mobilityClassification?: Prisma.AssetClassificationUpdateOneWithoutMobilityAssetsNestedInput
+}
+
+export type AssetUncheckedUpdateWithoutOwnershipClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  assetTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory
+  assetType?: Prisma.EnumAssetTypeFieldUpdateOperationsInput | $Enums.AssetType
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  computerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssetStatusFieldUpdateOperationsInput | $Enums.AssetStatus
+  condition?: Prisma.EnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition
+  purchaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  childAssets?: Prisma.AssetUncheckedUpdateManyWithoutParentAssetNestedInput
+  assignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssetNestedInput
+  documents?: Prisma.AssetDocumentUncheckedUpdateManyWithoutAssetNestedInput
+  essReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutAssetNestedInput
+  verificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutAssetNestedInput
+}
+
+export type AssetUncheckedUpdateManyWithoutOwnershipClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  assetTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumAssetCategoryFieldUpdateOperationsInput | $Enums.AssetCategory
+  assetType?: Prisma.EnumAssetTypeFieldUpdateOperationsInput | $Enums.AssetType
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  computerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssetStatusFieldUpdateOperationsInput | $Enums.AssetStatus
+  condition?: Prisma.EnumAssetConditionFieldUpdateOperationsInput | $Enums.AssetCondition
+  purchaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchaseCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  warrantyEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  supplierRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignedEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributes?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receivedDatePrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warrantyEndsOnPrecision?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  purchaseCostCertainty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereabouts?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whereaboutsRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  serialNumberKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetTagKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isHistoricalRecord?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  informationSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  usageClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobilityClassificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4503,6 +5820,9 @@ export type AssetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   assetTagKey?: boolean
   isHistoricalRecord?: boolean
   informationSource?: boolean
+  usageClassificationId?: boolean
+  mobilityClassificationId?: boolean
+  ownershipClassificationId?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4517,6 +5837,9 @@ export type AssetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   verificationLines?: boolean | Prisma.Asset$verificationLinesArgs<ExtArgs>
   categoryDefinition?: boolean | Prisma.Asset$categoryDefinitionArgs<ExtArgs>
   responsibleDepartment?: boolean | Prisma.Asset$responsibleDepartmentArgs<ExtArgs>
+  usageClassification?: boolean | Prisma.Asset$usageClassificationArgs<ExtArgs>
+  mobilityClassification?: boolean | Prisma.Asset$mobilityClassificationArgs<ExtArgs>
+  ownershipClassification?: boolean | Prisma.Asset$ownershipClassificationArgs<ExtArgs>
   _count?: boolean | Prisma.AssetCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["asset"]>
 
@@ -4558,6 +5881,9 @@ export type AssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   assetTagKey?: boolean
   isHistoricalRecord?: boolean
   informationSource?: boolean
+  usageClassificationId?: boolean
+  mobilityClassificationId?: boolean
+  ownershipClassificationId?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4567,6 +5893,9 @@ export type AssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   parentAsset?: boolean | Prisma.Asset$parentAssetArgs<ExtArgs>
   categoryDefinition?: boolean | Prisma.Asset$categoryDefinitionArgs<ExtArgs>
   responsibleDepartment?: boolean | Prisma.Asset$responsibleDepartmentArgs<ExtArgs>
+  usageClassification?: boolean | Prisma.Asset$usageClassificationArgs<ExtArgs>
+  mobilityClassification?: boolean | Prisma.Asset$mobilityClassificationArgs<ExtArgs>
+  ownershipClassification?: boolean | Prisma.Asset$ownershipClassificationArgs<ExtArgs>
 }, ExtArgs["result"]["asset"]>
 
 export type AssetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -4607,6 +5936,9 @@ export type AssetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   assetTagKey?: boolean
   isHistoricalRecord?: boolean
   informationSource?: boolean
+  usageClassificationId?: boolean
+  mobilityClassificationId?: boolean
+  ownershipClassificationId?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4616,6 +5948,9 @@ export type AssetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   parentAsset?: boolean | Prisma.Asset$parentAssetArgs<ExtArgs>
   categoryDefinition?: boolean | Prisma.Asset$categoryDefinitionArgs<ExtArgs>
   responsibleDepartment?: boolean | Prisma.Asset$responsibleDepartmentArgs<ExtArgs>
+  usageClassification?: boolean | Prisma.Asset$usageClassificationArgs<ExtArgs>
+  mobilityClassification?: boolean | Prisma.Asset$mobilityClassificationArgs<ExtArgs>
+  ownershipClassification?: boolean | Prisma.Asset$ownershipClassificationArgs<ExtArgs>
 }, ExtArgs["result"]["asset"]>
 
 export type AssetSelectScalar = {
@@ -4656,12 +5991,15 @@ export type AssetSelectScalar = {
   assetTagKey?: boolean
   isHistoricalRecord?: boolean
   informationSource?: boolean
+  usageClassificationId?: boolean
+  mobilityClassificationId?: boolean
+  ownershipClassificationId?: boolean
   archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "assetNumber" | "assetTag" | "category" | "assetType" | "manufacturer" | "modelName" | "computerName" | "serialNumber" | "description" | "status" | "condition" | "purchaseDate" | "receivedDate" | "purchaseCost" | "currencyCode" | "warrantyEndsOn" | "supplierName" | "supplierRef" | "notes" | "assignedEmployeeId" | "locationId" | "parentAssetId" | "categoryDefinitionId" | "attributes" | "responsibleDepartmentId" | "purchaseDatePrecision" | "receivedDatePrecision" | "warrantyEndsOnPrecision" | "purchaseCostCertainty" | "whereabouts" | "whereaboutsRecordedAt" | "serialNumberKey" | "assetTagKey" | "isHistoricalRecord" | "informationSource" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["asset"]>
+export type AssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "assetNumber" | "assetTag" | "category" | "assetType" | "manufacturer" | "modelName" | "computerName" | "serialNumber" | "description" | "status" | "condition" | "purchaseDate" | "receivedDate" | "purchaseCost" | "currencyCode" | "warrantyEndsOn" | "supplierName" | "supplierRef" | "notes" | "assignedEmployeeId" | "locationId" | "parentAssetId" | "categoryDefinitionId" | "attributes" | "responsibleDepartmentId" | "purchaseDatePrecision" | "receivedDatePrecision" | "warrantyEndsOnPrecision" | "purchaseCostCertainty" | "whereabouts" | "whereaboutsRecordedAt" | "serialNumberKey" | "assetTagKey" | "isHistoricalRecord" | "informationSource" | "usageClassificationId" | "mobilityClassificationId" | "ownershipClassificationId" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["asset"]>
 export type AssetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignedEmployee?: boolean | Prisma.Asset$assignedEmployeeArgs<ExtArgs>
@@ -4674,6 +6012,9 @@ export type AssetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   verificationLines?: boolean | Prisma.Asset$verificationLinesArgs<ExtArgs>
   categoryDefinition?: boolean | Prisma.Asset$categoryDefinitionArgs<ExtArgs>
   responsibleDepartment?: boolean | Prisma.Asset$responsibleDepartmentArgs<ExtArgs>
+  usageClassification?: boolean | Prisma.Asset$usageClassificationArgs<ExtArgs>
+  mobilityClassification?: boolean | Prisma.Asset$mobilityClassificationArgs<ExtArgs>
+  ownershipClassification?: boolean | Prisma.Asset$ownershipClassificationArgs<ExtArgs>
   _count?: boolean | Prisma.AssetCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AssetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4683,6 +6024,9 @@ export type AssetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   parentAsset?: boolean | Prisma.Asset$parentAssetArgs<ExtArgs>
   categoryDefinition?: boolean | Prisma.Asset$categoryDefinitionArgs<ExtArgs>
   responsibleDepartment?: boolean | Prisma.Asset$responsibleDepartmentArgs<ExtArgs>
+  usageClassification?: boolean | Prisma.Asset$usageClassificationArgs<ExtArgs>
+  mobilityClassification?: boolean | Prisma.Asset$mobilityClassificationArgs<ExtArgs>
+  ownershipClassification?: boolean | Prisma.Asset$ownershipClassificationArgs<ExtArgs>
 }
 export type AssetIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -4691,6 +6035,9 @@ export type AssetIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   parentAsset?: boolean | Prisma.Asset$parentAssetArgs<ExtArgs>
   categoryDefinition?: boolean | Prisma.Asset$categoryDefinitionArgs<ExtArgs>
   responsibleDepartment?: boolean | Prisma.Asset$responsibleDepartmentArgs<ExtArgs>
+  usageClassification?: boolean | Prisma.Asset$usageClassificationArgs<ExtArgs>
+  mobilityClassification?: boolean | Prisma.Asset$mobilityClassificationArgs<ExtArgs>
+  ownershipClassification?: boolean | Prisma.Asset$ownershipClassificationArgs<ExtArgs>
 }
 
 export type $AssetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4707,6 +6054,9 @@ export type $AssetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     verificationLines: Prisma.$AssetVerificationLinePayload<ExtArgs>[]
     categoryDefinition: Prisma.$AssetCategoryDefinitionPayload<ExtArgs> | null
     responsibleDepartment: Prisma.$DepartmentPayload<ExtArgs> | null
+    usageClassification: Prisma.$AssetClassificationPayload<ExtArgs> | null
+    mobilityClassification: Prisma.$AssetClassificationPayload<ExtArgs> | null
+    ownershipClassification: Prisma.$AssetClassificationPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4793,6 +6143,13 @@ export type $AssetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
      * Where historical information came from, e.g. "2019 ICT inventory".
      */
     informationSource: string | null
+    /**
+     * Classification (phase C): how the asset is used, how it moves and how
+     * it is held. Each points at the organisation's own list. Null = not set.
+     */
+    usageClassificationId: string | null
+    mobilityClassificationId: string | null
+    ownershipClassificationId: string | null
     archivedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -5201,6 +6558,9 @@ export interface Prisma__AssetClient<T, Null = never, ExtArgs extends runtime.Ty
   verificationLines<T extends Prisma.Asset$verificationLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Asset$verificationLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetVerificationLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   categoryDefinition<T extends Prisma.Asset$categoryDefinitionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Asset$categoryDefinitionArgs<ExtArgs>>): Prisma.Prisma__AssetCategoryDefinitionClient<runtime.Types.Result.GetResult<Prisma.$AssetCategoryDefinitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   responsibleDepartment<T extends Prisma.Asset$responsibleDepartmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Asset$responsibleDepartmentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  usageClassification<T extends Prisma.Asset$usageClassificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Asset$usageClassificationArgs<ExtArgs>>): Prisma.Prisma__AssetClassificationClient<runtime.Types.Result.GetResult<Prisma.$AssetClassificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  mobilityClassification<T extends Prisma.Asset$mobilityClassificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Asset$mobilityClassificationArgs<ExtArgs>>): Prisma.Prisma__AssetClassificationClient<runtime.Types.Result.GetResult<Prisma.$AssetClassificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  ownershipClassification<T extends Prisma.Asset$ownershipClassificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Asset$ownershipClassificationArgs<ExtArgs>>): Prisma.Prisma__AssetClassificationClient<runtime.Types.Result.GetResult<Prisma.$AssetClassificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5267,6 +6627,9 @@ export interface AssetFieldRefs {
   readonly assetTagKey: Prisma.FieldRef<"Asset", 'String'>
   readonly isHistoricalRecord: Prisma.FieldRef<"Asset", 'Boolean'>
   readonly informationSource: Prisma.FieldRef<"Asset", 'String'>
+  readonly usageClassificationId: Prisma.FieldRef<"Asset", 'String'>
+  readonly mobilityClassificationId: Prisma.FieldRef<"Asset", 'String'>
+  readonly ownershipClassificationId: Prisma.FieldRef<"Asset", 'String'>
   readonly archivedAt: Prisma.FieldRef<"Asset", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Asset", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Asset", 'DateTime'>
@@ -5883,6 +7246,63 @@ export type Asset$responsibleDepartmentArgs<ExtArgs extends runtime.Types.Extens
    */
   include?: Prisma.DepartmentInclude<ExtArgs> | null
   where?: Prisma.DepartmentWhereInput
+}
+
+/**
+ * Asset.usageClassification
+ */
+export type Asset$usageClassificationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetClassification
+   */
+  select?: Prisma.AssetClassificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetClassification
+   */
+  omit?: Prisma.AssetClassificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetClassificationInclude<ExtArgs> | null
+  where?: Prisma.AssetClassificationWhereInput
+}
+
+/**
+ * Asset.mobilityClassification
+ */
+export type Asset$mobilityClassificationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetClassification
+   */
+  select?: Prisma.AssetClassificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetClassification
+   */
+  omit?: Prisma.AssetClassificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetClassificationInclude<ExtArgs> | null
+  where?: Prisma.AssetClassificationWhereInput
+}
+
+/**
+ * Asset.ownershipClassification
+ */
+export type Asset$ownershipClassificationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetClassification
+   */
+  select?: Prisma.AssetClassificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetClassification
+   */
+  omit?: Prisma.AssetClassificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetClassificationInclude<ExtArgs> | null
+  where?: Prisma.AssetClassificationWhereInput
 }
 
 /**

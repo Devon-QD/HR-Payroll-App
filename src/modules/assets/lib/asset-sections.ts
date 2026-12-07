@@ -5,7 +5,7 @@
  */
 
 export type AssetSectionKey = "register" | "locations" | "departments" | "verification" | "setup";
-export type AssetSetupKey = "groups" | "access" | "classify";
+export type AssetSetupKey = "groups" | "lists" | "access" | "classify";
 
 export type AssetNavLink<K extends string> = { key: K; label: string; href: string };
 
@@ -19,6 +19,9 @@ export function assetSetupLinks(access: AssetNavAccess): AssetNavLink<AssetSetup
   return [
     access.canEverywhere("configure_categories")
       ? { key: "groups" as const, label: "Groups and categories", href: "/assets/setup" }
+      : null,
+    access.canEverywhere("configure_categories")
+      ? { key: "lists" as const, label: "Usage and ownership", href: "/assets/setup/lists" }
       : null,
     access.canEverywhere("manage_permissions")
       ? { key: "access" as const, label: "Access", href: "/assets/access" }

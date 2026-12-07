@@ -121,7 +121,8 @@ test("category-aware registration: draft, approval, details on the asset page", 
   const row = approver.getByTestId("draft-row").filter({ hasText: MODEL, visible: true }).first();
   await row.getByRole("button", { name: "Approve and create" }).click();
   await approver.waitForURL(/\/assets\/c[a-z0-9]+/, { timeout: 30_000 });
-  await expect(approver.getByText("Computer equipment details").first()).toBeVisible();
+  // Category values are the Technical specifications card on the overview (phase D).
+  await expect(approver.getByTestId("asset-specifications").filter({ visible: true }).first()).toBeVisible();
   await expect(approver.getByText("Managed by").first()).toBeVisible();
   await expect(approver.getByText("RAM (GB)").first()).toBeVisible();
   if (SHOTS) await approver.screenshot({ path: `${SHOTS}/asset-category-details.png`, fullPage: true });

@@ -514,6 +514,11 @@ export type AssetDetail = {
   /** Recorded from an older register, and where the information came from. */
   isHistoricalRecord?: boolean;
   informationSource?: string | null;
+  /** Classification (phase C): ids for the form, labels for display. */
+  usageClassificationId?: string | null;
+  mobilityClassificationId?: string | null;
+  ownershipClassificationId?: string | null;
+  classification?: { usage: string | null; mobility: string | null; ownership: string | null };
   updatedAt: string;
   /** Asset.createdAt — when the register row was created. */
   createdAt: string;
@@ -546,6 +551,9 @@ export type AssetDetail = {
     id: string;
     assignmentType: string;
     assignedAt: string;
+    /** Historical custody (phase C): when it really began, if not exactly known. */
+    originalAssignedOn?: string | null;
+    originalAssignedPrecision?: string | null;
     /** Loan due date — see asset-loan.ts for overdue semantics. */
     expectedReturnAt: string | null;
     returnedAt: string | null;
@@ -616,6 +624,12 @@ function mapAssetDetail(asset: {
   purchaseCostCertainty?: string | null;
   isHistoricalRecord?: boolean;
   informationSource?: string | null;
+  usageClassificationId?: string | null;
+  mobilityClassificationId?: string | null;
+  ownershipClassificationId?: string | null;
+  usageClassification?: { label: string } | null;
+  mobilityClassification?: { label: string } | null;
+  ownershipClassification?: { label: string } | null;
   updatedAt: Date;
   createdAt: Date;
   assignedEmployeeId: string | null;
@@ -632,6 +646,8 @@ function mapAssetDetail(asset: {
     id: string;
     assignmentType: AssetDetail["assignments"][number]["assignmentType"];
     assignedAt: Date;
+    originalAssignedOn?: Date | null;
+    originalAssignedPrecision?: string | null;
     expectedReturnAt?: Date | null;
     returnedAt: Date | null;
     conditionAtIssue: AssetDetail["assignments"][number]["conditionAtIssue"];
@@ -669,6 +685,14 @@ function mapAssetDetail(asset: {
     purchaseCostCertainty: asset.purchaseCostCertainty ?? null,
     isHistoricalRecord: asset.isHistoricalRecord ?? false,
     informationSource: asset.informationSource ?? null,
+    usageClassificationId: asset.usageClassificationId ?? null,
+    mobilityClassificationId: asset.mobilityClassificationId ?? null,
+    ownershipClassificationId: asset.ownershipClassificationId ?? null,
+    classification: {
+      usage: asset.usageClassification?.label ?? null,
+      mobility: asset.mobilityClassification?.label ?? null,
+      ownership: asset.ownershipClassification?.label ?? null,
+    },
     updatedAt: asset.updatedAt.toISOString(),
     createdAt: asset.createdAt.toISOString(),
     assignedEmployeeId: asset.assignedEmployeeId,
@@ -685,6 +709,8 @@ function mapAssetDetail(asset: {
       id: assignment.id,
       assignmentType: assignment.assignmentType,
       assignedAt: assignment.assignedAt.toISOString(),
+      originalAssignedOn: toDateOnlyIso(assignment.originalAssignedOn ?? null),
+      originalAssignedPrecision: assignment.originalAssignedPrecision ?? null,
       expectedReturnAt: toDateOnlyIso(assignment.expectedReturnAt ?? null),
       returnedAt: assignment.returnedAt?.toISOString() ?? null,
       conditionAtIssue: assignment.conditionAtIssue,
@@ -699,6 +725,9 @@ function mapAssetDetail(asset: {
 }
 
 const assetDetailInclude = {
+  usageClassification: { select: { label: true } },
+  mobilityClassification: { select: { label: true } },
+  ownershipClassification: { select: { label: true } },
   assignedEmployee: {
     select: {
       id: true,
@@ -727,6 +756,8 @@ const assetDetailInclude = {
       id: true,
       assignmentType: true,
       assignedAt: true,
+      originalAssignedOn: true,
+      originalAssignedPrecision: true,
       expectedReturnAt: true,
       returnedAt: true,
       conditionAtIssue: true,
@@ -902,6 +933,9 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
       purchaseCostCertainty: true,
       isHistoricalRecord: true,
       informationSource: true,
+      usageClassificationId: true,
+      mobilityClassificationId: true,
+      ownershipClassificationId: true,
       updatedAt: true,
       createdAt: true,
       assignedEmployeeId: true,
@@ -967,6 +1001,9 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
     warrantyEndsOnPrecision: asset.warrantyEndsOnPrecision,
     isHistoricalRecord: asset.isHistoricalRecord,
     informationSource: asset.informationSource,
+    usageClassificationId: asset.usageClassificationId,
+    mobilityClassificationId: asset.mobilityClassificationId,
+    ownershipClassificationId: asset.ownershipClassificationId,
     warrantyEndsOn: toDateOnlyIso(asset.warrantyEndsOn),
     supplierName: asset.supplierName,
     supplierRef: asset.supplierRef,

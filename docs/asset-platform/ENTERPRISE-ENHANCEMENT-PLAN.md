@@ -69,6 +69,16 @@ Live data is small: 7 assets (all assigned), 15 custody rows, no asset tags, no 
 | **H. Registry and numbering** | Asset numbering through the engine; registry links on assets, acquisition and disposal | `claude/registry` merged |
 | **I. Import, reports, data quality** | CSV/Excel import; the reports in §34; a data-quality workspace for unknown and missing information | B, C |
 
+### Phases C and D combined (owner, 7 Dec 2026)
+
+Built together as one release:
+
+- **Classification lists** per organisation: usage (personal issue, shared, workstation, departmental, loan pool, infrastructure), mobility (fixed, portable, travels off-site, vehicle) and ownership (owned, leased, rented, donated, borrowed). Suggested values in one click; administrators rename, add and retire. A category can set defaults; the asset form preselects them.
+- **Historical custody**: the assign form says how certain the start date is (exact, month, year, estimated, unknown). The record keeps when it was entered separately; days held are only counted from an exact date.
+- **Asset overview** (the owner's concept): blue header with icon, name, "number · category", operational status and one ⋮ menu; tabs Overview, Custody, Financials, Verification, Documents, History; a plain Quick Facts column (serial, condition, usage, location, department, custodian, last verified); Overview cards Asset particulars, Technical specifications and Attention required. Each fact in one place. Self-service keeps a reduced view.
+
+Left for a later C2: new assignment kinds (pool, department, external repair), off-site permission, accessories, employee requests, the clearance view, per-category tab layout and duplicate review.
+
 Security, organisation isolation and regression suites run in every phase, not only at the end. The earlier phase-2 plan (workstations, movement approval, relocation programme) folds into C and G. The relocation programme stays parked until Q2 is answered.
 
 ## 5. Decisions needed

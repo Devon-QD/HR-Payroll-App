@@ -10,8 +10,12 @@ import {
   addAssetGroupMember,
   addStarterAssetSetup,
   createAssetCategory,
+  addStarterClassifications,
   applyAssetFieldTemplate,
   createAssetField,
+  createClassification,
+  setCategoryClassificationDefaults,
+  updateClassification,
   createAssetGroup,
   endAssetGroupMember,
   updateAssetCategory,
@@ -22,6 +26,14 @@ import {
 import type { AssetSetupCategory, AssetSetupGroup } from "@/src/modules/assets/data/get-asset-categories";
 import { ASSET_CATEGORIES, labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { ASSET_FIELD_TEMPLATES } from "@/src/modules/assets/lib/asset-field-templates";
+import {
+  CLASSIFICATION_DEFAULT_FIELD,
+  CLASSIFICATION_KINDS,
+  CLASSIFICATION_KIND_LABELS,
+  classificationChoices,
+  type ClassificationKind,
+  type ClassificationOption,
+} from "@/src/modules/assets/lib/asset-classification-lists";
 import {
   ASSET_FIELD_TYPES,
   ASSET_FIELD_TYPE_LABELS,
@@ -438,6 +450,112 @@ export function ApplyFieldTemplateForm({ categoryId }: { categoryId: string }) {
       <div>
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Adding…" : "Add these details"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// ── Classification lists (phase C) ────────────────────────────────────────
+
+export function StarterClassificationsForm() {
+  const { formAction, pending } = useSetupAction(addStarterClassifications);
+  return (
+    <form action={formAction}>
+      <Button type="submit" variant="outline" disabled={pending}>
+        {pending ? "Adding…" : "Add suggested values"}
+      </Button>
+    </form>
+  );
+}
+
+export function NewClassificationForm({ kind }: { kind: ClassificationKind }) {
+  const { formAction, pending } = useSetupAction(createClassification);
+  return (
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] @xl:items-end">
+      <input type="hidden" name="kind" value={kind} />
+      <label className={labelClass}>
+        Name
+        <Input name="label" required minLength={2} maxLength={80} className="mt-1" />
+      </label>
+      <label className={labelClass}>
+        Description (optional)
+        <Input name="description" maxLength={200} className="mt-1" />
+      </label>
+      <div>
+        <Button type="submit" size="sm" disabled={pending}>
+          {pending ? "Adding…" : "Add"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function EditClassificationForm({ option }: { option: ClassificationOption }) {
+  const { formAction, pending } = useSetupAction(updateClassification);
+  return (
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_5rem_auto_auto] @xl:items-end">
+      <input type="hidden" name="id" value={option.id} />
+      <label className={labelClass}>
+        Name
+        <Input name="label" required defaultValue={option.label} minLength={2} maxLength={80} className="mt-1" />
+      </label>
+      <label className={labelClass}>
+        Description
+        <Input name="description" defaultValue={option.description ?? ""} maxLength={200} className="mt-1" />
+      </label>
+      <label className={labelClass}>
+        Order
+        <Input name="sortOrder" type="number" defaultValue={option.sortOrder} className="mt-1" />
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="isActive" defaultChecked={option.isActive} className="size-4" />
+        Offered
+      </label>
+      <div>
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** A category's preselected usage, mobility and ownership for new assets. */
+export function CategoryDefaultsForm({
+  categoryId,
+  defaults,
+  options,
+}: {
+  categoryId: string;
+  defaults: Partial<Record<(typeof CLASSIFICATION_DEFAULT_FIELD)[ClassificationKind], string | null>>;
+  options: ClassificationOption[];
+}) {
+  const { formAction, pending } = useSetupAction(setCategoryClassificationDefaults);
+  return (
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-4 @xl:items-end" data-testid="category-defaults-form">
+      <input type="hidden" name="categoryDefinitionId" value={categoryId} />
+      {CLASSIFICATION_KINDS.map((kind) => {
+        const field = CLASSIFICATION_DEFAULT_FIELD[kind];
+        const current = defaults[field] ?? "";
+        return (
+          <label key={kind} className={labelClass}>
+            {CLASSIFICATION_KIND_LABELS[kind]}
+            <select name={field} defaultValue={current} className={selectClass}>
+              <option value="">No default</option>
+              {classificationChoices(options, kind, current).map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                  {option.isActive ? "" : " (retired)"}
+                </option>
+              ))}
+            </select>
+          </label>
+        );
+      })}
+      <div>
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          {pending ? "Saving…" : "Save defaults"}
         </Button>
       </div>
     </form>

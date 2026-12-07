@@ -29,6 +29,7 @@ import {
 } from "@/src/modules/assets/lib/employee-label";
 import { isBoardHolder } from "@/src/modules/assets/lib/asset-holder";
 import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
+import { HistoricalDateField } from "@/src/modules/assets/components/asset-entry-inputs";
 
 const initialState: AssetFormState = {
   status: "idle",
@@ -298,10 +299,8 @@ export function AssetAssignForm({
         </label>
       )}
 
-      <label className="grid gap-1.5 text-sm">
-        <span className="font-medium">Assigned on</span>
-        <Input type="date" name="assignedAt" required defaultValue={today} />
-      </label>
+      {/* Historical custody (phase C): an older handover can be a month, a year, an estimate or unknown. */}
+      <HistoricalDateField name="assignedAt" label="Assigned on" defaultDate={today} defaultPrecision="EXACT" required />
       {isAssigned ? (
         <label className="grid gap-1.5 text-sm">
           <span className="font-medium">Previous custody ended on</span>
