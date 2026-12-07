@@ -65,8 +65,8 @@ export default async function AppraisalPrintPage({ params }: { params: Promise<{
           <thead>
             <tr className="border-b border-border text-left">
               <th className="py-1.5 pr-2">Question</th>
-              {d.visibility.employeeRatings ? <th className="w-14 py-1.5 text-center">Self</th> : null}
-              {d.visibility.supervisorRatings ? <th className="w-20 py-1.5 text-center">Supervisor</th> : null}
+              {d.visibility.employeeRatings ? <th className="w-24 py-1.5 text-center">{d.employee.name} (self)</th> : null}
+              {d.visibility.supervisorRatings ? <th className="w-24 py-1.5 text-center">{d.supervisor?.name ?? "Supervisor"} (supervisor)</th> : null}
               {d.visibility.finalRatings ? <th className="w-14 py-1.5 text-center">Final</th> : null}
             </tr>
           </thead>
@@ -81,8 +81,8 @@ export default async function AppraisalPrintPage({ params }: { params: Promise<{
                 <tr key={c.id} className="border-b border-border/60 align-top">
                   <td className="py-1.5 pr-2">
                     {c.prompt}
-                    {c.employeeComment ? <span className="block text-muted-foreground">Self: {c.employeeComment}</span> : null}
-                    {c.supervisorComment ? <span className="block text-muted-foreground">Supervisor: {c.supervisorComment}</span> : null}
+                    {c.employeeComment ? <span className="block text-muted-foreground">{d.employee.name}: {c.employeeComment}</span> : null}
+                    {c.supervisorComment ? <span className="block text-muted-foreground">{d.supervisor?.name ?? "Supervisor"}: {c.supervisorComment}</span> : null}
                   </td>
                   {d.visibility.employeeRatings ? <td className="py-1.5 text-center">{n(c.employeeRating)}</td> : null}
                   {d.visibility.supervisorRatings ? <td className="py-1.5 text-center">{n(c.supervisorRating)}</td> : null}

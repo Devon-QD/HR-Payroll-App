@@ -775,9 +775,10 @@ export async function signAppraisal(_previous: AppraisalFormState, formData: For
       organizationId: step.organizationId,
       appraisalId: step.appraisalId,
       to: routeAudience(route?.hr),
-      title: `Appraisal for HR review: ${step.employeeName}`,
-      message: "The employee and supervisor have both signed. Review it, then send it to the General Manager or return it to the supervisor.",
+      title: `Appraisal signed off, ready for HR: ${step.employeeName}`,
+      message: "The employee and supervisor have both signed. Check it, then send it to the General Manager or return it to the supervisor.",
       actorUserId: step.actor.userId,
+      email: true,
       excludeUserIds: [step.employeeUserId, step.facts.supervisorUserId].filter((v): v is string => Boolean(v)),
     });
   } else {
