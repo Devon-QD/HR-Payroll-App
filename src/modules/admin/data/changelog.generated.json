@@ -1,5 +1,72 @@
 [
   {
+    "version": "v0.73.0",
+    "title": "Registry: delete references and reset numbering",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Delete a reference"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Open a reference in the Registry and press **Delete** (people who manage the Registry). It is removed with its history; the audit log keeps a record that it was deleted.",
+                "children": []
+              },
+              {
+                "text": "Deleting the latest reference hands its number back, so the next reference uses it again. Deleting an earlier one leaves a gap, which the next-number setting can fill.",
+                "children": []
+              },
+              {
+                "text": "Before, Delete was shown but always failed: the database refused to delete any issued reference.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Set or reset the next number"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Settings → Registry → a reference type → **Next number**. Enter 1 to start numbering again, or any number to jump to it. Leave it empty to carry on as now. The example updates as you type.",
+                "children": []
+              },
+              {
+                "text": "Numbers still in the register are skipped when references are issued (and in the \"Your reference will be\" preview), so no reference is ever issued twice.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Delete a reference type"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Once its references are deleted, a reference type can be deleted, and the numbering only it used goes with it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-07",
+    "live": false
+  },
+  {
     "version": "v0.72.1",
     "title": "Registry: publish draft-only numbering on save",
     "sections": [
