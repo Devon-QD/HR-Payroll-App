@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.68.0",
+    "title": "Asset register split view and permanent delete",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Asset register (Assets → Register)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Docked preview:** clicking an asset opens it in a panel beside the list on wide screens; the list narrows to Asset and Held by instead of being covered. On narrower screens the panel sits above the list.",
+                "children": []
+              },
+              {
+                "text": "**Held by:** one column for who holds the asset and where — the person (with employee number), office, or \"In stock\" — and the location and department underneath. Holder and Location are no longer separate columns.",
+                "children": []
+              },
+              {
+                "text": "**Denser rows** and a **Columns** menu to add Category, Location, Department, Condition or Serial number. Each browser remembers its choice; Advanced mode still adds Condition and Serial.",
+                "children": []
+              },
+              {
+                "text": "**Select rows** with the tick boxes to **Print labels** (one sheet of QR labels for all of them), **Export selected** (Excel of just those rows) or **Delete selected**.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Deleting assets (asset administrators only)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Users with the `assets.manage` permission can delete assets permanently, from the register (\"Delete selected\") or an asset's actions menu (\"Delete permanently\").",
+                "children": []
+              },
+              {
+                "text": "Typing DELETE confirms. The asset goes with its custody history, self-service reports, verification lines and documents (files are removed from storage). Paired items are unpaired, not deleted. Assets with a document on legal hold cannot be deleted.",
+                "children": []
+              },
+              {
+                "text": "Each deletion writes an `ASSET_DELETED` audit event recording what the asset was. To keep an asset's history, retire it instead (Dispose / lost / stolen).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-07",
+    "live": false
+  },
+  {
     "version": "v0.67.0",
     "title": "A clearer asset page",
     "sections": [
