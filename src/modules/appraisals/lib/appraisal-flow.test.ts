@@ -96,7 +96,7 @@ describe("the whole path", () => {
     expect(step({ type: "HR_APPROVED" })).toBe("GM_APPROVAL");
     expect(actionsFor(["gm"], facts)).toEqual(["GM_APPROVE", "RETURN"]);
     expect(step({ type: "GM_APPROVED" })).toBe("APPROVED");
-    expect(actionsFor(["hr", "gm"], facts)).toEqual([]);
+    expect(actionsFor(["hr", "gm"], facts)).toEqual(["DELETE"]);
     expect(waitingOn(facts)).toBe("Approved and locked");
   });
 
