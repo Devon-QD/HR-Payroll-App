@@ -18,6 +18,7 @@ describe.skipIf(!url)("one-step reference type set-up (database)", () => {
     setup: typeof import("@/src/modules/registry/services/type-setup-service");
     service: typeof import("@/src/modules/registry/services/registry-service");
     format: typeof import("@/src/modules/numbering/lib/simple-format");
+    admin: typeof import("@/src/modules/numbering/services/numbering-admin-service");
   };
   let m: Modules;
   let userId: string;
@@ -31,6 +32,7 @@ describe.skipIf(!url)("one-step reference type set-up (database)", () => {
       setup: await import("@/src/modules/registry/services/type-setup-service"),
       service: await import("@/src/modules/registry/services/registry-service"),
       format: await import("@/src/modules/numbering/lib/simple-format"),
+      admin: await import("@/src/modules/numbering/services/numbering-admin-service"),
     };
     userId = (await m.prisma.user.findFirstOrThrow({ orderBy: { createdAt: "asc" }, select: { id: true } })).id;
   });
@@ -150,6 +152,35 @@ describe.skipIf(!url)("one-step reference type set-up (database)", () => {
     const type = await m.prisma.registryReferenceType.findUniqueOrThrow({ where: { id: typeId } });
     expect(type.name).toBe("Outgoing letter");
     expect(await m.prisma.numberingSchemeVersion.count({ where: { sequenceId: type.sequenceId! } })).toBe(1);
+  });
+
+  it("publishes numbering that was only ever left as a draft when the type is saved unchanged", async () => {
+    const { org, actor } = await organisation();
+    // As set up through the earlier numbering pages: a sequence with a draft version that was never published.
+    const sequence = await m.prisma.numberingSequence.create({
+      data: { organizationId: org.id, sequenceCode: "REG_BN", name: "BN numbers", kind: "OFFICIAL" },
+    });
+    await m.prisma.numberingSchemeVersion.create({
+      data: {
+        organizationId: org.id,
+        sequenceId: sequence.id,
+        versionNumber: 1,
+        status: "DRAFT",
+        ...m.admin.versionData({ ...m.format.simpleFormatToConfig(m.format.defaultSimpleFormat("BN")), prefix: "BN" }),
+      },
+    });
+    const type = await m.prisma.registryReferenceType.create({
+      data: { organizationId: org.id, name: "Board note", code: "BN", sequenceId: sequence.id, isActive: true },
+    });
+    const saved = await m.setup.setupReferenceType(
+      actor,
+      input("BN", own("BN"), { typeId: type.id, name: "Board note" }),
+      {},
+    );
+    expect(saved.nextReference).toBe(`BN/${YEAR}/001`);
+    const versions = await m.prisma.numberingSchemeVersion.findMany({ where: { sequenceId: sequence.id } });
+    expect(versions.map((row) => [row.versionNumber, row.status])).toEqual([[1, "PUBLISHED"]]);
+    expect(await issue(org.id, type.id)).toBe(`BN/${YEAR}/001`);
   });
 
   it("refuses a format that would repeat another type's references or an imported reference", async () => {

@@ -183,7 +183,8 @@ export async function setupReferenceType(
       const effective = await findEffectiveVersion(prisma, sequenceId, now);
       const draft = await prisma.numberingSchemeVersion.findFirst({ where: { sequenceId, status: "DRAFT" } });
       const current = effective ? schemeConfigFromRow(effective) : draft ? schemeConfigFromRow(draft) : null;
-      if (!current || !sameConfig(current, config)) {
+      // A numbering set up earlier but never published (only a draft) is published on save, even unchanged.
+      if (!effective || !current || !sameConfig(current, config)) {
         if (effective && draft) {
           throw new TypeSetupError(
             "A format change for this numbering is waiting on the numbering page. Publish or discard it there first.",
