@@ -42,6 +42,8 @@ export type AssetFieldDefinitionMinAggregateOutputType = {
   fieldType: string | null
   required: boolean | null
   helpText: string | null
+  entryLevel: string | null
+  unit: string | null
   isActive: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -56,6 +58,8 @@ export type AssetFieldDefinitionMaxAggregateOutputType = {
   fieldType: string | null
   required: boolean | null
   helpText: string | null
+  entryLevel: string | null
+  unit: string | null
   isActive: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -71,6 +75,8 @@ export type AssetFieldDefinitionCountAggregateOutputType = {
   required: number
   options: number
   helpText: number
+  entryLevel: number
+  unit: number
   isActive: number
   sortOrder: number
   createdAt: number
@@ -95,6 +101,8 @@ export type AssetFieldDefinitionMinAggregateInputType = {
   fieldType?: true
   required?: true
   helpText?: true
+  entryLevel?: true
+  unit?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -109,6 +117,8 @@ export type AssetFieldDefinitionMaxAggregateInputType = {
   fieldType?: true
   required?: true
   helpText?: true
+  entryLevel?: true
+  unit?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -124,6 +134,8 @@ export type AssetFieldDefinitionCountAggregateInputType = {
   required?: true
   options?: true
   helpText?: true
+  entryLevel?: true
+  unit?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -226,6 +238,8 @@ export type AssetFieldDefinitionGroupByOutputType = {
   required: boolean
   options: string[]
   helpText: string | null
+  entryLevel: string
+  unit: string | null
   isActive: boolean
   sortOrder: number
   createdAt: Date
@@ -264,6 +278,8 @@ export type AssetFieldDefinitionWhereInput = {
   required?: Prisma.BoolFilter<"AssetFieldDefinition"> | boolean
   options?: Prisma.StringNullableListFilter<"AssetFieldDefinition">
   helpText?: Prisma.StringNullableFilter<"AssetFieldDefinition"> | string | null
+  entryLevel?: Prisma.StringFilter<"AssetFieldDefinition"> | string
+  unit?: Prisma.StringNullableFilter<"AssetFieldDefinition"> | string | null
   isActive?: Prisma.BoolFilter<"AssetFieldDefinition"> | boolean
   sortOrder?: Prisma.IntFilter<"AssetFieldDefinition"> | number
   createdAt?: Prisma.DateTimeFilter<"AssetFieldDefinition"> | Date | string
@@ -280,6 +296,8 @@ export type AssetFieldDefinitionOrderByWithRelationInput = {
   required?: Prisma.SortOrder
   options?: Prisma.SortOrder
   helpText?: Prisma.SortOrderInput | Prisma.SortOrder
+  entryLevel?: Prisma.SortOrder
+  unit?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -300,6 +318,8 @@ export type AssetFieldDefinitionWhereUniqueInput = Prisma.AtLeast<{
   required?: Prisma.BoolFilter<"AssetFieldDefinition"> | boolean
   options?: Prisma.StringNullableListFilter<"AssetFieldDefinition">
   helpText?: Prisma.StringNullableFilter<"AssetFieldDefinition"> | string | null
+  entryLevel?: Prisma.StringFilter<"AssetFieldDefinition"> | string
+  unit?: Prisma.StringNullableFilter<"AssetFieldDefinition"> | string | null
   isActive?: Prisma.BoolFilter<"AssetFieldDefinition"> | boolean
   sortOrder?: Prisma.IntFilter<"AssetFieldDefinition"> | number
   createdAt?: Prisma.DateTimeFilter<"AssetFieldDefinition"> | Date | string
@@ -316,6 +336,8 @@ export type AssetFieldDefinitionOrderByWithAggregationInput = {
   required?: Prisma.SortOrder
   options?: Prisma.SortOrder
   helpText?: Prisma.SortOrderInput | Prisma.SortOrder
+  entryLevel?: Prisma.SortOrder
+  unit?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -339,6 +361,8 @@ export type AssetFieldDefinitionScalarWhereWithAggregatesInput = {
   required?: Prisma.BoolWithAggregatesFilter<"AssetFieldDefinition"> | boolean
   options?: Prisma.StringNullableListFilter<"AssetFieldDefinition">
   helpText?: Prisma.StringNullableWithAggregatesFilter<"AssetFieldDefinition"> | string | null
+  entryLevel?: Prisma.StringWithAggregatesFilter<"AssetFieldDefinition"> | string
+  unit?: Prisma.StringNullableWithAggregatesFilter<"AssetFieldDefinition"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"AssetFieldDefinition"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"AssetFieldDefinition"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AssetFieldDefinition"> | Date | string
@@ -353,6 +377,8 @@ export type AssetFieldDefinitionCreateInput = {
   required?: boolean
   options?: Prisma.AssetFieldDefinitionCreateoptionsInput | string[]
   helpText?: string | null
+  entryLevel?: string
+  unit?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -369,6 +395,8 @@ export type AssetFieldDefinitionUncheckedCreateInput = {
   required?: boolean
   options?: Prisma.AssetFieldDefinitionCreateoptionsInput | string[]
   helpText?: string | null
+  entryLevel?: string
+  unit?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -383,6 +411,8 @@ export type AssetFieldDefinitionUpdateInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean
   options?: Prisma.AssetFieldDefinitionUpdateoptionsInput | string[]
   helpText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryLevel?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -399,6 +429,8 @@ export type AssetFieldDefinitionUncheckedUpdateInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean
   options?: Prisma.AssetFieldDefinitionUpdateoptionsInput | string[]
   helpText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryLevel?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -414,6 +446,8 @@ export type AssetFieldDefinitionCreateManyInput = {
   required?: boolean
   options?: Prisma.AssetFieldDefinitionCreateoptionsInput | string[]
   helpText?: string | null
+  entryLevel?: string
+  unit?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -428,6 +462,8 @@ export type AssetFieldDefinitionUpdateManyMutationInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean
   options?: Prisma.AssetFieldDefinitionUpdateoptionsInput | string[]
   helpText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryLevel?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -443,6 +479,8 @@ export type AssetFieldDefinitionUncheckedUpdateManyInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean
   options?: Prisma.AssetFieldDefinitionUpdateoptionsInput | string[]
   helpText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryLevel?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -473,6 +511,8 @@ export type AssetFieldDefinitionCountOrderByAggregateInput = {
   required?: Prisma.SortOrder
   options?: Prisma.SortOrder
   helpText?: Prisma.SortOrder
+  entryLevel?: Prisma.SortOrder
+  unit?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -491,6 +531,8 @@ export type AssetFieldDefinitionMaxOrderByAggregateInput = {
   fieldType?: Prisma.SortOrder
   required?: Prisma.SortOrder
   helpText?: Prisma.SortOrder
+  entryLevel?: Prisma.SortOrder
+  unit?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -505,6 +547,8 @@ export type AssetFieldDefinitionMinOrderByAggregateInput = {
   fieldType?: Prisma.SortOrder
   required?: Prisma.SortOrder
   helpText?: Prisma.SortOrder
+  entryLevel?: Prisma.SortOrder
+  unit?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -574,6 +618,8 @@ export type AssetFieldDefinitionCreateWithoutCategoryInput = {
   required?: boolean
   options?: Prisma.AssetFieldDefinitionCreateoptionsInput | string[]
   helpText?: string | null
+  entryLevel?: string
+  unit?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -588,6 +634,8 @@ export type AssetFieldDefinitionUncheckedCreateWithoutCategoryInput = {
   required?: boolean
   options?: Prisma.AssetFieldDefinitionCreateoptionsInput | string[]
   helpText?: string | null
+  entryLevel?: string
+  unit?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -632,6 +680,8 @@ export type AssetFieldDefinitionScalarWhereInput = {
   required?: Prisma.BoolFilter<"AssetFieldDefinition"> | boolean
   options?: Prisma.StringNullableListFilter<"AssetFieldDefinition">
   helpText?: Prisma.StringNullableFilter<"AssetFieldDefinition"> | string | null
+  entryLevel?: Prisma.StringFilter<"AssetFieldDefinition"> | string
+  unit?: Prisma.StringNullableFilter<"AssetFieldDefinition"> | string | null
   isActive?: Prisma.BoolFilter<"AssetFieldDefinition"> | boolean
   sortOrder?: Prisma.IntFilter<"AssetFieldDefinition"> | number
   createdAt?: Prisma.DateTimeFilter<"AssetFieldDefinition"> | Date | string
@@ -646,6 +696,8 @@ export type AssetFieldDefinitionCreateManyCategoryInput = {
   required?: boolean
   options?: Prisma.AssetFieldDefinitionCreateoptionsInput | string[]
   helpText?: string | null
+  entryLevel?: string
+  unit?: string | null
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -660,6 +712,8 @@ export type AssetFieldDefinitionUpdateWithoutCategoryInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean
   options?: Prisma.AssetFieldDefinitionUpdateoptionsInput | string[]
   helpText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryLevel?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -674,6 +728,8 @@ export type AssetFieldDefinitionUncheckedUpdateWithoutCategoryInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean
   options?: Prisma.AssetFieldDefinitionUpdateoptionsInput | string[]
   helpText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryLevel?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -688,6 +744,8 @@ export type AssetFieldDefinitionUncheckedUpdateManyWithoutCategoryInput = {
   required?: Prisma.BoolFieldUpdateOperationsInput | boolean
   options?: Prisma.AssetFieldDefinitionUpdateoptionsInput | string[]
   helpText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  entryLevel?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -705,6 +763,8 @@ export type AssetFieldDefinitionSelect<ExtArgs extends runtime.Types.Extensions.
   required?: boolean
   options?: boolean
   helpText?: boolean
+  entryLevel?: boolean
+  unit?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -721,6 +781,8 @@ export type AssetFieldDefinitionSelectCreateManyAndReturn<ExtArgs extends runtim
   required?: boolean
   options?: boolean
   helpText?: boolean
+  entryLevel?: boolean
+  unit?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -737,6 +799,8 @@ export type AssetFieldDefinitionSelectUpdateManyAndReturn<ExtArgs extends runtim
   required?: boolean
   options?: boolean
   helpText?: boolean
+  entryLevel?: boolean
+  unit?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -753,13 +817,15 @@ export type AssetFieldDefinitionSelectScalar = {
   required?: boolean
   options?: boolean
   helpText?: boolean
+  entryLevel?: boolean
+  unit?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AssetFieldDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "categoryDefinitionId" | "key" | "label" | "fieldType" | "required" | "options" | "helpText" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["assetFieldDefinition"]>
+export type AssetFieldDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "categoryDefinitionId" | "key" | "label" | "fieldType" | "required" | "options" | "helpText" | "entryLevel" | "unit" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["assetFieldDefinition"]>
 export type AssetFieldDefinitionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.AssetCategoryDefinitionDefaultArgs<ExtArgs>
 }
@@ -790,6 +856,15 @@ export type $AssetFieldDefinitionPayload<ExtArgs extends runtime.Types.Extension
     required: boolean
     options: string[]
     helpText: string | null
+    /**
+     * STANDARD (shown on Standard Add) | ADVANCED (Advanced Add only). A
+     * required field is always STANDARD (enterprise phase B).
+     */
+    entryLevel: string
+    /**
+     * Unit shown beside a NUMBER value, e.g. "GB" or "BTU".
+     */
+    unit: string | null
     isActive: boolean
     sortOrder: number
     createdAt: Date
@@ -1226,6 +1301,8 @@ export interface AssetFieldDefinitionFieldRefs {
   readonly required: Prisma.FieldRef<"AssetFieldDefinition", 'Boolean'>
   readonly options: Prisma.FieldRef<"AssetFieldDefinition", 'String[]'>
   readonly helpText: Prisma.FieldRef<"AssetFieldDefinition", 'String'>
+  readonly entryLevel: Prisma.FieldRef<"AssetFieldDefinition", 'String'>
+  readonly unit: Prisma.FieldRef<"AssetFieldDefinition", 'String'>
   readonly isActive: Prisma.FieldRef<"AssetFieldDefinition", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"AssetFieldDefinition", 'Int'>
   readonly createdAt: Prisma.FieldRef<"AssetFieldDefinition", 'DateTime'>

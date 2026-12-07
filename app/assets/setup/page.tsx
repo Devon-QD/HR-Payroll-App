@@ -22,6 +22,7 @@ import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access"
 import {
   AddMemberForm,
   EditCategoryForm,
+  ApplyFieldTemplateForm,
   EditFieldForm,
   EditGroupForm,
   EndMemberForm,
@@ -200,7 +201,9 @@ export default async function AssetSetupPage({
                     {field.label}{" "}
                     <span className="text-xs text-muted-foreground">
                       {field.key} · {ASSET_FIELD_TYPE_LABELS[field.fieldType]}
+                      {field.unit ? ` (${field.unit})` : ""}
                       {field.required ? " · required" : ""}
+                      {field.entryLevel === "ADVANCED" ? " · Advanced Add only" : ""}
                       {field.isActive ? "" : " · retired"}
                     </span>
                   </summary>
@@ -216,6 +219,16 @@ export default async function AssetSetupPage({
           <summary className="cursor-pointer text-sm font-medium">Add a field</summary>
           <div className="mt-3">
             <NewFieldForm categoryId={pickedCategory.id} />
+          </div>
+        </details>
+        <details className="rounded-lg border border-border/70 p-3">
+          <summary className="cursor-pointer text-sm font-medium">Add details from a template</summary>
+          <div className="mt-3 space-y-2">
+            <p className="text-xs text-muted-foreground">
+              Adds common details for that kind of asset. Details this category already has are left as they are, and you
+              can rename or retire any of them afterwards.
+            </p>
+            <ApplyFieldTemplateForm categoryId={pickedCategory.id} />
           </div>
         </details>
         <p className="text-xs text-muted-foreground">A field&apos;s key and type are fixed once created.</p>

@@ -7136,6 +7136,11 @@ model AssetFieldDefinition {
   required             Boolean  @default(false)
   options              String[]
   helpText             String?
+  /// STANDARD (shown on Standard Add) | ADVANCED (Advanced Add only). A
+  /// required field is always STANDARD (enterprise phase B).
+  entryLevel           String   @default("STANDARD")
+  /// Unit shown beside a NUMBER value, e.g. "GB" or "BTU".
+  unit                 String?
   isActive             Boolean  @default(true)
   sortOrder            Int      @default(0)
   createdAt            DateTime @default(now())

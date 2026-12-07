@@ -42,6 +42,12 @@ import {
   type AssetDisposalStatus,
 } from "@/src/modules/assets/lib/asset-loan";
 import { listChildAssets } from "@/src/modules/assets/lib/asset-kit";
+import {
+  normalizeCost,
+  normalizeHistoricalDate,
+  type CostCertainty,
+  type DatePrecision,
+} from "@/src/modules/assets/lib/asset-certainty";
 import { loadCategoryCatalogue } from "@/src/modules/assets/data/get-asset-categories";
 import {
   effectiveFields,
@@ -260,25 +266,45 @@ function validateAssetFields(formData: FormData) {
       "Use Dispose / lost / stolen on the asset page — free status edit cannot set disposal statuses.";
   }
 
+  // Cost with its certainty (phase B). A form without the certainty input
+  // (an older draft) is read the old way: any valid amount, stored as before.
   const purchaseCostRaw = nullableText(formData, "purchaseCost");
-  const purchaseCost = parseOptionalDecimal(purchaseCostRaw);
-  if (purchaseCostRaw && !purchaseCost) {
-    fieldErrors.purchaseCost = "Enter a valid amount (e.g. 4500.00).";
+  let purchaseCost: Prisma.Decimal | null = null;
+  let purchaseCostCertainty: CostCertainty | null | undefined = undefined;
+  if (formData.has("purchaseCostCertainty")) {
+    // "Known" or "Estimated" with no amount typed is simply not recorded.
+    const chosen = nullableText(formData, "purchaseCostCertainty");
+    const certainty = !purchaseCostRaw && (chosen === "KNOWN" || chosen === "ESTIMATED") ? null : chosen;
+    const cost = normalizeCost(purchaseCostRaw, certainty);
+    if (!cost.ok) fieldErrors.purchaseCost = cost.message;
+    else {
+      purchaseCost = cost.value.cost === null ? null : new Prisma.Decimal(cost.value.cost);
+      purchaseCostCertainty = cost.value.certainty;
+    }
+  } else {
+    purchaseCost = parseOptionalDecimal(purchaseCostRaw);
+    if (purchaseCostRaw && !purchaseCost) {
+      fieldErrors.purchaseCost = "Enter a valid amount (e.g. 4500.00).";
+    }
   }
 
-  const purchaseDateRaw = nullableText(formData, "purchaseDate");
-  const receivedDateRaw = nullableText(formData, "receivedDate");
-  const warrantyEndsOnRaw = nullableText(formData, "warrantyEndsOn");
+  // Historical dates with how certain they are. Without a precision input the
+  // date is read as an exact date, as before.
+  const dates = {
+    purchaseDate: historicalDate(formData, "purchaseDate", "Purchase date"),
+    receivedDate: historicalDate(formData, "receivedDate", "Received date"),
+    warrantyEndsOn: historicalDate(formData, "warrantyEndsOn", "Warranty end"),
+  };
+  for (const [key, result] of Object.entries(dates)) {
+    if (!result.ok) fieldErrors[key] = result.message;
+  }
+  const dateValue = (key: keyof typeof dates) => {
+    const result = dates[key];
+    return result.ok ? result : { date: null, precision: undefined };
+  };
 
-  if (purchaseDateRaw && !parseOptionalDate(purchaseDateRaw)) {
-    fieldErrors.purchaseDate = "Use YYYY-MM-DD.";
-  }
-  if (receivedDateRaw && !parseOptionalDate(receivedDateRaw)) {
-    fieldErrors.receivedDate = "Use YYYY-MM-DD.";
-  }
-  if (warrantyEndsOnRaw && !parseOptionalDate(warrantyEndsOnRaw)) {
-    fieldErrors.warrantyEndsOn = "Use YYYY-MM-DD.";
-  }
+  // Recorded from an older register (Advanced Add); absent on older forms.
+  const historicalShown = formData.has("historicalRecordShown");
 
   return {
     valid: Object.keys(fieldErrors).length === 0,
@@ -300,11 +326,42 @@ function validateAssetFields(formData: FormData) {
       locationId: nullableText(formData, "locationId"),
       currencyCode: nullableText(formData, "currencyCode") ?? "TTD",
       purchaseCost,
-      purchaseDate: parseOptionalDate(purchaseDateRaw),
-      receivedDate: parseOptionalDate(receivedDateRaw),
-      warrantyEndsOn: parseOptionalDate(warrantyEndsOnRaw),
+      purchaseCostCertainty,
+      purchaseDate: dateValue("purchaseDate").date,
+      purchaseDatePrecision: dateValue("purchaseDate").precision,
+      receivedDate: dateValue("receivedDate").date,
+      receivedDatePrecision: dateValue("receivedDate").precision,
+      warrantyEndsOn: dateValue("warrantyEndsOn").date,
+      warrantyEndsOnPrecision: dateValue("warrantyEndsOn").precision,
+      isHistoricalRecord: historicalShown ? textValue(formData, "isHistoricalRecord") === "on" : undefined,
+      informationSource: historicalShown ? (nullableText(formData, "informationSource")?.slice(0, 300) ?? null) : undefined,
     },
   };
+}
+
+/**
+ * A date and its precision from the form. With a precision input the value
+ * is normalised (a year-only date is stored as 1 January, unknown has no
+ * date); without one, a date is read as exact and the precision is left as
+ * stored (undefined).
+ */
+function historicalDate(
+  formData: FormData,
+  key: "purchaseDate" | "receivedDate" | "warrantyEndsOn",
+  label: string,
+): { ok: true; date: Date | null; precision: DatePrecision | null | undefined } | { ok: false; message: string } {
+  const raw = nullableText(formData, key);
+  const precisionKey = `${key}Precision`;
+  if (!formData.has(precisionKey)) {
+    if (raw && !parseOptionalDate(raw)) return { ok: false, message: `${label}: use YYYY-MM-DD.` };
+    return { ok: true, date: parseOptionalDate(raw), precision: undefined };
+  }
+  // A date precision with no date typed (the form's default) is simply not recorded.
+  const chosen = nullableText(formData, precisionKey);
+  if (!raw && chosen !== "UNKNOWN" && chosen !== "NOT_APPLICABLE") return { ok: true, date: null, precision: null };
+  const result = normalizeHistoricalDate(label, raw, chosen);
+  if (!result.ok) return result;
+  return { ok: true, date: parseOptionalDate(result.value.date), precision: result.value.precision };
 }
 
 function revalidateAssetPaths(assetId?: string, employeeId?: string | null) {
@@ -619,6 +676,7 @@ export async function createAsset(
   // Cost needs edit_financial for where the asset will sit.
   if (!actor.access.canOn("edit_financial", facts)) {
     validation.values.purchaseCost = null;
+    validation.values.purchaseCostCertainty = null;
   }
   const audit = await getAuditRequestMetadata(formData);
 
@@ -785,10 +843,10 @@ export async function updateAsset(
     nullableText(formData, "expectedUpdatedAt"),
   );
   const audit = await getAuditRequestMetadata(formData);
-  const { purchaseCost, currencyCode, ...nonFinancial } = validation.values;
+  const { purchaseCost, currencyCode, purchaseCostCertainty, ...nonFinancial } = validation.values;
   const updateData = {
     ...nonFinancial,
-    ...(keepCost ? {} : { purchaseCost, currencyCode }),
+    ...(keepCost ? {} : { purchaseCost, currencyCode, purchaseCostCertainty }),
     categoryDefinitionId: resolved.categoryDefinitionId,
     responsibleDepartmentId: department.departmentId,
     ...(resolved.attributes !== undefined ? { attributes: resolved.attributes } : {}),

@@ -15,11 +15,14 @@ import {
 import { ASSET_CATEGORIES } from "@/src/modules/assets/lib/asset-enums";
 import {
   FIELD_KEY_PATTERN,
+  cleanFieldUnit,
+  effectiveEntryLevel,
   SETUP_CODE_PATTERN,
   isAssetFieldType,
   parseFieldOptions,
   wouldCreateCycle,
 } from "@/src/modules/assets/lib/asset-fields";
+import { findFieldTemplate, templateFieldsToAdd } from "@/src/modules/assets/lib/asset-field-templates";
 import {
   STARTER_CATEGORIES,
   STARTER_GROUPS,
@@ -411,6 +414,8 @@ export async function createAssetField(
   const required = checked(formData, "required");
   const options = parseFieldOptions(text(formData, "options"));
   const helpText = text(formData, "helpText") || null;
+  const entryLevel = effectiveEntryLevel(text(formData, "entryLevel"), required);
+  const unit = cleanFieldUnit(fieldType, text(formData, "unit"));
   if (!FIELD_KEY_PATTERN.test(key)) {
     return fail("Key: lower-case letters, digits or underscores, starting with a letter (40 at most).");
   }
@@ -433,6 +438,8 @@ export async function createAssetField(
           required,
           options: fieldType === "SELECT" ? options : [],
           helpText,
+          entryLevel,
+          unit,
         },
       });
       await audit(tx, actor, formData, {
@@ -440,7 +447,7 @@ export async function createAssetField(
         entityType: "AssetFieldDefinition",
         entityId: field.id,
         description: `Added field ${label} to ${category.name}.`,
-        newValues: { categoryDefinitionId, key, label, fieldType, required, options, helpText },
+        newValues: { categoryDefinitionId, key, label, fieldType, required, options, helpText, entryLevel, unit },
       });
     });
   } catch (error) {
@@ -466,9 +473,24 @@ export async function updateAssetField(
   if (label.length < 2) return fail("Enter a label.");
   const existing = await prisma.assetFieldDefinition.findFirst({
     where: { id, category: { organizationId: actor.organizationId } },
-    select: { label: true, fieldType: true, required: true, options: true, helpText: true, isActive: true },
+    select: {
+      label: true,
+      fieldType: true,
+      required: true,
+      options: true,
+      helpText: true,
+      isActive: true,
+      entryLevel: true,
+      unit: true,
+    },
   });
   if (!existing) return fail("That field was not found.");
+  // A form without the new inputs (an older page still open) keeps what is stored.
+  const entryLevel = effectiveEntryLevel(
+    formData.has("entryLevel") ? text(formData, "entryLevel") : existing.entryLevel,
+    required,
+  );
+  const unit = formData.has("unit") ? cleanFieldUnit(existing.fieldType, text(formData, "unit")) : existing.unit;
   if (existing.fieldType === "SELECT") {
     if (options.length < 2) return fail("A choice list needs at least two options.");
     // Values already chosen stay valid on the assets that have them; the
@@ -482,6 +504,8 @@ export async function updateAssetField(
         required,
         isActive,
         helpText,
+        entryLevel,
+        unit,
         options: existing.fieldType === "SELECT" ? options : [],
       },
     });
@@ -491,7 +515,7 @@ export async function updateAssetField(
       entityId: id,
       description: `Updated field ${label}.`,
       oldValues: existing,
-      newValues: { label, required, isActive, helpText, options },
+      newValues: { label, required, isActive, helpText, options, entryLevel, unit },
     });
   });
   return done(isActive ? "Field saved." : "Field retired. Values already entered are kept.");
@@ -560,4 +584,78 @@ export async function addStarterAssetSetup(
   });
   if (added.groups + added.categories === 0) return done("Everything suggested is already set up.");
   return done(`Added ${added.groups} group(s) and ${added.categories} category(s).`);
+}
+
+// ── Field templates (phase B) ─────────────────────────────────────────────
+
+/**
+ * Adds a template's details to a category as ordinary fields. Only adds keys
+ * the category does not use yet; never changes or removes a field.
+ */
+export async function applyAssetFieldTemplate(
+  _previous: AssetSetupFormState,
+  formData: FormData,
+): Promise<AssetSetupFormState> {
+  const actor = await requireSetupActor("configure_categories");
+  if (!actor.ok) return fail(actor.message);
+  const categoryDefinitionId = text(formData, "categoryDefinitionId");
+  const template = findFieldTemplate(text(formData, "templateCode"));
+  if (!template) return fail("Choose a template.");
+  const nodes = await prisma.assetCategoryDefinition.findMany({
+    where: { organizationId: actor.organizationId },
+    select: { id: true, name: true, parentId: true },
+  });
+  const category = nodes.find((node) => node.id === categoryDefinitionId);
+  if (!category) return fail("That category was not found.");
+  // Ancestors' active fields are inherited, so their keys count as taken.
+  const ancestorIds: string[] = [];
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  for (let parent = category.parentId; parent && !ancestorIds.includes(parent); parent = byId.get(parent)?.parentId ?? null) {
+    ancestorIds.push(parent);
+  }
+  const added = await prisma.$transaction(async (tx) => {
+    const [own, inherited] = await Promise.all([
+      tx.assetFieldDefinition.findMany({ where: { categoryDefinitionId }, select: { key: true, sortOrder: true } }),
+      tx.assetFieldDefinition.findMany({
+        where: { categoryDefinitionId: { in: ancestorIds }, isActive: true },
+        select: { key: true },
+      }),
+    ]);
+    const toAdd = templateFieldsToAdd(
+      template,
+      own.map((field) => field.key),
+      inherited.map((field) => field.key),
+    );
+    if (toAdd.length === 0) return [];
+    const start = own.reduce((max, field) => Math.max(max, field.sortOrder), 0) + 1;
+    await tx.assetFieldDefinition.createMany({
+      data: toAdd.map((field, index) => ({
+        categoryDefinitionId,
+        key: field.key,
+        label: field.label,
+        fieldType: field.fieldType,
+        required: false,
+        options: field.options ?? [],
+        helpText: field.helpText ?? null,
+        entryLevel: field.entryLevel,
+        unit: field.unit ?? null,
+        sortOrder: start + index,
+      })),
+    });
+    await audit(tx, actor, formData, {
+      action: "ASSET_FIELD_TEMPLATE_APPLIED",
+      entityType: "AssetCategoryDefinition",
+      entityId: categoryDefinitionId,
+      description: `Added ${toAdd.length} detail(s) from the ${template.name} template to ${category.name}.`,
+      newValues: { template: template.code, keys: toAdd.map((field) => field.key) },
+    });
+    return toAdd;
+  });
+  if (added.length === 0) return done(`${category.name} already has every detail in that template.`);
+  const skipped = template.fields.length - added.length;
+  return done(
+    `Added ${added.length} detail${added.length === 1 ? "" : "s"} to ${category.name}${
+      skipped ? `; ${skipped} ${skipped === 1 ? "was" : "were"} already there` : ""
+    }.`,
+  );
 }

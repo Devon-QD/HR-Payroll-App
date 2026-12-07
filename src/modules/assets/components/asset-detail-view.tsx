@@ -70,6 +70,7 @@ import {
   type AssetDetailSection,
 } from "@/src/modules/assets/lib/asset-detail-sections";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
+import { COST_CERTAINTY_LABELS, formatHistoricalDate, isCostCertainty } from "@/src/modules/assets/lib/asset-certainty";
 import { isAssetDisposalStatus } from "@/src/modules/assets/lib/asset-loan";
 import { employeeDisplayName } from "@/src/modules/assets/lib/employee-label";
 import {
@@ -496,21 +497,24 @@ export function AssetDetailView({
           />
         ) : null}
       </QuickFactsGroup>
-      {(!isSelfService && (asset.purchaseCost || asset.purchaseDate)) ||
+      {(!isSelfService && (asset.purchaseCost || asset.purchaseDate || asset.purchaseDatePrecision || asset.purchaseCostCertainty)) ||
       (asset.location && asset.assignedEmployee) ? (
         <QuickFactsGroup title="Purchase & place">
-          {!isSelfService && asset.purchaseDate ? (
-            <QuickFact label="Purchased" value={formatDisplayDate(asset.purchaseDate)} />
+          {!isSelfService && (asset.purchaseDate || asset.purchaseDatePrecision) ? (
+            <QuickFact label="Purchased" value={formatHistoricalDate(asset.purchaseDate, asset.purchaseDatePrecision)} />
           ) : null}
-          {!isSelfService && asset.purchaseCost ? (
+          {!isSelfService && (asset.purchaseCost || asset.purchaseCostCertainty) ? (
             <QuickFact
               label="Cost"
               value={
-                <MoneyAmount
-                  value={Number(asset.purchaseCost)}
-                  currency={asset.currencyCode}
-                  size="sm"
-                />
+                asset.purchaseCost && asset.purchaseCostCertainty !== "CONFIRMED_ZERO" ? (
+                  <>
+                    {asset.purchaseCostCertainty === "ESTIMATED" ? "About " : null}
+                    <MoneyAmount value={Number(asset.purchaseCost)} currency={asset.currencyCode} size="sm" />
+                  </>
+                ) : asset.purchaseCostCertainty && isCostCertainty(asset.purchaseCostCertainty) ? (
+                  COST_CERTAINTY_LABELS[asset.purchaseCostCertainty]
+                ) : null
               }
             />
           ) : null}
@@ -594,9 +598,23 @@ export function AssetDetailView({
             <DetailItem
               label="Received"
               value={
-                asset.receivedDate ? formatDisplayDate(asset.receivedDate) : null
+                asset.receivedDate || asset.receivedDatePrecision
+                  ? formatHistoricalDate(asset.receivedDate, asset.receivedDatePrecision)
+                  : null
               }
             />
+            {isSelfService ? null : (
+              <DetailItem
+                label="Record"
+                value={
+                  asset.isHistoricalRecord || asset.informationSource
+                    ? [asset.isHistoricalRecord ? "From an older register" : null, asset.informationSource]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : null
+                }
+              />
+            )}
             {isSelfService ? null : (
               <>
                 <DetailItem label="Supplier" value={asset.supplierName} />

@@ -20,6 +20,8 @@ import {
 } from "@/src/modules/admin/lib/record-drafts";
 import { createAsset } from "@/src/modules/assets/actions/manage-asset";
 import { checkSubmittedCategoryValues } from "@/src/modules/assets/data/get-asset-categories";
+import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { describeIdentifierMatch, findIdentifierMatches } from "@/src/modules/assets/data/find-identifier-matches";
 import { bulkReceiveAssets } from "@/src/modules/assets/actions/pair-and-bulk";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getUserCapabilities, requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -79,6 +81,19 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
       fieldErrors,
       await checkSubmittedCategoryValues(organizationId, (name) => draftValue(payload, name)),
     );
+    // A serial number or tag already on the register (or on another asset
+    // waiting for review) is refused now, not first at approval (phase B).
+    const resubmittedId = typeof formData.get("draftId") === "string" ? String(formData.get("draftId")) : null;
+    const matches = await findIdentifierMatches(
+      organizationId,
+      {
+        serialNumber: draftValue(payload, "serialNumber"),
+        assetTag: draftValue(payload, "assetTag"),
+        excludeDraftId: resubmittedId,
+      },
+      await getAssetAccess(),
+    );
+    for (const match of matches) fieldErrors[match.field] ??= describeIdentifierMatch(match);
   }
   if (Object.keys(fieldErrors).length) {
     const first = Object.values(fieldErrors)[0];

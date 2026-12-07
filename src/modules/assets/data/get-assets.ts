@@ -506,6 +506,14 @@ export type AssetDetail = {
   supplierName: string | null;
   supplierRef: string | null;
   notes: string | null;
+  /** How certain the dates and cost are (phase A columns; null = not recorded / entered before). */
+  purchaseDatePrecision?: string | null;
+  receivedDatePrecision?: string | null;
+  warrantyEndsOnPrecision?: string | null;
+  purchaseCostCertainty?: string | null;
+  /** Recorded from an older register, and where the information came from. */
+  isHistoricalRecord?: boolean;
+  informationSource?: string | null;
   updatedAt: string;
   /** Asset.createdAt — when the register row was created. */
   createdAt: string;
@@ -602,6 +610,12 @@ function mapAssetDetail(asset: {
   supplierName?: string | null;
   supplierRef?: string | null;
   notes: string | null;
+  purchaseDatePrecision?: string | null;
+  receivedDatePrecision?: string | null;
+  warrantyEndsOnPrecision?: string | null;
+  purchaseCostCertainty?: string | null;
+  isHistoricalRecord?: boolean;
+  informationSource?: string | null;
   updatedAt: Date;
   createdAt: Date;
   assignedEmployeeId: string | null;
@@ -649,6 +663,12 @@ function mapAssetDetail(asset: {
     supplierName: asset.supplierName ?? null,
     supplierRef: asset.supplierRef ?? null,
     notes: asset.notes,
+    purchaseDatePrecision: asset.purchaseDatePrecision ?? null,
+    receivedDatePrecision: asset.receivedDatePrecision ?? null,
+    warrantyEndsOnPrecision: asset.warrantyEndsOnPrecision ?? null,
+    purchaseCostCertainty: asset.purchaseCostCertainty ?? null,
+    isHistoricalRecord: asset.isHistoricalRecord ?? false,
+    informationSource: asset.informationSource ?? null,
     updatedAt: asset.updatedAt.toISOString(),
     createdAt: asset.createdAt.toISOString(),
     assignedEmployeeId: asset.assignedEmployeeId,
@@ -754,7 +774,7 @@ export const getAssetById = cache(async function getAssetById(
   }
 
   const detail = mapAssetDetail(asset);
-  return access.canOn("view_cost", asset) ? detail : { ...detail, purchaseCost: null };
+  return access.canOn("view_cost", asset) ? detail : { ...detail, purchaseCost: null, purchaseCostCertainty: null };
 });
 
 /**
@@ -876,6 +896,12 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
       supplierName: true,
       supplierRef: true,
       notes: true,
+      purchaseDatePrecision: true,
+      receivedDatePrecision: true,
+      warrantyEndsOnPrecision: true,
+      purchaseCostCertainty: true,
+      isHistoricalRecord: true,
+      informationSource: true,
       updatedAt: true,
       createdAt: true,
       assignedEmployeeId: true,
@@ -934,6 +960,13 @@ export const getAssetForEdit = cache(async function getAssetForEdit(
       access.canOn("view_cost", asset) || access.canOn("edit_financial", asset)
       ? (asset.purchaseCost?.toString() ?? null)
       : null,
+    purchaseCostCertainty:
+      access.canOn("view_cost", asset) || access.canOn("edit_financial", asset) ? asset.purchaseCostCertainty : null,
+    purchaseDatePrecision: asset.purchaseDatePrecision,
+    receivedDatePrecision: asset.receivedDatePrecision,
+    warrantyEndsOnPrecision: asset.warrantyEndsOnPrecision,
+    isHistoricalRecord: asset.isHistoricalRecord,
+    informationSource: asset.informationSource,
     warrantyEndsOn: toDateOnlyIso(asset.warrantyEndsOn),
     supplierName: asset.supplierName,
     supplierRef: asset.supplierRef,

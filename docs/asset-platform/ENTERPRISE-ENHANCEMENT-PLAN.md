@@ -1,6 +1,6 @@
 # Enterprise asset management enhancement: audit and plan
 
-Status: **proposal for approval** (6 Dec 2026). Nothing below is built yet.
+Status: phase A live in v0.64.0 (7 Dec 2026); phase B released as v0.65.0. Later phases need approval.
 Source: the "EdgeConnect — Enterprise Asset Management Enhancement" brief (sections 1–43).
 Baseline: production v0.62.0 (asset platform phase 1 plus the redesign).
 
@@ -60,7 +60,7 @@ Live data is small: 7 assets (all assigned), 15 custody rows, no asset tags, no 
 | Phase | Content | Depends on |
 | --- | --- | --- |
 | **A. Foundation** (no visible change beyond labels) | Status split (lifecycle and operational status are derived from `status` in `asset-state.ts`, not stored, until phase C lets operations change them independently); condition values; date precision; historical assignment date; cost certainty; whereabouts; normalised identifiers; derived assignment and verification status; tests that nothing existing moved | — |
-| **B. Registration** | Profiles (extended categories) with Standard/Advanced flags; Standard Add and Advanced Add on one form and one service; switching without loss; unknown/approximate date and cost inputs; duplicate detection at entry; starter profile templates | A, D1 |
+| **B. Registration** (v0.65.0) | Built: per-field Standard/Advanced Add and units; Standard/Advanced switch on one form and one service, no loss on switching; date precision and cost certainty inputs; record-history flag and source; duplicate serial/tag warning while typing and refusal at submit; seven field templates. Original scope: Profiles (extended categories) with Standard/Advanced flags; Standard Add and Advanced Add on one form and one service; switching without loss; unknown/approximate date and cost inputs; duplicate detection at entry; starter profile templates | A, D1 |
 | **C. Classification and custody** | Usage, mobility and custody lists; Assignments tab (issue, loan, workstation, pool, department, external repair, transfer, return); historical assignments; off-site permission; accessories; ESS requests; clearance view | A |
 | **D. Asset overview** | Header, Quick Facts, profile-driven tabs, duplication review | B, C, D3 |
 | **E. Correction** | Dependency check, hard delete, void, restore, deleted and voided records page, duplicate merge | A |

@@ -3712,6 +3712,8 @@ export const AssetFieldDefinitionScalarFieldEnum = {
   required: 'required',
   options: 'options',
   helpText: 'helpText',
+  entryLevel: 'entryLevel',
+  unit: 'unit',
   isActive: 'isActive',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',

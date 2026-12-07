@@ -10,6 +10,7 @@ import {
   addAssetGroupMember,
   addStarterAssetSetup,
   createAssetCategory,
+  applyAssetFieldTemplate,
   createAssetField,
   createAssetGroup,
   endAssetGroupMember,
@@ -20,9 +21,13 @@ import {
 } from "@/src/modules/assets/actions/manage-asset-setup";
 import type { AssetSetupCategory, AssetSetupGroup } from "@/src/modules/assets/data/get-asset-categories";
 import { ASSET_CATEGORIES, labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
+import { ASSET_FIELD_TEMPLATES } from "@/src/modules/assets/lib/asset-field-templates";
 import {
   ASSET_FIELD_TYPES,
   ASSET_FIELD_TYPE_LABELS,
+  FIELD_ENTRY_LEVELS,
+  FIELD_ENTRY_LEVEL_LABELS,
+  type FieldEntryLevel,
   type FieldDefinition,
 } from "@/src/modules/assets/lib/asset-fields";
 import {
@@ -323,6 +328,13 @@ export function NewFieldForm({ categoryId }: { categoryId: string }) {
         <input type="checkbox" name="required" className="size-4" />
         Required
       </label>
+      <EntryLevelSelect defaultValue="STANDARD" />
+      {fieldType === "NUMBER" ? (
+        <label className={labelClass}>
+          Unit (optional)
+          <Input name="unit" maxLength={20} placeholder="e.g. GB" className="mt-1" />
+        </label>
+      ) : null}
       {fieldType === "SELECT" ? (
         <label className={`${labelClass} @xl:col-span-2`}>
           Options (one per line)
@@ -365,6 +377,13 @@ export function EditFieldForm({ field }: { field: FieldDefinition }) {
           Active
         </label>
       </div>
+      <EntryLevelSelect defaultValue={field.entryLevel ?? "STANDARD"} />
+      {field.fieldType === "NUMBER" ? (
+        <label className={labelClass}>
+          Unit (optional)
+          <Input name="unit" maxLength={20} defaultValue={field.unit ?? ""} placeholder="e.g. GB" className="mt-1" />
+        </label>
+      ) : null}
       {field.fieldType === "SELECT" ? (
         <label className={`${labelClass} @xl:col-span-2`}>
           Options (one per line)
@@ -374,6 +393,51 @@ export function EditFieldForm({ field }: { field: FieldDefinition }) {
       <div>
         <Button type="submit" size="sm" variant="outline" disabled={pending}>
           {pending ? "Saving…" : "Save field"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Which add form shows the field. A required field is always on Standard Add (the server enforces it). */
+function EntryLevelSelect({ defaultValue }: { defaultValue: FieldEntryLevel }) {
+  return (
+    <label className={labelClass}>
+      Shown on
+      <select name="entryLevel" defaultValue={defaultValue} className={selectClass}>
+        {FIELD_ENTRY_LEVELS.map((level) => (
+          <option key={level} value={level}>
+            {FIELD_ENTRY_LEVEL_LABELS[level]}
+          </option>
+        ))}
+      </select>
+      <span className="mt-1 block text-xs font-normal text-muted-foreground">Required fields always show on Standard Add.</span>
+    </label>
+  );
+}
+
+/** Adds a starter template's details to the category; existing fields are left alone. */
+export function ApplyFieldTemplateForm({ categoryId }: { categoryId: string }) {
+  const { formAction, pending } = useSetupAction(applyAssetFieldTemplate);
+  return (
+    <form action={formAction} className="grid gap-3 @xl:grid-cols-[minmax(0,1fr)_auto] @xl:items-end" data-testid="field-template-form">
+      <input type="hidden" name="categoryDefinitionId" value={categoryId} />
+      <label className={labelClass}>
+        Template
+        <select name="templateCode" required defaultValue="" className={selectClass}>
+          <option value="" disabled>
+            Choose a template
+          </option>
+          {ASSET_FIELD_TEMPLATES.map((template) => (
+            <option key={template.code} value={template.code}>
+              {template.name} ({template.fields.map((field) => field.label).join(", ")})
+            </option>
+          ))}
+        </select>
+      </label>
+      <div>
+        <Button type="submit" size="sm" variant="outline" disabled={pending}>
+          {pending ? "Adding…" : "Add these details"}
         </Button>
       </div>
     </form>

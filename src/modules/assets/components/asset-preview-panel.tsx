@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { AssetPreview } from "@/src/modules/assets/data/get-asset-preview";
+import { COST_CERTAINTY_LABELS, formatHistoricalDate, isCostCertainty } from "@/src/modules/assets/lib/asset-certainty";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import { AssetTypeIcon } from "@/src/modules/assets/lib/asset-type-icon";
 
@@ -59,9 +60,14 @@ export function AssetPreviewPanel({
       ),
     ],
     ["Location", asset.location ?? <span className="text-muted-foreground">Not set</span>],
-    ["Purchased", asset.purchaseDate ? formatDisplayDate(asset.purchaseDate) : "—"],
+    [
+      "Purchased",
+      asset.purchaseDate || asset.purchaseDatePrecision
+        ? formatHistoricalDate(asset.purchaseDate, asset.purchaseDatePrecision)
+        : "—",
+    ],
     ["Warranty", warrantyLabel(asset.warrantyEndsOn, now) ?? "—"],
-    ["Cost", money(asset.purchaseCost, asset.currencyCode) ?? "—"],
+    ["Cost", costLabel(asset)],
     ["Serial", asset.serialNumber ?? "—"],
     [
       "Last verified",
@@ -146,4 +152,14 @@ export function AssetPreviewPanel({
       ) : null}
     </aside>
   );
+}
+
+/** Cost with its certainty: "About TTD 900.00", "Unknown", "No cost (confirmed)". Never shows unknown as zero. */
+function costLabel(asset: { purchaseCost: string | null; currencyCode: string; purchaseCostCertainty: string | null }): string {
+  const certainty = asset.purchaseCostCertainty;
+  if (asset.purchaseCost && certainty !== "CONFIRMED_ZERO") {
+    const amount = money(asset.purchaseCost, asset.currencyCode);
+    return amount ? `${certainty === "ESTIMATED" ? "About " : ""}${amount}` : "—";
+  }
+  return certainty && isCostCertainty(certainty) ? COST_CERTAINTY_LABELS[certainty] : "—";
 }
