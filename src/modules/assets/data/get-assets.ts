@@ -48,6 +48,8 @@ export type AssetRegisterFilters = {
   categoryDefinitionIds?: string[] | null;
   /** Assets not yet given a configured category. */
   categoryNotSet?: boolean;
+  /** Only these assets (bulk export of picked rows); still inside the caller's scope. */
+  ids?: string[] | null;
   /** 1-based page for the register list. Export should omit / use pageSize unbounded. */
   page?: number;
   pageSize?: number;
@@ -143,6 +145,10 @@ function buildWhere(
     { archivedAt: null },
     scope,
   ];
+
+  if (filters.ids) {
+    and.push({ id: { in: filters.ids } });
+  }
 
   if (filters.status) {
     and.push({ status: filters.status });

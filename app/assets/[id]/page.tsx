@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { canDeleteAssets } from "@/src/modules/assets/authz/can-delete-assets";
 import { AssetDetailView } from "@/src/modules/assets/components/asset-detail-view";
 import { resolveAssetDetailSection } from "@/src/modules/assets/lib/asset-detail-sections";
 import { getAssetDocuments } from "@/src/modules/assets/data/get-asset-documents";
@@ -103,6 +104,7 @@ export default async function AssetDetailPage({
         history={history}
         hasClassifications={classificationOptions.some((option) => option.isActive)}
         comments={comments ? <RecordComments data={comments} /> : null}
+        canDelete={canDeleteAssets(access.capabilities) && access.canOn("approve_disposal", asset)}
       />
     </>
   );

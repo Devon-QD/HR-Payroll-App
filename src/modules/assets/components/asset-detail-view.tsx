@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Activity,
   AlertTriangle,
@@ -50,6 +51,7 @@ import {
   AssetAssignForm,
   AssetReturnForm,
 } from "@/src/modules/assets/components/asset-assign-return-forms";
+import { AssetDeleteDialog } from "@/src/modules/assets/components/asset-delete-dialog";
 import { AssetDisposeForm } from "@/src/modules/assets/components/asset-dispose-form";
 import { AssetDocumentsPanel } from "@/src/modules/assets/components/asset-documents-panel";
 import { AssetKitPanel } from "@/src/modules/assets/components/asset-kit-panel";
@@ -156,6 +158,7 @@ export function AssetDetailView({
   history = [],
   hasClassifications = false,
   comments = null,
+  canDelete = false,
 }: {
   asset: AssetDetail;
   documents?: AssetDocumentRow[];
@@ -179,7 +182,11 @@ export function AssetDetailView({
   hasClassifications?: boolean;
   /** Record comments, shown at the foot of the overview. */
   comments?: React.ReactNode;
+  /** Asset administrators can delete the record permanently. */
+  canDelete?: boolean;
 }) {
+  const router = useRouter();
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [section, setSection] = useState<AssetDetailSection>(
     visibleAssetDetailSection(initialSection, isSelfService),
   );
@@ -350,6 +357,17 @@ export function AssetDetailView({
             onSelect: () => setDisposeOpen(true),
             destructive: true,
             separatorBefore: true,
+          },
+        ]
+      : []),
+    ...(canDelete && !isSelfService
+      ? [
+          {
+            key: "delete",
+            label: "Delete permanently",
+            onSelect: () => setDeleteOpen(true),
+            destructive: true,
+            separatorBefore: !canDispose,
           },
         ]
       : []),
@@ -964,6 +982,15 @@ export function AssetDetailView({
             />
           </DialogContent>
         </Dialog>
+      ) : null}
+      {canDelete && !isSelfService ? (
+        <AssetDeleteDialog
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          ids={[asset.id]}
+          title={`Delete ${asset.assetNumber}?`}
+          onDeleted={() => router.push("/assets")}
+        />
       ) : null}
     </PageShell>
   );

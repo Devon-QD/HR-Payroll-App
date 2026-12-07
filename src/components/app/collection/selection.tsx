@@ -136,3 +136,9 @@ export function SelectionBar({ actions }: { actions?: ReactNode }) {
     </div>
   );
 }
+
+/** Selected row ids, for bulk actions that need them on the client (e.g. a confirm dialog). */
+export function useSelectedIds(): { ids: string[]; clear: () => void } {
+  const { selected, setAll } = useSelection();
+  return { ids: [...selected], clear: () => setAll(false) };
+}

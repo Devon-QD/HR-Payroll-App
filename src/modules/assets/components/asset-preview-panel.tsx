@@ -79,7 +79,7 @@ export function AssetPreviewPanel({
 
   return (
     <aside
-      className="flex flex-col gap-3 rounded-xl border bg-card p-4 xl:sticky xl:top-20"
+      className="flex flex-col gap-3 rounded-xl border bg-card p-4"
       aria-label={`Asset ${asset.assetNumber}`}
       data-testid="asset-preview"
     >

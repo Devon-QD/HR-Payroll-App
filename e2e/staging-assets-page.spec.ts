@@ -1,8 +1,10 @@
 import { expect, test } from "playwright/test";
 
 /**
- * The Assets page on STAGING: five summary tiles, and clicking an asset
- * opens it in the side panel (keeping the list), which closes again.
+ * The Assets page on STAGING: count filters, the core columns plus the
+ * Columns menu, an asset opening in the docked side panel (the list stays
+ * uncovered), bulk selection with printed labels, and a permanent delete.
+ * The delete removes one staging asset, so this spec runs last.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
@@ -27,10 +29,20 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   for (const label of ["All", "Assigned", "Available", "In repair", "Overdue loans", "Needs attention"]) {
     await expect(counts.getByRole("link", { name: new RegExp(`^${label} \\d+$`) })).toBeVisible();
   }
-  // The new columns are on the register.
-  for (const header of ["Category", "Holder", "Department", "Warranty"]) {
-    await expect(page.getByRole("columnheader", { name: header, exact: true }).filter({ visible: true }).first()).toBeVisible();
+  // Core columns; holder and location share "Held by".
+  const header = (name: string) => page.getByRole("columnheader", { name, exact: true }).filter({ visible: true });
+  for (const name of ["Asset", "Held by", "Warranty", "Status"]) {
+    await expect(header(name).first()).toBeVisible();
   }
+  await expect(header("Holder")).toHaveCount(0);
+  // The Columns menu adds one and the browser remembers it.
+  await page.getByTestId("asset-register-columns").filter({ visible: true }).first().click();
+  await page.getByRole("menuitemcheckbox", { name: "Department" }).click();
+  await page.keyboard.press("Escape");
+  await expect(header("Department").first()).toBeVisible();
+  await page.reload();
+  await expect(header("Department").first()).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/assets-register.png` });
   // A count filters the list and shows as selected.
   await counts.getByRole("link", { name: /^Assigned \d+$/ }).click();
   await expect(page).toHaveURL(/status=ASSIGNED/);
@@ -46,9 +58,67 @@ test("tabs and counts, then an asset opens over the list and closes", async ({ p
   await expect(panel).toBeVisible();
   await expect(panel.getByText("Open record")).toBeVisible();
   await expect(panel).toContainText("Last verified");
+  // Docked, not floating: the panel starts right of the table, which narrows to its core columns.
+  const list = page.getByTestId("asset-register-main");
+  const [listBox, panelBox] = await Promise.all([list.boundingBox(), panel.boundingBox()]);
+  expect(listBox, "register list").not.toBeNull();
+  expect(panelBox, "preview panel").not.toBeNull();
+  expect(listBox!.x + listBox!.width).toBeLessThanOrEqual(panelBox!.x + 1);
+  await expect(header("Department")).toHaveCount(0);
+  await expect(header("Warranty")).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/assets-page-preview.png` });
 
   await panel.getByLabel("Close preview").click();
   await expect(page).not.toHaveURL(/asset=/);
   await expect(page.getByTestId("asset-preview")).toHaveCount(0);
+});
+
+
+test("bulk selection prints labels, and an admin deletes an asset permanently", async ({ page, context }) => {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+
+  await page.goto("/assets");
+  const boxes = page.getByRole("checkbox", { name: /^Select (?!all rows)/ }).filter({ visible: true });
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  const bar = page.getByRole("status").filter({ hasText: "2 selected" });
+  await expect(bar).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Export selected" })).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/assets-bulk-bar.png` });
+
+  const [labels] = await Promise.all([
+    context.waitForEvent("page"),
+    bar.getByRole("button", { name: "Print labels" }).click(),
+  ]);
+  await labels.addInitScript(() => {
+    window.print = () => undefined;
+  });
+  await labels.waitForLoadState();
+  await expect(labels).toHaveURL(/\/assets\/labels\/print\?id=.+&id=/);
+  await expect(labels.getByTestId("asset-label").filter({ visible: true })).toHaveCount(2);
+  await labels.close();
+
+  // Delete the last asset on the page.
+  await bar.getByRole("button", { name: "Clear" }).click();
+  const total = async () => Number((await page.getByRole("heading", { name: /^Asset register \(\d+\)$/ }).first().textContent())?.match(/\d+/)?.[0]);
+  const before = await total();
+  const last = boxes.last();
+  const label = (await last.getAttribute("aria-label")) ?? "";
+  await last.check();
+  await page.getByRole("button", { name: "Delete selected" }).click();
+  const dialog = page.getByTestId("asset-delete-dialog");
+  await expect(dialog).toBeVisible();
+  const confirm = dialog.getByRole("button", { name: "Delete asset" });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel("Type DELETE to confirm").fill("DELETE");
+  await dialog.evaluate((node) => Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/assets-delete-dialog.png` });
+  await confirm.click();
+  await expect(page.getByText(/^Deleted /).first()).toBeVisible();
+  await expect.poll(total).toBe(before - 1);
+  await expect(page.getByRole("checkbox", { name: label, exact: true })).toHaveCount(0);
 });

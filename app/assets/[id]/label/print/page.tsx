@@ -49,11 +49,8 @@ export default async function AssetLabelPrintPage({
 
   return (
     <AssetLabelPrintView
-      assetNumber={asset.assetNumber}
-      assetTag={asset.assetTag}
-      assetType={asset.assetType}
-      lookupUrl={lookupUrl}
-      qrSvg={qrSvg}
+      labels={[{ assetNumber: asset.assetNumber, assetTag: asset.assetTag, assetType: asset.assetType, lookupUrl, qrSvg }]}
+      title={`Label · ${asset.assetNumber}`}
       closeHref={`/assets/${asset.id}`}
     />
   );

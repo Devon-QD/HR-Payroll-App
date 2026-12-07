@@ -3,7 +3,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Download, Printer } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { assetStatusBadgeVariant } from "@/src/config/ui-colors";
 import { AssetTypeIcon } from "@/src/modules/assets/lib/asset-type-icon";
 import { ListSearchFilters } from "@/src/components/list-search-filters";
@@ -25,8 +28,6 @@ import type {
 } from "@/src/modules/assets/data/get-assets";
 import {
   isOpenLoanOverdue,
-  warrantyAttention,
-  warrantyRegisterLabel,
 } from "@/src/modules/assets/lib/asset-attention-rules";
 import {
   ASSET_CATEGORIES,
@@ -40,6 +41,14 @@ import {
   isBoardHolder,
 } from "@/src/modules/assets/lib/asset-holder";
 import { BoardHolderChip } from "@/src/modules/assets/components/board-holder-chip";
+import { BulkDeleteAssetsButton } from "@/src/modules/assets/components/asset-delete-dialog";
+import {
+  RegisterColumnsMenu,
+  useRegisterColumns,
+  type OptionalRegisterColumn,
+} from "@/src/modules/assets/components/asset-register-columns";
+
+const BULK_FORM_ID = "asset-register-bulk";
 
 function productLabel(row: {
   manufacturer: string | null;
@@ -85,28 +94,12 @@ function storedLocationName(row: AssetRegisterRow): string | null {
   return row.location?.name ?? null;
 }
 
-function LocationAssignee({
-  name,
-  code,
-}: {
-  name?: string | null;
-  code?: string | null;
-}) {
-  if (!name) {
-    return <span className="text-muted-foreground">Office assignment</span>;
-  }
-
-  return (
-    <span>
-      {name}
-      {code ? (
-        <span className="mt-0.5 block text-xs text-muted-foreground">{code}</span>
-      ) : null}
-    </span>
-  );
-}
-
-function AssigneeCell({
+/**
+ * Who holds the asset and where, in one cell: the holder on the first line
+ * (a person, an office, or "In stock"), then the place and department. An
+ * office holder is never repeated as its own location.
+ */
+function HeldByCell({
   row,
   linkAssignees,
 }: {
@@ -115,54 +108,52 @@ function AssigneeCell({
 }): ReactNode {
   const open = row.openAssignment;
   const employee = open?.employee ?? (open ? null : row.assignedEmployee);
-  const location =
+  const office =
     open?.location ??
-    (!employee && (Boolean(open) || row.status === "ASSIGNED")
-      ? row.location
-      : null);
+    (!employee && (Boolean(open) || row.status === "ASSIGNED") ? row.location : null);
+  const place = row.location?.name ?? null;
 
+  let holder: ReactNode;
+  let holderName: string | null;
   if (employee) {
-    const body = (
-      <>
-        {employeeDisplayName(employee)}
-        <span className="mt-0.5 block text-xs text-muted-foreground">
-          #{employee.employeeNumber}
-        </span>
-      </>
+    holderName = employeeDisplayName(employee);
+    holder = linkAssignees ? (
+      <Link href={assetHolderAssetsHref(employee)} className="font-medium underline-offset-2 hover:underline">
+        {holderName}
+      </Link>
+    ) : (
+      <span className="font-medium">{holderName}</span>
     );
-    const chip = <BoardHolderChip holder={employee} className="mt-1" />;
-    if (!linkAssignees) {
-      return (
-        <span>
-          {body}
-          {chip}
-        </span>
+  } else if (office) {
+    holderName = office.name ?? null;
+    holder = <span className="font-medium">{office.name ?? "Office assignment"}</span>;
+  } else {
+    holderName = null;
+    holder =
+      row.status === "AVAILABLE" ? (
+        <span className="text-muted-foreground">In stock</span>
+      ) : (
+        <span className="text-muted-foreground">Unassigned</span>
       );
-    }
-    return (
-      <span>
-        <Link
-          href={assetHolderAssetsHref(employee)}
-          className="underline-offset-2 hover:underline"
-        >
-          {body}
-        </Link>
-        {chip}
+  }
+
+  const second = [
+    employee ? `#${employee.employeeNumber}` : null,
+    place && place !== holderName ? place : null,
+    row.departmentName,
+  ].filter(Boolean);
+
+  return (
+    <span className="block min-w-0">
+      <span className="flex flex-wrap items-center gap-1.5">
+        {holder}
+        {employee ? <BoardHolderChip holder={employee} /> : null}
       </span>
-    );
-  }
-
-  if (open && !employee) {
-    return (
-      <LocationAssignee name={location?.name} code={location?.code} />
-    );
-  }
-
-  if (row.status === "ASSIGNED" && location) {
-    return <LocationAssignee name={location.name} code={location.code} />;
-  }
-
-  return <span className="text-muted-foreground">Unassigned</span>;
+      {second.length > 0 ? (
+        <span className="mt-0.5 block truncate text-xs text-muted-foreground">{second.join(" · ")}</span>
+      ) : null}
+    </span>
+  );
 }
 
 function StatusBadges({
@@ -191,19 +182,17 @@ function StatusBadges({
 }
 
 function registerColumns({
-  advanced,
-  showLocation,
-  showDepartment,
+  optional,
   linkAssignees,
   showEssReceiptBadges,
-  narrow = false,
+  docked,
 }: {
-  advanced: boolean;
-  showLocation: boolean;
-  showDepartment: boolean;
+  /** The preview is docked beside the list (it shows warranty itself). */
+  docked: boolean;
+  /** Extra columns picked in the Columns menu (none while the preview is docked). */
+  optional: ReadonlySet<OptionalRegisterColumn>;
   linkAssignees: boolean;
   showEssReceiptBadges: boolean;
-  narrow?: boolean;
 }): DataTableColumn<AssetRegisterRow>[] {
   const columns: DataTableColumn<AssetRegisterRow>[] = [
     {
@@ -211,15 +200,14 @@ function registerColumns({
       header: "Asset",
       cell: (row) => (
         <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <AssetTypeIcon assetType={row.assetType} className="size-5" />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+            <AssetTypeIcon assetType={row.assetType} className="size-4" />
           </span>
           <div className="min-w-0">
-            <span className="block font-semibold">{productLabel(row)}</span>
-            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+            <span className="block truncate font-medium">{productLabel(row)}</span>
+            <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
               {row.assetNumber}
               {` · ${labelAssetEnum(row.assetType)}`}
-              {advanced && row.serialNumber ? ` · ${row.serialNumber}` : ""}
               {row.childCount > 0 ? ` · +${row.childCount} paired` : ""}
               {row.parentAsset ? ` · under ${row.parentAsset.assetNumber}` : ""}
             </p>
@@ -227,37 +215,37 @@ function registerColumns({
         </div>
       ),
     },
+    {
+      id: "custodian",
+      header: "Held by",
+      card: "subtitle",
+      interactive: linkAssignees,
+      cell: (row) => <HeldByCell row={row} linkAssignees={linkAssignees} />,
+    },
   ];
-  columns.push({
-    id: "category",
-    header: "Category",
-    // Phone cards stay short: name, holder and warranty, status (open the asset for the rest).
-    card: "hidden",
-    // The configured category once classified; until then the built-in one, greyed.
-    cell: (row) =>
-      row.categoryName ?? (
-        <span className="text-muted-foreground" title="Not classified yet">
-          {labelAssetEnum(row.category)}
-        </span>
-      ),
-  });
-  columns.push({
-    id: "custodian",
-    header: "Holder",
-    card: "subtitle",
-    interactive: linkAssignees,
-    cell: (row) => <AssigneeCell row={row} linkAssignees={linkAssignees} />,
-  });
-  if (showLocation) {
+  if (optional.has("category")) {
+    columns.push({
+      id: "category",
+      header: "Category",
+      card: "hidden",
+      // The configured category once classified; until then the built-in one, greyed.
+      cell: (row) =>
+        row.categoryName ?? (
+          <span className="text-muted-foreground" title="Not classified yet">
+            {labelAssetEnum(row.category)}
+          </span>
+        ),
+    });
+  }
+  if (optional.has("location")) {
     columns.push({
       id: "location",
       header: "Location",
       card: "hidden",
-      cell: (row) =>
-        storedLocationName(row) ?? <span className="text-muted-foreground">—</span>,
+      cell: (row) => storedLocationName(row) ?? <span className="text-muted-foreground">Not set</span>,
     });
   }
-  if (showDepartment) {
+  if (optional.has("department")) {
     columns.push({
       id: "department",
       header: "Department",
@@ -265,43 +253,50 @@ function registerColumns({
       cell: (row) => row.departmentName ?? <span className="text-muted-foreground">Not set</span>,
     });
   }
-  if (advanced) {
+  if (optional.has("condition")) {
     columns.push({
       id: "condition",
       header: "Condition",
       card: "hidden",
-      cell: (row) => (
-        <span className={conditionClass(row.condition)}>
-          {labelAssetEnum(row.condition)}
-        </span>
-      ),
+      cell: (row) => <span className={conditionClass(row.condition)}>{labelAssetEnum(row.condition)}</span>,
     });
   }
-  columns.push(
-    {
-      id: "warranty",
-      header: "Warranty",
-      card: "subtitle",
-      cell: (row) => {
-        const warranty = warrantyPresentation(row.warrantyEndsOn);
-        return (
-          <span className={warranty.className} title={warranty.title}>
-            {warranty.label}
-          </span>
-        );
+  if (optional.has("serial")) {
+    columns.push({
+      id: "serial",
+      header: "Serial",
+      card: "hidden",
+      mono: true,
+      cell: (row) => row.serialNumber ?? <span className="text-muted-foreground">—</span>,
+    });
+  }
+  if (!docked) {
+    columns.push(
+      {
+        id: "warranty",
+        header: "Warranty",
+        card: "subtitle",
+        nowrap: true,
+        cell: (row) => {
+          const warranty = warrantyPresentation(row.warrantyEndsOn);
+          return (
+            <span className={warranty.className} title={warranty.title}>
+              {warranty.label}
+            </span>
+          );
+        },
       },
-    },
+    );
+  }
+  columns.push(
     {
       id: "status",
       header: "Status",
       card: "badges",
-      cell: (row) => (
-        <StatusBadges row={row} showEssReceiptBadges={showEssReceiptBadges} />
-      ),
+      cell: (row) => <StatusBadges row={row} showEssReceiptBadges={showEssReceiptBadges} />,
     },
   );
-  // On narrow screens with the panel open, location and condition are in the panel.
-  return narrow ? columns.filter((column) => column.id !== "location" && column.id !== "condition") : columns;
+  return columns;
 }
 
 export function AssetRegisterDirectory({
@@ -315,6 +310,7 @@ export function AssetRegisterDirectory({
   previewQuery,
   selectedId = null,
   filterOptions,
+  bulk = null,
 }: {
   data: AssetRegisterData;
   filters: {
@@ -351,9 +347,17 @@ export function AssetRegisterDirectory({
   previewQuery?: string;
   /** Asset shown in the side panel (highlighted). */
   selectedId?: string | null;
+  /** Register only: tick rows to print their labels or export them. */
+  bulk?: { canExport: boolean; canDelete: boolean } | null;
 }) {
   const { mode } = useAssetWorkspaceMode();
   const advanced = mode === "advanced";
+  const [picked] = useRegisterColumns();
+  // The register offers the Columns menu; Advanced mode adds condition and serial.
+  // With the preview docked beside the list, only the core columns stay.
+  const optional = new Set<OptionalRegisterColumn>(
+    selectedId ? [] : showFilters ? [...picked, ...(advanced ? (["condition", "serial"] as const) : [])] : [],
+  );
   const filterValues = {
     query: filters.query ?? "",
     status: filters.status ?? "",
@@ -509,7 +513,10 @@ export function AssetRegisterDirectory({
             <h2 className="text-sm font-semibold">
               Asset register ({data.totalCount})
             </h2>
-            <DensityToggle />
+            <div className="flex items-center gap-2">
+              {showFilters ? <RegisterColumnsMenu /> : null}
+              <DensityToggle />
+            </div>
           </div>
         ) : null}
 
@@ -525,22 +532,40 @@ export function AssetRegisterDirectory({
           rowClassName={(row) => (row.id === selectedId ? "bg-primary/10" : undefined)}
           rowLabel={(row) => `Open ${productLabel(row)} (${row.assetNumber})`}
           url={listUrl}
-          minWidthClassName="md:min-w-[860px]"
+          minWidthClassName={selectedId ? "md:min-w-[560px]" : optional.size > 0 ? "md:min-w-[860px]" : "md:min-w-[620px]"}
           // Embedded in a record page (no filters): scroll inside the card
           // rather than spill past it; the sticky header is for the full register.
-          stickyHeader={showFilters}
+          // Docked preview: the list scrolls sideways inside its own column instead.
+          stickyHeader={showFilters && !selectedId}
           empty={<HubEmptyState message="No assets match these filters." />}
-          columns={registerColumns({
-            advanced,
-            showLocation: data.rows.some((row) => storedLocationName(row)),
-            // The register shows it always (an empty one is worth seeing); embedded lists only when used.
-            showDepartment: Boolean(filterOptions) || data.rows.some((row) => row.departmentName),
-            linkAssignees,
-            showEssReceiptBadges,
-            // The panel floats over the list on wide screens, so the list keeps its columns.
-            narrow: false,
-          })}
+          columns={registerColumns({ optional, linkAssignees, showEssReceiptBadges, docked: Boolean(selectedId) })}
+          selection={
+            bulk
+              ? {
+                  name: "id",
+                  formId: BULK_FORM_ID,
+                  actions: (
+                    <>
+                      <Button type="submit" form={BULK_FORM_ID} size="sm" variant="outline" formAction="/assets/labels/print" formTarget="_blank">
+                        <Printer aria-hidden />
+                        Print labels
+                      </Button>
+                      {bulk.canExport ? (
+                        <Button type="submit" form={BULK_FORM_ID} size="sm" variant="outline" formAction="/assets/export">
+                          <Download aria-hidden />
+                          Export selected
+                        </Button>
+                      ) : null}
+                      {bulk.canDelete ? <BulkDeleteAssetsButton /> : null}
+                    </>
+                  ),
+                }
+              : undefined
+          }
         />
+
+        {/* The picked rows' checkboxes belong to this form (GET: ?id=…&id=…). */}
+        {bulk ? <form id={BULK_FORM_ID} method="get" action="/assets/labels/print" hidden /> : null}
 
         {data.rows.length > 0 ? (
           <Pagination
