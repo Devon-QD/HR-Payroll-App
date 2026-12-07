@@ -1,5 +1,112 @@
 [
   {
+    "version": "v0.66.0",
+    "title": "Assets enterprise phases C and D: classification, historical custody, asset overview",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Assets → Setup → Usage and ownership (new)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Three lists: **usage** (personal issue, shared, workstation, departmental, loan pool, infrastructure), **mobility** (fixed, portable, travels off-site, vehicle) and **ownership** (owned, leased, rented, donated, borrowed). The lists start empty; one button adds the suggested values. Values can be renamed, described, reordered and retired; a retired value stays on the assets that have it.",
+                "children": []
+              },
+              {
+                "text": "Each list shows how many assets use each value.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Assets → Setup → a category"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Defaults for new assets:** a category can preselect usage, mobility and ownership when someone registers an asset in it. Existing assets are not changed.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Assets → New asset and Edit"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Usage on the Standard form; mobility and ownership on Advanced. Choosing a category on a new asset fills in its defaults (they can still be changed). The server only accepts a value from the organisation's own list, of the right kind, and active (or already on the asset).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Assign / Transfer"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**How certain is the date?** beside \"Assigned on\": exact, month, year, estimated or unknown, for handovers that happened before the register. A non-exact start is kept as the original issue date; the assignment itself is recorded as today. Custody history shows \"2019 (recorded 7 Dec 2026)\", and days held are only counted from an exact date.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Asset page"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Header: the asset's name, \"AST-… · category\" and its operational status.",
+                "children": []
+              },
+              {
+                "text": "Six tabs: **Overview, Custody, Financials, Verification, Documents, History.** Older links (`?section=profile/resources/lifecycle`, `?tab=…`) open the matching tab.",
+                "children": []
+              },
+              {
+                "text": "Quick facts: serial, condition, usage, location, department, custodian and last verified.",
+                "children": []
+              },
+              {
+                "text": "Overview cards: **Asset particulars** (manufacturer, model, ownership, mobility, warranty…), **Technical specifications** (the category's details) and **Attention required** (lost or stolen, loan overdue, verification discrepancy or overdue, warranty ending, unknown or approximate issue date, missing tag or location, purchase not recorded).",
+                "children": []
+              },
+              {
+                "text": "Verification lists every stock count the asset was in; History lists the changes recorded against the asset.",
+                "children": []
+              },
+              {
+                "text": "Employees viewing their own asset see the Overview only, as before (no other custodians, cost or audit trail).",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-07",
+    "live": false
+  },
+  {
     "version": "v0.65.0",
     "title": "Assets enterprise phase B: Standard and Advanced Add",
     "sections": [
