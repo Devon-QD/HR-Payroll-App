@@ -1,5 +1,98 @@
 [
   {
+    "version": "v0.70.0",
+    "title": "Delete and edit what you add",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Delete what you added"
+          },
+          {
+            "type": "paragraph",
+            "text": "Everything people add in the app can now be deleted permanently by whoever can add and edit it. A **Delete** button (or a bin icon in lists) asks what would go with it, confirms, and records the deletion in the audit log."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Appraisals:** templates, rounds (with the appraisals in them) and single appraisals.",
+                "children": []
+              },
+              {
+                "text": "**Leave:** leave types, entitlement rules and holidays.",
+                "children": []
+              },
+              {
+                "text": "**People:** letter templates, letters, onboarding and offboarding checklists.",
+                "children": []
+              },
+              {
+                "text": "**Payroll and reference lists:** allowance categories, pay components, recurring pay items, expense categories and banks.",
+                "children": []
+              },
+              {
+                "text": "**Assets:** groups, categories, fields, classifications, locations, access grants, department roles and verification campaigns.",
+                "children": []
+              },
+              {
+                "text": "**Employment configuration:** employment models and custom fields.",
+                "children": []
+              },
+              {
+                "text": "**Registry:** reference types, destinations, categories, records and numbering sequences.",
+                "children": []
+              },
+              {
+                "text": "**Sign-in accounts** that are not linked to a person. (People are deleted from their own record, as before.)",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Something still in use is not deleted: the message says what uses it and what to do instead (for example \"used by 1 appraisal round — delete those rounds first, or archive the template\"). History that belongs to other records is never removed along with a setting."
+          },
+          {
+            "type": "paragraph",
+            "text": "**Settings → Deleting records** now covers all of these. While you are testing it stays on; switch it off at go-live and every Delete button stops working, so records stay for audit."
+          },
+          {
+            "type": "subheading",
+            "text": "New edits"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Holidays:** Edit changes the name, date and whether it recurs.",
+                "children": []
+              },
+              {
+                "text": "**Entitlement rules:** Edit rule on the leave type page.",
+                "children": []
+              },
+              {
+                "text": "**Appraisal rounds:** Edit round changes the title and due dates; appraisals in the round that are still under way take the new title and dates.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Not deletable, on purpose:** posted pay runs and payslips, TD4 certificates and filings, statutory remittances and the audit log. These are financial and statutory records; draft pay runs can still be deleted as before."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-07",
+    "live": false
+  },
+  {
     "version": "v0.69.0",
     "title": "Clearer appraisal ratings, names on rounds, HR sign-off email, delete appraisals",
     "sections": [
