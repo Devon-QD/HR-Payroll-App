@@ -150,6 +150,8 @@ export function TypeSetupForm({
   const [mode, setMode] = useState(numbering.mode);
   const [format, setFormat] = useState<SimpleFormat>(numbering.format);
   const [lastIssued, setLastIssued] = useState("");
+  const [nextNumber, setNextNumber] = useState("");
+  const editing = Boolean(values.id && numbering.sequenceId);
   const [showMore, setShowMore] = useState(false);
   const [mode2, setMode2] = useState(values.trackingMode || "NUMBERING_ONLY");
   const set = <K extends keyof SimpleFormat>(key: K, value: SimpleFormat[K]) => setFormat((current) => ({ ...current, [key]: value }));
@@ -165,13 +167,17 @@ export function TypeSetupForm({
   const validation = useMemo(() => validateScheme(config), [config]);
   const preview = useMemo(() => {
     const date = localDateIn(new Date(), timeZone);
-    const typed = /^\d{1,15}$/.test(lastIssued) ? BigInt(lastIssued) : null;
+    const typed = /^[1-9]\d{0,14}$/.test(nextNumber)
+      ? BigInt(nextNumber) - BigInt(1)
+      : /^\d{1,15}$/.test(lastIssued)
+        ? BigInt(lastIssued)
+        : null;
     // The counter carries on when the period stays the same (e.g. a
     // separator change); a different restart rule starts a new count.
     const samePeriod = periodKeyFor(date, config) === periodKeyFor(date, initialConfig);
     const last = typed ?? (numbering.lastValue && samePeriod && !config.pattern.includes("{DEPT}") ? BigInt(numbering.lastValue) : null);
     return previewScheme(config, last, { date, typeCode: code || "BN", departmentCode: "HR", divisionCode: null }, 2);
-  }, [config, initialConfig, lastIssued, numbering.lastValue, code, timeZone]);
+  }, [config, initialConfig, lastIssued, nextNumber, numbering.lastValue, code, timeZone]);
 
   return (
     <form onSubmit={submitKeepingValues(action)} className="space-y-5">
@@ -419,7 +425,25 @@ export function TypeSetupForm({
           </div>
         )}
 
-        {mode !== "shared" && !format.perDepartment ? (
+        {mode !== "shared" && !format.perDepartment && editing ? (
+          <label className={`${LABEL} mt-5 max-w-md`}>
+            Next number <span className="font-normal text-muted-foreground">(optional)</span>
+            <Input
+              name="nextNumber"
+              value={nextNumber}
+              onChange={(event) => setNextNumber(event.target.value.replace(/\D/g, ""))}
+              inputMode="numeric"
+              maxLength={15}
+              className="mt-1.5"
+              placeholder={`Now ${numbering.lastValue ? (BigInt(numbering.lastValue) + BigInt(1)).toString() : "1"}; e.g. 1 to start again`}
+            />
+            <span className={HINT}>
+              Leave empty to carry on as now. Enter 1 to start numbering again, or any number to jump to it. Numbers
+              still in the register are skipped, so nothing is issued twice.
+            </span>
+            {errorFor("lastIssued") ? <span className={ERROR}>{errorFor("lastIssued")}</span> : null}
+          </label>
+        ) : mode !== "shared" && !format.perDepartment ? (
           <label className={`${LABEL} mt-5 max-w-md`}>
             Last number already issued by hand <span className="font-normal text-muted-foreground">(optional)</span>
             <Input

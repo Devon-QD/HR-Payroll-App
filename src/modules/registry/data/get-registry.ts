@@ -290,16 +290,28 @@ export async function previewNextReference(
   } catch {
     codes = { departmentCode: null, divisionCode: null };
   }
-  const last = await readCounter(
-    prisma,
-    type.sequenceId,
-    periodKeyFor(date, config),
-    scopeKeyFor(config.scope, departmentId),
-  );
-  return {
-    ...previewScheme(config, last, { date, typeCode: type.code, ...codes }, 1),
-    scopeNeedsDepartment,
-  };
+  const periodKey = periodKeyFor(date, config);
+  const scopeKey = scopeKeyFor(config.scope, departmentId);
+  let last = await readCounter(prisma, type.sequenceId, periodKey, scopeKey);
+  let preview = previewScheme(config, last, { date, typeCode: type.code, ...codes }, 1);
+  // Numbers still in the register are skipped when issuing (after the next
+  // number was set back), so the preview skips them too.
+  for (let attempt = 0; preview.next && attempt < 1000; attempt += 1) {
+    const value = last === null ? BigInt(config.startValue) : last + BigInt(1);
+    const taken = await prisma.numberIssuance.findFirst({
+      where: {
+        OR: [
+          { organizationId: viewer.organizationId, reference: preview.next },
+          { sequenceId: type.sequenceId, periodKey, scopeKey, sequenceValue: value },
+        ],
+      },
+      select: { id: true },
+    });
+    if (!taken) break;
+    last = value;
+    preview = previewScheme(config, last, { date, typeCode: type.code, ...codes }, 1);
+  }
+  return { ...preview, scopeNeedsDepartment };
 }
 
 const recordInclude = {

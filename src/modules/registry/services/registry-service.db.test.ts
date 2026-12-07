@@ -268,7 +268,7 @@ describe.skipIf(!url)("numbering engine and Registry (database)", () => {
     expect((await issue(v, types[0]!.id, new Date("2027-01-01T15:00:00Z"))).reference).toBe("BN/00003");
   });
 
-  it("continues an existing manual register and never goes back below an issued number", async () => {
+  it("continues an existing manual register; setting the number back skips numbers still in the register", async () => {
     const { org } = await organisation("Opening");
     const { types, sequenceId, actor } = await sequence(org.id, "OPENING", { pattern: "EC/{YYYY}/{SEQ}" }, ["EC"]);
     // Opening values apply to the current period, so issue "now".
@@ -278,8 +278,10 @@ describe.skipIf(!url)("numbering engine and Registry (database)", () => {
     const first = await m.service.generateReference(viewer(org.id), input(types[0]!.id), {}, now);
     expect(first).toMatchObject({ status: "issued", reference: `EC/${year}/049` });
     await expect(
-      m.admin.setNextNumber(actor, sequenceId, { scopeKey: "ORG", nextValue: BigInt(10), reason: "Trying to go back" }, {}),
-    ).rejects.toThrow(/never reused/);
+      m.admin.setNextNumber(actor, sequenceId, { scopeKey: "ORG", nextValue: BigInt(49), reason: "Going back to 49" }, {}),
+    ).resolves.toMatchObject({ nextReference: `EC/${year}/050` });
+    await m.admin.setNextNumber(actor, sequenceId, { scopeKey: "ORG", nextValue: BigInt(10), reason: "Going back to 10" }, {});
+    expect(await m.service.generateReference(viewer(org.id), input(types[0]!.id), {}, now)).toMatchObject({ reference: `EC/${year}/010` });
   });
 
   it("shares one counter between reference types on the same sequence", async () => {
@@ -414,7 +416,7 @@ describe.skipIf(!url)("numbering engine and Registry (database)", () => {
     expect(activities.some((activity) => activity.kind === "NOTE")).toBe(true);
   });
 
-  it("refuses a reference already in the register (imported) without consuming the number", async () => {
+  it("skips a reference already in the register (imported) instead of issuing it twice", async () => {
     const { org } = await organisation("Collision");
     const { types, sequenceId } = await sequence(org.id, "COLLIDE", { pattern: "K/{YYYY}/{SEQ}" }, ["KK"]);
     const v = viewer(org.id);
@@ -431,9 +433,8 @@ describe.skipIf(!url)("numbering engine and Registry (database)", () => {
       data: { organizationId: org.id, sequenceId, reference: "K/2026/001", status: "IMPORTED", origin: "IMPORTED", registryRecordId: imported.id },
     });
     const result = await m.service.generateReference(v, input(types[0]!.id), {}, JUNE);
-    expect(result.status).toBe("error");
-    expect(await m.prisma.numberingCounter.count({ where: { sequenceId } })).toBe(0);
-    expect(await m.prisma.registryRecord.count({ where: { organizationId: org.id } })).toBe(1);
+    expect(result).toMatchObject({ status: "issued", reference: "K/2026/002" });
+    expect(await m.prisma.registryRecord.count({ where: { organizationId: org.id } })).toBe(2);
   });
 
   it("isolates organisations that use the same format", async () => {

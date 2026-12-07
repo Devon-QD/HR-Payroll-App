@@ -567,8 +567,19 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
     },
     blockers: async (_organizationId, id) =>
       usedBy(counted(await prisma.registryRecord.count({ where: { referenceTypeId: id } }), "registry record")).map((m) => `${m} Switch it off instead, or delete those records first.`),
+    removes: async (organizationId, id) => {
+      const type = await prisma.registryReferenceType.findFirst({ where: { id, organizationId }, select: { sequenceId: true } });
+      return type?.sequenceId && (await ownNumbering(prisma, organizationId, id, type.sequenceId)) ? ["its numbering"] : [];
+    },
     remove: async (tx, organizationId, id) => {
+      const type = await tx.registryReferenceType.findFirst({ where: { id, organizationId }, select: { sequenceId: true } });
       await tx.registryReferenceType.deleteMany({ where: { id, organizationId } });
+      // Numbering that only this type used goes with it, unless numbers issued from it remain.
+      if (type?.sequenceId && (await ownNumbering(tx, organizationId, id, type.sequenceId))) {
+        await tx.numberingCounter.deleteMany({ where: { sequenceId: type.sequenceId, organizationId } });
+        await tx.numberingSchemeVersion.deleteMany({ where: { sequenceId: type.sequenceId, organizationId } });
+        await tx.numberingSequence.deleteMany({ where: { id: type.sequenceId, organizationId } });
+      }
     },
     paths: ["/registry", "/settings/registry"],
   },
@@ -613,11 +624,37 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
       const row = await prisma.registryRecord.findFirst({ where: { id, organizationId }, select: { referenceNumber: true, subject: true } });
       return row ? { name: row.referenceNumber ? `${row.referenceNumber}: ${row.subject}` : row.subject, snapshot: row } : null;
     },
-    removes: async () => ["its activity history and the reference number it was issued (the number is not reused)"],
+    removes: async (organizationId, id) => {
+      const issuance = await prisma.numberIssuance.findFirst({
+        where: { registryRecordId: id, organizationId },
+        select: { reference: true, sequenceId: true, periodKey: true, scopeKey: true, sequenceValue: true },
+      });
+      if (!issuance) return ["its activity history"];
+      const latest = await isLatestNumber(prisma, issuance);
+      return [
+        `its activity history and its reference ${issuance.reference}${
+          latest ? " (the latest number, so the next reference will use it again)" : " (the number becomes free; set the next number on the reference type to reuse it)"
+        }`,
+      ];
+    },
     remove: async (tx, organizationId, id) => {
+      // The database refuses to delete issued references except inside this
+      // audited removal (migration 20261231090000_registry_allow_delete).
+      await tx.$executeRaw`SELECT set_config('app.registry_delete', 'on', true)`;
+      const issuance = await tx.numberIssuance.findFirst({
+        where: { registryRecordId: id, organizationId },
+        select: { sequenceId: true, periodKey: true, scopeKey: true, sequenceValue: true },
+      });
       await tx.registryRecordActivity.deleteMany({ where: { recordId: id, organizationId } });
       await tx.numberIssuance.deleteMany({ where: { registryRecordId: id, organizationId } });
       await tx.registryRecord.deleteMany({ where: { id, organizationId } });
+      // Deleting the latest reference hands its number back.
+      if (issuance?.sequenceValue != null && issuance.periodKey != null && issuance.scopeKey != null && (await isLatestNumber(tx, issuance))) {
+        await tx.numberingCounter.updateMany({
+          where: { sequenceId: issuance.sequenceId, periodKey: issuance.periodKey, scopeKey: issuance.scopeKey, lastValue: issuance.sequenceValue },
+          data: { lastValue: issuance.sequenceValue - BigInt(1) },
+        });
+      }
     },
     paths: ["/registry"],
     after: "/registry",
@@ -685,6 +722,31 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
     paths: ["/administration/access"],
   },
 };
+
+type Db = Pick<Tx, "numberIssuance" | "numberingCounter" | "numberingSequence" | "registryReferenceType">;
+
+/** Whether the issued number is the counter's latest. */
+async function isLatestNumber(
+  db: Db,
+  issuance: { sequenceId: string; periodKey: string | null; scopeKey: string | null; sequenceValue: bigint | null },
+): Promise<boolean> {
+  if (issuance.sequenceValue == null || issuance.periodKey == null || issuance.scopeKey == null) return false;
+  const counter = await db.numberingCounter.findUnique({
+    where: { sequenceId_periodKey_scopeKey: { sequenceId: issuance.sequenceId, periodKey: issuance.periodKey, scopeKey: issuance.scopeKey } },
+    select: { lastValue: true },
+  });
+  return counter?.lastValue === issuance.sequenceValue;
+}
+
+/** Official numbering used by this type alone, with nothing issued from it. */
+async function ownNumbering(db: Db, organizationId: string, typeId: string, sequenceId: string): Promise<boolean> {
+  const [sequence, others, issued] = await Promise.all([
+    db.numberingSequence.findFirst({ where: { id: sequenceId, organizationId, kind: "OFFICIAL" }, select: { id: true } }),
+    db.registryReferenceType.count({ where: { sequenceId, id: { not: typeId } } }),
+    db.numberIssuance.count({ where: { sequenceId } }),
+  ]);
+  return Boolean(sequence) && others === 0 && issued === 0;
+}
 
 function registryPermission(code: "registry.manage" | "registry.numbering.manage") {
   return async (): Promise<Gate> => {

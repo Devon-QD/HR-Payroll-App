@@ -376,26 +376,30 @@ export async function setNextNumber(
     }
     const codes = await resolveDepartmentCodes(tx, actor.organizationId, departmentId);
 
-    const highest = await tx.numberIssuance.findFirst({
-      where: { sequenceId, periodKey, scopeKey: input.scopeKey, sequenceValue: { not: null } },
-      orderBy: { sequenceValue: "desc" },
-      select: { sequenceValue: true, reference: true },
-    });
-    if (highest?.sequenceValue && input.nextValue <= highest.sequenceValue) {
-      throw new NumberingError(
-        `${highest.reference} has already been issued in this period, so the next number must be at least ${(highest.sequenceValue + BigInt(1)).toString()}. Issued numbers are never reused.`,
-      );
-    }
+    // Any number may be chosen, including starting again at 1. Numbers still
+    // in the register are skipped when references are issued, so the next
+    // reference is the first free one from the chosen number.
     const types = await tx.registryReferenceType.findMany({ where: { sequenceId }, select: { code: true } });
     const typeCode = types[0]?.code ?? SAMPLE_CONTEXT.typeCode!;
-    const nextReference = renderReference(config, input.nextValue, { date, typeCode, ...codes });
-    const exists = await tx.numberIssuance.findFirst({
-      where: { organizationId: actor.organizationId, reference: nextReference },
-      select: { id: true },
-    });
-    if (exists) throw new NumberingError(`${nextReference} already exists in the register. Choose a higher number.`);
+    let nextValue = input.nextValue;
+    let nextReference = renderReference(config, nextValue, { date, typeCode, ...codes });
+    for (let attempt = 0; ; attempt += 1) {
+      const taken = await tx.numberIssuance.findFirst({
+        where: {
+          OR: [
+            { organizationId: actor.organizationId, reference: nextReference },
+            { sequenceId, periodKey, scopeKey: input.scopeKey, sequenceValue: nextValue },
+          ],
+        },
+        select: { id: true },
+      });
+      if (!taken) break;
+      if (attempt >= 10_000) throw new NumberingError("No free number was found from that number. Choose a higher one.");
+      nextValue += BigInt(1);
+      nextReference = renderReference(config, nextValue, { date, typeCode, ...codes });
+    }
 
-    const lastValue = input.nextValue - BigInt(1);
+    const lastValue = nextValue - BigInt(1);
     const before = await tx.numberingCounter.findUnique({
       where: { sequenceId_periodKey_scopeKey: { sequenceId, periodKey, scopeKey: input.scopeKey } },
     });

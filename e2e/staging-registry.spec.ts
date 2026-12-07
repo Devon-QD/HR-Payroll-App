@@ -12,6 +12,8 @@ import { expect, test, type Page } from "playwright/test";
  *    generated reference does not reuse its number
  *  - a format change after issuing needs a confirmation; new references use
  *    it, issued ones keep theirs
+ *  - a reference can be deleted (the latest hands its number back)
+ *  - the next number can be set back to 1
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const EMPLOYEE = process.env.E2E_EMPLOYEE_EMAIL ?? "";
@@ -161,4 +163,39 @@ test("changing the format after issuing needs a confirmation and leaves issued r
   expect(fourth).toBe(`${PREFIX}-${YEAR}-052`);
   await page.goto(`/registry?query=${encodeURIComponent(issued[1]!)}`);
   await expect(page.getByText(issued[1]!).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
+});
+
+test("a reference can be deleted; deleting the latest hands its number back", async ({ page }) => {
+  await signIn(page, ADMIN);
+  const latest = await generate(page, `Mistake to delete ${RUN}`, "-");
+  expect(latest).toBe(`${PREFIX}-${YEAR}-053`);
+  await page.goto(`/registry?query=${encodeURIComponent(latest)}`);
+  await page.getByRole("link", { name: `Open ${latest}` }).filter({ visible: true }).first().click();
+  await page.waitForURL(/\/registry\/[^/]+$/);
+  await visible(page, "remove-registryRecord").first().click();
+  await expect(page.getByText(/the latest number, so the next reference will use it again/).first()).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Delete permanently" }).click();
+  await page.waitForURL(/\/registry$/, { timeout: 20_000 });
+  await page.goto(`/registry?view=all&query=${encodeURIComponent(`Mistake to delete ${RUN}`)}`);
+  await expect(page.getByText(latest).filter({ visible: true })).toHaveCount(0);
+
+  expect(await generate(page, `Replacement ${RUN}`, "-")).toBe(`${PREFIX}-${YEAR}-053`);
+});
+
+test("the next number can be set back to 1 on the reference type", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/settings/registry");
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: TYPE })
+    .filter({ visible: true })
+    .first()
+    .getByRole("button", { name: "Edit" })
+    .click();
+  await page.waitForURL(/\/settings\/registry\/types\/[^/]+$/);
+  await page.locator('input[name="nextNumber"]').first().fill("1");
+  await expect(visible(page, "type-format-preview")).toHaveText(`${PREFIX}-${YEAR}-001`);
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await page.waitForURL(/\/settings\/registry$/, { timeout: 20_000 });
+  expect(await generate(page, `After the restart ${RUN}`, "-")).toBe(`${PREFIX}-${YEAR}-001`);
 });

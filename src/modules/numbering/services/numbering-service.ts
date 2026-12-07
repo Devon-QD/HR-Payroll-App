@@ -174,25 +174,41 @@ export async function allocateOfficialReference(
   const scopeKey = scopeKeyFor(config.scope, input.departmentId);
   const codes = await resolveDepartmentCodes(tx, input.organizationId, input.departmentId);
 
-  const rows = await tx.$queryRaw<Array<{ lastValue: bigint }>>`
-    INSERT INTO "core"."numbering_counters"
-      ("id", "organizationId", "sequenceId", "periodKey", "scopeKey", "lastValue", "createdAt", "updatedAt")
-    VALUES
-      (${"nc_" + crypto.randomUUID().replaceAll("-", "")}, ${input.organizationId}, ${sequence.id},
-       ${periodKey}, ${scopeKey}, ${BigInt(config.startValue)}, NOW(), NOW())
-    ON CONFLICT ("sequenceId", "periodKey", "scopeKey")
-    DO UPDATE SET "lastValue" = "numbering_counters"."lastValue" + 1, "updatedAt" = NOW()
-    RETURNING "lastValue"`;
-  const value = rows[0]?.lastValue;
-  if (value === undefined) throw new NumberingError("The number could not be allocated. Try again.");
+  // After the next number has been set back (e.g. restarted at 1), numbers
+  // still in the register are skipped rather than issued twice.
+  for (let attempt = 0; attempt < 10_000; attempt += 1) {
+    const rows = await tx.$queryRaw<Array<{ lastValue: bigint }>>`
+      INSERT INTO "core"."numbering_counters"
+        ("id", "organizationId", "sequenceId", "periodKey", "scopeKey", "lastValue", "createdAt", "updatedAt")
+      VALUES
+        (${"nc_" + crypto.randomUUID().replaceAll("-", "")}, ${input.organizationId}, ${sequence.id},
+         ${periodKey}, ${scopeKey}, ${BigInt(config.startValue)}, NOW(), NOW())
+      ON CONFLICT ("sequenceId", "periodKey", "scopeKey")
+      DO UPDATE SET "lastValue" = "numbering_counters"."lastValue" + 1, "updatedAt" = NOW()
+      RETURNING "lastValue"`;
+    const value = rows[0]?.lastValue;
+    if (value === undefined) throw new NumberingError("The number could not be allocated. Try again.");
 
-  const reference = renderReference(config, value, {
-    date,
-    typeCode: input.typeCode,
-    departmentCode: codes.departmentCode,
-    divisionCode: codes.divisionCode,
-  });
-  return { reference, sequenceValue: BigInt(value), periodKey, scopeKey, schemeVersionId: version.id };
+    const reference = renderReference(config, value, {
+      date,
+      typeCode: input.typeCode,
+      departmentCode: codes.departmentCode,
+      divisionCode: codes.divisionCode,
+    });
+    const taken = await tx.numberIssuance.findFirst({
+      where: {
+        OR: [
+          { organizationId: input.organizationId, reference },
+          { sequenceId: sequence.id, periodKey, scopeKey, sequenceValue: BigInt(value) },
+        ],
+      },
+      select: { id: true },
+    });
+    if (taken) continue;
+    return { reference, sequenceValue: BigInt(value), periodKey, scopeKey, schemeVersionId: version.id };
+  }
+  throw new NumberingError("No free number was found. Set the next number higher and try again.");
+
 }
 
 /** Counter value for the period/scope (null when nothing issued yet). */

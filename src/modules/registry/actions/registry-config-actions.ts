@@ -362,10 +362,17 @@ export async function setupReferenceTypeAction(_previous: TypeSetupState, formDa
   if (!name || name.length > 80) return { status: "error", message: "Enter what you number, e.g. Board Note.", field: "name" };
   const code = normaliseCode(text(formData, "code"));
   if (!code) return { status: "error", message: "Enter a short code of 1–20 capital letters or digits, e.g. BN.", field: "code" };
-  const lastIssued = wholeNumber(text(formData, "lastIssued"));
+  // A new type takes the last number issued by hand; an existing one takes
+  // the next number to issue (e.g. 1 to start again).
+  let lastIssued = wholeNumber(text(formData, "lastIssued"));
   if (lastIssued === "invalid") {
     return { status: "error", message: "Enter the last number as a whole number, e.g. 48.", field: "lastIssued" };
   }
+  const nextNumber = wholeNumber(text(formData, "nextNumber"));
+  if (nextNumber === "invalid" || nextNumber === BigInt(0)) {
+    return { status: "error", message: "Enter the next number as a whole number from 1, e.g. 1 to start again.", field: "lastIssued" };
+  }
+  if (nextNumber != null) lastIssued = nextNumber - BigInt(1);
 
   const mode = text(formData, "numberingMode");
   const year = text(formData, "year");
