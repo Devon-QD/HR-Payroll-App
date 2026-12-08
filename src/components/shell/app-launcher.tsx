@@ -17,7 +17,7 @@ const SEARCH_FROM = 10;
  * for a mouse). Nothing is listed that the person cannot open.
  */
 export function AppLauncher() {
-  const { modules, active, prefs, userId, launcherOpen, setLauncherOpen, hrefFor } = useShell();
+  const { modules, active, prefs, userId, launcherOpen, setLauncherOpen, hrefFor, enterApp } = useShell();
   const ref = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [dragging, setDragging] = useState<AppModuleId | null>(null);
@@ -118,7 +118,10 @@ export function AppLauncher() {
                       href={hrefFor(app)}
                       data-app={app.id}
                       className="ec-launcher-tile items-center! gap-2! py-1.5! pr-3! pl-1.5!"
-                      onClick={() => setLauncherOpen(false)}
+                      onClick={() => {
+                        enterApp(app.id);
+                        setLauncherOpen(false);
+                      }}
                     >
                       <span className="ec-app-glyph size-7! rounded-lg!" aria-hidden>
                         <Icon />
@@ -149,7 +152,10 @@ export function AppLauncher() {
                       href={hrefFor(app)}
                       className="ec-launcher-tile"
                       aria-current={active?.id === app.id ? "page" : undefined}
-                      onClick={() => setLauncherOpen(false)}
+                      onClick={() => {
+                        enterApp(app.id);
+                        setLauncherOpen(false);
+                      }}
                       data-testid={`launcher-${app.id}`}
                     >
                       <span className="ec-app-glyph" aria-hidden>

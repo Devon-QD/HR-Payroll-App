@@ -26,6 +26,7 @@ import {
 import "@/components/ui/nx-icon-badge.css";
 import { cn } from "@/lib/utils";
 import { useOptionalShell } from "@/src/components/shell/shell-context";
+import type { AppModuleId } from "@/src/config/app-modules";
 import { filterSettingsGroups } from "@/src/config/settings-nav.config";
 import {
   readPaletteRecents,
@@ -51,6 +52,8 @@ type PaletteCommand = {
   icon: LucideIcon;
   /** Secondary line (entity meta). */
   detail?: string;
+  /** Registry app the destination opens in (shared pages pick this app). */
+  appId?: AppModuleId;
 };
 
 type PeopleHit = {
@@ -503,6 +506,7 @@ export function CommandPalette() {
   const shell = useOptionalShell();
   const shellModules = shell?.modules;
   const hrefFor = shell?.hrefFor;
+  const enterApp = shell?.enterApp;
   const navCommands = useMemo(() => {
     const items: PaletteCommand[] = [];
     for (const app of shellModules ?? []) {
@@ -510,6 +514,7 @@ export function CommandPalette() {
         id: `app-${app.id}`,
         label: app.name,
         href: hrefFor?.(app) ?? app.defaultHref,
+        appId: app.id,
         group: "Applications",
         keywords: `app open ${app.label} ${app.description}`,
         icon: app.icon,
@@ -523,6 +528,7 @@ export function CommandPalette() {
             id: `nav-${item.id}`,
             label: item.label,
             href: item.href,
+            appId: app.id,
             group: "Navigate",
             keywords: `${app.name} ${group.label ?? ""}`,
             icon: item.icon ?? iconForHref(item.href),
@@ -663,9 +669,10 @@ export function CommandPalette() {
         setRecents(next);
       }
       setOpen(false);
+      if (command.appId) enterApp?.(command.appId);
       router.push(command.href);
     },
-    [router, userId],
+    [router, userId, enterApp],
   );
 
   if (!user || !open) {

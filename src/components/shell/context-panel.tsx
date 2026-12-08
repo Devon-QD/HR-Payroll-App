@@ -31,7 +31,7 @@ export function ContextPanel({
   variant: "dock" | "flyout" | "drawer";
   onNavigate?: () => void;
 }) {
-  const { active, activeItem, counts, setMode, setFlyout, canDock } = useShell();
+  const { active, activeItem, counts, setMode, setFlyout, canDock, enterApp } = useShell();
   const showingActive = active?.id === app.id;
   const headingId = `ec-panel-title-${variant}`;
 
@@ -100,7 +100,10 @@ export function ContextPanel({
                         href={item.href}
                         className="ec-panel-link"
                         aria-current={current ? "page" : undefined}
-                        onClick={onNavigate}
+                        onClick={() => {
+                          enterApp(app.id);
+                          onNavigate?.();
+                        }}
                         data-testid={`nav-${item.id}`}
                       >
                         <ItemIcon aria-hidden />

@@ -41,7 +41,7 @@ function RailItem({
   selected?: boolean;
   onSelect?: (app: ResolvedAppModule, event: MouseEvent) => void;
 }) {
-  const { active, counts, hrefFor, mode, panelDocked, flyout, setFlyout } = useShell();
+  const { active, counts, hrefFor, enterApp, mode, panelDocked, flyout, setFlyout } = useShell();
   const isActive = active?.id === app.id;
   const count = moduleCount(app, counts);
   const Icon = app.icon;
@@ -55,7 +55,9 @@ function RailItem({
     if (isActive && !panelDocked && mode !== "focus") {
       event.preventDefault();
       setFlyout(flyout === app.id ? null : app.id);
+      return;
     }
+    enterApp(app.id);
   };
 
   const link = (

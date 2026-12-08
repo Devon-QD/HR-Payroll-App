@@ -109,6 +109,11 @@ type ShellContextValue = {
   userId: string | null;
   /** Where the rail sends you for `module`: the remembered page, else its default. */
   hrefFor: (app: ResolvedAppModule) => string;
+  /**
+   * Call when the person chooses a link of `id` (rail, launcher, panel,
+   * palette): a page that two apps share then opens in the chosen one.
+   */
+  enterApp: (id: AppModuleId) => void;
   /** Toggle the header button: expanded ↔ compact, or out of focus. */
   toggleNavigation: () => void;
 };
@@ -209,14 +214,16 @@ export function ShellProvider({
   );
 
   // The app the person was last in (this tab): read after mount so the
-  // server and first client render agree.
-  const [preferred, setPreferred] = useState<AppModuleId | null>(null);
+  // server and first client render agree. `undefined` until it has been
+  // read, so the first render's guess never overwrites it.
+  const [preferred, setPreferred] = useState<AppModuleId | null | undefined>(undefined);
+  const preferredRead = preferred !== undefined;
   useEffect(() => {
     startTransition(() => setPreferred(readPreferredModule()));
   }, []);
 
   const active = useMemo(
-    () => resolveActiveModule(modules, pathname, search, preferred),
+    () => resolveActiveModule(modules, pathname, search, preferred ?? null),
     [modules, pathname, search, preferred],
   );
   const activeItem = useMemo(
@@ -225,17 +232,22 @@ export function ShellProvider({
   );
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || !preferredRead) return;
     writePreferredModule(active.id);
     startTransition(() => setPreferred(active.id));
-  }, [active]);
+  }, [active, preferredRead]);
+
+  const enterApp = useCallback((id: AppModuleId) => {
+    writePreferredModule(id);
+    startTransition(() => setPreferred(id));
+  }, []);
 
   const readPrefs = useCallback(() => getShellPrefs(userId), [userId]);
   const prefs = useBrowserValue(subscribeShellPrefs, readPrefs, EMPTY_PREFS);
 
   // Navigation memory: the last page in each app (path + query).
   useEffect(() => {
-    if (!active || !userId) return;
+    if (!active || !userId || !preferredRead) return;
     const query = search.toString();
     const href = query ? `${pathname}?${query}` : pathname;
     if (!isRestorableHref(active, href)) return;
@@ -247,7 +259,7 @@ export function ShellProvider({
       );
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [active, pathname, search, userId]);
+  }, [active, pathname, search, userId, preferredRead]);
 
   const hrefFor = useCallback(
     (app: ResolvedAppModule) => {
@@ -348,6 +360,7 @@ export function ShellProvider({
       prefs,
       userId,
       hrefFor,
+      enterApp,
       toggleNavigation,
     }),
     [
@@ -367,6 +380,7 @@ export function ShellProvider({
       prefs,
       userId,
       hrefFor,
+      enterApp,
       toggleNavigation,
     ],
   );

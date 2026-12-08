@@ -80,6 +80,29 @@ test("deep links, navigation memory, back/forward and shared destinations", asyn
   await page.waitForURL((url) => url.pathname === "/payroll/settings/nis", { timeout: SETTLE });
   await current(page, "rail-settings");
 
+  // An app whose remembered page another app also lists still opens in
+  // itself, from any app and after a reload (Finance → Payroll reports).
+  await page.goto("/payroll/runs");
+  await expect(async () => {
+    await page.getByTestId("nav-finance-reports").click();
+    await page.waitForURL((url) => url.pathname === "/reports", { timeout: 1000 });
+  }).toPass({ timeout: SETTLE });
+  await current(page, "rail-finance");
+  await page.reload();
+  await current(page, "rail-finance");
+  await current(page, "nav-finance-reports");
+  await page.goto("/reports");
+  await current(page, "rail-insights");
+  await expect(page.getByTestId("rail-finance")).toHaveAttribute("href", "/reports?category=payroll");
+  // Retry a click that lands before hydration (a full load keeps the tab's last app).
+  await expect(async () => {
+    const finance = page.getByTestId("rail-finance");
+    if ((await finance.getAttribute("aria-current")) !== "page") await finance.click();
+    await expect(finance).toHaveAttribute("aria-current", "page", { timeout: 1000 });
+  }).toPass({ timeout: SETTLE });
+  expect(new URL(page.url()).search).toBe("?category=payroll");
+  await current(page, "nav-finance-reports");
+
   // A page that is not found is not remembered.
   await page.goto("/assets/does-not-exist-e2e");
   await expect(page.getByText("Page not found", { exact: true }).filter({ visible: true })).toBeVisible({ timeout: SETTLE });
