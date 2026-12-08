@@ -2,12 +2,10 @@
 
 import {
   createContext,
-  startTransition,
-  useCallback,
   useContext,
   useLayoutEffect,
-  useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -17,71 +15,70 @@ import {
  * `BreadcrumbLabelOverridesProvider`.
  */
 
-type Registry = Map<string, Record<string, string>>;
+type Labels = Record<string, string>;
+type Register = (sourceId: string, labels: Labels | null) => void;
 
-const BreadcrumbLabelOverridesContext = createContext<
-  Readonly<Record<string, string>>
->({});
+/**
+ * The registry is a small store, not React state in the provider: layouts
+ * and pages register labels from layout effects while the page below may
+ * still be streaming in, and a context change reaching a Suspense boundary
+ * that has not hydrated yet makes React drop the server HTML and render that
+ * page again on the client. The contexts below never change; the header
+ * subscribes to the store.
+ */
+type LabelStore = {
+  register: Register;
+  get: () => Readonly<Labels>;
+  subscribe: (listener: () => void) => () => void;
+};
 
-const BreadcrumbLabelRegisterContext = createContext<
-  | ((
-      sourceId: string,
-      labels: Record<string, string> | null,
-    ) => void)
-  | null
->(null);
+const EMPTY_LABELS: Readonly<Labels> = Object.freeze({});
 
-let sourceSeq = 0;
-
-function sameLabels(a: Record<string, string> | undefined, b: Record<string, string>): boolean {
+function sameLabels(a: Labels | undefined, b: Labels): boolean {
   if (!a) return false;
   const keys = Object.keys(b);
   return keys.length === Object.keys(a).length && keys.every((key) => a[key] === b[key]);
 }
+
+function createLabelStore(): LabelStore {
+  const registry = new Map<string, Labels>();
+  const listeners = new Set<() => void>();
+  let merged: Readonly<Labels> = EMPTY_LABELS;
+  return {
+    register: (sourceId, labels) => {
+      const empty = !labels || Object.keys(labels).length === 0;
+      if (empty ? !registry.has(sourceId) : sameLabels(registry.get(sourceId), labels)) return;
+      if (empty) registry.delete(sourceId);
+      else registry.set(sourceId, labels);
+      const out: Labels = {};
+      for (const entry of registry.values()) Object.assign(out, entry);
+      merged = out;
+      for (const listener of listeners) listener();
+    },
+    get: () => merged,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+const BreadcrumbLabelStoreContext = createContext<LabelStore | null>(null);
+const BreadcrumbLabelRegisterContext = createContext<Register | null>(null);
+
+let sourceSeq = 0;
 
 export function BreadcrumbLabelRegistryProvider({
   children,
 }: {
   children: ReactNode;
 }) {
-  const [registry, setRegistry] = useState<Registry>(() => new Map());
-
-  const register = useCallback(
-    (sourceId: string, labels: Record<string, string> | null) => {
-      // A transition: layouts register from layout effects while the page
-      // below may still be streaming in. An urgent context change reaching a
-      // Suspense boundary that has not hydrated yet makes React drop the
-      // server HTML and render that page again on the client.
-      startTransition(() => {
-        setRegistry((prev) => {
-          const empty = !labels || Object.keys(labels).length === 0;
-          if (empty ? !prev.has(sourceId) : sameLabels(prev.get(sourceId), labels)) return prev;
-          const next = new Map(prev);
-          if (empty) {
-            next.delete(sourceId);
-          } else {
-            next.set(sourceId, labels);
-          }
-          return next;
-        });
-      });
-    },
-    [],
-  );
-
-  const merged = useMemo(() => {
-    const out: Record<string, string> = {};
-    for (const labels of registry.values()) {
-      Object.assign(out, labels);
-    }
-    return out;
-  }, [registry]);
-
+  const [store] = useState(createLabelStore);
   return (
-    <BreadcrumbLabelRegisterContext.Provider value={register}>
-      <BreadcrumbLabelOverridesContext.Provider value={merged}>
+    <BreadcrumbLabelRegisterContext.Provider value={store.register}>
+      <BreadcrumbLabelStoreContext.Provider value={store}>
         {children}
-      </BreadcrumbLabelOverridesContext.Provider>
+      </BreadcrumbLabelStoreContext.Provider>
     </BreadcrumbLabelRegisterContext.Provider>
   );
 }
@@ -139,5 +136,13 @@ export function BreadcrumbRecordName({
 export function useBreadcrumbLabelOverrides(): Readonly<
   Record<string, string>
 > {
-  return useContext(BreadcrumbLabelOverridesContext);
+  const store = useContext(BreadcrumbLabelStoreContext);
+  return useSyncExternalStore(
+    store ? store.subscribe : NO_SUBSCRIBE,
+    store ? store.get : NO_LABELS,
+    NO_LABELS,
+  );
 }
+
+const NO_SUBSCRIBE = () => () => {};
+const NO_LABELS = () => EMPTY_LABELS;

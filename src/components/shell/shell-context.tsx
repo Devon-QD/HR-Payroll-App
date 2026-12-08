@@ -8,6 +8,8 @@ import {
   useMemo,
   useState,
   startTransition,
+  useLayoutEffect,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -111,17 +113,56 @@ type ShellContextValue = {
   toggleNavigation: () => void;
 };
 
-const ShellContext = createContext<ShellContextValue | null>(null);
+/**
+ * The shell's state is published through a small store; the context itself
+ * holds only the store and never changes. ShellProvider wraps every page,
+ * and any context change that reaches a page still streaming in makes React
+ * give up hydrating it and render it again on the client.
+ */
+type ShellStore = {
+  get: () => ShellContextValue;
+  getInitial: () => ShellContextValue;
+  set: (next: ShellContextValue) => void;
+  subscribe: (listener: () => void) => () => void;
+};
+
+function createShellStore(initial: ShellContextValue): ShellStore {
+  let current = initial;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => current,
+    getInitial: () => initial,
+    set: (next) => {
+      if (next === current) return;
+      current = next;
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+const NO_SUBSCRIBE = () => () => {};
+const NO_VALUE = () => null;
+
+const ShellContext = createContext<ShellStore | null>(null);
 
 export function useShell(): ShellContextValue {
-  const value = useContext(ShellContext);
+  const value = useOptionalShell();
   if (!value) throw new Error("useShell must be used inside <ShellProvider>");
   return value;
 }
 
 /** For components that may render outside the shell (the command palette in tests). */
 export function useOptionalShell(): ShellContextValue | null {
-  return useContext(ShellContext);
+  const store = useContext(ShellContext);
+  return useSyncExternalStore(
+    store ? store.subscribe : NO_SUBSCRIBE,
+    store ? store.get : NO_VALUE,
+    store ? store.getInitial : NO_VALUE,
+  );
 }
 
 export function ShellProvider({
@@ -330,8 +371,13 @@ export function ShellProvider({
     ],
   );
 
+  const [store] = useState(() => createShellStore(value));
+  useLayoutEffect(() => {
+    store.set(value);
+  }, [store, value]);
+
   return (
-    <ShellContext.Provider value={value}>
+    <ShellContext.Provider value={store}>
       <NavCountsBridge onChange={setCounts} />
       {children}
     </ShellContext.Provider>

@@ -33,8 +33,64 @@ type NotificationContextValue = {
   markAllAsRead: () => Promise<void>;
 };
 
-const NotificationContext =
-  React.createContext<NotificationContextValue | null>(null);
+type NotificationState = Pick<
+  NotificationContextValue,
+  "notifications" | "unreadCount" | "unreadActionUrls" | "isLoading"
+>;
+type NotificationActions = Pick<NotificationContextValue, "refresh" | "markAsRead" | "markAllAsRead">;
+
+/**
+ * The bell state lives in a small store, not in the context value. This
+ * provider wraps every page: a context change while a streamed page is still
+ * arriving makes React give up hydrating that page and render it again on
+ * the client (for a moment the page exists twice). The context value never
+ * changes; consumers subscribe to the store instead.
+ */
+type NotificationStore = {
+  get: () => NotificationState;
+  getInitial: () => NotificationState;
+  set: (next: NotificationState) => void;
+  subscribe: (listener: () => void) => () => void;
+  setActions: (next: NotificationActions) => void;
+  actions: NotificationActions;
+};
+
+function createNotificationStore(initial: NotificationState, initialActions: NotificationActions): NotificationStore {
+  let state = initial;
+  let latest = initialActions;
+  const actions: NotificationActions = {
+    refresh: () => latest.refresh(),
+    markAsRead: (id) => latest.markAsRead(id),
+    markAllAsRead: () => latest.markAllAsRead(),
+  };
+  const listeners = new Set<() => void>();
+  return {
+    get: () => state,
+    getInitial: () => initial,
+    set: (next) => {
+      if (
+        next.notifications === state.notifications &&
+        next.unreadCount === state.unreadCount &&
+        next.unreadActionUrls === state.unreadActionUrls &&
+        next.isLoading === state.isLoading
+      ) {
+        return;
+      }
+      state = next;
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    setActions: (next) => {
+      latest = next;
+    },
+    actions,
+  };
+}
+
+const NotificationContext = React.createContext<NotificationStore | null>(null);
 
 function isAbortError(error: unknown): boolean {
   if (error instanceof DOMException && error.name === "AbortError") {
@@ -203,7 +259,7 @@ export function NotificationProvider({
     const epochAtStart = mutationEpoch.current;
 
     if (!hasLoadedOnce.current) {
-      React.startTransition(() => setIsLoading(true));
+      setIsLoading(true);
     }
 
     try {
@@ -255,15 +311,9 @@ export function NotificationProvider({
           actionUrls = [...actionUrls.slice(0, index), ...actionUrls.slice(index + 1)];
         }
       }
-      // A transition: this provider sits above every page, and an urgent
-      // update that lands while a streamed page is still hydrating makes
-      // React discard the server HTML and render the page again on the
-      // client (two copies on screen for a moment). Transitions wait.
-      React.startTransition(() => {
-        setNotifications(quiet.notifications);
-        setUnreadCount(quiet.unreadCount);
-        setUnreadActionUrls(actionUrls);
-      });
+      setNotifications(quiet.notifications);
+      setUnreadCount(quiet.unreadCount);
+      setUnreadActionUrls(actionUrls);
       hasLoadedOnce.current = true;
     } catch (error) {
       if (isAbortError(error) || isTransientNetworkError(error)) {
@@ -272,7 +322,7 @@ export function NotificationProvider({
       console.error("Failed to refresh notifications:", error);
     } finally {
       if (requestId === refreshRequestId.current) {
-        React.startTransition(() => setIsLoading(false));
+        setIsLoading(false);
       }
     }
   }, [clearBell, user]);
@@ -441,40 +491,36 @@ export function NotificationProvider({
     }
   }, [markAsRead, notifications, pathname]);
 
-  const value = React.useMemo(
-    () => ({
-      notifications,
-      unreadCount,
-      unreadActionUrls,
-      isLoading,
-      refresh,
-      markAsRead,
-      markAllAsRead,
-    }),
-    [
-      notifications,
-      unreadCount,
-      unreadActionUrls,
-      isLoading,
-      refresh,
-      markAsRead,
-      markAllAsRead,
-    ],
+  const [store] = React.useState(() =>
+    createNotificationStore(
+      { notifications, unreadCount, unreadActionUrls, isLoading },
+      // Replaced by the layout effect below before anything can call them.
+      { refresh: async () => {}, markAsRead: async () => {}, markAllAsRead: async () => {} },
+    ),
   );
+  // The store's actions are stable and always call the latest callbacks.
+  React.useLayoutEffect(() => {
+    store.setActions({ refresh, markAsRead, markAllAsRead });
+  }, [store, refresh, markAsRead, markAllAsRead]);
+
+  React.useLayoutEffect(() => {
+    store.set({ notifications, unreadCount, unreadActionUrls, isLoading });
+  }, [store, notifications, unreadCount, unreadActionUrls, isLoading]);
 
   return (
-    <NotificationContext.Provider value={value}>
+    <NotificationContext.Provider value={store}>
       {children}
     </NotificationContext.Provider>
   );
 }
 
-export function useNotifications() {
-  const context = React.useContext(NotificationContext);
-  if (!context) {
+export function useNotifications(): NotificationContextValue {
+  const store = React.useContext(NotificationContext);
+  if (!store) {
     throw new Error(
       "useNotifications must be used within a NotificationProvider.",
     );
   }
-  return context;
+  const state = React.useSyncExternalStore(store.subscribe, store.get, store.getInitial);
+  return React.useMemo(() => ({ ...state, ...store.actions }), [state, store]);
 }
