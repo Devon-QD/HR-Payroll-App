@@ -179,7 +179,8 @@ test.describe("as HR / administrator", () => {
       `${BOARD_NAMES.length} Board member`,
     );
     await expect(
-      page.getByRole("navigation", { name: "Payroll navigation" }).getByRole("link", {
+      // The Finance context panel (docked at desktop widths) lists Board members.
+      page.locator("#ec-context-dock").getByRole("link", {
         name: "Board members",
       }),
     ).toBeVisible();

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { BellIcon, ChevronRight, ListTodo } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,10 +40,10 @@ export function NotificationBell() {
     >
       <DropdownMenuTrigger
         render={
-          <Button
-            variant="outline"
-            size="icon"
-            className="relative size-10 shrink-0 border-border bg-canvas text-foreground shadow-none hover:border-border-strong hover:bg-card"
+          // Same quiet frame button as the other header controls (shell.css).
+          <button
+            type="button"
+            className="ec-icon-btn"
             data-testid="notification-bell"
             aria-label={
               total > 0
@@ -54,11 +53,11 @@ export function NotificationBell() {
           />
         }
       >
-        <BellIcon className="size-5" aria-hidden />
+        <BellIcon aria-hidden />
         {total > 0 && (
           // Sits on the button's corner (inside the header, never clipped).
           <span
-            className="pointer-events-none absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-card"
+            className="pointer-events-none absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-[var(--ec-frame)]"
             data-testid="notification-bell-count"
           >
             {total > 99 ? "99+" : total}

@@ -34,6 +34,11 @@ type WorkspaceEntityTabsProps = {
   /** Secondary destinations (JD, appraisals, …) — More overflow. */
   moreItems?: WorkspaceEntityMoreItem[];
   ariaLabel: string;
+  /**
+   * A module's own top-level tabs that the docked application panel also
+   * lists: hidden while that panel is on screen (shell.css).
+   */
+  shellDuplicate?: boolean;
   /** Sticky strip under the app header while scrolling long bodies. */
   sticky?: boolean;
   trailing?: ReactNode;
@@ -48,6 +53,7 @@ export function WorkspaceEntityTabs({
   tabs,
   moreItems = [],
   ariaLabel,
+  shellDuplicate = false,
   sticky = false,
   trailing,
   className,
@@ -58,6 +64,7 @@ export function WorkspaceEntityTabs({
   const nav = (
     <nav
       aria-label={ariaLabel}
+      data-shell-duplicate-nav={shellDuplicate ? "" : undefined}
       className={cn(
         "flex w-full flex-wrap items-center gap-1",
         !sticky && "border-b border-border/70 pb-3",

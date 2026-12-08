@@ -91,7 +91,7 @@ test("messages: off until an administrator switches it on (staging only)", async
 test("messages: A messages B", async ({ browser }) => {
   const page = await signedIn(browser, A);
   await page.goto("/messages");
-  await expect(page.locator('[data-slot="sidebar-content"] a[href="/messages"]').filter({ visible: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('#ec-context-dock a[href="/messages"]').filter({ visible: true })).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("messages-new").filter({ visible: true }).click();
   await page.getByTestId("new-message-person").click();
   const dialog = page.getByRole("dialog").filter({ visible: true });

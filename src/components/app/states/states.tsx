@@ -9,6 +9,8 @@ import {
   RotateCw,
 } from "lucide-react";
 
+import { ForgetNavMemory } from "@/src/components/shell/forget-nav-memory";
+
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -188,22 +190,26 @@ export function NotFoundState({
   className,
 }: NotFoundStateProps) {
   return (
-    <StateFrame
-      className={className}
-      icon={FileQuestion}
-      title={title}
-      description={description}
-      action={
-        <Button
-          nativeButton={false}
-          variant="outline"
-          render={<Link href={homeHref} />}
-        >
-          <Home />
-          {homeLabel}
-        </Button>
-      }
-    />
+    <>
+      {/* The rail must not send anyone back here (navigation memory). */}
+      <ForgetNavMemory />
+      <StateFrame
+        className={className}
+        icon={FileQuestion}
+        title={title}
+        description={description}
+        action={
+          <Button
+            nativeButton={false}
+            variant="outline"
+            render={<Link href={homeHref} />}
+          >
+            <Home />
+            {homeLabel}
+          </Button>
+        }
+      />
+    </>
   );
 }
 

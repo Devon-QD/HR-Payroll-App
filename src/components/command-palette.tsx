@@ -25,7 +25,7 @@ import {
 
 import "@/components/ui/nx-icon-badge.css";
 import { cn } from "@/lib/utils";
-import { navigationConfig } from "@/src/config/navigation.config";
+import { useOptionalShell } from "@/src/components/shell/shell-context";
 import { filterSettingsGroups } from "@/src/config/settings-nav.config";
 import {
   readPaletteRecents,
@@ -303,7 +303,6 @@ export function openCommandPalette(): void {
 export function CommandPalette() {
   const router = useRouter();
   const { user, capabilities, canAny } = useAuth();
-  const isBoard = user?.employee?.workforceCategory === "BOARD";
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [recents, setRecents] = useState<PaletteRecentItem[]>([]);
@@ -499,24 +498,41 @@ export function CommandPalette() {
     canSearchReferences,
   ]);
 
+  // Applications and their destinations come from the application registry
+  // (already filtered for this person), so the palette and the rail agree.
+  const shell = useOptionalShell();
+  const shellModules = shell?.modules;
+  const hrefFor = shell?.hrefFor;
   const navCommands = useMemo(() => {
     const items: PaletteCommand[] = [];
-    for (const section of navigationConfig) {
-      for (const item of section.items) {
-        if (item.feature) continue; // feature-flagged (e.g. Messages): sidebar only
-        if (item.hideForBoard && isBoard) continue;
-        items.push({
-          id: `nav-${item.href}`,
-          label: item.title,
-          href: item.href,
-          group: "Navigate",
-          anyOf: item.anyOf,
-          icon: item.icon ?? iconForHref(item.href),
-        });
+    for (const app of shellModules ?? []) {
+      items.push({
+        id: `app-${app.id}`,
+        label: app.name,
+        href: hrefFor?.(app) ?? app.defaultHref,
+        group: "Applications",
+        keywords: `app open ${app.label} ${app.description}`,
+        icon: app.icon,
+        detail: app.description,
+      });
+      // Settings destinations are listed in their own group below.
+      if (app.id === "settings") continue;
+      for (const group of app.groups) {
+        for (const item of group.items) {
+          items.push({
+            id: `nav-${item.id}`,
+            label: item.label,
+            href: item.href,
+            group: "Navigate",
+            keywords: `${app.name} ${group.label ?? ""}`,
+            icon: item.icon ?? iconForHref(item.href),
+            detail: group.label ? `${app.name} · ${group.label}` : app.name,
+          });
+        }
       }
     }
     return items;
-  }, [isBoard]);
+  }, [shellModules, hrefFor]);
 
   const settingsCommands = useMemo(() => {
     const groups = filterSettingsGroups({
@@ -665,9 +681,11 @@ export function CommandPalette() {
 
   const groups = [
     "Recents",
+    "Applications",
     "People",
     "Assets",
     "Pay runs",
+    "References",
     "Actions",
     "Navigate",
     "Settings",
@@ -694,6 +712,8 @@ export function CommandPalette() {
       command.group !== "People" &&
       command.group !== "Assets" &&
       command.group !== "Pay runs" &&
+      command.group !== "References" &&
+      command.group !== "Applications" &&
       seenHrefs.has(`href:${command.href}`)
     ) {
       continue;
@@ -731,7 +751,7 @@ export function CommandPalette() {
           autoFocus
           value={query}
           onValueChange={setQuery}
-          placeholder="Search people, assets, pay runs, settings…"
+          placeholder="Search apps, people, assets, pay runs, settings…"
           className="w-full border-b border-border bg-transparent px-4 py-3 text-sm outline-none placeholder:text-muted-foreground"
         />
         <Command.List className="max-h-80 overflow-y-auto p-2">

@@ -1,0 +1,861 @@
+/*
+ * EdgeConnect application shell — header, application rail, contextual
+ * panel and workspace (src/components/shell). The frame (header, rail,
+ * panel) is one calm Mica surface in every organisation theme; the
+ * workspace is the lighter content layer with a soft top-left corner.
+ * Colour lives in small places only: the active application's accent
+ * mark and icon, and live counts. Every colour is a theme token.
+ */
+
+:root {
+  --ec-header-h: 3.5rem;
+  --ec-rail-w: 4.5rem;
+  --ec-panel-w: 14rem;
+  --ec-frame: var(--mica);
+  /* Three tonal layers (owner concept, 8 Dec 2026): rail darkest, panel
+     between, workspace lightest. */
+  --ec-rail-bg: color-mix(in srgb, var(--sidebar-foreground) 6%, var(--mica));
+  --ec-panel-bg: color-mix(in srgb, var(--sidebar-foreground) 2.5%, var(--mica));
+  --ec-frame-ink: var(--sidebar-foreground);
+  --ec-frame-muted: color-mix(in srgb, var(--sidebar-foreground) 62%, var(--ec-frame));
+  --ec-frame-hairline: color-mix(in srgb, var(--sidebar-border) 70%, transparent);
+  --ec-item-hover: var(--state-hover);
+  --ec-item-pressed: var(--state-pressed);
+  --ec-item-active: var(--sidebar-active-bg);
+  --ec-item-active-shadow: var(--sidebar-active-shadow);
+  --ec-item-active-ink: var(--heading);
+
+  /*
+   * Application accents. People, Finance and Assets follow the
+   * organisation's area colours (Settings → Appearance), Home follows the
+   * information blue, the rest are calm, distinct hues. They only ever mark
+   * the active app and tint icons — the theme stays dominant.
+   */
+  --app-accent-home: var(--info);
+  --app-accent-me: #6a3fd1;
+  --app-accent-people: var(--area-hr-accent);
+  --app-accent-finance: var(--area-payroll-accent);
+  --app-accent-assets: var(--area-assets-accent);
+  --app-accent-registry: #47668a;
+  --app-accent-insights: #3f51c6;
+  --app-accent-settings: #5b6474;
+  --app-accent-default: var(--palette-primary);
+}
+
+@media screen {
+  html.dark:not(:has([data-print-document])) {
+    --ec-rail-bg: color-mix(in srgb, #000000 22%, var(--mica));
+    --ec-panel-bg: color-mix(in srgb, #000000 10%, var(--mica));
+    --ec-frame-muted: color-mix(in srgb, var(--sidebar-foreground) 58%, var(--ec-frame));
+    --ec-item-active: color-mix(in srgb, #ffffff 7%, transparent);
+    --ec-item-active-shadow: inset 0 0 0 1px color-mix(in srgb, #ffffff 6%, transparent);
+    --app-accent-home: #78a9ff;
+    --app-accent-me: #b49cf5;
+    --app-accent-people: color-mix(in srgb, var(--area-hr-accent) 50%, #ffffff);
+    --app-accent-finance: color-mix(in srgb, var(--area-payroll-accent) 50%, #ffffff);
+    --app-accent-assets: color-mix(in srgb, var(--area-assets-accent) 50%, #ffffff);
+    --app-accent-registry: #9fb6d6;
+    --app-accent-insights: #a3adf7;
+    --app-accent-settings: #b4bac5;
+    --app-accent-default: var(--primary);
+  }
+}
+
+/* Each app element carries data-app; one rule resolves its accent. */
+[data-app] {
+  --app-accent: var(--app-accent-default);
+}
+[data-app="home"] { --app-accent: var(--app-accent-home); }
+[data-app="me"] { --app-accent: var(--app-accent-me); }
+[data-app="people"] { --app-accent: var(--app-accent-people); }
+[data-app="finance"] { --app-accent: var(--app-accent-finance); }
+[data-app="assets"] { --app-accent: var(--app-accent-assets); }
+[data-app="registry"] { --app-accent: var(--app-accent-registry); }
+[data-app="insights"] { --app-accent: var(--app-accent-insights); }
+[data-app="settings"] { --app-accent: var(--app-accent-settings); }
+
+/* ------------------------------------------------------------------ */
+/* Frame layout                                                        */
+
+.ec-shell {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-rows: var(--ec-header-h) minmax(0, 1fr);
+  min-height: 100dvh;
+  width: 100%;
+  background-color: var(--ec-frame);
+}
+
+.ec-header {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  height: var(--ec-header-h);
+  padding-inline-end: 0.75rem;
+  background-color: var(--ec-frame);
+}
+
+.ec-header-start {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* The toggle sits exactly above the rail icons. */
+.ec-header-toggle-cell {
+  display: flex;
+  width: var(--ec-rail-w);
+  flex: none;
+  justify-content: center;
+}
+
+.ec-rail {
+  grid-column: 1;
+  grid-row: 2;
+  position: sticky;
+  top: var(--ec-header-h);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: var(--ec-rail-w);
+  height: calc(100dvh - var(--ec-header-h));
+  padding-block: 0.5rem 0.625rem;
+  overflow: hidden;
+  background-color: var(--ec-rail-bg);
+  transition:
+    width var(--motion-sidebar) var(--motion-ease-sidebar),
+    opacity var(--motion-sidebar) var(--motion-ease-sidebar);
+}
+
+.ec-panel-dock {
+  grid-column: 2;
+  grid-row: 2;
+  position: sticky;
+  top: var(--ec-header-h);
+  z-index: 10;
+  width: var(--ec-panel-w);
+  height: calc(100dvh - var(--ec-header-h));
+  overflow: hidden;
+  background-color: var(--ec-panel-bg);
+  transition:
+    width var(--motion-sidebar) var(--motion-ease-sidebar),
+    opacity var(--motion-sidebar) var(--motion-ease-sidebar);
+}
+
+/* Inner column keeps its width while the dock animates, so text never reflows. */
+.ec-panel-dock > .ec-panel {
+  width: var(--ec-panel-w);
+  height: 100%;
+}
+
+.ec-workspace {
+  grid-column: 3;
+  grid-row: 2;
+  min-width: 0;
+}
+
+/* Rail only (compact), tablets, and focus: the dock folds away. */
+.ec-shell[data-panel="hidden"] .ec-panel-dock {
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.ec-shell[data-panel="hidden"] .ec-panel-dock > .ec-panel {
+  visibility: hidden;
+  transition: visibility 0s linear var(--motion-sidebar);
+}
+
+.ec-shell[data-mode="focus"] .ec-rail {
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.ec-shell[data-mode="focus"] .ec-rail > * {
+  visibility: hidden;
+}
+
+/* Phones: one column; navigation lives in the drawer. */
+@media (max-width: 767.98px) {
+  .ec-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ec-rail,
+  .ec-panel-dock {
+    display: none;
+  }
+  .ec-workspace {
+    grid-column: 1;
+  }
+  .ec-header {
+    padding-inline: 0.5rem;
+    gap: 0.5rem;
+  }
+  .ec-header-toggle-cell {
+    width: auto;
+  }
+  /* Touch: 40px header controls. */
+  .ec-header .ec-icon-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+/* Tablets and small laptops never dock the panel (it opens as a flyout). */
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  .ec-panel-dock {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Icon buttons in the frame                                           */
+
+.ec-icon-btn {
+  position: relative;
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  color: var(--ec-frame-muted);
+  transition:
+    background-color var(--motion-hover) ease-out,
+    color var(--motion-hover) ease-out;
+}
+.ec-icon-btn:hover {
+  background-color: var(--ec-item-hover);
+  color: var(--ec-frame-ink);
+}
+.ec-icon-btn:active {
+  background-color: var(--ec-item-pressed);
+}
+.ec-icon-btn[aria-pressed="true"],
+.ec-icon-btn[data-popup-open] {
+  color: var(--ec-frame-ink);
+  background-color: var(--ec-item-hover);
+}
+.ec-icon-btn:focus-visible,
+.ec-rail-item:focus-visible,
+.ec-panel-link:focus-visible,
+.ec-launcher-tile:focus-visible,
+.ec-launcher-pin:focus-visible,
+.ec-order-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.ec-icon-btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.ec-count {
+  display: inline-flex;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding-inline: 0.3125rem;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ec-icon-btn > .ec-count {
+  position: absolute;
+  top: 0.0625rem;
+  right: 0.0625rem;
+  min-width: 1rem;
+  height: 1rem;
+  padding-inline: 0.25rem;
+  font-size: 0.625rem;
+  box-shadow: 0 0 0 2px var(--ec-frame);
+}
+
+/* ------------------------------------------------------------------ */
+/* Application rail                                                    */
+
+.ec-rail-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  padding-inline: 0.375rem;
+}
+.ec-rail-scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* Soft edges when the list scrolls on short screens. */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 0.5rem, #000 calc(100% - 0.75rem), transparent 100%);
+}
+.ec-rail-scroll::-webkit-scrollbar {
+  display: none;
+}
+.ec-rail-foot {
+  flex: none;
+  padding-top: 0.375rem;
+}
+
+.ec-rail-item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  border-radius: 0.625rem;
+  padding: 0.375rem 0.125rem 0.3125rem;
+  /* Rail labels are small text on the darker rail layer: keep them at
+     4.5:1 or better (WCAG 1.4.3). */
+  color: color-mix(in srgb, var(--sidebar-foreground) 76%, var(--ec-rail-bg));
+  text-decoration: none;
+  transition:
+    background-color var(--motion-hover) ease-out,
+    color var(--motion-hover) ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.ec-rail-item:hover {
+  background-color: var(--ec-item-hover);
+  color: var(--ec-frame-ink);
+}
+.ec-rail-item:active .ec-rail-icon {
+  transform: scale(0.92);
+}
+.ec-rail-icon {
+  display: inline-flex;
+  transition: transform var(--motion-hover) ease-out, color var(--motion-hover) ease-out;
+}
+.ec-rail-icon svg {
+  width: 1.3125rem;
+  height: 1.3125rem;
+}
+.ec-rail-label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.005em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ec-rail-item[aria-current="page"],
+.ec-rail-item[data-active] {
+  background-color: color-mix(in srgb, var(--app-accent) 16%, transparent);
+  color: color-mix(in srgb, var(--app-accent) 72%, var(--heading));
+}
+.ec-rail-item[aria-current="page"] .ec-rail-icon,
+.ec-rail-item[data-active] .ec-rail-icon {
+  color: var(--app-accent);
+}
+.ec-rail-item[aria-current="page"] .ec-rail-label,
+.ec-rail-item[data-active] .ec-rail-label {
+  font-weight: 600;
+}
+.ec-rail-item[data-transient] {
+  border: 1px dashed var(--ec-frame-hairline);
+}
+.ec-rail-item > .ec-count {
+  position: absolute;
+  top: 0.25rem;
+  left: calc(50% + 0.375rem);
+  min-width: 1rem;
+  height: 1rem;
+  padding-inline: 0.25rem;
+  font-size: 0.625rem;
+  box-shadow: 0 0 0 2px var(--ec-frame);
+}
+
+/* One accent mark that glides to the active app. */
+.ec-rail-indicator {
+  display: none;
+  position: absolute;
+  left: 0.0625rem;
+  top: 0;
+  width: 0.1875rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background-color: var(--app-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--motion-nav) var(--motion-ease),
+    opacity var(--motion-hover) ease-out,
+    background-color var(--motion-nav) ease-out;
+}
+.ec-rail-indicator[data-visible] {
+  opacity: 1;
+}
+
+.ec-rail-divider {
+  width: 1.75rem;
+  height: 1px;
+  margin-block: 0.25rem;
+  background-color: var(--ec-frame-hairline);
+}
+
+/* ------------------------------------------------------------------ */
+/* Contextual panel                                                    */
+
+.ec-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--ec-frame-ink);
+}
+.ec-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+  padding: 0.875rem 0.375rem 0.25rem 1rem;
+}
+.ec-panel-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--heading);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ec-panel-scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem 0.625rem 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.ec-panel-body {
+  animation: ec-panel-in var(--motion-modal-in) var(--motion-ease) both;
+}
+.ec-panel-group + .ec-panel-group {
+  margin-top: 1rem;
+}
+.ec-panel-group-label {
+  padding: 0.25rem 0.625rem 0.375rem;
+  color: var(--sidebar-label);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ec-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.0625rem;
+}
+.ec-panel-link {
+  position: relative;
+  display: flex;
+  min-height: 2.375rem;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  color: var(--ec-frame-ink);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-hover) ease-out,
+    color var(--motion-hover) ease-out;
+}
+/* Text-only links (concept); icons stay in the markup for the palette. */
+.ec-panel-link > svg {
+  display: none;
+}
+.ec-panel-link svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: var(--ec-frame-muted);
+  transition: color var(--motion-hover) ease-out;
+}
+.ec-panel-link:hover:not([aria-current="page"]) {
+  background-color: var(--ec-item-hover);
+}
+.ec-panel-link:hover svg {
+  color: var(--ec-frame-ink);
+}
+.ec-panel-link[aria-current="page"] {
+  background-color: color-mix(in srgb, var(--app-accent) 15%, transparent);
+  color: color-mix(in srgb, var(--app-accent) 70%, var(--heading));
+  font-weight: 600;
+}
+.ec-panel-link[aria-current="page"] svg {
+  color: var(--app-accent);
+}
+
+.ec-panel-link-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ec-panel-foot {
+  flex: none;
+  padding: 0.5rem 0.5rem 0.75rem;
+  border-top: 1px solid var(--ec-frame-hairline);
+}
+
+/* Flyout: the same panel floating over the workspace (rail-only mode). */
+.ec-flyout {
+  position: fixed;
+  top: calc(var(--ec-header-h) + 0.25rem);
+  bottom: 0.5rem;
+  left: calc(var(--ec-rail-w) + 0.25rem);
+  z-index: 45;
+  width: calc(var(--ec-panel-w) + 0.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-overlay);
+  background-color: var(--popover);
+  box-shadow: var(--shadow-3);
+  animation: ec-flyout-in var(--motion-menu) var(--motion-ease) both;
+}
+.ec-flyout > .ec-panel {
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Workspace                                                           */
+
+@media (min-width: 768px) {
+  .ec-workspace.ui-content-canvas {
+    min-height: calc(100dvh - var(--ec-header-h));
+    transition: border-radius var(--motion-sidebar) var(--motion-ease-sidebar);
+  }
+  /* Focus: the page runs edge to edge under the header. */
+  .ec-shell[data-mode="focus"] .ec-workspace.ui-content-canvas {
+    border-left-color: transparent;
+    border-top-left-radius: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Launcher                                                            */
+
+.ec-launcher {
+  position: fixed;
+  top: calc(var(--ec-header-h) + 0.25rem);
+  left: calc(var(--ec-rail-w) + 0.25rem);
+  z-index: 60;
+  display: flex;
+  width: min(38rem, calc(100vw - var(--ec-rail-w) - 1.5rem));
+  max-height: calc(100dvh - var(--ec-header-h) - 1rem);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-overlay);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-3);
+  animation: ec-flyout-in var(--motion-modal-in) var(--motion-ease) both;
+}
+@media (max-width: 767.98px) {
+  .ec-launcher {
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+  }
+}
+.ec-launcher-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 0.875rem 0.5rem 1.125rem;
+}
+.ec-launcher-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.25rem 1rem 1rem;
+}
+.ec-launcher-section + .ec-launcher-section {
+  margin-top: 1.125rem;
+}
+.ec-launcher-heading {
+  margin-bottom: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ec-launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.375rem;
+}
+.ec-launcher-card {
+  position: relative;
+}
+.ec-launcher-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: var(--radius-card);
+  padding: 0.625rem 2.5rem 0.625rem 0.625rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--motion-hover) ease-out;
+}
+.ec-launcher-tile:hover {
+  background-color: var(--state-hover);
+}
+.ec-launcher-tile[aria-current="page"] {
+  background-color: var(--state-selected);
+}
+.ec-app-glyph {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.625rem;
+  background-color: color-mix(in srgb, var(--app-accent) 13%, transparent);
+  color: var(--app-accent);
+}
+.ec-app-glyph svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.ec-launcher-name {
+  display: block;
+  color: var(--heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ec-launcher-desc {
+  display: -webkit-box;
+  margin-top: 0.125rem;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ec-launcher-pin {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+  transition: background-color var(--motion-hover) ease-out, color var(--motion-hover) ease-out;
+}
+.ec-launcher-pin:hover {
+  background-color: var(--state-hover);
+  color: var(--heading);
+}
+.ec-launcher-pin[aria-pressed="true"] {
+  color: var(--app-accent);
+}
+.ec-launcher-pin svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+.ec-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.ec-order-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-control);
+  padding: 0.25rem 0.25rem 0.25rem 0.375rem;
+  font-size: 0.84375rem;
+  transition: background-color var(--motion-hover) ease-out, box-shadow var(--motion-hover) ease-out;
+}
+.ec-order-row[data-dragging] {
+  opacity: 0.5;
+}
+.ec-order-row[data-drop-target] {
+  box-shadow: inset 0 2px 0 var(--focus-ring);
+}
+.ec-order-row .ec-app-glyph {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+}
+.ec-order-row .ec-app-glyph svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+.ec-order-grip {
+  cursor: grab;
+  color: var(--muted-foreground);
+}
+.ec-order-btn {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+}
+.ec-order-btn:hover:not(:disabled) {
+  background-color: var(--state-hover);
+  color: var(--heading);
+}
+.ec-order-btn:disabled {
+  opacity: var(--state-disabled-opacity);
+}
+.ec-order-btn svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone drawer: the same two panes, side by side.                     */
+
+.ec-drawer {
+  display: grid;
+  grid-template-columns: var(--ec-rail-w) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  background-color: var(--ec-frame);
+}
+.ec-drawer .ec-rail-item {
+  min-height: 3.5rem;
+}
+.ec-drawer .ec-panel {
+  height: 100%;
+  border-left: 1px solid var(--ec-frame-hairline);
+}
+.ec-drawer .ec-panel-link {
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+}
+
+/* Breakpoint visibility for header controls. Tailwind's display utilities
+   live in a cascade layer and lose to .ec-icon-btn, so these are plain rules. */
+@media (max-width: 639.98px) {
+  .ec-shell [data-show-from="sm"] {
+    display: none;
+  }
+}
+@media (max-width: 767.98px) {
+  .ec-shell [data-show-from="md"] {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .ec-shell [data-hide-from="lg"] {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+
+@keyframes ec-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.375rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ec-flyout-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.5rem) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ec-mark-in {
+  from {
+    opacity: 0;
+    transform: translate(-0.0625rem, -50%) scaleY(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-0.0625rem, -50%) scaleY(1);
+  }
+}
+
+:root[data-reduce-motion] .ec-panel-body,
+:root[data-reduce-motion] .ec-flyout,
+:root[data-reduce-motion] .ec-launcher,
+:root[data-reduce-motion] .ec-panel-link[aria-current="page"]::before {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-panel-body,
+  .ec-flyout,
+  .ec-launcher,
+  .ec-panel-link[aria-current="page"]::before,
+  .ec-rail-indicator {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* The module's own tab strip repeats the docked panel; show it only when
+   the panel is not on screen (rail only, focus, tablets, phones). */
+@media (min-width: 1100px) {
+  .ec-shell[data-panel="docked"] [data-shell-duplicate-nav] {
+    display: none;
+  }
+}
+
+@media print {
+  .ec-header,
+  .ec-rail,
+  .ec-panel-dock,
+  .ec-flyout,
+  .ec-launcher {
+    display: none !important;
+  }
+  .ec-shell {
+    display: block;
+    background: white;
+  }
+}
+
+.ec-panel-head .ec-app-glyph {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+}
+.ec-panel-head .ec-app-glyph svg {
+  width: 1rem;
+  height: 1rem;
+}

@@ -16,6 +16,8 @@ import {
 } from "@/src/modules/auth/context/auth-provider";
 import { NotificationProvider } from "@/src/modules/notifications";
 import { isPrintDocumentRoute } from "@/src/lib/is-print-document-route";
+import type { ShellServerNav } from "@/src/config/app-modules";
+import type { NavMode } from "@/src/lib/shell/shell-preferences";
 
 function isShellLessRoute(pathname: string) {
   return (
@@ -36,12 +38,16 @@ export function AppProviders({
   capabilities,
   chrome,
   theme,
+  navMode,
+  shellNav,
 }: {
   children: ReactNode;
   user: CurrentUser | null;
   capabilities: AuthCapabilities | null;
   chrome: ApplicationChrome;
   theme: OrgTheme;
+  navMode: NavMode;
+  shellNav: ShellServerNav;
 }) {
   const pathname = usePathname();
   const printDocument = isPrintDocumentRoute(pathname);
@@ -62,7 +68,9 @@ export function AppProviders({
           ) : shellLess ? (
             children
           ) : (
-            <AppShell>{children}</AppShell>
+            <AppShell initialNavMode={navMode} serverNav={shellNav}>
+              {children}
+            </AppShell>
           )}
           <Toaster position="top-right" richColors closeButton />
         </NotificationProvider>

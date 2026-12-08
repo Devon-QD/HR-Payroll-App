@@ -21,6 +21,8 @@ import {
 
 import "./globals.css";
 import { DENSITY_COOKIE, parseDensity } from "@/src/lib/theme/density";
+import { NAV_MODE_COOKIE, parseNavMode } from "@/src/lib/shell/shell-preferences";
+import { getShellServerNav } from "@/src/modules/shell/data/get-shell-server-nav";
 
 // Variable fonts — omit `weight` (arrays break Turbopack: "exactly one entry").
 // Inter is the UI typeface (owner decision Q10) for body and headings. It
@@ -92,6 +94,7 @@ export default async function RootLayout({
   const motionPreference = parseMotionPreference(cookieStore.get(MOTION_COOKIE)?.value);
   const colorScheme = parseColorScheme(cookieStore.get(COLOR_SCHEME_COOKIE)?.value);
   const density = parseDensity(cookieStore.get(DENSITY_COOKIE)?.value);
+  const navMode = parseNavMode(cookieStore.get(NAV_MODE_COOKIE)?.value);
 
   // The organisation palette and the user's light/dark choice are rendered
   // on the server, so the first paint already has the right colours.
@@ -99,10 +102,13 @@ export default async function RootLayout({
   // `dark` to <html>, hence suppressHydrationWarning (that element only).
   // Scoped asset grants are not role permissions; give the client nav a
   // marker so the Assets entry appears. UI only: the server never reads it.
-  const scopedNavPermissions =
+  const [scopedNavPermissions, shellNav] = await Promise.all([
     capabilities && !capabilities.canAny("assets.view", "assets.manage")
-      ? await getScopedAssetNavPermissions()
-      : [];
+      ? getScopedAssetNavPermissions()
+      : Promise.resolve([] as string[]),
+    // Navigation facts only the server knows (asset grants, direct reports).
+    getShellServerNav(capabilities),
+  ]);
 
   return (
     <html
@@ -134,6 +140,8 @@ export default async function RootLayout({
           user={user}
           chrome={chrome}
           theme={orgTheme}
+          navMode={navMode}
+          shellNav={shellNav}
           capabilities={
             capabilities
               ? {

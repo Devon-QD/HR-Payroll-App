@@ -131,7 +131,8 @@ let ticketId = "";
 
 test("unified: one Messages item replaces Help & requests and Help desk", async ({ browser }) => {
   const page = await signedIn(browser, DESK_HR);
-  const sidebar = page.locator('[data-slot="sidebar-content"]');
+  // The Home app's context panel carries Messages; Help/Desk never appear.
+  const sidebar = page.locator("#ec-context-dock");
   await expect(sidebar.locator('a[href="/messages"]').filter({ visible: true })).toBeVisible({ timeout: 20_000 });
   await expect(sidebar.locator('a[href="/help"], a[href="/desk"]')).toHaveCount(0);
   await expect(sidebar.getByText("Help & requests")).toHaveCount(0);

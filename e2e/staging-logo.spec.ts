@@ -37,7 +37,7 @@ test("signed in: no organisation logo anywhere, no logo card in Appearance", asy
   await page.locator('button[type="submit"]').first().click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: SETTLE });
 
-  await expect(page.getByTestId("sidebar-product-brand").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByTestId("header-product-brand").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
   await expectNoOrgLogo(page);
 
   await page.goto("/administration/appearance");

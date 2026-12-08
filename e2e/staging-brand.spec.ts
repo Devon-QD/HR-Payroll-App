@@ -58,25 +58,33 @@ for (const mode of ["light", "dark"] as const) {
       await shot(page, `${mode}-signin-phone`, { fullPage: true });
     });
 
-    test("sidebar: one EdgeConnect lockup, staging badge, footer below", async ({ page }) => {
+    test("shell: one EdgeConnect lockup, staging badge, product signature", async ({ page }) => {
       await signIn(page);
-      const brand = page.getByTestId("sidebar-product-brand").filter({ visible: true }).first();
+      const brand = page.getByTestId("header-product-brand").filter({ visible: true }).first();
       await expect(brand).toContainText("EdgeConnect", { timeout: SETTLE_MS });
       await expect(page.locator('img[src^="/brand-logo"]')).toHaveCount(0);
       // App screens: no organisation name; staging is marked by its own badge.
-      const header = page.locator('[data-slot="sidebar-header"]').filter({ visible: true }).first();
+      const header = page.locator('[data-slot="shell-header"]').filter({ visible: true }).first();
       await expect(header).not.toContainText("TURHC");
       await expect(header.getByTestId("environment-badge")).toHaveText(/staging/i);
-      await expect(page.getByTestId("sidebar-footer").getByTestId("product-attribution")).toBeVisible();
       await shot(page, `${mode}-app`);
-      const sidebar = page.locator('[data-slot="sidebar-container"]').first();
-      if (await sidebar.count()) await shot(page, `${mode}-sidebar`, { clip: (await sidebar.boundingBox()) ?? undefined });
+      const rail = page.locator('[data-slot="app-rail"]').first();
+      if (await rail.count()) await shot(page, `${mode}-rail`, { clip: (await rail.boundingBox()) ?? undefined });
 
-      // Collapsed: the Inverted Edge mark stays above the organisation logo.
-      await page.locator('[data-slot="sidebar-collapse"]').first().click();
+      // The account menu carries the attribution, year and version.
+      await page.getByTestId("profile-badge").click();
+      const info = page.getByTestId("account-product-info");
+      await expect(info.getByTestId("product-attribution")).toHaveText("A product of Inverted Edge Solutions Limited");
+      await expect(info.getByTestId("product-signature")).toContainText(`© ${YEAR}`);
+      await expect(info.getByTestId("build-label")).toHaveText(/^v\d+\.\d+\.\d+/);
+      await page.keyboard.press("Escape");
+
+      // Rail only: the context panel folds away and comes back.
+      await page.getByTestId("panel-collapse").click();
       await page.waitForTimeout(400);
-      await shot(page, `${mode}-sidebar-collapsed`, { clip: { x: 0, y: 0, width: 260, height: 300 } });
-      await page.locator('[data-slot="sidebar-collapse"]').first().click();
+      await shot(page, `${mode}-rail-only`, { clip: { x: 0, y: 0, width: 420, height: 300 } });
+      await page.getByTestId("nav-toggle").click();
+      await expect(page.locator("#ec-context-dock")).toBeVisible();
 
       // Phone: the top bar carries the mark.
       await page.setViewportSize({ width: 390, height: 844 });

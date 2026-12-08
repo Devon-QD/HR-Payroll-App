@@ -12,6 +12,7 @@ export function AssetSectionTabs({ access, current }: { access: AssetNavAccess; 
   return (
     <WorkspaceEntityTabs
       ariaLabel="Assets sections"
+      shellDuplicate
       tabs={assetSections(access).map((section) => ({
         id: section.key,
         href: section.href,
