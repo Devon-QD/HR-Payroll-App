@@ -36,6 +36,7 @@ import {
   type PayRunMembershipStatus,
 } from "@/src/modules/payroll/lib/pay-run-membership";
 import { checkPayrollApprover, payRunPreparers } from "@/src/modules/approvals/services/payroll-approval-guard";
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { deletePayRunDependents } from "@/src/modules/payroll/lib/delete-pay-run-dependents";
 import { deletePayrollPeriodDependents } from "@/src/modules/payroll/lib/delete-payroll-period-dependents";
 import { planPeriodAfterPayRunDelete } from "@/src/modules/payroll/lib/pay-run-delete";
@@ -47,6 +48,7 @@ import {
   canApprovePayRun,
   canClosePayRun,
   canDeletePayRun,
+  POSTED_PAY_RUN_DELETE_OFF_MESSAGE,
   payRunStatusLabel,
   canPostPayRun,
   canRecalculatePayRun,
@@ -2194,6 +2196,13 @@ export async function approveDraftPayRun(
             employeeCount: recalc.employeeCount,
             totalNet: recalc.totalNet,
             figuresChangedOnApprove: recalc.figuresChanged,
+            // Audit M12: the environment can switch the creator-cannot-
+            // approve rule off, so each approval records whether it was
+            // in force and whether the creator approved their own run.
+            makerCheckerEnforced: isPayRunApprovalRequired(),
+            approvedByCreator:
+              Boolean(payRun.createdById) &&
+              payRun.createdById === actor.actor.userId,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
@@ -2853,10 +2862,14 @@ export async function deleteDraftPayRun(
     return { status: "error", message: "Pay run not found." };
   }
 
-  if (!canDeletePayRun(payRun.status)) {
+  const recordDeletionAllowed = await isRecordDeletionAllowed(organization.id);
+
+  if (!canDeletePayRun(payRun.status, recordDeletionAllowed)) {
     return {
       status: "error",
-      message: "This pay run cannot be deleted.",
+      message: isPayRunPosted(payRun.status)
+        ? POSTED_PAY_RUN_DELETE_OFF_MESSAGE
+        : "This pay run cannot be deleted.",
     };
   }
 

@@ -9,8 +9,10 @@
 # Step-by-step guide: deploy/install/README.md.
 #
 # On first start against an empty database the app creates the defaults and
-# a sign-in "administrator" / "Password123456"; the first sign-in must change
-# the password and name the organisation.
+# a sign-in "administrator" whose one-time password is INITIAL_ADMIN_PASSWORD
+# from the stack environment file (a random one is printed in the app log when
+# that is not set); the first sign-in must change the password and name the
+# organisation.
 #
 # This file is NOT used by the TURHC production stack
 # (docker-compose.production.yml); changing it does not affect TURHC.
@@ -71,6 +73,7 @@ services:
       PAYROLL_RUN_APPROVAL_REQUIRED: ${PAYROLL_RUN_APPROVAL_REQUIRED:-true}
       ENABLE_BACKGROUND_JOBS: ${ENABLE_BACKGROUND_JOBS:-true}
       FIRST_RUN_SETUP: ${FIRST_RUN_SETUP:-true}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
       SMTP_ENABLED: ${SMTP_ENABLED:-false}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}

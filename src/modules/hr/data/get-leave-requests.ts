@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { prisma } from "@/lib/prisma";
 import {
   findLeaveDelegatedAuthority,
@@ -1002,10 +1003,8 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       })
     : "none";
 
-  const today = new Date();
-  const todayUtc = new Date(
-    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()),
-  );
+  // Today in Trinidad, not UTC (from 8 PM local the UTC date is tomorrow).
+  const todayUtc = new Date(`${todayIsoDate()}T00:00:00.000Z`);
   const leaveStartUtc = new Date(
     Date.UTC(
       request.startDate.getUTCFullYear(),
@@ -1086,7 +1085,10 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
     /** Acting as a dated delegate / alternate for this approver. */
     delegatedFromUserId: delegated?.onBehalfOfUserId ?? null,
     canCancel:
-      isOwner && request.status === "APPROVED" && leaveStartUtc > todayUtc,
+      request.status === "APPROVED" &&
+      ((isOwner && leaveStartUtc > todayUtc) || (canManageLeave && !isOwner)),
+    /** HR cancelling someone else's approved leave (allowed after it starts). */
+    cancelByHr: request.status === "APPROVED" && canManageLeave && !isOwner,
     /** Admin hard-delete (leave.manage) — restores balance when still consumed. */
     canDelete: canManageLeave,
     /** HR / assigned workflow actor may record a physical supporting document. */

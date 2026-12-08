@@ -18,7 +18,7 @@ not affected by anything here.
 
   | User name | Password |
   |---|---|
-  | `administrator` | `Password123456` |
+  | `administrator` | the `INITIAL_ADMIN_PASSWORD` value in this install's `stack.env` |
 
   The first sign-in must set a new password, then name the organisation.
 
@@ -84,7 +84,7 @@ need different statutory tables.
    show a warning.
 
 5. **Sign in** at the address `new-install.sh` printed (e.g. `https://10.0.0.5`)
-   as `administrator` / `Password123456`.
+   as `administrator` with the `INITIAL_ADMIN_PASSWORD` value from `stack.env`.
    1. Set a new password.
    2. Enter the organisation's name (and an optional short name).
    3. Set up two-step verification when asked.
@@ -110,6 +110,8 @@ cover new installs.
 - First-start setup only runs on an empty database (or while the only
   organisation is still unnamed). It never changes an install that is in use.
   To turn it off entirely, set `FIRST_RUN_SETUP=false`.
-- `Password123456` is publicly known. Sign in and change it as soon as the
-  install is up, before sharing the address.
+- The first password is unique to the install (`INITIAL_ADMIN_PASSWORD` in
+  `stack.env`; if that line is missing, a random one is printed once in the
+  app log). Sign in and change it as soon as the install is up, before
+  sharing the address.
 - Never copy `stack.env` from one organisation to another.

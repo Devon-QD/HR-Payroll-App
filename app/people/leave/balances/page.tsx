@@ -42,6 +42,7 @@ import {
 } from "@/src/modules/hr/data/get-contract-leave-balances";
 import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
+import { getLeaveBalanceViewerScope } from "@/src/modules/hr/data/leave-balance-viewer-scope";
 import { requireLeaveBalancesAccess } from "@/src/modules/hr/data/require-people-access";
 import { buildLeaveBalancesUrl } from "@/src/modules/hr/lib/leave-balances-url";
 import {
@@ -728,10 +729,16 @@ export default async function LeaveBalancesPage({
     ReturnType<typeof getVacationForfeitureWarningForEmployee>
   > = null;
 
+  // Approvers see their own people only; HR sees everyone (null scope).
+  const viewerScope = await getLeaveBalanceViewerScope(capabilities);
+
   if (employeeId) {
-    selectedEmployee = await getLeaveBalanceEmployee(employeeId, {
-      includeLeaveSummary: false,
-    });
+    selectedEmployee =
+      viewerScope && !viewerScope.has(employeeId)
+        ? null
+        : await getLeaveBalanceEmployee(employeeId, {
+            includeLeaveSummary: false,
+          });
 
     if (selectedEmployee) {
       const [balanceRows, warning, editor] = await Promise.all([
@@ -753,7 +760,9 @@ export default async function LeaveBalancesPage({
       }
     }
   } else if (query) {
-    matches = await searchEmployeesForLeaveBalances(query);
+    matches = (await searchEmployeesForLeaveBalances(query)).filter(
+      (employee) => !viewerScope || viewerScope.has(employee.id),
+    );
 
     // Canonical deep link so notifications and search share one URL shape.
     if (matches.length === 1) {

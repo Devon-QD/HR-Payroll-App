@@ -9,7 +9,8 @@ import {
 } from "@/src/modules/hr/data/get-contract-leave-balances";
 import { getNewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
-import { canRequestLeaveOnBehalf } from "@/src/modules/hr/lib/leave-request-mode";
+import { getLeaveOnBehalfScope } from "@/src/modules/hr/data/leave-on-behalf-scope";
+import { isLeaveOnBehalfTargetAllowed } from "@/src/modules/hr/lib/leave-request-mode";
 
 export const metadata: Metadata = {
   title: "Request Leave for Employee",
@@ -32,7 +33,10 @@ export default async function NewOnBehalfLeaveRequestPage({
     searchParams,
   ]);
 
-  if (!canRequestLeaveOnBehalf((code) => capabilities.can(code))) {
+  // HR: anyone. A supervisor: the people who report to them directly.
+  const scope = await getLeaveOnBehalfScope(capabilities);
+
+  if (scope.kind === "none") {
     // Legacy self-service bookmarks for /people/leave/new (and /leave/new).
     if (capabilities.can("leave.request")) {
       redirect("/me/leave/new");
@@ -45,6 +49,10 @@ export default async function NewOnBehalfLeaveRequestPage({
   const employeeId = params.employeeId?.trim() ?? "";
 
   if (employeeId) {
+    if (!isLeaveOnBehalfTargetAllowed(scope, employeeId)) {
+      notFound();
+    }
+
     const user = await requireCurrentUser();
     const data = await getNewLeaveRequestData({
       employeeId,
@@ -65,13 +73,17 @@ export default async function NewOnBehalfLeaveRequestPage({
       redirect("/me/leave/new");
     }
 
-    return <LeaveRequestForm data={data} />;
+    return <LeaveRequestForm data={data} allowHistoricalRecord={scope.kind === "all"} />;
   }
 
   // Show people straight away; typing narrows the list.
   const matches = (
     await searchEmployeesForLeaveBalances(query, { listAllWhenEmpty: true })
-  ).filter((employee) => employee.id !== capabilities.employeeId);
+  ).filter(
+    (employee) =>
+      employee.id !== capabilities.employeeId &&
+      isLeaveOnBehalfTargetAllowed(scope, employee.id),
+  );
 
   return (
     <OnBehalfLeaveEmployeePicker

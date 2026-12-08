@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { randomBytes } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
   ConfigurationStatus,
@@ -624,14 +625,31 @@ async function seedRolePermissions(): Promise<void> {
 }
 
 /**
- * Default sign-in for a brand-new install: user name "administrator", password
- * "Password123456", which must be changed at first sign-in. Only created when
- * the database has no user accounts yet, so an existing install is untouched.
+ * Default sign-in for a brand-new install: user name "administrator". The
+ * password is never a shared, published one: it is INITIAL_ADMIN_PASSWORD
+ * (written into the install's own stack.env by new-install.sh) or, when that
+ * is not set, a random one printed once below. Either way it must be changed
+ * at first sign-in. Only created when the database has no user accounts yet,
+ * so an existing install is untouched.
  */
 export const DEFAULT_ADMIN_LOGIN = "administrator";
-const DEFAULT_ADMIN_PASSWORD = "Password123456";
+const INITIAL_ADMIN_PASSWORD_MIN_LENGTH = 12;
+
+function resolveInitialAdminPassword(): { password: string; generated: boolean } {
+  const provided = process.env.INITIAL_ADMIN_PASSWORD?.trim() ?? "";
+  if (provided.length >= INITIAL_ADMIN_PASSWORD_MIN_LENGTH) {
+    return { password: provided, generated: false };
+  }
+  if (provided.length > 0) {
+    console.warn(
+      `INITIAL_ADMIN_PASSWORD is shorter than ${INITIAL_ADMIN_PASSWORD_MIN_LENGTH} characters; using a random password instead.`,
+    );
+  }
+  return { password: randomBytes(15).toString("base64url"), generated: true };
+}
 
 let createdDefaultAdministrator = false;
+let generatedAdministratorPassword: string | null = null;
 
 async function seedAdministrator(): Promise<void> {
   if ((await prisma.user.count()) > 0) {
@@ -647,6 +665,8 @@ async function seedAdministrator(): Promise<void> {
     },
   });
 
+  const initial = resolveInitialAdminPassword();
+
   await prisma.user.create({
     data: {
       id: administratorUserId,
@@ -656,8 +676,8 @@ async function seedAdministrator(): Promise<void> {
       lastName: "Administrator",
       status: UserAccountStatus.ACTIVE,
       isActive: true,
-      passwordHash: hashPassword(DEFAULT_ADMIN_PASSWORD),
-      // Well-known default password: must be changed at first sign-in.
+      passwordHash: hashPassword(initial.password),
+      // Install-time password: must be changed at first sign-in.
       mustChangePassword: true,
       roles: {
         create: {
@@ -670,6 +690,7 @@ async function seedAdministrator(): Promise<void> {
     },
   });
   createdDefaultAdministrator = true;
+  generatedAdministratorPassword = initial.generated ? initial.password : null;
 }
 
 async function seedModuleStatuses(): Promise<void> {
@@ -738,7 +759,11 @@ async function main(): Promise<void> {
 
   console.log("Q-NXUS platform foundation seeded successfully.");
   if (createdDefaultAdministrator) {
-    console.log(`Default administrator created. Sign in as "${DEFAULT_ADMIN_LOGIN}" with password "${DEFAULT_ADMIN_PASSWORD}";`);
+    console.log(
+      generatedAdministratorPassword
+        ? `Default administrator created. Sign in as "${DEFAULT_ADMIN_LOGIN}" with this one-time password: ${generatedAdministratorPassword}`
+        : `Default administrator created. Sign in as "${DEFAULT_ADMIN_LOGIN}" with the INITIAL_ADMIN_PASSWORD from this install's environment file;`,
+    );
     console.log("you will be asked to change the password and name your organisation.");
   } else {
     console.log("User accounts already exist; no default administrator created.");

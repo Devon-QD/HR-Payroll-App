@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
@@ -345,7 +346,7 @@ async function reminderItems(): Promise<InboxItem[]> {
       tab: "todo",
       title: `Contract ending · ${c.employeeName}`,
       subtitle: `${c.positionTitle} · ends ${formatDisplayDate(c.endDate)}`,
-      at: new Date().toISOString().slice(0, 10) + "T00:00:00.000Z",
+      at: todayIsoDate() + "T00:00:00.000Z",
       href: `/people/employees/${c.employeeId}/contracts/${c.id}`,
       urgency: c.daysUntilExpiry <= 30 ? "high" : "medium",
       badge: { label: c.daysUntilExpiry < 0 ? `Ended ${inDays(c.daysUntilExpiry)}` : `Ends ${inDays(c.daysUntilExpiry)}`, tone: c.daysUntilExpiry <= 30 ? "warning" : "secondary" },
@@ -362,7 +363,7 @@ async function reminderItems(): Promise<InboxItem[]> {
       tab: "todo",
       title: `Probation · ${p.employeeName}`,
       subtitle: `${p.positionTitle} · ends ${formatDisplayDate(p.probationEndDate)} · confirm or extend`,
-      at: new Date().toISOString().slice(0, 10) + "T00:00:00.000Z",
+      at: todayIsoDate() + "T00:00:00.000Z",
       href: `/people/employees/${p.employeeId}/contracts/${p.id}`,
       urgency: p.daysUntilEnd <= 7 ? "high" : "medium",
       badge: { label: `Ends ${inDays(p.daysUntilEnd)}`, tone: p.daysUntilEnd <= 7 ? "warning" : "secondary" },
@@ -430,7 +431,7 @@ async function signatureItems(): Promise<InboxItem[]> {
   if (!capabilities) return [];
   const page = await getSignOffPage(capabilities);
   if (!page) return [];
-  const today = new Date().toISOString().slice(0, 10) + "T00:00:00.000Z";
+  const today = todayIsoDate() + "T00:00:00.000Z";
   const mine: InboxItem[] = page.waiting.map((item) => ({
     key: `sign:${item.kind}:${item.id}`,
     type: "signature" as const,
@@ -468,7 +469,7 @@ async function signatureItems(): Promise<InboxItem[]> {
 async function appraisalItems(): Promise<InboxItem[]> {
   const data = await getMyAppraisals();
   if (!data) return [];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIsoDate();
   const items: InboxItem[] = [];
   for (const a of [...data.mine, ...data.toAct]) {
     const action = a.myActions.find((x) => TODO_ACTIONS.includes(x));

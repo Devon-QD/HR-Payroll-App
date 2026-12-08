@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { NextResponse } from "next/server";
 
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -92,7 +93,7 @@ export async function GET(request: Request) {
     description: `Exported ${rows.length} register rows`,
     newValues: { filters: JSON.parse(JSON.stringify(filters)) },
   });
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = todayIsoDate();
   return new NextResponse(`﻿${lines.join("\r\n")}\r\n`, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

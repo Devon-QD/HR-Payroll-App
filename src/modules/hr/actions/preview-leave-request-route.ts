@@ -6,9 +6,12 @@ import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { snapshotLeaveCategoryPipelineForEmployee } from "@/src/modules/hr/data/leave-category-pipeline-server";
 import { resolveLeaveCategoryPipelineAssignees } from "@/src/modules/hr/data/resolve-leave-category-pipeline-assignees";
 import {
+  isLeaveOnBehalfTargetAllowed,
   isLeaveRequestMode,
-  LEAVE_ON_BEHALF_PERMISSION,
+  LEAVE_ON_BEHALF_GATE,
+  LEAVE_ON_BEHALF_OUT_OF_TEAM_MESSAGE,
 } from "@/src/modules/hr/lib/leave-request-mode";
+import { getLeaveOnBehalfScope } from "@/src/modules/hr/data/leave-on-behalf-scope";
 import {
   engineStepToPipelineAssignee,
   getWorkflowEngineSettings,
@@ -94,7 +97,7 @@ export async function previewLeaveRequestRoute(input: {
 
   const permissionCheck =
     input.mode === "onBehalf"
-      ? await requireActor(LEAVE_ON_BEHALF_PERMISSION)
+      ? await requireActor(...LEAVE_ON_BEHALF_GATE)
       : await requireActor("leave.request");
 
   if (!permissionCheck.ok) {
@@ -137,6 +140,20 @@ export async function previewLeaveRequestRoute(input: {
     return {
       ok: false,
       message: "You can only preview routes for your own employee record.",
+      steps: [],
+    };
+  }
+
+  if (
+    input.mode === "onBehalf" &&
+    !isLeaveOnBehalfTargetAllowed(
+      await getLeaveOnBehalfScope(permissionCheck.actor),
+      employee.id,
+    )
+  ) {
+    return {
+      ok: false,
+      message: LEAVE_ON_BEHALF_OUT_OF_TEAM_MESSAGE,
       steps: [],
     };
   }

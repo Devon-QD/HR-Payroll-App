@@ -6,6 +6,8 @@ import { PayRunDetailView } from "@/src/modules/payroll/components/pay-run-detai
 import { getPayRunPaymentStatusSummary } from "@/src/modules/payroll/data/get-payroll-payments";
 import { getPayRunDetail } from "@/src/modules/payroll/data/get-pay-runs";
 import { isPeriodRemittanceLedgerComplete } from "@/src/modules/payroll/data/get-statutory-remittance-ledger";
+import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
@@ -34,11 +36,17 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
     notFound();
   }
 
-  const remittanceComplete = await isPeriodRemittanceLedgerComplete({
-    periodId: run.period.id,
-    periodKey: run.period.periodKey,
-    actorUserId: capabilities.userId,
-  });
+  const [remittanceComplete, organizationId] = await Promise.all([
+    isPeriodRemittanceLedgerComplete({
+      periodId: run.period.id,
+      periodKey: run.period.periodKey,
+      actorUserId: capabilities.userId,
+    }),
+    getSessionOrganizationId(),
+  ]);
+  const recordDeletionAllowed = organizationId
+    ? await isRecordDeletionAllowed(organizationId)
+    : false;
 
   return (
     <PayRunDetailView
@@ -48,6 +56,7 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
         capabilities.permissions,
         "payroll.pay_runs.approve",
       )}
+      recordDeletionAllowed={recordDeletionAllowed}
       paymentSummary={paymentSummary}
       remittanceComplete={remittanceComplete}
       pendingExpenseCount={pendingExpenseCount}

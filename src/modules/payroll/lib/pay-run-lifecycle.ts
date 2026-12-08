@@ -67,13 +67,23 @@ export function canClosePayRun(status: string): boolean {
 }
 
 /**
- * Delete is allowed in every lifecycle status so test environments can wipe
- * approved / posted / closed runs and re-run the same period. Production
- * callers should still treat this as destructive.
+ * Draft and approved runs can always be deleted. A posted, reconciled or
+ * closed run can be deleted only while the organisation still allows
+ * deleting records (Settings → Deleting records: on during set-up and
+ * testing, off for audit). Once that switch is off, paid history stays.
  */
-export function canDeletePayRun(status: string): boolean {
-  return PAY_RUN_STATUSES.includes(status as PayRunLifecycleStatus);
+export function canDeletePayRun(
+  status: string,
+  recordDeletionAllowed = true,
+): boolean {
+  if (!PAY_RUN_STATUSES.includes(status as PayRunLifecycleStatus)) {
+    return false;
+  }
+  return isPayRunMutable(status) || recordDeletionAllowed;
 }
+
+export const POSTED_PAY_RUN_DELETE_OFF_MESSAGE =
+  "A posted pay run cannot be deleted while deleting is switched off for audit (Settings → Deleting records). Use a correction run instead.";
 
 export function payRunStatusLabel(status: string): string {
   switch (status) {

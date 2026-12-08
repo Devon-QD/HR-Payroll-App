@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { formatDisplayDate } from "@/src/lib/format";
 
@@ -151,7 +152,7 @@ export async function getNeedsYouActions(
     });
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIsoDate();
   const soon = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
   for (const task of dashboard.myLifecycleTasks ?? []) {
     const due = task.dueAt?.slice(0, 10) ?? null;

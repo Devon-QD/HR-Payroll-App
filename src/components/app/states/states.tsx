@@ -35,6 +35,11 @@ type StateFrameProps = {
   variant?: StateVariant;
   className?: string;
   role?: "status" | "alert";
+  /**
+   * `h1` when the state stands in for the whole page (not found / no access),
+   * so the page still has a main heading; `p` inside a page that has one.
+   */
+  titleAs?: "p" | "h1";
 };
 
 function StateFrame({
@@ -47,6 +52,7 @@ function StateFrame({
   variant = "panel",
   className,
   role,
+  titleAs: TitleTag = "p",
 }: StateFrameProps) {
   return (
     <div
@@ -78,9 +84,9 @@ function StateFrame({
         </span>
       ) : null}
       {title ? (
-        <p className="font-heading text-base font-semibold text-heading">
+        <TitleTag className="font-heading text-base font-semibold text-heading">
           {title}
-        </p>
+        </TitleTag>
       ) : null}
       {description ? (
         <p className={variant === "panel" ? "mx-auto max-w-md" : undefined}>
@@ -196,6 +202,7 @@ export function NotFoundState({
       <StateFrame
         className={className}
         icon={FileQuestion}
+        titleAs="h1"
         title={title}
         description={description}
         action={

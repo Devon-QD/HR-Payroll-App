@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
 import { getCachedProfileExtras } from "@/src/modules/hr/data/get-employee-record-summary";
@@ -47,7 +48,7 @@ export type TimelineAccess = {
 };
 
 const emptyTimeline = (): EmployeeTimelinePayload => ({
-  today: new Date().toISOString().slice(0, 10),
+  today: todayIsoDate(),
   hireDate: null,
   terminationDate: null,
   contracts: [],
@@ -86,7 +87,7 @@ async function loadEmployeeTimeline(
 ): Promise<EmployeeTimelinePayload> {
   const selfService = linkMode === "self";
   const visibleToSelf = selfService ? { employeeVisible: true } : undefined;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIsoDate();
 
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },

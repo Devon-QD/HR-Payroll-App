@@ -204,6 +204,15 @@ export function ManagerTeamSpace({
               label: "Team documents",
               href: report.documentsHref,
             },
+            ...(canApproveLeave
+              ? [
+                  {
+                    key: "request-leave",
+                    label: "Request leave for them",
+                    href: `/people/leave/new?employeeId=${report.employeeId}`,
+                  },
+                ]
+              : []),
             ...(canApproveLeave && report.pendingLeaveCount > 0
               ? [{ key: "leave", label: "Leave queue", href: "/people/leave" }]
               : []),

@@ -117,9 +117,15 @@ export type LeaveRequestCorrection = {
 export function LeaveRequestForm({
   data,
   correction = null,
+  allowHistoricalRecord = true,
 }: {
   data: NewLeaveRequestData;
   correction?: LeaveRequestCorrection | null;
+  /**
+   * "Record as past approved leave" is for HR only. A supervisor applying
+   * for a direct report is not offered it (the action refuses it too).
+   */
+  allowHistoricalRecord?: boolean;
 }) {
   const isOnBehalf = data.mode === "onBehalf";
   const cancelHref = isOnBehalf ? "/people/leave" : "/me/leave";
@@ -649,6 +655,7 @@ export function LeaveRequestForm({
                     Change employee
                   </Link>
                 </p>
+                {allowHistoricalRecord ? (
                 <label className="flex items-start gap-3 rounded-xl border border-border p-3">
                   <input
                     type="checkbox"
@@ -669,6 +676,7 @@ export function LeaveRequestForm({
                     </span>
                   </span>
                 </label>
+                ) : null}
               </section>
             ) : null}
 
@@ -1173,7 +1181,7 @@ export function LeaveRequestForm({
                       />
                     </div>
 
-                    {isOnBehalf ? (
+                    {isOnBehalf && allowHistoricalRecord ? (
                       <label className="flex items-start gap-3 rounded-xl border border-border p-3">
                         <input
                           type="checkbox"

@@ -1641,6 +1641,7 @@ export function PayRunDetailView({
   run,
   canManage,
   canApproveRun = canManage,
+  recordDeletionAllowed = true,
   paymentSummary = null,
   remittanceComplete = false,
   pendingExpenseCount = 0,
@@ -1649,6 +1650,8 @@ export function PayRunDetailView({
   /** Approved expense claims for people on this draft run. */
   pendingExpenseCount?: number;
   canManage: boolean;
+  /** Settings → Deleting records. Off hides Delete on posted runs. */
+  recordDeletionAllowed?: boolean;
   /** Approve (checker) — Finance Manager, or legacy payroll.manage holders. */
   canApproveRun?: boolean;
   paymentSummary?: {
@@ -1680,7 +1683,7 @@ export function PayRunDetailView({
   const isApproved = run.status === "APPROVED";
   const isSupplemental = isSupplementalPayRunKind(run.runKind);
   const unexplainedVarianceCount = run.varianceFlags.length;
-  const canDelete = canManage && canDeletePayRun(run.status);
+  const canDelete = canManage && canDeletePayRun(run.status, recordDeletionAllowed);
   const canClose = canManage && canClosePayRun(run.status);
   const canRecalculate = canManage && canRecalculatePayRun(run.status);
   const canApprove = canApproveRun && canApprovePayRun(run.status);

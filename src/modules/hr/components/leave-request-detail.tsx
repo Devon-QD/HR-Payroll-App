@@ -785,6 +785,7 @@ export function LeaveRequestDetailView({
             leaveRequestId={request.id}
             canWithdraw={request.canWithdraw}
             canCancel={request.canCancel}
+            cancelByHr={request.cancelByHr}
             hideHeading
           />
         </DisclosureSection>

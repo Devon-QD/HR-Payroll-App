@@ -55,5 +55,6 @@ for (const script of SCRIPTS) {
     process.exit(run.status ?? 1);
   }
 }
-console.log("[first-run] New install ready. Sign in as \"administrator\" / \"Password123456\";");
+console.log("[first-run] New install ready. Sign in as \"administrator\" with INITIAL_ADMIN_PASSWORD from this install's stack.env");
+console.log("[first-run] (or, if that was not set, the one-time password printed above when the account was created);");
 console.log("[first-run] you will be asked to change the password and name your organisation.");

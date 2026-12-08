@@ -34,6 +34,7 @@ import {
 } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 
 import { syncLeaveWorkflow } from "@/src/modules/workflow/services/leave-workflow-engine";
+import { todayIsoDate } from "@/src/lib/today";
 
 export type LeaveLifecycleFormState = {
   status: "idle" | "error" | "success";
@@ -120,6 +121,86 @@ async function loadOwnedLeaveRequest(leaveRequestId: string) {
     user,
     request,
   };
+}
+
+/**
+ * Cancelling approved leave: the employee who owns it, or HR
+ * (`leave.manage`) for someone else's. HR never cancels their own leave
+ * through the HR path.
+ */
+async function loadLeaveRequestForCancel(leaveRequestId: string) {
+  const user = await requireCurrentUser();
+
+  if (user.mustChangePassword) {
+    throw new Error("You must change your password before continuing.");
+  }
+
+  const request = await prisma.leaveRequest.findUnique({
+    where: { id: leaveRequestId },
+    include: {
+      leaveType: { select: { name: true, code: true } },
+      employee: {
+        select: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+              firstName: true,
+              lastName: true,
+              isActive: true,
+            },
+          },
+        },
+      },
+      approvalSteps: {
+        orderBy: { stepNumber: "asc" },
+        include: {
+          approverUser: {
+            select: {
+              id: true,
+              email: true,
+              firstName: true,
+              lastName: true,
+              isActive: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!request) {
+    return {
+      ok: false as const,
+      error: "The leave request could not be found.",
+    };
+  }
+
+  const organizationAccess = assertLeaveRequestSameOrganization(
+    request.organizationId,
+    resolveActorOrganizationId(user),
+  );
+
+  if (!organizationAccess.ok) {
+    return { ok: false as const, error: organizationAccess.message };
+  }
+
+  const isOwner = Boolean(user.employeeId) && request.employeeId === user.employeeId;
+
+  if (isOwner) {
+    return { ok: true as const, user, request, byHr: false };
+  }
+
+  const hr = await requireActor("leave.manage");
+
+  if (!hr.ok) {
+    return {
+      ok: false as const,
+      error: "Only the employee who owns this request, or HR, can cancel it.",
+    };
+  }
+
+  return { ok: true as const, user, request, byHr: true };
 }
 
 async function notifyApprovers({
@@ -458,7 +539,7 @@ export async function cancelLeaveRequest(
   let loaded;
 
   try {
-    loaded = await loadOwnedLeaveRequest(leaveRequestId);
+    loaded = await loadLeaveRequestForCancel(leaveRequestId);
   } catch (error) {
     return {
       status: "error",
@@ -476,7 +557,10 @@ export async function cancelLeaveRequest(
     };
   }
 
-  const { user, request } = loaded;
+  const { user, request, byHr } = loaded;
+  const actorName = user.employee
+    ? `${user.employee.firstName} ${user.employee.lastName}`
+    : `${user.firstName} ${user.lastName}`;
 
   if (request.status !== LeaveRequestStatus.APPROVED) {
     return {
@@ -485,10 +569,14 @@ export async function cancelLeaveRequest(
     };
   }
 
-  const today = startOfUtcDay(new Date());
+  // Today in Trinidad, not UTC: from 8 PM local the UTC date is tomorrow.
+  const today = new Date(`${todayIsoDate()}T00:00:00.000Z`);
   const leaveStart = startOfUtcDay(request.startDate);
 
-  if (leaveStart <= today) {
+  // The employee may cancel only before the leave starts. HR may cancel
+  // afterwards too (early return, entered in error): the request is kept
+  // as CANCELLED and the balance is restored, instead of deleting it.
+  if (!byHr && leaveStart <= today) {
     return {
       status: "error",
       message:
@@ -612,10 +700,14 @@ export async function cancelLeaveRequest(
           action: "CANCEL",
           entityType: "LeaveRequest",
           entityId: request.id,
-          description: `Cancelled approved leave request${leaveRequestAuditSuffix(request.requestNumber)}.`,
+          description: byHr
+            ? `HR cancelled approved leave request${leaveRequestAuditSuffix(request.requestNumber)} for the employee.`
+            : `Cancelled approved leave request${leaveRequestAuditSuffix(request.requestNumber)}.`,
           newValues: {
             status: LeaveRequestStatus.CANCELLED,
             comment,
+            cancelledByHr: byHr,
+            afterStart: leaveStart <= today,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
@@ -636,13 +728,19 @@ export async function cancelLeaveRequest(
         requestNumber: request.requestNumber,
         leaveTypeName: request.leaveType.name,
         title: "Approved leave cancelled",
-        message: `${user.employee.firstName} ${user.employee.lastName} cancelled their approved ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}): ${comment}`,
+        message: byHr
+          ? `${actorName} (HR) cancelled the approved ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}): ${comment}`
+          : `${actorName} cancelled their approved ${request.leaveType.name} request (${request.requestNumber ?? "leave request"}): ${comment}`,
         severity: NotificationSeverity.WARNING,
-        recipients: request.approvalSteps
-          .map((step) => step.approverUser)
-          .filter((approver): approver is NonNullable<typeof approver> =>
-            Boolean(approver),
-          ),
+        // HR cancelling: the employee is told too, and HR is not told
+        // about their own action.
+        recipients: [
+          ...request.approvalSteps.map((step) => step.approverUser),
+          ...(byHr ? [request.employee.user] : []),
+        ].filter(
+          (person): person is NonNullable<typeof person> =>
+            Boolean(person) && person?.id !== user.id,
+        ),
       });
     } catch (notificationError) {
       console.error(

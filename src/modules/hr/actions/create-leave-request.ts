@@ -32,10 +32,13 @@ import {
 } from "@/src/modules/hr/lib/leave-balance-math";
 import { isLeaveOverlapBlockingStatus } from "@/src/modules/hr/lib/leave-category-pipeline-runtime";
 import {
+  isLeaveOnBehalfTargetAllowed,
   isLeaveRequestMode,
-  LEAVE_ON_BEHALF_PERMISSION,
+  LEAVE_ON_BEHALF_GATE,
+  LEAVE_ON_BEHALF_OUT_OF_TEAM_MESSAGE,
   resolveLeaveRequestTargetEmployeeId,
 } from "@/src/modules/hr/lib/leave-request-mode";
+import { getLeaveOnBehalfScope } from "@/src/modules/hr/data/leave-on-behalf-scope";
 import { storeLeaveAttachmentFile } from "@/src/modules/hr/lib/store-leave-attachment";
 import { applyVacationSliceBalanceMovement } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 import { validateContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
@@ -93,7 +96,7 @@ export async function createLeaveRequest(
   const mode = modeRaw;
   const permissionCheck =
     mode === "onBehalf"
-      ? await requireActor(LEAVE_ON_BEHALF_PERMISSION)
+      ? await requireActor(...LEAVE_ON_BEHALF_GATE)
       : await requireActor("leave.request");
 
   if (!permissionCheck.ok) {
@@ -175,6 +178,21 @@ export async function createLeaveRequest(
     };
   }
 
+  // HR may apply for anyone; a supervisor only for their direct reports.
+  const onBehalfScope =
+    mode === "onBehalf" ? await getLeaveOnBehalfScope(actorCapabilities) : null;
+
+  if (
+    onBehalfScope &&
+    !isLeaveOnBehalfTargetAllowed(onBehalfScope, targetEmployee.id)
+  ) {
+    return {
+      status: "error",
+      message: LEAVE_ON_BEHALF_OUT_OF_TEAM_MESSAGE,
+      fieldErrors: { employeeId: LEAVE_ON_BEHALF_OUT_OF_TEAM_MESSAGE },
+    };
+  }
+
   const leaveTypeId = textValue(formData, "leaveTypeId");
   const contractId = textValue(formData, "contractId");
   const startDate = parseDate(textValue(formData, "startDate"));
@@ -191,6 +209,14 @@ export async function createLeaveRequest(
       status: "error",
       message:
         "Past approved leave can only be recorded on behalf of an employee.",
+    };
+  }
+
+  // Recording past leave as already approved skips the route: HR only.
+  if (historicalRecord && onBehalfScope?.kind !== "all") {
+    return {
+      status: "error",
+      message: "Only HR can record past approved leave.",
     };
   }
 

@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
@@ -114,7 +115,7 @@ export async function prepareContractEmployment(input: {
     ? await loadRecordValues(inPlaceRecord.id, configuration.customFields)
     : new Map<string, StoredValue>();
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIsoDate();
   const validation = await validateEmploymentSubmission({
     formData: input.formData,
     configuration,

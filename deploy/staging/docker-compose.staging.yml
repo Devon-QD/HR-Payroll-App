@@ -51,7 +51,6 @@ services:
       AUTH_COOKIE_PREFIX: qnxus_staging
       SMTP_ENABLED: "false"
       ENABLE_BACKGROUND_JOBS: "false"
-      ALLOW_DEMO_DATA_RESET: "false"
       PAYROLL_RUN_APPROVAL_REQUIRED: "true"
     volumes:
       - hr-staging-uploads:/app/uploads

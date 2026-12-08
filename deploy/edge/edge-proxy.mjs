@@ -51,7 +51,11 @@ const forward = (req, res) => {
     ...stripHopByHop(req.headers),
     "x-forwarded-proto": "https",
     "x-forwarded-host": req.headers.host ?? "",
-    "x-forwarded-for": [req.headers["x-forwarded-for"], req.socket.remoteAddress].filter(Boolean).join(", "),
+    // This proxy is the first hop: the socket address is the only client
+    // address it can vouch for. A header the browser sent is dropped, or
+    // anyone could forge the address the sign-in limit and audit log record.
+    "x-forwarded-for": req.socket.remoteAddress ?? "",
+    "x-real-ip": req.socket.remoteAddress ?? "",
   };
   const idempotent = req.method === "GET" || req.method === "HEAD";
   // The request to the app that is in flight for this browser request.

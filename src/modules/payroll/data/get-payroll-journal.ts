@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { PayRunStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAccountingExportSettings } from "@/src/modules/payroll/data/accounting-export";
@@ -126,7 +127,7 @@ export async function getPayrollJournal(input: { periodKey?: string | null; runI
     if (end > date) date = end;
   }
   if (!date) {
-    date = scope.kind === "month" ? new Date(Date.UTC(Number(scope.periodKey.slice(0, 4)), Number(scope.periodKey.slice(5, 7)), 0)).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+    date = scope.kind === "month" ? new Date(Date.UTC(Number(scope.periodKey.slice(0, 4)), Number(scope.periodKey.slice(5, 7)), 0)).toISOString().slice(0, 10) : todayIsoDate();
   }
 
   return {

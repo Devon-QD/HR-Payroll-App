@@ -23,11 +23,14 @@ export function LeaveLifecycleActions({
   leaveRequestId,
   canWithdraw,
   canCancel,
+  cancelByHr = false,
   hideHeading = false,
 }: {
   leaveRequestId: string;
   canWithdraw: boolean;
   canCancel: boolean;
+  /** HR cancelling for the employee: allowed after the leave has started. */
+  cancelByHr?: boolean;
   /** When embedded under a parent disclosure heading. */
   hideHeading?: boolean;
 }) {
@@ -66,7 +69,9 @@ export function LeaveLifecycleActions({
         <p className="text-sm text-muted-foreground">
           {canWithdraw
             ? "Pull back this pending request and release the reserved balance."
-            : "Cancel approved leave that has not started yet and restore the balance."}
+            : cancelByHr
+              ? "Cancel this approved leave for the employee and restore the balance. Use it for an early return or leave entered in error; the request is kept as cancelled."
+              : "Cancel approved leave that has not started yet and restore the balance."}
         </p>
       ) : (
         <div>
@@ -76,6 +81,8 @@ export function LeaveLifecycleActions({
           <p className="mt-1 text-sm text-muted-foreground">
             {canWithdraw
               ? "Pull back this pending request and release the reserved balance."
+              : cancelByHr
+              ? "Cancel this approved leave for the employee and restore the balance. Use it for an early return or leave entered in error; the request is kept as cancelled."
               : "Cancel approved leave that has not started yet and restore the balance."}
           </p>
         </div>

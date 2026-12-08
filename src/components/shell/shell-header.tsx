@@ -35,6 +35,7 @@ import { useBreadcrumbLabelOverrides } from "@/src/components/layout/breadcrumb-
 import { HeaderBreadcrumbs } from "@/src/components/layout/header-breadcrumbs";
 import { resolveBreadcrumb, resolveHeaderCrumbs, withCrumbAccess } from "@/src/components/layout/resolve-breadcrumb";
 import { AccountMenu } from "@/src/components/shell/account-menu";
+import { IdleSignOut } from "@/src/components/shell/idle-sign-out";
 import { useShell } from "@/src/components/shell/shell-context";
 import { productBrand } from "@/src/config/brand";
 import { useApplicationChrome } from "@/src/core/providers/application-chrome-provider";
@@ -197,6 +198,7 @@ export function ShellHeader() {
           </button>
         ) : null}
         <AccountMenu />
+        <IdleSignOut />
       </div>
     </header>
   );

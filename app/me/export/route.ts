@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/src/lib/today";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { relativeRedirect } from "@/src/lib/relative-redirect";
@@ -135,7 +136,7 @@ export async function GET() {
   return new Response(JSON.stringify(data, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "content-disposition": `attachment; filename="my-data-${employee.employeeNumber}-${new Date().toISOString().slice(0, 10)}.json"`,
+      "content-disposition": `attachment; filename="my-data-${employee.employeeNumber}-${todayIsoDate()}.json"`,
       "cache-control": "no-store",
     },
   });

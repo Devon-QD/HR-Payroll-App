@@ -10,6 +10,7 @@
 import { NotificationSeverity } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
+  buildLeaveRejectedRouteNotification,
   buildLeaveStepAssigneeNotification,
   buildSickLeaveReceivedNotification,
   buildVacationApprovedNotification,
@@ -237,6 +238,85 @@ export async function notifyLeaveRequestRejected(
       recipients: employeeRecipient(input.employeeUser),
     });
   });
+
+  // The rest of the route: approvers who passed it on before it was
+  // rejected, and whoever applied on the employee's behalf.
+  await safeNotify("rejected-route", async () => {
+    const request = await prisma.leaveRequest.findUnique({
+      where: { id: input.leaveRequestId },
+      select: {
+        createdByUserId: true,
+        finalDecisionByUserId: true,
+        employee: { select: { firstName: true, lastName: true } },
+        approvalSteps: {
+          where: { status: "APPROVED", approverUserId: { not: null } },
+          select: { approverUserId: true },
+        },
+      },
+    });
+
+    if (!request) {
+      return;
+    }
+
+    const userIds = rejectedRouteUserIds({
+      approverUserIds: request.approvalSteps.map((step) => step.approverUserId),
+      createdByUserId: request.createdByUserId,
+      employeeUserId: input.employeeUser?.id ?? null,
+      decidedByUserId: request.finalDecisionByUserId,
+    });
+
+    if (userIds.length === 0) {
+      return;
+    }
+
+    const users = await prisma.user.findMany({
+      where: { id: { in: userIds }, isActive: true },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        isActive: true,
+      },
+    });
+
+    const copy = buildLeaveRejectedRouteNotification({
+      employeeDisplayName: `${request.employee.firstName} ${request.employee.lastName}`,
+      leaveTypeName: input.leaveTypeName,
+      requestNumber: input.requestNumber,
+      startDate: input.startDate,
+      endDate: input.endDate,
+      chargeableDays: input.chargeableDays,
+      reason: input.reason,
+    });
+
+    await sendEmployeeCopy({
+      leaveRequestId: input.leaveRequestId,
+      copy,
+      severity: NotificationSeverity.INFORMATION,
+      recipients: users.flatMap((user) => employeeRecipient(user)),
+    });
+  });
+}
+
+/**
+ * Who else hears about a rejection: earlier approvers and the on-behalf
+ * submitter, never the employee (already told) or the person who rejected.
+ */
+export function rejectedRouteUserIds(input: {
+  approverUserIds: ReadonlyArray<string | null>;
+  createdByUserId: string | null;
+  employeeUserId: string | null;
+  decidedByUserId: string | null;
+}): string[] {
+  const ids = new Set<string>();
+  for (const id of [...input.approverUserIds, input.createdByUserId]) {
+    if (id && id !== input.employeeUserId && id !== input.decidedByUserId) {
+      ids.add(id);
+    }
+  }
+  return [...ids];
 }
 
 export type NotifyLeaveStepAssigneesInput = {

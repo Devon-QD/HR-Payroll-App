@@ -94,6 +94,7 @@ POSTGRES_DB=hr_app
 POSTGRES_USER=hr_app
 POSTGRES_PASSWORD=$(hex 32)
 AUTH_SECRET=$(b64)
+INITIAL_ADMIN_PASSWORD=$(hex 12)
 BANK_ACCOUNT_ENCRYPTION_KEY=$(b64)
 MFA_ENCRYPTION_KEY=$(b64)
 MESSAGES_ENCRYPTION_KEY=$(b64)
@@ -113,7 +114,8 @@ Next (details in deploy/install/README.md):
   2. Environment variables → Load variables from .env file → ${ROOT}/stack.env
   3. Deploy. The first start takes a few minutes (build + virus definitions).
   4. Install ${ROOT}/tls/ca.crt on the organisation's PCs as a trusted root.
-  5. Open ${URL} and sign in as "administrator" / "Password123456".
+  5. Open ${URL} and sign in as "administrator" with the
+     INITIAL_ADMIN_PASSWORD value in ${ROOT}/stack.env.
      You'll be asked to set a new password and name the organisation.
 
 Back up ${ROOT} (it holds the encryption keys): without it, bank details

@@ -146,6 +146,29 @@ export function buildVacationRejectedNotification(
 }
 
 /**
+ * Copy for the people on the route who already acted (an approver before
+ * the rejecting step, or whoever applied on the employee's behalf), so the
+ * outcome reaches them and not only the employee.
+ */
+export function buildLeaveRejectedRouteNotification(
+  input: LeavePipelineRequestMessageInput & {
+    reason: string;
+    employeeDisplayName: string;
+  },
+): LeavePipelineNotificationCopy {
+  const label = requestLabel(input.requestNumber);
+  const days = formatDays(input.chargeableDays);
+  const range = formatDateRange(input.startDate, input.endDate);
+
+  return {
+    title: "Leave request rejected",
+    message: `${input.employeeDisplayName}'s ${input.leaveTypeName} request (${label}) for ${range} (${days} day(s)) was rejected. Reason: ${input.reason.trim()}`,
+    emailSubject: `Rejected · ${label}`,
+    actionLabel: "View leave request",
+  };
+}
+
+/**
  * “Your turn” ping for the next ack or approval step assignee.
  */
 export function buildLeaveStepAssigneeNotification(input: {

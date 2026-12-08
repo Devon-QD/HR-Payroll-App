@@ -66,7 +66,16 @@ describe("pay-run lifecycle helpers", () => {
     expect(canPostPayRun("CLOSED")).toBe(false);
   });
 
-  it("canDeletePayRun allows every lifecycle status (test wipe)", () => {
+  it("canDeletePayRun keeps posted history once deleting is switched off", () => {
+    expect(canDeletePayRun("DRAFT", false)).toBe(true);
+    expect(canDeletePayRun("APPROVED", false)).toBe(true);
+    expect(canDeletePayRun("POSTED", false)).toBe(false);
+    expect(canDeletePayRun("RECONCILED", false)).toBe(false);
+    expect(canDeletePayRun("CLOSED", false)).toBe(false);
+    expect(canDeletePayRun("UNKNOWN", false)).toBe(false);
+  });
+
+  it("canDeletePayRun allows every lifecycle status while deleting is on", () => {
     expect(canDeletePayRun("DRAFT")).toBe(true);
     expect(canDeletePayRun("APPROVED")).toBe(true);
     expect(canDeletePayRun("POSTED")).toBe(true);
