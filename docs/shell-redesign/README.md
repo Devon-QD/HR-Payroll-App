@@ -257,10 +257,27 @@ All testing ran on the staging host: a dev server built from this branch, using 
 | Contrast (WCAG 1.4.3) | Six palettes × light/dark: active link, links, group labels, rail labels and breadcrumbs all ≥ 4.5:1. Rail labels were 4.15:1 and were fixed |
 | Reduced motion | Transitions off. An earlier draft hid the panel under reduced motion; that was caught and fixed |
 
+### Production build on staging (2026-12-08)
+
+A production image of this branch (`turhc-connect-app:hybrid-shell`) was built through `safe-build.sh` and run on staging with refreshed data:
+
+| Run | Result |
+|---|---|
+| Full default `run-e2e.sh` suite plus `staging-shell.spec.ts` | **176 passed**, 4 skipped (as on releases), 0 failed after the fixes below |
+| Asset-platform specs (asset-platform, departments, locations) | 15 passed |
+| `staging-classify.spec.ts` alone on fresh staging | 3 passed, 1 skipped (the fresh data already holds asset categories) |
+| Unit tests after the fixes | 2654 passed |
+
+**Regression found and fixed.** The first full run had 5 failures (approvals, cases, employment-config, expenses, year-end), all strict-mode violations: some pages briefly existed twice.
+
+React gives up hydrating a streamed page when any context above it changes before that page's content has arrived, even in a transition. It then renders the page again on the client, and for a moment the server copy and the client copy coexist. The old sidebar hydrated slowly enough to hide this; the lighter shell exposed it.
+
+A logging copy of React's development build named the contexts involved: the bell (`NotificationProvider`), the shell, and the breadcrumb label registry. Each now provides a store that never changes, and only the components that use it (bell, header, rail, panel, palette, Messages) subscribe with `useSyncExternalStore`. Across 20 representative pages, no context reaches a page that is still loading, and `/me/expenses`, which client-rendered on most loads before the fix, now hydrates every time.
+
+The same fix removes the doubling that made `staging-sign-off.spec.ts` flaky; it passes in the full run.
+
 ### Known limitations and follow-ups
 
-* `staging-sign-off.spec.ts` fails on the dev server: React's hidden streaming copy of the page briefly doubles a test id. The released v0.73.0 build on staging shows the same doubling, so the shell did not cause it. The spec should scope its locators to visible elements.
-* Not yet run on a production build: the screenshots and tests above used `next dev`. Before release, build an image through `safe-build.sh`, deploy it to staging and run the full `run-e2e.sh`.
 * The Me profile tabs remain on the profile page as well as in the Me panel, because they belong to the record frame.
 * Navigation mode is one setting for all apps, not per app, so the layout doesn't shift as you move between apps.
 * Pins, order and memory are per browser. They are not synced across devices, since that would need a database table.

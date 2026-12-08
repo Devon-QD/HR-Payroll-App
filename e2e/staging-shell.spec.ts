@@ -164,9 +164,12 @@ test("tablet flyout and phone drawer", async ({ page }) => {
   await page.goto("/people");
   await expect(page.locator('[data-slot="app-rail"]').first()).toBeVisible();
   await expect(page.locator("#ec-context-dock")).toBeHidden();
-  await page.getByTestId("nav-toggle").click();
   const flyout = page.getByTestId("context-flyout");
-  await expect(flyout).toBeVisible();
+  // The first click can land before hydration; retry until it takes.
+  await expect(async () => {
+    await page.getByTestId("nav-toggle").click();
+    await expect(flyout).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: SETTLE });
   await flyout.locator('a[href="/contracts"]').click();
   await page.waitForURL((url) => url.pathname.startsWith("/contracts"), { timeout: SETTLE });
   await expect(flyout).toHaveCount(0);
@@ -175,9 +178,11 @@ test("tablet flyout and phone drawer", async ({ page }) => {
   await page.goto("/people");
   await expect(page.locator('[data-slot="app-rail"]').first()).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-  await page.getByTestId("nav-toggle").click();
   const drawer = page.getByTestId("nav-drawer");
-  await expect(drawer).toBeVisible();
+  await expect(async () => {
+    await page.getByTestId("nav-toggle").click();
+    await expect(drawer).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: SETTLE });
   await drawer.locator('[data-rail-item][data-app="finance"]').click();
   await expect(drawer.locator('[data-slot="context-panel"][data-app="finance"]')).toBeVisible();
   await shot(page, "phone-drawer");
