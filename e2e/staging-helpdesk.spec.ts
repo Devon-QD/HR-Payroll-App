@@ -99,8 +99,13 @@ async function pauseLive(page: Page) {
 
 async function openRequest(page: Page, input: { desk?: "hr"; category: RegExp; subject: string; body: string }): Promise<string> {
   await page.goto("/messages");
-  await visible(page, '[data-testid="messages-new"]').click();
-  await page.getByTestId(`new-request-${input.desk ?? "hr"}`).click();
+  // The menu opens only once the page has hydrated; retry an early click.
+  const item = page.getByTestId(`new-request-${input.desk ?? "hr"}`);
+  await expect(async () => {
+    if (!(await item.isVisible())) await visible(page, '[data-testid="messages-new"]').click();
+    await expect(item).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: SETTLE_MS });
+  await item.click();
   await page.waitForURL(/\/messages\/r\/new/);
   const form = page.getByTestId("new-request-form").filter({ visible: true });
   await expect(form).toBeVisible();
