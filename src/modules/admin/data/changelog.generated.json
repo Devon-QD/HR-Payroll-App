@@ -1,5 +1,116 @@
 [
   {
+    "version": "v0.75.0",
+    "title": "Audit fixes: leave, pay run safety and sign-in",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Leave"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A supervisor can now request leave for someone who reports to them directly: Team → the person's row → Request leave for them. Use it when someone is out sick and cannot apply. HR can still apply for anyone; supervisors cannot record past leave.",
+                "children": []
+              },
+              {
+                "text": "HR can cancel approved leave after it has started, for an early return or leave entered in error. The request is kept as cancelled, the days go back on the balance, and the employee and approvers are told. Employees can still cancel their own leave only before it starts.",
+                "children": []
+              },
+              {
+                "text": "When a request is rejected, the people who had already approved it and the person who applied on the employee's behalf are told, not only the employee.",
+                "children": []
+              },
+              {
+                "text": "Leave balances: approvers who are not in HR see balances only for their own people (their direct reports and anyone whose request came to them).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Pay runs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A posted or closed pay run can no longer be deleted once deleting records is switched off (Settings → Deleting records). Use a correction run instead. While the switch is on, nothing changes.",
+                "children": []
+              },
+              {
+                "text": "The audit trail records, at approval, whether second-person approval was enforced and whether the person who created the run approved it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Sign-in and security"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "People who can change payroll or administration are signed out after 30 minutes without using the mouse or keyboard, with a warning two minutes before. Clicking or typing keeps you signed in. Other staff are not affected.",
+                "children": []
+              },
+              {
+                "text": "The sign-in address recorded in the audit trail, and the limit on repeated sign-in attempts, can no longer be thrown off by a forged request header.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Dates"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "\"Today\" follows Trinidad time everywhere. Before, a few pages (exports, the payroll journal, the dashboard, the inbox, contract status, leave cancelling) treated the evening after 8 pm as the next day.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Other changes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The \"Page not found\" page has a proper heading.",
+                "children": []
+              },
+              {
+                "text": "New installs for other organisations get their own first administrator password instead of a published one (does not affect this install).",
+                "children": []
+              },
+              {
+                "text": "Removed an unused payroll clean-up function and two unused settings from the deployment files.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-08",
+    "live": false
+  },
+  {
     "version": "v0.74.1",
     "title": "Apps open in the app you choose",
     "sections": [
