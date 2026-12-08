@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 
-import { expect, test, type Browser, type Page } from "playwright/test";
+import { expect, test, type Browser, type Locator, type Page } from "playwright/test";
 
 /**
  * Direct messages against STAGING ONLY (anonymised, disposable data; the
@@ -38,6 +38,14 @@ test.skip(ADMIN === A || ADMIN === B, "the admin must not be one of the two part
 test.use({ ignoreHTTPSErrors: true });
 test.describe.configure({ mode: "serial", timeout: 180_000 });
 
+/** Open Messages → New; the menu opens only once the page has hydrated, so retry an early click. */
+async function openNewMenu(page: Page, item: Locator) {
+  await expect(async () => {
+    if (!(await item.isVisible())) await page.getByTestId("messages-new").filter({ visible: true }).click();
+    await expect(item).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: SETTLE_MS });
+}
+
 async function signedIn(browser: Browser, email: string, viewport?: { width: number; height: number }): Promise<Page> {
   const context = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: BASE, ...(viewport ? { viewport } : {}) });
   const page = await context.newPage();
@@ -70,8 +78,7 @@ test("messages: off until an administrator switches it on (staging only)", async
   if (before.status() === 404) {
     // Off: Messages still holds help requests, but "Message a person" is not offered.
     await admin.goto("/messages");
-    await admin.getByTestId("messages-new").filter({ visible: true }).click();
-    await expect(admin.getByTestId("new-request-hr")).toBeVisible({ timeout: SETTLE_MS });
+    await openNewMenu(admin, admin.getByTestId("new-request-hr"));
     await expect(admin.getByTestId("new-message-person")).toHaveCount(0);
     await admin.keyboard.press("Escape");
   }
@@ -92,7 +99,7 @@ test("messages: A messages B", async ({ browser }) => {
   const page = await signedIn(browser, A);
   await page.goto("/messages");
   await expect(page.locator('#ec-context-dock a[href="/messages"]').filter({ visible: true })).toBeVisible({ timeout: 20_000 });
-  await page.getByTestId("messages-new").filter({ visible: true }).click();
+  await openNewMenu(page, page.getByTestId("new-message-person"));
   await page.getByTestId("new-message-person").click();
   const dialog = page.getByRole("dialog").filter({ visible: true });
   await dialog.getByTestId("new-conversation-search").fill(B_NAME.split(" ").at(-1)!);

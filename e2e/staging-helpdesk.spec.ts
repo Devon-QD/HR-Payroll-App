@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "playwright/test";
+import { expect, test, type Browser, type Locator, type Page } from "playwright/test";
 
 /**
  * Help requests in the unified Messages, against STAGING ONLY (anonymised,
@@ -97,14 +97,18 @@ async function pauseLive(page: Page) {
   });
 }
 
-async function openRequest(page: Page, input: { desk?: "hr"; category: RegExp; subject: string; body: string }): Promise<string> {
-  await page.goto("/messages");
-  // The menu opens only once the page has hydrated; retry an early click.
-  const item = page.getByTestId(`new-request-${input.desk ?? "hr"}`);
+/** Open Messages → New; the menu opens only once the page has hydrated, so retry an early click. */
+async function openNewMenu(page: Page, item: Locator) {
   await expect(async () => {
     if (!(await item.isVisible())) await visible(page, '[data-testid="messages-new"]').click();
     await expect(item).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: SETTLE_MS });
+}
+
+async function openRequest(page: Page, input: { desk?: "hr"; category: RegExp; subject: string; body: string }): Promise<string> {
+  await page.goto("/messages");
+  const item = page.getByTestId(`new-request-${input.desk ?? "hr"}`);
+  await openNewMenu(page, item);
   await item.click();
   await page.waitForURL(/\/messages\/r\/new/);
   const form = page.getByTestId("new-request-form").filter({ visible: true });
@@ -152,8 +156,7 @@ test("unified: one Messages item replaces Help & requests and Help desk", async 
 test("help desk: employee opens an HR request from New → Request help", async ({ browser }) => {
   const page = await signedIn(browser, EMPLOYEE);
   await page.goto("/messages");
-  await visible(page, '[data-testid="messages-new"]').click();
-  await expect(page.getByTestId("new-request-hr")).toBeVisible();
+  await openNewMenu(page, page.getByTestId("new-request-hr"));
   await expect(page.getByTestId("new-request-accounts")).toBeVisible();
   await expect(page.getByTestId("new-request-assets")).toBeVisible();
   await shot(page, "after-employee-new-menu-desktop");
