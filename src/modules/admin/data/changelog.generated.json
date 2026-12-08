@@ -1,5 +1,112 @@
 [
   {
+    "version": "v0.74.0",
+    "title": "New layout: app rail, context panel and global header",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "A new layout in place of the left sidebar"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A header across the top: menu toggle, EdgeConnect logo and environment badge, breadcrumbs, search (Ctrl/⌘ K), New, Messages, notifications, focus mode and your account menu.",
+                "children": []
+              },
+              {
+                "text": "An app rail down the left: Home, Me, People, Finance, Assets, Registry, Insights, then All apps and Settings at the foot. You only see the apps you can use.",
+                "children": []
+              },
+              {
+                "text": "A context panel next to the rail lists the pages of the app you are in, in labelled groups.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Choose how much navigation you see"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Rail and panel (the default on wide screens), rail only (the panel opens over the page when you need it), or focus (no rail or panel). Use the account menu, the header buttons, Ctrl+\\ for the panel or Ctrl+Shift+\\ for focus. Your choice is remembered.",
+                "children": []
+              },
+              {
+                "text": "Tablets get the rail with a pop-out panel; phones get a menu button that opens the rail and panel together.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Apps remember where you were"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Clicking an app on the rail takes you back to the last page you opened in it. Click it again to go to its start page.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "All apps"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "See every app you can open, pin or unpin apps on the rail, and change their order by dragging or with the up and down buttons. Reset puts the rail back as it was.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Other changes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Your profile, sign-in security and the product information (\"A product of Inverted Edge Solutions Limited\", version) are in the account menu at the top right.",
+                "children": []
+              },
+              {
+                "text": "Search results now include Registry references.",
+                "children": []
+              },
+              {
+                "text": "Your initials show when a profile photo cannot be loaded.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Nothing was removed: every page in the old sidebar has a place in the new layout (see docs/shell-redesign/README.md for the full map). Permissions are unchanged; each page still checks access itself."
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-08",
+    "live": false
+  },
+  {
     "version": "v0.73.0",
     "title": "Registry: delete references and reset numbering",
     "sections": [
