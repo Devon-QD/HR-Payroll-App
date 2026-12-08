@@ -203,7 +203,7 @@ export function NotificationProvider({
     const epochAtStart = mutationEpoch.current;
 
     if (!hasLoadedOnce.current) {
-      setIsLoading(true);
+      React.startTransition(() => setIsLoading(true));
     }
 
     try {
@@ -255,9 +255,15 @@ export function NotificationProvider({
           actionUrls = [...actionUrls.slice(0, index), ...actionUrls.slice(index + 1)];
         }
       }
-      setNotifications(quiet.notifications);
-      setUnreadCount(quiet.unreadCount);
-      setUnreadActionUrls(actionUrls);
+      // A transition: this provider sits above every page, and an urgent
+      // update that lands while a streamed page is still hydrating makes
+      // React discard the server HTML and render the page again on the
+      // client (two copies on screen for a moment). Transitions wait.
+      React.startTransition(() => {
+        setNotifications(quiet.notifications);
+        setUnreadCount(quiet.unreadCount);
+        setUnreadActionUrls(actionUrls);
+      });
       hasLoadedOnce.current = true;
     } catch (error) {
       if (isAbortError(error) || isTransientNetworkError(error)) {
@@ -266,7 +272,7 @@ export function NotificationProvider({
       console.error("Failed to refresh notifications:", error);
     } finally {
       if (requestId === refreshRequestId.current) {
-        setIsLoading(false);
+        React.startTransition(() => setIsLoading(false));
       }
     }
   }, [clearBell, user]);

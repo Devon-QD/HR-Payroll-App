@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  startTransition,
   useCallback,
   useContext,
   useLayoutEffect,
@@ -32,6 +33,12 @@ const BreadcrumbLabelRegisterContext = createContext<
 
 let sourceSeq = 0;
 
+function sameLabels(a: Record<string, string> | undefined, b: Record<string, string>): boolean {
+  if (!a) return false;
+  const keys = Object.keys(b);
+  return keys.length === Object.keys(a).length && keys.every((key) => a[key] === b[key]);
+}
+
 export function BreadcrumbLabelRegistryProvider({
   children,
 }: {
@@ -41,14 +48,22 @@ export function BreadcrumbLabelRegistryProvider({
 
   const register = useCallback(
     (sourceId: string, labels: Record<string, string> | null) => {
-      setRegistry((prev) => {
-        const next = new Map(prev);
-        if (!labels || Object.keys(labels).length === 0) {
-          next.delete(sourceId);
-        } else {
-          next.set(sourceId, labels);
-        }
-        return next;
+      // A transition: layouts register from layout effects while the page
+      // below may still be streaming in. An urgent context change reaching a
+      // Suspense boundary that has not hydrated yet makes React drop the
+      // server HTML and render that page again on the client.
+      startTransition(() => {
+        setRegistry((prev) => {
+          const empty = !labels || Object.keys(labels).length === 0;
+          if (empty ? !prev.has(sourceId) : sameLabels(prev.get(sourceId), labels)) return prev;
+          const next = new Map(prev);
+          if (empty) {
+            next.delete(sourceId);
+          } else {
+            next.set(sourceId, labels);
+          }
+          return next;
+        });
       });
     },
     [],

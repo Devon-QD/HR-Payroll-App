@@ -7,7 +7,7 @@ import {
   useEffect,
   useMemo,
   useState,
-  useSyncExternalStore,
+  startTransition,
   type ReactNode,
 } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -37,7 +37,10 @@ import {
   type ShellPrefs,
 } from "@/src/lib/shell/shell-preferences";
 import { useAuth } from "@/src/modules/auth/context/auth-provider";
-import type { NavCounts } from "@/src/modules/communication/nav-counts/nav-count-rules";
+import {
+  EMPTY_NAV_COUNTS,
+  type NavCounts,
+} from "@/src/modules/communication/nav-counts/nav-count-rules";
 import { useNavCounts } from "@/src/modules/communication/nav-counts/use-nav-counts";
 
 /** Below this width the panel is never docked: rail + flyout (tablets, small laptops). */
@@ -45,16 +48,39 @@ export const PANEL_DOCK_QUERY = "(min-width: 1100px)";
 /** Below this width the rail gives way to the navigation drawer (phones). */
 export const RAIL_QUERY = "(min-width: 768px)";
 
+/**
+ * A browser-only value (media query, localStorage) that starts as the
+ * server's value and catches up after mount as a transition. Not
+ * useSyncExternalStore: its post-hydration correction is a synchronous
+ * update, and a synchronous context change that reaches a page's Suspense
+ * boundary before it hydrates makes React discard the server HTML and
+ * render the page again on the client (briefly showing it twice).
+ */
+function useBrowserValue<T>(
+  subscribe: (onChange: () => void) => () => void,
+  read: () => T,
+  serverValue: T,
+): T {
+  const [value, setValue] = useState<T>(serverValue);
+  useEffect(() => {
+    const sync = () => startTransition(() => setValue(read()));
+    sync();
+    return subscribe(sync);
+  }, [subscribe, read]);
+  return value;
+}
+
 function useMediaQuery(query: string, serverValue: boolean): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
       const list = window.matchMedia(query);
       list.addEventListener("change", onChange);
       return () => list.removeEventListener("change", onChange);
     },
-    () => window.matchMedia(query).matches,
-    () => serverValue,
+    [query],
   );
+  const read = useCallback(() => window.matchMedia(query).matches, [query]);
+  return useBrowserValue(subscribe, read, serverValue);
 }
 
 type ShellContextValue = {
@@ -109,10 +135,16 @@ export function ShellProvider({
 }) {
   const pathname = usePathname() ?? "/";
   const searchParams = useSearchParams();
-  const search = useMemo(() => new URLSearchParams(searchParams?.toString() ?? ""), [searchParams]);
+  const search = useMemo(
+    () => new URLSearchParams(searchParams?.toString() ?? ""),
+    [searchParams],
+  );
   const { user, capabilities, canAny } = useAuth();
   const chrome = useApplicationChrome();
-  const counts = useNavCounts();
+  // Counts arrive from a shared store; NavCountsBridge (a sibling of the
+  // page, not an ancestor) reads it and hands it up as a transition so a
+  // poll never forces a hydrating page to re-render on the client.
+  const [counts, setCounts] = useState<NavCounts>(EMPTY_NAV_COUNTS);
   const userId = user?.id ?? null;
 
   const modules = useMemo(
@@ -125,14 +157,21 @@ export function ShellProvider({
         messagesEnabled: counts.messages !== null,
         server: serverNav,
       }),
-    [canAny, capabilities?.isSystemAdmin, user?.employee?.workforceCategory, chrome.registry, counts.messages, serverNav],
+    [
+      canAny,
+      capabilities?.isSystemAdmin,
+      user?.employee?.workforceCategory,
+      chrome.registry,
+      counts.messages,
+      serverNav,
+    ],
   );
 
   // The app the person was last in (this tab): read after mount so the
   // server and first client render agree.
   const [preferred, setPreferred] = useState<AppModuleId | null>(null);
   useEffect(() => {
-    setPreferred(readPreferredModule());
+    startTransition(() => setPreferred(readPreferredModule()));
   }, []);
 
   const active = useMemo(
@@ -147,14 +186,11 @@ export function ShellProvider({
   useEffect(() => {
     if (!active) return;
     writePreferredModule(active.id);
-    setPreferred(active.id);
+    startTransition(() => setPreferred(active.id));
   }, [active]);
 
-  const prefs = useSyncExternalStore(
-    subscribeShellPrefs,
-    () => getShellPrefs(userId),
-    () => EMPTY_PREFS,
-  );
+  const readPrefs = useCallback(() => getShellPrefs(userId), [userId]);
+  const prefs = useBrowserValue(subscribeShellPrefs, readPrefs, EMPTY_PREFS);
 
   // Navigation memory: the last page in each app (path + query).
   useEffect(() => {
@@ -165,7 +201,9 @@ export function ShellProvider({
     // Wait a tick: a not-found screen reports itself first.
     const timer = window.setTimeout(() => {
       if (isUnavailable(pathname)) return;
-      updateShellPrefs(userId, (current) => rememberVisit(current, active.id, href));
+      updateShellPrefs(userId, (current) =>
+        rememberVisit(current, active.id, href),
+      );
     }, 0);
     return () => window.clearTimeout(timer);
   }, [active, pathname, search, userId]);
@@ -174,7 +212,9 @@ export function ShellProvider({
     (app: ResolvedAppModule) => {
       if (active?.id === app.id) return app.defaultHref;
       const remembered = prefs.memory[app.id]?.href;
-      return remembered && isRestorableHref(app, remembered) && !isUnavailable(remembered)
+      return remembered &&
+        isRestorableHref(app, remembered) &&
+        !isUnavailable(remembered)
         ? remembered
         : app.defaultHref;
     },
@@ -227,11 +267,15 @@ export function ShellProvider({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       // The physical key, so Shift (which turns "\\" into "|") still matches.
-      const backslash = event.code === "Backslash" || event.key === "\\" || event.key === "|";
-      if (!backslash || !(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const backslash =
+        event.code === "Backslash" || event.key === "\\" || event.key === "|";
+      if (!backslash || !(event.ctrlKey || event.metaKey) || event.altKey)
+        return;
       event.preventDefault();
       if (event.shiftKey) {
-        setMode(mode === "focus" ? (canDock ? "expanded" : "compact") : "focus");
+        setMode(
+          mode === "focus" ? (canDock ? "expanded" : "compact") : "focus",
+        );
       } else {
         toggleNavigation();
       }
@@ -240,30 +284,70 @@ export function ShellProvider({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [toggleNavigation, setMode, mode, canDock]);
 
-  const value: ShellContextValue = {
-    modules,
-    active,
-    activeItem,
-    counts,
-    mode,
-    setMode,
-    railShown,
-    panelDocked,
-    isPhone,
-    canDock,
-    flyout,
-    setFlyout,
-    drawerOpen,
-    setDrawerOpen,
-    launcherOpen,
-    setLauncherOpen,
-    prefs,
-    userId,
-    hrefFor,
-    toggleNavigation,
-  };
+  // Memoised: a new object on every render would push a context change into
+  // pages still hydrating (see useBrowserValue).
+  const value = useMemo<ShellContextValue>(
+    () => ({
+      modules,
+      active,
+      activeItem,
+      counts,
+      mode,
+      setMode,
+      railShown,
+      panelDocked,
+      isPhone,
+      canDock,
+      flyout,
+      setFlyout,
+      drawerOpen,
+      setDrawerOpen,
+      launcherOpen,
+      setLauncherOpen,
+      prefs,
+      userId,
+      hrefFor,
+      toggleNavigation,
+    }),
+    [
+      modules,
+      active,
+      activeItem,
+      counts,
+      mode,
+      setMode,
+      railShown,
+      panelDocked,
+      isPhone,
+      canDock,
+      flyout,
+      drawerOpen,
+      launcherOpen,
+      prefs,
+      userId,
+      hrefFor,
+      toggleNavigation,
+    ],
+  );
 
-  return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>;
+  return (
+    <ShellContext.Provider value={value}>
+      <NavCountsBridge onChange={setCounts} />
+      {children}
+    </ShellContext.Provider>
+  );
+}
+
+function NavCountsBridge({
+  onChange,
+}: {
+  onChange: (counts: NavCounts) => void;
+}) {
+  const counts = useNavCounts();
+  useEffect(() => {
+    startTransition(() => onChange(counts));
+  }, [counts, onChange]);
+  return null;
 }
 
 /** Live count for a link (null when none or not for this person). */
