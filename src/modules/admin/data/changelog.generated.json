@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.74.1",
+    "title": "Apps open in the app you choose",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Clicking an app always opens that app"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Some pages are listed in two apps. For example, Payroll reports is in both Finance and Insights. Before this fix, clicking Finance could open Insights when Finance's last page was one of those shared pages. Now the app you click on the rail, in All apps, in the side panel or in search is the app you land in.",
+                "children": []
+              },
+              {
+                "text": "Reloading a page keeps you in the app you were using.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-08",
+    "live": false
+  },
+  {
     "version": "v0.74.0",
     "title": "New layout: app rail, context panel and global header",
     "sections": [
