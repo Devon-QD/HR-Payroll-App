@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookMarked, FileText, Gavel, Hash, History, Landmark, Pencil, Wallet } from "lucide-react";
+import { BookMarked, FileText, Gavel, Hash, History, Landmark, Paperclip, Pencil, Wallet } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
@@ -12,18 +12,32 @@ import { RecordShell } from "@/src/components/record/record-shell";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { CopyReferenceButton } from "@/src/modules/registry/components/copy-reference";
 import { AddUpdateForm, ArchiveButton, CancelReferenceDialog } from "@/src/modules/registry/components/record-actions";
+import {
+  AttachmentsPanel,
+  CorrectReferenceDialog,
+  LegalHoldDialog,
+  MoveToBinDialog,
+  ReleaseReservationDialog,
+  RestoreFromBinButton,
+  SupersedeDialog,
+  UseReservationDialog,
+} from "@/src/modules/registry/components/record-lifecycle-actions";
 import { getRegistryRecord } from "@/src/modules/registry/data/get-registry";
 import { canEditRecord, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import {
   ACTIVITY_KIND_LABELS,
-  ADMIN_STATUS_LABELS,
+  APPROVAL_STATUS_LABELS,
   CONFIDENTIALITY_LABELS,
   DECISION_OUTCOME_LABELS,
+  IMPLEMENTATION_STATUS_LABELS,
   ISSUANCE_STATUS_LABELS,
+  REFERENCE_SOURCE_LABELS,
   TRACKING_MODE_LABELS,
-  coerceAdminStatus,
+  coerceApprovalStatus,
   coerceConfidentiality,
+  coerceImplementationStatus,
   coerceOutcome,
+  coerceSource,
   coerceTrackingMode,
   type IssuanceStatus,
 } from "@/src/modules/registry/lib/registry-rules";
@@ -43,16 +57,35 @@ function date(value: Date | null): string | null {
   return value ? formatDisplayDate(value) : null;
 }
 
+function fileSize(bytes: number | null): string | null {
+  if (!bytes) return null;
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** Status values in the history read as their labels, not codes. */
+function historyValue(field: string | null, value: string | null): string | null {
+  if (!value) return value;
+  if (field === "approvalStatus") return APPROVAL_STATUS_LABELS[coerceApprovalStatus(value) ?? "NOT_REQUIRED"] ?? value;
+  if (field === "implementationStatus") return IMPLEMENTATION_STATUS_LABELS[coerceImplementationStatus(value) ?? "NOT_APPLICABLE"] ?? value;
+  if (field === "confidentiality") return CONFIDENTIALITY_LABELS[coerceConfidentiality(value)];
+  return value;
+}
+
 export default async function RegistryRecordPage({ params }: { params: Promise<{ id: string }> }) {
   const [viewer, { id }] = await Promise.all([requireRegistryViewer(), params]);
   const record = await getRegistryRecord(viewer, id);
   if (!record) notFound();
 
   const mode = coerceTrackingMode(record.referenceType.trackingMode);
-  const admin = coerceAdminStatus(record.adminStatus);
+  const approval = coerceApprovalStatus(record.approvalStatus) ?? "NOT_REQUIRED";
+  const implementation = coerceImplementationStatus(record.implementationStatus) ?? "NOT_APPLICABLE";
+  const source = coerceSource(record.referenceSource) ?? "GENERATED";
+  const deleted = Boolean(record.deletedAt);
   const outcome = coerceOutcome(record.outcome);
   const issuance = (record.issuanceStatus as IssuanceStatus) ?? "DRAFT";
-  const editable = canEditRecord(viewer, record);
+  const editable = canEditRecord(viewer, record) && !deleted;
+  const live = issuance === "ISSUED" || issuance === "REGISTERED" || issuance === "IMPORTED";
   const reference = record.referenceNumber;
   const name = (userId: string | null) => (userId ? record.names[userId] ?? "Former user" : null);
 
@@ -66,7 +99,9 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
   const band = (
     <RecordBand
       title={record.subject}
-      eyebrow={record.referenceType.name}
+      eyebrow={
+        record.issuingAuthority ? `${record.referenceType.name} · issued by ${record.issuingAuthority.name}` : record.referenceType.name
+      }
       subtitle={
         reference ? (
           <span className="font-mono text-base font-semibold tracking-tight" data-testid="record-reference">
@@ -81,9 +116,20 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
         <>
           <RecordBandChip
             label={ISSUANCE_STATUS_LABELS[issuance] ?? issuance}
-            tone={issuance === "ISSUED" ? "success" : issuance === "CANCELLED" || issuance === "VOIDED" ? "danger" : "neutral"}
+            tone={
+              issuance === "ISSUED" || issuance === "REGISTERED"
+                ? "success"
+                : issuance === "CANCELLED" || issuance === "VOIDED"
+                  ? "danger"
+                  : issuance === "RESERVED"
+                    ? "warning"
+                    : "neutral"
+            }
           />
-          {admin && admin !== "ISSUED" ? <RecordBandChip label={ADMIN_STATUS_LABELS[admin]} /> : null}
+          {approval !== "NOT_REQUIRED" ? <RecordBandChip label={APPROVAL_STATUS_LABELS[approval]} /> : null}
+          {implementation !== "NOT_APPLICABLE" ? <RecordBandChip label={IMPLEMENTATION_STATUS_LABELS[implementation]} /> : null}
+          {record.legalHold ? <RecordBandChip label="Legal hold" tone="warning" /> : null}
+          {deleted ? <RecordBandChip label="In recycle bin" tone="danger" /> : null}
           {record.confidentiality !== "NORMAL" ? (
             <RecordBandChip label={CONFIDENTIALITY_LABELS[coerceConfidentiality(record.confidentiality)]} tone="warning" />
           ) : null}
@@ -91,20 +137,49 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
         </>
       }
       actions={
+        deleted ? (
+          viewer.canRestore ? <RestoreFromBinButton recordId={record.id} /> : null
+        ) : (
         <>
           {reference ? <CopyReferenceButton reference={reference} /> : null}
-          {editable ? (
+          {issuance === "RESERVED" && reference && (editable || viewer.canManage) ? (
+            <UseReservationDialog
+              recordId={record.id}
+              reference={reference}
+              until={record.reservedUntil ? formatDisplayDate(record.reservedUntil) : null}
+            />
+          ) : null}
+          {issuance === "RESERVED" && reference ? <ReleaseReservationDialog recordId={record.id} reference={reference} /> : null}
+          {editable && issuance !== "RESERVED" ? (
             <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/registry/${record.id}/edit`} />}>
               <Pencil />
               Edit particulars
             </Button>
           ) : null}
-          {viewer.canCancel && issuance === "ISSUED" && reference ? (
+          {viewer.canCancel && live && reference ? (
             <CancelReferenceDialog recordId={record.id} reference={reference} />
           ) : null}
+          {viewer.canCorrect && live && reference && !record.legalHold ? (
+            source !== "GENERATED" && !record.issuance ? (
+              <CorrectReferenceDialog recordId={record.id} reference={reference} version={record.version} />
+            ) : issuance !== "IMPORTED" ? (
+              <SupersedeDialog recordId={record.id} reference={reference} />
+            ) : null
+          ) : null}
           {viewer.canManage || viewer.canCancel ? <ArchiveButton recordId={record.id} archived={Boolean(record.archivedAt)} /> : null}
-          {viewer.canManage ? <RemoveRecordButton kind="registryRecord" id={record.id} name={record.subject} /> : null}
+          {viewer.canLegalHold ? <LegalHoldDialog recordId={record.id} held={record.legalHold} /> : null}
+          {viewer.canDelete ? (
+            <MoveToBinDialog
+              recordId={record.id}
+              reference={reference ?? "this draft"}
+              blocked={record.legalHold ? "Under legal hold: it cannot be deleted." : null}
+            />
+          ) : null}
+          {viewer.canDelete && !record.legalHold ? (
+            <RemoveRecordButton kind="registryRecord" id={record.id} name={record.subject} label="Remove permanently" />
+          ) : null}
         </>
+        )
       }
     />
   );
@@ -126,13 +201,17 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
           }
         />
         <QuickFact label="Type" value={record.referenceType.name} />
+        <QuickFact label="Source" value={REFERENCE_SOURCE_LABELS[source]} />
+        {record.issuingAuthority ? <QuickFact label="Issued by" value={record.issuingAuthority.name} /> : null}
+        <QuickFact label="Approval" value={APPROVAL_STATUS_LABELS[approval]} />
         <QuickFact
-          label={issuance === "IMPORTED" ? "Date issued" : "Generated"}
+          label={source === "GENERATED" ? "Generated" : "Registered"}
           value={formatDisplayDate(record.createdAt)}
         />
-        <QuickFact label={issuance === "IMPORTED" ? "Imported by" : "Generated by"} value={name(record.createdByUserId) ?? "—"} />
+        <QuickFact label={source === "GENERATED" ? "Generated by" : "Registered by"} value={name(record.createdByUserId) ?? "—"} />
+        {record.recordDate ? <QuickFact label="Document date" value={formatDisplayDate(record.recordDate)} /> : null}
         <QuickFact label="Department" value={record.department?.name ?? "—"} />
-        <QuickFact label="Destination" value={record.destination?.name ?? "—"} />
+        {record.destination ? <QuickFact label="Sent to" value={record.destination.name} /> : null}
         {record.category ? <QuickFact label="Category" value={record.category.name} /> : null}
         {record.submittedAt ? <QuickFact label="Submitted" value={formatDisplayDate(record.submittedAt)} /> : null}
         {record.decisionReference ? <QuickFact label="Decision ref." value={record.decisionReference} /> : null}
@@ -145,6 +224,48 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
     <BreadcrumbLabelOverridesProvider labels={{ [`/registry/${record.id}`]: reference ?? "Draft" }}>
       <PageShell size="xl">
         <RecordShell band={band} rail={rail}>
+          {deleted ? (
+            <p role="note" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
+              In the recycle bin since {record.deletedAt ? formatDisplayDateTime(record.deletedAt) : "—"} (deleted by{" "}
+              {name(record.deletedByUserId) ?? "—"}): {record.deleteReason}. It is hidden from the register and search; its number stays
+              retired.
+            </p>
+          ) : null}
+          {record.legalHold ? (
+            <p role="note" className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2.5 text-sm">
+              Under legal hold since {record.legalHoldAt ? formatDisplayDate(record.legalHoldAt) : "—"} ({name(record.legalHoldByUserId) ?? "—"}):{" "}
+              {record.legalHoldReason}. It cannot be deleted and its documents cannot be removed.
+            </p>
+          ) : null}
+          {issuance === "RESERVED" ? (
+            <p role="note" className="rounded-lg border border-warning/40 bg-warning-bg px-3 py-2.5 text-sm">
+              Reserved{record.reservedUntil ? ` until ${formatDisplayDate(record.reservedUntil)}` : ""}. Use it when the document is ready; if it is
+              not used in time it lapses and the number is retired.
+            </p>
+          ) : null}
+          {record.supersededBy ? (
+            <p role="note" className="rounded-lg border px-3 py-2.5 text-sm">
+              Superseded by{" "}
+              <Link className="font-mono font-medium text-primary hover:underline" href={`/registry/${record.supersededBy.id}`}>
+                {record.supersededBy.referenceNumber}
+              </Link>
+              . This number stays in the register and will not be issued again.
+            </p>
+          ) : null}
+          {record.supersedes.length > 0 ? (
+            <p role="note" className="rounded-lg border px-3 py-2.5 text-sm">
+              Replaces{" "}
+              {record.supersedes.map((row, index) => (
+                <span key={row.id}>
+                  {index > 0 ? ", " : ""}
+                  <Link className="font-mono font-medium text-primary hover:underline" href={`/registry/${row.id}`}>
+                    {row.referenceNumber}
+                  </Link>
+                </span>
+              ))}
+              .
+            </p>
+          ) : null}
           {issuance === "CANCELLED" || issuance === "VOIDED" ? (
             <p
               role="note"
@@ -172,12 +293,21 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
           >
             <DetailList columns={3}>
               <DetailItem label="Reference type" value={record.referenceType.name} />
-              <DetailItem label="Department" value={record.department?.name} />
-              <DetailItem label="Destination" value={record.destination?.name} />
+              <DetailItem label="Source" value={REFERENCE_SOURCE_LABELS[source]} />
+              <DetailItem label="Issuing authority" value={record.issuingAuthority?.name ?? (source === "EXTERNAL" ? null : "This organisation")} />
+              <DetailItem label="Originating department" value={record.department?.name} />
+              <DetailItem label="Responsible department" value={record.responsibleDepartment?.name} />
+              <DetailItem label="Sent to" value={record.destination?.name} />
               <DetailItem label="Category" value={record.category?.name} />
+              <DetailItem label="Location" value={record.location?.name} />
+              <DetailItem label="Branch" value={record.businessUnit?.name} />
               <DetailItem label="Responsible officer" value={record.responsibleOfficer} />
-              <DetailItem label="Administrative date" value={date(record.recordDate)} />
-              <DetailItem label="Status" value={admin ? ADMIN_STATUS_LABELS[admin] : record.adminStatus} />
+              <DetailItem label="Document date" value={date(record.recordDate)} />
+              <DetailItem label="Approval status" value={APPROVAL_STATUS_LABELS[approval]} />
+              <DetailItem label="Implementation" value={IMPLEMENTATION_STATUS_LABELS[implementation]} />
+              {record.financialPeriod ? <DetailItem label="Financial year" value={record.financialPeriod} /> : null}
+              {record.retentionClass ? <DetailItem label="Retention class" value={record.retentionClass} /> : null}
+              {record.tags.length ? <DetailItem label="Tags" value={record.tags.join(", ")} span="full" /> : null}
               <DetailItem label="Confidentiality" value={CONFIDENTIALITY_LABELS[coerceConfidentiality(record.confidentiality)]} />
               <DetailItem label="Tracking" value={TRACKING_MODE_LABELS[mode]} />
               {record.notes ? <DetailItem label="Administrative notes" value={record.notes} span="full" valueClassName="whitespace-pre-line" /> : null}
@@ -230,6 +360,22 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
             </CalmCard>
           ) : null}
 
+          <CalmCard icon={Paperclip} title="Documents">
+            <AttachmentsPanel
+              recordId={record.id}
+              canEdit={editable}
+              legalHold={record.legalHold}
+              attachments={record.attachments.map((attachment) => ({
+                id: attachment.id,
+                label: attachment.label,
+                fileName: attachment.storedFile.fileName,
+                size: fileSize(attachment.storedFile.fileSize),
+                addedBy: name(attachment.addedByUserId),
+                addedOn: formatDisplayDate(attachment.createdAt),
+              }))}
+            />
+          </CalmCard>
+
           <CalmCard icon={Hash} title="Numbering">
             <DetailList columns={3}>
               <DetailItem label="Sequence" value={record.issuance?.sequence.name ?? record.issuance?.sequence.sequenceCode} />
@@ -240,7 +386,9 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
                     ? `v${record.issuance.schemeVersion.versionNumber} · ${record.issuance.schemeVersion.pattern}`
                     : issuance === "IMPORTED"
                       ? "Imported as written in the earlier register"
-                      : null
+                      : source !== "GENERATED"
+                        ? "Registered as written; not taken from a sequence here"
+                        : null
                 }
                 valueClassName="font-mono text-xs"
               />
@@ -270,15 +418,15 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
                     </span>
                   </p>
                   {activity.message ? <p className="mt-0.5 whitespace-pre-line">{activity.message}</p> : null}
-                  {activity.kind === "AMENDED" || activity.kind === "STATUS" ? (
+                  {activity.kind === "AMENDED" || activity.kind === "STATUS" || activity.kind === "CORRECTED" ? (
                     <div className="mt-1 grid gap-1 text-xs sm:grid-cols-2">
                       <p>
                         <span className="text-muted-foreground">Before: </span>
-                        <span className="whitespace-pre-line">{activity.previousValue || "—"}</span>
+                        <span className="whitespace-pre-line">{historyValue(activity.field, activity.previousValue) || "—"}</span>
                       </p>
                       <p>
                         <span className="text-muted-foreground">After: </span>
-                        <span className="whitespace-pre-line">{activity.newValue || "—"}</span>
+                        <span className="whitespace-pre-line">{historyValue(activity.field, activity.newValue) || "—"}</span>
                       </p>
                     </div>
                   ) : null}

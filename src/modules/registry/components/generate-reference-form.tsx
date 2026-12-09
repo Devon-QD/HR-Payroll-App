@@ -45,6 +45,10 @@ type FormProps = {
   departments: Option[];
   destinations: Option[];
   categories: Option[];
+  locations: Option[];
+  businessUnits: Option[];
+  /** ORGANISATION | DEPARTMENT | LOCATION | BRANCH, per type's current format. */
+  scopeByTypeId: Record<string, string>;
   initialTypeId: string | null;
   viewerDepartmentId: string | null;
 };
@@ -74,10 +78,15 @@ function GenerateRound({
   departments,
   destinations,
   categories,
+  locations,
+  businessUnits,
+  scopeByTypeId,
   initialTypeId,
   viewerDepartmentId,
   onAnother,
 }: FormProps & { onAnother: (typeId: string) => void }) {
+  const [locationId, setLocationId] = useState("");
+  const [businessUnitId, setBusinessUnitId] = useState("");
   const [idempotencyKey] = useState(newKey);
   const [typeId, setTypeId] = useState(initialTypeId ?? types[0]?.id ?? "");
   const [departmentId, setDepartmentId] = useState(viewerDepartmentId ?? "");
@@ -90,13 +99,17 @@ function GenerateRound({
     let cancelled = false;
     if (!typeId) return;
     startTransition(async () => {
-      const next = await previewReferenceAction(typeId, departmentId || null);
+      const next = await previewReferenceAction(typeId, departmentId || null, {
+        locationId: locationId || null,
+        businessUnitId: businessUnitId || null,
+      });
       if (!cancelled) setPreview(next);
     });
     return () => {
       cancelled = true;
     };
-  }, [typeId, departmentId, state.reference]);
+  }, [typeId, departmentId, locationId, businessUnitId, state.reference]);
+  const scope = scopeByTypeId[typeId] ?? "ORGANISATION";
   const preview = typeId ? loadedPreview : null;
 
   if (state.status === "issued" && state.reference && state.recordId) {
@@ -207,6 +220,48 @@ function GenerateRound({
               />
               {errors.description ? <span className={ERROR}>{errors.description}</span> : null}
             </label>
+            {scope === "DEPARTMENT" ? (
+              <label className={LABEL}>
+                Department
+                <select name="departmentId" className={CONTROL} value={departmentId} onChange={(event) => setDepartmentId(event.target.value)} required>
+                  <option value="">Choose the department</option>
+                  {departments.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+                <span className={HINT}>Each department has its own numbers for this type.</span>
+              </label>
+            ) : null}
+            {scope === "LOCATION" ? (
+              <label className={LABEL}>
+                Location
+                <select name="locationId" className={CONTROL} value={locationId} onChange={(event) => setLocationId(event.target.value)} required>
+                  <option value="">Choose the location</option>
+                  {locations.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+                <span className={HINT}>Each location has its own numbers for this type.</span>
+              </label>
+            ) : null}
+            {scope === "BRANCH" ? (
+              <label className={LABEL}>
+                Branch
+                <select name="businessUnitId" className={CONTROL} value={businessUnitId} onChange={(event) => setBusinessUnitId(event.target.value)} required>
+                  <option value="">Choose the branch</option>
+                  {businessUnits.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+                <span className={HINT}>Each branch has its own numbers for this type.</span>
+              </label>
+            ) : null}
           </div>
           <aside
             className="h-fit rounded-xl border border-dashed border-border-strong bg-muted/40 p-4"
@@ -237,7 +292,7 @@ function GenerateRound({
         >
           <ChevronDown className={`size-4 transition-transform ${showMore ? "rotate-180" : ""}`} aria-hidden />
           More details
-          <span className="font-normal text-muted-foreground">(department, destination, category, officer…)</span>
+          <span className="font-normal text-muted-foreground">(department, authority, category, location, tags…)</span>
         </button>
       </div>
 
@@ -245,27 +300,52 @@ function GenerateRound({
       <div hidden={!showMore}>
         <CalmCard title="Administrative particulars">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {scope !== "DEPARTMENT" ? (
+              <label className={LABEL}>
+                Originating department
+                <select
+                  name="departmentId"
+                  className={CONTROL}
+                  value={departmentId}
+                  onChange={(event) => setDepartmentId(event.target.value)}
+                >
+                  <option value="">Choose a department (optional)</option>
+                  {departments.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {scope !== "LOCATION" && locations.length > 0 ? (
+              <label className={LABEL}>
+                Location
+                <select name="locationId" className={CONTROL} value={locationId} onChange={(event) => setLocationId(event.target.value)}>
+                  <option value="">Choose a location (optional)</option>
+                  {locations.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {scope !== "BRANCH" && businessUnits.length > 0 ? (
+              <label className={LABEL}>
+                Branch
+                <select name="businessUnitId" className={CONTROL} value={businessUnitId} onChange={(event) => setBusinessUnitId(event.target.value)}>
+                  <option value="">Choose a branch (optional)</option>
+                  {businessUnits.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
             <label className={LABEL}>
-              Originating department
-              <select
-                name="departmentId"
-                className={CONTROL}
-                value={departmentId}
-                onChange={(event) => setDepartmentId(event.target.value)}
-              >
-                <option value="">Choose a department (optional)</option>
-                {departments.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.name}
-                  </option>
-                ))}
-              </select>
-              {preview?.scopeNeedsDepartment ? (
-                <span className={HINT}>This sequence numbers each department separately.</span>
-              ) : null}
-            </label>
-            <label className={LABEL}>
-              Destination
+              Sent to (authority)
               <select name="destinationId" className={CONTROL} defaultValue={type?.defaultDestinationId ?? ""} key={`d-${typeId}`}>
                 <option value="">Choose where it goes (optional)</option>
                 {destinations.map((option) => (
@@ -311,6 +391,11 @@ function GenerateRound({
                 ))}
               </select>
               <span className={HINT}>Confidential records are hidden from people without confidential access.</span>
+            </label>
+            <label className={`${LABEL} sm:col-span-2`}>
+              Tags
+              <Input name="tags" className="mt-1.5" maxLength={400} autoComplete="off" placeholder="e.g. fleet, 2027 budget" />
+              <span className={HINT}>Separate tags with commas. They help you find related references later.</span>
             </label>
           </div>
         </CalmCard>

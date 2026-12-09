@@ -55,6 +55,8 @@ export type TypeSetupInput = {
   description: string | null;
   numbering: TypeNumbering;
   trackingMode: TrackingMode;
+  /** EXTERNAL: numbers come from another authority and are registered, never generated. */
+  issuerMode?: "INTERNAL" | "EXTERNAL";
   descriptionRequired: boolean;
   defaultConfidentiality: Confidentiality;
   defaultDestinationId: string | null;
@@ -134,13 +136,16 @@ export async function setupReferenceType(
 
   // --- Work out the numbering --------------------------------------------
   const numbering = input.numbering;
+  const external = input.issuerMode === "EXTERNAL";
   let sequenceId: string | null = existing?.sequenceId ?? null;
   let createSequence: SchemeConfig | null = null;
   let newVersion: { config: SchemeConfig; replacesDraftId: string | null } | null = null;
   let openingLastValue: bigint | null = null;
   let laterLastIssued: bigint | null = null;
 
-  if (numbering.mode === "shared") {
+  if (external) {
+    // Numbers come from outside: keep any numbering already linked, change nothing.
+  } else if (numbering.mode === "shared") {
     const shared = await prisma.numberingSequence.findFirst({
       where: { id: numbering.sequenceId, organizationId, kind: "OFFICIAL", archivedAt: null },
       select: { id: true },
@@ -206,7 +211,7 @@ export async function setupReferenceType(
       laterLastIssued = numbering.lastIssued;
     }
   }
-  if (input.isActive && !sequenceId && !createSequence) {
+  if (input.isActive && !external && !sequenceId && !createSequence) {
     throw new TypeSetupError("Choose how numbers look before switching the type on.");
   }
 
@@ -216,6 +221,7 @@ export async function setupReferenceType(
     code: input.code,
     description: input.description,
     trackingMode: input.trackingMode,
+    issuerMode: input.issuerMode ?? "INTERNAL",
     descriptionRequired: input.descriptionRequired,
     defaultConfidentiality: input.defaultConfidentiality,
     defaultDestinationId: input.defaultDestinationId,

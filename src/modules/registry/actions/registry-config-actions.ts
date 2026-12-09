@@ -1,5 +1,8 @@
 "use server";
 
+import { coerceNormalization, normalizeReference } from "@/src/modules/numbering/lib/reference-normalize";
+import { coerceAuthorityKind } from "@/src/modules/registry/lib/registry-rules";
+
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
@@ -16,6 +19,7 @@ import {
   DESTINATION_TEMPLATES,
   REGISTRY_SETTING_CODE,
   coerceConfidentiality,
+  coerceIssuerMode,
   coerceTrackingMode,
   normaliseCode,
   parseRegistrySettings,
@@ -98,7 +102,14 @@ export async function saveDestinationAction(_previous: ConfigState, formData: Fo
   const code = normaliseCode(text(formData, "code"));
   if (!name || name.length > 80) return { status: "error", message: "Enter a name (up to 80 characters)." };
   if (!code) return { status: "error", message: "The code must be 1–20 capital letters, digits, _ or -." };
-  const data = { name, code, description: text(formData, "description") || null, isActive: formData.get("isActive") === "on" };
+  const data = {
+    name,
+    code,
+    description: text(formData, "description") || null,
+    isActive: formData.get("isActive") === "on",
+    kind: coerceAuthorityKind(text(formData, "kind")),
+    normalization: coerceNormalization(text(formData, "normalization")),
+  };
   try {
     await prisma.$transaction(async (tx) => {
       const before = id ? await tx.registryDestination.findFirst({ where: { id, organizationId: viewer.organizationId } }) : null;
@@ -106,6 +117,20 @@ export async function saveDestinationAction(_previous: ConfigState, formData: Fo
       const saved = before
         ? await tx.registryDestination.update({ where: { id: before.id }, data })
         : await tx.registryDestination.create({ data: { ...data, organizationId: viewer.organizationId } });
+      // A new matching rule re-keys this authority's references; if two of
+      // them would then be the same reference the unique key refuses it.
+      if (before && before.normalization !== data.normalization) {
+        const rows = await tx.registryRecord.findMany({
+          where: { organizationId: viewer.organizationId, namespaceKey: `AUTH:${before.id}`, referenceNumber: { not: null } },
+          select: { id: true, referenceNumber: true },
+        });
+        for (const row of rows) {
+          await tx.registryRecord.update({
+            where: { id: row.id },
+            data: { normalizedReference: normalizeReference(row.referenceNumber!, data.normalization) },
+          });
+        }
+      }
       await recordAuditEvent(tx, {
         ...(await getAuditRequestMetadata(formData)),
         userId: viewer.userId,
@@ -118,7 +143,12 @@ export async function saveDestinationAction(_previous: ConfigState, formData: Fo
       });
     });
   } catch (error) {
-    if (isUniqueConstraintError(error)) return { status: "error", message: `The code ${code} is already used.` };
+    if (isUniqueConstraintError(error)) {
+      return {
+        status: "error",
+        message: `The code ${code} is already used, or two of this authority's references would match under the new rule.`,
+      };
+    }
     if (error instanceof Error && error.message === "NOT_FOUND") return { status: "error", message: "Not found." };
     throw error;
   }
@@ -408,6 +438,7 @@ export async function setupReferenceTypeAction(_previous: TypeSetupState, formDa
         description: text(formData, "description") || null,
         numbering,
         trackingMode: coerceTrackingMode(text(formData, "trackingMode")),
+        issuerMode: coerceIssuerMode(text(formData, "issuerMode")),
         descriptionRequired: formData.get("descriptionRequired") === "on",
         defaultConfidentiality: coerceConfidentiality(text(formData, "defaultConfidentiality")),
         defaultDestinationId: text(formData, "defaultDestinationId") || null,

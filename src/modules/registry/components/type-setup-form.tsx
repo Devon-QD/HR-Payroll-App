@@ -32,6 +32,8 @@ import { AREA, CONTROL, ERROR, HINT, LABEL, useToastAction } from "@/src/modules
 import {
   CONFIDENTIALITY_LABELS,
   CONFIDENTIALITY_LEVELS,
+  ISSUER_MODES,
+  ISSUER_MODE_LABELS,
   TRACKING_MODES,
   TRACKING_MODE_HINTS,
   TRACKING_MODE_LABELS,
@@ -49,6 +51,7 @@ export type TypeSetupValues = {
   code: string;
   description: string;
   trackingMode: string;
+  issuerMode: string;
   descriptionRequired: boolean;
   defaultConfidentiality: string;
   defaultDestinationId: string;
@@ -154,6 +157,7 @@ export function TypeSetupForm({
   const editing = Boolean(values.id && numbering.sequenceId);
   const [showMore, setShowMore] = useState(false);
   const [mode2, setMode2] = useState(values.trackingMode || "NUMBERING_ONLY");
+  const [issuer, setIssuer] = useState(values.issuerMode === "EXTERNAL" ? "EXTERNAL" : "INTERNAL");
   const set = <K extends keyof SimpleFormat>(key: K, value: SimpleFormat[K]) => setFormat((current) => ({ ...current, [key]: value }));
   const errorFor = (field: string) => (state.status === "error" && state.field === field ? state.message : null);
 
@@ -183,6 +187,7 @@ export function TypeSetupForm({
     <form onSubmit={submitKeepingValues(action)} className="space-y-5">
       {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
       <input type="hidden" name="numberingMode" value={mode} />
+      <input type="hidden" name="issuerMode" value={issuer} />
 
       <CalmCard title="1. What do you number?">
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
@@ -216,11 +221,30 @@ export function TypeSetupForm({
               placeholder="e.g. Notes submitted to the Board of Directors for a decision"
             />
           </label>
+          <div className="sm:col-span-2">
+            <Choice
+              name="_issuerMode"
+              label="Who issues the number"
+              value={issuer}
+              onChange={(next) => setIssuer(next === "EXTERNAL" ? "EXTERNAL" : "INTERNAL")}
+              options={ISSUER_MODES.map((option) => ({ value: option, label: ISSUER_MODE_LABELS[option] }))}
+            />
+            {issuer === "EXTERNAL" ? (
+              <span className={HINT}>
+                Numbers are typed in exactly as the authority issued them (Register existing), and checked for duplicates per
+                authority. Nothing is generated.
+              </span>
+            ) : null}
+          </div>
         </div>
       </CalmCard>
 
       <CalmCard title="2. How do the numbers look?">
-        {mode === "keep" ? (
+        {issuer === "EXTERNAL" ? (
+          <p className="text-sm text-muted-foreground">
+            Not needed: another authority issues these numbers.
+          </p>
+        ) : mode === "keep" ? (
           <div className="space-y-3 text-sm">
             <p>
               Format in use: <span className="font-mono">{numbering.pattern}</span>. Next reference:{" "}

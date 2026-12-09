@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, Hash } from "lucide-react";
+import { BookmarkPlus, Download, Hash, Lock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,21 +13,55 @@ import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-ta
 import type { ListUrlState } from "@/src/lib/collection-url";
 import { formatDisplayDate } from "@/src/lib/format";
 import { getRegisterLookups, listRegister, type RegisterRow } from "@/src/modules/registry/data/get-registry";
-import { requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { canOpenRecycleBin, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { RegisterBulkActions } from "@/src/modules/registry/components/register-bulk-actions";
 import { parseRegisterParams } from "@/src/modules/registry/lib/register-params";
-import { ADMIN_STATUS_LABELS, coerceAdminStatus } from "@/src/modules/registry/lib/registry-rules";
+import {
+  APPROVAL_STATUSES,
+  APPROVAL_STATUS_LABELS,
+  ISSUANCE_STATUS_LABELS,
+  REFERENCE_SOURCES,
+  REFERENCE_SOURCE_LABELS,
+  coerceApprovalStatus,
+  type IssuanceStatus,
+} from "@/src/modules/registry/lib/registry-rules";
 
 export const metadata: Metadata = { title: "Registry" };
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-function IssuanceBadge({ row }: { row: RegisterRow }) {
-  if (row.issuanceStatus === "CANCELLED") return <Badge variant="destructive">Cancelled</Badge>;
-  if (row.issuanceStatus === "VOIDED") return <Badge variant="destructive">Voided</Badge>;
-  if (row.issuanceStatus === "IMPORTED") return <Badge variant="secondary">Imported</Badge>;
-  const status = coerceAdminStatus(row.adminStatus);
-  return <Badge variant={status === "ISSUED" ? "info" : "outline"}>{status ? ADMIN_STATUS_LABELS[status] : row.adminStatus}</Badge>;
+/**
+ * One badge for the number itself, plus the approval status only when one
+ * applies: issuing a number never implies approval, and "not required" is
+ * not worth a second badge on every row.
+ */
+function StatusBadges({ row }: { row: RegisterRow }) {
+  const status = row.issuanceStatus as IssuanceStatus;
+  const label = ISSUANCE_STATUS_LABELS[status] ?? row.issuanceStatus;
+  const tone =
+    status === "CANCELLED" || status === "VOIDED"
+      ? "destructive"
+      : status === "RESERVED"
+        ? "warning"
+        : status === "SUPERSEDED" || status === "LAPSED" || status === "IMPORTED"
+          ? "secondary"
+          : status === "REGISTERED"
+            ? "outline"
+            : "info";
+  const approval = coerceApprovalStatus(row.approvalStatus);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <Badge variant={tone}>{label}</Badge>
+      {approval && approval !== "NOT_REQUIRED" ? <Badge variant="outline">{APPROVAL_STATUS_LABELS[approval]}</Badge> : null}
+      {row.legalHold ? (
+        <Badge variant="warning">
+          <Lock className="size-3" aria-hidden />
+          Hold
+        </Badge>
+      ) : null}
+    </span>
+  );
 }
 
 export default async function RegisterPage({ searchParams }: { searchParams: SearchParams }) {
@@ -47,6 +81,10 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
     department: filters.departmentIds.join(",") || undefined,
     destination: filters.destinationIds.join(",") || undefined,
     category: filters.categoryIds.join(",") || undefined,
+    authority: filters.authorityIds.join(",") || undefined,
+    source: filters.sources.join(",") || undefined,
+    approval: filters.approvalStatuses.join(",") || undefined,
+    tag: filters.tag ?? undefined,
     from: filters.from ?? undefined,
     to: filters.to ?? undefined,
     year: filters.year ? String(filters.year) : undefined,
@@ -68,9 +106,13 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
     ...(viewer.departmentId && (viewer.canViewDepartment || viewer.canViewAll)
       ? [{ id: "department", label: "My department", view: "department" }]
       : []),
-    { id: "cancelled", label: "Cancelled & voided", view: "cancelled" },
+    ...(viewer.canReserve || viewer.canManage ? [{ id: "reserved", label: "Reserved", view: "reserved" }] : []),
+    { id: "cancelled", label: "Cancelled & superseded", view: "cancelled" },
     { id: "archived", label: "Archived", view: "archived" },
+    ...(canOpenRecycleBin(viewer) ? [{ id: "bin", label: "Recycle bin", view: "bin" }] : []),
   ];
+  const bin = filters.view === "bin";
+  const canBulk = viewer.canEdit || viewer.canDelete || viewer.canManage || viewer.canCancel;
   const exportQuery = new URLSearchParams(
     Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])),
   ).toString();
@@ -92,6 +134,12 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
                   >
                     <Download />
                     Export CSV
+                  </Button>
+                ) : null}
+                {viewer.canRegister || viewer.canManage ? (
+                  <Button variant="outline" nativeButton={false} render={<Link href="/registry/new?mode=register" />}>
+                    <BookmarkPlus />
+                    Register existing
                   </Button>
                 ) : null}
                 {viewer.canGenerate ? (
@@ -118,7 +166,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
         <FilterBar
           basePath="/registry"
           values={{ ...params }}
-          searchPlaceholder="Reference, subject, description, decision…"
+          searchPlaceholder="Reference (full or partial), subject, tag, authority…"
           clearHref={tabHref(params.view)}
           fields={[
             {
@@ -143,8 +191,29 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
             },
             {
               type: "checkbox",
+              name: "source",
+              label: "Source",
+              multi: true,
+              options: REFERENCE_SOURCES.map((value) => ({ value, label: REFERENCE_SOURCE_LABELS[value] })),
+            },
+            {
+              type: "checkbox",
+              name: "authority",
+              label: "Issuing authority",
+              multi: true,
+              options: lookups.destinations.map((row) => ({ value: row.id, label: row.name })),
+            },
+            {
+              type: "checkbox",
+              name: "approval",
+              label: "Approval status",
+              multi: true,
+              options: APPROVAL_STATUSES.map((value) => ({ value, label: APPROVAL_STATUS_LABELS[value] })),
+            },
+            {
+              type: "checkbox",
               name: "destination",
-              label: "Destination",
+              label: "Sent to",
               multi: true,
               options: lookups.destinations.map((row) => ({ value: row.id, label: row.name })),
             },
@@ -175,12 +244,29 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
         rowLabel={(row) => `Open ${row.referenceNumber ?? row.subject}`}
         url={listUrl}
         sort={{ field: filters.sort, order: filters.order }}
+        selection={
+          canBulk && !bin
+            ? {
+                name: "recordIds",
+                actions: (
+                  <RegisterBulkActions
+                    departments={lookups.departments.map((department) => ({ id: department.id, name: department.name }))}
+                    canDelete={viewer.canDelete}
+                    canArchive={viewer.canManage || viewer.canCancel}
+                    archivedView={filters.view === "archived"}
+                  />
+                ),
+              }
+            : undefined
+        }
         empty={
           <EmptyState
             variant="dashed"
             title={filters.query || total === 0 ? "No references found" : undefined}
             description={
-              filters.query
+              bin
+                ? "The recycle bin is empty. Deleted references appear here with who deleted them and why."
+                : filters.query
                 ? "Nothing matches that search. Try part of the number or a word from the subject."
                 : viewer.canGenerate
                   ? "No references here yet. Generate one to start the register."
@@ -221,12 +307,17 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
             cell: (row) => row.department?.name ?? <span className="text-muted-foreground">—</span>,
           },
           {
-            id: "destination",
-            header: "Destination",
+            id: "authority",
+            header: "Authority",
             hideBelow: "xl",
-            cell: (row) => row.destination?.name ?? <span className="text-muted-foreground">—</span>,
+            cell: (row) =>
+              row.issuingAuthority ? (
+                <span title="Issued by">{row.issuingAuthority.name}</span>
+              ) : (
+                row.destination?.name ?? <span className="text-muted-foreground">—</span>
+              ),
           },
-          { id: "status", header: "Status", card: "badges", cell: (row) => <IssuanceBadge row={row} /> },
+          { id: "status", header: "Status", card: "badges", cell: (row) => <StatusBadges row={row} /> },
           {
             id: "date",
             header: "Generated",
@@ -237,9 +328,14 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
           },
           {
             id: "by",
-            header: "Generated by",
+            header: bin ? "Deleted because" : "Generated by",
             hideBelow: "xl",
-            cell: (row) => row.createdByName ?? <span className="text-muted-foreground">—</span>,
+            cell: (row) =>
+              bin ? (
+                <span className="line-clamp-2 text-sm">{row.deleteReason}</span>
+              ) : (
+                row.createdByName ?? <span className="text-muted-foreground">—</span>
+              ),
           },
         ]}
       />

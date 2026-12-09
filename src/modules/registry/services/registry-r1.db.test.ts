@@ -350,7 +350,7 @@ describe.skipIf(!url)("Records & Governance R1 (database)", () => {
     if (res.status !== "issued") throw new Error(JSON.stringify(res));
     const [r1, r2, r3] = res.records;
     expect((await m.prisma.registryRecord.findUniqueOrThrow({ where: { id: r1!.id } })).issuanceStatus).toBe("RESERVED");
-    await m.life.useReservation(v, r1!.id, { subject: "Board paper on fleet renewal", description: null }, {});
+    await m.life.issueFromReservation(v, r1!.id, { subject: "Board paper on fleet renewal", description: null }, {});
     await m.life.releaseReservation(v, r2!.id, "Paper withdrawn before drafting", {});
     await m.prisma.registryRecord.update({ where: { id: r3!.id }, data: { reservedUntil: new Date(Date.now() - 1000) } });
     expect(await m.life.lapseExpiredReservations()).toBeGreaterThanOrEqual(1);
@@ -455,5 +455,35 @@ describe.skipIf(!url)("Records & Governance R1 (database)", () => {
     const missing = await m.service.generateReference(v, input(types[0]!.id), {}, JUNE);
     expect(missing.status).toBe("error");
     expect((await issue(v, types[0]!.id, JUNE, { locationId: loc.id })).reference).toBe("SCA/2026/01");
+  });
+  it("sets up an external type that is ready to use without any numbering", async () => {
+    const { org } = await organisation("ExtSetup");
+    const setup = await import("@/src/modules/registry/services/type-setup-service");
+    const base = {
+      typeId: null,
+      name: "Cabinet Minute",
+      code: "CM",
+      description: null,
+      numbering: { mode: "own" as const, lastIssued: null, confirmChange: false, format: (await import("@/src/modules/numbering/lib/simple-format")).defaultSimpleFormat("CM") },
+      trackingMode: "TRACKING" as const,
+      descriptionRequired: false,
+      defaultConfidentiality: "NORMAL" as const,
+      defaultDestinationId: null,
+      defaultCategoryId: null,
+      issuingDepartmentIds: [],
+      isActive: true,
+      sortOrder: 0,
+    };
+    const actor = { userId: userA, organizationId: org.id, timeZone: TZ };
+    const saved = await setup.setupReferenceType(actor, { ...base, issuerMode: "EXTERNAL" }, {});
+    const row = await m.prisma.registryReferenceType.findUniqueOrThrow({ where: { id: saved.typeId } });
+    expect(row.issuerMode).toBe("EXTERNAL");
+    expect(row.isActive).toBe(true);
+    expect(row.sequenceId).toBeNull();
+    expect(saved.nextReference).toBeNull();
+    expect(await m.prisma.numberingSequence.count({ where: { organizationId: org.id } })).toBe(0);
+    // The same form for an internal type creates its numbering.
+    const internal = await setup.setupReferenceType(actor, { ...base, code: "CN", name: "Cabinet Note", issuerMode: "INTERNAL" }, {});
+    expect((await m.prisma.registryReferenceType.findUniqueOrThrow({ where: { id: internal.typeId } })).sequenceId).not.toBeNull();
   });
 });

@@ -17,7 +17,9 @@ import {
   type ImportState,
 } from "@/src/modules/registry/actions/registry-config-actions";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
-import { AREA, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
+import { AREA, CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
+import { NORMALIZATION_LABELS, NORMALIZATION_RULES } from "@/src/modules/numbering/lib/reference-normalize";
+import { AUTHORITY_KINDS, AUTHORITY_KIND_LABELS } from "@/src/modules/registry/lib/registry-rules";
 
 const IDLE: ConfigState = { status: "idle", message: "" };
 
@@ -57,13 +59,17 @@ export function RegistrySettingsForm({ enabled, displayName }: { enabled: boolea
   );
 }
 
-export function DestinationForm({ value }: { value?: { id: string; name: string; code: string; description: string; isActive: boolean } }) {
+export function DestinationForm({
+  value,
+}: {
+  value?: { id: string; name: string; code: string; description: string; isActive: boolean; kind: string; normalization: string };
+}) {
   const [round, setRound] = useState(0);
   const [state, action, pending] = useToastAction(saveDestinationAction, IDLE, (result) => {
     if (result.status === "success" && !value) setRound((current) => current + 1);
   });
   return (
-    <form key={round} onSubmit={submitKeepingValues(action)} className="grid items-end gap-3 sm:grid-cols-[1fr_8rem_1fr_auto_auto_auto]">
+    <form key={round} onSubmit={submitKeepingValues(action)} className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_7rem_10rem_11rem_auto_auto_auto]">
       {value ? <input type="hidden" name="id" value={value.id} /> : null}
       <label className={LABEL}>
         Name
@@ -74,9 +80,26 @@ export function DestinationForm({ value }: { value?: { id: string; name: string;
         <Input name="code" defaultValue={value?.code} required maxLength={20} className="mt-1.5 font-mono uppercase" placeholder="e.g. BOARD" />
       </label>
       <label className={LABEL}>
-        Description
-        <Input name="description" defaultValue={value?.description} maxLength={300} className="mt-1.5" placeholder="Optional" />
+        Kind
+        <select name="kind" className={CONTROL} defaultValue={value?.kind ?? "OTHER"}>
+          {AUTHORITY_KINDS.map((kind) => (
+            <option key={kind} value={kind}>
+              {AUTHORITY_KIND_LABELS[kind]}
+            </option>
+          ))}
+        </select>
       </label>
+      <label className={LABEL}>
+        Treat as duplicates
+        <select name="normalization" className={CONTROL} defaultValue={value?.normalization ?? "STANDARD"} title="How this authority's numbers are compared">
+          {NORMALIZATION_RULES.map((rule) => (
+            <option key={rule} value={rule}>
+              {NORMALIZATION_LABELS[rule]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <input type="hidden" name="description" value={value?.description ?? ""} />
       <label className="flex h-10 items-center gap-2 text-sm">
         <input type="checkbox" name="isActive" defaultChecked={value?.isActive ?? true} />
         Active
@@ -86,7 +109,7 @@ export function DestinationForm({ value }: { value?: { id: string; name: string;
         {value ? "Save" : "Add"}
       </Button>
       {value ? <RemoveRecordButton kind="registryDestination" id={value.id} name={value.name} iconOnly /> : null}
-      {state.status === "error" ? <div className="sm:col-span-6"><ErrorLine state={state} /></div> : null}
+      {state.status === "error" ? <div className="sm:col-span-2 lg:col-span-7"><ErrorLine state={state} /></div> : null}
     </form>
   );
 }

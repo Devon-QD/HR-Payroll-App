@@ -2,52 +2,120 @@ import type { Metadata } from "next";
 
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-tabs";
 import { GenerateReferenceForm } from "@/src/modules/registry/components/generate-reference-form";
+import { BatchReferenceForm, RegisterReferenceForm } from "@/src/modules/registry/components/register-reference-form";
 import { getGenerateSetup } from "@/src/modules/registry/data/get-registry";
 import { requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { NotFoundState } from "@/src/components/app/states/states";
 
-export const metadata: Metadata = { title: "Generate reference" };
+export const metadata: Metadata = { title: "New reference" };
 export const dynamic = "force-dynamic";
 
-export default async function GenerateReferencePage({
+type Mode = "generate" | "register" | "batch";
+
+const COPY: Record<Mode, { title: string; description: string }> = {
+  generate: {
+    title: "Generate reference",
+    description: "Choose the type and give it a subject. The next official number is issued and registered at once.",
+  },
+  register: {
+    title: "Register existing reference",
+    description: "Record a number issued before, on paper, or by another authority — without taking a new one.",
+  },
+  batch: {
+    title: "Reserve or issue several",
+    description: "Hold numbers for documents still being drafted, or issue a run of numbers in one go.",
+  },
+};
+
+export default async function NewReferencePage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string }>;
+  searchParams: Promise<{ type?: string; mode?: string }>;
 }) {
   const [viewer, params] = await Promise.all([requireRegistryViewer(), searchParams]);
-  if (!viewer.canGenerate) {
-    return <NotFoundState description="Generating references needs the Generate references permission." />;
+  const canRegister = viewer.canRegister || viewer.canManage;
+  const canBatch = (viewer.canReserve || viewer.canManage) && viewer.canGenerate;
+  const modes: Mode[] = [
+    ...(viewer.canGenerate ? (["generate"] as const) : []),
+    ...(canRegister ? (["register"] as const) : []),
+    ...(canBatch ? (["batch"] as const) : []),
+  ];
+  if (modes.length === 0) {
+    return <NotFoundState description="Creating references needs the Generate or Register references permission." />;
   }
+  const mode: Mode = modes.includes(params.mode as Mode) ? (params.mode as Mode) : modes[0]!;
   const setup = await getGenerateSetup(viewer);
   const issuable = new Set(setup.issuableTypeIds);
-  const types = setup.types
-    .filter((type) => issuable.has(type.id))
-    .map((type) => ({
-      id: type.id,
-      name: type.name,
-      code: type.code,
-      description: type.description,
-      descriptionRequired: type.descriptionRequired,
-      defaultConfidentiality: type.defaultConfidentiality,
-      defaultDestinationId: type.defaultDestinationId,
-      defaultCategoryId: type.defaultCategoryId,
-    }));
-  const initialTypeId = params.type && issuable.has(params.type) ? params.type : null;
+  const registrable = new Set(setup.registrableTypeIds);
+  const departments = setup.departments.map((department) => ({ id: department.id, name: department.name }));
+  const issuableTypes = setup.types.filter((type) => issuable.has(type.id));
+  const initialTypeId = params.type ?? null;
+
   return (
     <PageShell size="lg">
-      <PageHeader
-        title="Generate reference"
-        description="Choose the type, give it a subject and description, and register the next official number."
-      />
-      <GenerateReferenceForm
-        types={types}
-        departments={setup.departments.map((department) => ({ id: department.id, name: department.name }))}
-        destinations={setup.destinations.filter((row) => row.isActive).map((row) => ({ id: row.id, name: row.name }))}
-        categories={setup.categories.filter((row) => row.isActive).map((row) => ({ id: row.id, name: row.name }))}
-        initialTypeId={initialTypeId}
-        viewerDepartmentId={viewer.departmentId}
-      />
+      <PageHeader title={COPY[mode].title} description={COPY[mode].description} />
+      {modes.length > 1 ? (
+        <WorkspaceEntityTabs
+          ariaLabel="How to create the reference"
+          tabs={modes.map((id) => ({
+            id,
+            href: id === "generate" ? "/registry/new" : `/registry/new?mode=${id}`,
+            label: id === "generate" ? "Generate new" : id === "register" ? "Register existing" : "Reserve or several",
+            current: id === mode,
+          }))}
+        />
+      ) : null}
+      <div className="mt-5">
+        {mode === "generate" ? (
+          <GenerateReferenceForm
+            types={issuableTypes.map((type) => ({
+              id: type.id,
+              name: type.name,
+              code: type.code,
+              description: type.description,
+              descriptionRequired: type.descriptionRequired,
+              defaultConfidentiality: type.defaultConfidentiality,
+              defaultDestinationId: type.defaultDestinationId,
+              defaultCategoryId: type.defaultCategoryId,
+            }))}
+            departments={departments}
+            destinations={setup.destinations.filter((row) => row.isActive).map((row) => ({ id: row.id, name: row.name }))}
+            categories={setup.categories.filter((row) => row.isActive).map((row) => ({ id: row.id, name: row.name }))}
+            locations={setup.locations.map((row) => ({ id: row.id, name: row.name }))}
+            businessUnits={setup.businessUnits.map((row) => ({ id: row.id, name: row.name }))}
+            scopeByTypeId={setup.scopeByTypeId}
+            initialTypeId={initialTypeId && issuable.has(initialTypeId) ? initialTypeId : null}
+            viewerDepartmentId={viewer.departmentId}
+          />
+        ) : null}
+        {mode === "register" ? (
+          <RegisterReferenceForm
+            types={setup.types
+              .filter((type) => registrable.has(type.id))
+              .map((type) => ({
+                id: type.id,
+                name: type.name,
+                issuerMode: type.issuerMode,
+                defaultDestinationId: type.defaultDestinationId,
+                defaultConfidentiality: type.defaultConfidentiality,
+              }))}
+            authorities={setup.destinations.filter((row) => row.isActive).map((row) => ({ id: row.id, name: row.name }))}
+            departments={departments}
+            initialTypeId={initialTypeId && registrable.has(initialTypeId) ? initialTypeId : null}
+            viewerDepartmentId={viewer.departmentId}
+          />
+        ) : null}
+        {mode === "batch" ? (
+          <BatchReferenceForm
+            types={issuableTypes.map((type) => ({ id: type.id, name: type.name }))}
+            departments={departments}
+            scopeByTypeId={setup.scopeByTypeId}
+            viewerDepartmentId={viewer.departmentId}
+          />
+        ) : null}
+      </div>
     </PageShell>
   );
 }

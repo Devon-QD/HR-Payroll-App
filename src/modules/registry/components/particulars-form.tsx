@@ -11,12 +11,14 @@ import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import { updateParticularsAction, type RegistryActionState } from "@/src/modules/registry/actions/registry-actions";
 import { AREA, CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
 import {
-  ADMIN_STATUS_LABELS,
+  APPROVAL_STATUSES,
+  APPROVAL_STATUS_LABELS,
   CONFIDENTIALITY_LABELS,
   CONFIDENTIALITY_LEVELS,
   DECISION_OUTCOMES,
   DECISION_OUTCOME_LABELS,
-  type AdminStatus,
+  IMPLEMENTATION_STATUSES,
+  IMPLEMENTATION_STATUS_LABELS,
 } from "@/src/modules/registry/lib/registry-rules";
 
 type Option = { id: string; name: string };
@@ -33,7 +35,13 @@ export type ParticularsValues = {
   responsibleOfficer: string;
   recordDate: string;
   confidentiality: string;
-  adminStatus: string;
+  approvalStatus: string;
+  implementationStatus: string;
+  locationId: string;
+  businessUnitId: string;
+  responsibleDepartmentId: string;
+  retentionClass: string;
+  tags: string;
   notes: string;
   submittedAt: string;
   meetingDate: string;
@@ -87,14 +95,16 @@ export function ParticularsForm({
   departments,
   destinations,
   categories,
-  statuses,
+  locations,
+  businessUnits,
   tracking,
 }: {
   values: ParticularsValues;
   departments: Option[];
   destinations: Option[];
   categories: Option[];
-  statuses: readonly AdminStatus[];
+  locations: Option[];
+  businessUnits: Option[];
   tracking: boolean;
 }) {
   const router = useRouter();
@@ -129,10 +139,13 @@ export function ParticularsForm({
       <CalmCard title="Administrative particulars">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Select name="departmentId" label="Originating department" value={values.departmentId} options={departments} />
-          <Select name="destinationId" label="Destination" value={values.destinationId} options={destinations} />
+          <Select name="responsibleDepartmentId" label="Responsible department" value={values.responsibleDepartmentId} options={departments} />
+          <Select name="destinationId" label="Sent to (authority)" value={values.destinationId} options={destinations} />
           <Select name="categoryId" label="Category" value={values.categoryId} options={categories} />
           <Text name="responsibleOfficer" label="Responsible officer" value={values.responsibleOfficer} placeholder="e.g. Human Resources Manager" />
-          <Text name="recordDate" label="Administrative date" value={values.recordDate} type="date" />
+          <Text name="recordDate" label="Document date" value={values.recordDate} type="date" />
+          {locations.length > 0 ? <Select name="locationId" label="Location" value={values.locationId} options={locations} /> : null}
+          {businessUnits.length > 0 ? <Select name="businessUnitId" label="Branch" value={values.businessUnitId} options={businessUnits} /> : null}
           <label className={LABEL}>
             Confidentiality
             <select name="confidentiality" className={CONTROL} defaultValue={values.confidentiality}>
@@ -144,15 +157,30 @@ export function ParticularsForm({
             </select>
           </label>
           <label className={LABEL}>
-            Status
-            <select name="adminStatus" className={CONTROL} defaultValue={values.adminStatus}>
-              {statuses.map((status) => (
+            Approval status
+            <select name="approvalStatus" className={CONTROL} defaultValue={values.approvalStatus}>
+              {APPROVAL_STATUSES.map((status) => (
                 <option key={status} value={status}>
-                  {ADMIN_STATUS_LABELS[status]}
+                  {APPROVAL_STATUS_LABELS[status]}
                 </option>
               ))}
             </select>
             <span className={HINT}>Separate from the number: issued is not submitted, submitted is not approved.</span>
+          </label>
+          <label className={LABEL}>
+            Implementation
+            <select name="implementationStatus" className={CONTROL} defaultValue={values.implementationStatus}>
+              {IMPLEMENTATION_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {IMPLEMENTATION_STATUS_LABELS[status]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Text name="retentionClass" label="Retention class" value={values.retentionClass} placeholder="e.g. Permanent, 7 years" />
+          <label className={`${LABEL} sm:col-span-2 lg:col-span-3`}>
+            Tags
+            <Input name="tags" defaultValue={values.tags} className="mt-1.5" maxLength={400} placeholder="Separate with commas" />
           </label>
         </div>
         <label className={`${LABEL} mt-4`}>

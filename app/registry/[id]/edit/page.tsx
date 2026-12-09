@@ -7,7 +7,7 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { ParticularsForm } from "@/src/modules/registry/components/particulars-form";
 import { getRegisterLookups, getRegistryRecord } from "@/src/modules/registry/data/get-registry";
 import { canEditRecord, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
-import { adminStatusesFor, coerceTrackingMode } from "@/src/modules/registry/lib/registry-rules";
+import { coerceTrackingMode } from "@/src/modules/registry/lib/registry-rules";
 
 export const metadata: Metadata = { title: "Edit registry record" };
 export const dynamic = "force-dynamic";
@@ -44,7 +44,13 @@ export default async function EditRegistryRecordPage({ params }: { params: Promi
             responsibleOfficer: record.responsibleOfficer ?? "",
             recordDate: day(record.recordDate),
             confidentiality: record.confidentiality,
-            adminStatus: record.adminStatus,
+            approvalStatus: record.approvalStatus,
+            implementationStatus: record.implementationStatus,
+            locationId: record.locationId ?? "",
+            businessUnitId: record.businessUnitId ?? "",
+            responsibleDepartmentId: record.responsibleDepartmentId ?? "",
+            retentionClass: record.retentionClass ?? "",
+            tags: record.tags.join(", "),
             notes: record.notes ?? "",
             submittedAt: day(record.submittedAt),
             meetingDate: day(record.meetingDate),
@@ -63,7 +69,8 @@ export default async function EditRegistryRecordPage({ params }: { params: Promi
           departments={lookups.departments.map((row) => ({ id: row.id, name: row.name }))}
           destinations={keep(lookups.destinations, record.destinationId).map((row) => ({ id: row.id, name: row.name }))}
           categories={keep(lookups.categories, record.categoryId).map((row) => ({ id: row.id, name: row.name }))}
-          statuses={adminStatusesFor(mode).includes(record.adminStatus as never) ? adminStatusesFor(mode) : [...adminStatusesFor(mode), record.adminStatus as never]}
+          locations={lookups.locations.map((row) => ({ id: row.id, name: row.name }))}
+          businessUnits={lookups.businessUnits.map((row) => ({ id: row.id, name: row.name }))}
           tracking={mode !== "NUMBERING_ONLY" || hasTracked}
         />
       </PageShell>

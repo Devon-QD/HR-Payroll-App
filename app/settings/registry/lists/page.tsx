@@ -7,7 +7,7 @@ import { CalmCard } from "@/src/components/record/detail";
 import { CategoryForm, DestinationForm, SuggestedListButton } from "@/src/modules/registry/components/settings-forms";
 import { requireRegistrySettingsViewer } from "@/src/modules/registry/data/registry-access";
 
-export const metadata: Metadata = { title: "Destinations and categories" };
+export const metadata: Metadata = { title: "Authorities and categories" };
 export const dynamic = "force-dynamic";
 
 export default async function RegistryListsPage() {
@@ -20,11 +20,11 @@ export default async function RegistryListsPage() {
   return (
     <PageShell size="lg">
       <PageHeader
-        title="Destinations and categories"
-        description="Lists people choose from when they generate or update a reference. Switch an entry off rather than deleting it: earlier references keep it."
+        title="Authorities and categories"
+        description="Authorities are the bodies papers go to and the bodies that issue external references (Executive Council, Board, a ministry…). Each authority's numbers are kept apart, so the same number from two authorities is never a duplicate. Switch an entry off rather than deleting it: earlier references keep it."
       />
       <div className="space-y-5">
-        <CalmCard title="Destinations (authorities)" meta={<SuggestedListButton list="destinations" label="Add suggested" />}>
+        <CalmCard title="Authorities" meta={<SuggestedListButton list="destinations" label="Add suggested" />}>
           <div className="space-y-3">
             {destinations.map((destination) => (
               <DestinationForm
@@ -35,6 +35,8 @@ export default async function RegistryListsPage() {
                   code: destination.code,
                   description: destination.description ?? "",
                   isActive: destination.isActive,
+                  kind: destination.kind,
+                  normalization: destination.normalization,
                 }}
               />
             ))}

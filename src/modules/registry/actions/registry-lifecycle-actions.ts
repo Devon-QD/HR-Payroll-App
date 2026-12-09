@@ -23,7 +23,7 @@ import {
   restoreFromRecycleBin,
   setLegalHold,
   supersedeReference,
-  useReservation,
+  issueFromReservation,
   type BulkAction,
 } from "@/src/modules/registry/services/registry-lifecycle-service";
 import { RegistryError } from "@/src/modules/registry/services/registry-service";
@@ -161,7 +161,7 @@ export async function useReservationAction(_previous: LifecycleState, formData: 
   if ("error" in viewer) return { status: "error", message: viewer.error };
   const recordId = text(formData, "recordId");
   try {
-    const reference = await useReservation(
+    const reference = await issueFromReservation(
       viewer,
       recordId,
       { subject: text(formData, "subject"), description: optional(formData, "description") },

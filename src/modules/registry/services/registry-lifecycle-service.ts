@@ -446,7 +446,7 @@ export async function issueBatch(
 }
 
 /** Turns a reservation into an issued reference with its real particulars. */
-export async function useReservation(
+export async function issueFromReservation(
   viewer: RegistryViewer,
   recordId: string,
   input: { subject: string; description: string | null },
