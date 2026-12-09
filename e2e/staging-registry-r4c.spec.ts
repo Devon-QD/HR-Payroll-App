@@ -47,7 +47,8 @@ test("an approved amount tracks spending in the Funds card", async ({ browser })
   await page.locator('input[name="name"]').first().fill(TYPE);
   await page.locator('input[name="code"]').first().fill(`F${RUN}`);
   await page.locator('input[name="startsWith"]').first().fill(`F${RUN}`);
-  await page.locator('select[name="trackingMode"]').first().selectOption("TRACKING");
+  await page.getByRole("button", { name: /More options/ }).click();
+  await page.locator('select[name="trackingMode"]').filter({ visible: true }).first().selectOption("TRACKING");
   await page.getByRole("button", { name: "Save", exact: true }).first().click();
   await page.waitForURL(/\/settings\/registry$/, { timeout: 20_000 });
 
