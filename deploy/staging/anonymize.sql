@@ -164,6 +164,19 @@ FROM payroll.payroll_payment_allocations a WHERE a.id = d."payrollPaymentAllocat
 UPDATE payroll.employee_prior_employment_ytds SET "employerName" = 'Previous employer', "employerBirNumber" = NULL;
 UPDATE core.organizations SET name = '[STAGING] ' || name WHERE name NOT LIKE '[STAGING]%';
 
+-- Every emergency contact (v0.84.0+: several per person). Only the first is
+-- mirrored on the employee and known to the pairs above, so overwrite the
+-- list outright. Skipped on backups taken before the table existed.
+DO $$
+BEGIN
+  IF to_regclass('hr.employee_emergency_contacts') IS NOT NULL THEN
+    UPDATE hr.employee_emergency_contacts c SET
+      name = CASE WHEN c.name IS NULL THEN NULL ELSE 'Emergency Contact ' || m.n || CASE WHEN c.position > 0 THEN '-' || (c.position + 1) ELSE '' END END,
+      phone = CASE WHEN c.phone IS NULL THEN NULL ELSE '+1 868 555 9' || lpad(m.n::text, 3, '0') END
+    FROM staging_anon.map m WHERE m.id = c."employeeId";
+  END IF;
+END $$;
+
 -- 6. Free text, audit payloads, outbox, sessions -------------------------------
 DO $$
 DECLARE c record;
