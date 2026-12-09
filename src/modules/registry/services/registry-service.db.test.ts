@@ -59,6 +59,14 @@ describe.skipIf(!url)("numbering engine and Registry (database)", () => {
       canExport: true,
       canManage: true,
       canManageNumbering: true,
+      canRegister: true,
+      canReserve: true,
+      canCorrect: true,
+      canDelete: true,
+      canRestore: true,
+      canLegalHold: true,
+      canImport: true,
+      canViewAudit: true,
       ...overrides,
     };
   }
@@ -179,6 +187,10 @@ describe.skipIf(!url)("numbering engine and Registry (database)", () => {
       departmentIds: [],
       destinationIds: [],
       categoryIds: [],
+      authorityIds: [],
+      sources: [],
+      approvalStatuses: [],
+      tag: null,
       from: null,
       to: null,
       year: null,
@@ -320,7 +332,7 @@ describe.skipIf(!url)("numbering engine and Registry (database)", () => {
     const now = new Date();
     const year = now.getUTCFullYear();
     for (let index = 0; index < 5; index += 1) {
-      expect((await m.data.previewNextReference(v, types[0]!.id, null, now))?.next).toBe(`P/${year}/001`);
+      expect((await m.data.previewNextReference(v, types[0]!.id, null, {}, now))?.next).toBe(`P/${year}/001`);
     }
     expect(await m.prisma.numberingCounter.count({ where: { organizationId: org.id } })).toBe(0);
     expect((await m.service.generateReference(v, input(types[0]!.id), {}, now)) as { reference: string }).toMatchObject({

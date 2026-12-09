@@ -2,6 +2,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import {
   NumberingError,
+  financialYearLabel,
+  financialYearStart,
   localDateIn,
   periodKeyFor,
   renderReference,
@@ -10,6 +12,7 @@ import {
   type LocalDate,
   type SchemeConfig,
 } from "@/src/modules/numbering/lib/numbering-format";
+import { normalizeReference } from "@/src/modules/numbering/lib/reference-normalize";
 
 /**
  * The one numbering service every module uses.
@@ -129,12 +132,36 @@ export async function resolveDepartmentCodes(
   return { departmentCode: department.code, divisionCode };
 }
 
+export type FullCodeContext = CodeContext & { locationCode: string | null; branchCode: string | null };
+
+/** Codes for every scope token: department, division, location and branch. */
+export async function resolveCodeContext(
+  db: Tx,
+  organizationId: string,
+  ids: { departmentId?: string | null; locationId?: string | null; businessUnitId?: string | null },
+): Promise<FullCodeContext> {
+  const [codes, location, unit] = await Promise.all([
+    resolveDepartmentCodes(db, organizationId, ids.departmentId),
+    ids.locationId
+      ? db.location.findFirst({ where: { id: ids.locationId, organizationId }, select: { code: true } })
+      : null,
+    ids.businessUnitId
+      ? db.businessUnit.findFirst({ where: { id: ids.businessUnitId, organizationId }, select: { code: true } })
+      : null,
+  ]);
+  if (ids.locationId && !location) throw new NumberingError("The location was not found.");
+  if (ids.businessUnitId && !unit) throw new NumberingError("The branch was not found.");
+  return { ...codes, locationCode: location?.code ?? null, branchCode: unit?.code ?? null };
+}
+
 export type OfficialAllocation = {
   reference: string;
   sequenceValue: bigint;
   periodKey: string;
   scopeKey: string;
   schemeVersionId: string;
+  /** Financial-year label for the issue date when the format restarts by financial year. */
+  financialPeriod: string | null;
 };
 
 /**
@@ -152,6 +179,8 @@ export async function allocateOfficialReference(
     at: Date;
     typeCode: string | null;
     departmentId: string | null;
+    locationId?: string | null;
+    businessUnitId?: string | null;
   },
 ): Promise<OfficialAllocation> {
   const sequence = await tx.numberingSequence.findFirst({
@@ -171,8 +200,20 @@ export async function allocateOfficialReference(
   const config = schemeConfigFromRow(version);
   const date = localDateIn(input.at, input.timeZone);
   const periodKey = periodKeyFor(date, config);
-  const scopeKey = scopeKeyFor(config.scope, input.departmentId);
-  const codes = await resolveDepartmentCodes(tx, input.organizationId, input.departmentId);
+  const scopeKey = scopeKeyFor(config.scope, {
+    departmentId: input.departmentId,
+    locationId: input.locationId ?? null,
+    businessUnitId: input.businessUnitId ?? null,
+  });
+  const codes = await resolveCodeContext(tx, input.organizationId, {
+    departmentId: input.departmentId,
+    locationId: input.locationId ?? null,
+    businessUnitId: input.businessUnitId ?? null,
+  });
+  const financialPeriod =
+    config.resetPolicy === "FINANCIAL_YEAR" || config.pattern.includes("{FY}")
+      ? financialYearLabel(financialYearStart(date, config), config)
+      : null;
 
   // After the next number has been set back (e.g. restarted at 1), numbers
   // still in the register are skipped rather than issued twice.
@@ -194,6 +235,8 @@ export async function allocateOfficialReference(
       typeCode: input.typeCode,
       departmentCode: codes.departmentCode,
       divisionCode: codes.divisionCode,
+      locationCode: codes.locationCode,
+      branchCode: codes.branchCode,
     });
     const taken = await tx.numberIssuance.findFirst({
       where: {
@@ -205,7 +248,18 @@ export async function allocateOfficialReference(
       select: { id: true },
     });
     if (taken) continue;
-    return { reference, sequenceValue: BigInt(value), periodKey, scopeKey, schemeVersionId: version.id };
+    // Registered (manual / historical) internal references share the
+    // internal namespace, so a number someone typed in is also skipped.
+    const registered = await tx.registryRecord.findFirst({
+      where: {
+        organizationId: input.organizationId,
+        namespaceKey: "INTERNAL",
+        normalizedReference: normalizeReference(reference),
+      },
+      select: { id: true },
+    });
+    if (registered) continue;
+    return { reference, sequenceValue: BigInt(value), periodKey, scopeKey, schemeVersionId: version.id, financialPeriod };
   }
   throw new NumberingError("No free number was found. Set the next number higher and try again.");
 

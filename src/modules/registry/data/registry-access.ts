@@ -38,6 +38,14 @@ export type RegistryViewer = {
   canExport: boolean;
   canManage: boolean;
   canManageNumbering: boolean;
+  canRegister: boolean;
+  canReserve: boolean;
+  canCorrect: boolean;
+  canDelete: boolean;
+  canRestore: boolean;
+  canLegalHold: boolean;
+  canImport: boolean;
+  canViewAudit: boolean;
 };
 
 export const getRegistrySettings = cache(async (organizationId: string): Promise<RegistrySettings> => {
@@ -80,11 +88,19 @@ export const getRegistryViewer = cache(async (): Promise<RegistryViewer | null> 
     canExport: can("registry.export"),
     canManage: can("registry.manage"),
     canManageNumbering: can("registry.numbering.manage"),
+    canRegister: can("registry.register"),
+    canReserve: can("registry.reserve"),
+    canCorrect: can("registry.correct"),
+    canDelete: can("registry.delete"),
+    canRestore: can("registry.restore"),
+    canLegalHold: can("registry.legal_hold"),
+    canImport: can("registry.import"),
+    canViewAudit: can("registry.audit.view"),
   };
 });
 
 export function hasWorkspaceAccess(viewer: RegistryViewer): boolean {
-  return viewer.canGenerate || viewer.canViewDepartment || viewer.canViewAll || viewer.canManage;
+  return viewer.canGenerate || viewer.canRegister || viewer.canViewDepartment || viewer.canViewAll || viewer.canManage;
 }
 
 /**
@@ -125,10 +141,17 @@ export async function requireRegistrySettingsViewer(
  * - Confidential and restricted records additionally need
  *   registry.view_confidential (their creator always keeps access).
  */
-export function recordVisibilityWhere(viewer: RegistryViewer): Prisma.RegistryRecordWhereInput {
+export function recordVisibilityWhere(
+  viewer: RegistryViewer,
+  options: { deleted?: boolean } = {},
+): Prisma.RegistryRecordWhereInput {
   // Note: an empty `{}` inside OR does not mean "everything" to Prisma, so
   // the organisation-wide case adds no scope condition at all.
-  const and: Prisma.RegistryRecordWhereInput[] = [];
+  // Records in the recycle bin are hidden everywhere except the bin itself,
+  // which only people who can delete or restore may open.
+  const and: Prisma.RegistryRecordWhereInput[] = [
+    options.deleted ? { deletedAt: { not: null } } : { deletedAt: null },
+  ];
   if (!viewer.canViewAll) {
     const scope: Prisma.RegistryRecordWhereInput[] = [{ createdByUserId: viewer.userId }];
     if (viewer.canViewDepartment && viewer.departmentId) {
@@ -145,9 +168,17 @@ export function recordVisibilityWhere(viewer: RegistryViewer): Prisma.RegistryRe
 /** Same rule as `recordVisibilityWhere`, for a record already loaded. */
 export function canSeeRecord(
   viewer: RegistryViewer,
-  record: { organizationId: string; createdByUserId: string | null; departmentId: string | null; confidentiality: string },
+  record: {
+    organizationId: string;
+    createdByUserId: string | null;
+    departmentId: string | null;
+    confidentiality: string;
+    deletedAt?: Date | null;
+  },
+  options: { allowDeleted?: boolean } = {},
 ): boolean {
   if (record.organizationId !== viewer.organizationId) return false;
+  if (record.deletedAt && !(options.allowDeleted && (viewer.canDelete || viewer.canRestore))) return false;
   const own = record.createdByUserId === viewer.userId;
   if (!own && record.confidentiality !== "NORMAL" && !viewer.canViewConfidential) return false;
   if (own || viewer.canViewAll) return true;
@@ -160,9 +191,10 @@ export function canSeeRecord(
  */
 export function canIssueType(
   viewer: RegistryViewer,
-  type: { isActive: boolean; issuingDepartmentIds: string[]; sequenceId: string | null },
+  type: { isActive: boolean; issuingDepartmentIds: string[]; sequenceId: string | null; issuerMode?: string },
 ): boolean {
   if (!viewer.canGenerate || !type.isActive || !type.sequenceId) return false;
+  if ("issuerMode" in type && type.issuerMode === "EXTERNAL") return false;
   if (type.issuingDepartmentIds.length === 0 || viewer.canManage) return true;
   return viewer.departmentId !== null && type.issuingDepartmentIds.includes(viewer.departmentId);
 }
@@ -170,8 +202,26 @@ export function canIssueType(
 /** Editing particulars: registry.edit on a visible record, or its creator. */
 export function canEditRecord(
   viewer: RegistryViewer,
-  record: { createdByUserId: string | null; archivedAt: Date | null },
+  record: { createdByUserId: string | null; archivedAt: Date | null; deletedAt?: Date | null },
 ): boolean {
-  if (record.archivedAt) return false;
+  if (record.archivedAt || record.deletedAt) return false;
   return viewer.canEdit || (viewer.canGenerate && record.createdByUserId === viewer.userId);
+}
+
+/**
+ * Registering an existing or external number: registry.register (or
+ * registry.manage). Department limits on the type apply as for issuing.
+ */
+export function canRegisterType(
+  viewer: RegistryViewer,
+  type: { isActive: boolean; issuingDepartmentIds: string[] },
+): boolean {
+  if (!(viewer.canRegister || viewer.canManage) || !type.isActive) return false;
+  if (type.issuingDepartmentIds.length === 0 || viewer.canManage) return true;
+  return viewer.departmentId !== null && type.issuingDepartmentIds.includes(viewer.departmentId);
+}
+
+/** The recycle bin is for people who may delete or restore. */
+export function canOpenRecycleBin(viewer: RegistryViewer): boolean {
+  return viewer.canDelete || viewer.canRestore;
 }

@@ -11,7 +11,7 @@ function one(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
 }
 
-const VIEWS: RegisterView[] = ["all", "mine", "department", "cancelled", "archived"];
+const VIEWS: RegisterView[] = ["all", "mine", "department", "reserved", "cancelled", "archived", "bin"];
 
 /** URL → register filters (shared by the page and the export route). */
 export function parseRegisterParams(raw: Raw): RegisterFilters {
@@ -25,6 +25,10 @@ export function parseRegisterParams(raw: Raw): RegisterFilters {
     departmentIds: list(raw.department),
     destinationIds: list(raw.destination),
     categoryIds: list(raw.category),
+    authorityIds: list(raw.authority),
+    sources: list(raw.source).filter((value) => ["GENERATED", "MANUAL", "EXTERNAL", "HISTORICAL"].includes(value)),
+    approvalStatuses: list(raw.approval).slice(0, 11),
+    tag: one(raw.tag).trim().slice(0, 40) || null,
     from: one(raw.from) || null,
     to: one(raw.to) || null,
     year: Number.isInteger(year) && year > 1900 && year < 2200 ? year : null,

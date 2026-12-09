@@ -223,3 +223,31 @@ describe("scopeKeyFor", () => {
     expect(() => scopeKeyFor("DEPARTMENT", null)).toThrow(/department/);
   });
 });
+
+describe("R1 tokens and scopes", () => {
+  const base = {
+    pattern: "{LOC}/{BRANCH}/{YYYY}{MM}{DD}/{SEQ}",
+    padding: 3,
+    resetPolicy: "CALENDAR_YEAR" as const,
+    fyStartMonth: 1,
+    fyStartDay: 1,
+    fyFormat: "YYYY/YYYY" as const,
+    scope: "ORGANISATION" as const,
+    startValue: 1,
+  };
+  it("renders location, branch and day", () => {
+    expect(
+      renderReference(base, 7, { date: { year: 2026, month: 3, day: 5 }, locationCode: "SCA", branchCode: "N" }),
+    ).toBe("SCA/N/20260305/007");
+  });
+  it("requires the scope token for location and branch counters", () => {
+    expect(validateScheme({ ...base, pattern: "{YYYY}/{SEQ}", scope: "LOCATION" }).errors.join()).toMatch(/\{LOC\}/);
+    expect(validateScheme({ ...base, pattern: "{YYYY}/{SEQ}", scope: "BRANCH" }).errors.join()).toMatch(/\{BRANCH\}/);
+    expect(validateScheme({ ...base, scope: "LOCATION" }).errors).toEqual([]);
+  });
+  it("keys location and branch counters", () => {
+    expect(scopeKeyFor("LOCATION", { locationId: "l1" })).toBe("LOC:l1");
+    expect(scopeKeyFor("BRANCH", { businessUnitId: "b1" })).toBe("BU:b1");
+    expect(() => scopeKeyFor("LOCATION", { departmentId: "d" })).toThrow(/location/);
+  });
+});

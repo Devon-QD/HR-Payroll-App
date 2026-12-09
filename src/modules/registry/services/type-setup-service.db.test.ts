@@ -85,6 +85,14 @@ describe.skipIf(!url)("one-step reference type set-up (database)", () => {
       canExport: true,
       canManage: true,
       canManageNumbering: true,
+      canRegister: true,
+      canReserve: true,
+      canCorrect: true,
+      canDelete: true,
+      canRestore: true,
+      canLegalHold: true,
+      canImport: true,
+      canViewAudit: true,
     };
   }
   async function issue(organizationId: string, typeId: string) {

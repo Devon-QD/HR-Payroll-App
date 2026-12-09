@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getRegistryViewer, hasWorkspaceAccess, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { previewNextReference, type ReferencePreview } from "@/src/modules/registry/data/get-registry";
-import { coerceConfidentiality, type FieldErrors } from "@/src/modules/registry/lib/registry-rules";
+import { coerceConfidentiality, parseTags, type FieldErrors } from "@/src/modules/registry/lib/registry-rules";
 import {
   RegistryError,
   addRecordNote,
@@ -69,6 +69,9 @@ export async function generateReferenceAction(_previous: GenerateState, formData
       recordDate: optional(formData, "recordDate"),
       confidentiality: coerceConfidentiality(text(formData, "confidentiality") || "NORMAL"),
       idempotencyKey: text(formData, "idempotencyKey"),
+      locationId: optional(formData, "locationId"),
+      businessUnitId: optional(formData, "businessUnitId"),
+      tags: parseTags(text(formData, "tags")),
     },
     await getAuditRequestMetadata(formData),
   );
@@ -92,10 +95,11 @@ export async function generateReferenceAction(_previous: GenerateState, formData
 export async function previewReferenceAction(
   typeId: string,
   departmentId: string | null,
+  scope: { locationId?: string | null; businessUnitId?: string | null } = {},
 ): Promise<ReferencePreview | null> {
   const viewer = await activeViewer();
   if ("error" in viewer || !viewer.canGenerate || !typeId) return null;
-  return previewNextReference(viewer, typeId, departmentId || null);
+  return previewNextReference(viewer, typeId, departmentId || null, scope);
 }
 
 function failure(error: unknown, fallback: string): RegistryActionState {
@@ -139,16 +143,23 @@ export async function updateParticularsAction(
     "fundingSource",
     "budgetReference",
     "notes",
+    "approvalStatus",
+    "implementationStatus",
+    "locationId",
+    "businessUnitId",
+    "responsibleDepartmentId",
+    "retentionClass",
   ];
   for (const key of keys) {
     const value = present(formData, key);
     if (value === undefined) continue;
-    if (key === "departmentId" || key === "destinationId" || key === "categoryId") {
+    if (["departmentId", "destinationId", "categoryId", "locationId", "businessUnitId", "responsibleDepartmentId"].includes(key)) {
       (input as Record<string, unknown>)[key] = value.trim() || null;
     } else {
       (input as Record<string, unknown>)[key] = value;
     }
   }
+  if (formData.has("tags")) input.tags = parseTags(text(formData, "tags"));
   try {
     const { changed } = await updateParticulars(viewer, recordId, input, await getAuditRequestMetadata(formData));
     revalidatePath(`/registry/${recordId}`);

@@ -18,10 +18,13 @@ export const NUMBERING_TOKENS = [
   "TYPE",
   "DEPT",
   "DIV",
+  "LOC",
+  "BRANCH",
   "YYYY",
   "YY",
   "FY",
   "MM",
+  "DD",
   "SEQ",
   "SUFFIX",
 ] as const;
@@ -34,10 +37,13 @@ export const TOKEN_LABELS: Record<NumberingToken, string> = {
   TYPE: "Reference type code",
   DEPT: "Department code",
   DIV: "Division code",
+  LOC: "Location code",
+  BRANCH: "Branch / business unit code",
   YYYY: "Calendar year (2026)",
   YY: "Two-digit year (26)",
   FY: "Financial year",
   MM: "Month (01–12)",
+  DD: "Day (01–31)",
   SEQ: "Sequence number",
   SUFFIX: "Suffix",
 };
@@ -60,12 +66,22 @@ export const RESET_POLICY_LABELS: Record<ResetPolicy, string> = {
 export const FY_FORMATS = ["YYYY/YYYY", "YYYY-YYYY", "FYYYYY", "YY/YY"] as const;
 export type FyFormat = (typeof FY_FORMATS)[number];
 
-export const NUMBERING_SCOPES = ["ORGANISATION", "DEPARTMENT"] as const;
+export const NUMBERING_SCOPES = ["ORGANISATION", "DEPARTMENT", "LOCATION", "BRANCH"] as const;
 export type NumberingScope = (typeof NUMBERING_SCOPES)[number];
 
 export const SCOPE_LABELS: Record<NumberingScope, string> = {
   ORGANISATION: "One counter for the organisation",
   DEPARTMENT: "A separate counter for each department",
+  LOCATION: "A separate counter for each location",
+  BRANCH: "A separate counter for each branch / business unit",
+};
+
+/** The token a scoped counter needs so two scopes never render the same text. */
+export const SCOPE_TOKEN: Record<NumberingScope, NumberingToken | null> = {
+  ORGANISATION: null,
+  DEPARTMENT: "DEPT",
+  LOCATION: "LOC",
+  BRANCH: "BRANCH",
 };
 
 export const MAX_PADDING = 12;
@@ -233,6 +249,19 @@ export function validateScheme(config: SchemeConfig): SchemeValidation {
       "Each department has its own counter, so the pattern needs {DEPT}; otherwise two departments would issue the same reference.",
     );
   }
+  if (config.scope === "LOCATION" && !tokens.has("LOC")) {
+    errors.push(
+      "Each location has its own counter, so the pattern needs {LOC}; otherwise two locations would issue the same reference.",
+    );
+  }
+  if (config.scope === "BRANCH" && !tokens.has("BRANCH")) {
+    errors.push(
+      "Each branch has its own counter, so the pattern needs {BRANCH}; otherwise two branches would issue the same reference.",
+    );
+  }
+  if (tokens.has("DD") && !tokens.has("MM")) {
+    warnings.push("{DD} without {MM} is hard to read; consider adding the month.");
+  }
 
   return { errors, warnings };
 }
@@ -329,12 +358,31 @@ export function nextPeriodStart(
   }
 }
 
-export function scopeKeyFor(scope: NumberingScope, departmentId: string | null | undefined): string {
-  if (scope === "DEPARTMENT") {
-    if (!departmentId) throw new NumberingError("Choose the originating department: this sequence numbers each department separately.");
-    return `DEPT:${departmentId}`;
+export type ScopeContext = {
+  departmentId?: string | null;
+  locationId?: string | null;
+  businessUnitId?: string | null;
+};
+
+/**
+ * Counter key for a scope. The second argument may be a department id
+ * (the original signature) or the full scope context.
+ */
+export function scopeKeyFor(scope: NumberingScope, context: string | null | undefined | ScopeContext): string {
+  const ctx: ScopeContext = typeof context === "object" && context !== null ? context : { departmentId: context ?? null };
+  switch (scope) {
+    case "DEPARTMENT":
+      if (!ctx.departmentId) throw new NumberingError("Choose the originating department: this sequence numbers each department separately.");
+      return `DEPT:${ctx.departmentId}`;
+    case "LOCATION":
+      if (!ctx.locationId) throw new NumberingError("Choose the location: this sequence numbers each location separately.");
+      return `LOC:${ctx.locationId}`;
+    case "BRANCH":
+      if (!ctx.businessUnitId) throw new NumberingError("Choose the branch: this sequence numbers each branch separately.");
+      return `BU:${ctx.businessUnitId}`;
+    default:
+      return "ORG";
   }
-  return "ORG";
 }
 
 // ---------------------------------------------------------------------------
@@ -353,6 +401,8 @@ export type RenderContext = {
   typeCode?: string | null;
   departmentCode?: string | null;
   divisionCode?: string | null;
+  locationCode?: string | null;
+  branchCode?: string | null;
 };
 
 export function padSequence(value: bigint | number, padding: number): string {
@@ -399,6 +449,12 @@ export function renderReference(
             context.divisionCode,
             "This reference includes the division code: the originating department must sit in a division that has a code.",
           );
+        case "LOC":
+          return need("LOC", context.locationCode, "This reference includes the location code: choose a location that has a code.");
+        case "BRANCH":
+          return need("BRANCH", context.branchCode, "This reference includes the branch code: choose a branch that has a code.");
+        case "DD":
+          return String(context.date.day).padStart(2, "0");
         case "YYYY":
           return String(context.date.year);
         case "YY":
@@ -463,6 +519,8 @@ export const SAMPLE_CONTEXT: Omit<RenderContext, "date"> = {
   typeCode: "BN",
   departmentCode: "HR",
   divisionCode: "ADMIN",
+  locationCode: "HQ",
+  branchCode: "MAIN",
 };
 
 export function coerceResetPolicy(value: unknown): ResetPolicy {
@@ -472,7 +530,7 @@ export function coerceFyFormat(value: unknown): FyFormat {
   return (FY_FORMATS as readonly unknown[]).includes(value) ? (value as FyFormat) : "YYYY/YYYY";
 }
 export function coerceScope(value: unknown): NumberingScope {
-  return value === "DEPARTMENT" ? "DEPARTMENT" : "ORGANISATION";
+  return (NUMBERING_SCOPES as readonly unknown[]).includes(value) ? (value as NumberingScope) : "ORGANISATION";
 }
 
 /** Prisma row → SchemeConfig. */

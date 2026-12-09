@@ -11,17 +11,21 @@ import {
 import {
   findEffectiveVersion,
   readCounter,
-  resolveDepartmentCodes,
+  resolveCodeContext,
+  type FullCodeContext,
 } from "@/src/modules/numbering/services/numbering-service";
+import { normalizeReference } from "@/src/modules/numbering/lib/reference-normalize";
 import {
   canIssueType,
+  canOpenRecycleBin,
+  canRegisterType,
   recordVisibilityWhere,
   type RegistryViewer,
 } from "@/src/modules/registry/data/registry-access";
 
 export const REGISTER_PAGE_SIZE = 25;
 
-export type RegisterView = "all" | "mine" | "department" | "cancelled" | "archived";
+export type RegisterView = "all" | "mine" | "department" | "reserved" | "cancelled" | "archived" | "bin";
 
 export type RegisterFilters = {
   query: string;
@@ -30,6 +34,10 @@ export type RegisterFilters = {
   departmentIds: string[];
   destinationIds: string[];
   categoryIds: string[];
+  authorityIds: string[];
+  sources: string[];
+  approvalStatuses: string[];
+  tag: string | null;
   from: string | null;
   to: string | null;
   year: number | null;
@@ -67,9 +75,14 @@ export function searchWhere(query: string): Prisma.RegistryRecordWhereInput | nu
   const term = query.trim();
   if (!term) return null;
   const contains = { contains: term, mode: "insensitive" as const };
+  // Partial references also match their normalised form ("ec 228" finds "EC-228/2026").
+  const normalized = normalizeReference(term);
   return {
     OR: [
       { referenceNumber: contains },
+      { normalizedReference: { contains: normalized } },
+      { tags: { has: term } },
+      { issuingAuthority: { name: contains } },
       { subject: contains },
       { description: contains },
       { responsibleOfficer: contains },
@@ -86,14 +99,20 @@ export function searchWhere(query: string): Prisma.RegistryRecordWhereInput | nu
 }
 
 export function registerWhere(viewer: RegistryViewer, filters: RegisterFilters): Prisma.RegistryRecordWhereInput {
-  const and: Prisma.RegistryRecordWhereInput[] = [recordVisibilityWhere(viewer)];
+  const bin = filters.view === "bin" && canOpenRecycleBin(viewer);
+  const and: Prisma.RegistryRecordWhereInput[] = [recordVisibilityWhere(viewer, { deleted: bin })];
   const search = searchWhere(filters.query);
   if (search) and.push(search);
   if (filters.view === "archived") and.push({ archivedAt: { not: null } });
-  else and.push({ archivedAt: null });
+  else if (!bin) and.push({ archivedAt: null });
+  if (filters.view === "reserved") and.push({ issuanceStatus: "RESERVED" });
   if (filters.view === "mine") and.push({ createdByUserId: viewer.userId });
   if (filters.view === "department") and.push({ departmentId: viewer.departmentId ?? "__none__" });
-  if (filters.view === "cancelled") and.push({ issuanceStatus: { in: ["CANCELLED", "VOIDED"] } });
+  if (filters.view === "cancelled") and.push({ issuanceStatus: { in: ["CANCELLED", "VOIDED", "SUPERSEDED", "LAPSED"] } });
+  if (filters.authorityIds.length > 0) and.push({ issuingAuthorityId: { in: filters.authorityIds } });
+  if (filters.sources.length > 0) and.push({ referenceSource: { in: filters.sources } });
+  if (filters.approvalStatuses.length > 0) and.push({ approvalStatus: { in: filters.approvalStatuses } });
+  if (filters.tag) and.push({ tags: { has: filters.tag } });
   if (filters.typeIds.length > 0) and.push({ referenceTypeId: { in: filters.typeIds } });
   if (filters.departmentIds.length > 0) and.push({ departmentId: { in: filters.departmentIds } });
   if (filters.destinationIds.length > 0) and.push({ destinationId: { in: filters.destinationIds } });
@@ -116,6 +135,14 @@ const registerSelect = {
   description: true,
   issuanceStatus: true,
   adminStatus: true,
+  approvalStatus: true,
+  implementationStatus: true,
+  referenceSource: true,
+  tags: true,
+  legalHold: true,
+  reservedUntil: true,
+  deletedAt: true,
+  deleteReason: true,
   confidentiality: true,
   createdAt: true,
   createdByUserId: true,
@@ -126,6 +153,7 @@ const registerSelect = {
   department: { select: { id: true, name: true, code: true } },
   destination: { select: { id: true, name: true } },
   category: { select: { id: true, name: true } },
+  issuingAuthority: { select: { id: true, name: true, code: true } },
   issuance: { select: { origin: true } },
 } satisfies Prisma.RegistryRecordSelect;
 
@@ -202,7 +230,7 @@ export async function exportRegister(viewer: RegistryViewer, filters: RegisterFi
 }
 
 export async function getRegisterLookups(organizationId: string) {
-  const [types, departments, destinations, categories] = await Promise.all([
+  const [types, departments, destinations, categories, locations, businessUnits] = await Promise.all([
     prisma.registryReferenceType.findMany({
       where: { organizationId },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -219,6 +247,7 @@ export async function getRegisterLookups(organizationId: string) {
         defaultDestinationId: true,
         defaultCategoryId: true,
         issuingDepartmentIds: true,
+        issuerMode: true,
       },
     }),
     prisma.department.findMany({
@@ -229,26 +258,47 @@ export async function getRegisterLookups(organizationId: string) {
     prisma.registryDestination.findMany({
       where: { organizationId },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, code: true, isActive: true },
+      select: { id: true, name: true, code: true, isActive: true, kind: true, normalization: true },
     }),
     prisma.registryCategory.findMany({
       where: { organizationId },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       select: { id: true, name: true, isActive: true },
     }),
+    prisma.location.findMany({
+      where: { organizationId, status: "ACTIVE" },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, code: true },
+    }),
+    prisma.businessUnit.findMany({
+      where: { organizationId, status: "ACTIVE" },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, code: true },
+    }),
   ]);
-  return { types, departments, destinations, categories };
+  return { types, departments, destinations, categories, locations, businessUnits };
 }
 
 export type GenerateSetup = Awaited<ReturnType<typeof getRegisterLookups>> & {
   issuableTypeIds: string[];
+  registrableTypeIds: string[];
+  /** Sequences that need a location / branch chosen (scope of the current format). */
+  scopeByTypeId: Record<string, string>;
 };
 
 export async function getGenerateSetup(viewer: RegistryViewer): Promise<GenerateSetup> {
   const lookups = await getRegisterLookups(viewer.organizationId);
+  const sequenceIds = [...new Set(lookups.types.map((type) => type.sequenceId).filter((id): id is string => Boolean(id)))];
+  const now = new Date();
+  const versions = await Promise.all(sequenceIds.map(async (id) => [id, await findEffectiveVersion(prisma, id, now)] as const));
+  const scopeBySequence = new Map(versions.map(([id, version]) => [id, version?.scope ?? "ORGANISATION"]));
   return {
     ...lookups,
     issuableTypeIds: lookups.types.filter((type) => canIssueType(viewer, type)).map((type) => type.id),
+    registrableTypeIds: lookups.types.filter((type) => canRegisterType(viewer, type)).map((type) => type.id),
+    scopeByTypeId: Object.fromEntries(
+      lookups.types.map((type) => [type.id, type.sequenceId ? scopeBySequence.get(type.sequenceId) ?? "ORGANISATION" : "ORGANISATION"]),
+    ),
   };
 }
 
@@ -262,6 +312,7 @@ export async function previewNextReference(
   viewer: RegistryViewer,
   typeId: string,
   departmentId: string | null,
+  scope: { locationId?: string | null; businessUnitId?: string | null } = {},
   at: Date = new Date(),
 ): Promise<ReferencePreview | null> {
   const type = await prisma.registryReferenceType.findFirst({
@@ -274,24 +325,30 @@ export async function previewNextReference(
   const config = schemeConfigFromRow(version);
   const date = localDateIn(at, viewer.timeZone);
   const scopeNeedsDepartment = config.scope === "DEPARTMENT";
-  if (scopeNeedsDepartment && !departmentId) {
+  const missingScope =
+    (config.scope === "DEPARTMENT" && !departmentId && "Choose the originating department to see the next reference.") ||
+    (config.scope === "LOCATION" && !scope.locationId && "Choose the location to see the next reference.") ||
+    (config.scope === "BRANCH" && !scope.businessUnitId && "Choose the branch to see the next reference.") ||
+    null;
+  if (missingScope) {
     return {
       next: null,
       following: [],
       nextPeriodFirst: null,
       nextPeriodStartsOn: null,
-      error: "Choose the originating department to see the next reference.",
+      error: missingScope,
       scopeNeedsDepartment,
     };
   }
-  let codes: { departmentCode: string | null; divisionCode: string | null };
+  const ids = { departmentId, locationId: scope.locationId ?? null, businessUnitId: scope.businessUnitId ?? null };
+  let codes: FullCodeContext;
   try {
-    codes = await resolveDepartmentCodes(prisma, viewer.organizationId, departmentId);
+    codes = await resolveCodeContext(prisma, viewer.organizationId, ids);
   } catch {
-    codes = { departmentCode: null, divisionCode: null };
+    codes = { departmentCode: null, divisionCode: null, locationCode: null, branchCode: null };
   }
   const periodKey = periodKeyFor(date, config);
-  const scopeKey = scopeKeyFor(config.scope, departmentId);
+  const scopeKey = scopeKeyFor(config.scope, ids);
   let last = await readCounter(prisma, type.sequenceId, periodKey, scopeKey);
   let preview = previewScheme(config, last, { date, typeCode: type.code, ...codes }, 1);
   // Numbers still in the register are skipped when issuing (after the next
@@ -321,6 +378,23 @@ const recordInclude = {
   department: { select: { id: true, name: true, code: true } },
   destination: { select: { id: true, name: true } },
   category: { select: { id: true, name: true } },
+  issuingAuthority: { select: { id: true, name: true, code: true, kind: true } },
+  location: { select: { id: true, name: true, code: true } },
+  businessUnit: { select: { id: true, name: true, code: true } },
+  responsibleDepartment: { select: { id: true, name: true, code: true } },
+  supersededBy: { select: { id: true, referenceNumber: true } },
+  supersedes: { select: { id: true, referenceNumber: true } },
+  attachments: {
+    where: { removedAt: null },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      label: true,
+      createdAt: true,
+      addedByUserId: true,
+      storedFile: { select: { fileName: true, mimeType: true, fileSize: true } },
+    },
+  },
   issuance: {
     select: {
       id: true,
@@ -348,15 +422,25 @@ export type RegistryRecordDetail = Prisma.RegistryRecordGetPayload<{ include: ty
 
 /** One record, or null when it does not exist or the viewer may not see it. */
 export async function getRegistryRecord(viewer: RegistryViewer, id: string): Promise<RegistryRecordDetail | null> {
-  const record = await prisma.registryRecord.findFirst({
+  let record = await prisma.registryRecord.findFirst({
     where: { AND: [{ id }, recordVisibilityWhere(viewer)] },
     include: recordInclude,
   });
+  // People who manage the recycle bin can open a deleted record to restore it.
+  if (!record && canOpenRecycleBin(viewer)) {
+    record = await prisma.registryRecord.findFirst({
+      where: { AND: [{ id }, recordVisibilityWhere(viewer, { deleted: true })] },
+      include: recordInclude,
+    });
+  }
   if (!record) return null;
   const names = await userNames([
     record.createdByUserId,
     record.issuance?.issuedByUserId ?? null,
     record.issuance?.statusChangedByUserId ?? null,
+    record.deletedByUserId,
+    record.legalHoldByUserId,
+    ...record.attachments.map((attachment) => attachment.addedByUserId),
     ...record.activities.map((activity) => activity.userId),
   ]);
   return { ...record, names: Object.fromEntries(names) };

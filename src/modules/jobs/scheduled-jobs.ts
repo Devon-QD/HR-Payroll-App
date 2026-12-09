@@ -37,6 +37,7 @@ import { purgeExpiredMessages } from "@/src/modules/communication/messages/servi
 import { autoCloseResolvedTickets } from "@/src/modules/communication/helpdesk/services/help-desk-service";
 import { takeMonthlyAssetSnapshots } from "@/src/modules/assets/services/asset-count-snapshot";
 import { runSystemHealthCheck } from "@/src/modules/admin/services/system-health";
+import { lapseExpiredReservations } from "@/src/modules/registry/services/registry-lifecycle-service";
 
 export type ScheduledJobResult = {
   job: string;
@@ -62,6 +63,10 @@ const jobs: ScheduledJob[] = [
   {
     name: "correspondence-ack-reminders",
     run: () => notifyCorrespondenceAcknowledgementReminders(),
+  },
+  {
+    name: "registry-lapse-reservations",
+    run: async () => ({ lapsed: await lapseExpiredReservations() }),
   },
   {
     name: "expire-ended-employment-contracts",

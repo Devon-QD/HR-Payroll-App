@@ -51,15 +51,168 @@ export function coerceConfidentiality(value: unknown): Confidentiality {
   return (CONFIDENTIALITY_LEVELS as readonly unknown[]).includes(value) ? (value as Confidentiality) : "NORMAL";
 }
 
-export const ISSUANCE_STATUSES = ["DRAFT", "ISSUED", "CANCELLED", "VOIDED", "IMPORTED"] as const;
+/** Reference status (what happened to the number itself). */
+export const ISSUANCE_STATUSES = [
+  "DRAFT",
+  "RESERVED",
+  "LAPSED",
+  "ISSUED",
+  "REGISTERED",
+  "CANCELLED",
+  "VOIDED",
+  "SUPERSEDED",
+  "IMPORTED",
+] as const;
 export type IssuanceStatus = (typeof ISSUANCE_STATUSES)[number];
 export const ISSUANCE_STATUS_LABELS: Record<IssuanceStatus, string> = {
   DRAFT: "Draft",
+  RESERVED: "Reserved",
+  LAPSED: "Reservation lapsed",
   ISSUED: "Issued",
+  REGISTERED: "Registered",
   CANCELLED: "Cancelled",
   VOIDED: "Voided",
+  SUPERSEDED: "Superseded",
   IMPORTED: "Imported",
 };
+/** Statuses where the number is in force (shown without a warning tone). */
+export const LIVE_ISSUANCE_STATUSES: readonly IssuanceStatus[] = ["ISSUED", "REGISTERED", "IMPORTED"];
+
+export const REFERENCE_SOURCES = ["GENERATED", "MANUAL", "EXTERNAL", "HISTORICAL"] as const;
+export type ReferenceSource = (typeof REFERENCE_SOURCES)[number];
+export const REFERENCE_SOURCE_LABELS: Record<ReferenceSource, string> = {
+  GENERATED: "Generated here",
+  MANUAL: "Existing internal number",
+  EXTERNAL: "Issued by an external authority",
+  HISTORICAL: "Historical register",
+};
+export const REFERENCE_SOURCE_HINTS: Record<Exclude<ReferenceSource, "GENERATED">, string> = {
+  MANUAL: "A number your organisation already issued outside this system (for example, on paper).",
+  EXTERNAL: "An official number issued by another body. It is recorded under that authority, never as one you issued.",
+  HISTORICAL: "An entry from an earlier register, recorded with its original date.",
+};
+export function coerceSource(value: unknown): ReferenceSource | null {
+  return (REFERENCE_SOURCES as readonly unknown[]).includes(value) ? (value as ReferenceSource) : null;
+}
+
+export const ISSUER_MODES = ["INTERNAL", "EXTERNAL"] as const;
+export type IssuerMode = (typeof ISSUER_MODES)[number];
+export const ISSUER_MODE_LABELS: Record<IssuerMode, string> = {
+  INTERNAL: "We issue these numbers",
+  EXTERNAL: "Another authority issues these numbers",
+};
+export function coerceIssuerMode(value: unknown): IssuerMode {
+  return value === "EXTERNAL" ? "EXTERNAL" : "INTERNAL";
+}
+
+/** Approval status: never implied by issuing a number. */
+export const APPROVAL_STATUSES = [
+  "NOT_REQUIRED",
+  "DRAFT",
+  "SUBMITTED",
+  "UNDER_REVIEW",
+  "AWAITING_APPROVAL",
+  "APPROVED",
+  "APPROVED_WITH_CONDITIONS",
+  "DEFERRED",
+  "REJECTED",
+  "WITHDRAWN",
+  "EXPIRED",
+] as const;
+export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
+export const APPROVAL_STATUS_LABELS: Record<ApprovalStatus, string> = {
+  NOT_REQUIRED: "Not required",
+  DRAFT: "Draft",
+  SUBMITTED: "Submitted",
+  UNDER_REVIEW: "Under review",
+  AWAITING_APPROVAL: "Awaiting approval",
+  APPROVED: "Approved",
+  APPROVED_WITH_CONDITIONS: "Approved with conditions",
+  DEFERRED: "Deferred",
+  REJECTED: "Rejected",
+  WITHDRAWN: "Withdrawn",
+  EXPIRED: "Expired",
+};
+export function coerceApprovalStatus(value: unknown): ApprovalStatus | null {
+  return (APPROVAL_STATUSES as readonly unknown[]).includes(value) ? (value as ApprovalStatus) : null;
+}
+
+export const IMPLEMENTATION_STATUSES = [
+  "NOT_APPLICABLE",
+  "NOT_STARTED",
+  "IN_PROGRESS",
+  "PARTIALLY_IMPLEMENTED",
+  "COMPLETED",
+  "ON_HOLD",
+  "CANCELLED",
+] as const;
+export type ImplementationStatus = (typeof IMPLEMENTATION_STATUSES)[number];
+export const IMPLEMENTATION_STATUS_LABELS: Record<ImplementationStatus, string> = {
+  NOT_APPLICABLE: "Not applicable",
+  NOT_STARTED: "Not started",
+  IN_PROGRESS: "In progress",
+  PARTIALLY_IMPLEMENTED: "Partially implemented",
+  COMPLETED: "Completed",
+  ON_HOLD: "On hold",
+  CANCELLED: "Cancelled",
+};
+export function coerceImplementationStatus(value: unknown): ImplementationStatus | null {
+  return (IMPLEMENTATION_STATUSES as readonly unknown[]).includes(value) ? (value as ImplementationStatus) : null;
+}
+
+export const AUTHORITY_KINDS = [
+  "EXECUTIVE_COUNCIL",
+  "CABINET",
+  "MINISTRY",
+  "DIVISION",
+  "BOARD",
+  "COMMITTEE",
+  "REGULATOR",
+  "PARENT",
+  "SHAREHOLDER",
+  "SUPPLIER",
+  "INTERNAL",
+  "OTHER",
+] as const;
+export type AuthorityKind = (typeof AUTHORITY_KINDS)[number];
+export const AUTHORITY_KIND_LABELS: Record<AuthorityKind, string> = {
+  EXECUTIVE_COUNCIL: "Executive Council",
+  CABINET: "Cabinet",
+  MINISTRY: "Government ministry",
+  DIVISION: "Government division",
+  BOARD: "Board of Directors",
+  COMMITTEE: "Committee",
+  REGULATOR: "Regulatory authority",
+  PARENT: "Parent company",
+  SHAREHOLDER: "Shareholder",
+  SUPPLIER: "Supplier",
+  INTERNAL: "Internal office",
+  OTHER: "Other organisation",
+};
+export function coerceAuthorityKind(value: unknown): AuthorityKind {
+  return (AUTHORITY_KINDS as readonly unknown[]).includes(value) ? (value as AuthorityKind) : "OTHER";
+}
+
+/** Permanent removal (number handed back) is only for fresh mistakes. */
+export const PERMANENT_REMOVAL_WINDOW_HOURS = 24;
+export const MAX_BATCH = 50;
+export const MAX_RESERVATION_DAYS = 90;
+export const MAX_TAGS = 12;
+
+/** Tags: trimmed, de-duplicated (case-insensitive), at most MAX_TAGS of 40 chars. */
+export function parseTags(raw: string | string[] | null | undefined): string[] {
+  const list = Array.isArray(raw) ? raw : (raw ?? "").split(",");
+  const seen = new Set<string>();
+  const tags: string[] = [];
+  for (const item of list) {
+    const tag = item.trim().replace(/\s+/g, " ").slice(0, 40);
+    if (!tag || seen.has(tag.toLowerCase())) continue;
+    seen.add(tag.toLowerCase());
+    tags.push(tag);
+    if (tags.length >= MAX_TAGS) break;
+  }
+  return tags;
+}
 
 /**
  * Administrative (submission) status: separate from issuance. An issued
@@ -160,6 +313,18 @@ export const ACTIVITY_KIND_LABELS: Record<string, string> = {
   VOIDED: "Reference voided",
   ARCHIVED: "Archived",
   RESTORED: "Restored from archive",
+  REGISTERED: "Reference registered",
+  RESERVED: "Reference reserved",
+  RESERVATION_USED: "Reservation used",
+  LAPSED: "Reservation released",
+  SUPERSEDED: "Superseded",
+  CORRECTED: "Reference corrected",
+  DELETED: "Moved to the recycle bin",
+  UNDELETED: "Restored from the recycle bin",
+  LEGAL_HOLD: "Legal hold placed",
+  LEGAL_HOLD_LIFTED: "Legal hold lifted",
+  ATTACHMENT_ADDED: "Document attached",
+  ATTACHMENT_REMOVED: "Document removed",
 };
 
 /**
@@ -250,9 +415,19 @@ export type GenerateInput = {
   recordDate: string | null;
   confidentiality: Confidentiality;
   idempotencyKey: string;
+  locationId?: string | null;
+  businessUnitId?: string | null;
+  tags?: string[];
 };
 
-export type FieldErrors = Partial<Record<keyof GenerateInput, string>>;
+export type FieldErrors = Partial<Record<keyof GenerateInput | keyof RegisterInput, string>>;
+
+/** Registering a number that was not generated here. */
+export type RegisterInput = GenerateInput & {
+  source: Exclude<ReferenceSource, "GENERATED">;
+  referenceNumber: string;
+  issuingAuthorityId: string | null;
+};
 
 /** Validation shared by the quick form and the server action. */
 export function validateGenerateInput(

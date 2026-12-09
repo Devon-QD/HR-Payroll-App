@@ -4,6 +4,7 @@ import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { isUniqueConstraintError } from "@/src/lib/db-concurrency";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { NumberingError } from "@/src/modules/numbering/lib/numbering-format";
+import { normalizeReference } from "@/src/modules/numbering/lib/reference-normalize";
 import { allocateOfficialReference } from "@/src/modules/numbering/services/numbering-service";
 import {
   canEditRecord,
@@ -16,6 +17,9 @@ import {
   coerceOutcome,
   adminStatusesFor,
   coerceTrackingMode,
+  coerceApprovalStatus,
+  coerceImplementationStatus,
+  parseTags,
   validateGenerateInput,
   type FieldErrors,
   type GenerateInput,
@@ -44,11 +48,36 @@ async function findByIdempotencyKey(organizationId: string, key: string) {
 }
 
 /** Lookup references in the organisation must point at its own rows. */
-async function assertOwnedLookups(
+export async function assertOwnedLookups(
   tx: Tx,
   organizationId: string,
-  input: Pick<GenerateInput, "departmentId" | "destinationId" | "categoryId">,
+  input: Pick<GenerateInput, "departmentId" | "destinationId" | "categoryId" | "locationId" | "businessUnitId"> & {
+    responsibleDepartmentId?: string | null;
+    issuingAuthorityId?: string | null;
+  },
 ) {
+  if (input.locationId) {
+    const location = await tx.location.findFirst({ where: { id: input.locationId, organizationId }, select: { id: true } });
+    if (!location) throw new RegistryError("The location was not found.");
+  }
+  if (input.businessUnitId) {
+    const unit = await tx.businessUnit.findFirst({ where: { id: input.businessUnitId, organizationId }, select: { id: true } });
+    if (!unit) throw new RegistryError("The branch was not found.");
+  }
+  if (input.responsibleDepartmentId) {
+    const department = await tx.department.findFirst({
+      where: { id: input.responsibleDepartmentId, organizationId },
+      select: { id: true },
+    });
+    if (!department) throw new RegistryError("The responsible department was not found.");
+  }
+  if (input.issuingAuthorityId) {
+    const authority = await tx.registryDestination.findFirst({
+      where: { id: input.issuingAuthorityId, organizationId },
+      select: { id: true },
+    });
+    if (!authority) throw new RegistryError("The issuing authority was not found.");
+  }
   if (input.departmentId) {
     const department = await tx.department.findFirst({
       where: { id: input.departmentId, organizationId, isActive: true },
@@ -108,8 +137,15 @@ export async function generateReference(
       descriptionRequired: true,
       trackingMode: true,
       defaultConfidentiality: true,
+      issuerMode: true,
     },
   });
+  if (type?.issuerMode === "EXTERNAL") {
+    return {
+      status: "error",
+      message: `${type.name} numbers are issued by an external authority. Register the official number instead of generating one.`,
+    };
+  }
   const fieldErrors = validateGenerateInput(input, { descriptionRequired: type?.descriptionRequired ?? true });
   if (!type) fieldErrors.referenceTypeId = "Choose a reference type.";
   if (Object.keys(fieldErrors).length > 0 || !type) {
@@ -136,6 +172,10 @@ export async function generateReference(
           confidentiality: input.confidentiality,
           issuanceStatus: "DRAFT",
           adminStatus: "ISSUED",
+          referenceSource: "GENERATED",
+          locationId: input.locationId ?? null,
+          businessUnitId: input.businessUnitId ?? null,
+          tags: input.tags ?? [],
           createdByUserId: viewer.userId,
         },
         select: { id: true },
@@ -147,6 +187,8 @@ export async function generateReference(
         at: now,
         typeCode: type.code,
         departmentId: input.departmentId,
+        locationId: input.locationId ?? null,
+        businessUnitId: input.businessUnitId ?? null,
       });
       await tx.numberIssuance.create({
         data: {
@@ -167,7 +209,12 @@ export async function generateReference(
       });
       await tx.registryRecord.update({
         where: { id: record.id },
-        data: { referenceNumber: allocation.reference, issuanceStatus: "ISSUED" },
+        data: {
+          referenceNumber: allocation.reference,
+          normalizedReference: normalizeReference(allocation.reference),
+          financialPeriod: allocation.financialPeriod,
+          issuanceStatus: "ISSUED",
+        },
       });
       await tx.registryRecordActivity.create({
         data: {
@@ -233,7 +280,7 @@ type EditableRecord = Prisma.RegistryRecordGetPayload<{
   include: { referenceType: { select: { trackingMode: true; name: true } } };
 }>;
 
-async function loadForChange(tx: Tx, viewer: RegistryViewer, recordId: string): Promise<EditableRecord> {
+export async function loadForChange(tx: Tx, viewer: RegistryViewer, recordId: string): Promise<EditableRecord> {
   const record = await tx.registryRecord.findFirst({
     where: { id: recordId, organizationId: viewer.organizationId },
     include: { referenceType: { select: { trackingMode: true, name: true } } },
@@ -268,6 +315,13 @@ export type ParticularsInput = {
   fundingSource?: string | null;
   budgetReference?: string | null;
   notes?: string | null;
+  approvalStatus?: string;
+  implementationStatus?: string;
+  locationId?: string | null;
+  businessUnitId?: string | null;
+  responsibleDepartmentId?: string | null;
+  retentionClass?: string | null;
+  tags?: string[];
 };
 
 const DATE_FIELDS = ["recordDate", "submittedAt", "meetingDate", "decisionDate", "followUpDate"] as const;
@@ -280,9 +334,17 @@ const TEXT_FIELDS = [
   "fundingSource",
   "budgetReference",
   "notes",
+  "retentionClass",
 ] as const;
 const AMOUNT_FIELDS = ["estimatedAmount", "approvedAmount"] as const;
-const LOOKUP_FIELDS = ["departmentId", "destinationId", "categoryId"] as const;
+const LOOKUP_FIELDS = [
+  "departmentId",
+  "destinationId",
+  "categoryId",
+  "locationId",
+  "businessUnitId",
+  "responsibleDepartmentId",
+] as const;
 
 export const FIELD_LABELS: Record<string, string> = {
   subject: "Subject",
@@ -308,6 +370,13 @@ export const FIELD_LABELS: Record<string, string> = {
   fundingSource: "Funding source",
   budgetReference: "Budget reference",
   notes: "Administrative notes",
+  approvalStatus: "Approval status",
+  implementationStatus: "Implementation status",
+  locationId: "Location",
+  businessUnitId: "Branch",
+  responsibleDepartmentId: "Responsible department",
+  retentionClass: "Retention class",
+  tags: "Tags",
 };
 
 function dateString(value: Date | null): string | null {
@@ -363,6 +432,9 @@ export async function updateParticulars(
       departmentId: input.departmentId ?? null,
       destinationId: input.destinationId ?? null,
       categoryId: input.categoryId ?? null,
+      locationId: input.locationId ?? null,
+      businessUnitId: input.businessUnitId ?? null,
+      responsibleDepartmentId: input.responsibleDepartmentId ?? null,
     });
     for (const field of LOOKUP_FIELDS) {
       if (input[field] !== undefined) {
@@ -405,6 +477,23 @@ export async function updateParticulars(
       note("adminStatus", record.adminStatus, status);
       data.adminStatus = status;
     }
+    if (input.approvalStatus !== undefined) {
+      const status = coerceApprovalStatus(input.approvalStatus);
+      if (!status) throw new RegistryError("Choose an approval status.");
+      note("approvalStatus", record.approvalStatus, status);
+      data.approvalStatus = status;
+    }
+    if (input.implementationStatus !== undefined) {
+      const status = coerceImplementationStatus(input.implementationStatus);
+      if (!status) throw new RegistryError("Choose an implementation status.");
+      note("implementationStatus", record.implementationStatus, status);
+      data.implementationStatus = status;
+    }
+    if (input.tags !== undefined) {
+      const tags = parseTags(input.tags);
+      note("tags", record.tags.join(", ") || null, tags.join(", ") || null);
+      data.tags = tags;
+    }
     if (input.outcome !== undefined) {
       const outcome = input.outcome ? coerceOutcome(input.outcome) : null;
       if (input.outcome && !outcome) throw new RegistryError("Choose a decision outcome.");
@@ -430,7 +519,7 @@ export async function updateParticulars(
       data: changes.map((change) => ({
         organizationId: viewer.organizationId,
         recordId: record.id,
-        kind: change.field === "adminStatus" ? "STATUS" : "AMENDED",
+        kind: ["adminStatus", "approvalStatus", "implementationStatus"].includes(change.field) ? "STATUS" : "AMENDED",
         field: change.field,
         previousValue: change.previous,
         newValue: change.next,
@@ -504,10 +593,14 @@ export async function cancelReference(
   if (why.length < 5) throw new RegistryError("Give the reason (at least a few words).");
   return prisma.$transaction(async (tx) => {
     const record = await loadForChange(tx, viewer, recordId);
-    if (record.issuanceStatus !== "ISSUED") throw new RegistryError("Only an issued reference can be cancelled or voided.");
+    if (!["ISSUED", "REGISTERED", "IMPORTED"].includes(record.issuanceStatus)) {
+      throw new RegistryError("Only an issued or registered reference can be cancelled or voided.");
+    }
+    const previous = record.issuanceStatus;
     const now = new Date();
-    await tx.numberIssuance.update({
-      where: { registryRecordId: record.id },
+    // Registered numbers (manual, external) have no issuance row.
+    await tx.numberIssuance.updateMany({
+      where: { registryRecordId: record.id, organizationId: viewer.organizationId },
       data: { status: kind, statusReason: why, statusChangedAt: now, statusChangedByUserId: viewer.userId },
     });
     await tx.registryRecord.update({
@@ -519,7 +612,7 @@ export async function cancelReference(
         organizationId: viewer.organizationId,
         recordId: record.id,
         kind,
-        previousValue: "ISSUED",
+        previousValue: previous,
         newValue: kind,
         reason: why,
         userId: viewer.userId,

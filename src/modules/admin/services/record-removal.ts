@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { permanentRemovalBlockers } from "@/src/modules/registry/services/registry-lifecycle-service";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { APPRAISAL_RELATED_TYPE } from "@/src/modules/appraisals/services/appraisal-notifications";
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
@@ -593,7 +594,12 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
       return row ? { name: row.name, snapshot: row } : null;
     },
     blockers: async (_organizationId, id) =>
-      usedBy(counted(await prisma.registryRecord.count({ where: { destinationId: id } }), "registry record")).map((m) => `${m} Switch it off instead, or delete those records first.`),
+      usedBy(
+        counted(
+          await prisma.registryRecord.count({ where: { OR: [{ destinationId: id }, { issuingAuthorityId: id }] } }),
+          "registry record",
+        ),
+      ).map((m) => `${m} Switch it off instead, or delete those records first.`),
     remove: async (tx, organizationId, id) => {
       await tx.registryDestination.deleteMany({ where: { id, organizationId } });
     },
@@ -619,7 +625,10 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
     noun: "registry record",
     entityType: "RegistryRecord",
     moduleKey: "registry",
-    gate: registryPermission("registry.manage"),
+    // Owner decision D1 (2026-12-09): permanent removal is only for a fresh
+    // mistake; everything else goes to the recycle bin and keeps its number.
+    gate: registryPermission("registry.delete"),
+    blockers: async (organizationId, id) => permanentRemovalBlockers(prisma, organizationId, id),
     find: async (organizationId, id) => {
       const row = await prisma.registryRecord.findFirst({ where: { id, organizationId }, select: { referenceNumber: true, subject: true } });
       return row ? { name: row.referenceNumber ? `${row.referenceNumber}: ${row.subject}` : row.subject, snapshot: row } : null;
@@ -645,6 +654,7 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
         where: { registryRecordId: id, organizationId },
         select: { sequenceId: true, periodKey: true, scopeKey: true, sequenceValue: true },
       });
+      await tx.registryRecordAttachment.deleteMany({ where: { recordId: id, organizationId, removedAt: { not: null } } });
       await tx.registryRecordActivity.deleteMany({ where: { recordId: id, organizationId } });
       await tx.numberIssuance.deleteMany({ where: { registryRecordId: id, organizationId } });
       await tx.registryRecord.deleteMany({ where: { id, organizationId } });
@@ -748,7 +758,7 @@ async function ownNumbering(db: Db, organizationId: string, typeId: string, sequ
   return Boolean(sequence) && others === 0 && issued === 0;
 }
 
-function registryPermission(code: "registry.manage" | "registry.numbering.manage") {
+function registryPermission(code: "registry.manage" | "registry.numbering.manage" | "registry.delete") {
   return async (): Promise<Gate> => {
     let capabilities: UserCapabilities;
     try {
