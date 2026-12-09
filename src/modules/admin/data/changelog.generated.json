@@ -1,5 +1,52 @@
 [
   {
+    "version": "v0.86.0",
+    "title": "No-pay months",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Suspend an employee's pay for some months"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A new **No-pay months** section at the top of an employee's payroll page lets payroll set months with no pay: choose the first month, optionally the last month (leave it blank to keep it suspended until you resume), and a reason.",
+                "children": []
+              },
+              {
+                "text": "Pay runs for those months leave the employee out. They show on the run as **Excluded** with the reason \"Payroll suspended: …\", so there are no payslip figures, no PAYE or NIS and no bank payment for them that month. You can still re-include them on a run if needed.",
+                "children": []
+              },
+              {
+                "text": "If a draft pay run already exists for one of those months, the employee is excluded from it straight away.",
+                "children": []
+              },
+              {
+                "text": "**Resume pay** ends a suspension early. Draft runs where the suspension had excluded the employee include them again; recalculate the run before approving it.",
+                "children": []
+              },
+              {
+                "text": "Payment instructions (bank details and split amounts) are kept exactly as they are, so nothing needs re-entering when pay starts again.",
+                "children": []
+              },
+              {
+                "text": "Suspending and resuming need payroll management rights and are recorded in the audit log.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": false
+  },
+  {
     "version": "v0.85.0",
     "title": "A simpler Registry register",
     "sections": [
