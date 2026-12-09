@@ -53,7 +53,7 @@
                 "children": []
               },
               {
-                "text": "`POST /api/integrations/v1/registry/references` generates a reference through the same numbering, checks and audit as the app. Repeating a call with the same `idempotencyKey` returns the first reference instead of using up a second number.",
+                "text": "`POST /api/integrations/v1/registry/references` generates a reference through the same numbering, checks and audit as the app. Every call carries an `idempotencyKey` (16 to 64 letters, digits, - or _); repeating a call with the same key returns the first reference instead of using up a second number.",
                 "children": []
               }
             ]

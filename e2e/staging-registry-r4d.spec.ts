@@ -44,7 +44,7 @@ test("an integration key generates and looks up references until it is revoked",
   await page.getByRole("button", { name: "Save", exact: true }).first().click();
   await page.waitForURL(/\/settings\/registry$/, { timeout: 20_000 });
 
-  await page.getByRole("link", { name: "Integrations" }).click();
+  await page.getByRole("button", { name: "Integrations", exact: true }).click();
   await page.waitForURL(/\/settings\/registry\/integrations$/, { timeout: SETTLE });
   await expect(page.getByTestId("api-docs")).toContainText("/api/integrations/v1/registry/references");
   const form = page.getByTestId("create-api-key");
@@ -64,9 +64,10 @@ test("an integration key generates and looks up references until it is revoked",
   expect(types.status()).toBe(200);
   expect((await types.json()).types.map((row: { code: string }) => row.code)).toContain(CODE);
 
-  const body = { type: CODE, subject: `Raised from projects ${RUN}`, description: `Staging check ${RUN}`, idempotencyKey: `e2e-${RUN}` };
+  const body = { type: CODE, subject: `Raised from projects ${RUN}`, description: `Staging check ${RUN}`, idempotencyKey: `e2e-integration-${RUN}` };
   const created = await api.post("/api/integrations/v1/registry/references", { data: body });
-  expect(created.status()).toBe(201);
+  expect(created.status(), await created.text()).toBe(201);
+  expect((await api.post("/api/integrations/v1/registry/references", { data: { ...body, idempotencyKey: "short" } })).status()).toBe(422);
   const reference: string = (await created.json()).reference.reference;
   expect(reference.startsWith(CODE)).toBe(true);
   const repeated = await api.post("/api/integrations/v1/registry/references", { data: body });

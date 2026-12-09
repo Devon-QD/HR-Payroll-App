@@ -234,10 +234,12 @@ describe.skipIf(!url)("Records & Governance R4d (database)", () => {
     expect(again).toMatchObject({ status: 200, repeated: true, reference: { reference: number } });
     expect(await m.prisma.registryRecord.count({ where: { organizationId: org.id } })).toBe(1);
 
-    expect(await m.api.apiGenerate(caller, ORIGIN, { ...body, type: "NOPE", idempotencyKey: "x2" }, {})).toMatchObject({ status: 422, error: "unknown_type" });
-    expect(await m.api.apiGenerate(caller, ORIGIN, { ...body, type: "SEC", idempotencyKey: "x3" }, {})).toMatchObject({ status: 422, error: "confidential_type" });
-    expect(await m.api.apiGenerate(caller, ORIGIN, { ...body, department: "Nowhere", idempotencyKey: "x4" }, {})).toMatchObject({ status: 422, error: "unknown_department" });
-    expect(await m.api.apiGenerate(caller, ORIGIN, { ...body, subject: "", idempotencyKey: "x5" }, {})).toMatchObject({ status: 422, error: "not_generated" });
+    expect(await m.api.apiGenerate(caller, ORIGIN, { ...body, type: "NOPE", idempotencyKey: "edgeprojects-task-x2" }, {})).toMatchObject({ status: 422, error: "unknown_type" });
+    expect(await m.api.apiGenerate(caller, ORIGIN, { ...body, type: "SEC", idempotencyKey: "edgeprojects-task-x3" }, {})).toMatchObject({ status: 422, error: "confidential_type" });
+    expect(await m.api.apiGenerate(caller, ORIGIN, { ...body, department: "Nowhere", idempotencyKey: "edgeprojects-task-x4" }, {})).toMatchObject({ status: 422, error: "unknown_department" });
+    expect(await m.api.apiGenerate(caller, ORIGIN, { ...body, subject: "", idempotencyKey: "edgeprojects-task-x5" }, {})).toMatchObject({ status: 422, error: "not_generated" });
+    expect(await m.api.apiGenerate(caller, ORIGIN, { ...body, idempotencyKey: "short" }, {})).toMatchObject({ status: 422, error: "invalid_idempotency_key" });
+    expect(await m.api.apiGenerate(caller, ORIGIN, { ...body, idempotencyKey: undefined }, {})).toMatchObject({ status: 422, error: "invalid_idempotency_key" });
     expect(await m.prisma.registryRecord.count({ where: { organizationId: org.id } })).toBe(1);
 
     // A confidential reference made in the app is invisible to the API.

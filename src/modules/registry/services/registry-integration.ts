@@ -338,6 +338,13 @@ const str = (value: unknown) => (typeof value === "string" ? value.trim() : "");
  */
 export async function apiGenerate(caller: ApiCaller, origin: string, body: ApiGenerateBody, meta: Meta) {
   const organizationId = caller.viewer.organizationId;
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(str(body.idempotencyKey))) {
+    return {
+      status: 422 as const,
+      error: "invalid_idempotency_key",
+      message: "`idempotencyKey` is required: 16 to 64 letters, digits, - or _, unique to the thing being numbered.",
+    };
+  }
   const typeCode = str(body.type).toUpperCase();
   const type = typeCode
     ? await prisma.registryReferenceType.findFirst({ where: { organizationId, code: typeCode, isActive: true }, select: { id: true, defaultConfidentiality: true } })

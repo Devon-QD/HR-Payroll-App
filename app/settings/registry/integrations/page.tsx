@@ -84,7 +84,7 @@ export default async function RegistryIntegrationsPage() {
             <div className="space-y-1.5">
               <p className="font-medium">Generate a reference (needs the Generate permission on the key)</p>
               <p className="text-muted-foreground">
-                <code>type</code> and <code>subject</code> are required; <code>description</code> too when the type asks for one. Optional: <code>department</code> (code or name), <code>recordDate</code> (YYYY-MM-DD), <code>projectCode</code> (for numbers that include the project). Send a unique <code>idempotencyKey</code>: repeating the call with it returns the same reference (200) instead of a new one (201).
+                <code>type</code> and <code>subject</code> are required; <code>description</code> too when the type asks for one. Optional: <code>department</code> (code or name), <code>recordDate</code> (YYYY-MM-DD), <code>projectCode</code> (for numbers that include the project). Every call needs an <code>idempotencyKey</code> (16 to 64 letters, digits, <code>-</code> or <code>_</code>) unique to the thing being numbered: repeating the call with it returns the same reference (200) instead of a new one (201).
               </p>
               <code className={CODE}>{`curl -X POST -H "Authorization: Bearer rgk_…" -H "Content-Type: application/json" \\
   -d '{"type":"BRD","subject":"Consultancy for the dock survey","description":"Raised from EdgeProjects","idempotencyKey":"edgeprojects-task-4182"}' \\
