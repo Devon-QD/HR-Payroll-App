@@ -1,5 +1,98 @@
 [
   {
+    "version": "v0.85.0",
+    "title": "A simpler Registry register",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Fewer tabs, one Status filter"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The register has three tabs: **Register**, **My references** and **My department**.",
+                "children": []
+              },
+              {
+                "text": "Reserved, Cancelled & superseded, Archived and the Recycle bin are now choices in a new **Status** filter. They combine with the tabs, so you can see, for example, your own archived references. The count above the list says which status you are looking at.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Filters"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Switching tab keeps your search, filters and columns.",
+                "children": []
+              },
+              {
+                "text": "**Authority** is now one filter. It finds references issued by, or sent to, the authorities you choose, instead of two filters with the same list.",
+                "children": []
+              },
+              {
+                "text": "The **Year** filter is gone. Use **Generated from** and **Generated to** for any period.",
+                "children": []
+              },
+              {
+                "text": "**Clear** resets the filters but stays on the tab you are on.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "A lighter header"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Generate reference** is the one main button.",
+                "children": []
+              },
+              {
+                "text": "**More** holds the rest: Register an existing number, Reserve or issue several, Import from Excel or CSV (Registry managers), and Export this list (CSV).",
+                "children": []
+              },
+              {
+                "text": "**Views** and **Columns** now sit next to the search box.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Authority column"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "It shows **From** (issuing authority) and **To** (where it was sent) on their own lines, instead of one name with no label.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": false
+  },
+  {
     "version": "v0.84.0",
     "title": "Several emergency contacts per person; Roles page link fixed",
     "sections": [
@@ -54,7 +147,7 @@
       }
     ],
     "deployedOn": "2026-12-09",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.83.0",

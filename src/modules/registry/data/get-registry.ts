@@ -26,15 +26,19 @@ import {
 
 export const REGISTER_PAGE_SIZE = 25;
 
-export type RegisterView = "all" | "mine" | "department" | "reserved" | "cancelled" | "archived" | "bin";
+/** Whose references: everyone's the viewer may see, their own, or their department's. */
+export type RegisterView = "all" | "mine" | "department";
+/** Which state: current (not archived, any status), or one of the special lists. */
+export type RegisterStatus = "current" | "reserved" | "cancelled" | "archived" | "bin";
 
 export type RegisterFilters = {
   query: string;
   view: RegisterView;
+  status: RegisterStatus;
   typeIds: string[];
   departmentIds: string[];
-  destinationIds: string[];
   categoryIds: string[];
+  /** Issuing authority or recipient: a reference matches when either is one of these. */
   authorityIds: string[];
   sources: string[];
   approvalStatuses: string[];
@@ -100,23 +104,26 @@ export function searchWhere(query: string): Prisma.RegistryRecordWhereInput | nu
 }
 
 export function registerWhere(viewer: RegistryViewer, filters: RegisterFilters): Prisma.RegistryRecordWhereInput {
-  const bin = filters.view === "bin" && canOpenRecycleBin(viewer);
+  const bin = filters.status === "bin" && canOpenRecycleBin(viewer);
   const and: Prisma.RegistryRecordWhereInput[] = [recordVisibilityWhere(viewer, { deleted: bin })];
   const search = searchWhere(filters.query);
   if (search) and.push(search);
-  if (filters.view === "archived") and.push({ archivedAt: { not: null } });
+  if (filters.status === "archived") and.push({ archivedAt: { not: null } });
   else if (!bin) and.push({ archivedAt: null });
-  if (filters.view === "reserved") and.push({ issuanceStatus: "RESERVED" });
+  if (filters.status === "reserved") and.push({ issuanceStatus: "RESERVED" });
+  if (filters.status === "cancelled") and.push({ issuanceStatus: { in: ["CANCELLED", "VOIDED", "SUPERSEDED", "LAPSED"] } });
   if (filters.view === "mine") and.push({ createdByUserId: viewer.userId });
   if (filters.view === "department") and.push({ departmentId: viewer.departmentId ?? "__none__" });
-  if (filters.view === "cancelled") and.push({ issuanceStatus: { in: ["CANCELLED", "VOIDED", "SUPERSEDED", "LAPSED"] } });
-  if (filters.authorityIds.length > 0) and.push({ issuingAuthorityId: { in: filters.authorityIds } });
+  if (filters.authorityIds.length > 0) {
+    and.push({
+      OR: [{ issuingAuthorityId: { in: filters.authorityIds } }, { destinationId: { in: filters.authorityIds } }],
+    });
+  }
   if (filters.sources.length > 0) and.push({ referenceSource: { in: filters.sources } });
   if (filters.approvalStatuses.length > 0) and.push({ approvalStatus: { in: filters.approvalStatuses } });
   if (filters.tag) and.push({ tags: { has: filters.tag } });
   if (filters.typeIds.length > 0) and.push({ referenceTypeId: { in: filters.typeIds } });
   if (filters.departmentIds.length > 0) and.push({ departmentId: { in: filters.departmentIds } });
-  if (filters.destinationIds.length > 0) and.push({ destinationId: { in: filters.destinationIds } });
   if (filters.categoryIds.length > 0) and.push({ categoryId: { in: filters.categoryIds } });
   const from = filters.year ? `${filters.year}-01-01` : filters.from;
   const to = filters.year ? `${filters.year}-12-31` : filters.to;

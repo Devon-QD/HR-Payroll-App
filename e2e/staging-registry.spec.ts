@@ -140,6 +140,29 @@ test("a cancelled reference stays in the register and its number is not reused",
   expect(Number(third.split("/").pop())).toBe(Number(issued[1]!.split("/").pop()) + 1);
 });
 
+test("the register: Status filter, tabs that keep filters, and one More menu (v0.85.0)", async ({ page }) => {
+  await signIn(page, ADMIN);
+  // Status is a filter now; the cancelled reference is listed, a current one is not.
+  await page.goto(`/registry?status=cancelled&query=${encodeURIComponent(PREFIX)}`);
+  await expect(page.getByText(issued[0]!).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(issued[1]!).filter({ visible: true })).toHaveCount(0);
+  // Only the scope tabs remain; the status lists are not tabs.
+  await expect(page.getByRole("link", { name: "Recycle bin", exact: true }).filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Cancelled & superseded", exact: true }).filter({ visible: true })).toHaveCount(0);
+  // Switching tab keeps the search and the status.
+  await page.getByRole("link", { name: "My references", exact: true }).filter({ visible: true }).first().click();
+  await page.waitForURL(/view=mine/);
+  expect(page.url()).toContain("status=cancelled");
+  expect(page.url()).toContain(`query=${encodeURIComponent(PREFIX)}`);
+  // Less frequent actions sit under More; Generate reference stays a button.
+  await expect(page.getByRole("button", { name: "Export CSV" })).toHaveCount(0);
+  await page.getByTestId("register-more").filter({ visible: true }).first().click();
+  await expect(page.getByRole("menuitem", { name: "Register an existing number" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Export this list (CSV)" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("link", { name: "Generate reference" }).or(page.getByRole("button", { name: "Generate reference" })).filter({ visible: true }).first()).toBeVisible();
+});
+
 test("changing the format after issuing needs a confirmation and leaves issued references as they were", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/settings/registry");

@@ -183,9 +183,9 @@ describe.skipIf(!url)("numbering engine and Registry (database)", () => {
     const base = {
       query: "",
       view: "all" as const,
+      status: "current" as const,
       typeIds: [],
       departmentIds: [],
-      destinationIds: [],
       categoryIds: [],
       authorityIds: [],
       sources: [],

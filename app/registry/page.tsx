@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookmarkPlus, Download, Hash, Lock } from "lucide-react";
+import { Hash, Lock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import { RegisterBulkActions } from "@/src/modules/registry/components/register-
 import { parseRegisterParams } from "@/src/modules/registry/lib/register-params";
 import { parseRegisterColumns, registerColumnsParam, type RegisterColumnId } from "@/src/modules/registry/lib/register-columns";
 import { RegisterColumns, RegisterViews } from "@/src/modules/registry/components/register-views";
+import { RegisterMoreMenu, type RegisterMoreItem } from "@/src/modules/registry/components/register-more-menu";
 import { listSavedViews } from "@/src/modules/registry/services/registry-saved-views";
 import {
   APPROVAL_STATUSES,
@@ -77,14 +78,13 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
     listSavedViews(viewer),
   ]);
   const name = viewer.settings.displayName;
-  const year = new Date().getFullYear();
 
   const params: Record<string, string | undefined> = {
     query: filters.query || undefined,
     view: filters.view === "all" ? undefined : filters.view,
+    status: filters.status === "current" ? undefined : filters.status,
     type: filters.typeIds.join(",") || undefined,
     department: filters.departmentIds.join(",") || undefined,
-    destination: filters.destinationIds.join(",") || undefined,
     category: filters.categoryIds.join(",") || undefined,
     authority: filters.authorityIds.join(",") || undefined,
     source: filters.sources.join(",") || undefined,
@@ -92,17 +92,17 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
     tag: filters.tag ?? undefined,
     from: filters.from ?? undefined,
     to: filters.to ?? undefined,
-    year: filters.year ? String(filters.year) : undefined,
     sort: filters.sort === "date" ? undefined : filters.sort,
     order: filters.sort === "date" && filters.order === "desc" ? undefined : filters.order,
     cols: registerColumnsParam(shown),
   };
   const listUrl: ListUrlState = { basePath: "/registry", params: { ...params, page: page > 1 ? String(page) : undefined } };
+  // Switching between All / Mine / Department keeps every filter, status and
+  // column choice; only the page goes back to 1.
   const tabHref = (view: string | undefined) => {
-    const query = new URLSearchParams();
-    if (view) query.set("view", view);
-    if (filters.query) query.set("query", filters.query);
-    if (filters.typeIds.length) query.set("type", filters.typeIds.join(","));
+    const query = new URLSearchParams(
+      Object.entries({ ...params, view }).filter((entry): entry is [string, string] => Boolean(entry[1])),
+    );
     const encoded = query.toString();
     return encoded ? `/registry?${encoded}` : "/registry";
   };
@@ -112,12 +112,23 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
     ...(viewer.departmentId && (viewer.canViewDepartment || viewer.canViewAll)
       ? [{ id: "department", label: "My department", view: "department" }]
       : []),
-    ...(viewer.canReserve || viewer.canManage ? [{ id: "reserved", label: "Reserved", view: "reserved" }] : []),
-    { id: "cancelled", label: "Cancelled & superseded", view: "cancelled" },
-    { id: "archived", label: "Archived", view: "archived" },
-    ...(canOpenRecycleBin(viewer) ? [{ id: "bin", label: "Recycle bin", view: "bin" }] : []),
   ];
-  const bin = filters.view === "bin";
+  const statusOptions = [
+    ...(viewer.canReserve || viewer.canManage ? [{ value: "reserved", label: "Reserved" }] : []),
+    { value: "cancelled", label: "Cancelled & superseded" },
+    { value: "archived", label: "Archived" },
+    ...(canOpenRecycleBin(viewer) ? [{ value: "bin", label: "Recycle bin" }] : []),
+  ];
+  const bin = filters.status === "bin";
+  const moreItems: RegisterMoreItem[] = [
+    ...(viewer.canRegister || viewer.canManage
+      ? [{ key: "register", label: "Register an existing number", href: "/registry/new?mode=register" }]
+      : []),
+    ...((viewer.canReserve || viewer.canManage) && viewer.canGenerate
+      ? [{ key: "batch", label: "Reserve or issue several", href: "/registry/new?mode=batch" }]
+      : []),
+    ...(viewer.canManage ? [{ key: "import", label: "Import from Excel or CSV", href: "/settings/registry/import" }] : []),
+  ];
   const canBulk = viewer.canEdit || viewer.canDelete || viewer.canManage || viewer.canCancel;
   const currentQuery = new URLSearchParams(
     Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])),
@@ -137,24 +148,21 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
             description="Official references for any matter, with their subjects and descriptions. Search by full or partial number, subject or description."
             actions={
               <PageActionsEnd>
-                <RegisterViews views={savedViews} currentQuery={currentQuery} canShare={viewer.canManage} />
-                <RegisterColumns shown={shown} currentQuery={currentQuery} />
-                {viewer.canExport ? (
-                  <Button
-                    variant="outline"
-                    nativeButton={false}
-                    render={<a href={`/registry/export${exportQuery ? `?${exportQuery}` : ""}`} />}
-                  >
-                    <Download />
-                    Export CSV
-                  </Button>
-                ) : null}
-                {viewer.canRegister || viewer.canManage ? (
-                  <Button variant="outline" nativeButton={false} render={<Link href="/registry/new?mode=register" />}>
-                    <BookmarkPlus />
-                    Register existing
-                  </Button>
-                ) : null}
+                <RegisterMoreMenu
+                  items={[
+                    ...moreItems,
+                    ...(viewer.canExport
+                      ? [
+                          {
+                            key: "export",
+                            label: "Export this list (CSV)",
+                            href: `/registry/export${exportQuery ? `?${exportQuery}` : ""}`,
+                            download: true,
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
                 {viewer.canGenerate ? (
                   <Button nativeButton={false} render={<Link href="/registry/new" />}>
                     <Hash />
@@ -179,21 +187,27 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
         <FilterBar
           basePath="/registry"
           values={{ ...params }}
-          searchPlaceholder="Reference (full or partial), subject, tag, authority…"
-          clearHref={tabHref(params.view)}
+          searchPlaceholder="Search number, subject or tag"
+          clearHref={params.view ? `/registry?view=${params.view}` : "/registry"}
+          trailing={
+            <>
+              <RegisterViews views={savedViews} currentQuery={currentQuery} canShare={viewer.canManage} />
+              <RegisterColumns shown={shown} currentQuery={currentQuery} />
+            </>
+          }
           fields={[
+            {
+              type: "checkbox",
+              name: "status",
+              label: "Status",
+              options: statusOptions,
+            },
             {
               type: "checkbox",
               name: "type",
               label: "Reference type",
               multi: true,
               options: lookups.types.map((type) => ({ value: type.id, label: type.name })),
-            },
-            {
-              type: "checkbox",
-              name: "year",
-              label: "Year",
-              options: [year, year - 1, year - 2].map((value) => ({ value: String(value), label: String(value) })),
             },
             {
               type: "checkbox",
@@ -212,7 +226,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
             {
               type: "checkbox",
               name: "authority",
-              label: "Issuing authority",
+              label: "Authority (issued by or sent to)",
               multi: true,
               options: lookups.destinations.map((row) => ({ value: row.id, label: row.name })),
             },
@@ -222,13 +236,6 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
               label: "Approval status",
               multi: true,
               options: APPROVAL_STATUSES.map((value) => ({ value, label: APPROVAL_STATUS_LABELS[value] })),
-            },
-            {
-              type: "checkbox",
-              name: "destination",
-              label: "Sent to",
-              multi: true,
-              options: lookups.destinations.map((row) => ({ value: row.id, label: row.name })),
             },
             {
               type: "checkbox",
@@ -245,6 +252,12 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
       summary={
         <span>
           {total} reference{total === 1 ? "" : "s"}
+          {filters.status !== "current" ? (
+            <span className="text-muted-foreground">
+              {" "}
+              · {statusOptions.find((option) => option.value === filters.status)?.label ?? ""}
+            </span>
+          ) : null}
         </span>
       }
       pagination={<Pagination url={listUrl} page={page} totalPages={totalPages} total={total} pageSize={25} itemLabel="reference" />}
@@ -266,7 +279,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
                     departments={lookups.departments.map((department) => ({ id: department.id, name: department.name }))}
                     canDelete={viewer.canDelete}
                     canArchive={viewer.canManage || viewer.canCancel}
-                    archivedView={filters.view === "archived"}
+                    archivedView={filters.status === "archived"}
                   />
                 ),
               }
@@ -324,10 +337,23 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
             header: "Authority",
             hideBelow: "xl",
             cell: (row) =>
-              row.issuingAuthority ? (
-                <span title="Issued by">{row.issuingAuthority.name}</span>
+              row.issuingAuthority || row.destination ? (
+                <span className="flex flex-col text-sm">
+                  {row.issuingAuthority ? (
+                    <span>
+                      <span className="text-muted-foreground">From </span>
+                      {row.issuingAuthority.name}
+                    </span>
+                  ) : null}
+                  {row.destination ? (
+                    <span>
+                      <span className="text-muted-foreground">To </span>
+                      {row.destination.name}
+                    </span>
+                  ) : null}
+                </span>
               ) : (
-                row.destination?.name ?? <span className="text-muted-foreground">—</span>
+                <span className="text-muted-foreground">—</span>
               ),
           },
           { id: "status", header: "Status", card: "badges", cell: (row) => <StatusBadges row={row} /> },
