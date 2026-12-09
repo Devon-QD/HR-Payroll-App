@@ -57,3 +57,13 @@ test("Guides show the employee their own section only", async ({ page }) => {
   await expect(guides).toContainText("Update your details");
   await expect(guides).not.toContainText("For HR");
 });
+
+test("the Roles and Users addresses open their tabs on Users and Roles (v0.84.0)", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/administration/access/roles");
+  await expect(page).toHaveURL(/\/administration\/access\?tab=roles/);
+  await expect(page.getByRole("tab", { name: /Roles/, selected: true }).first()).toBeVisible();
+  await page.goto("/administration/access/users");
+  await expect(page).toHaveURL(/\/administration\/access$/);
+  await expect(page.getByRole("tab", { name: /Users/, selected: true }).first()).toBeVisible();
+});
