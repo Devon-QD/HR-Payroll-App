@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { APP_TIME_ZONE } from "@/src/lib/today";
 import { localDateIn } from "@/src/modules/numbering/lib/numbering-format";
+import { parseRequisitionHeader, writeRequisitionHeader, type RequisitionHeader } from "@/src/modules/registry/services/registry-requisitions";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import {
   canEditRecord,
@@ -79,7 +80,8 @@ export type DecisionInput = {
 export type KindDetails =
   | { kind: "CORRESPONDENCE"; correspondence: CorrespondenceInput }
   | { kind: "MEETING"; meeting: MeetingInput }
-  | { kind: "DECISION"; decision: DecisionInput };
+  | { kind: "DECISION"; decision: DecisionInput }
+  | { kind: "REQUISITION"; requisition: RequisitionHeader };
 
 type Raw = (key: string) => string;
 
@@ -168,6 +170,11 @@ export function parseKindDetails(kindValue: unknown, raw: Raw): { details: KindD
       errors,
     };
   }
+  if (kind === "REQUISITION") {
+    const parsed = parseRequisitionHeader(raw);
+    Object.assign(errors, parsed.errors);
+    return { details: { kind: "REQUISITION", requisition: parsed.header }, errors };
+  }
   return { details: null, errors };
 }
 
@@ -205,6 +212,10 @@ export async function writeKindDetails(tx: Tx, viewer: RegistryViewer, recordId:
       create: { recordId, organizationId, ...data },
       update: data,
     });
+    return;
+  }
+  if (details.kind === "REQUISITION") {
+    await writeRequisitionHeader(tx, viewer, recordId, details.requisition);
     return;
   }
   if (details.kind === "MEETING") {

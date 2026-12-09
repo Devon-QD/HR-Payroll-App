@@ -1054,6 +1054,25 @@ export type RegistryMeeting = Prisma.RegistryMeetingModel
  */
 export type RegistryDecision = Prisma.RegistryDecisionModel
 /**
+ * Model RegistryRequisition
+ * A requisition raised as a Registry reference (R3b). REFERENCE_ONLY just
+ * numbers a paper requisition; DIGITAL carries lines and goes through the
+ * approval route from Settings → Approval policies.
+ */
+export type RegistryRequisition = Prisma.RegistryRequisitionModel
+/**
+ * Model RegistryRequisitionLine
+ * 
+ */
+export type RegistryRequisitionLine = Prisma.RegistryRequisitionLineModel
+/**
+ * Model RegistryApprovalStep
+ * One approval step of a Registry reference (requisitions), resolved from
+ * the approval policy when submitted. A step goes to a person, or to a pool
+ * (anyone holding capabilityCode).
+ */
+export type RegistryApprovalStep = Prisma.RegistryApprovalStepModel
+/**
  * Model RegistryAction
  * An action arising from a reference (usually a decision), with an owner,
  * a due date and progress (R3).

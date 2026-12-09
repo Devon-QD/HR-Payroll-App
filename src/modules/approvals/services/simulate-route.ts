@@ -107,13 +107,13 @@ export async function simulateRoute(input: {
     };
   }
 
-  const routeSteps = input.config.type === "leave" ? input.config.steps : [input.config.approver];
+  const routeSteps = input.config.type === "leave" || input.config.type === "requisition" ? input.config.steps : [input.config.approver];
   const action = input.config.type === "leave" ? input.config.kind : "APPROVE";
   const specs = toSpec(routeSteps, action);
   const directory = await loadRoutingDirectory({
     organizationId: input.organizationId,
     subjectEmployeeId: employee.id,
-    workflowKey: input.config.type === "leave" ? "leave" : "expense",
+    workflowKey: input.config.type === "leave" ? "leave" : input.config.type === "requisition" ? "requisition" : "expense",
     capabilityCodes: routeSteps.map((s) => s.capabilityCode).filter((c): c is string => Boolean(c)),
   });
   if (!directory) return { ok: false, message: "This person's reporting line could not be loaded." };

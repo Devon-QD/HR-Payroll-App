@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   CalendarCheck,
   ClipboardCheck,
+  ClipboardList,
   CircleDollarSign,
   FileClock,
   Headset,
@@ -30,6 +31,7 @@ export const INBOX_TYPE_ICON: Record<InboxItemType, typeof CalendarCheck> = {
   expense: Receipt,
   signature: Signature,
   appraisal: ClipboardCheck,
+  requisition: ClipboardList,
 };
 
 export function inboxHref(params: { tab: InboxTab; type: InboxItemType | null; item?: string | null }): string {

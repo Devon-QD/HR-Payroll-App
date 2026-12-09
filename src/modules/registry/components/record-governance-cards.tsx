@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Gavel, ListChecks, Mail, Plus, ScrollText } from "lucide-react";
+import { CalendarDays, ClipboardCheck, Gavel, ListChecks, Mail, Plus, ScrollText } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,9 @@ import { prisma } from "@/lib/prisma";
 import { CalmCard, DetailItem, DetailList } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
 import { EditDetailsDialog, RecordActionsPanel, RecordReplyDialog } from "@/src/modules/registry/components/registry-governance-ui";
+import { RequisitionPanel } from "@/src/modules/registry/components/requisition-panel";
+import { toRequisitionView } from "@/src/modules/registry/data/requisition-view";
+import { getRequisition } from "@/src/modules/registry/services/registry-requisitions";
 import type { KindFieldValues } from "@/src/modules/registry/components/registry-kind-fields";
 import { ownerNames, toActionViews } from "@/src/modules/registry/data/governance-view";
 import { canIssueType, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
@@ -222,6 +225,17 @@ export async function RecordGovernanceCards({
           </div>
         </CalmCard>
       </>
+    );
+  } else if (kind === "REQUISITION") {
+    const requisition = await getRequisition(viewer, recordId, viewer);
+    details = (
+      <CalmCard icon={ClipboardCheck} title="Requisition">
+        {requisition ? (
+          <RequisitionPanel view={toRequisitionView(requisition)} />
+        ) : (
+          <p className="text-sm text-muted-foreground">No requisition details: this reference was issued before its type became a requisition.</p>
+        )}
+      </CalmCard>
     );
   } else if (kind === "DECISION") {
     const row = governance.decision;

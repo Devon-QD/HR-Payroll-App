@@ -700,6 +700,8 @@ model Organization {
   registryMeetings            RegistryMeeting[]
   registryDecisions           RegistryDecision[]
   registryActions             RegistryAction[]
+  registryRequisitions        RegistryRequisition[]
+  registryApprovalSteps       RegistryApprovalStep[]
 
   leaveTypes            LeaveType[]
   leaveEntitlementRules LeaveEntitlementRule[]
@@ -7787,6 +7789,8 @@ model RegistryRecord {
   meetingDecisions    RegistryDecision[]       @relation("DecisionMeeting")
   submissionDecisions RegistryDecision[]       @relation("DecisionSubmission")
   actions             RegistryAction[]
+  requisition         RegistryRequisition?
+  approvalSteps       RegistryApprovalStep[]
   issuingAuthority RegistryDestination?   @relation("RegistryRecordIssuingAuthority", fields: [issuingAuthorityId], references: [id], onDelete: Restrict)
   location      Location?                @relation("RegistryRecordLocation", fields: [locationId], references: [id], onDelete: Restrict)
   businessUnit  BusinessUnit?            @relation("RegistryRecordBusinessUnit", fields: [businessUnitId], references: [id], onDelete: Restrict)
@@ -7891,6 +7895,89 @@ model RegistryDecision {
   @@index([meetingRecordId])
   @@index([submissionRecordId])
   @@map("registry_decisions")
+  @@schema("core")
+}
+
+/// A requisition raised as a Registry reference (R3b). REFERENCE_ONLY just
+/// numbers a paper requisition; DIGITAL carries lines and goes through the
+/// approval route from Settings → Approval policies.
+model RegistryRequisition {
+  recordId            String    @id
+  organizationId      String
+  /// REFERENCE_ONLY | DIGITAL
+  mode                String    @default("DIGITAL")
+  /// DRAFT | SUBMITTED | APPROVED | REJECTED | RETURNED | CANCELLED
+  status              String    @default("DRAFT")
+  requesterUserId     String?
+  requesterEmployeeId String?
+  neededBy            DateTime? @db.Date
+  supplier            String?
+  budgetCode          String?
+  currency            String    @default("TTD")
+  totalAmount         Decimal   @default(0) @db.Decimal(14, 2)
+  /// Approval round: 1 on first submission, +1 on each resubmission.
+  round               Int       @default(0)
+  submittedAt         DateTime?
+  decidedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  organization Organization              @relation(fields: [organizationId], references: [id])
+  record       RegistryRecord            @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  lines        RegistryRequisitionLine[]
+
+  @@index([organizationId, status])
+  @@index([requesterUserId])
+  @@map("registry_requisitions")
+  @@schema("core")
+}
+
+model RegistryRequisitionLine {
+  id          String  @id @default(cuid())
+  recordId    String
+  lineNo      Int
+  description String
+  quantity    Decimal @db.Decimal(14, 3)
+  unit        String?
+  unitPrice   Decimal @db.Decimal(14, 2)
+  amount      Decimal @db.Decimal(14, 2)
+
+  requisition RegistryRequisition @relation(fields: [recordId], references: [recordId], onDelete: Cascade)
+
+  @@unique([recordId, lineNo])
+  @@map("registry_requisition_lines")
+  @@schema("core")
+}
+
+/// One approval step of a Registry reference (requisitions), resolved from
+/// the approval policy when submitted. A step goes to a person, or to a pool
+/// (anyone holding capabilityCode).
+model RegistryApprovalStep {
+  id              String    @id @default(cuid())
+  organizationId  String
+  recordId        String
+  round           Int
+  sequence        Int
+  label           String
+  assigneeUserId  String?
+  capabilityCode  String?
+  routeSource     String?
+  note            String?
+  /// WAITING | PENDING | APPROVED | REJECTED | RETURNED | CANCELLED
+  status          String    @default("WAITING")
+  activatedAt     DateTime?
+  decidedAt       DateTime?
+  decidedByUserId String?
+  comment         String?
+  createdAt       DateTime  @default(now())
+
+  organization Organization   @relation(fields: [organizationId], references: [id])
+  record       RegistryRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@unique([recordId, round, sequence])
+  @@index([assigneeUserId, status])
+  @@index([organizationId, status])
+  @@map("registry_approval_steps")
   @@schema("core")
 }
 

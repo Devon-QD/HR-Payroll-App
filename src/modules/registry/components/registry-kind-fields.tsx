@@ -13,6 +13,8 @@ import {
   DECISION_CLASSIFICATION_LABELS,
   MEETING_STATUSES,
   MEETING_STATUS_LABELS,
+  REQUISITION_MODES,
+  REQUISITION_MODE_LABELS,
 } from "@/src/modules/registry/lib/registry-rules";
 
 type Option = { id: string; name: string };
@@ -220,7 +222,59 @@ export function DecisionFields({
   );
 }
 
+export function RequisitionFields({ values, errors }: { values: KindFieldValues; errors: Errors }) {
+  const [mode, setMode] = useState(str(values, "mode") || "DIGITAL");
+  const locked = values.modeLocked === true;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2" data-testid="requisition-fields">
+      <fieldset className="sm:col-span-2">
+        <legend className={LABEL}>How it is approved</legend>
+        <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+          {REQUISITION_MODES.map((option) => (
+            <label key={option} className="flex items-start gap-2 rounded-lg border p-3 text-sm">
+              <input type="radio" name="requisitionMode" value={option} checked={mode === option} onChange={() => setMode(option)} disabled={locked && mode !== option} className="mt-1" />
+              <span>
+                <span className="font-medium">{REQUISITION_MODE_LABELS[option].label}</span>
+                <span className={HINT}>{REQUISITION_MODE_LABELS[option].hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {locked ? <input type="hidden" name="requisitionMode" value={mode} /> : null}
+      </fieldset>
+      <label className={LABEL}>
+        Needed by <span className="font-normal text-muted-foreground">(optional)</span>
+        <Input name="neededBy" type="date" defaultValue={str(values, "neededBy")} className="mt-1.5" />
+        <Err errors={errors} name="neededBy" />
+      </label>
+      <label className={LABEL}>
+        Supplier <span className="font-normal text-muted-foreground">(optional)</span>
+        <Input name="supplier" defaultValue={str(values, "supplier")} maxLength={200} className="mt-1.5" autoComplete="off" />
+      </label>
+      <label className={LABEL}>
+        Budget or cost code <span className="font-normal text-muted-foreground">(optional)</span>
+        <Input name="budgetCode" defaultValue={str(values, "budgetCode")} maxLength={60} className="mt-1.5" autoComplete="off" />
+      </label>
+      <label className={LABEL}>
+        Currency
+        <Input name="currency" defaultValue={str(values, "currency") || "TTD"} maxLength={3} className="mt-1.5 max-w-24 uppercase" />
+        <Err errors={errors} name="currency" />
+      </label>
+      {mode === "REFERENCE_ONLY" ? (
+        <label className={LABEL}>
+          Total
+          <Input name="totalAmount" inputMode="decimal" defaultValue={str(values, "totalAmount")} className="mt-1.5" placeholder="e.g. 1250.00" />
+          <Err errors={errors} name="totalAmount" />
+        </label>
+      ) : (
+        <p className="self-end text-xs text-muted-foreground sm:col-span-2">Add the lines on the reference once it is issued, then submit it for approval.</p>
+      )}
+    </div>
+  );
+}
+
 export const KIND_CARD_TITLES: Record<string, string> = {
+  REQUISITION: "Requisition",
   CORRESPONDENCE: "Correspondence",
   MEETING: "Meeting",
   DECISION: "Decision",
@@ -240,6 +294,7 @@ export function KindFields({
 }) {
   if (kind === "CORRESPONDENCE") return <CorrespondenceFields values={values} errors={errors} people={options.people} />;
   if (kind === "MEETING") return <MeetingFields values={values} errors={errors} />;
+  if (kind === "REQUISITION") return <RequisitionFields values={values} errors={errors} />;
   if (kind === "DECISION") return <DecisionFields values={values} errors={errors} meetings={options.meetings} submissions={options.submissions} />;
   return null;
 }

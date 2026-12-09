@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { permissionHolders } from "@/src/modules/approvals/data/permission-holders";
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
-import { editableProcess, type AppraisalConfig, type PayrollConfig, type RouteStep } from "@/src/modules/approvals/lib/editable-policies";
-import { APPRAISAL_WORKFLOW_SETTING_CODE, PAYROLL_APPROVAL_SETTING_CODE, readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
+import { editableProcess, type AppraisalConfig, type PayrollConfig, type RequisitionConfig, type RouteStep } from "@/src/modules/approvals/lib/editable-policies";
+import { APPRAISAL_WORKFLOW_SETTING_CODE, PAYROLL_APPROVAL_SETTING_CODE, REQUISITION_WORKFLOW_SETTING_CODE, readLiveConfig } from "@/src/modules/approvals/services/policy-versions";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   findBottlenecks,
@@ -416,6 +416,43 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       lastChangedAt: null,
     },
   );
+
+  // Registry requisitions (R3b): route from Settings → Approval policies.
+  const [requisitionRow, requisitionRoute, requisitionWaiting] = await Promise.all([
+    setting(organizationId, REQUISITION_WORKFLOW_SETTING_CODE),
+    readLiveConfig(organizationId, editableProcess("registry:requisition")!) as Promise<RequisitionConfig>,
+    prisma.registryApprovalStep.aggregate({ where: { organizationId, status: "PENDING" }, _count: { _all: true }, _min: { activatedAt: true } }),
+  ]);
+  policies.push({
+    key: "registry:requisition",
+    name: "Requisition",
+    module: "Registry",
+    trigger: "Someone submits a Registry requisition with lines",
+    appliesTo: "Reference types of kind Requisition",
+    steps: requisitionRoute.steps.map((step): PolicyStep => {
+      const authority =
+        step.assigneeKind === "IMMEDIATE_SUPERVISOR"
+          ? ("SUPERVISOR" as const)
+          : step.assigneeKind === "REPORTING_LINE_MANAGER"
+            ? ("REPORTING_LINE" as const)
+            : step.assigneeKind === "POSITION"
+              ? ("POSITION" as const)
+              : ("PERMISSION" as const);
+      return { kind: "APPROVE", label: step.label || "Approver", authority, permission: step.capabilityCode ?? null, positionId: step.positionId ?? null };
+    }),
+    source: requisitionRow ? "CONFIGURED" : "BUILT_IN",
+    status: "ACTIVE",
+    rules: [
+      "Nobody approves their own requisition: such a step goes to Registry managers.",
+      "A step nobody can take goes to Registry managers.",
+      "Returned requisitions are changed and resubmitted; the route starts again.",
+    ],
+    editHref: null,
+    editLabel: null,
+    pending: requisitionWaiting._count._all,
+    oldestPendingAt: iso(requisitionWaiting._min.activatedAt),
+    lastChangedAt: iso(requisitionRow?.updatedAt),
+  });
 
   // --- Health ---------------------------------------------------------------
   const holderMap: PermissionHolders = {};

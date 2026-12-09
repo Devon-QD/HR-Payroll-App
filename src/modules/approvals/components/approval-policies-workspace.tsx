@@ -24,7 +24,7 @@ import {
 /** Routes that can be edited, versioned and tested (phase 2). */
 const EDITABLE_KEYS = new Set(EDITABLE_PROCESSES.map((p) => p.key));
 const SELECT = "h-9 rounded-lg border border-input bg-card px-2.5 text-sm";
-const MODULES = ["Leave", "People", "Expenses", "Payroll", "Sign-off"] as const;
+const MODULES = ["Leave", "People", "Expenses", "Payroll", "Sign-off", "Registry"] as const;
 const SEVERITY_ICON = { critical: AlertOctagon, warning: AlertTriangle, info: Info } as const;
 const SEVERITY_CLASS = { critical: "text-destructive", warning: "text-warning-ink", info: "text-muted-foreground" } as const;
 

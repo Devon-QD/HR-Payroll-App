@@ -15,6 +15,7 @@ import {
   type PayrollConfig,
   type PolicyConfig,
   DEFAULT_PAYROLL_APPROVER,
+  DEFAULT_REQUISITION_CONFIG,
 } from "@/src/modules/approvals/lib/editable-policies";
 import { CONTRACT_WORKFLOW_SETTING_CODE, parseContractWorkflowSettings } from "@/src/modules/hr/lib/contract-workflow-settings";
 import { LEAVE_WORKFLOW_SETTING_CODE, parseLeaveWorkflowSettings } from "@/src/modules/hr/lib/leave-workflow-settings";
@@ -39,6 +40,8 @@ export function defaultPayrollConfig(processKey: string): PayrollConfig {
 
 /** Performance appraisals route by this setting (default: HR, then the General Manager). */
 export const APPRAISAL_WORKFLOW_SETTING_CODE = "appraisal.workflow";
+/** Registry requisition approval route (R3b). */
+export const REQUISITION_WORKFLOW_SETTING_CODE = "registry.requisition_workflow";
 
 /**
  * The General Manager's seat: the active position titled General Manager,
@@ -90,6 +93,10 @@ export async function readLiveConfig(organizationId: string, process: EditablePr
     const row = await setting(organizationId, EXPENSE_WORKFLOW_SETTING_CODE);
     return (row?.status === "ACTIVE" ? parseConfig(process, row.value) : null) ?? DEFAULT_EXPENSE_CONFIG;
   }
+  if (process.type === "requisition") {
+    const row = await setting(organizationId, REQUISITION_WORKFLOW_SETTING_CODE);
+    return (row?.status === "ACTIVE" ? parseConfig(process, row.value) : null) ?? DEFAULT_REQUISITION_CONFIG;
+  }
   if (process.type === "appraisal") {
     const row = await setting(organizationId, APPRAISAL_WORKFLOW_SETTING_CODE);
     return (row?.status === "ACTIVE" ? parseConfig(process, row.value) : null) ?? (await defaultAppraisalConfig(organizationId));
@@ -137,6 +144,14 @@ async function applyConfig(organizationId: string, process: EditableProcess, con
       { hrReviewer: config.hrReviewer, finalApprover: config.finalApprover } as Prisma.InputJsonValue,
       { moduleKey: "hr", name: "Performance appraisal approval", description: "Who reviews for HR and who gives final approval (Settings → Approval policies)." },
     );
+    return;
+  }
+  if (config.type === "requisition") {
+    await upsertSetting(organizationId, REQUISITION_WORKFLOW_SETTING_CODE, { steps: config.steps } as unknown as Prisma.InputJsonValue, {
+      moduleKey: "registry",
+      name: "Requisition approval",
+      description: "Who approves Registry requisitions, step by step (Settings → Approval policies).",
+    });
     return;
   }
   if (config.type === "expense") {

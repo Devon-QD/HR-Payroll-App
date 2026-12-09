@@ -1,4 +1,6 @@
 import { todayIsoDate } from "@/src/lib/today";
+import { getRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { listApprovalsFor } from "@/src/modules/registry/services/registry-requisitions";
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
@@ -493,6 +495,27 @@ async function appraisalItems(): Promise<InboxItem[]> {
   return items;
 }
 
+/** Registry requisitions waiting for the viewer's approval (named, or through a permission). */
+async function requisitionItems(): Promise<InboxItem[]> {
+  const viewer = await getRegistryViewer();
+  if (!viewer || !viewer.settings.enabled) return [];
+  const rows = await listApprovalsFor(viewer);
+  return rows.map((row) => ({
+    key: `requisition:${row.recordId}:${row.stepLabel}`,
+    type: "requisition" as const,
+    tab: "todo" as const,
+    title: `Requisition · ${row.requesterName}`,
+    subtitle: `${row.reference} · ${row.subject} · ${row.total}`,
+    at: (row.waitingSince ?? new Date()).toISOString(),
+    href: `/registry/approvals/${row.recordId}`,
+    urgency: "medium" as const,
+    badge: { label: "Approve", tone: "info" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { recordId: row.recordId },
+  }));
+}
+
 export type InboxData = {
   userId: string;
   items: InboxItem[];
@@ -518,6 +541,7 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
     expenseItems(),
     signatureItems(),
     appraisalItems(),
+    requisitionItems(),
   ]);
   const raw: InboxItem[] = [];
   for (const result of settled) {

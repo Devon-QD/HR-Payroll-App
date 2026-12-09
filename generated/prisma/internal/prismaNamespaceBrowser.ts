@@ -235,6 +235,9 @@ export const ModelName = {
   RegistryCorrespondence: 'RegistryCorrespondence',
   RegistryMeeting: 'RegistryMeeting',
   RegistryDecision: 'RegistryDecision',
+  RegistryRequisition: 'RegistryRequisition',
+  RegistryRequisitionLine: 'RegistryRequisitionLine',
+  RegistryApprovalStep: 'RegistryApprovalStep',
   RegistryAction: 'RegistryAction',
   RegistryLink: 'RegistryLink',
   RegistryRecordActivity: 'RegistryRecordActivity',
@@ -4154,6 +4157,64 @@ export const RegistryDecisionScalarFieldEnum = {
 } as const
 
 export type RegistryDecisionScalarFieldEnum = (typeof RegistryDecisionScalarFieldEnum)[keyof typeof RegistryDecisionScalarFieldEnum]
+
+
+export const RegistryRequisitionScalarFieldEnum = {
+  recordId: 'recordId',
+  organizationId: 'organizationId',
+  mode: 'mode',
+  status: 'status',
+  requesterUserId: 'requesterUserId',
+  requesterEmployeeId: 'requesterEmployeeId',
+  neededBy: 'neededBy',
+  supplier: 'supplier',
+  budgetCode: 'budgetCode',
+  currency: 'currency',
+  totalAmount: 'totalAmount',
+  round: 'round',
+  submittedAt: 'submittedAt',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryRequisitionScalarFieldEnum = (typeof RegistryRequisitionScalarFieldEnum)[keyof typeof RegistryRequisitionScalarFieldEnum]
+
+
+export const RegistryRequisitionLineScalarFieldEnum = {
+  id: 'id',
+  recordId: 'recordId',
+  lineNo: 'lineNo',
+  description: 'description',
+  quantity: 'quantity',
+  unit: 'unit',
+  unitPrice: 'unitPrice',
+  amount: 'amount'
+} as const
+
+export type RegistryRequisitionLineScalarFieldEnum = (typeof RegistryRequisitionLineScalarFieldEnum)[keyof typeof RegistryRequisitionLineScalarFieldEnum]
+
+
+export const RegistryApprovalStepScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  recordId: 'recordId',
+  round: 'round',
+  sequence: 'sequence',
+  label: 'label',
+  assigneeUserId: 'assigneeUserId',
+  capabilityCode: 'capabilityCode',
+  routeSource: 'routeSource',
+  note: 'note',
+  status: 'status',
+  activatedAt: 'activatedAt',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  comment: 'comment',
+  createdAt: 'createdAt'
+} as const
+
+export type RegistryApprovalStepScalarFieldEnum = (typeof RegistryApprovalStepScalarFieldEnum)[keyof typeof RegistryApprovalStepScalarFieldEnum]
 
 
 export const RegistryActionScalarFieldEnum = {

@@ -331,6 +331,12 @@ export const ACTIVITY_KIND_LABELS: Record<string, string> = {
   ACTION_UPDATED: "Action updated",
   ACTION_DONE: "Action completed",
   ACTION_CANCELLED: "Action cancelled",
+  REQUISITION_SAVED: "Requisition updated",
+  REQUISITION_SUBMITTED: "Submitted for approval",
+  REQUISITION_APPROVED: "Approval step approved",
+  REQUISITION_REJECTED: "Rejected",
+  REQUISITION_RETURNED: "Returned for changes",
+  REQUISITION_CANCELLED: "Requisition cancelled",
   ATTACHMENT_ADDED: "Document attached",
   ATTACHMENT_REMOVED: "Document removed",
 };
@@ -362,6 +368,7 @@ export const REFERENCE_TYPE_TEMPLATES: readonly ReferenceTypeTemplate[] = [
   { code: "IN", name: "Incoming Correspondence", description: "Letters and e-mails received, with replies tracked.", trackingMode: "NUMBERING_ONLY", recordKind: "CORRESPONDENCE" },
   { code: "BM", name: "Board Meeting", description: "Meetings of the Board of Directors.", trackingMode: "NUMBERING_ONLY", recordKind: "MEETING" },
   { code: "BD", name: "Board Decision", description: "Decisions of the Board, with their actions.", trackingMode: "TRACKING", recordKind: "DECISION" },
+  { code: "RQ", name: "Requisition", description: "Requests to buy or obtain goods and services, approved step by step.", trackingMode: "TRACKING", recordKind: "REQUISITION" },
   { code: "EA", name: "Employment Authorisation", description: "Proposals to employ, appoint, renew or amend.", trackingMode: "TRACKING" },
   { code: "PA", name: "Procurement Approval", description: "Procurement approvals.", trackingMode: "TRACKING" },
   { code: "PP", name: "Project Proposal", description: "Project proposals.", trackingMode: "TRACKING" },
@@ -533,7 +540,7 @@ function pick<T extends string>(list: readonly T[], value: unknown, fallback: T)
   return (list as readonly unknown[]).includes(value) ? (value as T) : fallback;
 }
 
-export const RECORD_KINDS = ["GENERAL", "CORRESPONDENCE", "MEETING", "DECISION", "SUBMISSION"] as const;
+export const RECORD_KINDS = ["GENERAL", "CORRESPONDENCE", "MEETING", "DECISION", "SUBMISSION", "REQUISITION"] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
 export const RECORD_KIND_LABELS: Record<RecordKind, { label: string; hint: string }> = {
   GENERAL: { label: "General", hint: "A reference with its subject and description." },
@@ -541,7 +548,40 @@ export const RECORD_KIND_LABELS: Record<RecordKind, { label: string; hint: strin
   MEETING: { label: "Meeting", hint: "A Board, committee or council meeting. Its decisions are listed on it." },
   DECISION: { label: "Decision", hint: "A decision taken at a meeting, with its outcome and the actions it gives rise to." },
   SUBMISSION: { label: "Submission", hint: "A paper put to a meeting for a decision." },
+  REQUISITION: {
+    label: "Requisition",
+    hint: "A request to buy or obtain something: just a number for a paper form, or lines that go through the approval route in Settings → Approval policies.",
+  },
 };
+
+export const REQUISITION_MODES = ["DIGITAL", "REFERENCE_ONLY"] as const;
+export type RequisitionMode = (typeof REQUISITION_MODES)[number];
+export const REQUISITION_MODE_LABELS: Record<RequisitionMode, { label: string; hint: string }> = {
+  DIGITAL: { label: "With lines, approved here", hint: "List what is needed; it goes to each approver in turn." },
+  REFERENCE_ONLY: { label: "Number only (paper form)", hint: "Just the reference number and total; the paper form is approved outside the app." },
+};
+export const coerceRequisitionMode = (value: unknown): RequisitionMode => pick(REQUISITION_MODES, value, "DIGITAL");
+
+export const REQUISITION_STATUSES = ["DRAFT", "SUBMITTED", "APPROVED", "REJECTED", "RETURNED", "CANCELLED"] as const;
+export type RequisitionStatus = (typeof REQUISITION_STATUSES)[number];
+export const REQUISITION_STATUS_LABELS: Record<RequisitionStatus, string> = {
+  DRAFT: "Draft",
+  SUBMITTED: "Awaiting approval",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  RETURNED: "Returned for changes",
+  CANCELLED: "Cancelled",
+};
+export const coerceRequisitionStatus = (value: unknown): RequisitionStatus => pick(REQUISITION_STATUSES, value, "DRAFT");
+export const APPROVAL_STEP_STATUS_LABELS: Record<string, string> = {
+  WAITING: "Waiting",
+  PENDING: "With them now",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  RETURNED: "Returned",
+  CANCELLED: "Not needed",
+};
+export const REQUISITION_MAX_LINES = 50;
 export const coerceRecordKind = (value: unknown): RecordKind => pick(RECORD_KINDS, value, "GENERAL");
 
 export const CORRESPONDENCE_DIRECTIONS = ["INCOMING", "OUTGOING", "INTERNAL"] as const;

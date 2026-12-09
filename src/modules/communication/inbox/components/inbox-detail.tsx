@@ -258,7 +258,13 @@ function OpenDetail({ item }: { item: InboxItem }) {
         sub={item.subtitle}
         actions={
           <Button nativeButton={false} render={<Link href={item.href} />}>
-            {item.type === "expense" ? "Open the claim" : item.type === "appraisal" ? "Open the appraisal" : "Read and sign"}
+            {item.type === "expense"
+              ? "Open the claim"
+              : item.type === "appraisal"
+                ? "Open the appraisal"
+                : item.type === "requisition"
+                  ? "Open the requisition"
+                  : "Read and sign"}
             <ArrowUpRight />
           </Button>
         }
@@ -268,6 +274,8 @@ function OpenDetail({ item }: { item: InboxItem }) {
           ? "Approve it, return it for changes, or reject it with a reason. It leaves your list once decided."
           : item.type === "appraisal"
             ? "Open the appraisal and do your step. It leaves your list once you have done it."
+          : item.type === "requisition"
+            ? "Check the lines, then approve, return it for changes, or reject it with a reason. It leaves your list once decided."
           : "Read the document and sign it with your typed name. It leaves your list once signed."}
       </Fact>
     </div>
@@ -342,7 +350,7 @@ export async function InboxDetail({ item }: { item: InboxItem }) {
         <AnnouncementDetail item={item} />
       ) : item.type === "desk" ? (
         <DeskInboxDetail ticketId={item.ref.ticketId!} />
-      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" ? (
+      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" ? (
         <OpenDetail item={item} />
       ) : (
         <ReminderDetail item={item} />

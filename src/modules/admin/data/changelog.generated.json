@@ -1,5 +1,101 @@
 [
   {
+    "version": "v0.79.0",
+    "title": "Registry: requisitions with an approval route",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Requisitions"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A reference type can now be of kind **Requisition**. A new template is included: Requisition (RQ).",
+                "children": []
+              },
+              {
+                "text": "Each requisition is one of two kinds:",
+                "children": [
+                  {
+                    "text": "**With lines, approved here**: list what is needed (quantity, unit, unit price). The total is worked out. Then submit it for approval.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Number only (paper form)**: the reference number and the total, for a paper requisition approved outside the app.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "A requisition can also record when it is needed by, the supplier, a budget or cost code, and the currency.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Approval route** (Settings → Approval policies → Requisition)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The route is set with the same editor as leave and expenses: up to 5 steps, each going to the supervisor, the next level up, a named position, or anyone with a permission. It keeps versions, can be tested with a person, and can be scheduled.",
+                "children": []
+              },
+              {
+                "text": "The default is a single step to the requester's supervisor, using the same reporting line, backups and away cover as leave.",
+                "children": []
+              },
+              {
+                "text": "Nobody approves their own requisition. A step that would land on the requester, or that finds nobody (for example a requester with no reporting line), goes to Registry managers.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Deciding"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The approver sees the requisition in **To do** and in Registry → **Requisitions**, and gets a notification. They can open it without any Registry role: being on the route is enough to see that requisition and decide it, and nothing else in the Registry.",
+                "children": []
+              },
+              {
+                "text": "**Approve** passes it to the next step, or approves it after the last step. **Return for changes** and **Reject** need a comment. The requester is told of the outcome.",
+                "children": []
+              },
+              {
+                "text": "A returned requisition can be changed and resubmitted. The route then starts again, and earlier rounds stay visible.",
+                "children": []
+              },
+              {
+                "text": "The requester, or anyone who can edit the reference, can cancel a requisition that is not yet decided, giving a reason.",
+                "children": []
+              },
+              {
+                "text": "Every step goes into the reference's history and the audit log.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": true
+  },
+  {
     "version": "v0.78.0",
     "title": "Registry: correspondence, meetings and decisions, action tracker, reports",
     "sections": [

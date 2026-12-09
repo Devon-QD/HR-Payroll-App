@@ -36,12 +36,14 @@ export type PayrollConfig = { type: "payroll"; approver: RouteStep; separateFrom
  * and a final approver (the General Manager) approves.
  */
 export type AppraisalConfig = { type: "appraisal"; hrReviewer: RouteStep; finalApprover: RouteStep };
-export type PolicyConfig = LeaveConfig | ExpenseConfig | ContractConfig | PayrollConfig | AppraisalConfig;
+/** Registry requisitions: approval steps in order (R3b). */
+export type RequisitionConfig = { type: "requisition"; steps: RouteStep[] };
+export type PolicyConfig = LeaveConfig | ExpenseConfig | ContractConfig | PayrollConfig | AppraisalConfig | RequisitionConfig;
 
 export type EditableProcess = {
   key: string;
   name: string;
-  module: "Leave" | "Expenses" | "People" | "Payroll";
+  module: "Leave" | "Expenses" | "People" | "Payroll" | "Registry";
   type: PolicyConfig["type"];
   /** Leave category for leave processes. */
   category?: "SICK" | "VACATION" | "PERSONAL" | "OTHER";
@@ -60,7 +62,14 @@ export const EDITABLE_PROCESSES: readonly EditableProcess[] = [
   { key: "payroll:payment_batch", name: "Salary payment file (ACH)", module: "Payroll", type: "payroll", editPermissions: ["payroll.setup", "administration.manage"] },
   { key: "payroll:td4", name: "TD4 certificates", module: "Payroll", type: "payroll", editPermissions: ["payroll.setup", "administration.manage"] },
   { key: "people:appraisal", name: "Performance appraisal", module: "People", type: "appraisal", editPermissions: ["people.manage"] },
+  { key: "registry:requisition", name: "Requisition", module: "Registry", type: "requisition", editPermissions: ["registry.manage"] },
 ];
+
+/** Built-in requisition route, used until someone edits it: the requester's supervisor. */
+export const DEFAULT_REQUISITION_CONFIG: RequisitionConfig = {
+  type: "requisition",
+  steps: [{ assigneeKind: "IMMEDIATE_SUPERVISOR", label: "Supervisor", capabilityCode: null, positionId: null }],
+};
 
 /** Built-in approver permission for each payroll process (used until someone edits the route). */
 export const DEFAULT_PAYROLL_APPROVER: Record<string, string> = {
@@ -98,6 +107,12 @@ export function parseConfig(process: EditableProcess, value: unknown): PolicyCon
     const steps = v.steps.map(parseStep);
     if (steps.some((s) => s === null)) return null;
     return { type: "leave", kind, steps: steps as RouteStep[] };
+  }
+  if (process.type === "requisition") {
+    if (!Array.isArray(v.steps)) return null;
+    const steps = v.steps.map(parseStep);
+    if (steps.some((s) => s === null)) return null;
+    return { type: "requisition", steps: steps as RouteStep[] };
   }
   if (process.type === "expense") {
     const approver = parseStep(v.approver);
@@ -172,6 +187,10 @@ export function checkConfig(config: PolicyConfig, facts: CheckFacts): CheckResul
     if (config.steps[0] && config.steps[0].assigneeKind === "CAPABILITY") {
       out.warnings.push("The first step skips the person's manager; their manager will not see the request.");
     }
+  } else if (config.type === "requisition") {
+    if (config.steps.length === 0) out.errors.push("Add at least one step.");
+    if (config.steps.length > MAX_STEPS) out.errors.push(`Use at most ${MAX_STEPS} steps.`);
+    config.steps.forEach((step, i) => checkStep(step, `Step ${i + 1}`, facts, out));
   } else if (config.type === "expense") {
     checkStep(config.approver, "Approver", facts, out);
   } else if (config.type === "appraisal") {
@@ -206,6 +225,7 @@ export function describeConfig(config: PolicyConfig, facts: CheckFacts): string[
   if (config.type === "leave") {
     return config.steps.map((s, i) => `${i + 1}. ${stepName(s, facts)} ${config.kind === "ACKNOWLEDGE" && i === 0 ? "acknowledges" : i === 0 ? "approves" : "verifies"}`);
   }
+  if (config.type === "requisition") return config.steps.map((s, i) => `${i + 1}. ${stepName(s, facts)} approves`);
   if (config.type === "expense") return [`1. ${stepName(config.approver, facts)} approves`, "2. Payroll adds it to a pay run"];
   if (config.type === "appraisal") {
     return [
@@ -263,6 +283,7 @@ function canonicalStep(step: RouteStep) {
 /** One spelling of a route, so equal routes compare equal however they were built. */
 export function canonicalConfig(config: PolicyConfig): PolicyConfig {
   if (config.type === "leave") return { type: "leave", kind: config.kind, steps: config.steps.map(canonicalStep) };
+  if (config.type === "requisition") return { type: "requisition", steps: config.steps.map(canonicalStep) };
   if (config.type === "expense") return { type: "expense", approver: canonicalStep(config.approver) };
   if (config.type === "appraisal") return { type: "appraisal", hrReviewer: canonicalStep(config.hrReviewer), finalApprover: canonicalStep(config.finalApprover) };
   if (config.type === "payroll") return { type: "payroll", approver: canonicalStep(config.approver), separateFromPreparer: config.separateFromPreparer };

@@ -758,6 +758,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         items: [
           { id: "registry-correspondence", label: "Correspondence", href: "/registry/correspondence", icon: Mail, anyOf: REGISTRY_VIEW, feature: "registry" },
           { id: "registry-meetings", label: "Meetings", href: "/registry/meetings", icon: CalendarDays, anyOf: REGISTRY_VIEW, feature: "registry" },
+          { id: "registry-approvals", label: "Requisitions", href: "/registry/approvals", icon: ClipboardList, anyOf: REGISTRY_VIEW, feature: "registry" },
           { id: "registry-actions", label: "Actions", href: "/registry/actions", icon: ListChecks, anyOf: REGISTRY_VIEW, feature: "registry" },
           { id: "registry-reports", label: "Reports", href: "/registry/reports", icon: BarChart3, anyOf: REGISTRY_VIEW, feature: "registry" },
         ],

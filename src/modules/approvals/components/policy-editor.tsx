@@ -119,10 +119,13 @@ function StepEditor({
 }
 
 function RouteBuilder({ config, onChange, data }: { config: PolicyConfig; onChange: (next: PolicyConfig) => void; data: PolicyEditorData }) {
-  if (config.type === "leave") {
+  if (config.type === "leave" || config.type === "requisition") {
     const setSteps = (steps: RouteStep[]) => onChange({ ...config, steps });
     return (
       <div className="space-y-3">
+        {config.type === "requisition" ? (
+          <p className="text-sm text-muted-foreground">Each step approves in turn. Nobody approves their own requisition: the route skips them.</p>
+        ) : (
         <fieldset className="flex flex-wrap gap-4 text-sm">
           <legend className="sr-only">Approve or acknowledge</legend>
           {(["APPROVE", "ACKNOWLEDGE"] as const).map((kind) => (
@@ -132,6 +135,7 @@ function RouteBuilder({ config, onChange, data }: { config: PolicyConfig; onChan
             </label>
           ))}
         </fieldset>
+        )}
         <ol className="space-y-2" data-testid="policy-steps">
           {config.steps.map((step, i) => (
             <li key={i} className="space-y-2 rounded-lg border border-border bg-card p-3">
@@ -153,7 +157,14 @@ function RouteBuilder({ config, onChange, data }: { config: PolicyConfig; onChan
             </li>
           ))}
         </ol>
-        <Button type="button" variant="outline" size="sm" disabled={config.steps.length >= MAX_STEPS} onClick={() => setSteps([...config.steps, { assigneeKind: "CAPABILITY", capabilityCode: "leave.manage", label: "HR verification" }])}>
+        <Button type="button" variant="outline" size="sm" disabled={config.steps.length >= MAX_STEPS} onClick={() =>
+            setSteps([
+              ...config.steps,
+              config.type === "requisition"
+                ? { assigneeKind: "CAPABILITY", capabilityCode: "registry.manage", label: "Registry" }
+                : { assigneeKind: "CAPABILITY", capabilityCode: "leave.manage", label: "HR verification" },
+            ])
+          }>
           <Plus />
           Add step
         </Button>

@@ -4,7 +4,7 @@
  * Client-safe: no Prisma.
  */
 
-export type PolicyModule = "Leave" | "People" | "Expenses" | "Payroll" | "Sign-off" | "Assets";
+export type PolicyModule = "Leave" | "People" | "Expenses" | "Payroll" | "Sign-off" | "Assets" | "Registry";
 
 /** What a step asks of the person (not every sign-off is an approval). */
 export type StepKind = "APPROVE" | "ACKNOWLEDGE" | "VERIFY" | "AUTHORISE" | "SIGN" | "REVIEW" | "PREPARE";

@@ -581,6 +581,9 @@ export const ModelName = {
   RegistryCorrespondence: 'RegistryCorrespondence',
   RegistryMeeting: 'RegistryMeeting',
   RegistryDecision: 'RegistryDecision',
+  RegistryRequisition: 'RegistryRequisition',
+  RegistryRequisitionLine: 'RegistryRequisitionLine',
+  RegistryApprovalStep: 'RegistryApprovalStep',
   RegistryAction: 'RegistryAction',
   RegistryLink: 'RegistryLink',
   RegistryRecordActivity: 'RegistryRecordActivity',
@@ -600,7 +603,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -14220,6 +14223,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RegistryRequisition: {
+      payload: Prisma.$RegistryRequisitionPayload<ExtArgs>
+      fields: Prisma.RegistryRequisitionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RegistryRequisitionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RegistryRequisitionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload>
+        }
+        findFirst: {
+          args: Prisma.RegistryRequisitionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RegistryRequisitionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload>
+        }
+        findMany: {
+          args: Prisma.RegistryRequisitionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload>[]
+        }
+        create: {
+          args: Prisma.RegistryRequisitionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload>
+        }
+        createMany: {
+          args: Prisma.RegistryRequisitionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RegistryRequisitionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload>[]
+        }
+        delete: {
+          args: Prisma.RegistryRequisitionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload>
+        }
+        update: {
+          args: Prisma.RegistryRequisitionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload>
+        }
+        deleteMany: {
+          args: Prisma.RegistryRequisitionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RegistryRequisitionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RegistryRequisitionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload>[]
+        }
+        upsert: {
+          args: Prisma.RegistryRequisitionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionPayload>
+        }
+        aggregate: {
+          args: Prisma.RegistryRequisitionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRegistryRequisition>
+        }
+        groupBy: {
+          args: Prisma.RegistryRequisitionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistryRequisitionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RegistryRequisitionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistryRequisitionCountAggregateOutputType> | number
+        }
+      }
+    }
+    RegistryRequisitionLine: {
+      payload: Prisma.$RegistryRequisitionLinePayload<ExtArgs>
+      fields: Prisma.RegistryRequisitionLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RegistryRequisitionLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RegistryRequisitionLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload>
+        }
+        findFirst: {
+          args: Prisma.RegistryRequisitionLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RegistryRequisitionLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload>
+        }
+        findMany: {
+          args: Prisma.RegistryRequisitionLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload>[]
+        }
+        create: {
+          args: Prisma.RegistryRequisitionLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload>
+        }
+        createMany: {
+          args: Prisma.RegistryRequisitionLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RegistryRequisitionLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload>[]
+        }
+        delete: {
+          args: Prisma.RegistryRequisitionLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload>
+        }
+        update: {
+          args: Prisma.RegistryRequisitionLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.RegistryRequisitionLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RegistryRequisitionLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RegistryRequisitionLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload>[]
+        }
+        upsert: {
+          args: Prisma.RegistryRequisitionLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRequisitionLinePayload>
+        }
+        aggregate: {
+          args: Prisma.RegistryRequisitionLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRegistryRequisitionLine>
+        }
+        groupBy: {
+          args: Prisma.RegistryRequisitionLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistryRequisitionLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RegistryRequisitionLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistryRequisitionLineCountAggregateOutputType> | number
+        }
+      }
+    }
+    RegistryApprovalStep: {
+      payload: Prisma.$RegistryApprovalStepPayload<ExtArgs>
+      fields: Prisma.RegistryApprovalStepFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RegistryApprovalStepFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RegistryApprovalStepFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload>
+        }
+        findFirst: {
+          args: Prisma.RegistryApprovalStepFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RegistryApprovalStepFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload>
+        }
+        findMany: {
+          args: Prisma.RegistryApprovalStepFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload>[]
+        }
+        create: {
+          args: Prisma.RegistryApprovalStepCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload>
+        }
+        createMany: {
+          args: Prisma.RegistryApprovalStepCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RegistryApprovalStepCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload>[]
+        }
+        delete: {
+          args: Prisma.RegistryApprovalStepDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload>
+        }
+        update: {
+          args: Prisma.RegistryApprovalStepUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload>
+        }
+        deleteMany: {
+          args: Prisma.RegistryApprovalStepDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RegistryApprovalStepUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RegistryApprovalStepUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload>[]
+        }
+        upsert: {
+          args: Prisma.RegistryApprovalStepUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryApprovalStepPayload>
+        }
+        aggregate: {
+          args: Prisma.RegistryApprovalStepAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRegistryApprovalStep>
+        }
+        groupBy: {
+          args: Prisma.RegistryApprovalStepGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistryApprovalStepGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RegistryApprovalStepCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistryApprovalStepCountAggregateOutputType> | number
+        }
+      }
+    }
     RegistryAction: {
       payload: Prisma.$RegistryActionPayload<ExtArgs>
       fields: Prisma.RegistryActionFieldRefs
@@ -18454,6 +18679,64 @@ export const RegistryDecisionScalarFieldEnum = {
 export type RegistryDecisionScalarFieldEnum = (typeof RegistryDecisionScalarFieldEnum)[keyof typeof RegistryDecisionScalarFieldEnum]
 
 
+export const RegistryRequisitionScalarFieldEnum = {
+  recordId: 'recordId',
+  organizationId: 'organizationId',
+  mode: 'mode',
+  status: 'status',
+  requesterUserId: 'requesterUserId',
+  requesterEmployeeId: 'requesterEmployeeId',
+  neededBy: 'neededBy',
+  supplier: 'supplier',
+  budgetCode: 'budgetCode',
+  currency: 'currency',
+  totalAmount: 'totalAmount',
+  round: 'round',
+  submittedAt: 'submittedAt',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryRequisitionScalarFieldEnum = (typeof RegistryRequisitionScalarFieldEnum)[keyof typeof RegistryRequisitionScalarFieldEnum]
+
+
+export const RegistryRequisitionLineScalarFieldEnum = {
+  id: 'id',
+  recordId: 'recordId',
+  lineNo: 'lineNo',
+  description: 'description',
+  quantity: 'quantity',
+  unit: 'unit',
+  unitPrice: 'unitPrice',
+  amount: 'amount'
+} as const
+
+export type RegistryRequisitionLineScalarFieldEnum = (typeof RegistryRequisitionLineScalarFieldEnum)[keyof typeof RegistryRequisitionLineScalarFieldEnum]
+
+
+export const RegistryApprovalStepScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  recordId: 'recordId',
+  round: 'round',
+  sequence: 'sequence',
+  label: 'label',
+  assigneeUserId: 'assigneeUserId',
+  capabilityCode: 'capabilityCode',
+  routeSource: 'routeSource',
+  note: 'note',
+  status: 'status',
+  activatedAt: 'activatedAt',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  comment: 'comment',
+  createdAt: 'createdAt'
+} as const
+
+export type RegistryApprovalStepScalarFieldEnum = (typeof RegistryApprovalStepScalarFieldEnum)[keyof typeof RegistryApprovalStepScalarFieldEnum]
+
+
 export const RegistryActionScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -21039,6 +21322,9 @@ export type GlobalOmitConfig = {
   registryCorrespondence?: Prisma.RegistryCorrespondenceOmit
   registryMeeting?: Prisma.RegistryMeetingOmit
   registryDecision?: Prisma.RegistryDecisionOmit
+  registryRequisition?: Prisma.RegistryRequisitionOmit
+  registryRequisitionLine?: Prisma.RegistryRequisitionLineOmit
+  registryApprovalStep?: Prisma.RegistryApprovalStepOmit
   registryAction?: Prisma.RegistryActionOmit
   registryLink?: Prisma.RegistryLinkOmit
   registryRecordActivity?: Prisma.RegistryRecordActivityOmit
