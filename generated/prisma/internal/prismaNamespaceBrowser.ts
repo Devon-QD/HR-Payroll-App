@@ -128,6 +128,7 @@ export const ModelName = {
   PayrollProfile: 'PayrollProfile',
   FinancialInstitution: 'FinancialInstitution',
   EmployeeBankAccount: 'EmployeeBankAccount',
+  PayrollSuspension: 'PayrollSuspension',
   EmployeePayrollAllocation: 'EmployeePayrollAllocation',
   PayrollPayment: 'PayrollPayment',
   PayrollPaymentAllocation: 'PayrollPaymentAllocation',
@@ -1971,6 +1972,23 @@ export const EmployeeBankAccountScalarFieldEnum = {
 } as const
 
 export type EmployeeBankAccountScalarFieldEnum = (typeof EmployeeBankAccountScalarFieldEnum)[keyof typeof EmployeeBankAccountScalarFieldEnum]
+
+
+export const PayrollSuspensionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  startsOn: 'startsOn',
+  endsOn: 'endsOn',
+  reason: 'reason',
+  createdByUserId: 'createdByUserId',
+  endedAt: 'endedAt',
+  endedByUserId: 'endedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PayrollSuspensionScalarFieldEnum = (typeof PayrollSuspensionScalarFieldEnum)[keyof typeof PayrollSuspensionScalarFieldEnum]
 
 
 export const EmployeePayrollAllocationScalarFieldEnum = {

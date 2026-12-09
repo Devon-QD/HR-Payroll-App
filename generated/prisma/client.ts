@@ -452,6 +452,14 @@ export type FinancialInstitution = Prisma.FinancialInstitutionModel
  */
 export type EmployeeBankAccount = Prisma.EmployeeBankAccountModel
 /**
+ * Model PayrollSuspension
+ * "No pay" months for one employee: regular pay runs whose period falls in
+ * [startsOn, endsOn] create the employee's payslip as EXCLUDED with the
+ * reason, so no salary is processed or paid. Payment instructions are not
+ * touched. endedAt set = ended early / cancelled (row kept for history).
+ */
+export type PayrollSuspension = Prisma.PayrollSuspensionModel
+/**
  * Model EmployeePayrollAllocation
  * Payroll deposit allocation instructions (Phase 1: FULL_BALANCE / FIXED_AMOUNT / REMAINDER).
  */

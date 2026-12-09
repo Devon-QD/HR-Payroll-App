@@ -18,6 +18,8 @@ import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { buildMonthlyPeriodBounds } from "@/src/modules/payroll/lib/pay-period";
+import { suspensionExclusionReason } from "@/src/modules/payroll/lib/payroll-suspension";
+import { loadSuspendedEmployeesForPeriod } from "@/src/modules/payroll/services/payroll-suspensions";
 import {
   effectivePayRunPayeeGroup,
   LEGACY_REGULAR_PAYEE_GROUP,
@@ -255,9 +257,15 @@ async function collectReadyEmployeeSnapshots(
   periodEnd?: Date,
   options?: {
     payeeGroup?: "EMPLOYEE" | "BOARD" | "AGENT" | "CONTRACTOR";
+    /** employeeId → reason: "No pay" months — payslip created EXCLUDED. */
+    suspendedEmployees?: ReadonlyMap<string, string>;
   },
 ): Promise<
-  | { ok: true; rows: PayRunEmployeeSnapshot[] }
+  | {
+      ok: true;
+      rows: PayRunEmployeeSnapshot[];
+      suspendedRows: Array<{ row: PayRunEmployeeSnapshot; reason: string }>;
+    }
   | { ok: false; message: string }
 > {
   const readiness = await getPayrollReadiness({
@@ -280,6 +288,8 @@ async function collectReadyEmployeeSnapshots(
   }
 
   const snapshots: PayRunEmployeeSnapshot[] = [];
+  const suspendedRows: Array<{ row: PayRunEmployeeSnapshot; reason: string }> =
+    [];
   const notReadyAtCalc: string[] = [];
 
   for (const row of readyRows) {
@@ -287,6 +297,17 @@ async function collectReadyEmployeeSnapshots(
       periodStart,
       periodEnd,
     });
+
+    const suspensionReason = options?.suspendedEmployees?.get(row.employeeId);
+    if (suspensionReason != null) {
+      // No pay this month: shown on the run as excluded (re-includable).
+      // A suspended employee who cannot be calculated is simply left out —
+      // they must never block the rest of the run.
+      if (snapshot?.isReady) {
+        suspendedRows.push({ row: snapshot, reason: suspensionReason });
+      }
+      continue;
+    }
 
     if (!snapshot) {
       notReadyAtCalc.push(
@@ -320,11 +341,14 @@ async function collectReadyEmployeeSnapshots(
   if (snapshots.length === 0) {
     return {
       ok: false,
-      message: "No payroll-ready employees produced a valid payslip snapshot.",
+      message:
+        suspendedRows.length > 0
+          ? "Everyone payroll-ready has payroll suspended for this month — there is no one to pay."
+          : "No payroll-ready employees produced a valid payslip snapshot.",
     };
   }
 
-  return { ok: true, rows: snapshots };
+  return { ok: true, rows: snapshots, suspendedRows };
 }
 
 export async function createMonthlyPayPeriod(
@@ -403,11 +427,17 @@ export async function createMonthlyPayPeriod(
     };
   }
 
+  const suspendedEmployees = await loadSuspendedEmployeesForPeriod({
+    organizationId: organization.id,
+    periodStart: bounds.periodStart,
+    periodEnd: bounds.periodEnd,
+  });
+
   const collected = await collectReadyEmployeeSnapshots(
     bounds.asOf,
     bounds.periodStart,
     bounds.periodEnd,
-    { payeeGroup },
+    { payeeGroup, suspendedEmployees },
   );
 
   if (!collected.ok) {
@@ -528,6 +558,25 @@ export async function createMonthlyPayPeriod(
         ),
       });
 
+      if (collected.suspendedRows.length > 0) {
+        const excludedAt = new Date();
+        await transaction.payslip.createMany({
+          data: collected.suspendedRows.map(({ row, reason }) => ({
+            ...toPayslipCreateData({
+              organizationId: organization.id,
+              payRunId: payRun.id,
+              payrollPeriodId: period.id,
+              row,
+              status: "DRAFT",
+            }),
+            status: "EXCLUDED" as const,
+            excludedAt,
+            excludedByUserId: actor.actor.userId,
+            exclusionReason: suspensionExclusionReason(reason),
+          })),
+        });
+      }
+
       await transaction.auditEvent.create({
         data: {
           userId: actor.actor.userId,
@@ -535,9 +584,14 @@ export async function createMonthlyPayPeriod(
           action: "CREATE",
           entityType: "PayRun",
           entityId: payRun.id,
-          description: `Created draft ${payRunPayeeGroupLabel(payeeGroup)?.toLowerCase() ?? "pay"} run ${runNumber} for ${bounds.name} with ${totals.employeeCount} people.`,
+          description: `Created draft ${payRunPayeeGroupLabel(payeeGroup)?.toLowerCase() ?? "pay"} run ${runNumber} for ${bounds.name} with ${totals.employeeCount} people${
+            collected.suspendedRows.length > 0
+              ? ` (${collected.suspendedRows.length} excluded — payroll suspended)`
+              : ""
+          }.`,
           newValues: {
             runNumber,
+            suspendedExcludedCount: collected.suspendedRows.length,
             periodKey: bounds.periodKey,
             payeeGroup,
             employeeCount: totals.employeeCount,

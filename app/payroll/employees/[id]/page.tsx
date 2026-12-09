@@ -13,6 +13,9 @@ import { EmployeePriorEmploymentForm } from "@/src/modules/payroll/components/em
 import { EmployeeRecurringItemsManager } from "@/src/modules/payroll/components/employee-recurring-items-manager";
 import { EmployeeTaxProfileForm } from "@/src/modules/payroll/components/employee-tax-profile-form";
 import { PayrollProfileForm } from "@/src/modules/payroll/components/payroll-profile-form";
+import { PayrollSuspensionPanel } from "@/src/modules/payroll/components/payroll-suspension-panel";
+import { getEmployeePayrollSuspensions } from "@/src/modules/payroll/data/get-payroll-suspensions";
+import { defaultMonthlyPeriodKey } from "@/src/modules/payroll/lib/pay-period";
 import { getEmployeePayrollSetup } from "@/src/modules/payroll/data/get-employee-payroll-setup";
 import {
   getActivePayrollComponentDefinitions,
@@ -48,8 +51,14 @@ export default async function EmployeePayrollPage({
     notFound();
   }
 
-  const [recurringItems, definitions, entityChrome, assetsEnabled, boardRecord] =
-    await Promise.all([
+  const [
+    recurringItems,
+    definitions,
+    entityChrome,
+    assetsEnabled,
+    boardRecord,
+    suspensions,
+  ] = await Promise.all([
       getEmployeeRecurringItems(id),
       getActivePayrollComponentDefinitions(setup.employee.organizationId),
       getEmployeeEntityChrome(id),
@@ -57,6 +66,7 @@ export default async function EmployeePayrollPage({
       // Board members are payroll-only: their band is the Board record's,
       // not the HR employee tabs.
       getBoardMemberRecord(id),
+      getEmployeePayrollSuspensions(setup.employee.organizationId, id),
     ]);
 
   const canManage =
@@ -105,6 +115,14 @@ export default async function EmployeePayrollPage({
       }}
     >
       {entityBand}
+      <PageShell size="lg" className="min-w-0 pb-0 sm:pb-0 md:pb-0 lg:pb-0">
+        <PayrollSuspensionPanel
+          employeeId={id}
+          defaultMonth={defaultMonthlyPeriodKey()}
+          suspensions={suspensions}
+          canManage={capabilities.can("payroll.manage")}
+        />
+      </PageShell>
       <PayrollProfileForm
         compactHeader={Boolean(entityBand)}
         setup={setup}

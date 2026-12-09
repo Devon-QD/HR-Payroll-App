@@ -1612,6 +1612,7 @@ model Employee {
   bankAccounts   EmployeeBankAccount[]
   payrollAllocations EmployeePayrollAllocation[]
   payrollPayments PayrollPayment[]
+  payrollSuspensions PayrollSuspension[]
   profilePhoto   EmployeeProfilePhoto?
   emergencyContacts EmployeeEmergencyContact[]
 
@@ -3764,6 +3765,33 @@ model EmployeeBankAccount {
   @@index([supersedesAccountId])
   @@index([createdByUserId])
   @@map("employee_bank_accounts")
+  @@schema("payroll")
+}
+
+/// "No pay" months for one employee: regular pay runs whose period falls in
+/// [startsOn, endsOn] create the employee's payslip as EXCLUDED with the
+/// reason, so no salary is processed or paid. Payment instructions are not
+/// touched. endedAt set = ended early / cancelled (row kept for history).
+model PayrollSuspension {
+  id              String    @id @default(cuid())
+  organizationId  String
+  employeeId      String
+  /// First day of the first suspended month.
+  startsOn        DateTime  @db.Date
+  /// Last day of the last suspended month; null = until ended.
+  endsOn          DateTime? @db.Date
+  reason          String
+  createdByUserId String?
+  endedAt         DateTime?
+  endedByUserId   String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, endedAt])
+  @@index([employeeId, endedAt])
+  @@map("payroll_suspensions")
   @@schema("payroll")
 }
 
