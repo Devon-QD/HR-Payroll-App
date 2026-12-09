@@ -1031,10 +1031,37 @@ export type RegistryCategory = Prisma.RegistryCategoryModel
  */
 export type RegistryRecord = Prisma.RegistryRecordModel
 /**
- * Model RegistryLink
+ * Model RegistryCorrespondence
  * A link from a reference to another record (an employee, contract,
  * asset, department, pay run, recurring pay item or another reference).
  * Removing a link keeps the row (removedAt) for the audit trail.
+ * A link from a reference to another record (an employee, contract,
+ * asset, department, pay run, recurring pay item or another reference).
+ * Removing a link keeps the row (removedAt) for the audit trail.
+ * Correspondence details of a register record (R3): incoming, outgoing or
+ * internal letters, with an optional response due date.
+ */
+export type RegistryCorrespondence = Prisma.RegistryCorrespondenceModel
+/**
+ * Model RegistryMeeting
+ * Meeting details of a register record (R3). Decisions point at it.
+ */
+export type RegistryMeeting = Prisma.RegistryMeetingModel
+/**
+ * Model RegistryDecision
+ * Decision details of a register record (R3): which meeting took it and on
+ * which submission. Outcome, conditions and dates stay on the record.
+ */
+export type RegistryDecision = Prisma.RegistryDecisionModel
+/**
+ * Model RegistryAction
+ * An action arising from a reference (usually a decision), with an owner,
+ * a due date and progress (R3).
+ */
+export type RegistryAction = Prisma.RegistryActionModel
+/**
+ * Model RegistryLink
+ * 
  */
 export type RegistryLink = Prisma.RegistryLinkModel
 /**

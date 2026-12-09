@@ -232,6 +232,10 @@ export const ModelName = {
   RegistryDestination: 'RegistryDestination',
   RegistryCategory: 'RegistryCategory',
   RegistryRecord: 'RegistryRecord',
+  RegistryCorrespondence: 'RegistryCorrespondence',
+  RegistryMeeting: 'RegistryMeeting',
+  RegistryDecision: 'RegistryDecision',
+  RegistryAction: 'RegistryAction',
   RegistryLink: 'RegistryLink',
   RegistryRecordActivity: 'RegistryRecordActivity',
   RegistryRecordAttachment: 'RegistryRecordAttachment'
@@ -3995,6 +3999,7 @@ export const RegistryReferenceTypeScalarFieldEnum = {
   defaultCategoryId: 'defaultCategoryId',
   trackingMode: 'trackingMode',
   issuerMode: 'issuerMode',
+  recordKind: 'recordKind',
   descriptionRequired: 'descriptionRequired',
   defaultConfidentiality: 'defaultConfidentiality',
   issuingDepartmentIds: 'issuingDepartmentIds',
@@ -4097,6 +4102,83 @@ export const RegistryRecordScalarFieldEnum = {
 } as const
 
 export type RegistryRecordScalarFieldEnum = (typeof RegistryRecordScalarFieldEnum)[keyof typeof RegistryRecordScalarFieldEnum]
+
+
+export const RegistryCorrespondenceScalarFieldEnum = {
+  recordId: 'recordId',
+  organizationId: 'organizationId',
+  direction: 'direction',
+  channel: 'channel',
+  counterpartName: 'counterpartName',
+  counterpartOrganisation: 'counterpartOrganisation',
+  theirReference: 'theirReference',
+  theirDate: 'theirDate',
+  transmittedOn: 'transmittedOn',
+  responseRequired: 'responseRequired',
+  responseDueDate: 'responseDueDate',
+  respondedAt: 'respondedAt',
+  responseRecordId: 'responseRecordId',
+  assignedToUserId: 'assignedToUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryCorrespondenceScalarFieldEnum = (typeof RegistryCorrespondenceScalarFieldEnum)[keyof typeof RegistryCorrespondenceScalarFieldEnum]
+
+
+export const RegistryMeetingScalarFieldEnum = {
+  recordId: 'recordId',
+  organizationId: 'organizationId',
+  bodyName: 'bodyName',
+  meetingNumber: 'meetingNumber',
+  meetingDate: 'meetingDate',
+  location: 'location',
+  status: 'status',
+  minutesConfirmedOn: 'minutesConfirmedOn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryMeetingScalarFieldEnum = (typeof RegistryMeetingScalarFieldEnum)[keyof typeof RegistryMeetingScalarFieldEnum]
+
+
+export const RegistryDecisionScalarFieldEnum = {
+  recordId: 'recordId',
+  organizationId: 'organizationId',
+  meetingRecordId: 'meetingRecordId',
+  submissionRecordId: 'submissionRecordId',
+  classification: 'classification',
+  agendaOrder: 'agendaOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryDecisionScalarFieldEnum = (typeof RegistryDecisionScalarFieldEnum)[keyof typeof RegistryDecisionScalarFieldEnum]
+
+
+export const RegistryActionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  recordId: 'recordId',
+  title: 'title',
+  details: 'details',
+  ownerUserId: 'ownerUserId',
+  ownerDepartmentId: 'ownerDepartmentId',
+  dueDate: 'dueDate',
+  status: 'status',
+  progress: 'progress',
+  progressNote: 'progressNote',
+  evidenceNote: 'evidenceNote',
+  completedAt: 'completedAt',
+  completedByUserId: 'completedByUserId',
+  cancelReason: 'cancelReason',
+  lastReminderOn: 'lastReminderOn',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryActionScalarFieldEnum = (typeof RegistryActionScalarFieldEnum)[keyof typeof RegistryActionScalarFieldEnum]
 
 
 export const RegistryLinkScalarFieldEnum = {

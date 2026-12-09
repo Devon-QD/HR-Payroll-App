@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { writeKindDetails } from "@/src/modules/registry/services/registry-governance";
 import type { LinkTargetType } from "@/src/modules/registry/lib/registry-rules";
 import { addLink } from "@/src/modules/registry/services/registry-links";
 import { prisma } from "@/lib/prisma";
@@ -140,8 +141,12 @@ export async function generateReference(
       trackingMode: true,
       defaultConfidentiality: true,
       issuerMode: true,
+      recordKind: true,
     },
   });
+  if (type && input.details && input.details.kind !== type.recordKind) {
+    return { status: "error", message: `These details do not fit a ${type.name} reference.` };
+  }
   if (type?.issuerMode === "EXTERNAL") {
     return {
       status: "error",
@@ -251,6 +256,7 @@ export async function generateReference(
           confidentiality: input.confidentiality,
         },
       });
+      if (input.details) await writeKindDetails(tx, viewer, record.id, input.details);
       if (input.link) {
         // From a module card: link in the same transaction, so a refused
         // link issues nothing.

@@ -1,5 +1,128 @@
 [
   {
+    "version": "v0.78.0",
+    "title": "Registry: correspondence, meetings and decisions, action tracker, reports",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "What a reference type is for"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each reference type has a kind: **General** (as before, and the default for every existing type), **Correspondence**, **Meeting**, **Decision** or **Submission**. Set it under \"What these references are\" on the type form. New templates: Incoming Correspondence, Board Meeting and Board Decision.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Correspondence register** (Registry → Correspondence)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Letters and e-mails record the direction (incoming, outgoing, internal), who from or to, their reference and date, when received or sent, and how.",
+                "children": []
+              },
+              {
+                "text": "Mark **A reply is needed** with a due date and the person handling it. The letter shows under **Awaiting reply**, and under **Reply overdue** once the date passes.",
+                "children": []
+              },
+              {
+                "text": "**Record reply** on the letter closes it. If the reply has its own reference, choose it and the two are linked (\"responds to\").",
+                "children": []
+              },
+              {
+                "text": "Search by sender, recipient, their reference or subject.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Meetings and decisions** (Registry → Meetings)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A meeting records the body, number, date, place, status and when the minutes were confirmed.",
+                "children": []
+              },
+              {
+                "text": "A decision records the meeting it was taken at, the submission it was on, whether it was for approval, noting or information, and its agenda item. **Add decision** on a meeting or submission opens the form with it already chosen.",
+                "children": []
+              },
+              {
+                "text": "Each meeting and submission lists its decisions. The meetings list shows upcoming and past meetings with their decision counts.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Actions** (Registry → Actions, and on every reference)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Add follow-up actions to a reference, owned by a person, a department or both, with a due date.",
+                "children": []
+              },
+              {
+                "text": "The owner, or anyone who can edit the reference, records progress. **Done** needs a note of how it was done. Only editors move the due date, change the owner or cancel (with a reason).",
+                "children": []
+              },
+              {
+                "text": "Views: Mine, Overdue, All open, Done. Every change goes into the reference's history and the audit log.",
+                "children": []
+              },
+              {
+                "text": "Owners are reminded 2 days before the due date, then weekly while it is overdue.",
+                "children": []
+              },
+              {
+                "text": "Whoever handles a letter (or created it, if nobody is assigned) is reminded once when the reply is due soon and once when it is overdue.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Reports** (Registry → Reports)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "For any period: references issued by type; correspondence in and out, replies on time and late, awaiting and overdue; decisions by outcome; open, overdue and completed actions; overdue actions by owner. **Download CSV** (for people allowed to export; audited).",
+                "children": []
+              },
+              {
+                "text": "Figures only count references the viewer is allowed to see.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": true
+  },
+  {
     "version": "v0.77.0",
     "title": "Registry: links to people, assets and pay runs, project numbering, payroll approval check",
     "sections": [

@@ -55,6 +55,7 @@ export async function getTypeSetup(organizationId: string, typeId: string | null
     code: type?.code ?? preset?.code ?? "",
     description: type?.description ?? preset?.description ?? "",
     trackingMode: type?.trackingMode ?? preset?.trackingMode ?? "NUMBERING_ONLY",
+    recordKind: type?.recordKind ?? preset?.recordKind ?? "GENERAL",
     issuerMode: type?.issuerMode ?? "INTERNAL",
     descriptionRequired: type?.descriptionRequired ?? true,
     defaultConfidentiality: type?.defaultConfidentiality ?? "NORMAL",

@@ -325,6 +325,12 @@ export const ACTIVITY_KIND_LABELS: Record<string, string> = {
   LEGAL_HOLD_LIFTED: "Legal hold lifted",
   LINK_ADDED: "Linked",
   LINK_REMOVED: "Link removed",
+  DETAILS_UPDATED: "Details updated",
+  RESPONDED: "Reply recorded",
+  ACTION_ADDED: "Action added",
+  ACTION_UPDATED: "Action updated",
+  ACTION_DONE: "Action completed",
+  ACTION_CANCELLED: "Action cancelled",
   ATTACHMENT_ADDED: "Document attached",
   ATTACHMENT_REMOVED: "Document removed",
 };
@@ -338,19 +344,24 @@ export type ReferenceTypeTemplate = {
   name: string;
   description: string;
   trackingMode: TrackingMode;
+  /** What details its records carry (R3); General when not given. */
+  recordKind?: RecordKind;
 };
 
 export const REFERENCE_TYPE_TEMPLATES: readonly ReferenceTypeTemplate[] = [
-  { code: "EC", name: "Executive Council Note", description: "Notes submitted to the Executive Council.", trackingMode: "TRACKING" },
-  { code: "SEC", name: "Secretary's Note", description: "Notes submitted to the Secretary.", trackingMode: "TRACKING" },
-  { code: "BN", name: "Board Note", description: "Notes submitted to the Board of Directors.", trackingMode: "TRACKING" },
-  { code: "CN", name: "Cabinet Note", description: "Notes submitted to Cabinet.", trackingMode: "TRACKING" },
-  { code: "MN", name: "Management Note", description: "Notes for management decision.", trackingMode: "TRACKING" },
-  { code: "CP", name: "Committee Paper", description: "Papers for a committee.", trackingMode: "TRACKING" },
-  { code: "PSS", name: "Permanent Secretary Submission", description: "Submissions to the Permanent Secretary.", trackingMode: "TRACKING" },
+  { code: "EC", name: "Executive Council Note", description: "Notes submitted to the Executive Council.", trackingMode: "TRACKING", recordKind: "SUBMISSION" },
+  { code: "SEC", name: "Secretary's Note", description: "Notes submitted to the Secretary.", trackingMode: "TRACKING", recordKind: "SUBMISSION" },
+  { code: "BN", name: "Board Note", description: "Notes submitted to the Board of Directors.", trackingMode: "TRACKING", recordKind: "SUBMISSION" },
+  { code: "CN", name: "Cabinet Note", description: "Notes submitted to Cabinet.", trackingMode: "TRACKING", recordKind: "SUBMISSION" },
+  { code: "MN", name: "Management Note", description: "Notes for management decision.", trackingMode: "TRACKING", recordKind: "SUBMISSION" },
+  { code: "CP", name: "Committee Paper", description: "Papers for a committee.", trackingMode: "TRACKING", recordKind: "SUBMISSION" },
+  { code: "PSS", name: "Permanent Secretary Submission", description: "Submissions to the Permanent Secretary.", trackingMode: "TRACKING", recordKind: "SUBMISSION" },
   { code: "MEMO", name: "Internal Memorandum", description: "Internal memoranda.", trackingMode: "NUMBERING_ONLY" },
-  { code: "ADM", name: "Administrative Submission", description: "General administrative submissions.", trackingMode: "TRACKING" },
-  { code: "COR", name: "Official Correspondence", description: "Outgoing official letters.", trackingMode: "NUMBERING_ONLY" },
+  { code: "ADM", name: "Administrative Submission", description: "General administrative submissions.", trackingMode: "TRACKING", recordKind: "SUBMISSION" },
+  { code: "COR", name: "Official Correspondence", description: "Outgoing official letters.", trackingMode: "NUMBERING_ONLY", recordKind: "CORRESPONDENCE" },
+  { code: "IN", name: "Incoming Correspondence", description: "Letters and e-mails received, with replies tracked.", trackingMode: "NUMBERING_ONLY", recordKind: "CORRESPONDENCE" },
+  { code: "BM", name: "Board Meeting", description: "Meetings of the Board of Directors.", trackingMode: "NUMBERING_ONLY", recordKind: "MEETING" },
+  { code: "BD", name: "Board Decision", description: "Decisions of the Board, with their actions.", trackingMode: "TRACKING", recordKind: "DECISION" },
   { code: "EA", name: "Employment Authorisation", description: "Proposals to employ, appoint, renew or amend.", trackingMode: "TRACKING" },
   { code: "PA", name: "Procurement Approval", description: "Procurement approvals.", trackingMode: "TRACKING" },
   { code: "PP", name: "Project Proposal", description: "Project proposals.", trackingMode: "TRACKING" },
@@ -424,6 +435,8 @@ export type GenerateInput = {
   tags?: string[];
   /** Link the new reference to this record straight away (from a module card). */
   link?: { targetType: string; targetId: string } | null;
+  /** Correspondence, meeting or decision details, saved with the record (R3). */
+  details?: import("@/src/modules/registry/services/registry-governance").KindDetails | null;
 };
 
 export type FieldErrors = Partial<Record<keyof GenerateInput | keyof RegisterInput, string>>;
@@ -511,3 +524,79 @@ export function coerceLinkRelation(value: unknown): LinkRelation {
 }
 /** Approval statuses that satisfy the payroll check. */
 export const APPROVED_STATUSES = ["APPROVED", "APPROVED_WITH_CONDITIONS"] as const;
+
+// ---------------------------------------------------------------------------
+// R3: record kinds, correspondence, meetings, decisions and actions
+// ---------------------------------------------------------------------------
+
+function pick<T extends string>(list: readonly T[], value: unknown, fallback: T): T {
+  return (list as readonly unknown[]).includes(value) ? (value as T) : fallback;
+}
+
+export const RECORD_KINDS = ["GENERAL", "CORRESPONDENCE", "MEETING", "DECISION", "SUBMISSION"] as const;
+export type RecordKind = (typeof RECORD_KINDS)[number];
+export const RECORD_KIND_LABELS: Record<RecordKind, { label: string; hint: string }> = {
+  GENERAL: { label: "General", hint: "A reference with its subject and description." },
+  CORRESPONDENCE: { label: "Correspondence", hint: "Letters and e-mails in or out: who from or to, and when a reply is due." },
+  MEETING: { label: "Meeting", hint: "A Board, committee or council meeting. Its decisions are listed on it." },
+  DECISION: { label: "Decision", hint: "A decision taken at a meeting, with its outcome and the actions it gives rise to." },
+  SUBMISSION: { label: "Submission", hint: "A paper put to a meeting for a decision." },
+};
+export const coerceRecordKind = (value: unknown): RecordKind => pick(RECORD_KINDS, value, "GENERAL");
+
+export const CORRESPONDENCE_DIRECTIONS = ["INCOMING", "OUTGOING", "INTERNAL"] as const;
+export type CorrespondenceDirection = (typeof CORRESPONDENCE_DIRECTIONS)[number];
+export const CORRESPONDENCE_DIRECTION_LABELS: Record<CorrespondenceDirection, string> = {
+  INCOMING: "Incoming",
+  OUTGOING: "Outgoing",
+  INTERNAL: "Internal",
+};
+export const coerceDirection = (value: unknown): CorrespondenceDirection | null =>
+  (CORRESPONDENCE_DIRECTIONS as readonly unknown[]).includes(value) ? (value as CorrespondenceDirection) : null;
+
+export const CORRESPONDENCE_CHANNELS = ["LETTER", "EMAIL", "HAND", "COURIER", "PORTAL", "OTHER"] as const;
+export type CorrespondenceChannel = (typeof CORRESPONDENCE_CHANNELS)[number];
+export const CORRESPONDENCE_CHANNEL_LABELS: Record<CorrespondenceChannel, string> = {
+  LETTER: "Letter (post)",
+  EMAIL: "E-mail",
+  HAND: "By hand",
+  COURIER: "Courier",
+  PORTAL: "Online portal",
+  OTHER: "Other",
+};
+export const coerceChannel = (value: unknown): CorrespondenceChannel => pick(CORRESPONDENCE_CHANNELS, value, "LETTER");
+
+export const MEETING_STATUSES = ["SCHEDULED", "HELD", "POSTPONED", "CANCELLED"] as const;
+export type MeetingStatus = (typeof MEETING_STATUSES)[number];
+export const MEETING_STATUS_LABELS: Record<MeetingStatus, string> = {
+  SCHEDULED: "Scheduled",
+  HELD: "Held",
+  POSTPONED: "Postponed",
+  CANCELLED: "Cancelled",
+};
+export const coerceMeetingStatus = (value: unknown): MeetingStatus => pick(MEETING_STATUSES, value, "SCHEDULED");
+
+export const DECISION_CLASSIFICATIONS = ["FOR_APPROVAL", "FOR_NOTING", "FOR_INFORMATION", "FOR_DISCUSSION"] as const;
+export type DecisionClassification = (typeof DECISION_CLASSIFICATIONS)[number];
+export const DECISION_CLASSIFICATION_LABELS: Record<DecisionClassification, string> = {
+  FOR_APPROVAL: "For approval",
+  FOR_NOTING: "For noting",
+  FOR_INFORMATION: "For information",
+  FOR_DISCUSSION: "For discussion",
+};
+export const coerceClassification = (value: unknown): DecisionClassification => pick(DECISION_CLASSIFICATIONS, value, "FOR_APPROVAL");
+
+export const ACTION_STATUSES = ["OPEN", "IN_PROGRESS", "DONE", "CANCELLED"] as const;
+export type ActionStatus = (typeof ACTION_STATUSES)[number];
+export const ACTION_STATUS_LABELS: Record<ActionStatus, string> = {
+  OPEN: "Not started",
+  IN_PROGRESS: "In progress",
+  DONE: "Done",
+  CANCELLED: "Cancelled",
+};
+export const coerceActionStatus = (value: unknown): ActionStatus => pick(ACTION_STATUSES, value, "OPEN");
+/** Actions still to do (shown as overdue once past their due date). */
+export const LIVE_ACTION_STATUSES: readonly ActionStatus[] = ["OPEN", "IN_PROGRESS"];
+
+export const TITLE_MAX = 200;
+export const PARTY_MAX = 200;

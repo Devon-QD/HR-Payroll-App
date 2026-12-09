@@ -248,6 +248,7 @@ export async function getRegisterLookups(organizationId: string) {
         defaultCategoryId: true,
         issuingDepartmentIds: true,
         issuerMode: true,
+        recordKind: true,
       },
     }),
     prisma.department.findMany({
@@ -286,6 +287,8 @@ export type GenerateSetup = Awaited<ReturnType<typeof getRegisterLookups>> & {
   scopeByTypeId: Record<string, string>;
   /** Types whose current format uses {PROJECT} (the form asks for a project code). */
   projectByTypeId: Record<string, boolean>;
+  /** What each type's records are (R3): GENERAL, CORRESPONDENCE, MEETING, DECISION or SUBMISSION. */
+  kindByTypeId: Record<string, string>;
 };
 
 export async function getGenerateSetup(viewer: RegistryViewer): Promise<GenerateSetup> {
@@ -302,6 +305,7 @@ export async function getGenerateSetup(viewer: RegistryViewer): Promise<Generate
     scopeByTypeId: Object.fromEntries(
       lookups.types.map((type) => [type.id, type.sequenceId ? scopeBySequence.get(type.sequenceId) ?? "ORGANISATION" : "ORGANISATION"]),
     ),
+    kindByTypeId: Object.fromEntries(lookups.types.map((type) => [type.id, type.recordKind ?? "GENERAL"])),
     projectByTypeId: Object.fromEntries(
       lookups.types.map((type) => [type.id, type.sequenceId ? projectBySequence.get(type.sequenceId) ?? false : false]),
     ),
@@ -385,7 +389,7 @@ export async function previewNextReference(
 
 const recordInclude = {
   referenceType: {
-    select: { id: true, name: true, code: true, trackingMode: true, sequenceId: true, descriptionRequired: true },
+    select: { id: true, name: true, code: true, trackingMode: true, sequenceId: true, descriptionRequired: true, recordKind: true },
   },
   department: { select: { id: true, name: true, code: true } },
   destination: { select: { id: true, name: true } },

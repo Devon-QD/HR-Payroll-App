@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { writeKindDetails } from "@/src/modules/registry/services/registry-governance";
 import { notifyLegalHoldChange } from "@/src/modules/registry/services/registry-notifications";
 import { countLiveLinks } from "@/src/modules/registry/services/registry-links";
 import { prisma } from "@/lib/prisma";
@@ -193,7 +194,7 @@ export async function registerReference(
   const organizationId = viewer.organizationId;
   const type = await prisma.registryReferenceType.findFirst({
     where: { id: input.referenceTypeId, organizationId },
-    select: { id: true, code: true, name: true, isActive: true, issuingDepartmentIds: true, descriptionRequired: true, issuerMode: true, defaultDestinationId: true },
+    select: { id: true, code: true, name: true, isActive: true, issuingDepartmentIds: true, descriptionRequired: true, issuerMode: true, defaultDestinationId: true, recordKind: true },
   });
   const fieldErrors: FieldErrors = validateGenerateInput(input, { descriptionRequired: false });
   if (!type) fieldErrors.referenceTypeId = "Choose a reference type.";
@@ -212,6 +213,9 @@ export async function registerReference(
   }
   if (!canRegisterType(viewer, type)) {
     return { status: "error", message: `You are not authorised to register ${type.name} references.` };
+  }
+  if (input.details && input.details.kind !== type.recordKind) {
+    return { status: "error", message: `These details do not fit a ${type.name} reference.` };
   }
 
   const reference = input.referenceNumber.trim().replace(/\s+/g, " ");
@@ -255,6 +259,7 @@ export async function registerReference(
         },
         select: { id: true },
       });
+      if (input.details) await writeKindDetails(tx, viewer, record.id, input.details);
       await activity(tx, viewer, record.id, "REGISTERED", {
         message: `${reference} registered as ${type.name} (${REFERENCE_SOURCE_LABELS[input.source].toLowerCase()}).`,
         newValue: reference,

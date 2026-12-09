@@ -38,6 +38,9 @@ import {
   CONFIDENTIALITY_LEVELS,
   ISSUER_MODES,
   ISSUER_MODE_LABELS,
+  RECORD_KINDS,
+  RECORD_KIND_LABELS,
+  coerceRecordKind,
   TRACKING_MODES,
   TRACKING_MODE_HINTS,
   TRACKING_MODE_LABELS,
@@ -55,6 +58,7 @@ export type TypeSetupValues = {
   code: string;
   description: string;
   trackingMode: string;
+  recordKind: string;
   issuerMode: string;
   descriptionRequired: boolean;
   defaultConfidentiality: string;
@@ -161,6 +165,7 @@ export function TypeSetupForm({
   const editing = Boolean(values.id && numbering.sequenceId);
   const [showMore, setShowMore] = useState(false);
   const [mode2, setMode2] = useState(values.trackingMode || "NUMBERING_ONLY");
+  const [recordKind, setRecordKind] = useState(coerceRecordKind(values.recordKind));
   const [issuer, setIssuer] = useState(values.issuerMode === "EXTERNAL" ? "EXTERNAL" : "INTERNAL");
   const set = <K extends keyof SimpleFormat>(key: K, value: SimpleFormat[K]) => setFormat((current) => ({ ...current, [key]: value }));
   const errorFor = (field: string) => (state.status === "error" && state.field === field ? state.message : null);
@@ -224,6 +229,22 @@ export function TypeSetupForm({
               className={AREA}
               placeholder="e.g. Notes submitted to the Board of Directors for a decision"
             />
+          </label>
+          <label className={`${LABEL} sm:col-span-2`}>
+            What these references are
+            <select
+              name="recordKind"
+              value={recordKind}
+              onChange={(event) => setRecordKind(coerceRecordKind(event.target.value))}
+              className={`${CONTROL} max-w-md`}
+            >
+              {RECORD_KINDS.map((kind) => (
+                <option key={kind} value={kind}>
+                  {RECORD_KIND_LABELS[kind].label}
+                </option>
+              ))}
+            </select>
+            <span className={HINT}>{RECORD_KIND_LABELS[recordKind].hint}</span>
           </label>
           <div className="sm:col-span-2">
             <Choice

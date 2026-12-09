@@ -24,6 +24,7 @@ import {
 } from "@/src/modules/registry/components/record-lifecycle-actions";
 import { getRegistryRecord } from "@/src/modules/registry/data/get-registry";
 import { canEditRecord, canUseLinkTarget, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { RecordGovernanceCards } from "@/src/modules/registry/components/record-governance-cards";
 import { RelatedRecordsPanel } from "@/src/modules/registry/components/registry-links-ui";
 import { listRecordLinks } from "@/src/modules/registry/services/registry-links";
 import {
@@ -388,6 +389,16 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
               }))}
             />
           </CalmCard>
+
+          {!deleted ? (
+            <RecordGovernanceCards
+              viewer={viewer}
+              recordId={record.id}
+              recordKind={record.referenceType.recordKind}
+              editable={editable}
+              legalHold={record.legalHold}
+            />
+          ) : null}
 
           <CalmCard icon={Link2} title="Related records">
             <RelatedRecordsPanel

@@ -696,6 +696,10 @@ model Organization {
   registryRecordActivities    RegistryRecordActivity[]
   registryRecordAttachments   RegistryRecordAttachment[]
   registryLinks               RegistryLink[]
+  registryCorrespondence      RegistryCorrespondence[]
+  registryMeetings            RegistryMeeting[]
+  registryDecisions           RegistryDecision[]
+  registryActions             RegistryAction[]
 
   leaveTypes            LeaveType[]
   leaveEntitlementRules LeaveEntitlementRule[]
@@ -7615,6 +7619,8 @@ model RegistryReferenceType {
   /// INTERNAL: this organisation issues the numbers (generated or manual).
   /// EXTERNAL: issued by an authority; only registered here, never generated.
   issuerMode             String   @default("INTERNAL")
+  /// GENERAL | CORRESPONDENCE | MEETING | DECISION | SUBMISSION — which details its records carry (R3).
+  recordKind             String   @default("GENERAL")
   descriptionRequired    Boolean  @default(true)
   /// NORMAL | CONFIDENTIAL | RESTRICTED
   defaultConfidentiality String   @default("NORMAL")
@@ -7774,6 +7780,13 @@ model RegistryRecord {
   activities    RegistryRecordActivity[]
   attachments   RegistryRecordAttachment[]
   links         RegistryLink[]
+  correspondence      RegistryCorrespondence?  @relation("CorrespondenceRecord")
+  responsesTo         RegistryCorrespondence[] @relation("CorrespondenceResponse")
+  meeting             RegistryMeeting?
+  decision            RegistryDecision?        @relation("DecisionRecord")
+  meetingDecisions    RegistryDecision[]       @relation("DecisionMeeting")
+  submissionDecisions RegistryDecision[]       @relation("DecisionSubmission")
+  actions             RegistryAction[]
   issuingAuthority RegistryDestination?   @relation("RegistryRecordIssuingAuthority", fields: [issuingAuthorityId], references: [id], onDelete: Restrict)
   location      Location?                @relation("RegistryRecordLocation", fields: [locationId], references: [id], onDelete: Restrict)
   businessUnit  BusinessUnit?            @relation("RegistryRecordBusinessUnit", fields: [businessUnitId], references: [id], onDelete: Restrict)
@@ -7797,6 +7810,124 @@ model RegistryRecord {
 /// A link from a reference to another record (an employee, contract,
 /// asset, department, pay run, recurring pay item or another reference).
 /// Removing a link keeps the row (removedAt) for the audit trail.
+/// A link from a reference to another record (an employee, contract,
+/// asset, department, pay run, recurring pay item or another reference).
+/// Removing a link keeps the row (removedAt) for the audit trail.
+/// Correspondence details of a register record (R3): incoming, outgoing or
+/// internal letters, with an optional response due date.
+model RegistryCorrespondence {
+  recordId                String    @id
+  organizationId          String
+  /// INCOMING | OUTGOING | INTERNAL
+  direction               String
+  /// LETTER | EMAIL | HAND | COURIER | PORTAL | OTHER
+  channel                 String    @default("LETTER")
+  counterpartName         String?
+  counterpartOrganisation String?
+  theirReference          String?
+  theirDate               DateTime? @db.Date
+  /// Received (incoming) or sent (outgoing / internal) on.
+  transmittedOn           DateTime? @db.Date
+  responseRequired        Boolean   @default(false)
+  responseDueDate         DateTime? @db.Date
+  respondedAt             DateTime?
+  responseRecordId        String?
+  assignedToUserId        String?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+  record         RegistryRecord  @relation("CorrespondenceRecord", fields: [recordId], references: [id], onDelete: Cascade)
+  responseRecord RegistryRecord? @relation("CorrespondenceResponse", fields: [responseRecordId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, direction, transmittedOn])
+  @@index([organizationId, responseRequired, respondedAt, responseDueDate])
+  @@index([assignedToUserId])
+  @@map("registry_correspondence")
+  @@schema("core")
+}
+
+/// Meeting details of a register record (R3). Decisions point at it.
+model RegistryMeeting {
+  recordId           String    @id
+  organizationId     String
+  /// Board, committee or council that meets.
+  bodyName           String
+  meetingNumber      String?
+  meetingDate        DateTime  @db.Date
+  location           String?
+  /// SCHEDULED | HELD | POSTPONED | CANCELLED
+  status             String    @default("SCHEDULED")
+  minutesConfirmedOn DateTime? @db.Date
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  organization Organization   @relation(fields: [organizationId], references: [id])
+  record       RegistryRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, meetingDate])
+  @@map("registry_meetings")
+  @@schema("core")
+}
+
+/// Decision details of a register record (R3): which meeting took it and on
+/// which submission. Outcome, conditions and dates stay on the record.
+model RegistryDecision {
+  recordId           String   @id
+  organizationId     String
+  meetingRecordId    String?
+  submissionRecordId String?
+  /// FOR_APPROVAL | FOR_NOTING | FOR_INFORMATION | FOR_DISCUSSION
+  classification     String   @default("FOR_APPROVAL")
+  agendaOrder        Int?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  organization Organization    @relation(fields: [organizationId], references: [id])
+  record       RegistryRecord  @relation("DecisionRecord", fields: [recordId], references: [id], onDelete: Cascade)
+  meeting      RegistryRecord? @relation("DecisionMeeting", fields: [meetingRecordId], references: [id], onDelete: SetNull)
+  submission   RegistryRecord? @relation("DecisionSubmission", fields: [submissionRecordId], references: [id], onDelete: SetNull)
+
+  @@index([meetingRecordId])
+  @@index([submissionRecordId])
+  @@map("registry_decisions")
+  @@schema("core")
+}
+
+/// An action arising from a reference (usually a decision), with an owner,
+/// a due date and progress (R3).
+model RegistryAction {
+  id                String    @id @default(cuid())
+  organizationId    String
+  recordId          String
+  title             String
+  details           String?
+  ownerUserId       String?
+  ownerDepartmentId String?
+  dueDate           DateTime? @db.Date
+  /// OPEN | IN_PROGRESS | DONE | CANCELLED
+  status            String    @default("OPEN")
+  progress          Int       @default(0)
+  progressNote      String?
+  evidenceNote      String?
+  completedAt       DateTime?
+  completedByUserId String?
+  cancelReason      String?
+  lastReminderOn    DateTime? @db.Date
+  createdByUserId   String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  organization Organization   @relation(fields: [organizationId], references: [id])
+  record       RegistryRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status, dueDate])
+  @@index([recordId])
+  @@index([ownerUserId, status])
+  @@map("registry_actions")
+  @@schema("core")
+}
+
 model RegistryLink {
   id              String    @id @default(cuid())
   organizationId  String

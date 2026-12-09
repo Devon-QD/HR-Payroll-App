@@ -1,4 +1,5 @@
 "use server";
+import { coerceRecordKind } from "@/src/modules/registry/lib/registry-rules";
 
 import { coerceNormalization, normalizeReference } from "@/src/modules/numbering/lib/reference-normalize";
 import { coerceAuthorityKind } from "@/src/modules/registry/lib/registry-rules";
@@ -438,6 +439,7 @@ export async function setupReferenceTypeAction(_previous: TypeSetupState, formDa
         description: text(formData, "description") || null,
         numbering,
         trackingMode: coerceTrackingMode(text(formData, "trackingMode")),
+        recordKind: coerceRecordKind(text(formData, "recordKind")),
         issuerMode: coerceIssuerMode(text(formData, "issuerMode")),
         descriptionRequired: formData.get("descriptionRequired") === "on",
         defaultConfidentiality: coerceConfidentiality(text(formData, "defaultConfidentiality")),

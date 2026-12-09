@@ -13,6 +13,7 @@ import {
   previewReferenceAction,
   type GenerateState,
 } from "@/src/modules/registry/actions/registry-actions";
+import { KIND_CARD_TITLES, KindFields, type KindFieldOptions, type KindFieldValues } from "@/src/modules/registry/components/registry-kind-fields";
 import { CopyReferenceButton } from "@/src/modules/registry/components/copy-reference";
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import { AREA, CONTROL, ERROR, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
@@ -51,6 +52,11 @@ type FormProps = {
   scopeByTypeId: Record<string, string>;
   /** Types whose format uses {PROJECT}. */
   projectByTypeId?: Record<string, boolean>;
+  /** What each type's records are (R3). */
+  kindByTypeId?: Record<string, string>;
+  kindOptions?: KindFieldOptions;
+  /** Starting values for the kind details (e.g. the meeting when adding a decision from it). */
+  kindDefaults?: KindFieldValues;
   initialTypeId: string | null;
   viewerDepartmentId: string | null;
   /** Opened from a module page: the new reference is linked to this record. */
@@ -86,6 +92,9 @@ function GenerateRound({
   businessUnits,
   scopeByTypeId,
   projectByTypeId = {},
+  kindByTypeId = {},
+  kindOptions = { people: [], meetings: [], submissions: [] },
+  kindDefaults = {},
   initialTypeId,
   viewerDepartmentId,
   link = null,
@@ -119,6 +128,7 @@ function GenerateRound({
   }, [typeId, departmentId, locationId, businessUnitId, projectCode, state.reference]);
   const scope = scopeByTypeId[typeId] ?? "ORGANISATION";
   const needsProject = scope === "PROJECT" || Boolean(projectByTypeId[typeId]);
+  const kind = kindByTypeId[typeId] ?? "GENERAL";
   const preview = typeId ? loadedPreview : null;
 
   if (state.status === "issued" && state.reference && state.recordId) {
@@ -170,7 +180,7 @@ function GenerateRound({
     );
   }
 
-  const errors = state.status === "invalid" ? state.fieldErrors ?? {} : {};
+  const errors: Record<string, string | undefined> = state.status === "invalid" ? state.fieldErrors ?? {} : {};
 
   if (types.length === 0) {
     return (
@@ -325,6 +335,13 @@ function GenerateRound({
           </aside>
         </div>
       </CalmCard>
+
+      <input type="hidden" name="recordKind" value={kind} />
+      {KIND_CARD_TITLES[kind] ? (
+        <CalmCard title={KIND_CARD_TITLES[kind]}>
+          <KindFields key={typeId} kind={kind} values={kindDefaults} errors={errors} options={kindOptions} />
+        </CalmCard>
+      ) : null}
 
       <div>
         <button

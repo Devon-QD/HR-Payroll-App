@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import { todayUtc } from "@/src/modules/registry/services/registry-governance";
 import { REGISTRY_MODULE_KEY } from "@/src/modules/registry/services/registry-service";
 
 /** Days before a reservation ends that its holder is reminded. */
@@ -81,4 +82,109 @@ export async function notifyLegalHoldChange(recordId: string, hold: boolean, byU
   } catch (error) {
     console.error("Legal hold notice failed", error instanceof Error ? error.name : "unknown");
   }
+}
+
+const DAY_MS = 86_400_000;
+/** Days before an action or reply is due that the owner is first reminded. */
+export const DUE_SOON_DAYS = 2;
+/** Days between repeat reminders for an overdue action. */
+export const ACTION_REPEAT_DAYS = 7;
+
+function dayOf(now: Date): Date {
+  return todayUtc(now);
+}
+
+/**
+ * Daily job: reminds action owners DUE_SOON_DAYS before the due date, then
+ * every ACTION_REPEAT_DAYS while it stays overdue (tracked in lastReminderOn).
+ * Actions owned only by a department have nobody to remind.
+ */
+export async function notifyDueActions(now: Date = new Date()): Promise<{ reminded: number }> {
+  const today = dayOf(now);
+  const horizon = new Date(today.getTime() + DUE_SOON_DAYS * DAY_MS);
+  const repeatBefore = new Date(today.getTime() - (ACTION_REPEAT_DAYS - 1) * DAY_MS);
+  const due = await prisma.registryAction.findMany({
+    where: {
+      status: { in: ["OPEN", "IN_PROGRESS"] },
+      ownerUserId: { not: null },
+      dueDate: { lte: horizon },
+      OR: [{ lastReminderOn: null }, { lastReminderOn: { lt: repeatBefore } }],
+      record: { deletedAt: null },
+    },
+    select: { id: true, title: true, dueDate: true, ownerUserId: true, record: { select: { id: true, referenceNumber: true } } },
+    take: 500,
+  });
+  let reminded = 0;
+  for (const action of due) {
+    const userId = await activeUser(action.ownerUserId);
+    if (userId && action.dueDate) {
+      const overdue = action.dueDate < today;
+      const reference = action.record.referenceNumber ?? "a draft reference";
+      await createSystemNotification({
+        title: overdue ? `Overdue: ${action.title}` : `Due ${formatDisplayDate(action.dueDate)}: ${action.title}`,
+        message: overdue
+          ? `This action on ${reference} was due ${formatDisplayDate(action.dueDate)}. Update its progress or mark it done.`
+          : `This action on ${reference} is due ${formatDisplayDate(action.dueDate)}.`,
+        moduleKey: REGISTRY_MODULE_KEY,
+        actionUrl: `/registry/${action.record.id}`,
+        relatedType: "RegistryAction",
+        relatedId: action.id,
+        recipients: [{ userId }],
+      });
+      reminded += 1;
+    }
+    // Recorded even with nobody to tell, so the row is not re-read every day.
+    await prisma.registryAction.update({ where: { id: action.id }, data: { lastReminderOn: today } });
+  }
+  return { reminded };
+}
+
+const REPLY_SOON = "RegistryReplyDueReminder";
+const REPLY_OVERDUE = "RegistryReplyOverdueReminder";
+
+/**
+ * Daily job: tells whoever handles a letter (or its creator) that a reply is
+ * due soon, and once more when it is overdue.
+ */
+export async function notifyRepliesDue(now: Date = new Date()): Promise<{ reminded: number }> {
+  const today = dayOf(now);
+  const horizon = new Date(today.getTime() + DUE_SOON_DAYS * DAY_MS);
+  const rows = await prisma.registryCorrespondence.findMany({
+    where: { responseRequired: true, respondedAt: null, responseDueDate: { lte: horizon }, record: { deletedAt: null } },
+    select: {
+      recordId: true,
+      responseDueDate: true,
+      assignedToUserId: true,
+      counterpartName: true,
+      record: { select: { referenceNumber: true, subject: true, createdByUserId: true } },
+    },
+    take: 500,
+  });
+  if (rows.length === 0) return { reminded: 0 };
+  const sent = await prisma.notification.findMany({
+    where: { relatedType: { in: [REPLY_SOON, REPLY_OVERDUE] }, relatedId: { in: rows.map((row) => row.recordId) } },
+    select: { relatedType: true, relatedId: true },
+  });
+  const done = new Set(sent.map((row) => `${row.relatedType}:${row.relatedId}`));
+  let reminded = 0;
+  for (const row of rows) {
+    if (!row.responseDueDate) continue;
+    const overdue = row.responseDueDate < today;
+    const kind = overdue ? REPLY_OVERDUE : REPLY_SOON;
+    if (done.has(`${kind}:${row.recordId}`)) continue;
+    const userId = (await activeUser(row.assignedToUserId)) ?? (await activeUser(row.record.createdByUserId));
+    if (!userId) continue;
+    const reference = row.record.referenceNumber ?? "A draft reference";
+    await createSystemNotification({
+      title: overdue ? `Reply overdue: ${reference}` : `Reply due ${formatDisplayDate(row.responseDueDate)}: ${reference}`,
+      message: `"${row.record.subject}"${row.counterpartName ? ` (${row.counterpartName})` : ""} needs a reply by ${formatDisplayDate(row.responseDueDate)}. Record the reply on the reference once it is sent.`,
+      moduleKey: REGISTRY_MODULE_KEY,
+      actionUrl: `/registry/${row.recordId}`,
+      relatedType: kind,
+      relatedId: row.recordId,
+      recipients: [{ userId }],
+    });
+    reminded += 1;
+  }
+  return { reminded };
 }

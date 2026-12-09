@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import type { RecordKind } from "@/src/modules/registry/lib/registry-rules";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { isUniqueConstraintError } from "@/src/lib/db-concurrency";
@@ -56,6 +57,7 @@ export type TypeSetupInput = {
   description: string | null;
   numbering: TypeNumbering;
   trackingMode: TrackingMode;
+  recordKind?: RecordKind;
   /** EXTERNAL: numbers come from another authority and are registered, never generated. */
   issuerMode?: "INTERNAL" | "EXTERNAL";
   descriptionRequired: boolean;
@@ -222,6 +224,7 @@ export async function setupReferenceType(
     code: input.code,
     description: input.description,
     trackingMode: input.trackingMode,
+    recordKind: input.recordKind ?? "GENERAL",
     issuerMode: input.issuerMode ?? "INTERNAL",
     descriptionRequired: input.descriptionRequired,
     defaultConfidentiality: input.defaultConfidentiality,

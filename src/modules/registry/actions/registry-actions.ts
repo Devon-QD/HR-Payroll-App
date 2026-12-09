@@ -6,6 +6,7 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getRegistryViewer, hasWorkspaceAccess, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { previewNextReference, type ReferencePreview } from "@/src/modules/registry/data/get-registry";
 import { coerceConfidentiality, coerceLinkTarget, parseTags, type FieldErrors } from "@/src/modules/registry/lib/registry-rules";
+import { parseKindDetails } from "@/src/modules/registry/services/registry-governance";
 import { normaliseProjectCode } from "@/src/modules/numbering/lib/numbering-format";
 import {
   RegistryError,
@@ -66,6 +67,10 @@ export async function generateReferenceAction(_previous: GenerateState, formData
       fieldErrors: { projectCode: "Enter a project code of up to 20 capital letters, digits or hyphens." },
     };
   }
+  const kindDetails = parseKindDetails(text(formData, "recordKind"), (key) => text(formData, key));
+  if (Object.keys(kindDetails.errors).length > 0) {
+    return { status: "invalid", message: "Check the highlighted fields.", fieldErrors: kindDetails.errors as FieldErrors };
+  }
   const linkType = coerceLinkTarget(text(formData, "linkTargetType"));
   const linkId = text(formData, "linkTargetId").trim();
   const link = linkType && linkId ? { targetType: linkType, targetId: linkId } : null;
@@ -88,6 +93,7 @@ export async function generateReferenceAction(_previous: GenerateState, formData
       projectCode,
       tags: parseTags(text(formData, "tags")),
       link,
+      details: kindDetails.details,
     },
     await getAuditRequestMetadata(formData),
   );

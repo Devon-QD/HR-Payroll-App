@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RegistryLink
- * A link from a reference to another record (an employee, contract,
- * asset, department, pay run, recurring pay item or another reference).
- * Removing a link keeps the row (removedAt) for the audit trail.
+ * 
  */
 export type RegistryLinkModel = runtime.Types.Result.DefaultSelection<Prisma.$RegistryLinkPayload>
 

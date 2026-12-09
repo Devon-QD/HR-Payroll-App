@@ -38,7 +38,7 @@ import { autoCloseResolvedTickets } from "@/src/modules/communication/helpdesk/s
 import { takeMonthlyAssetSnapshots } from "@/src/modules/assets/services/asset-count-snapshot";
 import { runSystemHealthCheck } from "@/src/modules/admin/services/system-health";
 import { lapseExpiredReservations } from "@/src/modules/registry/services/registry-lifecycle-service";
-import { notifyEndingReservations } from "@/src/modules/registry/services/registry-notifications";
+import { notifyDueActions, notifyEndingReservations, notifyRepliesDue } from "@/src/modules/registry/services/registry-notifications";
 
 export type ScheduledJobResult = {
   job: string;
@@ -72,6 +72,14 @@ const jobs: ScheduledJob[] = [
   {
     name: "registry-reservation-reminders",
     run: () => notifyEndingReservations(),
+  },
+  {
+    name: "registry-action-reminders",
+    run: () => notifyDueActions(),
+  },
+  {
+    name: "registry-reply-reminders",
+    run: () => notifyRepliesDue(),
   },
   {
     name: "expire-ended-employment-contracts",

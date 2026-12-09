@@ -42,10 +42,10 @@ export type LinkRowView = {
   canUnlink: boolean;
 };
 
-type Hit = { id: string; label: string; secondary: string | null };
+export type Hit = { id: string; label: string; secondary: string | null };
 
 /** Debounced search; results are dropped if the query changed meanwhile. */
-function useSearch(run: (query: string) => Promise<Hit[]>, query: string, key: string) {
+export function useSearch(run: (query: string) => Promise<Hit[]>, query: string, key: string) {
   const [result, setResult] = useState<{ for: string; hits: Hit[] }>({ for: "", hits: [] });
   const wanted = query.trim().length < 2 ? "" : `${key}\u0000${query}`;
   useEffect(() => {
@@ -87,7 +87,7 @@ function RelationAndNote() {
   );
 }
 
-function HitList({ hits, chosen, onChoose, busy, empty }: { hits: Hit[]; chosen: string; onChoose: (id: string) => void; busy: boolean; empty: string }) {
+export function HitList({ hits, chosen, onChoose, busy, empty }: { hits: Hit[]; chosen: string; onChoose: (id: string) => void; busy: boolean; empty: string }) {
   if (busy && hits.length === 0) return <p className="text-sm text-muted-foreground">Searching…</p>;
   if (hits.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
   return (
