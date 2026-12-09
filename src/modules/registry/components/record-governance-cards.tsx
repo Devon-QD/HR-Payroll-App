@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { CalendarDays, ClipboardCheck, Gavel, ListChecks, Mail, Plus, ScrollText } from "lucide-react";
+import { RecordFunds } from "@/src/modules/registry/components/record-funds";
+import { getFunds } from "@/src/modules/registry/services/registry-finance";
+import { templatesFor } from "@/src/modules/registry/services/registry-templates";
+import { CalendarDays, ClipboardCheck, Gavel, ListChecks, Mail, Plus, ScrollText, Wallet, FileText } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -77,6 +80,30 @@ export async function RecordGovernanceCards({
       : [],
   ]);
   const actions = await toActionViews(viewer.organizationId, governance.actions);
+  const [funds, record] = await Promise.all([
+    getFunds(prisma, viewer.organizationId, recordId, viewer),
+    prisma.registryRecord.findFirst({ where: { id: recordId, organizationId: viewer.organizationId }, select: { referenceTypeId: true } }),
+  ]);
+  const documents = record ? await templatesFor(viewer.organizationId, record.referenceTypeId) : [];
+  const documentsCard =
+    documents.length > 0 ? (
+      <CalmCard icon={FileText} title="Documents">
+        <ul className="space-y-1 text-sm" data-testid="record-documents">
+          {documents.map((row) => (
+            <li key={row.id}>
+              <Link href={`/registry/${recordId}/document/${row.id}`} className="text-primary underline">
+                {row.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </CalmCard>
+    ) : null;
+  const fundsCard = funds ? (
+    <CalmCard icon={Wallet} title="Funds">
+      <RecordFunds recordId={recordId} funds={funds} canChange={canChange} />
+    </CalmCard>
+  ) : null;
   const options = {
     people,
     meetings: meetings.map((row) => ({ id: row.id, name: row.label })),
@@ -280,6 +307,8 @@ export async function RecordGovernanceCards({
   return (
     <>
       {details}
+      {fundsCard}
+      {documentsCard}
       {actionsOn ? (
         <CalmCard icon={ListChecks} title="Actions">
           <RecordActionsPanel

@@ -1037,6 +1037,20 @@ export type RegistryRecord = Prisma.RegistryRecordModel
  */
 export type RegistryImportBatch = Prisma.RegistryImportBatchModel
 /**
+ * Model RegistryExpenditure
+ * Money spent under an approved ceiling (R4c): recorded by hand, or
+ * reconciled against a payment in finance. Optionally against one of the
+ * requisitions the authority covers, which then stops counting as an
+ * outstanding commitment for the part spent. Removal keeps the row.
+ */
+export type RegistryExpenditure = Prisma.RegistryExpenditureModel
+/**
+ * Model RegistryDocumentTemplate
+ * A printable document filled from a reference (R4c): memo, letter,
+ * requisition form… Placeholders like {{reference}} are filled at print time.
+ */
+export type RegistryDocumentTemplate = Prisma.RegistryDocumentTemplateModel
+/**
  * Model RegistrySavedView
  * A register view a person saved (R4b): filters, sort and columns, kept as
  * the register's query string. Shared views are offered to everyone who can

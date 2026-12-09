@@ -42,7 +42,7 @@ export async function undoImportBlockers(db: Db, organizationId: string, batchId
   });
   const ids = records.map((row) => row.id);
   if (ids.length === 0) return [];
-  const [attachments, links, actions, supersedes, correspondence, meetings, decisions, requisitions] = await Promise.all([
+  const [attachments, links, actions, supersedes, correspondence, meetings, decisions, requisitions, spending] = await Promise.all([
     db.registryRecordAttachment.count({ where: { organizationId, recordId: { in: ids } } }),
     db.registryLink.count({
       where: { organizationId, removedAt: null, OR: [{ recordId: { in: ids } }, { targetType: "REGISTRY_RECORD", targetId: { in: ids } }] },
@@ -55,6 +55,7 @@ export async function undoImportBlockers(db: Db, organizationId: string, batchId
       where: { OR: [{ recordId: { in: ids } }, { meetingRecordId: { in: ids } }, { submissionRecordId: { in: ids } }] },
     }),
     db.registryRequisition.count({ where: { recordId: { in: ids } } }),
+    db.registryExpenditure.count({ where: { organizationId, OR: [{ authorityRecordId: { in: ids } }, { requisitionRecordId: { in: ids } }] } }),
   ]);
   const blockers: string[] = [];
   const changed = records.filter((row) => row.version > 1).length;
@@ -65,6 +66,7 @@ export async function undoImportBlockers(db: Db, organizationId: string, batchId
   if (links) blockers.push(`Imported references have ${plural(links, "link")}.`);
   if (actions) blockers.push(`Imported references have ${plural(actions, "action")}.`);
   if (supersedes || records.some((row) => row.supersededByRecordId)) blockers.push("Imported references are part of a supersession.");
+  if (spending) blockers.push("Spending has been recorded against imported references.");
   if (correspondence + meetings + decisions + requisitions > 0) {
     blockers.push("Imported references now carry correspondence, meeting, decision or requisition details.");
   }

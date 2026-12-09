@@ -647,6 +647,10 @@ export async function permanentRemovalBlockers(
   if (record.supersededByRecordId || record._count.supersedes > 0) {
     blockers.push("It is part of a supersession chain. Use the recycle bin instead.");
   }
+  const spending = await db.registryExpenditure.count({
+    where: { organizationId, OR: [{ authorityRecordId: recordId }, { requisitionRecordId: recordId }] },
+  });
+  if (spending > 0) blockers.push("Spending has been recorded against it. Use the recycle bin instead.");
   const links = await countLiveLinks(db, organizationId, recordId);
   if (links > 0) {
     blockers.push(`It is linked to ${links} other record${links === 1 ? "" : "s"}. Remove the links first, or use the recycle bin.`);

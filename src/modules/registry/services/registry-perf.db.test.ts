@@ -59,7 +59,7 @@ describe.skipIf(!url || process.env.REGISTRY_PERF !== "1")(`Registry at ${ROWS} 
       organizationId: org.id,
       departmentId: null,
       timeZone: "America/Port_of_Spain",
-      settings: { enabled: true, displayName: "Registry", off: [] },
+      settings: { enabled: true, displayName: "Registry", off: [], ceiling: "WARN" as const },
     };
     const all = {
       canGenerate: true, canViewDepartment: false, canViewAll: true, canViewConfidential: true, canEdit: true, canCancel: true,

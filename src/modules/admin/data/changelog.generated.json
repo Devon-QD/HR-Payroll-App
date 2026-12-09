@@ -1,5 +1,103 @@
 [
   {
+    "version": "v0.82.0",
+    "title": "Registry: approved amounts with spending, and document templates",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Funds: approved amounts and what is spent under them"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A reference with an **approved amount** (for example a Board decision or a ministerial approval) now shows a **Funds** card with:",
+                "children": [
+                  {
+                    "text": "the approved amount;",
+                    "children": []
+                  },
+                  {
+                    "text": "what has been spent, split into reconciled and recorded by hand;",
+                    "children": []
+                  },
+                  {
+                    "text": "outstanding commitments;",
+                    "children": []
+                  },
+                  {
+                    "text": "what is still available.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Commitments** are the approved requisitions the reference authorises. Link them with the \"Authorises\" relation. Requisitions still awaiting approval are shown but not counted.",
+                "children": []
+              },
+              {
+                "text": "**Record spending** on the reference: amount, date, what it was for, and optionally the requisition it was spent against and a payment or voucher reference. An entry can be marked **Reconciled** (matched to a payment in finance, which needs the payment reference). Anything else counts as recorded by hand.",
+                "children": []
+              },
+              {
+                "text": "Spending against a requisition uses up that requisition's commitment rather than adding to it, so nothing is counted twice.",
+                "children": []
+              },
+              {
+                "text": "An entry can be removed from the totals with a reason. The entry is kept in the history.",
+                "children": []
+              },
+              {
+                "text": "**When an approved amount would be exceeded**, Settings → Registry decides what happens: **warn** (the default), or **refuse**. This is checked when spending is recorded, and when a requisition gets its final approval. A requisition submitted over the remaining amount shows a note straight away.",
+                "children": []
+              },
+              {
+                "text": "Requisitions the viewer cannot open still count in the totals but show as \"Restricted\".",
+                "children": []
+              },
+              {
+                "text": "References with recorded spending cannot be removed permanently, and an import whose references have spending cannot be undone.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Document templates** (Settings → Registry → Document templates)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Write a memo, letter or form once. Insert fields such as reference, subject, dates, department, responsible officer, the person who raised it and their job title and employee number, the authorising references, the approved and estimated amounts, the requisition total, lines and supplier, and the authorised signatory (the final approver).",
+                "children": []
+              },
+              {
+                "text": "A template can be offered on one reference type or on all of them. Some fields can be required, so the document cannot be printed until they have a value.",
+                "children": []
+              },
+              {
+                "text": "On a reference, **Documents** lists the templates offered for it. Each opens a print-ready page with the organisation logo, to print or save as PDF.",
+                "children": []
+              },
+              {
+                "text": "Authorising references the reader cannot see are left out of the document.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": true
+  },
+  {
     "version": "v0.81.0",
     "title": "Registry: Excel imports you can undo, saved views and columns",
     "sections": [

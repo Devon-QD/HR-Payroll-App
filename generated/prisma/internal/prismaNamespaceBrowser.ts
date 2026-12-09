@@ -233,6 +233,8 @@ export const ModelName = {
   RegistryCategory: 'RegistryCategory',
   RegistryRecord: 'RegistryRecord',
   RegistryImportBatch: 'RegistryImportBatch',
+  RegistryExpenditure: 'RegistryExpenditure',
+  RegistryDocumentTemplate: 'RegistryDocumentTemplate',
   RegistrySavedView: 'RegistrySavedView',
   RegistryCorrespondence: 'RegistryCorrespondence',
   RegistryMeeting: 'RegistryMeeting',
@@ -4101,6 +4103,7 @@ export const RegistryRecordScalarFieldEnum = {
   notes: 'notes',
   createdByUserId: 'createdByUserId',
   importBatchId: 'importBatchId',
+  currency: 'currency',
   archivedAt: 'archivedAt',
   version: 'version',
   createdAt: 'createdAt',
@@ -4124,6 +4127,41 @@ export const RegistryImportBatchScalarFieldEnum = {
 } as const
 
 export type RegistryImportBatchScalarFieldEnum = (typeof RegistryImportBatchScalarFieldEnum)[keyof typeof RegistryImportBatchScalarFieldEnum]
+
+
+export const RegistryExpenditureScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  authorityRecordId: 'authorityRecordId',
+  requisitionRecordId: 'requisitionRecordId',
+  amount: 'amount',
+  spentOn: 'spentOn',
+  description: 'description',
+  paymentReference: 'paymentReference',
+  status: 'status',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt',
+  removedByUserId: 'removedByUserId'
+} as const
+
+export type RegistryExpenditureScalarFieldEnum = (typeof RegistryExpenditureScalarFieldEnum)[keyof typeof RegistryExpenditureScalarFieldEnum]
+
+
+export const RegistryDocumentTemplateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  referenceTypeId: 'referenceTypeId',
+  body: 'body',
+  requiredFields: 'requiredFields',
+  isActive: 'isActive',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistryDocumentTemplateScalarFieldEnum = (typeof RegistryDocumentTemplateScalarFieldEnum)[keyof typeof RegistryDocumentTemplateScalarFieldEnum]
 
 
 export const RegistrySavedViewScalarFieldEnum = {

@@ -703,6 +703,8 @@ model Organization {
   registryRequisitions        RegistryRequisition[]
   registryImportBatches       RegistryImportBatch[]
   registrySavedViews          RegistrySavedView[]
+  registryExpenditures        RegistryExpenditure[]
+  registryDocumentTemplates   RegistryDocumentTemplate[]
   registryApprovalSteps       RegistryApprovalStep[]
 
   leaveTypes            LeaveType[]
@@ -7772,6 +7774,8 @@ model RegistryRecord {
   createdByUserId    String?
   /// The import that brought this record in (R4b), so a whole import can be undone.
   importBatchId      String?
+  /// Currency of estimatedAmount / approvedAmount (R4c); the organisation's when null.
+  currency           String?
   archivedAt         DateTime?
   version            Int       @default(1)
   createdAt          DateTime  @default(now())
@@ -7796,6 +7800,8 @@ model RegistryRecord {
   actions             RegistryAction[]
   requisition         RegistryRequisition?
   approvalSteps       RegistryApprovalStep[]
+  expenditures        RegistryExpenditure[]    @relation("ExpenditureAuthority")
+  requisitionSpend    RegistryExpenditure[]    @relation("ExpenditureRequisition")
   issuingAuthority RegistryDestination?   @relation("RegistryRecordIssuingAuthority", fields: [issuingAuthorityId], references: [id], onDelete: Restrict)
   location      Location?                @relation("RegistryRecordLocation", fields: [locationId], references: [id], onDelete: Restrict)
   businessUnit  BusinessUnit?            @relation("RegistryRecordBusinessUnit", fields: [businessUnitId], references: [id], onDelete: Restrict)
@@ -7837,6 +7843,59 @@ model RegistryImportBatch {
 
   @@index([organizationId, createdAt])
   @@map("registry_import_batches")
+  @@schema("core")
+}
+
+/// Money spent under an approved ceiling (R4c): recorded by hand, or
+/// reconciled against a payment in finance. Optionally against one of the
+/// requisitions the authority covers, which then stops counting as an
+/// outstanding commitment for the part spent. Removal keeps the row.
+model RegistryExpenditure {
+  id                  String    @id @default(cuid())
+  organizationId      String
+  authorityRecordId   String
+  requisitionRecordId String?
+  amount              Decimal   @db.Decimal(14, 2)
+  spentOn             DateTime  @db.Date
+  description         String
+  paymentReference    String?
+  /// RECORDED (entered by hand) | RECONCILED (matched to a finance payment)
+  status              String    @default("RECORDED")
+  createdByUserId     String?
+  createdAt           DateTime  @default(now())
+  removedAt           DateTime?
+  removedByUserId     String?
+
+  organization Organization    @relation(fields: [organizationId], references: [id])
+  authority    RegistryRecord  @relation("ExpenditureAuthority", fields: [authorityRecordId], references: [id], onDelete: Cascade)
+  requisition  RegistryRecord? @relation("ExpenditureRequisition", fields: [requisitionRecordId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, authorityRecordId])
+  @@index([requisitionRecordId])
+  @@map("registry_expenditures")
+  @@schema("core")
+}
+
+/// A printable document filled from a reference (R4c): memo, letter,
+/// requisition form… Placeholders like {{reference}} are filled at print time.
+model RegistryDocumentTemplate {
+  id              String   @id @default(cuid())
+  organizationId  String
+  name            String
+  /// Offered on references of this type only; on every reference when null.
+  referenceTypeId String?
+  body            String
+  /// Placeholders that must have a value before the document is printed.
+  requiredFields  String[] @default([])
+  isActive        Boolean  @default(true)
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, isActive])
+  @@map("registry_document_templates")
   @@schema("core")
 }
 

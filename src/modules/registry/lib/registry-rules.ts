@@ -15,18 +15,29 @@ export const REGISTRY_CAPABILITY_LABELS: Record<RegistryCapability, { label: str
   reports: { label: "Reports", hint: "Figures for a period, with CSV download." },
 };
 
+/** What happens when an approved amount would be exceeded (R4c). */
+export const CEILING_POLICIES = ["WARN", "BLOCK"] as const;
+export type CeilingPolicy = (typeof CEILING_POLICIES)[number];
+export const CEILING_POLICY_LABELS: Record<CeilingPolicy, string> = {
+  WARN: "Warn, but allow it",
+  BLOCK: "Refuse it",
+};
+
 export type RegistrySettings = {
   enabled: boolean;
   /** What the organisation calls the workspace ("Registry", "Note Register"…). */
   displayName: string;
   /** Capabilities switched off (everything else is on). */
   off: RegistryCapability[];
+  /** Past an approved amount: warn (default) or refuse. */
+  ceiling: CeilingPolicy;
 };
 
 export const DEFAULT_REGISTRY_SETTINGS: RegistrySettings = {
   enabled: false,
   displayName: "Registry",
   off: [],
+  ceiling: "WARN",
 };
 
 export function parseRegistrySettings(value: unknown): RegistrySettings {
@@ -37,6 +48,7 @@ export function parseRegistrySettings(value: unknown): RegistrySettings {
     enabled: raw.enabled === true,
     displayName: name || DEFAULT_REGISTRY_SETTINGS.displayName,
     off,
+    ceiling: raw.ceiling === "BLOCK" ? "BLOCK" : "WARN",
   };
 }
 
@@ -357,6 +369,8 @@ export const ACTIVITY_KIND_LABELS: Record<string, string> = {
   REQUISITION_REJECTED: "Rejected",
   REQUISITION_RETURNED: "Returned for changes",
   REQUISITION_CANCELLED: "Requisition cancelled",
+  EXPENDITURE_RECORDED: "Spending recorded",
+  EXPENDITURE_REMOVED: "Spending entry removed",
   ATTACHMENT_ADDED: "Document attached",
   ATTACHMENT_REMOVED: "Document removed",
 };

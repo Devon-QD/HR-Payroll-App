@@ -51,7 +51,7 @@ describe.skipIf(!url)("Records & Governance R4a (database)", () => {
       organizationId,
       departmentId: null,
       timeZone: TZ,
-      settings: { enabled: true, displayName: "Registry", off: [] },
+      settings: { enabled: true, displayName: "Registry", off: [], ceiling: "WARN" as const },
       canGenerate: true,
       canViewDepartment: false,
       canViewAll: true,
@@ -190,7 +190,7 @@ describe.skipIf(!url)("Records & Governance R4a (database)", () => {
   it("refuses switched-off capabilities on the server and stops their reminders", async () => {
     const { org, staff } = await organisation("Switches");
     const on = viewer(org.id);
-    const off = viewer(org.id, { settings: { enabled: true, displayName: "Registry", off: ["actions", "requisitions"] } });
+    const off = viewer(org.id, { settings: { enabled: true, displayName: "Registry", off: ["actions", "requisitions"], ceiling: "WARN" as const } });
     const act = await kindType(org.id, "SW", "GENERAL");
     const issued = await issue(on, act.id);
     const action = { title: "Follow up", details: null, ownerUserId: staff, ownerDepartmentId: null, dueDate: d("2026-06-20") };

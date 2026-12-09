@@ -68,6 +68,7 @@ export async function saveRegistrySettingsAction(_previous: ConfigState, formDat
     off: formData.has("capabilitiesShown")
       ? REGISTRY_CAPABILITIES.filter((key) => formData.get(`capability_${key}`) !== "on")
       : viewer.settings.off,
+    ceiling: formData.has("ceiling") ? formData.get("ceiling") : viewer.settings.ceiling,
   });
   await prisma.$transaction(async (tx) => {
     const before = await tx.domainSetting.findUnique({

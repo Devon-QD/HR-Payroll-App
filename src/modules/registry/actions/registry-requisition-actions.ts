@@ -1,5 +1,7 @@
 "use server";
 
+import { prisma } from "@/lib/prisma";
+import { ceilingBreaches } from "@/src/modules/registry/services/registry-finance";
 import { revalidatePath } from "next/cache";
 
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -71,7 +73,8 @@ export async function submitRequisitionAction(_previous: RequisitionState, formD
   try {
     await submitRequisition(viewer, recordId, await getAuditRequestMetadata(formData));
     refresh(recordId);
-    return { status: "success", message: "Submitted for approval." };
+    const over = await ceilingBreaches(prisma, viewer.organizationId, recordId);
+    return { status: "success", message: `Submitted for approval.${over.length ? ` Note: ${over.join(" ")}` : ""}` };
   } catch (error) {
     return failure(error, "The requisition could not be submitted.");
   }
@@ -93,7 +96,11 @@ export async function decideRequisitionAction(_previous: RequisitionState, formD
   try {
     const status = await decideRequisition(viewer, recordId, decision, text(formData, "comment"), await getAuditRequestMetadata(formData));
     refresh(recordId);
-    return { status: "success", message: decision === "APPROVE" && status === "APPROVED" ? "Approved. The requisition is now fully approved." : DONE_MESSAGE[decision] };
+    if (decision === "APPROVE" && status === "APPROVED") {
+      const over = await ceilingBreaches(prisma, viewer.organizationId, recordId);
+      return { status: "success", message: `Approved. The requisition is now fully approved.${over.length ? ` Note: ${over.join(" ")}` : ""}` };
+    }
+    return { status: "success", message: DONE_MESSAGE[decision] };
   } catch (error) {
     return failure(error, "The decision could not be saved.");
   }

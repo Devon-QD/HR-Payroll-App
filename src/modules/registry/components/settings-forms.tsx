@@ -23,7 +23,7 @@ import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record
 import { AREA, CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
 import { IMPORT_COLUMNS, IMPORT_COLUMN_LABELS, guessMapping, parseCsv, type ImportColumn } from "@/src/modules/registry/lib/import-register";
 import { NORMALIZATION_LABELS, NORMALIZATION_RULES } from "@/src/modules/numbering/lib/reference-normalize";
-import { AUTHORITY_KINDS, AUTHORITY_KIND_LABELS, REGISTRY_CAPABILITIES, REGISTRY_CAPABILITY_LABELS } from "@/src/modules/registry/lib/registry-rules";
+import { AUTHORITY_KINDS, AUTHORITY_KIND_LABELS, CEILING_POLICIES, CEILING_POLICY_LABELS, REGISTRY_CAPABILITIES, REGISTRY_CAPABILITY_LABELS } from "@/src/modules/registry/lib/registry-rules";
 
 const IDLE: ConfigState = { status: "idle", message: "" };
 
@@ -35,7 +35,17 @@ function ErrorLine({ state }: { state: ConfigState }) {
   ) : null;
 }
 
-export function RegistrySettingsForm({ enabled, displayName, off = [] }: { enabled: boolean; displayName: string; off?: readonly string[] }) {
+export function RegistrySettingsForm({
+  enabled,
+  displayName,
+  off = [],
+  ceiling = "WARN",
+}: {
+  enabled: boolean;
+  displayName: string;
+  off?: readonly string[];
+  ceiling?: string;
+}) {
   const [state, action, pending] = useToastAction(saveRegistrySettingsAction, IDLE);
   return (
     <form onSubmit={submitKeepingValues(action)} className="space-y-4">
@@ -70,6 +80,17 @@ export function RegistrySettingsForm({ enabled, displayName, off = [] }: { enabl
           ))}
         </div>
       </fieldset>
+      <label className={`${LABEL} max-w-md`}>
+        When spending or a requisition would go over an approved amount
+        <select name="ceiling" defaultValue={ceiling} className={CONTROL}>
+          {CEILING_POLICIES.map((policy) => (
+            <option key={policy} value={policy}>
+              {CEILING_POLICY_LABELS[policy]}
+            </option>
+          ))}
+        </select>
+        <span className={HINT}>An approved amount on a reference (for example a Board decision) is checked against the requisitions it authorises and the spending recorded under it.</span>
+      </label>
       <ErrorLine state={state} />
       <Button type="submit" disabled={pending}>
         <Save />

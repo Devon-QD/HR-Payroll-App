@@ -15,6 +15,7 @@ import {
   type RequisitionMode,
   type RequisitionStatus,
 } from "@/src/modules/registry/lib/registry-rules";
+import { ceilingBreaches, ceilingPolicy } from "@/src/modules/registry/services/registry-finance";
 import { REGISTRY_MODULE_KEY, RegistryError } from "@/src/modules/registry/services/registry-service";
 import { loadRoutingDirectory } from "@/src/modules/workflow/data/load-routing-directory";
 import { assigneeKindToRule } from "@/src/modules/workflow/leave/leave-definitions";
@@ -433,6 +434,11 @@ export async function decideRequisition(
       if (next) {
         await tx.registryApprovalStep.update({ where: { id: next.id }, data: { status: "PENDING", activatedAt: new Date() } });
       } else {
+        // Final approval: check the approved amounts that cover this requisition (R4c).
+        const breaches = await ceilingBreaches(tx, actor.organizationId, recordId);
+        if (breaches.length > 0 && (await ceilingPolicy(tx, actor.organizationId)) === "BLOCK") {
+          throw new RegistryError(`It cannot be approved: ${breaches.join(" ")}`);
+        }
         await tx.registryRequisition.update({ where: { recordId }, data: { status: "APPROVED", decidedAt: new Date() } });
       }
       await log(tx, actor.organizationId, actor.userId, meta, recordId, "REQUISITION_APPROVED", "APPROVE_REQUISITION", `${ref}: ${pending.label} approved${next ? "" : " (fully approved)"}`, why || null);
