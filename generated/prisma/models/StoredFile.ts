@@ -311,6 +311,7 @@ export type StoredFileWhereInput = {
   assetDocuments?: Prisma.AssetDocumentListRelationFilter
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoListRelationFilter
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileListRelationFilter
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentListRelationFilter
 }
 
 export type StoredFileOrderByWithRelationInput = {
@@ -344,6 +345,7 @@ export type StoredFileOrderByWithRelationInput = {
   assetDocuments?: Prisma.AssetDocumentOrderByRelationAggregateInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoOrderByRelationAggregateInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileOrderByRelationAggregateInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentOrderByRelationAggregateInput
 }
 
 export type StoredFileWhereUniqueInput = Prisma.AtLeast<{
@@ -381,6 +383,7 @@ export type StoredFileWhereUniqueInput = Prisma.AtLeast<{
   assetDocuments?: Prisma.AssetDocumentListRelationFilter
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoListRelationFilter
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileListRelationFilter
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentListRelationFilter
 }, "id" | "organizationId_storageKey">
 
 export type StoredFileOrderByWithAggregationInput = {
@@ -455,6 +458,7 @@ export type StoredFileCreateInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateInput = {
@@ -485,6 +489,7 @@ export type StoredFileUncheckedCreateInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUpdateInput = {
@@ -515,6 +520,7 @@ export type StoredFileUpdateInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateInput = {
@@ -545,6 +551,7 @@ export type StoredFileUncheckedUpdateInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateManyInput = {
@@ -995,6 +1002,20 @@ export type StoredFileUpdateOneRequiredWithoutPositionJobDescriptionFilesNestedI
   update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutPositionJobDescriptionFilesInput, Prisma.StoredFileUpdateWithoutPositionJobDescriptionFilesInput>, Prisma.StoredFileUncheckedUpdateWithoutPositionJobDescriptionFilesInput>
 }
 
+export type StoredFileCreateNestedOneWithoutRegistryRecordAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutRegistryRecordAttachmentsInput, Prisma.StoredFileUncheckedCreateWithoutRegistryRecordAttachmentsInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutRegistryRecordAttachmentsInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+}
+
+export type StoredFileUpdateOneRequiredWithoutRegistryRecordAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutRegistryRecordAttachmentsInput, Prisma.StoredFileUncheckedCreateWithoutRegistryRecordAttachmentsInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutRegistryRecordAttachmentsInput
+  upsert?: Prisma.StoredFileUpsertWithoutRegistryRecordAttachmentsInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutRegistryRecordAttachmentsInput, Prisma.StoredFileUpdateWithoutRegistryRecordAttachmentsInput>, Prisma.StoredFileUncheckedUpdateWithoutRegistryRecordAttachmentsInput>
+}
+
 export type StoredFileCreateWithoutOrganizationInput = {
   id?: string
   storageKey: string
@@ -1022,6 +1043,7 @@ export type StoredFileCreateWithoutOrganizationInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutOrganizationInput = {
@@ -1051,6 +1073,7 @@ export type StoredFileUncheckedCreateWithoutOrganizationInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutOrganizationInput = {
@@ -1127,6 +1150,7 @@ export type StoredFileCreateWithoutUploadedByInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutUploadedByInput = {
@@ -1156,6 +1180,7 @@ export type StoredFileUncheckedCreateWithoutUploadedByInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutUploadedByInput = {
@@ -1211,6 +1236,7 @@ export type StoredFileCreateWithoutEmployeeCredentialsInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutEmployeeCredentialsInput = {
@@ -1240,6 +1266,7 @@ export type StoredFileUncheckedCreateWithoutEmployeeCredentialsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutEmployeeCredentialsInput = {
@@ -1285,6 +1312,7 @@ export type StoredFileUpdateWithoutEmployeeCredentialsInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutEmployeeCredentialsInput = {
@@ -1314,6 +1342,7 @@ export type StoredFileUncheckedUpdateWithoutEmployeeCredentialsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateWithoutEmployeeTrainingRecordsInput = {
@@ -1343,6 +1372,7 @@ export type StoredFileCreateWithoutEmployeeTrainingRecordsInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutEmployeeTrainingRecordsInput = {
@@ -1372,6 +1402,7 @@ export type StoredFileUncheckedCreateWithoutEmployeeTrainingRecordsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutEmployeeTrainingRecordsInput = {
@@ -1417,6 +1448,7 @@ export type StoredFileUpdateWithoutEmployeeTrainingRecordsInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutEmployeeTrainingRecordsInput = {
@@ -1446,6 +1478,7 @@ export type StoredFileUncheckedUpdateWithoutEmployeeTrainingRecordsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateWithoutEmployeeQualificationDocumentsInput = {
@@ -1475,6 +1508,7 @@ export type StoredFileCreateWithoutEmployeeQualificationDocumentsInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutEmployeeQualificationDocumentsInput = {
@@ -1504,6 +1538,7 @@ export type StoredFileUncheckedCreateWithoutEmployeeQualificationDocumentsInput 
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutEmployeeQualificationDocumentsInput = {
@@ -1549,6 +1584,7 @@ export type StoredFileUpdateWithoutEmployeeQualificationDocumentsInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutEmployeeQualificationDocumentsInput = {
@@ -1578,6 +1614,7 @@ export type StoredFileUncheckedUpdateWithoutEmployeeQualificationDocumentsInput 
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateWithoutEmployeeFileChecklistItemsInput = {
@@ -1607,6 +1644,7 @@ export type StoredFileCreateWithoutEmployeeFileChecklistItemsInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutEmployeeFileChecklistItemsInput = {
@@ -1636,6 +1674,7 @@ export type StoredFileUncheckedCreateWithoutEmployeeFileChecklistItemsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutEmployeeFileChecklistItemsInput = {
@@ -1681,6 +1720,7 @@ export type StoredFileUpdateWithoutEmployeeFileChecklistItemsInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutEmployeeFileChecklistItemsInput = {
@@ -1710,6 +1750,7 @@ export type StoredFileUncheckedUpdateWithoutEmployeeFileChecklistItemsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateWithoutFileUpdateRequestsInput = {
@@ -1739,6 +1780,7 @@ export type StoredFileCreateWithoutFileUpdateRequestsInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutFileUpdateRequestsInput = {
@@ -1768,6 +1810,7 @@ export type StoredFileUncheckedCreateWithoutFileUpdateRequestsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutFileUpdateRequestsInput = {
@@ -1813,6 +1856,7 @@ export type StoredFileUpdateWithoutFileUpdateRequestsInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutFileUpdateRequestsInput = {
@@ -1842,6 +1886,7 @@ export type StoredFileUncheckedUpdateWithoutFileUpdateRequestsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateWithoutEmploymentContractsInput = {
@@ -1871,6 +1916,7 @@ export type StoredFileCreateWithoutEmploymentContractsInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutEmploymentContractsInput = {
@@ -1900,6 +1946,7 @@ export type StoredFileUncheckedCreateWithoutEmploymentContractsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutEmploymentContractsInput = {
@@ -1945,6 +1992,7 @@ export type StoredFileUpdateWithoutEmploymentContractsInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutEmploymentContractsInput = {
@@ -1974,6 +2022,7 @@ export type StoredFileUncheckedUpdateWithoutEmploymentContractsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateWithoutReplacedByInput = {
@@ -2003,6 +2052,7 @@ export type StoredFileCreateWithoutReplacedByInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutReplacedByInput = {
@@ -2032,6 +2082,7 @@ export type StoredFileUncheckedCreateWithoutReplacedByInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutReplacedByInput = {
@@ -2066,6 +2117,7 @@ export type StoredFileCreateWithoutReplacesFileInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutReplacesFileInput = {
@@ -2095,6 +2147,7 @@ export type StoredFileUncheckedCreateWithoutReplacesFileInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutReplacesFileInput = {
@@ -2145,6 +2198,7 @@ export type StoredFileUpdateWithoutReplacedByInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutReplacedByInput = {
@@ -2174,6 +2228,7 @@ export type StoredFileUncheckedUpdateWithoutReplacedByInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUpsertWithWhereUniqueWithoutReplacesFileInput = {
@@ -2219,6 +2274,7 @@ export type StoredFileCreateWithoutEmployeeProfilePhotosInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutEmployeeProfilePhotosInput = {
@@ -2248,6 +2304,7 @@ export type StoredFileUncheckedCreateWithoutEmployeeProfilePhotosInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutEmployeeProfilePhotosInput = {
@@ -2293,6 +2350,7 @@ export type StoredFileUpdateWithoutEmployeeProfilePhotosInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutEmployeeProfilePhotosInput = {
@@ -2322,6 +2380,7 @@ export type StoredFileUncheckedUpdateWithoutEmployeeProfilePhotosInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateWithoutEmployeeTaxProfilesInput = {
@@ -2351,6 +2410,7 @@ export type StoredFileCreateWithoutEmployeeTaxProfilesInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutEmployeeTaxProfilesInput = {
@@ -2380,6 +2440,7 @@ export type StoredFileUncheckedCreateWithoutEmployeeTaxProfilesInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutEmployeeTaxProfilesInput = {
@@ -2425,6 +2486,7 @@ export type StoredFileUpdateWithoutEmployeeTaxProfilesInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutEmployeeTaxProfilesInput = {
@@ -2454,6 +2516,7 @@ export type StoredFileUncheckedUpdateWithoutEmployeeTaxProfilesInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateWithoutPriorEmploymentDocumentsInput = {
@@ -2483,6 +2546,7 @@ export type StoredFileCreateWithoutPriorEmploymentDocumentsInput = {
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutPriorEmploymentDocumentsInput = {
@@ -2512,6 +2576,7 @@ export type StoredFileUncheckedCreateWithoutPriorEmploymentDocumentsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutPriorEmploymentDocumentsInput = {
@@ -2557,6 +2622,7 @@ export type StoredFileUpdateWithoutPriorEmploymentDocumentsInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutPriorEmploymentDocumentsInput = {
@@ -2586,6 +2652,7 @@ export type StoredFileUncheckedUpdateWithoutPriorEmploymentDocumentsInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateWithoutAssetDocumentsInput = {
@@ -2615,6 +2682,7 @@ export type StoredFileCreateWithoutAssetDocumentsInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutAssetDocumentsInput = {
@@ -2644,6 +2712,7 @@ export type StoredFileUncheckedCreateWithoutAssetDocumentsInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutAssetDocumentsInput = {
@@ -2689,6 +2758,7 @@ export type StoredFileUpdateWithoutAssetDocumentsInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutAssetDocumentsInput = {
@@ -2718,6 +2788,7 @@ export type StoredFileUncheckedUpdateWithoutAssetDocumentsInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateWithoutPositionJobDescriptionFilesInput = {
@@ -2747,6 +2818,7 @@ export type StoredFileCreateWithoutPositionJobDescriptionFilesInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutPositionJobDescriptionFilesInput = {
@@ -2776,6 +2848,7 @@ export type StoredFileUncheckedCreateWithoutPositionJobDescriptionFilesInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutStoredFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutPositionJobDescriptionFilesInput = {
@@ -2821,6 +2894,7 @@ export type StoredFileUpdateWithoutPositionJobDescriptionFilesInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutPositionJobDescriptionFilesInput = {
@@ -2850,6 +2924,143 @@ export type StoredFileUncheckedUpdateWithoutPositionJobDescriptionFilesInput = {
   priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileCreateWithoutRegistryRecordAttachmentsInput = {
+  id?: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStoredFilesInput
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedStoredFilesInput
+  replacesFile?: Prisma.StoredFileCreateNestedOneWithoutReplacedByInput
+  replacedBy?: Prisma.StoredFileCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutStoredFileInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoCreateNestedManyWithoutStoredFileInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileUncheckedCreateWithoutRegistryRecordAttachmentsInput = {
+  id?: string
+  organizationId: string
+  storageKey: string
+  fileName: string
+  mimeType?: string | null
+  fileSize?: number | null
+  checksumSha256?: string | null
+  uploadedByUserId?: string | null
+  uploadedAt?: Date | string
+  retentionUntil?: Date | string | null
+  legalHold?: boolean
+  archivedAt?: Date | string | null
+  replacesFileId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replacedBy?: Prisma.StoredFileUncheckedCreateNestedManyWithoutReplacesFileInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutStoredFileInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutTd1StoredFileInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutStoredFileInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedCreateNestedManyWithoutStoredFileInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedCreateNestedManyWithoutStoredFileInput
+}
+
+export type StoredFileCreateOrConnectWithoutRegistryRecordAttachmentsInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutRegistryRecordAttachmentsInput, Prisma.StoredFileUncheckedCreateWithoutRegistryRecordAttachmentsInput>
+}
+
+export type StoredFileUpsertWithoutRegistryRecordAttachmentsInput = {
+  update: Prisma.XOR<Prisma.StoredFileUpdateWithoutRegistryRecordAttachmentsInput, Prisma.StoredFileUncheckedUpdateWithoutRegistryRecordAttachmentsInput>
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutRegistryRecordAttachmentsInput, Prisma.StoredFileUncheckedCreateWithoutRegistryRecordAttachmentsInput>
+  where?: Prisma.StoredFileWhereInput
+}
+
+export type StoredFileUpdateToOneWithWhereWithoutRegistryRecordAttachmentsInput = {
+  where?: Prisma.StoredFileWhereInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateWithoutRegistryRecordAttachmentsInput, Prisma.StoredFileUncheckedUpdateWithoutRegistryRecordAttachmentsInput>
+}
+
+export type StoredFileUpdateWithoutRegistryRecordAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStoredFilesNestedInput
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedStoredFilesNestedInput
+  replacesFile?: Prisma.StoredFileUpdateOneWithoutReplacedByNestedInput
+  replacedBy?: Prisma.StoredFileUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateWithoutRegistryRecordAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  checksumSha256?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  retentionUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replacesFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedBy?: Prisma.StoredFileUncheckedUpdateManyWithoutReplacesFileNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutStoredFileNestedInput
+  fileUpdateRequests?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeCredentials?: Prisma.EmployeeCredentialUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTrainingRecords?: Prisma.EmployeeTrainingRecordUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeQualificationDocuments?: Prisma.EmployeeQualificationDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeFileChecklistItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileNestedInput
+  priorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
+  employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
+  positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileCreateManyOrganizationInput = {
@@ -2896,6 +3107,7 @@ export type StoredFileUpdateWithoutOrganizationInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutOrganizationInput = {
@@ -2925,6 +3137,7 @@ export type StoredFileUncheckedUpdateWithoutOrganizationInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2988,6 +3201,7 @@ export type StoredFileUpdateWithoutUploadedByInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutUploadedByInput = {
@@ -3017,6 +3231,7 @@ export type StoredFileUncheckedUpdateWithoutUploadedByInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateManyWithoutUploadedByInput = {
@@ -3080,6 +3295,7 @@ export type StoredFileUpdateWithoutReplacesFileInput = {
   assetDocuments?: Prisma.AssetDocumentUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutReplacesFileInput = {
@@ -3109,6 +3325,7 @@ export type StoredFileUncheckedUpdateWithoutReplacesFileInput = {
   assetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutStoredFileNestedInput
   employeeProfilePhotos?: Prisma.EmployeeProfilePhotoUncheckedUpdateManyWithoutStoredFileNestedInput
   positionJobDescriptionFiles?: Prisma.PositionJobDescriptionFileUncheckedUpdateManyWithoutStoredFileNestedInput
+  registryRecordAttachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutStoredFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateManyWithoutReplacesFileInput = {
@@ -3146,6 +3363,7 @@ export type StoredFileCountOutputType = {
   assetDocuments: number
   employeeProfilePhotos: number
   positionJobDescriptionFiles: number
+  registryRecordAttachments: number
 }
 
 export type StoredFileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3161,6 +3379,7 @@ export type StoredFileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   assetDocuments?: boolean | StoredFileCountOutputTypeCountAssetDocumentsArgs
   employeeProfilePhotos?: boolean | StoredFileCountOutputTypeCountEmployeeProfilePhotosArgs
   positionJobDescriptionFiles?: boolean | StoredFileCountOutputTypeCountPositionJobDescriptionFilesArgs
+  registryRecordAttachments?: boolean | StoredFileCountOutputTypeCountRegistryRecordAttachmentsArgs
 }
 
 /**
@@ -3257,6 +3476,13 @@ export type StoredFileCountOutputTypeCountPositionJobDescriptionFilesArgs<ExtArg
   where?: Prisma.PositionJobDescriptionFileWhereInput
 }
 
+/**
+ * StoredFileCountOutputType without action
+ */
+export type StoredFileCountOutputTypeCountRegistryRecordAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RegistryRecordAttachmentWhereInput
+}
+
 
 export type StoredFileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3289,6 +3515,7 @@ export type StoredFileSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   assetDocuments?: boolean | Prisma.StoredFile$assetDocumentsArgs<ExtArgs>
   employeeProfilePhotos?: boolean | Prisma.StoredFile$employeeProfilePhotosArgs<ExtArgs>
   positionJobDescriptionFiles?: boolean | Prisma.StoredFile$positionJobDescriptionFilesArgs<ExtArgs>
+  registryRecordAttachments?: boolean | Prisma.StoredFile$registryRecordAttachmentsArgs<ExtArgs>
   _count?: boolean | Prisma.StoredFileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["storedFile"]>
 
@@ -3369,6 +3596,7 @@ export type StoredFileInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   assetDocuments?: boolean | Prisma.StoredFile$assetDocumentsArgs<ExtArgs>
   employeeProfilePhotos?: boolean | Prisma.StoredFile$employeeProfilePhotosArgs<ExtArgs>
   positionJobDescriptionFiles?: boolean | Prisma.StoredFile$positionJobDescriptionFilesArgs<ExtArgs>
+  registryRecordAttachments?: boolean | Prisma.StoredFile$registryRecordAttachmentsArgs<ExtArgs>
   _count?: boolean | Prisma.StoredFileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StoredFileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3400,6 +3628,7 @@ export type $StoredFilePayload<ExtArgs extends runtime.Types.Extensions.Internal
     assetDocuments: Prisma.$AssetDocumentPayload<ExtArgs>[]
     employeeProfilePhotos: Prisma.$EmployeeProfilePhotoPayload<ExtArgs>[]
     positionJobDescriptionFiles: Prisma.$PositionJobDescriptionFilePayload<ExtArgs>[]
+    registryRecordAttachments: Prisma.$RegistryRecordAttachmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3829,6 +4058,7 @@ export interface Prisma__StoredFileClient<T, Null = never, ExtArgs extends runti
   assetDocuments<T extends Prisma.StoredFile$assetDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$assetDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   employeeProfilePhotos<T extends Prisma.StoredFile$employeeProfilePhotosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$employeeProfilePhotosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeProfilePhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   positionJobDescriptionFiles<T extends Prisma.StoredFile$positionJobDescriptionFilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$positionJobDescriptionFilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PositionJobDescriptionFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  registryRecordAttachments<T extends Prisma.StoredFile$registryRecordAttachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$registryRecordAttachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4597,6 +4827,30 @@ export type StoredFile$positionJobDescriptionFilesArgs<ExtArgs extends runtime.T
   take?: number
   skip?: number
   distinct?: Prisma.PositionJobDescriptionFileScalarFieldEnum | Prisma.PositionJobDescriptionFileScalarFieldEnum[]
+}
+
+/**
+ * StoredFile.registryRecordAttachments
+ */
+export type StoredFile$registryRecordAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistryRecordAttachment
+   */
+  select?: Prisma.RegistryRecordAttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistryRecordAttachment
+   */
+  omit?: Prisma.RegistryRecordAttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistryRecordAttachmentInclude<ExtArgs> | null
+  where?: Prisma.RegistryRecordAttachmentWhereInput
+  orderBy?: Prisma.RegistryRecordAttachmentOrderByWithRelationInput | Prisma.RegistryRecordAttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.RegistryRecordAttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RegistryRecordAttachmentScalarFieldEnum | Prisma.RegistryRecordAttachmentScalarFieldEnum[]
 }
 
 /**

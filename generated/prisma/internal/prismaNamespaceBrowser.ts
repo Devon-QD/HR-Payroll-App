@@ -232,7 +232,8 @@ export const ModelName = {
   RegistryDestination: 'RegistryDestination',
   RegistryCategory: 'RegistryCategory',
   RegistryRecord: 'RegistryRecord',
-  RegistryRecordActivity: 'RegistryRecordActivity'
+  RegistryRecordActivity: 'RegistryRecordActivity',
+  RegistryRecordAttachment: 'RegistryRecordAttachment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3974,7 +3975,8 @@ export const NumberIssuanceScalarFieldEnum = {
   issuedAt: 'issuedAt',
   statusReason: 'statusReason',
   statusChangedAt: 'statusChangedAt',
-  statusChangedByUserId: 'statusChangedByUserId'
+  statusChangedByUserId: 'statusChangedByUserId',
+  reservedUntil: 'reservedUntil'
 } as const
 
 export type NumberIssuanceScalarFieldEnum = (typeof NumberIssuanceScalarFieldEnum)[keyof typeof NumberIssuanceScalarFieldEnum]
@@ -3990,6 +3992,7 @@ export const RegistryReferenceTypeScalarFieldEnum = {
   defaultDestinationId: 'defaultDestinationId',
   defaultCategoryId: 'defaultCategoryId',
   trackingMode: 'trackingMode',
+  issuerMode: 'issuerMode',
   descriptionRequired: 'descriptionRequired',
   defaultConfidentiality: 'defaultConfidentiality',
   issuingDepartmentIds: 'issuingDepartmentIds',
@@ -4008,6 +4011,8 @@ export const RegistryDestinationScalarFieldEnum = {
   code: 'code',
   name: 'name',
   description: 'description',
+  kind: 'kind',
+  normalization: 'normalization',
   isActive: 'isActive',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
@@ -4044,6 +4049,28 @@ export const RegistryRecordScalarFieldEnum = {
   recordDate: 'recordDate',
   confidentiality: 'confidentiality',
   issuanceStatus: 'issuanceStatus',
+  referenceSource: 'referenceSource',
+  issuingAuthorityId: 'issuingAuthorityId',
+  namespaceKey: 'namespaceKey',
+  normalizedReference: 'normalizedReference',
+  approvalStatus: 'approvalStatus',
+  implementationStatus: 'implementationStatus',
+  locationId: 'locationId',
+  businessUnitId: 'businessUnitId',
+  responsibleDepartmentId: 'responsibleDepartmentId',
+  financialPeriod: 'financialPeriod',
+  tags: 'tags',
+  customFields: 'customFields',
+  retentionClass: 'retentionClass',
+  reservedUntil: 'reservedUntil',
+  supersededByRecordId: 'supersededByRecordId',
+  legalHold: 'legalHold',
+  legalHoldReason: 'legalHoldReason',
+  legalHoldAt: 'legalHoldAt',
+  legalHoldByUserId: 'legalHoldByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  deleteReason: 'deleteReason',
   adminStatus: 'adminStatus',
   submittedAt: 'submittedAt',
   meetingDate: 'meetingDate',
@@ -4084,6 +4111,22 @@ export const RegistryRecordActivityScalarFieldEnum = {
 } as const
 
 export type RegistryRecordActivityScalarFieldEnum = (typeof RegistryRecordActivityScalarFieldEnum)[keyof typeof RegistryRecordActivityScalarFieldEnum]
+
+
+export const RegistryRecordAttachmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  recordId: 'recordId',
+  storedFileId: 'storedFileId',
+  label: 'label',
+  addedByUserId: 'addedByUserId',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt',
+  removedByUserId: 'removedByUserId',
+  removeReason: 'removeReason'
+} as const
+
+export type RegistryRecordAttachmentScalarFieldEnum = (typeof RegistryRecordAttachmentScalarFieldEnum)[keyof typeof RegistryRecordAttachmentScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -233,6 +233,7 @@ export type BusinessUnitWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   parent?: Prisma.XOR<Prisma.BusinessUnitNullableScalarRelationFilter, Prisma.BusinessUnitWhereInput> | null
   children?: Prisma.BusinessUnitListRelationFilter
+  registryRecords?: Prisma.RegistryRecordListRelationFilter
 }
 
 export type BusinessUnitOrderByWithRelationInput = {
@@ -250,6 +251,7 @@ export type BusinessUnitOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   parent?: Prisma.BusinessUnitOrderByWithRelationInput
   children?: Prisma.BusinessUnitOrderByRelationAggregateInput
+  registryRecords?: Prisma.RegistryRecordOrderByRelationAggregateInput
 }
 
 export type BusinessUnitWhereUniqueInput = Prisma.AtLeast<{
@@ -271,6 +273,7 @@ export type BusinessUnitWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   parent?: Prisma.XOR<Prisma.BusinessUnitNullableScalarRelationFilter, Prisma.BusinessUnitWhereInput> | null
   children?: Prisma.BusinessUnitListRelationFilter
+  registryRecords?: Prisma.RegistryRecordListRelationFilter
 }, "id" | "organizationId_code">
 
 export type BusinessUnitOrderByWithAggregationInput = {
@@ -320,6 +323,7 @@ export type BusinessUnitCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutBusinessUnitsInput
   parent?: Prisma.BusinessUnitCreateNestedOneWithoutChildrenInput
   children?: Prisma.BusinessUnitCreateNestedManyWithoutParentInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutBusinessUnitInput
 }
 
 export type BusinessUnitUncheckedCreateInput = {
@@ -335,6 +339,7 @@ export type BusinessUnitUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.BusinessUnitUncheckedCreateNestedManyWithoutParentInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutBusinessUnitInput
 }
 
 export type BusinessUnitUpdateInput = {
@@ -350,6 +355,7 @@ export type BusinessUnitUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusinessUnitsNestedInput
   parent?: Prisma.BusinessUnitUpdateOneWithoutChildrenNestedInput
   children?: Prisma.BusinessUnitUpdateManyWithoutParentNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutBusinessUnitNestedInput
 }
 
 export type BusinessUnitUncheckedUpdateInput = {
@@ -365,6 +371,7 @@ export type BusinessUnitUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.BusinessUnitUncheckedUpdateManyWithoutParentNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutBusinessUnitNestedInput
 }
 
 export type BusinessUnitCreateManyInput = {
@@ -573,6 +580,22 @@ export type BusinessUnitUncheckedUpdateManyWithoutParentNestedInput = {
   deleteMany?: Prisma.BusinessUnitScalarWhereInput | Prisma.BusinessUnitScalarWhereInput[]
 }
 
+export type BusinessUnitCreateNestedOneWithoutRegistryRecordsInput = {
+  create?: Prisma.XOR<Prisma.BusinessUnitCreateWithoutRegistryRecordsInput, Prisma.BusinessUnitUncheckedCreateWithoutRegistryRecordsInput>
+  connectOrCreate?: Prisma.BusinessUnitCreateOrConnectWithoutRegistryRecordsInput
+  connect?: Prisma.BusinessUnitWhereUniqueInput
+}
+
+export type BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessUnitCreateWithoutRegistryRecordsInput, Prisma.BusinessUnitUncheckedCreateWithoutRegistryRecordsInput>
+  connectOrCreate?: Prisma.BusinessUnitCreateOrConnectWithoutRegistryRecordsInput
+  upsert?: Prisma.BusinessUnitUpsertWithoutRegistryRecordsInput
+  disconnect?: Prisma.BusinessUnitWhereInput | boolean
+  delete?: Prisma.BusinessUnitWhereInput | boolean
+  connect?: Prisma.BusinessUnitWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUnitUpdateToOneWithWhereWithoutRegistryRecordsInput, Prisma.BusinessUnitUpdateWithoutRegistryRecordsInput>, Prisma.BusinessUnitUncheckedUpdateWithoutRegistryRecordsInput>
+}
+
 export type BusinessUnitCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -585,6 +608,7 @@ export type BusinessUnitCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   parent?: Prisma.BusinessUnitCreateNestedOneWithoutChildrenInput
   children?: Prisma.BusinessUnitCreateNestedManyWithoutParentInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutBusinessUnitInput
 }
 
 export type BusinessUnitUncheckedCreateWithoutOrganizationInput = {
@@ -599,6 +623,7 @@ export type BusinessUnitUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.BusinessUnitUncheckedCreateNestedManyWithoutParentInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutBusinessUnitInput
 }
 
 export type BusinessUnitCreateOrConnectWithoutOrganizationInput = {
@@ -656,6 +681,7 @@ export type BusinessUnitCreateWithoutChildrenInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutBusinessUnitsInput
   parent?: Prisma.BusinessUnitCreateNestedOneWithoutChildrenInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutBusinessUnitInput
 }
 
 export type BusinessUnitUncheckedCreateWithoutChildrenInput = {
@@ -670,6 +696,7 @@ export type BusinessUnitUncheckedCreateWithoutChildrenInput = {
   effectiveUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutBusinessUnitInput
 }
 
 export type BusinessUnitCreateOrConnectWithoutChildrenInput = {
@@ -689,6 +716,7 @@ export type BusinessUnitCreateWithoutParentInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutBusinessUnitsInput
   children?: Prisma.BusinessUnitCreateNestedManyWithoutParentInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutBusinessUnitInput
 }
 
 export type BusinessUnitUncheckedCreateWithoutParentInput = {
@@ -703,6 +731,7 @@ export type BusinessUnitUncheckedCreateWithoutParentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.BusinessUnitUncheckedCreateNestedManyWithoutParentInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutBusinessUnitInput
 }
 
 export type BusinessUnitCreateOrConnectWithoutParentInput = {
@@ -738,6 +767,7 @@ export type BusinessUnitUpdateWithoutChildrenInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusinessUnitsNestedInput
   parent?: Prisma.BusinessUnitUpdateOneWithoutChildrenNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutBusinessUnitNestedInput
 }
 
 export type BusinessUnitUncheckedUpdateWithoutChildrenInput = {
@@ -752,6 +782,7 @@ export type BusinessUnitUncheckedUpdateWithoutChildrenInput = {
   effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutBusinessUnitNestedInput
 }
 
 export type BusinessUnitUpsertWithWhereUniqueWithoutParentInput = {
@@ -768,6 +799,82 @@ export type BusinessUnitUpdateWithWhereUniqueWithoutParentInput = {
 export type BusinessUnitUpdateManyWithWhereWithoutParentInput = {
   where: Prisma.BusinessUnitScalarWhereInput
   data: Prisma.XOR<Prisma.BusinessUnitUpdateManyMutationInput, Prisma.BusinessUnitUncheckedUpdateManyWithoutParentInput>
+}
+
+export type BusinessUnitCreateWithoutRegistryRecordsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutBusinessUnitsInput
+  parent?: Prisma.BusinessUnitCreateNestedOneWithoutChildrenInput
+  children?: Prisma.BusinessUnitCreateNestedManyWithoutParentInput
+}
+
+export type BusinessUnitUncheckedCreateWithoutRegistryRecordsInput = {
+  id?: string
+  organizationId: string
+  parentId?: string | null
+  code: string
+  name: string
+  description?: string | null
+  status?: $Enums.ConfigurationStatus
+  effectiveFrom?: Date | string
+  effectiveUntil?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.BusinessUnitUncheckedCreateNestedManyWithoutParentInput
+}
+
+export type BusinessUnitCreateOrConnectWithoutRegistryRecordsInput = {
+  where: Prisma.BusinessUnitWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessUnitCreateWithoutRegistryRecordsInput, Prisma.BusinessUnitUncheckedCreateWithoutRegistryRecordsInput>
+}
+
+export type BusinessUnitUpsertWithoutRegistryRecordsInput = {
+  update: Prisma.XOR<Prisma.BusinessUnitUpdateWithoutRegistryRecordsInput, Prisma.BusinessUnitUncheckedUpdateWithoutRegistryRecordsInput>
+  create: Prisma.XOR<Prisma.BusinessUnitCreateWithoutRegistryRecordsInput, Prisma.BusinessUnitUncheckedCreateWithoutRegistryRecordsInput>
+  where?: Prisma.BusinessUnitWhereInput
+}
+
+export type BusinessUnitUpdateToOneWithWhereWithoutRegistryRecordsInput = {
+  where?: Prisma.BusinessUnitWhereInput
+  data: Prisma.XOR<Prisma.BusinessUnitUpdateWithoutRegistryRecordsInput, Prisma.BusinessUnitUncheckedUpdateWithoutRegistryRecordsInput>
+}
+
+export type BusinessUnitUpdateWithoutRegistryRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusinessUnitsNestedInput
+  parent?: Prisma.BusinessUnitUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.BusinessUnitUpdateManyWithoutParentNestedInput
+}
+
+export type BusinessUnitUncheckedUpdateWithoutRegistryRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumConfigurationStatusFieldUpdateOperationsInput | $Enums.ConfigurationStatus
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.BusinessUnitUncheckedUpdateManyWithoutParentNestedInput
 }
 
 export type BusinessUnitCreateManyOrganizationInput = {
@@ -795,6 +902,7 @@ export type BusinessUnitUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parent?: Prisma.BusinessUnitUpdateOneWithoutChildrenNestedInput
   children?: Prisma.BusinessUnitUpdateManyWithoutParentNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutBusinessUnitNestedInput
 }
 
 export type BusinessUnitUncheckedUpdateWithoutOrganizationInput = {
@@ -809,6 +917,7 @@ export type BusinessUnitUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.BusinessUnitUncheckedUpdateManyWithoutParentNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutBusinessUnitNestedInput
 }
 
 export type BusinessUnitUncheckedUpdateManyWithoutOrganizationInput = {
@@ -849,6 +958,7 @@ export type BusinessUnitUpdateWithoutParentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutBusinessUnitsNestedInput
   children?: Prisma.BusinessUnitUpdateManyWithoutParentNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutBusinessUnitNestedInput
 }
 
 export type BusinessUnitUncheckedUpdateWithoutParentInput = {
@@ -863,6 +973,7 @@ export type BusinessUnitUncheckedUpdateWithoutParentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.BusinessUnitUncheckedUpdateManyWithoutParentNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutBusinessUnitNestedInput
 }
 
 export type BusinessUnitUncheckedUpdateManyWithoutParentInput = {
@@ -885,10 +996,12 @@ export type BusinessUnitUncheckedUpdateManyWithoutParentInput = {
 
 export type BusinessUnitCountOutputType = {
   children: number
+  registryRecords: number
 }
 
 export type BusinessUnitCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   children?: boolean | BusinessUnitCountOutputTypeCountChildrenArgs
+  registryRecords?: boolean | BusinessUnitCountOutputTypeCountRegistryRecordsArgs
 }
 
 /**
@@ -908,6 +1021,13 @@ export type BusinessUnitCountOutputTypeCountChildrenArgs<ExtArgs extends runtime
   where?: Prisma.BusinessUnitWhereInput
 }
 
+/**
+ * BusinessUnitCountOutputType without action
+ */
+export type BusinessUnitCountOutputTypeCountRegistryRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RegistryRecordWhereInput
+}
+
 
 export type BusinessUnitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -924,6 +1044,7 @@ export type BusinessUnitSelect<ExtArgs extends runtime.Types.Extensions.Internal
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.BusinessUnit$parentArgs<ExtArgs>
   children?: boolean | Prisma.BusinessUnit$childrenArgs<ExtArgs>
+  registryRecords?: boolean | Prisma.BusinessUnit$registryRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessUnitCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["businessUnit"]>
 
@@ -978,6 +1099,7 @@ export type BusinessUnitInclude<ExtArgs extends runtime.Types.Extensions.Interna
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.BusinessUnit$parentArgs<ExtArgs>
   children?: boolean | Prisma.BusinessUnit$childrenArgs<ExtArgs>
+  registryRecords?: boolean | Prisma.BusinessUnit$registryRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessUnitCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BusinessUnitIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -995,6 +1117,7 @@ export type $BusinessUnitPayload<ExtArgs extends runtime.Types.Extensions.Intern
     organization: Prisma.$OrganizationPayload<ExtArgs>
     parent: Prisma.$BusinessUnitPayload<ExtArgs> | null
     children: Prisma.$BusinessUnitPayload<ExtArgs>[]
+    registryRecords: Prisma.$RegistryRecordPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1405,6 +1528,7 @@ export interface Prisma__BusinessUnitClient<T, Null = never, ExtArgs extends run
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   parent<T extends Prisma.BusinessUnit$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessUnit$parentArgs<ExtArgs>>): Prisma.Prisma__BusinessUnitClient<runtime.Types.Result.GetResult<Prisma.$BusinessUnitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   children<T extends Prisma.BusinessUnit$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessUnit$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessUnitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  registryRecords<T extends Prisma.BusinessUnit$registryRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessUnit$registryRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1886,6 +2010,30 @@ export type BusinessUnit$childrenArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.BusinessUnitScalarFieldEnum | Prisma.BusinessUnitScalarFieldEnum[]
+}
+
+/**
+ * BusinessUnit.registryRecords
+ */
+export type BusinessUnit$registryRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistryRecord
+   */
+  select?: Prisma.RegistryRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistryRecord
+   */
+  omit?: Prisma.RegistryRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistryRecordInclude<ExtArgs> | null
+  where?: Prisma.RegistryRecordWhereInput
+  orderBy?: Prisma.RegistryRecordOrderByWithRelationInput | Prisma.RegistryRecordOrderByWithRelationInput[]
+  cursor?: Prisma.RegistryRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RegistryRecordScalarFieldEnum | Prisma.RegistryRecordScalarFieldEnum[]
 }
 
 /**

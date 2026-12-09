@@ -53,6 +53,7 @@ export type NumberIssuanceMinAggregateOutputType = {
   statusReason: string | null
   statusChangedAt: Date | null
   statusChangedByUserId: string | null
+  reservedUntil: Date | null
 }
 
 export type NumberIssuanceMaxAggregateOutputType = {
@@ -73,6 +74,7 @@ export type NumberIssuanceMaxAggregateOutputType = {
   statusReason: string | null
   statusChangedAt: Date | null
   statusChangedByUserId: string | null
+  reservedUntil: Date | null
 }
 
 export type NumberIssuanceCountAggregateOutputType = {
@@ -93,6 +95,7 @@ export type NumberIssuanceCountAggregateOutputType = {
   statusReason: number
   statusChangedAt: number
   statusChangedByUserId: number
+  reservedUntil: number
   _all: number
 }
 
@@ -123,6 +126,7 @@ export type NumberIssuanceMinAggregateInputType = {
   statusReason?: true
   statusChangedAt?: true
   statusChangedByUserId?: true
+  reservedUntil?: true
 }
 
 export type NumberIssuanceMaxAggregateInputType = {
@@ -143,6 +147,7 @@ export type NumberIssuanceMaxAggregateInputType = {
   statusReason?: true
   statusChangedAt?: true
   statusChangedByUserId?: true
+  reservedUntil?: true
 }
 
 export type NumberIssuanceCountAggregateInputType = {
@@ -163,6 +168,7 @@ export type NumberIssuanceCountAggregateInputType = {
   statusReason?: true
   statusChangedAt?: true
   statusChangedByUserId?: true
+  reservedUntil?: true
   _all?: true
 }
 
@@ -270,6 +276,7 @@ export type NumberIssuanceGroupByOutputType = {
   statusReason: string | null
   statusChangedAt: Date | null
   statusChangedByUserId: string | null
+  reservedUntil: Date | null
   _count: NumberIssuanceCountAggregateOutputType | null
   _avg: NumberIssuanceAvgAggregateOutputType | null
   _sum: NumberIssuanceSumAggregateOutputType | null
@@ -313,6 +320,7 @@ export type NumberIssuanceWhereInput = {
   statusReason?: Prisma.StringNullableFilter<"NumberIssuance"> | string | null
   statusChangedAt?: Prisma.DateTimeNullableFilter<"NumberIssuance"> | Date | string | null
   statusChangedByUserId?: Prisma.StringNullableFilter<"NumberIssuance"> | string | null
+  reservedUntil?: Prisma.DateTimeNullableFilter<"NumberIssuance"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   sequence?: Prisma.XOR<Prisma.NumberingSequenceScalarRelationFilter, Prisma.NumberingSequenceWhereInput>
   schemeVersion?: Prisma.XOR<Prisma.NumberingSchemeVersionNullableScalarRelationFilter, Prisma.NumberingSchemeVersionWhereInput> | null
@@ -337,6 +345,7 @@ export type NumberIssuanceOrderByWithRelationInput = {
   statusReason?: Prisma.SortOrderInput | Prisma.SortOrder
   statusChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   statusChangedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   sequence?: Prisma.NumberingSequenceOrderByWithRelationInput
   schemeVersion?: Prisma.NumberingSchemeVersionOrderByWithRelationInput
@@ -367,6 +376,7 @@ export type NumberIssuanceWhereUniqueInput = Prisma.AtLeast<{
   statusReason?: Prisma.StringNullableFilter<"NumberIssuance"> | string | null
   statusChangedAt?: Prisma.DateTimeNullableFilter<"NumberIssuance"> | Date | string | null
   statusChangedByUserId?: Prisma.StringNullableFilter<"NumberIssuance"> | string | null
+  reservedUntil?: Prisma.DateTimeNullableFilter<"NumberIssuance"> | Date | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   sequence?: Prisma.XOR<Prisma.NumberingSequenceScalarRelationFilter, Prisma.NumberingSequenceWhereInput>
   schemeVersion?: Prisma.XOR<Prisma.NumberingSchemeVersionNullableScalarRelationFilter, Prisma.NumberingSchemeVersionWhereInput> | null
@@ -391,6 +401,7 @@ export type NumberIssuanceOrderByWithAggregationInput = {
   statusReason?: Prisma.SortOrderInput | Prisma.SortOrder
   statusChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   statusChangedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.NumberIssuanceCountOrderByAggregateInput
   _avg?: Prisma.NumberIssuanceAvgOrderByAggregateInput
   _max?: Prisma.NumberIssuanceMaxOrderByAggregateInput
@@ -419,6 +430,7 @@ export type NumberIssuanceScalarWhereWithAggregatesInput = {
   statusReason?: Prisma.StringNullableWithAggregatesFilter<"NumberIssuance"> | string | null
   statusChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"NumberIssuance"> | Date | string | null
   statusChangedByUserId?: Prisma.StringNullableWithAggregatesFilter<"NumberIssuance"> | string | null
+  reservedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"NumberIssuance"> | Date | string | null
 }
 
 export type NumberIssuanceCreateInput = {
@@ -435,6 +447,7 @@ export type NumberIssuanceCreateInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutNumberIssuancesInput
   sequence: Prisma.NumberingSequenceCreateNestedOneWithoutIssuancesInput
   schemeVersion?: Prisma.NumberingSchemeVersionCreateNestedOneWithoutIssuancesInput
@@ -459,6 +472,7 @@ export type NumberIssuanceUncheckedCreateInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
 }
 
 export type NumberIssuanceUpdateInput = {
@@ -475,6 +489,7 @@ export type NumberIssuanceUpdateInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNumberIssuancesNestedInput
   sequence?: Prisma.NumberingSequenceUpdateOneRequiredWithoutIssuancesNestedInput
   schemeVersion?: Prisma.NumberingSchemeVersionUpdateOneWithoutIssuancesNestedInput
@@ -499,6 +514,7 @@ export type NumberIssuanceUncheckedUpdateInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NumberIssuanceCreateManyInput = {
@@ -519,6 +535,7 @@ export type NumberIssuanceCreateManyInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
 }
 
 export type NumberIssuanceUpdateManyMutationInput = {
@@ -535,6 +552,7 @@ export type NumberIssuanceUpdateManyMutationInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NumberIssuanceUncheckedUpdateManyInput = {
@@ -555,6 +573,7 @@ export type NumberIssuanceUncheckedUpdateManyInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NumberIssuanceListRelationFilter = {
@@ -602,6 +621,7 @@ export type NumberIssuanceCountOrderByAggregateInput = {
   statusReason?: Prisma.SortOrder
   statusChangedAt?: Prisma.SortOrder
   statusChangedByUserId?: Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrder
 }
 
 export type NumberIssuanceAvgOrderByAggregateInput = {
@@ -626,6 +646,7 @@ export type NumberIssuanceMaxOrderByAggregateInput = {
   statusReason?: Prisma.SortOrder
   statusChangedAt?: Prisma.SortOrder
   statusChangedByUserId?: Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrder
 }
 
 export type NumberIssuanceMinOrderByAggregateInput = {
@@ -646,6 +667,7 @@ export type NumberIssuanceMinOrderByAggregateInput = {
   statusReason?: Prisma.SortOrder
   statusChangedAt?: Prisma.SortOrder
   statusChangedByUserId?: Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrder
 }
 
 export type NumberIssuanceSumOrderByAggregateInput = {
@@ -829,6 +851,7 @@ export type NumberIssuanceCreateWithoutOrganizationInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
   sequence: Prisma.NumberingSequenceCreateNestedOneWithoutIssuancesInput
   schemeVersion?: Prisma.NumberingSchemeVersionCreateNestedOneWithoutIssuancesInput
   registryRecord?: Prisma.RegistryRecordCreateNestedOneWithoutIssuanceInput
@@ -851,6 +874,7 @@ export type NumberIssuanceUncheckedCreateWithoutOrganizationInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
 }
 
 export type NumberIssuanceCreateOrConnectWithoutOrganizationInput = {
@@ -900,6 +924,7 @@ export type NumberIssuanceScalarWhereInput = {
   statusReason?: Prisma.StringNullableFilter<"NumberIssuance"> | string | null
   statusChangedAt?: Prisma.DateTimeNullableFilter<"NumberIssuance"> | Date | string | null
   statusChangedByUserId?: Prisma.StringNullableFilter<"NumberIssuance"> | string | null
+  reservedUntil?: Prisma.DateTimeNullableFilter<"NumberIssuance"> | Date | string | null
 }
 
 export type NumberIssuanceCreateWithoutSequenceInput = {
@@ -916,6 +941,7 @@ export type NumberIssuanceCreateWithoutSequenceInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutNumberIssuancesInput
   schemeVersion?: Prisma.NumberingSchemeVersionCreateNestedOneWithoutIssuancesInput
   registryRecord?: Prisma.RegistryRecordCreateNestedOneWithoutIssuanceInput
@@ -938,6 +964,7 @@ export type NumberIssuanceUncheckedCreateWithoutSequenceInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
 }
 
 export type NumberIssuanceCreateOrConnectWithoutSequenceInput = {
@@ -980,6 +1007,7 @@ export type NumberIssuanceCreateWithoutSchemeVersionInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutNumberIssuancesInput
   sequence: Prisma.NumberingSequenceCreateNestedOneWithoutIssuancesInput
   registryRecord?: Prisma.RegistryRecordCreateNestedOneWithoutIssuanceInput
@@ -1002,6 +1030,7 @@ export type NumberIssuanceUncheckedCreateWithoutSchemeVersionInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
 }
 
 export type NumberIssuanceCreateOrConnectWithoutSchemeVersionInput = {
@@ -1044,6 +1073,7 @@ export type NumberIssuanceCreateWithoutRegistryRecordInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutNumberIssuancesInput
   sequence: Prisma.NumberingSequenceCreateNestedOneWithoutIssuancesInput
   schemeVersion?: Prisma.NumberingSchemeVersionCreateNestedOneWithoutIssuancesInput
@@ -1066,6 +1096,7 @@ export type NumberIssuanceUncheckedCreateWithoutRegistryRecordInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
 }
 
 export type NumberIssuanceCreateOrConnectWithoutRegistryRecordInput = {
@@ -1098,6 +1129,7 @@ export type NumberIssuanceUpdateWithoutRegistryRecordInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNumberIssuancesNestedInput
   sequence?: Prisma.NumberingSequenceUpdateOneRequiredWithoutIssuancesNestedInput
   schemeVersion?: Prisma.NumberingSchemeVersionUpdateOneWithoutIssuancesNestedInput
@@ -1120,6 +1152,7 @@ export type NumberIssuanceUncheckedUpdateWithoutRegistryRecordInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NumberIssuanceCreateManyOrganizationInput = {
@@ -1139,6 +1172,7 @@ export type NumberIssuanceCreateManyOrganizationInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
 }
 
 export type NumberIssuanceUpdateWithoutOrganizationInput = {
@@ -1155,6 +1189,7 @@ export type NumberIssuanceUpdateWithoutOrganizationInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sequence?: Prisma.NumberingSequenceUpdateOneRequiredWithoutIssuancesNestedInput
   schemeVersion?: Prisma.NumberingSchemeVersionUpdateOneWithoutIssuancesNestedInput
   registryRecord?: Prisma.RegistryRecordUpdateOneWithoutIssuanceNestedInput
@@ -1177,6 +1212,7 @@ export type NumberIssuanceUncheckedUpdateWithoutOrganizationInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NumberIssuanceUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1196,6 +1232,7 @@ export type NumberIssuanceUncheckedUpdateManyWithoutOrganizationInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NumberIssuanceCreateManySequenceInput = {
@@ -1215,6 +1252,7 @@ export type NumberIssuanceCreateManySequenceInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
 }
 
 export type NumberIssuanceUpdateWithoutSequenceInput = {
@@ -1231,6 +1269,7 @@ export type NumberIssuanceUpdateWithoutSequenceInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNumberIssuancesNestedInput
   schemeVersion?: Prisma.NumberingSchemeVersionUpdateOneWithoutIssuancesNestedInput
   registryRecord?: Prisma.RegistryRecordUpdateOneWithoutIssuanceNestedInput
@@ -1253,6 +1292,7 @@ export type NumberIssuanceUncheckedUpdateWithoutSequenceInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NumberIssuanceUncheckedUpdateManyWithoutSequenceInput = {
@@ -1272,6 +1312,7 @@ export type NumberIssuanceUncheckedUpdateManyWithoutSequenceInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NumberIssuanceCreateManySchemeVersionInput = {
@@ -1291,6 +1332,7 @@ export type NumberIssuanceCreateManySchemeVersionInput = {
   statusReason?: string | null
   statusChangedAt?: Date | string | null
   statusChangedByUserId?: string | null
+  reservedUntil?: Date | string | null
 }
 
 export type NumberIssuanceUpdateWithoutSchemeVersionInput = {
@@ -1307,6 +1349,7 @@ export type NumberIssuanceUpdateWithoutSchemeVersionInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutNumberIssuancesNestedInput
   sequence?: Prisma.NumberingSequenceUpdateOneRequiredWithoutIssuancesNestedInput
   registryRecord?: Prisma.RegistryRecordUpdateOneWithoutIssuanceNestedInput
@@ -1329,6 +1372,7 @@ export type NumberIssuanceUncheckedUpdateWithoutSchemeVersionInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type NumberIssuanceUncheckedUpdateManyWithoutSchemeVersionInput = {
@@ -1348,6 +1392,7 @@ export type NumberIssuanceUncheckedUpdateManyWithoutSchemeVersionInput = {
   statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statusChangedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -1370,6 +1415,7 @@ export type NumberIssuanceSelect<ExtArgs extends runtime.Types.Extensions.Intern
   statusReason?: boolean
   statusChangedAt?: boolean
   statusChangedByUserId?: boolean
+  reservedUntil?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   sequence?: boolean | Prisma.NumberingSequenceDefaultArgs<ExtArgs>
   schemeVersion?: boolean | Prisma.NumberIssuance$schemeVersionArgs<ExtArgs>
@@ -1394,6 +1440,7 @@ export type NumberIssuanceSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   statusReason?: boolean
   statusChangedAt?: boolean
   statusChangedByUserId?: boolean
+  reservedUntil?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   sequence?: boolean | Prisma.NumberingSequenceDefaultArgs<ExtArgs>
   schemeVersion?: boolean | Prisma.NumberIssuance$schemeVersionArgs<ExtArgs>
@@ -1418,6 +1465,7 @@ export type NumberIssuanceSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   statusReason?: boolean
   statusChangedAt?: boolean
   statusChangedByUserId?: boolean
+  reservedUntil?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   sequence?: boolean | Prisma.NumberingSequenceDefaultArgs<ExtArgs>
   schemeVersion?: boolean | Prisma.NumberIssuance$schemeVersionArgs<ExtArgs>
@@ -1442,9 +1490,10 @@ export type NumberIssuanceSelectScalar = {
   statusReason?: boolean
   statusChangedAt?: boolean
   statusChangedByUserId?: boolean
+  reservedUntil?: boolean
 }
 
-export type NumberIssuanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "sequenceId" | "schemeVersionId" | "periodKey" | "scopeKey" | "sequenceValue" | "reference" | "status" | "origin" | "idempotencyKey" | "registryRecordId" | "issuedByUserId" | "issuedAt" | "statusReason" | "statusChangedAt" | "statusChangedByUserId", ExtArgs["result"]["numberIssuance"]>
+export type NumberIssuanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "sequenceId" | "schemeVersionId" | "periodKey" | "scopeKey" | "sequenceValue" | "reference" | "status" | "origin" | "idempotencyKey" | "registryRecordId" | "issuedByUserId" | "issuedAt" | "statusReason" | "statusChangedAt" | "statusChangedByUserId" | "reservedUntil", ExtArgs["result"]["numberIssuance"]>
 export type NumberIssuanceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   sequence?: boolean | Prisma.NumberingSequenceDefaultArgs<ExtArgs>
@@ -1482,11 +1531,11 @@ export type $NumberIssuancePayload<ExtArgs extends runtime.Types.Extensions.Inte
     sequenceValue: bigint | null
     reference: string
     /**
-     * ISSUED | CANCELLED | VOIDED | IMPORTED
+     * RESERVED | LAPSED | ISSUED | CANCELLED | VOIDED | SUPERSEDED | IMPORTED
      */
     status: string
     /**
-     * GENERATED (allocated here) | IMPORTED (from a historical register)
+     * GENERATED (allocated here) | IMPORTED (historical register) | MANUAL
      */
     origin: string
     /**
@@ -1499,6 +1548,7 @@ export type $NumberIssuancePayload<ExtArgs extends runtime.Types.Extensions.Inte
     statusReason: string | null
     statusChangedAt: Date | null
     statusChangedByUserId: string | null
+    reservedUntil: Date | null
   }, ExtArgs["result"]["numberIssuance"]>
   composites: {}
 }
@@ -1943,6 +1993,7 @@ export interface NumberIssuanceFieldRefs {
   readonly statusReason: Prisma.FieldRef<"NumberIssuance", 'String'>
   readonly statusChangedAt: Prisma.FieldRef<"NumberIssuance", 'DateTime'>
   readonly statusChangedByUserId: Prisma.FieldRef<"NumberIssuance", 'String'>
+  readonly reservedUntil: Prisma.FieldRef<"NumberIssuance", 'DateTime'>
 }
     
 

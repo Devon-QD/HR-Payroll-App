@@ -260,6 +260,7 @@ export type DepartmentWhereInput = {
   employmentContracts?: Prisma.EmploymentContractListRelationFilter
   employmentRecords?: Prisma.EmploymentRecordListRelationFilter
   registryRecords?: Prisma.RegistryRecordListRelationFilter
+  responsibleRegistryRecords?: Prisma.RegistryRecordListRelationFilter
 }
 
 export type DepartmentOrderByWithRelationInput = {
@@ -290,6 +291,7 @@ export type DepartmentOrderByWithRelationInput = {
   employmentContracts?: Prisma.EmploymentContractOrderByRelationAggregateInput
   employmentRecords?: Prisma.EmploymentRecordOrderByRelationAggregateInput
   registryRecords?: Prisma.RegistryRecordOrderByRelationAggregateInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordOrderByRelationAggregateInput
 }
 
 export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
@@ -325,6 +327,7 @@ export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
   employmentContracts?: Prisma.EmploymentContractListRelationFilter
   employmentRecords?: Prisma.EmploymentRecordListRelationFilter
   registryRecords?: Prisma.RegistryRecordListRelationFilter
+  responsibleRegistryRecords?: Prisma.RegistryRecordListRelationFilter
 }, "id" | "organizationId_name" | "organizationId_code">
 
 export type DepartmentOrderByWithAggregationInput = {
@@ -390,6 +393,7 @@ export type DepartmentCreateInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateInput = {
@@ -417,6 +421,7 @@ export type DepartmentUncheckedCreateInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUpdateInput = {
@@ -444,6 +449,7 @@ export type DepartmentUpdateInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateInput = {
@@ -471,6 +477,7 @@ export type DepartmentUncheckedUpdateInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentCreateManyInput = {
@@ -880,6 +887,12 @@ export type DepartmentCreateNestedOneWithoutRegistryRecordsInput = {
   connect?: Prisma.DepartmentWhereUniqueInput
 }
 
+export type DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutResponsibleRegistryRecordsInput, Prisma.DepartmentUncheckedCreateWithoutResponsibleRegistryRecordsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutResponsibleRegistryRecordsInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
 export type DepartmentUpdateOneWithoutRegistryRecordsNestedInput = {
   create?: Prisma.XOR<Prisma.DepartmentCreateWithoutRegistryRecordsInput, Prisma.DepartmentUncheckedCreateWithoutRegistryRecordsInput>
   connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutRegistryRecordsInput
@@ -888,6 +901,16 @@ export type DepartmentUpdateOneWithoutRegistryRecordsNestedInput = {
   delete?: Prisma.DepartmentWhereInput | boolean
   connect?: Prisma.DepartmentWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutRegistryRecordsInput, Prisma.DepartmentUpdateWithoutRegistryRecordsInput>, Prisma.DepartmentUncheckedUpdateWithoutRegistryRecordsInput>
+}
+
+export type DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutResponsibleRegistryRecordsInput, Prisma.DepartmentUncheckedCreateWithoutResponsibleRegistryRecordsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutResponsibleRegistryRecordsInput
+  upsert?: Prisma.DepartmentUpsertWithoutResponsibleRegistryRecordsInput
+  disconnect?: Prisma.DepartmentWhereInput | boolean
+  delete?: Prisma.DepartmentWhereInput | boolean
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutResponsibleRegistryRecordsInput, Prisma.DepartmentUpdateWithoutResponsibleRegistryRecordsInput>, Prisma.DepartmentUncheckedUpdateWithoutResponsibleRegistryRecordsInput>
 }
 
 export type DepartmentCreateWithoutOrganizationInput = {
@@ -914,6 +937,7 @@ export type DepartmentCreateWithoutOrganizationInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutOrganizationInput = {
@@ -940,6 +964,7 @@ export type DepartmentUncheckedCreateWithoutOrganizationInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutOrganizationInput = {
@@ -1011,6 +1036,7 @@ export type DepartmentCreateWithoutChildrenInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutChildrenInput = {
@@ -1037,6 +1063,7 @@ export type DepartmentUncheckedCreateWithoutChildrenInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutChildrenInput = {
@@ -1068,6 +1095,7 @@ export type DepartmentCreateWithoutParentInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutParentInput = {
@@ -1094,6 +1122,7 @@ export type DepartmentUncheckedCreateWithoutParentInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutParentInput = {
@@ -1141,6 +1170,7 @@ export type DepartmentUpdateWithoutChildrenInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutChildrenInput = {
@@ -1167,6 +1197,7 @@ export type DepartmentUncheckedUpdateWithoutChildrenInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUpsertWithWhereUniqueWithoutParentInput = {
@@ -1209,6 +1240,7 @@ export type DepartmentCreateWithoutNamesInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutNamesInput = {
@@ -1235,6 +1267,7 @@ export type DepartmentUncheckedCreateWithoutNamesInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutNamesInput = {
@@ -1277,6 +1310,7 @@ export type DepartmentUpdateWithoutNamesInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutNamesInput = {
@@ -1303,6 +1337,7 @@ export type DepartmentUncheckedUpdateWithoutNamesInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutAssetRolesInput = {
@@ -1329,6 +1364,7 @@ export type DepartmentCreateWithoutAssetRolesInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutAssetRolesInput = {
@@ -1355,6 +1391,7 @@ export type DepartmentUncheckedCreateWithoutAssetRolesInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutAssetRolesInput = {
@@ -1397,6 +1434,7 @@ export type DepartmentUpdateWithoutAssetRolesInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutAssetRolesInput = {
@@ -1423,6 +1461,7 @@ export type DepartmentUncheckedUpdateWithoutAssetRolesInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutPositionsInput = {
@@ -1449,6 +1488,7 @@ export type DepartmentCreateWithoutPositionsInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutPositionsInput = {
@@ -1475,6 +1515,7 @@ export type DepartmentUncheckedCreateWithoutPositionsInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutPositionsInput = {
@@ -1506,6 +1547,7 @@ export type DepartmentCreateWithoutSubDepartmentPositionsInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutSubDepartmentPositionsInput = {
@@ -1532,6 +1574,7 @@ export type DepartmentUncheckedCreateWithoutSubDepartmentPositionsInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutSubDepartmentPositionsInput = {
@@ -1563,6 +1606,7 @@ export type DepartmentCreateWithoutManagerPositionInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutManagerPositionInput = {
@@ -1589,6 +1633,7 @@ export type DepartmentUncheckedCreateWithoutManagerPositionInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutManagerPositionInput = {
@@ -1636,6 +1681,7 @@ export type DepartmentUpdateWithoutPositionsInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutPositionsInput = {
@@ -1662,6 +1708,7 @@ export type DepartmentUncheckedUpdateWithoutPositionsInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUpsertWithoutSubDepartmentPositionsInput = {
@@ -1699,6 +1746,7 @@ export type DepartmentUpdateWithoutSubDepartmentPositionsInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutSubDepartmentPositionsInput = {
@@ -1725,6 +1773,7 @@ export type DepartmentUncheckedUpdateWithoutSubDepartmentPositionsInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUpsertWithWhereUniqueWithoutManagerPositionInput = {
@@ -1767,6 +1816,7 @@ export type DepartmentCreateWithoutEmployeesInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutEmployeesInput = {
@@ -1793,6 +1843,7 @@ export type DepartmentUncheckedCreateWithoutEmployeesInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutEmployeesInput = {
@@ -1835,6 +1886,7 @@ export type DepartmentUpdateWithoutEmployeesInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutEmployeesInput = {
@@ -1861,6 +1913,7 @@ export type DepartmentUncheckedUpdateWithoutEmployeesInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutEmployeeAssignmentsInput = {
@@ -1887,6 +1940,7 @@ export type DepartmentCreateWithoutEmployeeAssignmentsInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutEmployeeAssignmentsInput = {
@@ -1913,6 +1967,7 @@ export type DepartmentUncheckedCreateWithoutEmployeeAssignmentsInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutEmployeeAssignmentsInput = {
@@ -1955,6 +2010,7 @@ export type DepartmentUpdateWithoutEmployeeAssignmentsInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutEmployeeAssignmentsInput = {
@@ -1981,6 +2037,7 @@ export type DepartmentUncheckedUpdateWithoutEmployeeAssignmentsInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutEmploymentContractsInput = {
@@ -2007,6 +2064,7 @@ export type DepartmentCreateWithoutEmploymentContractsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutEmploymentContractsInput = {
@@ -2033,6 +2091,7 @@ export type DepartmentUncheckedCreateWithoutEmploymentContractsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutEmploymentContractsInput = {
@@ -2075,6 +2134,7 @@ export type DepartmentUpdateWithoutEmploymentContractsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutEmploymentContractsInput = {
@@ -2101,6 +2161,7 @@ export type DepartmentUncheckedUpdateWithoutEmploymentContractsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutResponsibleForAssetsInput = {
@@ -2127,6 +2188,7 @@ export type DepartmentCreateWithoutResponsibleForAssetsInput = {
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutResponsibleForAssetsInput = {
@@ -2153,6 +2215,7 @@ export type DepartmentUncheckedCreateWithoutResponsibleForAssetsInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutResponsibleForAssetsInput = {
@@ -2195,6 +2258,7 @@ export type DepartmentUpdateWithoutResponsibleForAssetsInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput = {
@@ -2221,6 +2285,7 @@ export type DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutEmploymentRecordsInput = {
@@ -2247,6 +2312,7 @@ export type DepartmentCreateWithoutEmploymentRecordsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutEmploymentRecordsInput = {
@@ -2273,6 +2339,7 @@ export type DepartmentUncheckedCreateWithoutEmploymentRecordsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutEmploymentRecordsInput = {
@@ -2315,6 +2382,7 @@ export type DepartmentUpdateWithoutEmploymentRecordsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutEmploymentRecordsInput = {
@@ -2341,6 +2409,7 @@ export type DepartmentUncheckedUpdateWithoutEmploymentRecordsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutRegistryRecordsInput = {
@@ -2367,6 +2436,7 @@ export type DepartmentCreateWithoutRegistryRecordsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
   employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutRegistryRecordsInput = {
@@ -2393,11 +2463,71 @@ export type DepartmentUncheckedCreateWithoutRegistryRecordsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
   employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutRegistryRecordsInput = {
   where: Prisma.DepartmentWhereUniqueInput
   create: Prisma.XOR<Prisma.DepartmentCreateWithoutRegistryRecordsInput, Prisma.DepartmentUncheckedCreateWithoutRegistryRecordsInput>
+}
+
+export type DepartmentCreateWithoutResponsibleRegistryRecordsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
+  children?: Prisma.DepartmentCreateNestedManyWithoutParentInput
+  managerPosition?: Prisma.PositionCreateNestedOneWithoutManagedDepartmentsInput
+  names?: Prisma.DepartmentNameCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutDepartmentInput
+  employmentRecords?: Prisma.EmploymentRecordCreateNestedManyWithoutDepartmentInput
+  registryRecords?: Prisma.RegistryRecordCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutResponsibleRegistryRecordsInput = {
+  id?: string
+  organizationId: string
+  name: string
+  code?: string | null
+  description?: string | null
+  isActive?: boolean
+  parentId?: string | null
+  kind?: string | null
+  costCentre?: string | null
+  budgetRef?: string | null
+  managerPositionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
+  names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedCreateNestedManyWithoutDepartmentInput
+  responsibleForAssets?: Prisma.AssetUncheckedCreateNestedManyWithoutResponsibleDepartmentInput
+  positions?: Prisma.PositionUncheckedCreateNestedManyWithoutDepartmentInput
+  subDepartmentPositions?: Prisma.PositionUncheckedCreateNestedManyWithoutSubDepartmentInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutDepartmentInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutDepartmentInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedCreateNestedManyWithoutDepartmentInput
+  registryRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutResponsibleRegistryRecordsInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutResponsibleRegistryRecordsInput, Prisma.DepartmentUncheckedCreateWithoutResponsibleRegistryRecordsInput>
 }
 
 export type DepartmentUpsertWithoutRegistryRecordsInput = {
@@ -2435,6 +2565,7 @@ export type DepartmentUpdateWithoutRegistryRecordsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutRegistryRecordsInput = {
@@ -2461,6 +2592,72 @@ export type DepartmentUncheckedUpdateWithoutRegistryRecordsInput = {
   employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+}
+
+export type DepartmentUpsertWithoutResponsibleRegistryRecordsInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutResponsibleRegistryRecordsInput, Prisma.DepartmentUncheckedUpdateWithoutResponsibleRegistryRecordsInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutResponsibleRegistryRecordsInput, Prisma.DepartmentUncheckedCreateWithoutResponsibleRegistryRecordsInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutResponsibleRegistryRecordsInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutResponsibleRegistryRecordsInput, Prisma.DepartmentUncheckedUpdateWithoutResponsibleRegistryRecordsInput>
+}
+
+export type DepartmentUpdateWithoutResponsibleRegistryRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.DepartmentUpdateManyWithoutParentNestedInput
+  managerPosition?: Prisma.PositionUpdateOneWithoutManagedDepartmentsNestedInput
+  names?: Prisma.DepartmentNameUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
+  registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutResponsibleRegistryRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
+  names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
+  assetRoles?: Prisma.DepartmentAssetRoleUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleForAssets?: Prisma.AssetUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
+  positions?: Prisma.PositionUncheckedUpdateManyWithoutDepartmentNestedInput
+  subDepartmentPositions?: Prisma.PositionUncheckedUpdateManyWithoutSubDepartmentNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutDepartmentNestedInput
+  employeeAssignments?: Prisma.EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
+  employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateManyOrganizationInput = {
@@ -2502,6 +2699,7 @@ export type DepartmentUpdateWithoutOrganizationInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
@@ -2528,6 +2726,7 @@ export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2584,6 +2783,7 @@ export type DepartmentUpdateWithoutParentInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutParentInput = {
@@ -2610,6 +2810,7 @@ export type DepartmentUncheckedUpdateWithoutParentInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateManyWithoutParentInput = {
@@ -2666,6 +2867,7 @@ export type DepartmentUpdateWithoutManagerPositionInput = {
   employmentContracts?: Prisma.EmploymentContractUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutManagerPositionInput = {
@@ -2692,6 +2894,7 @@ export type DepartmentUncheckedUpdateWithoutManagerPositionInput = {
   employmentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutDepartmentNestedInput
   employmentRecords?: Prisma.EmploymentRecordUncheckedUpdateManyWithoutDepartmentNestedInput
   registryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput
+  responsibleRegistryRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateManyWithoutManagerPositionInput = {
@@ -2726,6 +2929,7 @@ export type DepartmentCountOutputType = {
   employmentContracts: number
   employmentRecords: number
   registryRecords: number
+  responsibleRegistryRecords: number
 }
 
 export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2740,6 +2944,7 @@ export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   employmentContracts?: boolean | DepartmentCountOutputTypeCountEmploymentContractsArgs
   employmentRecords?: boolean | DepartmentCountOutputTypeCountEmploymentRecordsArgs
   registryRecords?: boolean | DepartmentCountOutputTypeCountRegistryRecordsArgs
+  responsibleRegistryRecords?: boolean | DepartmentCountOutputTypeCountResponsibleRegistryRecordsArgs
 }
 
 /**
@@ -2829,6 +3034,13 @@ export type DepartmentCountOutputTypeCountRegistryRecordsArgs<ExtArgs extends ru
   where?: Prisma.RegistryRecordWhereInput
 }
 
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountResponsibleRegistryRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RegistryRecordWhereInput
+}
+
 
 export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2858,6 +3070,7 @@ export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   employmentContracts?: boolean | Prisma.Department$employmentContractsArgs<ExtArgs>
   employmentRecords?: boolean | Prisma.Department$employmentRecordsArgs<ExtArgs>
   registryRecords?: boolean | Prisma.Department$registryRecordsArgs<ExtArgs>
+  responsibleRegistryRecords?: boolean | Prisma.Department$responsibleRegistryRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["department"]>
 
@@ -2931,6 +3144,7 @@ export type DepartmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   employmentContracts?: boolean | Prisma.Department$employmentContractsArgs<ExtArgs>
   employmentRecords?: boolean | Prisma.Department$employmentRecordsArgs<ExtArgs>
   registryRecords?: boolean | Prisma.Department$registryRecordsArgs<ExtArgs>
+  responsibleRegistryRecords?: boolean | Prisma.Department$responsibleRegistryRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DepartmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2961,6 +3175,7 @@ export type $DepartmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     employmentContracts: Prisma.$EmploymentContractPayload<ExtArgs>[]
     employmentRecords: Prisma.$EmploymentRecordPayload<ExtArgs>[]
     registryRecords: Prisma.$RegistryRecordPayload<ExtArgs>[]
+    responsibleRegistryRecords: Prisma.$RegistryRecordPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3393,6 +3608,7 @@ export interface Prisma__DepartmentClient<T, Null = never, ExtArgs extends runti
   employmentContracts<T extends Prisma.Department$employmentContractsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$employmentContractsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentContractPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   employmentRecords<T extends Prisma.Department$employmentRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$employmentRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   registryRecords<T extends Prisma.Department$registryRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$registryRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  responsibleRegistryRecords<T extends Prisma.Department$responsibleRegistryRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$responsibleRegistryRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4117,6 +4333,30 @@ export type Department$employmentRecordsArgs<ExtArgs extends runtime.Types.Exten
  * Department.registryRecords
  */
 export type Department$registryRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistryRecord
+   */
+  select?: Prisma.RegistryRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistryRecord
+   */
+  omit?: Prisma.RegistryRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistryRecordInclude<ExtArgs> | null
+  where?: Prisma.RegistryRecordWhereInput
+  orderBy?: Prisma.RegistryRecordOrderByWithRelationInput | Prisma.RegistryRecordOrderByWithRelationInput[]
+  cursor?: Prisma.RegistryRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RegistryRecordScalarFieldEnum | Prisma.RegistryRecordScalarFieldEnum[]
+}
+
+/**
+ * Department.responsibleRegistryRecords
+ */
+export type Department$responsibleRegistryRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the RegistryRecord
    */

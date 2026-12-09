@@ -1611,7 +1611,7 @@ export type $NumberingSchemeVersionPayload<ExtArgs extends runtime.Types.Extensi
      */
     fyFormat: string
     /**
-     * ORGANISATION | DEPARTMENT (a separate counter per department).
+     * ORGANISATION | DEPARTMENT | LOCATION | BRANCH (a counter per each).
      */
     scope: string
     /**

@@ -15,6 +15,8 @@ import type * as Prisma from "../internal/prismaNamespace"
 /**
  * Model RegistryDestination
  * Authorities and destinations (Board of Directors, Executive Council…).
+ * An authority: the body a paper is sent to and, for external references,
+ * the body that issued them (Executive Council, Board, a ministry…).
  */
 export type RegistryDestinationModel = runtime.Types.Result.DefaultSelection<Prisma.$RegistryDestinationPayload>
 
@@ -40,6 +42,8 @@ export type RegistryDestinationMinAggregateOutputType = {
   code: string | null
   name: string | null
   description: string | null
+  kind: string | null
+  normalization: string | null
   isActive: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -52,6 +56,8 @@ export type RegistryDestinationMaxAggregateOutputType = {
   code: string | null
   name: string | null
   description: string | null
+  kind: string | null
+  normalization: string | null
   isActive: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -64,6 +70,8 @@ export type RegistryDestinationCountAggregateOutputType = {
   code: number
   name: number
   description: number
+  kind: number
+  normalization: number
   isActive: number
   sortOrder: number
   createdAt: number
@@ -86,6 +94,8 @@ export type RegistryDestinationMinAggregateInputType = {
   code?: true
   name?: true
   description?: true
+  kind?: true
+  normalization?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -98,6 +108,8 @@ export type RegistryDestinationMaxAggregateInputType = {
   code?: true
   name?: true
   description?: true
+  kind?: true
+  normalization?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -110,6 +122,8 @@ export type RegistryDestinationCountAggregateInputType = {
   code?: true
   name?: true
   description?: true
+  kind?: true
+  normalization?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -209,6 +223,8 @@ export type RegistryDestinationGroupByOutputType = {
   code: string
   name: string
   description: string | null
+  kind: string
+  normalization: string
   isActive: boolean
   sortOrder: number
   createdAt: Date
@@ -244,6 +260,8 @@ export type RegistryDestinationWhereInput = {
   code?: Prisma.StringFilter<"RegistryDestination"> | string
   name?: Prisma.StringFilter<"RegistryDestination"> | string
   description?: Prisma.StringNullableFilter<"RegistryDestination"> | string | null
+  kind?: Prisma.StringFilter<"RegistryDestination"> | string
+  normalization?: Prisma.StringFilter<"RegistryDestination"> | string
   isActive?: Prisma.BoolFilter<"RegistryDestination"> | boolean
   sortOrder?: Prisma.IntFilter<"RegistryDestination"> | number
   createdAt?: Prisma.DateTimeFilter<"RegistryDestination"> | Date | string
@@ -251,6 +269,7 @@ export type RegistryDestinationWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   referenceTypes?: Prisma.RegistryReferenceTypeListRelationFilter
   records?: Prisma.RegistryRecordListRelationFilter
+  issuedRecords?: Prisma.RegistryRecordListRelationFilter
 }
 
 export type RegistryDestinationOrderByWithRelationInput = {
@@ -259,6 +278,8 @@ export type RegistryDestinationOrderByWithRelationInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  normalization?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -266,6 +287,7 @@ export type RegistryDestinationOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   referenceTypes?: Prisma.RegistryReferenceTypeOrderByRelationAggregateInput
   records?: Prisma.RegistryRecordOrderByRelationAggregateInput
+  issuedRecords?: Prisma.RegistryRecordOrderByRelationAggregateInput
 }
 
 export type RegistryDestinationWhereUniqueInput = Prisma.AtLeast<{
@@ -278,6 +300,8 @@ export type RegistryDestinationWhereUniqueInput = Prisma.AtLeast<{
   code?: Prisma.StringFilter<"RegistryDestination"> | string
   name?: Prisma.StringFilter<"RegistryDestination"> | string
   description?: Prisma.StringNullableFilter<"RegistryDestination"> | string | null
+  kind?: Prisma.StringFilter<"RegistryDestination"> | string
+  normalization?: Prisma.StringFilter<"RegistryDestination"> | string
   isActive?: Prisma.BoolFilter<"RegistryDestination"> | boolean
   sortOrder?: Prisma.IntFilter<"RegistryDestination"> | number
   createdAt?: Prisma.DateTimeFilter<"RegistryDestination"> | Date | string
@@ -285,6 +309,7 @@ export type RegistryDestinationWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   referenceTypes?: Prisma.RegistryReferenceTypeListRelationFilter
   records?: Prisma.RegistryRecordListRelationFilter
+  issuedRecords?: Prisma.RegistryRecordListRelationFilter
 }, "id" | "organizationId_code">
 
 export type RegistryDestinationOrderByWithAggregationInput = {
@@ -293,6 +318,8 @@ export type RegistryDestinationOrderByWithAggregationInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  normalization?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -313,6 +340,8 @@ export type RegistryDestinationScalarWhereWithAggregatesInput = {
   code?: Prisma.StringWithAggregatesFilter<"RegistryDestination"> | string
   name?: Prisma.StringWithAggregatesFilter<"RegistryDestination"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"RegistryDestination"> | string | null
+  kind?: Prisma.StringWithAggregatesFilter<"RegistryDestination"> | string
+  normalization?: Prisma.StringWithAggregatesFilter<"RegistryDestination"> | string
   isActive?: Prisma.BoolWithAggregatesFilter<"RegistryDestination"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"RegistryDestination"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"RegistryDestination"> | Date | string
@@ -324,6 +353,8 @@ export type RegistryDestinationCreateInput = {
   code: string
   name: string
   description?: string | null
+  kind?: string
+  normalization?: string
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -331,6 +362,7 @@ export type RegistryDestinationCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutRegistryDestinationsInput
   referenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutDefaultDestinationInput
   records?: Prisma.RegistryRecordCreateNestedManyWithoutDestinationInput
+  issuedRecords?: Prisma.RegistryRecordCreateNestedManyWithoutIssuingAuthorityInput
 }
 
 export type RegistryDestinationUncheckedCreateInput = {
@@ -339,12 +371,15 @@ export type RegistryDestinationUncheckedCreateInput = {
   code: string
   name: string
   description?: string | null
+  kind?: string
+  normalization?: string
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   referenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutDefaultDestinationInput
   records?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDestinationInput
+  issuedRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutIssuingAuthorityInput
 }
 
 export type RegistryDestinationUpdateInput = {
@@ -352,6 +387,8 @@ export type RegistryDestinationUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -359,6 +396,7 @@ export type RegistryDestinationUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryDestinationsNestedInput
   referenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutDefaultDestinationNestedInput
   records?: Prisma.RegistryRecordUpdateManyWithoutDestinationNestedInput
+  issuedRecords?: Prisma.RegistryRecordUpdateManyWithoutIssuingAuthorityNestedInput
 }
 
 export type RegistryDestinationUncheckedUpdateInput = {
@@ -367,12 +405,15 @@ export type RegistryDestinationUncheckedUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutDefaultDestinationNestedInput
   records?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDestinationNestedInput
+  issuedRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutIssuingAuthorityNestedInput
 }
 
 export type RegistryDestinationCreateManyInput = {
@@ -381,6 +422,8 @@ export type RegistryDestinationCreateManyInput = {
   code: string
   name: string
   description?: string | null
+  kind?: string
+  normalization?: string
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -392,6 +435,8 @@ export type RegistryDestinationUpdateManyMutationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -404,6 +449,8 @@ export type RegistryDestinationUncheckedUpdateManyInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -436,6 +483,8 @@ export type RegistryDestinationCountOrderByAggregateInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  normalization?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -452,6 +501,8 @@ export type RegistryDestinationMaxOrderByAggregateInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  normalization?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -464,6 +515,8 @@ export type RegistryDestinationMinOrderByAggregateInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  normalization?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -538,6 +591,12 @@ export type RegistryDestinationCreateNestedOneWithoutRecordsInput = {
   connect?: Prisma.RegistryDestinationWhereUniqueInput
 }
 
+export type RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput = {
+  create?: Prisma.XOR<Prisma.RegistryDestinationCreateWithoutIssuedRecordsInput, Prisma.RegistryDestinationUncheckedCreateWithoutIssuedRecordsInput>
+  connectOrCreate?: Prisma.RegistryDestinationCreateOrConnectWithoutIssuedRecordsInput
+  connect?: Prisma.RegistryDestinationWhereUniqueInput
+}
+
 export type RegistryDestinationUpdateOneWithoutRecordsNestedInput = {
   create?: Prisma.XOR<Prisma.RegistryDestinationCreateWithoutRecordsInput, Prisma.RegistryDestinationUncheckedCreateWithoutRecordsInput>
   connectOrCreate?: Prisma.RegistryDestinationCreateOrConnectWithoutRecordsInput
@@ -548,17 +607,30 @@ export type RegistryDestinationUpdateOneWithoutRecordsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RegistryDestinationUpdateToOneWithWhereWithoutRecordsInput, Prisma.RegistryDestinationUpdateWithoutRecordsInput>, Prisma.RegistryDestinationUncheckedUpdateWithoutRecordsInput>
 }
 
+export type RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryDestinationCreateWithoutIssuedRecordsInput, Prisma.RegistryDestinationUncheckedCreateWithoutIssuedRecordsInput>
+  connectOrCreate?: Prisma.RegistryDestinationCreateOrConnectWithoutIssuedRecordsInput
+  upsert?: Prisma.RegistryDestinationUpsertWithoutIssuedRecordsInput
+  disconnect?: Prisma.RegistryDestinationWhereInput | boolean
+  delete?: Prisma.RegistryDestinationWhereInput | boolean
+  connect?: Prisma.RegistryDestinationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RegistryDestinationUpdateToOneWithWhereWithoutIssuedRecordsInput, Prisma.RegistryDestinationUpdateWithoutIssuedRecordsInput>, Prisma.RegistryDestinationUncheckedUpdateWithoutIssuedRecordsInput>
+}
+
 export type RegistryDestinationCreateWithoutOrganizationInput = {
   id?: string
   code: string
   name: string
   description?: string | null
+  kind?: string
+  normalization?: string
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   referenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutDefaultDestinationInput
   records?: Prisma.RegistryRecordCreateNestedManyWithoutDestinationInput
+  issuedRecords?: Prisma.RegistryRecordCreateNestedManyWithoutIssuingAuthorityInput
 }
 
 export type RegistryDestinationUncheckedCreateWithoutOrganizationInput = {
@@ -566,12 +638,15 @@ export type RegistryDestinationUncheckedCreateWithoutOrganizationInput = {
   code: string
   name: string
   description?: string | null
+  kind?: string
+  normalization?: string
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   referenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutDefaultDestinationInput
   records?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDestinationInput
+  issuedRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutIssuingAuthorityInput
 }
 
 export type RegistryDestinationCreateOrConnectWithoutOrganizationInput = {
@@ -609,6 +684,8 @@ export type RegistryDestinationScalarWhereInput = {
   code?: Prisma.StringFilter<"RegistryDestination"> | string
   name?: Prisma.StringFilter<"RegistryDestination"> | string
   description?: Prisma.StringNullableFilter<"RegistryDestination"> | string | null
+  kind?: Prisma.StringFilter<"RegistryDestination"> | string
+  normalization?: Prisma.StringFilter<"RegistryDestination"> | string
   isActive?: Prisma.BoolFilter<"RegistryDestination"> | boolean
   sortOrder?: Prisma.IntFilter<"RegistryDestination"> | number
   createdAt?: Prisma.DateTimeFilter<"RegistryDestination"> | Date | string
@@ -620,12 +697,15 @@ export type RegistryDestinationCreateWithoutReferenceTypesInput = {
   code: string
   name: string
   description?: string | null
+  kind?: string
+  normalization?: string
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutRegistryDestinationsInput
   records?: Prisma.RegistryRecordCreateNestedManyWithoutDestinationInput
+  issuedRecords?: Prisma.RegistryRecordCreateNestedManyWithoutIssuingAuthorityInput
 }
 
 export type RegistryDestinationUncheckedCreateWithoutReferenceTypesInput = {
@@ -634,11 +714,14 @@ export type RegistryDestinationUncheckedCreateWithoutReferenceTypesInput = {
   code: string
   name: string
   description?: string | null
+  kind?: string
+  normalization?: string
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   records?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDestinationInput
+  issuedRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutIssuingAuthorityInput
 }
 
 export type RegistryDestinationCreateOrConnectWithoutReferenceTypesInput = {
@@ -662,12 +745,15 @@ export type RegistryDestinationUpdateWithoutReferenceTypesInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryDestinationsNestedInput
   records?: Prisma.RegistryRecordUpdateManyWithoutDestinationNestedInput
+  issuedRecords?: Prisma.RegistryRecordUpdateManyWithoutIssuingAuthorityNestedInput
 }
 
 export type RegistryDestinationUncheckedUpdateWithoutReferenceTypesInput = {
@@ -676,11 +762,14 @@ export type RegistryDestinationUncheckedUpdateWithoutReferenceTypesInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   records?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDestinationNestedInput
+  issuedRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutIssuingAuthorityNestedInput
 }
 
 export type RegistryDestinationCreateWithoutRecordsInput = {
@@ -688,12 +777,15 @@ export type RegistryDestinationCreateWithoutRecordsInput = {
   code: string
   name: string
   description?: string | null
+  kind?: string
+  normalization?: string
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutRegistryDestinationsInput
   referenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutDefaultDestinationInput
+  issuedRecords?: Prisma.RegistryRecordCreateNestedManyWithoutIssuingAuthorityInput
 }
 
 export type RegistryDestinationUncheckedCreateWithoutRecordsInput = {
@@ -702,16 +794,56 @@ export type RegistryDestinationUncheckedCreateWithoutRecordsInput = {
   code: string
   name: string
   description?: string | null
+  kind?: string
+  normalization?: string
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   referenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutDefaultDestinationInput
+  issuedRecords?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutIssuingAuthorityInput
 }
 
 export type RegistryDestinationCreateOrConnectWithoutRecordsInput = {
   where: Prisma.RegistryDestinationWhereUniqueInput
   create: Prisma.XOR<Prisma.RegistryDestinationCreateWithoutRecordsInput, Prisma.RegistryDestinationUncheckedCreateWithoutRecordsInput>
+}
+
+export type RegistryDestinationCreateWithoutIssuedRecordsInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  kind?: string
+  normalization?: string
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutRegistryDestinationsInput
+  referenceTypes?: Prisma.RegistryReferenceTypeCreateNestedManyWithoutDefaultDestinationInput
+  records?: Prisma.RegistryRecordCreateNestedManyWithoutDestinationInput
+}
+
+export type RegistryDestinationUncheckedCreateWithoutIssuedRecordsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  kind?: string
+  normalization?: string
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedCreateNestedManyWithoutDefaultDestinationInput
+  records?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutDestinationInput
+}
+
+export type RegistryDestinationCreateOrConnectWithoutIssuedRecordsInput = {
+  where: Prisma.RegistryDestinationWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistryDestinationCreateWithoutIssuedRecordsInput, Prisma.RegistryDestinationUncheckedCreateWithoutIssuedRecordsInput>
 }
 
 export type RegistryDestinationUpsertWithoutRecordsInput = {
@@ -730,12 +862,15 @@ export type RegistryDestinationUpdateWithoutRecordsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryDestinationsNestedInput
   referenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutDefaultDestinationNestedInput
+  issuedRecords?: Prisma.RegistryRecordUpdateManyWithoutIssuingAuthorityNestedInput
 }
 
 export type RegistryDestinationUncheckedUpdateWithoutRecordsInput = {
@@ -744,11 +879,57 @@ export type RegistryDestinationUncheckedUpdateWithoutRecordsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutDefaultDestinationNestedInput
+  issuedRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutIssuingAuthorityNestedInput
+}
+
+export type RegistryDestinationUpsertWithoutIssuedRecordsInput = {
+  update: Prisma.XOR<Prisma.RegistryDestinationUpdateWithoutIssuedRecordsInput, Prisma.RegistryDestinationUncheckedUpdateWithoutIssuedRecordsInput>
+  create: Prisma.XOR<Prisma.RegistryDestinationCreateWithoutIssuedRecordsInput, Prisma.RegistryDestinationUncheckedCreateWithoutIssuedRecordsInput>
+  where?: Prisma.RegistryDestinationWhereInput
+}
+
+export type RegistryDestinationUpdateToOneWithWhereWithoutIssuedRecordsInput = {
+  where?: Prisma.RegistryDestinationWhereInput
+  data: Prisma.XOR<Prisma.RegistryDestinationUpdateWithoutIssuedRecordsInput, Prisma.RegistryDestinationUncheckedUpdateWithoutIssuedRecordsInput>
+}
+
+export type RegistryDestinationUpdateWithoutIssuedRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryDestinationsNestedInput
+  referenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutDefaultDestinationNestedInput
+  records?: Prisma.RegistryRecordUpdateManyWithoutDestinationNestedInput
+}
+
+export type RegistryDestinationUncheckedUpdateWithoutIssuedRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  referenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutDefaultDestinationNestedInput
+  records?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDestinationNestedInput
 }
 
 export type RegistryDestinationCreateManyOrganizationInput = {
@@ -756,6 +937,8 @@ export type RegistryDestinationCreateManyOrganizationInput = {
   code: string
   name: string
   description?: string | null
+  kind?: string
+  normalization?: string
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -767,12 +950,15 @@ export type RegistryDestinationUpdateWithoutOrganizationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referenceTypes?: Prisma.RegistryReferenceTypeUpdateManyWithoutDefaultDestinationNestedInput
   records?: Prisma.RegistryRecordUpdateManyWithoutDestinationNestedInput
+  issuedRecords?: Prisma.RegistryRecordUpdateManyWithoutIssuingAuthorityNestedInput
 }
 
 export type RegistryDestinationUncheckedUpdateWithoutOrganizationInput = {
@@ -780,12 +966,15 @@ export type RegistryDestinationUncheckedUpdateWithoutOrganizationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   referenceTypes?: Prisma.RegistryReferenceTypeUncheckedUpdateManyWithoutDefaultDestinationNestedInput
   records?: Prisma.RegistryRecordUncheckedUpdateManyWithoutDestinationNestedInput
+  issuedRecords?: Prisma.RegistryRecordUncheckedUpdateManyWithoutIssuingAuthorityNestedInput
 }
 
 export type RegistryDestinationUncheckedUpdateManyWithoutOrganizationInput = {
@@ -793,6 +982,8 @@ export type RegistryDestinationUncheckedUpdateManyWithoutOrganizationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  normalization?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -807,11 +998,13 @@ export type RegistryDestinationUncheckedUpdateManyWithoutOrganizationInput = {
 export type RegistryDestinationCountOutputType = {
   referenceTypes: number
   records: number
+  issuedRecords: number
 }
 
 export type RegistryDestinationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   referenceTypes?: boolean | RegistryDestinationCountOutputTypeCountReferenceTypesArgs
   records?: boolean | RegistryDestinationCountOutputTypeCountRecordsArgs
+  issuedRecords?: boolean | RegistryDestinationCountOutputTypeCountIssuedRecordsArgs
 }
 
 /**
@@ -838,6 +1031,13 @@ export type RegistryDestinationCountOutputTypeCountRecordsArgs<ExtArgs extends r
   where?: Prisma.RegistryRecordWhereInput
 }
 
+/**
+ * RegistryDestinationCountOutputType without action
+ */
+export type RegistryDestinationCountOutputTypeCountIssuedRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RegistryRecordWhereInput
+}
+
 
 export type RegistryDestinationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -845,6 +1045,8 @@ export type RegistryDestinationSelect<ExtArgs extends runtime.Types.Extensions.I
   code?: boolean
   name?: boolean
   description?: boolean
+  kind?: boolean
+  normalization?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -852,6 +1054,7 @@ export type RegistryDestinationSelect<ExtArgs extends runtime.Types.Extensions.I
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   referenceTypes?: boolean | Prisma.RegistryDestination$referenceTypesArgs<ExtArgs>
   records?: boolean | Prisma.RegistryDestination$recordsArgs<ExtArgs>
+  issuedRecords?: boolean | Prisma.RegistryDestination$issuedRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.RegistryDestinationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["registryDestination"]>
 
@@ -861,6 +1064,8 @@ export type RegistryDestinationSelectCreateManyAndReturn<ExtArgs extends runtime
   code?: boolean
   name?: boolean
   description?: boolean
+  kind?: boolean
+  normalization?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -874,6 +1079,8 @@ export type RegistryDestinationSelectUpdateManyAndReturn<ExtArgs extends runtime
   code?: boolean
   name?: boolean
   description?: boolean
+  kind?: boolean
+  normalization?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -887,17 +1094,20 @@ export type RegistryDestinationSelectScalar = {
   code?: boolean
   name?: boolean
   description?: boolean
+  kind?: boolean
+  normalization?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RegistryDestinationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["registryDestination"]>
+export type RegistryDestinationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "kind" | "normalization" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["registryDestination"]>
 export type RegistryDestinationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   referenceTypes?: boolean | Prisma.RegistryDestination$referenceTypesArgs<ExtArgs>
   records?: boolean | Prisma.RegistryDestination$recordsArgs<ExtArgs>
+  issuedRecords?: boolean | Prisma.RegistryDestination$issuedRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.RegistryDestinationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RegistryDestinationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -913,6 +1123,7 @@ export type $RegistryDestinationPayload<ExtArgs extends runtime.Types.Extensions
     organization: Prisma.$OrganizationPayload<ExtArgs>
     referenceTypes: Prisma.$RegistryReferenceTypePayload<ExtArgs>[]
     records: Prisma.$RegistryRecordPayload<ExtArgs>[]
+    issuedRecords: Prisma.$RegistryRecordPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -920,6 +1131,16 @@ export type $RegistryDestinationPayload<ExtArgs extends runtime.Types.Extensions
     code: string
     name: string
     description: string | null
+    /**
+     * EXECUTIVE_COUNCIL | CABINET | MINISTRY | DIVISION | BOARD | COMMITTEE |
+     * REGULATOR | PARENT | SHAREHOLDER | SUPPLIER | INTERNAL | OTHER (free).
+     */
+    kind: string
+    /**
+     * How its references are compared for duplicates:
+     * EXACT | STANDARD (case and spacing) | IGNORE_SEPARATORS.
+     */
+    normalization: string
     isActive: boolean
     sortOrder: number
     createdAt: Date
@@ -1321,6 +1542,7 @@ export interface Prisma__RegistryDestinationClient<T, Null = never, ExtArgs exte
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   referenceTypes<T extends Prisma.RegistryDestination$referenceTypesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryDestination$referenceTypesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryReferenceTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   records<T extends Prisma.RegistryDestination$recordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryDestination$recordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  issuedRecords<T extends Prisma.RegistryDestination$issuedRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryDestination$issuedRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1355,6 +1577,8 @@ export interface RegistryDestinationFieldRefs {
   readonly code: Prisma.FieldRef<"RegistryDestination", 'String'>
   readonly name: Prisma.FieldRef<"RegistryDestination", 'String'>
   readonly description: Prisma.FieldRef<"RegistryDestination", 'String'>
+  readonly kind: Prisma.FieldRef<"RegistryDestination", 'String'>
+  readonly normalization: Prisma.FieldRef<"RegistryDestination", 'String'>
   readonly isActive: Prisma.FieldRef<"RegistryDestination", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"RegistryDestination", 'Int'>
   readonly createdAt: Prisma.FieldRef<"RegistryDestination", 'DateTime'>
@@ -1787,6 +2011,30 @@ export type RegistryDestination$referenceTypesArgs<ExtArgs extends runtime.Types
  * RegistryDestination.records
  */
 export type RegistryDestination$recordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistryRecord
+   */
+  select?: Prisma.RegistryRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistryRecord
+   */
+  omit?: Prisma.RegistryRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistryRecordInclude<ExtArgs> | null
+  where?: Prisma.RegistryRecordWhereInput
+  orderBy?: Prisma.RegistryRecordOrderByWithRelationInput | Prisma.RegistryRecordOrderByWithRelationInput[]
+  cursor?: Prisma.RegistryRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RegistryRecordScalarFieldEnum | Prisma.RegistryRecordScalarFieldEnum[]
+}
+
+/**
+ * RegistryDestination.issuedRecords
+ */
+export type RegistryDestination$issuedRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the RegistryRecord
    */

@@ -53,6 +53,26 @@ export type RegistryRecordMinAggregateOutputType = {
   recordDate: Date | null
   confidentiality: string | null
   issuanceStatus: string | null
+  referenceSource: string | null
+  issuingAuthorityId: string | null
+  namespaceKey: string | null
+  normalizedReference: string | null
+  approvalStatus: string | null
+  implementationStatus: string | null
+  locationId: string | null
+  businessUnitId: string | null
+  responsibleDepartmentId: string | null
+  financialPeriod: string | null
+  retentionClass: string | null
+  reservedUntil: Date | null
+  supersededByRecordId: string | null
+  legalHold: boolean | null
+  legalHoldReason: string | null
+  legalHoldAt: Date | null
+  legalHoldByUserId: string | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   adminStatus: string | null
   submittedAt: Date | null
   meetingDate: Date | null
@@ -89,6 +109,26 @@ export type RegistryRecordMaxAggregateOutputType = {
   recordDate: Date | null
   confidentiality: string | null
   issuanceStatus: string | null
+  referenceSource: string | null
+  issuingAuthorityId: string | null
+  namespaceKey: string | null
+  normalizedReference: string | null
+  approvalStatus: string | null
+  implementationStatus: string | null
+  locationId: string | null
+  businessUnitId: string | null
+  responsibleDepartmentId: string | null
+  financialPeriod: string | null
+  retentionClass: string | null
+  reservedUntil: Date | null
+  supersededByRecordId: string | null
+  legalHold: boolean | null
+  legalHoldReason: string | null
+  legalHoldAt: Date | null
+  legalHoldByUserId: string | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   adminStatus: string | null
   submittedAt: Date | null
   meetingDate: Date | null
@@ -125,6 +165,28 @@ export type RegistryRecordCountAggregateOutputType = {
   recordDate: number
   confidentiality: number
   issuanceStatus: number
+  referenceSource: number
+  issuingAuthorityId: number
+  namespaceKey: number
+  normalizedReference: number
+  approvalStatus: number
+  implementationStatus: number
+  locationId: number
+  businessUnitId: number
+  responsibleDepartmentId: number
+  financialPeriod: number
+  tags: number
+  customFields: number
+  retentionClass: number
+  reservedUntil: number
+  supersededByRecordId: number
+  legalHold: number
+  legalHoldReason: number
+  legalHoldAt: number
+  legalHoldByUserId: number
+  deletedAt: number
+  deletedByUserId: number
+  deleteReason: number
   adminStatus: number
   submittedAt: number
   meetingDate: number
@@ -175,6 +237,26 @@ export type RegistryRecordMinAggregateInputType = {
   recordDate?: true
   confidentiality?: true
   issuanceStatus?: true
+  referenceSource?: true
+  issuingAuthorityId?: true
+  namespaceKey?: true
+  normalizedReference?: true
+  approvalStatus?: true
+  implementationStatus?: true
+  locationId?: true
+  businessUnitId?: true
+  responsibleDepartmentId?: true
+  financialPeriod?: true
+  retentionClass?: true
+  reservedUntil?: true
+  supersededByRecordId?: true
+  legalHold?: true
+  legalHoldReason?: true
+  legalHoldAt?: true
+  legalHoldByUserId?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   adminStatus?: true
   submittedAt?: true
   meetingDate?: true
@@ -211,6 +293,26 @@ export type RegistryRecordMaxAggregateInputType = {
   recordDate?: true
   confidentiality?: true
   issuanceStatus?: true
+  referenceSource?: true
+  issuingAuthorityId?: true
+  namespaceKey?: true
+  normalizedReference?: true
+  approvalStatus?: true
+  implementationStatus?: true
+  locationId?: true
+  businessUnitId?: true
+  responsibleDepartmentId?: true
+  financialPeriod?: true
+  retentionClass?: true
+  reservedUntil?: true
+  supersededByRecordId?: true
+  legalHold?: true
+  legalHoldReason?: true
+  legalHoldAt?: true
+  legalHoldByUserId?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   adminStatus?: true
   submittedAt?: true
   meetingDate?: true
@@ -247,6 +349,28 @@ export type RegistryRecordCountAggregateInputType = {
   recordDate?: true
   confidentiality?: true
   issuanceStatus?: true
+  referenceSource?: true
+  issuingAuthorityId?: true
+  namespaceKey?: true
+  normalizedReference?: true
+  approvalStatus?: true
+  implementationStatus?: true
+  locationId?: true
+  businessUnitId?: true
+  responsibleDepartmentId?: true
+  financialPeriod?: true
+  tags?: true
+  customFields?: true
+  retentionClass?: true
+  reservedUntil?: true
+  supersededByRecordId?: true
+  legalHold?: true
+  legalHoldReason?: true
+  legalHoldAt?: true
+  legalHoldByUserId?: true
+  deletedAt?: true
+  deletedByUserId?: true
+  deleteReason?: true
   adminStatus?: true
   submittedAt?: true
   meetingDate?: true
@@ -370,6 +494,28 @@ export type RegistryRecordGroupByOutputType = {
   recordDate: Date | null
   confidentiality: string
   issuanceStatus: string
+  referenceSource: string
+  issuingAuthorityId: string | null
+  namespaceKey: string
+  normalizedReference: string | null
+  approvalStatus: string
+  implementationStatus: string
+  locationId: string | null
+  businessUnitId: string | null
+  responsibleDepartmentId: string | null
+  financialPeriod: string | null
+  tags: string[]
+  customFields: runtime.JsonValue | null
+  retentionClass: string | null
+  reservedUntil: Date | null
+  supersededByRecordId: string | null
+  legalHold: boolean
+  legalHoldReason: string | null
+  legalHoldAt: Date | null
+  legalHoldByUserId: string | null
+  deletedAt: Date | null
+  deletedByUserId: string | null
+  deleteReason: string | null
   adminStatus: string
   submittedAt: Date | null
   meetingDate: Date | null
@@ -429,6 +575,28 @@ export type RegistryRecordWhereInput = {
   recordDate?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
   confidentiality?: Prisma.StringFilter<"RegistryRecord"> | string
   issuanceStatus?: Prisma.StringFilter<"RegistryRecord"> | string
+  referenceSource?: Prisma.StringFilter<"RegistryRecord"> | string
+  issuingAuthorityId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  namespaceKey?: Prisma.StringFilter<"RegistryRecord"> | string
+  normalizedReference?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  approvalStatus?: Prisma.StringFilter<"RegistryRecord"> | string
+  implementationStatus?: Prisma.StringFilter<"RegistryRecord"> | string
+  locationId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  businessUnitId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  responsibleDepartmentId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  financialPeriod?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  tags?: Prisma.StringNullableListFilter<"RegistryRecord">
+  customFields?: Prisma.JsonNullableFilter<"RegistryRecord">
+  retentionClass?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  reservedUntil?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
+  supersededByRecordId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  legalHold?: Prisma.BoolFilter<"RegistryRecord"> | boolean
+  legalHoldReason?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  legalHoldAt?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
+  legalHoldByUserId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
   adminStatus?: Prisma.StringFilter<"RegistryRecord"> | string
   submittedAt?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
   meetingDate?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
@@ -456,6 +624,13 @@ export type RegistryRecordWhereInput = {
   category?: Prisma.XOR<Prisma.RegistryCategoryNullableScalarRelationFilter, Prisma.RegistryCategoryWhereInput> | null
   issuance?: Prisma.XOR<Prisma.NumberIssuanceNullableScalarRelationFilter, Prisma.NumberIssuanceWhereInput> | null
   activities?: Prisma.RegistryRecordActivityListRelationFilter
+  attachments?: Prisma.RegistryRecordAttachmentListRelationFilter
+  issuingAuthority?: Prisma.XOR<Prisma.RegistryDestinationNullableScalarRelationFilter, Prisma.RegistryDestinationWhereInput> | null
+  location?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
+  businessUnit?: Prisma.XOR<Prisma.BusinessUnitNullableScalarRelationFilter, Prisma.BusinessUnitWhereInput> | null
+  responsibleDepartment?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  supersededBy?: Prisma.XOR<Prisma.RegistryRecordNullableScalarRelationFilter, Prisma.RegistryRecordWhereInput> | null
+  supersedes?: Prisma.RegistryRecordListRelationFilter
 }
 
 export type RegistryRecordOrderByWithRelationInput = {
@@ -472,6 +647,28 @@ export type RegistryRecordOrderByWithRelationInput = {
   recordDate?: Prisma.SortOrderInput | Prisma.SortOrder
   confidentiality?: Prisma.SortOrder
   issuanceStatus?: Prisma.SortOrder
+  referenceSource?: Prisma.SortOrder
+  issuingAuthorityId?: Prisma.SortOrderInput | Prisma.SortOrder
+  namespaceKey?: Prisma.SortOrder
+  normalizedReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvalStatus?: Prisma.SortOrder
+  implementationStatus?: Prisma.SortOrder
+  locationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessUnitId?: Prisma.SortOrderInput | Prisma.SortOrder
+  responsibleDepartmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  financialPeriod?: Prisma.SortOrderInput | Prisma.SortOrder
+  tags?: Prisma.SortOrder
+  customFields?: Prisma.SortOrderInput | Prisma.SortOrder
+  retentionClass?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  supersededByRecordId?: Prisma.SortOrderInput | Prisma.SortOrder
+  legalHold?: Prisma.SortOrder
+  legalHoldReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  legalHoldAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  legalHoldByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deleteReason?: Prisma.SortOrderInput | Prisma.SortOrder
   adminStatus?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   meetingDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -499,11 +696,18 @@ export type RegistryRecordOrderByWithRelationInput = {
   category?: Prisma.RegistryCategoryOrderByWithRelationInput
   issuance?: Prisma.NumberIssuanceOrderByWithRelationInput
   activities?: Prisma.RegistryRecordActivityOrderByRelationAggregateInput
+  attachments?: Prisma.RegistryRecordAttachmentOrderByRelationAggregateInput
+  issuingAuthority?: Prisma.RegistryDestinationOrderByWithRelationInput
+  location?: Prisma.LocationOrderByWithRelationInput
+  businessUnit?: Prisma.BusinessUnitOrderByWithRelationInput
+  responsibleDepartment?: Prisma.DepartmentOrderByWithRelationInput
+  supersededBy?: Prisma.RegistryRecordOrderByWithRelationInput
+  supersedes?: Prisma.RegistryRecordOrderByRelationAggregateInput
 }
 
 export type RegistryRecordWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  organizationId_referenceNumber?: Prisma.RegistryRecordOrganizationIdReferenceNumberCompoundUniqueInput
+  organizationId_namespaceKey_normalizedReference?: Prisma.RegistryRecordOrganizationIdNamespaceKeyNormalizedReferenceCompoundUniqueInput
   AND?: Prisma.RegistryRecordWhereInput | Prisma.RegistryRecordWhereInput[]
   OR?: Prisma.RegistryRecordWhereInput[]
   NOT?: Prisma.RegistryRecordWhereInput | Prisma.RegistryRecordWhereInput[]
@@ -519,6 +723,28 @@ export type RegistryRecordWhereUniqueInput = Prisma.AtLeast<{
   recordDate?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
   confidentiality?: Prisma.StringFilter<"RegistryRecord"> | string
   issuanceStatus?: Prisma.StringFilter<"RegistryRecord"> | string
+  referenceSource?: Prisma.StringFilter<"RegistryRecord"> | string
+  issuingAuthorityId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  namespaceKey?: Prisma.StringFilter<"RegistryRecord"> | string
+  normalizedReference?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  approvalStatus?: Prisma.StringFilter<"RegistryRecord"> | string
+  implementationStatus?: Prisma.StringFilter<"RegistryRecord"> | string
+  locationId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  businessUnitId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  responsibleDepartmentId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  financialPeriod?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  tags?: Prisma.StringNullableListFilter<"RegistryRecord">
+  customFields?: Prisma.JsonNullableFilter<"RegistryRecord">
+  retentionClass?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  reservedUntil?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
+  supersededByRecordId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  legalHold?: Prisma.BoolFilter<"RegistryRecord"> | boolean
+  legalHoldReason?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  legalHoldAt?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
+  legalHoldByUserId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
   adminStatus?: Prisma.StringFilter<"RegistryRecord"> | string
   submittedAt?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
   meetingDate?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
@@ -546,7 +772,14 @@ export type RegistryRecordWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.XOR<Prisma.RegistryCategoryNullableScalarRelationFilter, Prisma.RegistryCategoryWhereInput> | null
   issuance?: Prisma.XOR<Prisma.NumberIssuanceNullableScalarRelationFilter, Prisma.NumberIssuanceWhereInput> | null
   activities?: Prisma.RegistryRecordActivityListRelationFilter
-}, "id" | "organizationId_referenceNumber">
+  attachments?: Prisma.RegistryRecordAttachmentListRelationFilter
+  issuingAuthority?: Prisma.XOR<Prisma.RegistryDestinationNullableScalarRelationFilter, Prisma.RegistryDestinationWhereInput> | null
+  location?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
+  businessUnit?: Prisma.XOR<Prisma.BusinessUnitNullableScalarRelationFilter, Prisma.BusinessUnitWhereInput> | null
+  responsibleDepartment?: Prisma.XOR<Prisma.DepartmentNullableScalarRelationFilter, Prisma.DepartmentWhereInput> | null
+  supersededBy?: Prisma.XOR<Prisma.RegistryRecordNullableScalarRelationFilter, Prisma.RegistryRecordWhereInput> | null
+  supersedes?: Prisma.RegistryRecordListRelationFilter
+}, "id" | "organizationId_namespaceKey_normalizedReference">
 
 export type RegistryRecordOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -562,6 +795,28 @@ export type RegistryRecordOrderByWithAggregationInput = {
   recordDate?: Prisma.SortOrderInput | Prisma.SortOrder
   confidentiality?: Prisma.SortOrder
   issuanceStatus?: Prisma.SortOrder
+  referenceSource?: Prisma.SortOrder
+  issuingAuthorityId?: Prisma.SortOrderInput | Prisma.SortOrder
+  namespaceKey?: Prisma.SortOrder
+  normalizedReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvalStatus?: Prisma.SortOrder
+  implementationStatus?: Prisma.SortOrder
+  locationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessUnitId?: Prisma.SortOrderInput | Prisma.SortOrder
+  responsibleDepartmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  financialPeriod?: Prisma.SortOrderInput | Prisma.SortOrder
+  tags?: Prisma.SortOrder
+  customFields?: Prisma.SortOrderInput | Prisma.SortOrder
+  retentionClass?: Prisma.SortOrderInput | Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  supersededByRecordId?: Prisma.SortOrderInput | Prisma.SortOrder
+  legalHold?: Prisma.SortOrder
+  legalHoldReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  legalHoldAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  legalHoldByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deleteReason?: Prisma.SortOrderInput | Prisma.SortOrder
   adminStatus?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   meetingDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -606,6 +861,28 @@ export type RegistryRecordScalarWhereWithAggregatesInput = {
   recordDate?: Prisma.DateTimeNullableWithAggregatesFilter<"RegistryRecord"> | Date | string | null
   confidentiality?: Prisma.StringWithAggregatesFilter<"RegistryRecord"> | string
   issuanceStatus?: Prisma.StringWithAggregatesFilter<"RegistryRecord"> | string
+  referenceSource?: Prisma.StringWithAggregatesFilter<"RegistryRecord"> | string
+  issuingAuthorityId?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  namespaceKey?: Prisma.StringWithAggregatesFilter<"RegistryRecord"> | string
+  normalizedReference?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  approvalStatus?: Prisma.StringWithAggregatesFilter<"RegistryRecord"> | string
+  implementationStatus?: Prisma.StringWithAggregatesFilter<"RegistryRecord"> | string
+  locationId?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  businessUnitId?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  responsibleDepartmentId?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  financialPeriod?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  tags?: Prisma.StringNullableListFilter<"RegistryRecord">
+  customFields?: Prisma.JsonNullableWithAggregatesFilter<"RegistryRecord">
+  retentionClass?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  reservedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"RegistryRecord"> | Date | string | null
+  supersededByRecordId?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  legalHold?: Prisma.BoolWithAggregatesFilter<"RegistryRecord"> | boolean
+  legalHoldReason?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  legalHoldAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RegistryRecord"> | Date | string | null
+  legalHoldByUserId?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RegistryRecord"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
+  deleteReason?: Prisma.StringNullableWithAggregatesFilter<"RegistryRecord"> | string | null
   adminStatus?: Prisma.StringWithAggregatesFilter<"RegistryRecord"> | string
   submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RegistryRecord"> | Date | string | null
   meetingDate?: Prisma.DateTimeNullableWithAggregatesFilter<"RegistryRecord"> | Date | string | null
@@ -637,6 +914,23 @@ export type RegistryRecordCreateInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -664,6 +958,13 @@ export type RegistryRecordCreateInput = {
   category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
   issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordUncheckedCreateInput = {
@@ -680,6 +981,28 @@ export type RegistryRecordUncheckedCreateInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -702,6 +1025,8 @@ export type RegistryRecordUncheckedCreateInput = {
   updatedAt?: Date | string
   issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordUpdateInput = {
@@ -713,6 +1038,23 @@ export type RegistryRecordUpdateInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -740,6 +1082,13 @@ export type RegistryRecordUpdateInput = {
   category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
   issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateInput = {
@@ -756,6 +1105,28 @@ export type RegistryRecordUncheckedUpdateInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -778,6 +1149,8 @@ export type RegistryRecordUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordCreateManyInput = {
@@ -794,6 +1167,28 @@ export type RegistryRecordCreateManyInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -825,6 +1220,23 @@ export type RegistryRecordUpdateManyMutationInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -861,6 +1273,28 @@ export type RegistryRecordUncheckedUpdateManyInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -898,9 +1332,10 @@ export type RegistryRecordNullableScalarRelationFilter = {
   isNot?: Prisma.RegistryRecordWhereInput | null
 }
 
-export type RegistryRecordOrganizationIdReferenceNumberCompoundUniqueInput = {
+export type RegistryRecordOrganizationIdNamespaceKeyNormalizedReferenceCompoundUniqueInput = {
   organizationId: string
-  referenceNumber: string
+  namespaceKey: string
+  normalizedReference: string
 }
 
 export type RegistryRecordCountOrderByAggregateInput = {
@@ -917,6 +1352,28 @@ export type RegistryRecordCountOrderByAggregateInput = {
   recordDate?: Prisma.SortOrder
   confidentiality?: Prisma.SortOrder
   issuanceStatus?: Prisma.SortOrder
+  referenceSource?: Prisma.SortOrder
+  issuingAuthorityId?: Prisma.SortOrder
+  namespaceKey?: Prisma.SortOrder
+  normalizedReference?: Prisma.SortOrder
+  approvalStatus?: Prisma.SortOrder
+  implementationStatus?: Prisma.SortOrder
+  locationId?: Prisma.SortOrder
+  businessUnitId?: Prisma.SortOrder
+  responsibleDepartmentId?: Prisma.SortOrder
+  financialPeriod?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
+  customFields?: Prisma.SortOrder
+  retentionClass?: Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrder
+  supersededByRecordId?: Prisma.SortOrder
+  legalHold?: Prisma.SortOrder
+  legalHoldReason?: Prisma.SortOrder
+  legalHoldAt?: Prisma.SortOrder
+  legalHoldByUserId?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   adminStatus?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   meetingDate?: Prisma.SortOrder
@@ -959,6 +1416,26 @@ export type RegistryRecordMaxOrderByAggregateInput = {
   recordDate?: Prisma.SortOrder
   confidentiality?: Prisma.SortOrder
   issuanceStatus?: Prisma.SortOrder
+  referenceSource?: Prisma.SortOrder
+  issuingAuthorityId?: Prisma.SortOrder
+  namespaceKey?: Prisma.SortOrder
+  normalizedReference?: Prisma.SortOrder
+  approvalStatus?: Prisma.SortOrder
+  implementationStatus?: Prisma.SortOrder
+  locationId?: Prisma.SortOrder
+  businessUnitId?: Prisma.SortOrder
+  responsibleDepartmentId?: Prisma.SortOrder
+  financialPeriod?: Prisma.SortOrder
+  retentionClass?: Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrder
+  supersededByRecordId?: Prisma.SortOrder
+  legalHold?: Prisma.SortOrder
+  legalHoldReason?: Prisma.SortOrder
+  legalHoldAt?: Prisma.SortOrder
+  legalHoldByUserId?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   adminStatus?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   meetingDate?: Prisma.SortOrder
@@ -995,6 +1472,26 @@ export type RegistryRecordMinOrderByAggregateInput = {
   recordDate?: Prisma.SortOrder
   confidentiality?: Prisma.SortOrder
   issuanceStatus?: Prisma.SortOrder
+  referenceSource?: Prisma.SortOrder
+  issuingAuthorityId?: Prisma.SortOrder
+  namespaceKey?: Prisma.SortOrder
+  normalizedReference?: Prisma.SortOrder
+  approvalStatus?: Prisma.SortOrder
+  implementationStatus?: Prisma.SortOrder
+  locationId?: Prisma.SortOrder
+  businessUnitId?: Prisma.SortOrder
+  responsibleDepartmentId?: Prisma.SortOrder
+  financialPeriod?: Prisma.SortOrder
+  retentionClass?: Prisma.SortOrder
+  reservedUntil?: Prisma.SortOrder
+  supersededByRecordId?: Prisma.SortOrder
+  legalHold?: Prisma.SortOrder
+  legalHoldReason?: Prisma.SortOrder
+  legalHoldAt?: Prisma.SortOrder
+  legalHoldByUserId?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
+  deletedByUserId?: Prisma.SortOrder
+  deleteReason?: Prisma.SortOrder
   adminStatus?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   meetingDate?: Prisma.SortOrder
@@ -1070,6 +1567,90 @@ export type RegistryRecordUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
 }
 
+export type RegistryRecordCreateNestedManyWithoutBusinessUnitInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutBusinessUnitInput, Prisma.RegistryRecordUncheckedCreateWithoutBusinessUnitInput> | Prisma.RegistryRecordCreateWithoutBusinessUnitInput[] | Prisma.RegistryRecordUncheckedCreateWithoutBusinessUnitInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutBusinessUnitInput | Prisma.RegistryRecordCreateOrConnectWithoutBusinessUnitInput[]
+  createMany?: Prisma.RegistryRecordCreateManyBusinessUnitInputEnvelope
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+}
+
+export type RegistryRecordUncheckedCreateNestedManyWithoutBusinessUnitInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutBusinessUnitInput, Prisma.RegistryRecordUncheckedCreateWithoutBusinessUnitInput> | Prisma.RegistryRecordCreateWithoutBusinessUnitInput[] | Prisma.RegistryRecordUncheckedCreateWithoutBusinessUnitInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutBusinessUnitInput | Prisma.RegistryRecordCreateOrConnectWithoutBusinessUnitInput[]
+  createMany?: Prisma.RegistryRecordCreateManyBusinessUnitInputEnvelope
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+}
+
+export type RegistryRecordUpdateManyWithoutBusinessUnitNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutBusinessUnitInput, Prisma.RegistryRecordUncheckedCreateWithoutBusinessUnitInput> | Prisma.RegistryRecordCreateWithoutBusinessUnitInput[] | Prisma.RegistryRecordUncheckedCreateWithoutBusinessUnitInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutBusinessUnitInput | Prisma.RegistryRecordCreateOrConnectWithoutBusinessUnitInput[]
+  upsert?: Prisma.RegistryRecordUpsertWithWhereUniqueWithoutBusinessUnitInput | Prisma.RegistryRecordUpsertWithWhereUniqueWithoutBusinessUnitInput[]
+  createMany?: Prisma.RegistryRecordCreateManyBusinessUnitInputEnvelope
+  set?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  delete?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutBusinessUnitInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutBusinessUnitInput[]
+  updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutBusinessUnitInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutBusinessUnitInput[]
+  deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
+}
+
+export type RegistryRecordUncheckedUpdateManyWithoutBusinessUnitNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutBusinessUnitInput, Prisma.RegistryRecordUncheckedCreateWithoutBusinessUnitInput> | Prisma.RegistryRecordCreateWithoutBusinessUnitInput[] | Prisma.RegistryRecordUncheckedCreateWithoutBusinessUnitInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutBusinessUnitInput | Prisma.RegistryRecordCreateOrConnectWithoutBusinessUnitInput[]
+  upsert?: Prisma.RegistryRecordUpsertWithWhereUniqueWithoutBusinessUnitInput | Prisma.RegistryRecordUpsertWithWhereUniqueWithoutBusinessUnitInput[]
+  createMany?: Prisma.RegistryRecordCreateManyBusinessUnitInputEnvelope
+  set?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  delete?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutBusinessUnitInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutBusinessUnitInput[]
+  updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutBusinessUnitInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutBusinessUnitInput[]
+  deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
+}
+
+export type RegistryRecordCreateNestedManyWithoutLocationInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutLocationInput, Prisma.RegistryRecordUncheckedCreateWithoutLocationInput> | Prisma.RegistryRecordCreateWithoutLocationInput[] | Prisma.RegistryRecordUncheckedCreateWithoutLocationInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutLocationInput | Prisma.RegistryRecordCreateOrConnectWithoutLocationInput[]
+  createMany?: Prisma.RegistryRecordCreateManyLocationInputEnvelope
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+}
+
+export type RegistryRecordUncheckedCreateNestedManyWithoutLocationInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutLocationInput, Prisma.RegistryRecordUncheckedCreateWithoutLocationInput> | Prisma.RegistryRecordCreateWithoutLocationInput[] | Prisma.RegistryRecordUncheckedCreateWithoutLocationInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutLocationInput | Prisma.RegistryRecordCreateOrConnectWithoutLocationInput[]
+  createMany?: Prisma.RegistryRecordCreateManyLocationInputEnvelope
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+}
+
+export type RegistryRecordUpdateManyWithoutLocationNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutLocationInput, Prisma.RegistryRecordUncheckedCreateWithoutLocationInput> | Prisma.RegistryRecordCreateWithoutLocationInput[] | Prisma.RegistryRecordUncheckedCreateWithoutLocationInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutLocationInput | Prisma.RegistryRecordCreateOrConnectWithoutLocationInput[]
+  upsert?: Prisma.RegistryRecordUpsertWithWhereUniqueWithoutLocationInput | Prisma.RegistryRecordUpsertWithWhereUniqueWithoutLocationInput[]
+  createMany?: Prisma.RegistryRecordCreateManyLocationInputEnvelope
+  set?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  delete?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutLocationInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutLocationInput[]
+  updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutLocationInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutLocationInput[]
+  deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
+}
+
+export type RegistryRecordUncheckedUpdateManyWithoutLocationNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutLocationInput, Prisma.RegistryRecordUncheckedCreateWithoutLocationInput> | Prisma.RegistryRecordCreateWithoutLocationInput[] | Prisma.RegistryRecordUncheckedCreateWithoutLocationInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutLocationInput | Prisma.RegistryRecordCreateOrConnectWithoutLocationInput[]
+  upsert?: Prisma.RegistryRecordUpsertWithWhereUniqueWithoutLocationInput | Prisma.RegistryRecordUpsertWithWhereUniqueWithoutLocationInput[]
+  createMany?: Prisma.RegistryRecordCreateManyLocationInputEnvelope
+  set?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  delete?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutLocationInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutLocationInput[]
+  updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutLocationInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutLocationInput[]
+  deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
+}
+
 export type RegistryRecordCreateNestedManyWithoutDepartmentInput = {
   create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutDepartmentInput, Prisma.RegistryRecordUncheckedCreateWithoutDepartmentInput> | Prisma.RegistryRecordCreateWithoutDepartmentInput[] | Prisma.RegistryRecordUncheckedCreateWithoutDepartmentInput[]
   connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutDepartmentInput | Prisma.RegistryRecordCreateOrConnectWithoutDepartmentInput[]
@@ -1077,10 +1658,24 @@ export type RegistryRecordCreateNestedManyWithoutDepartmentInput = {
   connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
 }
 
+export type RegistryRecordCreateNestedManyWithoutResponsibleDepartmentInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutResponsibleDepartmentInput, Prisma.RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput> | Prisma.RegistryRecordCreateWithoutResponsibleDepartmentInput[] | Prisma.RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutResponsibleDepartmentInput | Prisma.RegistryRecordCreateOrConnectWithoutResponsibleDepartmentInput[]
+  createMany?: Prisma.RegistryRecordCreateManyResponsibleDepartmentInputEnvelope
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+}
+
 export type RegistryRecordUncheckedCreateNestedManyWithoutDepartmentInput = {
   create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutDepartmentInput, Prisma.RegistryRecordUncheckedCreateWithoutDepartmentInput> | Prisma.RegistryRecordCreateWithoutDepartmentInput[] | Prisma.RegistryRecordUncheckedCreateWithoutDepartmentInput[]
   connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutDepartmentInput | Prisma.RegistryRecordCreateOrConnectWithoutDepartmentInput[]
   createMany?: Prisma.RegistryRecordCreateManyDepartmentInputEnvelope
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+}
+
+export type RegistryRecordUncheckedCreateNestedManyWithoutResponsibleDepartmentInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutResponsibleDepartmentInput, Prisma.RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput> | Prisma.RegistryRecordCreateWithoutResponsibleDepartmentInput[] | Prisma.RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutResponsibleDepartmentInput | Prisma.RegistryRecordCreateOrConnectWithoutResponsibleDepartmentInput[]
+  createMany?: Prisma.RegistryRecordCreateManyResponsibleDepartmentInputEnvelope
   connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
 }
 
@@ -1098,6 +1693,20 @@ export type RegistryRecordUpdateManyWithoutDepartmentNestedInput = {
   deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
 }
 
+export type RegistryRecordUpdateManyWithoutResponsibleDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutResponsibleDepartmentInput, Prisma.RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput> | Prisma.RegistryRecordCreateWithoutResponsibleDepartmentInput[] | Prisma.RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutResponsibleDepartmentInput | Prisma.RegistryRecordCreateOrConnectWithoutResponsibleDepartmentInput[]
+  upsert?: Prisma.RegistryRecordUpsertWithWhereUniqueWithoutResponsibleDepartmentInput | Prisma.RegistryRecordUpsertWithWhereUniqueWithoutResponsibleDepartmentInput[]
+  createMany?: Prisma.RegistryRecordCreateManyResponsibleDepartmentInputEnvelope
+  set?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  delete?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutResponsibleDepartmentInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutResponsibleDepartmentInput[]
+  updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutResponsibleDepartmentInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutResponsibleDepartmentInput[]
+  deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
+}
+
 export type RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput = {
   create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutDepartmentInput, Prisma.RegistryRecordUncheckedCreateWithoutDepartmentInput> | Prisma.RegistryRecordCreateWithoutDepartmentInput[] | Prisma.RegistryRecordUncheckedCreateWithoutDepartmentInput[]
   connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutDepartmentInput | Prisma.RegistryRecordCreateOrConnectWithoutDepartmentInput[]
@@ -1109,6 +1718,20 @@ export type RegistryRecordUncheckedUpdateManyWithoutDepartmentNestedInput = {
   connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
   update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutDepartmentInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutDepartmentInput[]
   updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutDepartmentInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutDepartmentInput[]
+  deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
+}
+
+export type RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutResponsibleDepartmentInput, Prisma.RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput> | Prisma.RegistryRecordCreateWithoutResponsibleDepartmentInput[] | Prisma.RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutResponsibleDepartmentInput | Prisma.RegistryRecordCreateOrConnectWithoutResponsibleDepartmentInput[]
+  upsert?: Prisma.RegistryRecordUpsertWithWhereUniqueWithoutResponsibleDepartmentInput | Prisma.RegistryRecordUpsertWithWhereUniqueWithoutResponsibleDepartmentInput[]
+  createMany?: Prisma.RegistryRecordCreateManyResponsibleDepartmentInputEnvelope
+  set?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  delete?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutResponsibleDepartmentInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutResponsibleDepartmentInput[]
+  updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutResponsibleDepartmentInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutResponsibleDepartmentInput[]
   deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
 }
 
@@ -1177,10 +1800,24 @@ export type RegistryRecordCreateNestedManyWithoutDestinationInput = {
   connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
 }
 
+export type RegistryRecordCreateNestedManyWithoutIssuingAuthorityInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutIssuingAuthorityInput, Prisma.RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput> | Prisma.RegistryRecordCreateWithoutIssuingAuthorityInput[] | Prisma.RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutIssuingAuthorityInput | Prisma.RegistryRecordCreateOrConnectWithoutIssuingAuthorityInput[]
+  createMany?: Prisma.RegistryRecordCreateManyIssuingAuthorityInputEnvelope
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+}
+
 export type RegistryRecordUncheckedCreateNestedManyWithoutDestinationInput = {
   create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutDestinationInput, Prisma.RegistryRecordUncheckedCreateWithoutDestinationInput> | Prisma.RegistryRecordCreateWithoutDestinationInput[] | Prisma.RegistryRecordUncheckedCreateWithoutDestinationInput[]
   connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutDestinationInput | Prisma.RegistryRecordCreateOrConnectWithoutDestinationInput[]
   createMany?: Prisma.RegistryRecordCreateManyDestinationInputEnvelope
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+}
+
+export type RegistryRecordUncheckedCreateNestedManyWithoutIssuingAuthorityInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutIssuingAuthorityInput, Prisma.RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput> | Prisma.RegistryRecordCreateWithoutIssuingAuthorityInput[] | Prisma.RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutIssuingAuthorityInput | Prisma.RegistryRecordCreateOrConnectWithoutIssuingAuthorityInput[]
+  createMany?: Prisma.RegistryRecordCreateManyIssuingAuthorityInputEnvelope
   connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
 }
 
@@ -1198,6 +1835,20 @@ export type RegistryRecordUpdateManyWithoutDestinationNestedInput = {
   deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
 }
 
+export type RegistryRecordUpdateManyWithoutIssuingAuthorityNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutIssuingAuthorityInput, Prisma.RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput> | Prisma.RegistryRecordCreateWithoutIssuingAuthorityInput[] | Prisma.RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutIssuingAuthorityInput | Prisma.RegistryRecordCreateOrConnectWithoutIssuingAuthorityInput[]
+  upsert?: Prisma.RegistryRecordUpsertWithWhereUniqueWithoutIssuingAuthorityInput | Prisma.RegistryRecordUpsertWithWhereUniqueWithoutIssuingAuthorityInput[]
+  createMany?: Prisma.RegistryRecordCreateManyIssuingAuthorityInputEnvelope
+  set?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  delete?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutIssuingAuthorityInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutIssuingAuthorityInput[]
+  updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutIssuingAuthorityInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutIssuingAuthorityInput[]
+  deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
+}
+
 export type RegistryRecordUncheckedUpdateManyWithoutDestinationNestedInput = {
   create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutDestinationInput, Prisma.RegistryRecordUncheckedCreateWithoutDestinationInput> | Prisma.RegistryRecordCreateWithoutDestinationInput[] | Prisma.RegistryRecordUncheckedCreateWithoutDestinationInput[]
   connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutDestinationInput | Prisma.RegistryRecordCreateOrConnectWithoutDestinationInput[]
@@ -1209,6 +1860,20 @@ export type RegistryRecordUncheckedUpdateManyWithoutDestinationNestedInput = {
   connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
   update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutDestinationInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutDestinationInput[]
   updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutDestinationInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutDestinationInput[]
+  deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
+}
+
+export type RegistryRecordUncheckedUpdateManyWithoutIssuingAuthorityNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutIssuingAuthorityInput, Prisma.RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput> | Prisma.RegistryRecordCreateWithoutIssuingAuthorityInput[] | Prisma.RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutIssuingAuthorityInput | Prisma.RegistryRecordCreateOrConnectWithoutIssuingAuthorityInput[]
+  upsert?: Prisma.RegistryRecordUpsertWithWhereUniqueWithoutIssuingAuthorityInput | Prisma.RegistryRecordUpsertWithWhereUniqueWithoutIssuingAuthorityInput[]
+  createMany?: Prisma.RegistryRecordCreateManyIssuingAuthorityInputEnvelope
+  set?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  delete?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutIssuingAuthorityInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutIssuingAuthorityInput[]
+  updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutIssuingAuthorityInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutIssuingAuthorityInput[]
   deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
 }
 
@@ -1254,6 +1919,73 @@ export type RegistryRecordUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
 }
 
+export type RegistryRecordCreatetagsInput = {
+  set: string[]
+}
+
+export type RegistryRecordCreateNestedOneWithoutSupersedesInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutSupersedesInput, Prisma.RegistryRecordUncheckedCreateWithoutSupersedesInput>
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutSupersedesInput
+  connect?: Prisma.RegistryRecordWhereUniqueInput
+}
+
+export type RegistryRecordCreateNestedManyWithoutSupersededByInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutSupersededByInput, Prisma.RegistryRecordUncheckedCreateWithoutSupersededByInput> | Prisma.RegistryRecordCreateWithoutSupersededByInput[] | Prisma.RegistryRecordUncheckedCreateWithoutSupersededByInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutSupersededByInput | Prisma.RegistryRecordCreateOrConnectWithoutSupersededByInput[]
+  createMany?: Prisma.RegistryRecordCreateManySupersededByInputEnvelope
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+}
+
+export type RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutSupersededByInput, Prisma.RegistryRecordUncheckedCreateWithoutSupersededByInput> | Prisma.RegistryRecordCreateWithoutSupersededByInput[] | Prisma.RegistryRecordUncheckedCreateWithoutSupersededByInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutSupersededByInput | Prisma.RegistryRecordCreateOrConnectWithoutSupersededByInput[]
+  createMany?: Prisma.RegistryRecordCreateManySupersededByInputEnvelope
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+}
+
+export type RegistryRecordUpdatetagsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type RegistryRecordUpdateOneWithoutSupersedesNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutSupersedesInput, Prisma.RegistryRecordUncheckedCreateWithoutSupersedesInput>
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutSupersedesInput
+  upsert?: Prisma.RegistryRecordUpsertWithoutSupersedesInput
+  disconnect?: Prisma.RegistryRecordWhereInput | boolean
+  delete?: Prisma.RegistryRecordWhereInput | boolean
+  connect?: Prisma.RegistryRecordWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RegistryRecordUpdateToOneWithWhereWithoutSupersedesInput, Prisma.RegistryRecordUpdateWithoutSupersedesInput>, Prisma.RegistryRecordUncheckedUpdateWithoutSupersedesInput>
+}
+
+export type RegistryRecordUpdateManyWithoutSupersededByNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutSupersededByInput, Prisma.RegistryRecordUncheckedCreateWithoutSupersededByInput> | Prisma.RegistryRecordCreateWithoutSupersededByInput[] | Prisma.RegistryRecordUncheckedCreateWithoutSupersededByInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutSupersededByInput | Prisma.RegistryRecordCreateOrConnectWithoutSupersededByInput[]
+  upsert?: Prisma.RegistryRecordUpsertWithWhereUniqueWithoutSupersededByInput | Prisma.RegistryRecordUpsertWithWhereUniqueWithoutSupersededByInput[]
+  createMany?: Prisma.RegistryRecordCreateManySupersededByInputEnvelope
+  set?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  delete?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutSupersededByInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutSupersededByInput[]
+  updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutSupersededByInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutSupersededByInput[]
+  deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
+}
+
+export type RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutSupersededByInput, Prisma.RegistryRecordUncheckedCreateWithoutSupersededByInput> | Prisma.RegistryRecordCreateWithoutSupersededByInput[] | Prisma.RegistryRecordUncheckedCreateWithoutSupersededByInput[]
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutSupersededByInput | Prisma.RegistryRecordCreateOrConnectWithoutSupersededByInput[]
+  upsert?: Prisma.RegistryRecordUpsertWithWhereUniqueWithoutSupersededByInput | Prisma.RegistryRecordUpsertWithWhereUniqueWithoutSupersededByInput[]
+  createMany?: Prisma.RegistryRecordCreateManySupersededByInputEnvelope
+  set?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  disconnect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  delete?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  connect?: Prisma.RegistryRecordWhereUniqueInput | Prisma.RegistryRecordWhereUniqueInput[]
+  update?: Prisma.RegistryRecordUpdateWithWhereUniqueWithoutSupersededByInput | Prisma.RegistryRecordUpdateWithWhereUniqueWithoutSupersededByInput[]
+  updateMany?: Prisma.RegistryRecordUpdateManyWithWhereWithoutSupersededByInput | Prisma.RegistryRecordUpdateManyWithWhereWithoutSupersededByInput[]
+  deleteMany?: Prisma.RegistryRecordScalarWhereInput | Prisma.RegistryRecordScalarWhereInput[]
+}
+
 export type RegistryRecordCreateNestedOneWithoutActivitiesInput = {
   create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutActivitiesInput, Prisma.RegistryRecordUncheckedCreateWithoutActivitiesInput>
   connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutActivitiesInput
@@ -1268,6 +2000,20 @@ export type RegistryRecordUpdateOneRequiredWithoutActivitiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RegistryRecordUpdateToOneWithWhereWithoutActivitiesInput, Prisma.RegistryRecordUpdateWithoutActivitiesInput>, Prisma.RegistryRecordUncheckedUpdateWithoutActivitiesInput>
 }
 
+export type RegistryRecordCreateNestedOneWithoutAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutAttachmentsInput, Prisma.RegistryRecordUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutAttachmentsInput
+  connect?: Prisma.RegistryRecordWhereUniqueInput
+}
+
+export type RegistryRecordUpdateOneRequiredWithoutAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.RegistryRecordCreateWithoutAttachmentsInput, Prisma.RegistryRecordUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.RegistryRecordCreateOrConnectWithoutAttachmentsInput
+  upsert?: Prisma.RegistryRecordUpsertWithoutAttachmentsInput
+  connect?: Prisma.RegistryRecordWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RegistryRecordUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.RegistryRecordUpdateWithoutAttachmentsInput>, Prisma.RegistryRecordUncheckedUpdateWithoutAttachmentsInput>
+}
+
 export type RegistryRecordCreateWithoutOrganizationInput = {
   id?: string
   referenceNumber?: string | null
@@ -1277,6 +2023,23 @@ export type RegistryRecordCreateWithoutOrganizationInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1303,6 +2066,13 @@ export type RegistryRecordCreateWithoutOrganizationInput = {
   category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
   issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordUncheckedCreateWithoutOrganizationInput = {
@@ -1318,6 +2088,28 @@ export type RegistryRecordUncheckedCreateWithoutOrganizationInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1340,6 +2132,8 @@ export type RegistryRecordUncheckedCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordCreateOrConnectWithoutOrganizationInput = {
@@ -1385,6 +2179,28 @@ export type RegistryRecordScalarWhereInput = {
   recordDate?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
   confidentiality?: Prisma.StringFilter<"RegistryRecord"> | string
   issuanceStatus?: Prisma.StringFilter<"RegistryRecord"> | string
+  referenceSource?: Prisma.StringFilter<"RegistryRecord"> | string
+  issuingAuthorityId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  namespaceKey?: Prisma.StringFilter<"RegistryRecord"> | string
+  normalizedReference?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  approvalStatus?: Prisma.StringFilter<"RegistryRecord"> | string
+  implementationStatus?: Prisma.StringFilter<"RegistryRecord"> | string
+  locationId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  businessUnitId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  responsibleDepartmentId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  financialPeriod?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  tags?: Prisma.StringNullableListFilter<"RegistryRecord">
+  customFields?: Prisma.JsonNullableFilter<"RegistryRecord">
+  retentionClass?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  reservedUntil?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
+  supersededByRecordId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  legalHold?: Prisma.BoolFilter<"RegistryRecord"> | boolean
+  legalHoldReason?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  legalHoldAt?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
+  legalHoldByUserId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  deletedAt?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
+  deletedByUserId?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
+  deleteReason?: Prisma.StringNullableFilter<"RegistryRecord"> | string | null
   adminStatus?: Prisma.StringFilter<"RegistryRecord"> | string
   submittedAt?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
   meetingDate?: Prisma.DateTimeNullableFilter<"RegistryRecord"> | Date | string | null
@@ -1407,6 +2223,302 @@ export type RegistryRecordScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"RegistryRecord"> | Date | string
 }
 
+export type RegistryRecordCreateWithoutBusinessUnitInput = {
+  id?: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutRegistryRecordsInput
+  referenceType: Prisma.RegistryReferenceTypeCreateNestedOneWithoutRecordsInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutRegistryRecordsInput
+  destination?: Prisma.RegistryDestinationCreateNestedOneWithoutRecordsInput
+  category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
+  issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordUncheckedCreateWithoutBusinessUnitInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordCreateOrConnectWithoutBusinessUnitInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutBusinessUnitInput, Prisma.RegistryRecordUncheckedCreateWithoutBusinessUnitInput>
+}
+
+export type RegistryRecordCreateManyBusinessUnitInputEnvelope = {
+  data: Prisma.RegistryRecordCreateManyBusinessUnitInput | Prisma.RegistryRecordCreateManyBusinessUnitInput[]
+  skipDuplicates?: boolean
+}
+
+export type RegistryRecordUpsertWithWhereUniqueWithoutBusinessUnitInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  update: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutBusinessUnitInput, Prisma.RegistryRecordUncheckedUpdateWithoutBusinessUnitInput>
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutBusinessUnitInput, Prisma.RegistryRecordUncheckedCreateWithoutBusinessUnitInput>
+}
+
+export type RegistryRecordUpdateWithWhereUniqueWithoutBusinessUnitInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutBusinessUnitInput, Prisma.RegistryRecordUncheckedUpdateWithoutBusinessUnitInput>
+}
+
+export type RegistryRecordUpdateManyWithWhereWithoutBusinessUnitInput = {
+  where: Prisma.RegistryRecordScalarWhereInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateManyMutationInput, Prisma.RegistryRecordUncheckedUpdateManyWithoutBusinessUnitInput>
+}
+
+export type RegistryRecordCreateWithoutLocationInput = {
+  id?: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutRegistryRecordsInput
+  referenceType: Prisma.RegistryReferenceTypeCreateNestedOneWithoutRecordsInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutRegistryRecordsInput
+  destination?: Prisma.RegistryDestinationCreateNestedOneWithoutRecordsInput
+  category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
+  issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordUncheckedCreateWithoutLocationInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordCreateOrConnectWithoutLocationInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutLocationInput, Prisma.RegistryRecordUncheckedCreateWithoutLocationInput>
+}
+
+export type RegistryRecordCreateManyLocationInputEnvelope = {
+  data: Prisma.RegistryRecordCreateManyLocationInput | Prisma.RegistryRecordCreateManyLocationInput[]
+  skipDuplicates?: boolean
+}
+
+export type RegistryRecordUpsertWithWhereUniqueWithoutLocationInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  update: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutLocationInput, Prisma.RegistryRecordUncheckedUpdateWithoutLocationInput>
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutLocationInput, Prisma.RegistryRecordUncheckedCreateWithoutLocationInput>
+}
+
+export type RegistryRecordUpdateWithWhereUniqueWithoutLocationInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutLocationInput, Prisma.RegistryRecordUncheckedUpdateWithoutLocationInput>
+}
+
+export type RegistryRecordUpdateManyWithWhereWithoutLocationInput = {
+  where: Prisma.RegistryRecordScalarWhereInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateManyMutationInput, Prisma.RegistryRecordUncheckedUpdateManyWithoutLocationInput>
+}
+
 export type RegistryRecordCreateWithoutDepartmentInput = {
   id?: string
   referenceNumber?: string | null
@@ -1416,6 +2528,23 @@ export type RegistryRecordCreateWithoutDepartmentInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1442,6 +2571,13 @@ export type RegistryRecordCreateWithoutDepartmentInput = {
   category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
   issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordUncheckedCreateWithoutDepartmentInput = {
@@ -1457,6 +2593,28 @@ export type RegistryRecordUncheckedCreateWithoutDepartmentInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1479,6 +2637,8 @@ export type RegistryRecordUncheckedCreateWithoutDepartmentInput = {
   updatedAt?: Date | string
   issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordCreateOrConnectWithoutDepartmentInput = {
@@ -1488,6 +2648,138 @@ export type RegistryRecordCreateOrConnectWithoutDepartmentInput = {
 
 export type RegistryRecordCreateManyDepartmentInputEnvelope = {
   data: Prisma.RegistryRecordCreateManyDepartmentInput | Prisma.RegistryRecordCreateManyDepartmentInput[]
+  skipDuplicates?: boolean
+}
+
+export type RegistryRecordCreateWithoutResponsibleDepartmentInput = {
+  id?: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutRegistryRecordsInput
+  referenceType: Prisma.RegistryReferenceTypeCreateNestedOneWithoutRecordsInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutRegistryRecordsInput
+  destination?: Prisma.RegistryDestinationCreateNestedOneWithoutRecordsInput
+  category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
+  issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordCreateOrConnectWithoutResponsibleDepartmentInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutResponsibleDepartmentInput, Prisma.RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput>
+}
+
+export type RegistryRecordCreateManyResponsibleDepartmentInputEnvelope = {
+  data: Prisma.RegistryRecordCreateManyResponsibleDepartmentInput | Prisma.RegistryRecordCreateManyResponsibleDepartmentInput[]
   skipDuplicates?: boolean
 }
 
@@ -1507,6 +2799,22 @@ export type RegistryRecordUpdateManyWithWhereWithoutDepartmentInput = {
   data: Prisma.XOR<Prisma.RegistryRecordUpdateManyMutationInput, Prisma.RegistryRecordUncheckedUpdateManyWithoutDepartmentInput>
 }
 
+export type RegistryRecordUpsertWithWhereUniqueWithoutResponsibleDepartmentInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  update: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutResponsibleDepartmentInput, Prisma.RegistryRecordUncheckedUpdateWithoutResponsibleDepartmentInput>
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutResponsibleDepartmentInput, Prisma.RegistryRecordUncheckedCreateWithoutResponsibleDepartmentInput>
+}
+
+export type RegistryRecordUpdateWithWhereUniqueWithoutResponsibleDepartmentInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutResponsibleDepartmentInput, Prisma.RegistryRecordUncheckedUpdateWithoutResponsibleDepartmentInput>
+}
+
+export type RegistryRecordUpdateManyWithWhereWithoutResponsibleDepartmentInput = {
+  where: Prisma.RegistryRecordScalarWhereInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateManyMutationInput, Prisma.RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentInput>
+}
+
 export type RegistryRecordCreateWithoutIssuanceInput = {
   id?: string
   referenceNumber?: string | null
@@ -1516,6 +2824,23 @@ export type RegistryRecordCreateWithoutIssuanceInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1542,6 +2867,13 @@ export type RegistryRecordCreateWithoutIssuanceInput = {
   destination?: Prisma.RegistryDestinationCreateNestedOneWithoutRecordsInput
   category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
   activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordUncheckedCreateWithoutIssuanceInput = {
@@ -1558,6 +2890,28 @@ export type RegistryRecordUncheckedCreateWithoutIssuanceInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1579,6 +2933,8 @@ export type RegistryRecordUncheckedCreateWithoutIssuanceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordCreateOrConnectWithoutIssuanceInput = {
@@ -1606,6 +2962,23 @@ export type RegistryRecordUpdateWithoutIssuanceInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1632,6 +3005,13 @@ export type RegistryRecordUpdateWithoutIssuanceInput = {
   destination?: Prisma.RegistryDestinationUpdateOneWithoutRecordsNestedInput
   category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
   activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateWithoutIssuanceInput = {
@@ -1648,6 +3028,28 @@ export type RegistryRecordUncheckedUpdateWithoutIssuanceInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1669,6 +3071,8 @@ export type RegistryRecordUncheckedUpdateWithoutIssuanceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordCreateWithoutReferenceTypeInput = {
@@ -1680,6 +3084,23 @@ export type RegistryRecordCreateWithoutReferenceTypeInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1706,6 +3127,13 @@ export type RegistryRecordCreateWithoutReferenceTypeInput = {
   category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
   issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordUncheckedCreateWithoutReferenceTypeInput = {
@@ -1721,6 +3149,28 @@ export type RegistryRecordUncheckedCreateWithoutReferenceTypeInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1743,6 +3193,8 @@ export type RegistryRecordUncheckedCreateWithoutReferenceTypeInput = {
   updatedAt?: Date | string
   issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordCreateOrConnectWithoutReferenceTypeInput = {
@@ -1780,6 +3232,23 @@ export type RegistryRecordCreateWithoutDestinationInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1806,6 +3275,13 @@ export type RegistryRecordCreateWithoutDestinationInput = {
   category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
   issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordUncheckedCreateWithoutDestinationInput = {
@@ -1821,6 +3297,28 @@ export type RegistryRecordUncheckedCreateWithoutDestinationInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1843,6 +3341,8 @@ export type RegistryRecordUncheckedCreateWithoutDestinationInput = {
   updatedAt?: Date | string
   issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordCreateOrConnectWithoutDestinationInput = {
@@ -1852,6 +3352,138 @@ export type RegistryRecordCreateOrConnectWithoutDestinationInput = {
 
 export type RegistryRecordCreateManyDestinationInputEnvelope = {
   data: Prisma.RegistryRecordCreateManyDestinationInput | Prisma.RegistryRecordCreateManyDestinationInput[]
+  skipDuplicates?: boolean
+}
+
+export type RegistryRecordCreateWithoutIssuingAuthorityInput = {
+  id?: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutRegistryRecordsInput
+  referenceType: Prisma.RegistryReferenceTypeCreateNestedOneWithoutRecordsInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutRegistryRecordsInput
+  destination?: Prisma.RegistryDestinationCreateNestedOneWithoutRecordsInput
+  category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
+  issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordCreateOrConnectWithoutIssuingAuthorityInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutIssuingAuthorityInput, Prisma.RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput>
+}
+
+export type RegistryRecordCreateManyIssuingAuthorityInputEnvelope = {
+  data: Prisma.RegistryRecordCreateManyIssuingAuthorityInput | Prisma.RegistryRecordCreateManyIssuingAuthorityInput[]
   skipDuplicates?: boolean
 }
 
@@ -1871,6 +3503,22 @@ export type RegistryRecordUpdateManyWithWhereWithoutDestinationInput = {
   data: Prisma.XOR<Prisma.RegistryRecordUpdateManyMutationInput, Prisma.RegistryRecordUncheckedUpdateManyWithoutDestinationInput>
 }
 
+export type RegistryRecordUpsertWithWhereUniqueWithoutIssuingAuthorityInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  update: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutIssuingAuthorityInput, Prisma.RegistryRecordUncheckedUpdateWithoutIssuingAuthorityInput>
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutIssuingAuthorityInput, Prisma.RegistryRecordUncheckedCreateWithoutIssuingAuthorityInput>
+}
+
+export type RegistryRecordUpdateWithWhereUniqueWithoutIssuingAuthorityInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutIssuingAuthorityInput, Prisma.RegistryRecordUncheckedUpdateWithoutIssuingAuthorityInput>
+}
+
+export type RegistryRecordUpdateManyWithWhereWithoutIssuingAuthorityInput = {
+  where: Prisma.RegistryRecordScalarWhereInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateManyMutationInput, Prisma.RegistryRecordUncheckedUpdateManyWithoutIssuingAuthorityInput>
+}
+
 export type RegistryRecordCreateWithoutCategoryInput = {
   id?: string
   referenceNumber?: string | null
@@ -1880,6 +3528,23 @@ export type RegistryRecordCreateWithoutCategoryInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1906,6 +3571,13 @@ export type RegistryRecordCreateWithoutCategoryInput = {
   destination?: Prisma.RegistryDestinationCreateNestedOneWithoutRecordsInput
   issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordUncheckedCreateWithoutCategoryInput = {
@@ -1921,6 +3593,28 @@ export type RegistryRecordUncheckedCreateWithoutCategoryInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -1943,6 +3637,8 @@ export type RegistryRecordUncheckedCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
   activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordCreateOrConnectWithoutCategoryInput = {
@@ -1971,7 +3667,7 @@ export type RegistryRecordUpdateManyWithWhereWithoutCategoryInput = {
   data: Prisma.XOR<Prisma.RegistryRecordUpdateManyMutationInput, Prisma.RegistryRecordUncheckedUpdateManyWithoutCategoryInput>
 }
 
-export type RegistryRecordCreateWithoutActivitiesInput = {
+export type RegistryRecordCreateWithoutSupersedesInput = {
   id?: string
   referenceNumber?: string | null
   subject: string
@@ -1980,6 +3676,23 @@ export type RegistryRecordCreateWithoutActivitiesInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -2006,9 +3719,16 @@ export type RegistryRecordCreateWithoutActivitiesInput = {
   destination?: Prisma.RegistryDestinationCreateNestedOneWithoutRecordsInput
   category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
   issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
 }
 
-export type RegistryRecordUncheckedCreateWithoutActivitiesInput = {
+export type RegistryRecordUncheckedCreateWithoutSupersedesInput = {
   id?: string
   organizationId: string
   referenceTypeId: string
@@ -2022,6 +3742,28 @@ export type RegistryRecordUncheckedCreateWithoutActivitiesInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -2043,6 +3785,416 @@ export type RegistryRecordUncheckedCreateWithoutActivitiesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+}
+
+export type RegistryRecordCreateOrConnectWithoutSupersedesInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutSupersedesInput, Prisma.RegistryRecordUncheckedCreateWithoutSupersedesInput>
+}
+
+export type RegistryRecordCreateWithoutSupersededByInput = {
+  id?: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutRegistryRecordsInput
+  referenceType: Prisma.RegistryReferenceTypeCreateNestedOneWithoutRecordsInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutRegistryRecordsInput
+  destination?: Prisma.RegistryDestinationCreateNestedOneWithoutRecordsInput
+  category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
+  issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordUncheckedCreateWithoutSupersededByInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordCreateOrConnectWithoutSupersededByInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutSupersededByInput, Prisma.RegistryRecordUncheckedCreateWithoutSupersededByInput>
+}
+
+export type RegistryRecordCreateManySupersededByInputEnvelope = {
+  data: Prisma.RegistryRecordCreateManySupersededByInput | Prisma.RegistryRecordCreateManySupersededByInput[]
+  skipDuplicates?: boolean
+}
+
+export type RegistryRecordUpsertWithoutSupersedesInput = {
+  update: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutSupersedesInput, Prisma.RegistryRecordUncheckedUpdateWithoutSupersedesInput>
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutSupersedesInput, Prisma.RegistryRecordUncheckedCreateWithoutSupersedesInput>
+  where?: Prisma.RegistryRecordWhereInput
+}
+
+export type RegistryRecordUpdateToOneWithWhereWithoutSupersedesInput = {
+  where?: Prisma.RegistryRecordWhereInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutSupersedesInput, Prisma.RegistryRecordUncheckedUpdateWithoutSupersedesInput>
+}
+
+export type RegistryRecordUpdateWithoutSupersedesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryRecordsNestedInput
+  referenceType?: Prisma.RegistryReferenceTypeUpdateOneRequiredWithoutRecordsNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutRegistryRecordsNestedInput
+  destination?: Prisma.RegistryDestinationUpdateOneWithoutRecordsNestedInput
+  category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
+  issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateWithoutSupersedesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+}
+
+export type RegistryRecordUpsertWithWhereUniqueWithoutSupersededByInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  update: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutSupersededByInput, Prisma.RegistryRecordUncheckedUpdateWithoutSupersededByInput>
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutSupersededByInput, Prisma.RegistryRecordUncheckedCreateWithoutSupersededByInput>
+}
+
+export type RegistryRecordUpdateWithWhereUniqueWithoutSupersededByInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutSupersededByInput, Prisma.RegistryRecordUncheckedUpdateWithoutSupersededByInput>
+}
+
+export type RegistryRecordUpdateManyWithWhereWithoutSupersededByInput = {
+  where: Prisma.RegistryRecordScalarWhereInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateManyMutationInput, Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByInput>
+}
+
+export type RegistryRecordCreateWithoutActivitiesInput = {
+  id?: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutRegistryRecordsInput
+  referenceType: Prisma.RegistryReferenceTypeCreateNestedOneWithoutRecordsInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutRegistryRecordsInput
+  destination?: Prisma.RegistryDestinationCreateNestedOneWithoutRecordsInput
+  category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
+  issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordUncheckedCreateWithoutActivitiesInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
 }
 
 export type RegistryRecordCreateOrConnectWithoutActivitiesInput = {
@@ -2070,6 +4222,23 @@ export type RegistryRecordUpdateWithoutActivitiesInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2096,6 +4265,13 @@ export type RegistryRecordUpdateWithoutActivitiesInput = {
   destination?: Prisma.RegistryDestinationUpdateOneWithoutRecordsNestedInput
   category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
   issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateWithoutActivitiesInput = {
@@ -2112,6 +4288,28 @@ export type RegistryRecordUncheckedUpdateWithoutActivitiesInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2133,6 +4331,268 @@ export type RegistryRecordUncheckedUpdateWithoutActivitiesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordCreateWithoutAttachmentsInput = {
+  id?: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutRegistryRecordsInput
+  referenceType: Prisma.RegistryReferenceTypeCreateNestedOneWithoutRecordsInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutRegistryRecordsInput
+  destination?: Prisma.RegistryDestinationCreateNestedOneWithoutRecordsInput
+  category?: Prisma.RegistryCategoryCreateNestedOneWithoutRecordsInput
+  issuance?: Prisma.NumberIssuanceCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityCreateNestedManyWithoutRecordInput
+  issuingAuthority?: Prisma.RegistryDestinationCreateNestedOneWithoutIssuedRecordsInput
+  location?: Prisma.LocationCreateNestedOneWithoutRegistryRecordsInput
+  businessUnit?: Prisma.BusinessUnitCreateNestedOneWithoutRegistryRecordsInput
+  responsibleDepartment?: Prisma.DepartmentCreateNestedOneWithoutResponsibleRegistryRecordsInput
+  supersededBy?: Prisma.RegistryRecordCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.RegistryRecordCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordUncheckedCreateWithoutAttachmentsInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedCreateNestedOneWithoutRegistryRecordInput
+  activities?: Prisma.RegistryRecordActivityUncheckedCreateNestedManyWithoutRecordInput
+  supersedes?: Prisma.RegistryRecordUncheckedCreateNestedManyWithoutSupersededByInput
+}
+
+export type RegistryRecordCreateOrConnectWithoutAttachmentsInput = {
+  where: Prisma.RegistryRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutAttachmentsInput, Prisma.RegistryRecordUncheckedCreateWithoutAttachmentsInput>
+}
+
+export type RegistryRecordUpsertWithoutAttachmentsInput = {
+  update: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutAttachmentsInput, Prisma.RegistryRecordUncheckedUpdateWithoutAttachmentsInput>
+  create: Prisma.XOR<Prisma.RegistryRecordCreateWithoutAttachmentsInput, Prisma.RegistryRecordUncheckedCreateWithoutAttachmentsInput>
+  where?: Prisma.RegistryRecordWhereInput
+}
+
+export type RegistryRecordUpdateToOneWithWhereWithoutAttachmentsInput = {
+  where?: Prisma.RegistryRecordWhereInput
+  data: Prisma.XOR<Prisma.RegistryRecordUpdateWithoutAttachmentsInput, Prisma.RegistryRecordUncheckedUpdateWithoutAttachmentsInput>
+}
+
+export type RegistryRecordUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryRecordsNestedInput
+  referenceType?: Prisma.RegistryReferenceTypeUpdateOneRequiredWithoutRecordsNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutRegistryRecordsNestedInput
+  destination?: Prisma.RegistryDestinationUpdateOneWithoutRecordsNestedInput
+  category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
+  issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordCreateManyOrganizationInput = {
@@ -2148,6 +4608,28 @@ export type RegistryRecordCreateManyOrganizationInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -2179,6 +4661,23 @@ export type RegistryRecordUpdateWithoutOrganizationInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2205,6 +4704,13 @@ export type RegistryRecordUpdateWithoutOrganizationInput = {
   category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
   issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateWithoutOrganizationInput = {
@@ -2220,6 +4726,28 @@ export type RegistryRecordUncheckedUpdateWithoutOrganizationInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2242,6 +4770,8 @@ export type RegistryRecordUncheckedUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2257,6 +4787,500 @@ export type RegistryRecordUncheckedUpdateManyWithoutOrganizationInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RegistryRecordCreateManyBusinessUnitInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type RegistryRecordUpdateWithoutBusinessUnitInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryRecordsNestedInput
+  referenceType?: Prisma.RegistryReferenceTypeUpdateOneRequiredWithoutRecordsNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutRegistryRecordsNestedInput
+  destination?: Prisma.RegistryDestinationUpdateOneWithoutRecordsNestedInput
+  category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
+  issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateWithoutBusinessUnitInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateManyWithoutBusinessUnitInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RegistryRecordCreateManyLocationInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type RegistryRecordUpdateWithoutLocationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryRecordsNestedInput
+  referenceType?: Prisma.RegistryReferenceTypeUpdateOneRequiredWithoutRecordsNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutRegistryRecordsNestedInput
+  destination?: Prisma.RegistryDestinationUpdateOneWithoutRecordsNestedInput
+  category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
+  issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateWithoutLocationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateManyWithoutLocationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2292,6 +5316,85 @@ export type RegistryRecordCreateManyDepartmentInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type RegistryRecordCreateManyResponsibleDepartmentInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -2323,6 +5426,23 @@ export type RegistryRecordUpdateWithoutDepartmentInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2349,6 +5469,13 @@ export type RegistryRecordUpdateWithoutDepartmentInput = {
   category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
   issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateWithoutDepartmentInput = {
@@ -2364,6 +5491,28 @@ export type RegistryRecordUncheckedUpdateWithoutDepartmentInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2386,6 +5535,8 @@ export type RegistryRecordUncheckedUpdateWithoutDepartmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateManyWithoutDepartmentInput = {
@@ -2401,6 +5552,207 @@ export type RegistryRecordUncheckedUpdateManyWithoutDepartmentInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RegistryRecordUpdateWithoutResponsibleDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryRecordsNestedInput
+  referenceType?: Prisma.RegistryReferenceTypeUpdateOneRequiredWithoutRecordsNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutRegistryRecordsNestedInput
+  destination?: Prisma.RegistryDestinationUpdateOneWithoutRecordsNestedInput
+  category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
+  issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateWithoutResponsibleDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateManyWithoutResponsibleDepartmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2436,6 +5788,28 @@ export type RegistryRecordCreateManyReferenceTypeInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -2467,6 +5841,23 @@ export type RegistryRecordUpdateWithoutReferenceTypeInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2493,6 +5884,13 @@ export type RegistryRecordUpdateWithoutReferenceTypeInput = {
   category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
   issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateWithoutReferenceTypeInput = {
@@ -2508,6 +5906,28 @@ export type RegistryRecordUncheckedUpdateWithoutReferenceTypeInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2530,6 +5950,8 @@ export type RegistryRecordUncheckedUpdateWithoutReferenceTypeInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateManyWithoutReferenceTypeInput = {
@@ -2545,6 +5967,28 @@ export type RegistryRecordUncheckedUpdateManyWithoutReferenceTypeInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2580,6 +6024,85 @@ export type RegistryRecordCreateManyDestinationInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type RegistryRecordCreateManyIssuingAuthorityInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -2611,6 +6134,23 @@ export type RegistryRecordUpdateWithoutDestinationInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2637,6 +6177,13 @@ export type RegistryRecordUpdateWithoutDestinationInput = {
   category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
   issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateWithoutDestinationInput = {
@@ -2652,6 +6199,28 @@ export type RegistryRecordUncheckedUpdateWithoutDestinationInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2674,6 +6243,8 @@ export type RegistryRecordUncheckedUpdateWithoutDestinationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateManyWithoutDestinationInput = {
@@ -2689,6 +6260,207 @@ export type RegistryRecordUncheckedUpdateManyWithoutDestinationInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RegistryRecordUpdateWithoutIssuingAuthorityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryRecordsNestedInput
+  referenceType?: Prisma.RegistryReferenceTypeUpdateOneRequiredWithoutRecordsNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutRegistryRecordsNestedInput
+  destination?: Prisma.RegistryDestinationUpdateOneWithoutRecordsNestedInput
+  category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
+  issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateWithoutIssuingAuthorityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateManyWithoutIssuingAuthorityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2724,6 +6496,28 @@ export type RegistryRecordCreateManyCategoryInput = {
   recordDate?: Date | string | null
   confidentiality?: string
   issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  supersededByRecordId?: string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
   adminStatus?: string
   submittedAt?: Date | string | null
   meetingDate?: Date | string | null
@@ -2755,6 +6549,23 @@ export type RegistryRecordUpdateWithoutCategoryInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2781,6 +6592,13 @@ export type RegistryRecordUpdateWithoutCategoryInput = {
   destination?: Prisma.RegistryDestinationUpdateOneWithoutRecordsNestedInput
   issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersededBy?: Prisma.RegistryRecordUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateWithoutCategoryInput = {
@@ -2796,6 +6614,28 @@ export type RegistryRecordUncheckedUpdateWithoutCategoryInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2818,6 +6658,8 @@ export type RegistryRecordUncheckedUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
   activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
 }
 
 export type RegistryRecordUncheckedUpdateManyWithoutCategoryInput = {
@@ -2833,6 +6675,264 @@ export type RegistryRecordUncheckedUpdateManyWithoutCategoryInput = {
   recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supersededByRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type RegistryRecordCreateManySupersededByInput = {
+  id?: string
+  organizationId: string
+  referenceTypeId: string
+  referenceNumber?: string | null
+  subject: string
+  description?: string | null
+  departmentId?: string | null
+  destinationId?: string | null
+  categoryId?: string | null
+  responsibleOfficer?: string | null
+  recordDate?: Date | string | null
+  confidentiality?: string
+  issuanceStatus?: string
+  referenceSource?: string
+  issuingAuthorityId?: string | null
+  namespaceKey?: string
+  normalizedReference?: string | null
+  approvalStatus?: string
+  implementationStatus?: string
+  locationId?: string | null
+  businessUnitId?: string | null
+  responsibleDepartmentId?: string | null
+  financialPeriod?: string | null
+  tags?: Prisma.RegistryRecordCreatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: string | null
+  reservedUntil?: Date | string | null
+  legalHold?: boolean
+  legalHoldReason?: string | null
+  legalHoldAt?: Date | string | null
+  legalHoldByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  adminStatus?: string
+  submittedAt?: Date | string | null
+  meetingDate?: Date | string | null
+  agendaItem?: string | null
+  decisionDate?: Date | string | null
+  decisionReference?: string | null
+  minuteNumber?: string | null
+  outcome?: string | null
+  conditions?: string | null
+  followUpDate?: Date | string | null
+  estimatedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: string | null
+  budgetReference?: string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  archivedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type RegistryRecordUpdateWithoutSupersededByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutRegistryRecordsNestedInput
+  referenceType?: Prisma.RegistryReferenceTypeUpdateOneRequiredWithoutRecordsNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutRegistryRecordsNestedInput
+  destination?: Prisma.RegistryDestinationUpdateOneWithoutRecordsNestedInput
+  category?: Prisma.RegistryCategoryUpdateOneWithoutRecordsNestedInput
+  issuance?: Prisma.NumberIssuanceUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUpdateManyWithoutRecordNestedInput
+  issuingAuthority?: Prisma.RegistryDestinationUpdateOneWithoutIssuedRecordsNestedInput
+  location?: Prisma.LocationUpdateOneWithoutRegistryRecordsNestedInput
+  businessUnit?: Prisma.BusinessUnitUpdateOneWithoutRegistryRecordsNestedInput
+  responsibleDepartment?: Prisma.DepartmentUpdateOneWithoutResponsibleRegistryRecordsNestedInput
+  supersedes?: Prisma.RegistryRecordUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateWithoutSupersededByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agendaItem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decisionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minuteNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  approvedAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fundingSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  issuance?: Prisma.NumberIssuanceUncheckedUpdateOneWithoutRegistryRecordNestedInput
+  activities?: Prisma.RegistryRecordActivityUncheckedUpdateManyWithoutRecordNestedInput
+  attachments?: Prisma.RegistryRecordAttachmentUncheckedUpdateManyWithoutRecordNestedInput
+  supersedes?: Prisma.RegistryRecordUncheckedUpdateManyWithoutSupersededByNestedInput
+}
+
+export type RegistryRecordUncheckedUpdateManyWithoutSupersededByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleOfficer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recordDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confidentiality?: Prisma.StringFieldUpdateOperationsInput | string
+  issuanceStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceSource?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  namespaceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  normalizedReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  implementationStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  locationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUnitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  responsibleDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  financialPeriod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.RegistryRecordUpdatetagsInput | string[]
+  customFields?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  retentionClass?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  legalHoldReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  legalHoldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  legalHoldByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminStatus?: Prisma.StringFieldUpdateOperationsInput | string
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   meetingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2862,10 +6962,14 @@ export type RegistryRecordUncheckedUpdateManyWithoutCategoryInput = {
 
 export type RegistryRecordCountOutputType = {
   activities: number
+  attachments: number
+  supersedes: number
 }
 
 export type RegistryRecordCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activities?: boolean | RegistryRecordCountOutputTypeCountActivitiesArgs
+  attachments?: boolean | RegistryRecordCountOutputTypeCountAttachmentsArgs
+  supersedes?: boolean | RegistryRecordCountOutputTypeCountSupersedesArgs
 }
 
 /**
@@ -2885,6 +6989,20 @@ export type RegistryRecordCountOutputTypeCountActivitiesArgs<ExtArgs extends run
   where?: Prisma.RegistryRecordActivityWhereInput
 }
 
+/**
+ * RegistryRecordCountOutputType without action
+ */
+export type RegistryRecordCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RegistryRecordAttachmentWhereInput
+}
+
+/**
+ * RegistryRecordCountOutputType without action
+ */
+export type RegistryRecordCountOutputTypeCountSupersedesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RegistryRecordWhereInput
+}
+
 
 export type RegistryRecordSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2900,6 +7018,28 @@ export type RegistryRecordSelect<ExtArgs extends runtime.Types.Extensions.Intern
   recordDate?: boolean
   confidentiality?: boolean
   issuanceStatus?: boolean
+  referenceSource?: boolean
+  issuingAuthorityId?: boolean
+  namespaceKey?: boolean
+  normalizedReference?: boolean
+  approvalStatus?: boolean
+  implementationStatus?: boolean
+  locationId?: boolean
+  businessUnitId?: boolean
+  responsibleDepartmentId?: boolean
+  financialPeriod?: boolean
+  tags?: boolean
+  customFields?: boolean
+  retentionClass?: boolean
+  reservedUntil?: boolean
+  supersededByRecordId?: boolean
+  legalHold?: boolean
+  legalHoldReason?: boolean
+  legalHoldAt?: boolean
+  legalHoldByUserId?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   adminStatus?: boolean
   submittedAt?: boolean
   meetingDate?: boolean
@@ -2927,6 +7067,13 @@ export type RegistryRecordSelect<ExtArgs extends runtime.Types.Extensions.Intern
   category?: boolean | Prisma.RegistryRecord$categoryArgs<ExtArgs>
   issuance?: boolean | Prisma.RegistryRecord$issuanceArgs<ExtArgs>
   activities?: boolean | Prisma.RegistryRecord$activitiesArgs<ExtArgs>
+  attachments?: boolean | Prisma.RegistryRecord$attachmentsArgs<ExtArgs>
+  issuingAuthority?: boolean | Prisma.RegistryRecord$issuingAuthorityArgs<ExtArgs>
+  location?: boolean | Prisma.RegistryRecord$locationArgs<ExtArgs>
+  businessUnit?: boolean | Prisma.RegistryRecord$businessUnitArgs<ExtArgs>
+  responsibleDepartment?: boolean | Prisma.RegistryRecord$responsibleDepartmentArgs<ExtArgs>
+  supersededBy?: boolean | Prisma.RegistryRecord$supersededByArgs<ExtArgs>
+  supersedes?: boolean | Prisma.RegistryRecord$supersedesArgs<ExtArgs>
   _count?: boolean | Prisma.RegistryRecordCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["registryRecord"]>
 
@@ -2944,6 +7091,28 @@ export type RegistryRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   recordDate?: boolean
   confidentiality?: boolean
   issuanceStatus?: boolean
+  referenceSource?: boolean
+  issuingAuthorityId?: boolean
+  namespaceKey?: boolean
+  normalizedReference?: boolean
+  approvalStatus?: boolean
+  implementationStatus?: boolean
+  locationId?: boolean
+  businessUnitId?: boolean
+  responsibleDepartmentId?: boolean
+  financialPeriod?: boolean
+  tags?: boolean
+  customFields?: boolean
+  retentionClass?: boolean
+  reservedUntil?: boolean
+  supersededByRecordId?: boolean
+  legalHold?: boolean
+  legalHoldReason?: boolean
+  legalHoldAt?: boolean
+  legalHoldByUserId?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   adminStatus?: boolean
   submittedAt?: boolean
   meetingDate?: boolean
@@ -2969,6 +7138,11 @@ export type RegistryRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   department?: boolean | Prisma.RegistryRecord$departmentArgs<ExtArgs>
   destination?: boolean | Prisma.RegistryRecord$destinationArgs<ExtArgs>
   category?: boolean | Prisma.RegistryRecord$categoryArgs<ExtArgs>
+  issuingAuthority?: boolean | Prisma.RegistryRecord$issuingAuthorityArgs<ExtArgs>
+  location?: boolean | Prisma.RegistryRecord$locationArgs<ExtArgs>
+  businessUnit?: boolean | Prisma.RegistryRecord$businessUnitArgs<ExtArgs>
+  responsibleDepartment?: boolean | Prisma.RegistryRecord$responsibleDepartmentArgs<ExtArgs>
+  supersededBy?: boolean | Prisma.RegistryRecord$supersededByArgs<ExtArgs>
 }, ExtArgs["result"]["registryRecord"]>
 
 export type RegistryRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2985,6 +7159,28 @@ export type RegistryRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   recordDate?: boolean
   confidentiality?: boolean
   issuanceStatus?: boolean
+  referenceSource?: boolean
+  issuingAuthorityId?: boolean
+  namespaceKey?: boolean
+  normalizedReference?: boolean
+  approvalStatus?: boolean
+  implementationStatus?: boolean
+  locationId?: boolean
+  businessUnitId?: boolean
+  responsibleDepartmentId?: boolean
+  financialPeriod?: boolean
+  tags?: boolean
+  customFields?: boolean
+  retentionClass?: boolean
+  reservedUntil?: boolean
+  supersededByRecordId?: boolean
+  legalHold?: boolean
+  legalHoldReason?: boolean
+  legalHoldAt?: boolean
+  legalHoldByUserId?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   adminStatus?: boolean
   submittedAt?: boolean
   meetingDate?: boolean
@@ -3010,6 +7206,11 @@ export type RegistryRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   department?: boolean | Prisma.RegistryRecord$departmentArgs<ExtArgs>
   destination?: boolean | Prisma.RegistryRecord$destinationArgs<ExtArgs>
   category?: boolean | Prisma.RegistryRecord$categoryArgs<ExtArgs>
+  issuingAuthority?: boolean | Prisma.RegistryRecord$issuingAuthorityArgs<ExtArgs>
+  location?: boolean | Prisma.RegistryRecord$locationArgs<ExtArgs>
+  businessUnit?: boolean | Prisma.RegistryRecord$businessUnitArgs<ExtArgs>
+  responsibleDepartment?: boolean | Prisma.RegistryRecord$responsibleDepartmentArgs<ExtArgs>
+  supersededBy?: boolean | Prisma.RegistryRecord$supersededByArgs<ExtArgs>
 }, ExtArgs["result"]["registryRecord"]>
 
 export type RegistryRecordSelectScalar = {
@@ -3026,6 +7227,28 @@ export type RegistryRecordSelectScalar = {
   recordDate?: boolean
   confidentiality?: boolean
   issuanceStatus?: boolean
+  referenceSource?: boolean
+  issuingAuthorityId?: boolean
+  namespaceKey?: boolean
+  normalizedReference?: boolean
+  approvalStatus?: boolean
+  implementationStatus?: boolean
+  locationId?: boolean
+  businessUnitId?: boolean
+  responsibleDepartmentId?: boolean
+  financialPeriod?: boolean
+  tags?: boolean
+  customFields?: boolean
+  retentionClass?: boolean
+  reservedUntil?: boolean
+  supersededByRecordId?: boolean
+  legalHold?: boolean
+  legalHoldReason?: boolean
+  legalHoldAt?: boolean
+  legalHoldByUserId?: boolean
+  deletedAt?: boolean
+  deletedByUserId?: boolean
+  deleteReason?: boolean
   adminStatus?: boolean
   submittedAt?: boolean
   meetingDate?: boolean
@@ -3048,7 +7271,7 @@ export type RegistryRecordSelectScalar = {
   updatedAt?: boolean
 }
 
-export type RegistryRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "referenceTypeId" | "referenceNumber" | "subject" | "description" | "departmentId" | "destinationId" | "categoryId" | "responsibleOfficer" | "recordDate" | "confidentiality" | "issuanceStatus" | "adminStatus" | "submittedAt" | "meetingDate" | "agendaItem" | "decisionDate" | "decisionReference" | "minuteNumber" | "outcome" | "conditions" | "followUpDate" | "estimatedAmount" | "approvedAmount" | "fundingSource" | "budgetReference" | "notes" | "createdByUserId" | "archivedAt" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["registryRecord"]>
+export type RegistryRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "referenceTypeId" | "referenceNumber" | "subject" | "description" | "departmentId" | "destinationId" | "categoryId" | "responsibleOfficer" | "recordDate" | "confidentiality" | "issuanceStatus" | "referenceSource" | "issuingAuthorityId" | "namespaceKey" | "normalizedReference" | "approvalStatus" | "implementationStatus" | "locationId" | "businessUnitId" | "responsibleDepartmentId" | "financialPeriod" | "tags" | "customFields" | "retentionClass" | "reservedUntil" | "supersededByRecordId" | "legalHold" | "legalHoldReason" | "legalHoldAt" | "legalHoldByUserId" | "deletedAt" | "deletedByUserId" | "deleteReason" | "adminStatus" | "submittedAt" | "meetingDate" | "agendaItem" | "decisionDate" | "decisionReference" | "minuteNumber" | "outcome" | "conditions" | "followUpDate" | "estimatedAmount" | "approvedAmount" | "fundingSource" | "budgetReference" | "notes" | "createdByUserId" | "archivedAt" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["registryRecord"]>
 export type RegistryRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   referenceType?: boolean | Prisma.RegistryReferenceTypeDefaultArgs<ExtArgs>
@@ -3057,6 +7280,13 @@ export type RegistryRecordInclude<ExtArgs extends runtime.Types.Extensions.Inter
   category?: boolean | Prisma.RegistryRecord$categoryArgs<ExtArgs>
   issuance?: boolean | Prisma.RegistryRecord$issuanceArgs<ExtArgs>
   activities?: boolean | Prisma.RegistryRecord$activitiesArgs<ExtArgs>
+  attachments?: boolean | Prisma.RegistryRecord$attachmentsArgs<ExtArgs>
+  issuingAuthority?: boolean | Prisma.RegistryRecord$issuingAuthorityArgs<ExtArgs>
+  location?: boolean | Prisma.RegistryRecord$locationArgs<ExtArgs>
+  businessUnit?: boolean | Prisma.RegistryRecord$businessUnitArgs<ExtArgs>
+  responsibleDepartment?: boolean | Prisma.RegistryRecord$responsibleDepartmentArgs<ExtArgs>
+  supersededBy?: boolean | Prisma.RegistryRecord$supersededByArgs<ExtArgs>
+  supersedes?: boolean | Prisma.RegistryRecord$supersedesArgs<ExtArgs>
   _count?: boolean | Prisma.RegistryRecordCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RegistryRecordIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3065,6 +7295,11 @@ export type RegistryRecordIncludeCreateManyAndReturn<ExtArgs extends runtime.Typ
   department?: boolean | Prisma.RegistryRecord$departmentArgs<ExtArgs>
   destination?: boolean | Prisma.RegistryRecord$destinationArgs<ExtArgs>
   category?: boolean | Prisma.RegistryRecord$categoryArgs<ExtArgs>
+  issuingAuthority?: boolean | Prisma.RegistryRecord$issuingAuthorityArgs<ExtArgs>
+  location?: boolean | Prisma.RegistryRecord$locationArgs<ExtArgs>
+  businessUnit?: boolean | Prisma.RegistryRecord$businessUnitArgs<ExtArgs>
+  responsibleDepartment?: boolean | Prisma.RegistryRecord$responsibleDepartmentArgs<ExtArgs>
+  supersededBy?: boolean | Prisma.RegistryRecord$supersededByArgs<ExtArgs>
 }
 export type RegistryRecordIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -3072,6 +7307,11 @@ export type RegistryRecordIncludeUpdateManyAndReturn<ExtArgs extends runtime.Typ
   department?: boolean | Prisma.RegistryRecord$departmentArgs<ExtArgs>
   destination?: boolean | Prisma.RegistryRecord$destinationArgs<ExtArgs>
   category?: boolean | Prisma.RegistryRecord$categoryArgs<ExtArgs>
+  issuingAuthority?: boolean | Prisma.RegistryRecord$issuingAuthorityArgs<ExtArgs>
+  location?: boolean | Prisma.RegistryRecord$locationArgs<ExtArgs>
+  businessUnit?: boolean | Prisma.RegistryRecord$businessUnitArgs<ExtArgs>
+  responsibleDepartment?: boolean | Prisma.RegistryRecord$responsibleDepartmentArgs<ExtArgs>
+  supersededBy?: boolean | Prisma.RegistryRecord$supersededByArgs<ExtArgs>
 }
 
 export type $RegistryRecordPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3084,6 +7324,13 @@ export type $RegistryRecordPayload<ExtArgs extends runtime.Types.Extensions.Inte
     category: Prisma.$RegistryCategoryPayload<ExtArgs> | null
     issuance: Prisma.$NumberIssuancePayload<ExtArgs> | null
     activities: Prisma.$RegistryRecordActivityPayload<ExtArgs>[]
+    attachments: Prisma.$RegistryRecordAttachmentPayload<ExtArgs>[]
+    issuingAuthority: Prisma.$RegistryDestinationPayload<ExtArgs> | null
+    location: Prisma.$LocationPayload<ExtArgs> | null
+    businessUnit: Prisma.$BusinessUnitPayload<ExtArgs> | null
+    responsibleDepartment: Prisma.$DepartmentPayload<ExtArgs> | null
+    supersededBy: Prisma.$RegistryRecordPayload<ExtArgs> | null
+    supersedes: Prisma.$RegistryRecordPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3108,11 +7355,63 @@ export type $RegistryRecordPayload<ExtArgs extends runtime.Types.Extensions.Inte
      */
     confidentiality: string
     /**
-     * DRAFT | ISSUED | CANCELLED | VOIDED | IMPORTED
+     * Reference status: DRAFT | RESERVED | LAPSED | ISSUED | REGISTERED |
+     * CANCELLED | VOIDED | SUPERSEDED | IMPORTED. Archived and deleted are
+     * `archivedAt` / `deletedAt`.
      */
     issuanceStatus: string
     /**
-     * Administrative submission status, separate from issuance.
+     * GENERATED | MANUAL (existing internal number) | EXTERNAL | HISTORICAL
+     */
+    referenceSource: string
+    /**
+     * Set for EXTERNAL references: the authority that issued the number.
+     */
+    issuingAuthorityId: string | null
+    /**
+     * INTERNAL, or AUTH:<authorityId> for external references. Uniqueness is
+     * per (organisation, namespace, normalised reference).
+     */
+    namespaceKey: string
+    normalizedReference: string | null
+    /**
+     * NOT_REQUIRED | DRAFT | SUBMITTED | UNDER_REVIEW | AWAITING_APPROVAL |
+     * APPROVED | APPROVED_WITH_CONDITIONS | DEFERRED | REJECTED | WITHDRAWN | EXPIRED
+     */
+    approvalStatus: string
+    /**
+     * NOT_STARTED | IN_PROGRESS | PARTIALLY_IMPLEMENTED | COMPLETED | ON_HOLD |
+     * CANCELLED | NOT_APPLICABLE
+     */
+    implementationStatus: string
+    locationId: string | null
+    businessUnitId: string | null
+    responsibleDepartmentId: string | null
+    /**
+     * Financial-year label at issue ("2026/2027"), when the format uses one.
+     */
+    financialPeriod: string | null
+    tags: string[]
+    customFields: runtime.JsonValue | null
+    retentionClass: string | null
+    /**
+     * RESERVED references lapse (number retired, never reused) after this.
+     */
+    reservedUntil: Date | null
+    supersededByRecordId: string | null
+    legalHold: boolean
+    legalHoldReason: string | null
+    legalHoldAt: Date | null
+    legalHoldByUserId: string | null
+    /**
+     * Recycle bin. The number stays retired while deleted.
+     */
+    deletedAt: Date | null
+    deletedByUserId: string | null
+    deleteReason: string | null
+    /**
+     * Legacy combined status (kept as history; superseded by approvalStatus
+     * and implementationStatus).
      */
     adminStatus: string
     submittedAt: Date | null
@@ -3535,6 +7834,13 @@ export interface Prisma__RegistryRecordClient<T, Null = never, ExtArgs extends r
   category<T extends Prisma.RegistryRecord$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRecord$categoryArgs<ExtArgs>>): Prisma.Prisma__RegistryCategoryClient<runtime.Types.Result.GetResult<Prisma.$RegistryCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   issuance<T extends Prisma.RegistryRecord$issuanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRecord$issuanceArgs<ExtArgs>>): Prisma.Prisma__NumberIssuanceClient<runtime.Types.Result.GetResult<Prisma.$NumberIssuancePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   activities<T extends Prisma.RegistryRecord$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRecord$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  attachments<T extends Prisma.RegistryRecord$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRecord$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  issuingAuthority<T extends Prisma.RegistryRecord$issuingAuthorityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRecord$issuingAuthorityArgs<ExtArgs>>): Prisma.Prisma__RegistryDestinationClient<runtime.Types.Result.GetResult<Prisma.$RegistryDestinationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  location<T extends Prisma.RegistryRecord$locationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRecord$locationArgs<ExtArgs>>): Prisma.Prisma__LocationClient<runtime.Types.Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  businessUnit<T extends Prisma.RegistryRecord$businessUnitArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRecord$businessUnitArgs<ExtArgs>>): Prisma.Prisma__BusinessUnitClient<runtime.Types.Result.GetResult<Prisma.$BusinessUnitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  responsibleDepartment<T extends Prisma.RegistryRecord$responsibleDepartmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRecord$responsibleDepartmentArgs<ExtArgs>>): Prisma.Prisma__DepartmentClient<runtime.Types.Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  supersededBy<T extends Prisma.RegistryRecord$supersededByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRecord$supersededByArgs<ExtArgs>>): Prisma.Prisma__RegistryRecordClient<runtime.Types.Result.GetResult<Prisma.$RegistryRecordPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  supersedes<T extends Prisma.RegistryRecord$supersedesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RegistryRecord$supersedesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3577,6 +7883,28 @@ export interface RegistryRecordFieldRefs {
   readonly recordDate: Prisma.FieldRef<"RegistryRecord", 'DateTime'>
   readonly confidentiality: Prisma.FieldRef<"RegistryRecord", 'String'>
   readonly issuanceStatus: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly referenceSource: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly issuingAuthorityId: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly namespaceKey: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly normalizedReference: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly approvalStatus: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly implementationStatus: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly locationId: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly businessUnitId: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly responsibleDepartmentId: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly financialPeriod: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly tags: Prisma.FieldRef<"RegistryRecord", 'String[]'>
+  readonly customFields: Prisma.FieldRef<"RegistryRecord", 'Json'>
+  readonly retentionClass: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly reservedUntil: Prisma.FieldRef<"RegistryRecord", 'DateTime'>
+  readonly supersededByRecordId: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly legalHold: Prisma.FieldRef<"RegistryRecord", 'Boolean'>
+  readonly legalHoldReason: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly legalHoldAt: Prisma.FieldRef<"RegistryRecord", 'DateTime'>
+  readonly legalHoldByUserId: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly deletedAt: Prisma.FieldRef<"RegistryRecord", 'DateTime'>
+  readonly deletedByUserId: Prisma.FieldRef<"RegistryRecord", 'String'>
+  readonly deleteReason: Prisma.FieldRef<"RegistryRecord", 'String'>
   readonly adminStatus: Prisma.FieldRef<"RegistryRecord", 'String'>
   readonly submittedAt: Prisma.FieldRef<"RegistryRecord", 'DateTime'>
   readonly meetingDate: Prisma.FieldRef<"RegistryRecord", 'DateTime'>
@@ -4095,6 +8423,149 @@ export type RegistryRecord$activitiesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.RegistryRecordActivityScalarFieldEnum | Prisma.RegistryRecordActivityScalarFieldEnum[]
+}
+
+/**
+ * RegistryRecord.attachments
+ */
+export type RegistryRecord$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistryRecordAttachment
+   */
+  select?: Prisma.RegistryRecordAttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistryRecordAttachment
+   */
+  omit?: Prisma.RegistryRecordAttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistryRecordAttachmentInclude<ExtArgs> | null
+  where?: Prisma.RegistryRecordAttachmentWhereInput
+  orderBy?: Prisma.RegistryRecordAttachmentOrderByWithRelationInput | Prisma.RegistryRecordAttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.RegistryRecordAttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RegistryRecordAttachmentScalarFieldEnum | Prisma.RegistryRecordAttachmentScalarFieldEnum[]
+}
+
+/**
+ * RegistryRecord.issuingAuthority
+ */
+export type RegistryRecord$issuingAuthorityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistryDestination
+   */
+  select?: Prisma.RegistryDestinationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistryDestination
+   */
+  omit?: Prisma.RegistryDestinationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistryDestinationInclude<ExtArgs> | null
+  where?: Prisma.RegistryDestinationWhereInput
+}
+
+/**
+ * RegistryRecord.location
+ */
+export type RegistryRecord$locationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Location
+   */
+  select?: Prisma.LocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Location
+   */
+  omit?: Prisma.LocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocationInclude<ExtArgs> | null
+  where?: Prisma.LocationWhereInput
+}
+
+/**
+ * RegistryRecord.businessUnit
+ */
+export type RegistryRecord$businessUnitArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BusinessUnit
+   */
+  select?: Prisma.BusinessUnitSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BusinessUnit
+   */
+  omit?: Prisma.BusinessUnitOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BusinessUnitInclude<ExtArgs> | null
+  where?: Prisma.BusinessUnitWhereInput
+}
+
+/**
+ * RegistryRecord.responsibleDepartment
+ */
+export type RegistryRecord$responsibleDepartmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Department
+   */
+  select?: Prisma.DepartmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Department
+   */
+  omit?: Prisma.DepartmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepartmentInclude<ExtArgs> | null
+  where?: Prisma.DepartmentWhereInput
+}
+
+/**
+ * RegistryRecord.supersededBy
+ */
+export type RegistryRecord$supersededByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistryRecord
+   */
+  select?: Prisma.RegistryRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistryRecord
+   */
+  omit?: Prisma.RegistryRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistryRecordInclude<ExtArgs> | null
+  where?: Prisma.RegistryRecordWhereInput
+}
+
+/**
+ * RegistryRecord.supersedes
+ */
+export type RegistryRecord$supersedesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistryRecord
+   */
+  select?: Prisma.RegistryRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistryRecord
+   */
+  omit?: Prisma.RegistryRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistryRecordInclude<ExtArgs> | null
+  where?: Prisma.RegistryRecordWhereInput
+  orderBy?: Prisma.RegistryRecordOrderByWithRelationInput | Prisma.RegistryRecordOrderByWithRelationInput[]
+  cursor?: Prisma.RegistryRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RegistryRecordScalarFieldEnum | Prisma.RegistryRecordScalarFieldEnum[]
 }
 
 /**

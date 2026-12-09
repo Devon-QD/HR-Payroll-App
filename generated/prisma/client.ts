@@ -1039,6 +1039,8 @@ export type RegistryReferenceType = Prisma.RegistryReferenceTypeModel
 /**
  * Model RegistryDestination
  * Authorities and destinations (Board of Directors, Executive Council…).
+ * An authority: the body a paper is sent to and, for external references,
+ * the body that issued them (Executive Council, Board, a ministry…).
  */
 export type RegistryDestination = Prisma.RegistryDestinationModel
 /**
@@ -1057,3 +1059,8 @@ export type RegistryRecord = Prisma.RegistryRecordModel
  * Append-only updates and amendment history for a registry record.
  */
 export type RegistryRecordActivity = Prisma.RegistryRecordActivityModel
+/**
+ * Model RegistryRecordAttachment
+ * 
+ */
+export type RegistryRecordAttachment = Prisma.RegistryRecordAttachmentModel

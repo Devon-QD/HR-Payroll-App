@@ -694,6 +694,7 @@ model Organization {
   registryCategories          RegistryCategory[]
   registryRecords             RegistryRecord[]
   registryRecordActivities    RegistryRecordActivity[]
+  registryRecordAttachments   RegistryRecordAttachment[]
 
   leaveTypes            LeaveType[]
   leaveEntitlementRules LeaveEntitlementRule[]
@@ -1151,6 +1152,7 @@ model BusinessUnit {
   organization Organization   @relation(fields: [organizationId], references: [id])
   parent       BusinessUnit?  @relation("BusinessUnitHierarchy", fields: [parentId], references: [id])
   children     BusinessUnit[] @relation("BusinessUnitHierarchy")
+  registryRecords RegistryRecord[] @relation("RegistryRecordBusinessUnit")
 
   @@unique([organizationId, code])
   @@index([organizationId, status])
@@ -1192,6 +1194,7 @@ model Location {
   aliases           LocationAlias[]
   redirectsFrom     LocationRedirect[] @relation("LocationRedirectFrom")
   redirectsTo       LocationRedirect[] @relation("LocationRedirectTo")
+  registryRecords   RegistryRecord[]   @relation("RegistryRecordLocation")
 
   @@unique([organizationId, code])
   @@index([organizationId, status])
@@ -1405,6 +1408,7 @@ model Department {
   employmentContracts     EmploymentContract[]
   employmentRecords       EmploymentRecord[]   @relation("EmploymentRecordDepartment")
   registryRecords         RegistryRecord[]     @relation("RegistryRecordDepartment")
+  responsibleRegistryRecords RegistryRecord[]  @relation("RegistryRecordResponsibleDepartment")
 
   @@unique([organizationId, name])
   @@unique([organizationId, code])
@@ -2758,6 +2762,7 @@ model StoredFile {
   assetDocuments AssetDocument[]
   employeeProfilePhotos EmployeeProfilePhoto[]
   positionJobDescriptionFiles PositionJobDescriptionFile[]
+  registryRecordAttachments RegistryRecordAttachment[]
 
   @@unique([organizationId, storageKey])
   @@index([uploadedByUserId])
@@ -7508,7 +7513,7 @@ model NumberingSchemeVersion {
   fyStartDay        Int       @default(1)
   /// YYYY/YYYY | YYYY-YYYY | FYYYYY | YY/YY | YYYY
   fyFormat          String    @default("YYYY/YYYY")
-  /// ORGANISATION | DEPARTMENT (a separate counter per department).
+  /// ORGANISATION | DEPARTMENT | LOCATION | BRANCH (a counter per each).
   scope             String    @default("ORGANISATION")
   /// First value of a new period/scope counter.
   startValue        Int       @default(1)
@@ -7565,9 +7570,9 @@ model NumberIssuance {
   scopeKey              String?
   sequenceValue         BigInt?
   reference             String
-  /// ISSUED | CANCELLED | VOIDED | IMPORTED
+  /// RESERVED | LAPSED | ISSUED | CANCELLED | VOIDED | SUPERSEDED | IMPORTED
   status                String    @default("ISSUED")
-  /// GENERATED (allocated here) | IMPORTED (from a historical register)
+  /// GENERATED (allocated here) | IMPORTED (historical register) | MANUAL
   origin                String    @default("GENERATED")
   /// Client token for one Generate click: retries return the same issuance.
   idempotencyKey        String?
@@ -7577,6 +7582,7 @@ model NumberIssuance {
   statusReason          String?
   statusChangedAt       DateTime?
   statusChangedByUserId String?
+  reservedUntil         DateTime?
 
   organization   Organization            @relation(fields: [organizationId], references: [id])
   sequence       NumberingSequence       @relation(fields: [sequenceId], references: [id], onDelete: Restrict)
@@ -7602,6 +7608,9 @@ model RegistryReferenceType {
   defaultCategoryId      String?
   /// NUMBERING_ONLY | TRACKING | WORKFLOW
   trackingMode           String   @default("NUMBERING_ONLY")
+  /// INTERNAL: this organisation issues the numbers (generated or manual).
+  /// EXTERNAL: issued by an authority; only registered here, never generated.
+  issuerMode             String   @default("INTERNAL")
   descriptionRequired    Boolean  @default(true)
   /// NORMAL | CONFIDENTIAL | RESTRICTED
   defaultConfidentiality String   @default("NORMAL")
@@ -7625,12 +7634,20 @@ model RegistryReferenceType {
 }
 
 /// Authorities and destinations (Board of Directors, Executive Council…).
+/// An authority: the body a paper is sent to and, for external references,
+/// the body that issued them (Executive Council, Board, a ministry…).
 model RegistryDestination {
   id             String   @id @default(cuid())
   organizationId String
   code           String
   name           String
   description    String?
+  /// EXECUTIVE_COUNCIL | CABINET | MINISTRY | DIVISION | BOARD | COMMITTEE |
+  /// REGULATOR | PARENT | SHAREHOLDER | SUPPLIER | INTERNAL | OTHER (free).
+  kind           String   @default("OTHER")
+  /// How its references are compared for duplicates:
+  /// EXACT | STANDARD (case and spacing) | IGNORE_SEPARATORS.
+  normalization  String   @default("STANDARD")
   isActive       Boolean  @default(true)
   sortOrder      Int      @default(0)
   createdAt      DateTime @default(now())
@@ -7639,6 +7656,7 @@ model RegistryDestination {
   organization   Organization            @relation(fields: [organizationId], references: [id])
   referenceTypes RegistryReferenceType[]
   records        RegistryRecord[]
+  issuedRecords  RegistryRecord[] @relation("RegistryRecordIssuingAuthority")
 
   @@unique([organizationId, code])
   @@map("registry_destinations")
@@ -7681,9 +7699,45 @@ model RegistryRecord {
   recordDate         DateTime? @db.Date
   /// NORMAL | CONFIDENTIAL | RESTRICTED (enforced on every read).
   confidentiality    String    @default("NORMAL")
-  /// DRAFT | ISSUED | CANCELLED | VOIDED | IMPORTED
+  /// Reference status: DRAFT | RESERVED | LAPSED | ISSUED | REGISTERED |
+  /// CANCELLED | VOIDED | SUPERSEDED | IMPORTED. Archived and deleted are
+  /// `archivedAt` / `deletedAt`.
   issuanceStatus     String    @default("DRAFT")
-  /// Administrative submission status, separate from issuance.
+  /// GENERATED | MANUAL (existing internal number) | EXTERNAL | HISTORICAL
+  referenceSource    String    @default("GENERATED")
+  /// Set for EXTERNAL references: the authority that issued the number.
+  issuingAuthorityId String?
+  /// INTERNAL, or AUTH:<authorityId> for external references. Uniqueness is
+  /// per (organisation, namespace, normalised reference).
+  namespaceKey       String    @default("INTERNAL")
+  normalizedReference String?
+  /// NOT_REQUIRED | DRAFT | SUBMITTED | UNDER_REVIEW | AWAITING_APPROVAL |
+  /// APPROVED | APPROVED_WITH_CONDITIONS | DEFERRED | REJECTED | WITHDRAWN | EXPIRED
+  approvalStatus     String    @default("NOT_REQUIRED")
+  /// NOT_STARTED | IN_PROGRESS | PARTIALLY_IMPLEMENTED | COMPLETED | ON_HOLD |
+  /// CANCELLED | NOT_APPLICABLE
+  implementationStatus String  @default("NOT_APPLICABLE")
+  locationId         String?
+  businessUnitId     String?
+  responsibleDepartmentId String?
+  /// Financial-year label at issue ("2026/2027"), when the format uses one.
+  financialPeriod    String?
+  tags               String[]  @default([])
+  customFields       Json?
+  retentionClass     String?
+  /// RESERVED references lapse (number retired, never reused) after this.
+  reservedUntil      DateTime?
+  supersededByRecordId String?
+  legalHold          Boolean   @default(false)
+  legalHoldReason    String?
+  legalHoldAt        DateTime?
+  legalHoldByUserId  String?
+  /// Recycle bin. The number stays retired while deleted.
+  deletedAt          DateTime?
+  deletedByUserId    String?
+  deleteReason       String?
+  /// Legacy combined status (kept as history; superseded by approvalStatus
+  /// and implementationStatus).
   adminStatus        String    @default("ISSUED")
   submittedAt        DateTime? @db.Date
   meetingDate        DateTime? @db.Date
@@ -7712,8 +7766,19 @@ model RegistryRecord {
   category      RegistryCategory?        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   issuance      NumberIssuance?
   activities    RegistryRecordActivity[]
+  attachments   RegistryRecordAttachment[]
+  issuingAuthority RegistryDestination?   @relation("RegistryRecordIssuingAuthority", fields: [issuingAuthorityId], references: [id], onDelete: Restrict)
+  location      Location?                @relation("RegistryRecordLocation", fields: [locationId], references: [id], onDelete: Restrict)
+  businessUnit  BusinessUnit?            @relation("RegistryRecordBusinessUnit", fields: [businessUnitId], references: [id], onDelete: Restrict)
+  responsibleDepartment Department?      @relation("RegistryRecordResponsibleDepartment", fields: [responsibleDepartmentId], references: [id], onDelete: Restrict)
+  supersededBy  RegistryRecord?          @relation("RegistryRecordSupersession", fields: [supersededByRecordId], references: [id], onDelete: Restrict)
+  supersedes    RegistryRecord[]         @relation("RegistryRecordSupersession")
 
-  @@unique([organizationId, referenceNumber])
+  @@unique([organizationId, namespaceKey, normalizedReference])
+  @@index([organizationId, normalizedReference])
+  @@index([organizationId, deletedAt])
+  @@index([organizationId, issuingAuthorityId])
+  @@index([organizationId, issuanceStatus])
   @@index([organizationId, createdAt])
   @@index([organizationId, referenceTypeId, createdAt])
   @@index([organizationId, departmentId])
@@ -7742,5 +7807,28 @@ model RegistryRecordActivity {
 
   @@index([recordId, createdAt])
   @@map("registry_record_activities")
+  @@schema("core")
+}
+
+model RegistryRecordAttachment {
+  id              String    @id @default(cuid())
+  organizationId  String
+  recordId        String
+  storedFileId    String
+  label           String?
+  addedByUserId   String?
+  createdAt       DateTime  @default(now())
+  /// Removed attachments stay (file kept under retention) and are hidden.
+  removedAt       DateTime?
+  removedByUserId String?
+  removeReason    String?
+
+  organization Organization   @relation(fields: [organizationId], references: [id])
+  record       RegistryRecord @relation(fields: [recordId], references: [id], onDelete: Restrict)
+  storedFile   StoredFile     @relation(fields: [storedFileId], references: [id], onDelete: Restrict)
+
+  @@index([recordId, createdAt])
+  @@index([organizationId])
+  @@map("registry_record_attachments")
   @@schema("core")
 }

@@ -44,6 +44,7 @@ export type RegistryReferenceTypeMinAggregateOutputType = {
   defaultDestinationId: string | null
   defaultCategoryId: string | null
   trackingMode: string | null
+  issuerMode: string | null
   descriptionRequired: boolean | null
   defaultConfidentiality: string | null
   isActive: boolean | null
@@ -62,6 +63,7 @@ export type RegistryReferenceTypeMaxAggregateOutputType = {
   defaultDestinationId: string | null
   defaultCategoryId: string | null
   trackingMode: string | null
+  issuerMode: string | null
   descriptionRequired: boolean | null
   defaultConfidentiality: string | null
   isActive: boolean | null
@@ -80,6 +82,7 @@ export type RegistryReferenceTypeCountAggregateOutputType = {
   defaultDestinationId: number
   defaultCategoryId: number
   trackingMode: number
+  issuerMode: number
   descriptionRequired: number
   defaultConfidentiality: number
   issuingDepartmentIds: number
@@ -109,6 +112,7 @@ export type RegistryReferenceTypeMinAggregateInputType = {
   defaultDestinationId?: true
   defaultCategoryId?: true
   trackingMode?: true
+  issuerMode?: true
   descriptionRequired?: true
   defaultConfidentiality?: true
   isActive?: true
@@ -127,6 +131,7 @@ export type RegistryReferenceTypeMaxAggregateInputType = {
   defaultDestinationId?: true
   defaultCategoryId?: true
   trackingMode?: true
+  issuerMode?: true
   descriptionRequired?: true
   defaultConfidentiality?: true
   isActive?: true
@@ -145,6 +150,7 @@ export type RegistryReferenceTypeCountAggregateInputType = {
   defaultDestinationId?: true
   defaultCategoryId?: true
   trackingMode?: true
+  issuerMode?: true
   descriptionRequired?: true
   defaultConfidentiality?: true
   issuingDepartmentIds?: true
@@ -251,6 +257,7 @@ export type RegistryReferenceTypeGroupByOutputType = {
   defaultDestinationId: string | null
   defaultCategoryId: string | null
   trackingMode: string
+  issuerMode: string
   descriptionRequired: boolean
   defaultConfidentiality: string
   issuingDepartmentIds: string[]
@@ -293,6 +300,7 @@ export type RegistryReferenceTypeWhereInput = {
   defaultDestinationId?: Prisma.StringNullableFilter<"RegistryReferenceType"> | string | null
   defaultCategoryId?: Prisma.StringNullableFilter<"RegistryReferenceType"> | string | null
   trackingMode?: Prisma.StringFilter<"RegistryReferenceType"> | string
+  issuerMode?: Prisma.StringFilter<"RegistryReferenceType"> | string
   descriptionRequired?: Prisma.BoolFilter<"RegistryReferenceType"> | boolean
   defaultConfidentiality?: Prisma.StringFilter<"RegistryReferenceType"> | string
   issuingDepartmentIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
@@ -317,6 +325,7 @@ export type RegistryReferenceTypeOrderByWithRelationInput = {
   defaultDestinationId?: Prisma.SortOrderInput | Prisma.SortOrder
   defaultCategoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   trackingMode?: Prisma.SortOrder
+  issuerMode?: Prisma.SortOrder
   descriptionRequired?: Prisma.SortOrder
   defaultConfidentiality?: Prisma.SortOrder
   issuingDepartmentIds?: Prisma.SortOrder
@@ -345,6 +354,7 @@ export type RegistryReferenceTypeWhereUniqueInput = Prisma.AtLeast<{
   defaultDestinationId?: Prisma.StringNullableFilter<"RegistryReferenceType"> | string | null
   defaultCategoryId?: Prisma.StringNullableFilter<"RegistryReferenceType"> | string | null
   trackingMode?: Prisma.StringFilter<"RegistryReferenceType"> | string
+  issuerMode?: Prisma.StringFilter<"RegistryReferenceType"> | string
   descriptionRequired?: Prisma.BoolFilter<"RegistryReferenceType"> | boolean
   defaultConfidentiality?: Prisma.StringFilter<"RegistryReferenceType"> | string
   issuingDepartmentIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
@@ -369,6 +379,7 @@ export type RegistryReferenceTypeOrderByWithAggregationInput = {
   defaultDestinationId?: Prisma.SortOrderInput | Prisma.SortOrder
   defaultCategoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   trackingMode?: Prisma.SortOrder
+  issuerMode?: Prisma.SortOrder
   descriptionRequired?: Prisma.SortOrder
   defaultConfidentiality?: Prisma.SortOrder
   issuingDepartmentIds?: Prisma.SortOrder
@@ -396,6 +407,7 @@ export type RegistryReferenceTypeScalarWhereWithAggregatesInput = {
   defaultDestinationId?: Prisma.StringNullableWithAggregatesFilter<"RegistryReferenceType"> | string | null
   defaultCategoryId?: Prisma.StringNullableWithAggregatesFilter<"RegistryReferenceType"> | string | null
   trackingMode?: Prisma.StringWithAggregatesFilter<"RegistryReferenceType"> | string
+  issuerMode?: Prisma.StringWithAggregatesFilter<"RegistryReferenceType"> | string
   descriptionRequired?: Prisma.BoolWithAggregatesFilter<"RegistryReferenceType"> | boolean
   defaultConfidentiality?: Prisma.StringWithAggregatesFilter<"RegistryReferenceType"> | string
   issuingDepartmentIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
@@ -411,6 +423,7 @@ export type RegistryReferenceTypeCreateInput = {
   name: string
   description?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -435,6 +448,7 @@ export type RegistryReferenceTypeUncheckedCreateInput = {
   defaultDestinationId?: string | null
   defaultCategoryId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -451,6 +465,7 @@ export type RegistryReferenceTypeUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -475,6 +490,7 @@ export type RegistryReferenceTypeUncheckedUpdateInput = {
   defaultDestinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultCategoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -495,6 +511,7 @@ export type RegistryReferenceTypeCreateManyInput = {
   defaultDestinationId?: string | null
   defaultCategoryId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -510,6 +527,7 @@ export type RegistryReferenceTypeUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -529,6 +547,7 @@ export type RegistryReferenceTypeUncheckedUpdateManyInput = {
   defaultDestinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultCategoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -563,6 +582,7 @@ export type RegistryReferenceTypeCountOrderByAggregateInput = {
   defaultDestinationId?: Prisma.SortOrder
   defaultCategoryId?: Prisma.SortOrder
   trackingMode?: Prisma.SortOrder
+  issuerMode?: Prisma.SortOrder
   descriptionRequired?: Prisma.SortOrder
   defaultConfidentiality?: Prisma.SortOrder
   issuingDepartmentIds?: Prisma.SortOrder
@@ -586,6 +606,7 @@ export type RegistryReferenceTypeMaxOrderByAggregateInput = {
   defaultDestinationId?: Prisma.SortOrder
   defaultCategoryId?: Prisma.SortOrder
   trackingMode?: Prisma.SortOrder
+  issuerMode?: Prisma.SortOrder
   descriptionRequired?: Prisma.SortOrder
   defaultConfidentiality?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -604,6 +625,7 @@ export type RegistryReferenceTypeMinOrderByAggregateInput = {
   defaultDestinationId?: Prisma.SortOrder
   defaultCategoryId?: Prisma.SortOrder
   trackingMode?: Prisma.SortOrder
+  issuerMode?: Prisma.SortOrder
   descriptionRequired?: Prisma.SortOrder
   defaultConfidentiality?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
@@ -818,6 +840,7 @@ export type RegistryReferenceTypeCreateWithoutOrganizationInput = {
   name: string
   description?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -840,6 +863,7 @@ export type RegistryReferenceTypeUncheckedCreateWithoutOrganizationInput = {
   defaultDestinationId?: string | null
   defaultCategoryId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -889,6 +913,7 @@ export type RegistryReferenceTypeScalarWhereInput = {
   defaultDestinationId?: Prisma.StringNullableFilter<"RegistryReferenceType"> | string | null
   defaultCategoryId?: Prisma.StringNullableFilter<"RegistryReferenceType"> | string | null
   trackingMode?: Prisma.StringFilter<"RegistryReferenceType"> | string
+  issuerMode?: Prisma.StringFilter<"RegistryReferenceType"> | string
   descriptionRequired?: Prisma.BoolFilter<"RegistryReferenceType"> | boolean
   defaultConfidentiality?: Prisma.StringFilter<"RegistryReferenceType"> | string
   issuingDepartmentIds?: Prisma.StringNullableListFilter<"RegistryReferenceType">
@@ -904,6 +929,7 @@ export type RegistryReferenceTypeCreateWithoutSequenceInput = {
   name: string
   description?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -926,6 +952,7 @@ export type RegistryReferenceTypeUncheckedCreateWithoutSequenceInput = {
   defaultDestinationId?: string | null
   defaultCategoryId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -968,6 +995,7 @@ export type RegistryReferenceTypeCreateWithoutDefaultDestinationInput = {
   name: string
   description?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -990,6 +1018,7 @@ export type RegistryReferenceTypeUncheckedCreateWithoutDefaultDestinationInput =
   sequenceId?: string | null
   defaultCategoryId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -1032,6 +1061,7 @@ export type RegistryReferenceTypeCreateWithoutDefaultCategoryInput = {
   name: string
   description?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -1054,6 +1084,7 @@ export type RegistryReferenceTypeUncheckedCreateWithoutDefaultCategoryInput = {
   sequenceId?: string | null
   defaultDestinationId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -1096,6 +1127,7 @@ export type RegistryReferenceTypeCreateWithoutRecordsInput = {
   name: string
   description?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -1119,6 +1151,7 @@ export type RegistryReferenceTypeUncheckedCreateWithoutRecordsInput = {
   defaultDestinationId?: string | null
   defaultCategoryId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -1150,6 +1183,7 @@ export type RegistryReferenceTypeUpdateWithoutRecordsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1173,6 +1207,7 @@ export type RegistryReferenceTypeUncheckedUpdateWithoutRecordsInput = {
   defaultDestinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultCategoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1191,6 +1226,7 @@ export type RegistryReferenceTypeCreateManyOrganizationInput = {
   defaultDestinationId?: string | null
   defaultCategoryId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -1206,6 +1242,7 @@ export type RegistryReferenceTypeUpdateWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1228,6 +1265,7 @@ export type RegistryReferenceTypeUncheckedUpdateWithoutOrganizationInput = {
   defaultDestinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultCategoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1247,6 +1285,7 @@ export type RegistryReferenceTypeUncheckedUpdateManyWithoutOrganizationInput = {
   defaultDestinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultCategoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1265,6 +1304,7 @@ export type RegistryReferenceTypeCreateManySequenceInput = {
   defaultDestinationId?: string | null
   defaultCategoryId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -1280,6 +1320,7 @@ export type RegistryReferenceTypeUpdateWithoutSequenceInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1302,6 +1343,7 @@ export type RegistryReferenceTypeUncheckedUpdateWithoutSequenceInput = {
   defaultDestinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultCategoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1321,6 +1363,7 @@ export type RegistryReferenceTypeUncheckedUpdateManyWithoutSequenceInput = {
   defaultDestinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultCategoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1339,6 +1382,7 @@ export type RegistryReferenceTypeCreateManyDefaultDestinationInput = {
   sequenceId?: string | null
   defaultCategoryId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -1354,6 +1398,7 @@ export type RegistryReferenceTypeUpdateWithoutDefaultDestinationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1376,6 +1421,7 @@ export type RegistryReferenceTypeUncheckedUpdateWithoutDefaultDestinationInput =
   sequenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultCategoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1395,6 +1441,7 @@ export type RegistryReferenceTypeUncheckedUpdateManyWithoutDefaultDestinationInp
   sequenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultCategoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1413,6 +1460,7 @@ export type RegistryReferenceTypeCreateManyDefaultCategoryInput = {
   sequenceId?: string | null
   defaultDestinationId?: string | null
   trackingMode?: string
+  issuerMode?: string
   descriptionRequired?: boolean
   defaultConfidentiality?: string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeCreateissuingDepartmentIdsInput | string[]
@@ -1428,6 +1476,7 @@ export type RegistryReferenceTypeUpdateWithoutDefaultCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1450,6 +1499,7 @@ export type RegistryReferenceTypeUncheckedUpdateWithoutDefaultCategoryInput = {
   sequenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultDestinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1469,6 +1519,7 @@ export type RegistryReferenceTypeUncheckedUpdateManyWithoutDefaultCategoryInput 
   sequenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultDestinationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingMode?: Prisma.StringFieldUpdateOperationsInput | string
+  issuerMode?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultConfidentiality?: Prisma.StringFieldUpdateOperationsInput | string
   issuingDepartmentIds?: Prisma.RegistryReferenceTypeUpdateissuingDepartmentIdsInput | string[]
@@ -1519,6 +1570,7 @@ export type RegistryReferenceTypeSelect<ExtArgs extends runtime.Types.Extensions
   defaultDestinationId?: boolean
   defaultCategoryId?: boolean
   trackingMode?: boolean
+  issuerMode?: boolean
   descriptionRequired?: boolean
   defaultConfidentiality?: boolean
   issuingDepartmentIds?: boolean
@@ -1544,6 +1596,7 @@ export type RegistryReferenceTypeSelectCreateManyAndReturn<ExtArgs extends runti
   defaultDestinationId?: boolean
   defaultCategoryId?: boolean
   trackingMode?: boolean
+  issuerMode?: boolean
   descriptionRequired?: boolean
   defaultConfidentiality?: boolean
   issuingDepartmentIds?: boolean
@@ -1567,6 +1620,7 @@ export type RegistryReferenceTypeSelectUpdateManyAndReturn<ExtArgs extends runti
   defaultDestinationId?: boolean
   defaultCategoryId?: boolean
   trackingMode?: boolean
+  issuerMode?: boolean
   descriptionRequired?: boolean
   defaultConfidentiality?: boolean
   issuingDepartmentIds?: boolean
@@ -1590,6 +1644,7 @@ export type RegistryReferenceTypeSelectScalar = {
   defaultDestinationId?: boolean
   defaultCategoryId?: boolean
   trackingMode?: boolean
+  issuerMode?: boolean
   descriptionRequired?: boolean
   defaultConfidentiality?: boolean
   issuingDepartmentIds?: boolean
@@ -1599,7 +1654,7 @@ export type RegistryReferenceTypeSelectScalar = {
   updatedAt?: boolean
 }
 
-export type RegistryReferenceTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "sequenceId" | "defaultDestinationId" | "defaultCategoryId" | "trackingMode" | "descriptionRequired" | "defaultConfidentiality" | "issuingDepartmentIds" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["registryReferenceType"]>
+export type RegistryReferenceTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "sequenceId" | "defaultDestinationId" | "defaultCategoryId" | "trackingMode" | "issuerMode" | "descriptionRequired" | "defaultConfidentiality" | "issuingDepartmentIds" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["registryReferenceType"]>
 export type RegistryReferenceTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   sequence?: boolean | Prisma.RegistryReferenceType$sequenceArgs<ExtArgs>
@@ -1643,6 +1698,11 @@ export type $RegistryReferenceTypePayload<ExtArgs extends runtime.Types.Extensio
      * NUMBERING_ONLY | TRACKING | WORKFLOW
      */
     trackingMode: string
+    /**
+     * INTERNAL: this organisation issues the numbers (generated or manual).
+     * EXTERNAL: issued by an authority; only registered here, never generated.
+     */
+    issuerMode: string
     descriptionRequired: boolean
     /**
      * NORMAL | CONFIDENTIAL | RESTRICTED
@@ -2093,6 +2153,7 @@ export interface RegistryReferenceTypeFieldRefs {
   readonly defaultDestinationId: Prisma.FieldRef<"RegistryReferenceType", 'String'>
   readonly defaultCategoryId: Prisma.FieldRef<"RegistryReferenceType", 'String'>
   readonly trackingMode: Prisma.FieldRef<"RegistryReferenceType", 'String'>
+  readonly issuerMode: Prisma.FieldRef<"RegistryReferenceType", 'String'>
   readonly descriptionRequired: Prisma.FieldRef<"RegistryReferenceType", 'Boolean'>
   readonly defaultConfidentiality: Prisma.FieldRef<"RegistryReferenceType", 'String'>
   readonly issuingDepartmentIds: Prisma.FieldRef<"RegistryReferenceType", 'String[]'>

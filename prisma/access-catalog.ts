@@ -451,6 +451,15 @@ export const permissions = [
   { code: "registry.export", name: "Export the register", moduleKey: "registry" },
   { code: "registry.manage", name: "Manage reference types, authorities, categories, imports and Registry settings", moduleKey: "registry" },
   { code: "registry.numbering.manage", name: "Manage official numbering sequences", moduleKey: "registry" },
+  // Records & Governance R1 (migration 20270101090000_records_governance_r1).
+  { code: "registry.register", name: "Register existing internal and external references", moduleKey: "registry" },
+  { code: "registry.reserve", name: "Reserve references and generate several at once", moduleKey: "registry" },
+  { code: "registry.correct", name: "Correct registered reference numbers and supersede issued references", moduleKey: "registry" },
+  { code: "registry.delete", name: "Move references to the recycle bin and remove eligible mistakes", moduleKey: "registry" },
+  { code: "registry.restore", name: "Restore references from the recycle bin", moduleKey: "registry" },
+  { code: "registry.legal_hold", name: "Place and lift legal holds on references", moduleKey: "registry" },
+  { code: "registry.import", name: "Import earlier registers", moduleKey: "registry" },
+  { code: "registry.audit.view", name: "View the Registry audit history", moduleKey: "registry" },
 ] as const
 
 /**
@@ -467,6 +476,14 @@ export const registryPermissionCodes = [
   "registry.export",
   "registry.manage",
   "registry.numbering.manage",
+  "registry.register",
+  "registry.reserve",
+  "registry.correct",
+  "registry.delete",
+  "registry.restore",
+  "registry.legal_hold",
+  "registry.import",
+  "registry.audit.view",
 ] as const
 
 /**

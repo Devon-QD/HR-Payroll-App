@@ -578,7 +578,8 @@ export const ModelName = {
   RegistryDestination: 'RegistryDestination',
   RegistryCategory: 'RegistryCategory',
   RegistryRecord: 'RegistryRecord',
-  RegistryRecordActivity: 'RegistryRecordActivity'
+  RegistryRecordActivity: 'RegistryRecordActivity',
+  RegistryRecordAttachment: 'RegistryRecordAttachment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -594,7 +595,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryRecordActivity"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryRecordActivity" | "registryRecordAttachment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -14066,6 +14067,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RegistryRecordAttachment: {
+      payload: Prisma.$RegistryRecordAttachmentPayload<ExtArgs>
+      fields: Prisma.RegistryRecordAttachmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RegistryRecordAttachmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RegistryRecordAttachmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload>
+        }
+        findFirst: {
+          args: Prisma.RegistryRecordAttachmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RegistryRecordAttachmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload>
+        }
+        findMany: {
+          args: Prisma.RegistryRecordAttachmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload>[]
+        }
+        create: {
+          args: Prisma.RegistryRecordAttachmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload>
+        }
+        createMany: {
+          args: Prisma.RegistryRecordAttachmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RegistryRecordAttachmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload>[]
+        }
+        delete: {
+          args: Prisma.RegistryRecordAttachmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload>
+        }
+        update: {
+          args: Prisma.RegistryRecordAttachmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.RegistryRecordAttachmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RegistryRecordAttachmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RegistryRecordAttachmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.RegistryRecordAttachmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistryRecordAttachmentPayload>
+        }
+        aggregate: {
+          args: Prisma.RegistryRecordAttachmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRegistryRecordAttachment>
+        }
+        groupBy: {
+          args: Prisma.RegistryRecordAttachmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistryRecordAttachmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RegistryRecordAttachmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistryRecordAttachmentCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -17828,7 +17903,8 @@ export const NumberIssuanceScalarFieldEnum = {
   issuedAt: 'issuedAt',
   statusReason: 'statusReason',
   statusChangedAt: 'statusChangedAt',
-  statusChangedByUserId: 'statusChangedByUserId'
+  statusChangedByUserId: 'statusChangedByUserId',
+  reservedUntil: 'reservedUntil'
 } as const
 
 export type NumberIssuanceScalarFieldEnum = (typeof NumberIssuanceScalarFieldEnum)[keyof typeof NumberIssuanceScalarFieldEnum]
@@ -17844,6 +17920,7 @@ export const RegistryReferenceTypeScalarFieldEnum = {
   defaultDestinationId: 'defaultDestinationId',
   defaultCategoryId: 'defaultCategoryId',
   trackingMode: 'trackingMode',
+  issuerMode: 'issuerMode',
   descriptionRequired: 'descriptionRequired',
   defaultConfidentiality: 'defaultConfidentiality',
   issuingDepartmentIds: 'issuingDepartmentIds',
@@ -17862,6 +17939,8 @@ export const RegistryDestinationScalarFieldEnum = {
   code: 'code',
   name: 'name',
   description: 'description',
+  kind: 'kind',
+  normalization: 'normalization',
   isActive: 'isActive',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
@@ -17898,6 +17977,28 @@ export const RegistryRecordScalarFieldEnum = {
   recordDate: 'recordDate',
   confidentiality: 'confidentiality',
   issuanceStatus: 'issuanceStatus',
+  referenceSource: 'referenceSource',
+  issuingAuthorityId: 'issuingAuthorityId',
+  namespaceKey: 'namespaceKey',
+  normalizedReference: 'normalizedReference',
+  approvalStatus: 'approvalStatus',
+  implementationStatus: 'implementationStatus',
+  locationId: 'locationId',
+  businessUnitId: 'businessUnitId',
+  responsibleDepartmentId: 'responsibleDepartmentId',
+  financialPeriod: 'financialPeriod',
+  tags: 'tags',
+  customFields: 'customFields',
+  retentionClass: 'retentionClass',
+  reservedUntil: 'reservedUntil',
+  supersededByRecordId: 'supersededByRecordId',
+  legalHold: 'legalHold',
+  legalHoldReason: 'legalHoldReason',
+  legalHoldAt: 'legalHoldAt',
+  legalHoldByUserId: 'legalHoldByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  deleteReason: 'deleteReason',
   adminStatus: 'adminStatus',
   submittedAt: 'submittedAt',
   meetingDate: 'meetingDate',
@@ -17938,6 +18039,22 @@ export const RegistryRecordActivityScalarFieldEnum = {
 } as const
 
 export type RegistryRecordActivityScalarFieldEnum = (typeof RegistryRecordActivityScalarFieldEnum)[keyof typeof RegistryRecordActivityScalarFieldEnum]
+
+
+export const RegistryRecordAttachmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  recordId: 'recordId',
+  storedFileId: 'storedFileId',
+  label: 'label',
+  addedByUserId: 'addedByUserId',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt',
+  removedByUserId: 'removedByUserId',
+  removeReason: 'removeReason'
+} as const
+
+export type RegistryRecordAttachmentScalarFieldEnum = (typeof RegistryRecordAttachmentScalarFieldEnum)[keyof typeof RegistryRecordAttachmentScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -20447,6 +20564,7 @@ export type GlobalOmitConfig = {
   registryCategory?: Prisma.RegistryCategoryOmit
   registryRecord?: Prisma.RegistryRecordOmit
   registryRecordActivity?: Prisma.RegistryRecordActivityOmit
+  registryRecordAttachment?: Prisma.RegistryRecordAttachmentOmit
 }
 
 /* Types for Logging */
