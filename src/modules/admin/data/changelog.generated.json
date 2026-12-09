@@ -1,5 +1,180 @@
 [
   {
+    "version": "v0.76.0",
+    "title": "Registry: register existing numbers, reservations, recycle bin and legal hold",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Register numbers you already have"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New reference → **Register existing** records a number issued before, on paper, or by another authority (Executive Council, Cabinet, a Ministry…) without taking a new one. Type it exactly as it appears; it is shown as typed.",
+                "children": []
+              },
+              {
+                "text": "While you type, the Registry warns if the number is already registered and links to it. A duplicate is refused, and a confidential subject is never shown in the warning.",
+                "children": []
+              },
+              {
+                "text": "Each issuing authority keeps its own numbers: the same number from two authorities is two references. Under Settings → Registry → Authorities and categories, choose whether an authority's numbers should also be matched ignoring `/ - . _` and spaces.",
+                "children": []
+              },
+              {
+                "text": "A reference type can be marked **Another authority issues these numbers**. It then needs no numbering and is only ever registered, never generated.",
+                "children": []
+              },
+              {
+                "text": "Generating never hands out a number that was already registered by hand.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Reserve numbers or issue several at once"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New reference → **Reserve or several**: reserve up to 50 numbers for up to 90 days, or issue several in one go.",
+                "children": []
+              },
+              {
+                "text": "Open a reservation and choose **Use reservation** when the document is ready, or **Release** if it is not needed. Unused reservations end on their date. Released and unused numbers are never issued to anyone else.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Delete, restore and legal hold"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Delete** now moves a reference to the **Recycle bin** (a new tab in the register). It disappears from the register, search and exports, its number stays retired, and it can be restored.",
+                "children": []
+              },
+              {
+                "text": "**Remove permanently**, which hands the number back, is only possible within 24 hours of creating a reference with no documents, links or legal hold. It is meant for mistakes.",
+                "children": []
+              },
+              {
+                "text": "**Legal hold** stops anyone, administrators included, from deleting a reference or its documents until the hold is lifted.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Replace or correct"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Supersede** issues a replacement reference and links the two.",
+                "children": []
+              },
+              {
+                "text": "**Correct** fixes a mistyped registered number. Generated numbers cannot be changed.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "On each reference"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Documents:** attach the signed paper or other files. They are virus-scanned, and downloads are checked against who may see the reference.",
+                "children": []
+              },
+              {
+                "text": "**Approval status** and **implementation status** are separate from the reference itself: issuing a number never means it was approved.",
+                "children": []
+              },
+              {
+                "text": "**More details:** location, branch, responsible department, retention class and tags.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "The register"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New tabs: Reserved and Recycle bin.",
+                "children": []
+              },
+              {
+                "text": "New filters: where the number came from, authority, approval status and tag. Search also finds authority names and tags.",
+                "children": []
+              },
+              {
+                "text": "Tick several references to archive them, move them to the bin, or set their approval status, implementation status or department in one step.",
+                "children": []
+              },
+              {
+                "text": "Numbering can count separately per location or per branch (Settings → Registry → numbering page), using the new `{LOC}`, `{BRANCH}` and `{DD}` parts.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Permissions"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New rights: register, reserve, correct, delete, restore, legal hold, import and view audit.",
+                "children": []
+              },
+              {
+                "text": "Roles that could generate references can now also register and reserve.",
+                "children": []
+              },
+              {
+                "text": "Roles that could manage the Registry get the rest.",
+                "children": []
+              },
+              {
+                "text": "Nobody loses access they had.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": false
+  },
+  {
     "version": "v0.75.0",
     "title": "Audit fixes: leave, pay run safety and sign-in",
     "sections": [
