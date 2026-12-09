@@ -4,7 +4,10 @@ import { expect, test, type Browser, type Page } from "playwright/test";
  * Settings → Two-step verification on STAGING (owner, 5 Dec 2026): the
  * admin switches it off for the whole site, someone with an authenticator
  * app signs in with just the password, Account → Security says it is off;
- * switched back on, the same person is asked for a code again. Leaves it on.
+ * switched back on, the same person is asked for a code again. Then puts
+ * the switch back the way it found it: production has it off, and leaving it
+ * on blocks every privileged staging account whose 7-day set-up grace (copied
+ * from production) has run out, so later specs see "Page not found".
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const MFA_USER = process.env.E2E_MFA_USER_EMAIL ?? "";
@@ -49,6 +52,8 @@ test("two-step verification can be switched off for the whole site and back on",
   await admin.goto("/account/security");
   await admin.getByTestId("mfa-site-switch-link").click();
   await admin.waitForURL(/\/settings\/two-step-verification/, { timeout: SETTLE });
+  await expect(admin.getByTestId("mfa-switch-toggle")).toBeVisible({ timeout: SETTLE });
+  const wasOn = await admin.getByTestId("mfa-switch-toggle").isChecked();
   try {
     await setSwitch(admin, false);
     await expect(admin.getByTestId("mfa-switch-off-warning")).toBeVisible();
@@ -74,4 +79,5 @@ test("two-step verification can be switched off for the whole site and back on",
     console.log(`mfa-switch: back on, ${MFA_USER} is asked for a code again`);
     await user.context().close();
   }
+  if (!wasOn) await setSwitch(admin, false);
 });

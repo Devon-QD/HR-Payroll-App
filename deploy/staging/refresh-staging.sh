@@ -155,6 +155,15 @@ ADMIN_MFA_OFF="$(docker exec hr-staging-postgres psql -U "$DBUSER" -d "$DB" -At 
   update core.user_mfa_factors f set status = 'REVOKED' from core.users u
   where u.id = f.\"userId\" and u.email = '$ADMIN_EMAIL' and f.status = 'ACTIVE' returning f.id" | grep -c . || true)"
 [ "$ADMIN_MFA_OFF" = "0" ] || log "staging only: switched off the test admin's authenticator app"
+# Without an authenticator the test admin is on the 7-day "set one up" grace
+# period, whose start comes from production. Once that start is a week old,
+# switching two-step verification on (e2e staging-mfa-switch leaves it on)
+# withholds the admin's privileged access and later specs see "Page not
+# found". Restart the clock here, staging copy only.
+ADMIN_GRACE_RESET="$(docker exec hr-staging-postgres psql -U "$DBUSER" -d "$DB" -At -c "
+  update core.users set \"mfaGraceStartedAt\" = null
+  where email = '$ADMIN_EMAIL' and \"mfaGraceStartedAt\" is not null returning id" | grep -c . || true)"
+[ "$ADMIN_GRACE_RESET" = "0" ] || log "staging only: restarted the test admin's two-step set-up grace period"
 {
   echo "url=https://10.1.1.40:3443"
   echo "password=$STAGING_PASSWORD"
