@@ -167,6 +167,9 @@ export function ListSearchFilters({
   }, [query, searchValue, basePath, searchParam, router]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
+    // A form inside a `trailing` dialog (portalled, so not inside this form in
+    // the page) still bubbles its submit here through React: leave it alone.
+    if (event.target !== event.currentTarget) return;
     // Filters still use native GET. Search typing is live; Enter should not
     // fight the debounced replace with a second full navigation.
     if (fields.length === 0 || !filtersOpen) {
