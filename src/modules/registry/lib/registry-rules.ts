@@ -323,6 +323,8 @@ export const ACTIVITY_KIND_LABELS: Record<string, string> = {
   UNDELETED: "Restored from the recycle bin",
   LEGAL_HOLD: "Legal hold placed",
   LEGAL_HOLD_LIFTED: "Legal hold lifted",
+  LINK_ADDED: "Linked",
+  LINK_REMOVED: "Link removed",
   ATTACHMENT_ADDED: "Document attached",
   ATTACHMENT_REMOVED: "Document removed",
 };

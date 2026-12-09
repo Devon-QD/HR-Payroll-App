@@ -61,8 +61,10 @@ async function generateHere(page: Page, subject: string): Promise<{ reference: s
   const issued = page.getByTestId("issued-reference").filter({ visible: true }).first();
   const reference = (await issued.textContent({ timeout: 20_000 }))!.trim();
   expect(reference).toMatch(new RegExp(`^${PREFIX}/${PROJECT}/\\d{4}/\\d{3}$`));
-  const href = (await page.getByRole("link", { name: "View record" }).first().getAttribute("href"))!;
-  return { reference, href };
+  // "View record" is a button-styled link (role button).
+  await page.getByRole("button", { name: "View record" }).first().click();
+  await page.waitForURL((url) => /^\/registry\/[^/]+$/.test(url.pathname) && url.pathname !== "/registry/new", { timeout: 20_000 });
+  return { reference, href: new URL(page.url()).pathname };
 }
 
 test("a type numbers each project separately", async ({ page }) => {
@@ -84,16 +86,17 @@ test("a type numbers each project separately", async ({ page }) => {
 
 test("generating from a department card links the reference to it", async ({ page }) => {
   await signIn(page);
-  await page.goto("/people/structure/departments");
-  const hrefs = await page
-    .locator('a[href^="/people/structure/departments/"]')
-    .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? "").filter((href) => /\/departments\/[^/]+$/.test(href) && !href.endsWith("/new")));
-  expect(hrefs.length, "staging has a department").toBeGreaterThan(0);
-  departmentHref = hrefs[0]!;
+  // Department ids from the batch form's department list (the structure page opens rows by script).
+  await page.goto("/registry/new?mode=batch");
+  const select = page.locator('select[name="departmentId"]').first();
+  await expect(select).toBeAttached({ timeout: 20_000 });
+  const ids = await select.evaluate((el) => [...(el as HTMLSelectElement).options].map((o) => o.value).filter(Boolean));
+  expect(ids.length, "staging has a department").toBeGreaterThan(0);
+  departmentHref = `/people/structure/departments/${ids[0]}`;
   await page.goto(departmentHref);
   const card = page.getByTestId("module-references").first();
   await expect(card).toBeVisible({ timeout: 15_000 });
-  await card.getByRole("link", { name: "Generate reference" }).click();
+  await card.getByRole("button", { name: "Generate reference" }).click();
   await expect(page.getByTestId("generate-link-target")).toBeVisible({ timeout: 15_000 });
   const linked = await generateHere(page, `Department budget memo ${RUN}`);
   made.push(linked);
@@ -138,13 +141,13 @@ test("related records: link another reference, then remove the link with a reaso
 test("pay items offer the approval setting and pay runs show the references card", async ({ page }) => {
   await signIn(page);
   await page.goto("/payroll/settings/components");
-  const edit = page.getByRole("button", { name: "Edit" }).filter({ visible: true }).first();
-  if (await edit.count()) {
-    await edit.click();
-    await expect(page.locator('input[name="requiresRegistryApproval"]').first()).toBeVisible();
-    await expect(page.locator('input[name="requiresRegistryApproval"]').first()).not.toBeChecked();
-    await shot(page, "pay-item-setting");
-  }
+  // The new-component form carries the same option (staging may have no pay items to edit).
+  await page.getByRole("button", { name: "New component" }).first().click();
+  const option = page.locator('input[name="requiresRegistryApproval"]').first();
+  await expect(option).toBeVisible({ timeout: 15_000 });
+  await expect(option).not.toBeChecked();
+  await expect(page.getByText("Needs an approved Registry reference").first()).toBeVisible();
+  await shot(page, "pay-item-setting");
   await page.goto("/payroll/runs");
   const run = await page
     .locator('a[href^="/payroll/runs/"]')
