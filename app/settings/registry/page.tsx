@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Check, FileText, FolderInput, Hash, Landmark, Library, Plus } from "lucide-react";
+import { Check, FileText, FolderInput, Hash, KeyRound, Landmark, Library, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -117,6 +117,10 @@ export default async function RegistrySettingsPage() {
               <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/settings/registry/templates" />}>
                 <FileText />
                 Document templates
+              </Button>
+              <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/settings/registry/integrations" />}>
+                <KeyRound />
+                Integrations
               </Button>
               {overview.types.length === 0 ? (
                 <span className="text-sm text-muted-foreground">

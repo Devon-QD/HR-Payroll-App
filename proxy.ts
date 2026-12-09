@@ -8,7 +8,8 @@ import {
 import { legacyHelpDeskTarget } from "@/src/modules/communication/unified/lib/unified-rules"
 import { legacyInboxTarget } from "@/src/modules/notifications/lib/notifications-page"
 
-const PUBLIC_PATHS = ["/login", "/privacy", "/api/health", "/brand-logo", "/login-backdrop"]
+// The integration API authenticates each call with its own API key, not a session.
+const PUBLIC_PATHS = ["/login", "/privacy", "/api/health", "/brand-logo", "/login-backdrop", "/api/integrations"]
 const PASSWORD_CHANGE_PATH = "/account/change-password"
 
 function matchesPath(pathname: string, paths: string[]) {

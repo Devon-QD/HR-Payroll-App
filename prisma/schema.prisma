@@ -705,6 +705,7 @@ model Organization {
   registrySavedViews          RegistrySavedView[]
   registryExpenditures        RegistryExpenditure[]
   registryDocumentTemplates   RegistryDocumentTemplate[]
+  registryApiKeys             RegistryApiKey[]
   registryApprovalSteps       RegistryApprovalStep[]
 
   leaveTypes            LeaveType[]
@@ -7896,6 +7897,32 @@ model RegistryDocumentTemplate {
 
   @@index([organizationId, isActive])
   @@map("registry_document_templates")
+  @@schema("core")
+}
+
+/// A key another system (EdgeProjects, a procurement system) uses to call the
+/// Registry integration API (R4d). Only a SHA-256 hash of the secret is kept;
+/// the full key is shown once, when it is created. Calls act as the person who
+/// created the key, limited to the key's scopes and to non-confidential records.
+model RegistryApiKey {
+  id              String    @id @default(cuid())
+  organizationId  String
+  name            String
+  /// Public part of the key (rgk_<prefix>_<secret>), unique.
+  prefix          String    @unique
+  secretHash      String
+  /// READ | GENERATE
+  scopes          String[]  @default([])
+  createdByUserId String
+  createdAt       DateTime  @default(now())
+  lastUsedAt      DateTime?
+  revokedAt       DateTime?
+  revokedByUserId String?
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId])
+  @@map("registry_api_keys")
   @@schema("core")
 }
 

@@ -1051,6 +1051,14 @@ export type RegistryExpenditure = Prisma.RegistryExpenditureModel
  */
 export type RegistryDocumentTemplate = Prisma.RegistryDocumentTemplateModel
 /**
+ * Model RegistryApiKey
+ * A key another system (EdgeProjects, a procurement system) uses to call the
+ * Registry integration API (R4d). Only a SHA-256 hash of the secret is kept;
+ * the full key is shown once, when it is created. Calls act as the person who
+ * created the key, limited to the key's scopes and to non-confidential records.
+ */
+export type RegistryApiKey = Prisma.RegistryApiKeyModel
+/**
  * Model RegistrySavedView
  * A register view a person saved (R4b): filters, sort and columns, kept as
  * the register's query string. Shared views are offered to everyone who can

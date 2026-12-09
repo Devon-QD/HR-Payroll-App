@@ -235,6 +235,7 @@ export const ModelName = {
   RegistryImportBatch: 'RegistryImportBatch',
   RegistryExpenditure: 'RegistryExpenditure',
   RegistryDocumentTemplate: 'RegistryDocumentTemplate',
+  RegistryApiKey: 'RegistryApiKey',
   RegistrySavedView: 'RegistrySavedView',
   RegistryCorrespondence: 'RegistryCorrespondence',
   RegistryMeeting: 'RegistryMeeting',
@@ -4162,6 +4163,23 @@ export const RegistryDocumentTemplateScalarFieldEnum = {
 } as const
 
 export type RegistryDocumentTemplateScalarFieldEnum = (typeof RegistryDocumentTemplateScalarFieldEnum)[keyof typeof RegistryDocumentTemplateScalarFieldEnum]
+
+
+export const RegistryApiKeyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  prefix: 'prefix',
+  secretHash: 'secretHash',
+  scopes: 'scopes',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt',
+  revokedAt: 'revokedAt',
+  revokedByUserId: 'revokedByUserId'
+} as const
+
+export type RegistryApiKeyScalarFieldEnum = (typeof RegistryApiKeyScalarFieldEnum)[keyof typeof RegistryApiKeyScalarFieldEnum]
 
 
 export const RegistrySavedViewScalarFieldEnum = {

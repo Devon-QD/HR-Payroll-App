@@ -1,5 +1,96 @@
 [
   {
+    "version": "v0.83.0",
+    "title": "Registry integration API",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Settings → Registry → Integrations"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Registry managers create **integration keys** for other systems, such as EdgeProjects or a procurement system. Each key has a name and is allowed to **read**, or to **read and generate**.",
+                "children": []
+              },
+              {
+                "text": "The full key is shown **once**, with a copy button. Only a hash of it is stored.",
+                "children": []
+              },
+              {
+                "text": "The list shows who created each key, when, and when it was last used. A key can be **revoked**, and calls with it are refused straight away.",
+                "children": []
+              },
+              {
+                "text": "The page documents each call with ready-to-copy examples.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**The API** (HTTPS, JSON, `Authorization: Bearer <key>`)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "`GET /api/integrations/v1/registry/types` returns the active reference types.",
+                "children": []
+              },
+              {
+                "text": "`GET /api/integrations/v1/registry/references` searches by part of a number or subject, type, or changed-since date, with paging.",
+                "children": []
+              },
+              {
+                "text": "`GET /api/integrations/v1/registry/references/{number or id}` returns one reference. Capitals and extra spaces in the number are ignored.",
+                "children": []
+              },
+              {
+                "text": "`POST /api/integrations/v1/registry/references` generates a reference through the same numbering, checks and audit as the app. Repeating a call with the same `idempotencyKey` returns the first reference instead of using up a second number.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Safeguards"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A key acts as the person who created it, and never with more than they hold at the time of the call. Reading needs Registry \"view all\"; generating needs \"generate\". When that person loses the permission or is deactivated, or when the Registry is switched off, the key stops working.",
+                "children": []
+              },
+              {
+                "text": "**Confidential references are never returned**, and confidential types cannot be generated through the API.",
+                "children": []
+              },
+              {
+                "text": "Generated references are audited with the key's name. Each key is limited to 120 calls a minute.",
+                "children": []
+              },
+              {
+                "text": "Calls through the API do not use or need a browser session.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": true
+  },
+  {
     "version": "v0.82.0",
     "title": "Registry: approved amounts with spending, and document templates",
     "sections": [
