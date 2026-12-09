@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { FileCheck2, Plus, Save, Upload } from "lucide-react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { FileCheck2, Plus, Save, Undo2, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,8 @@ import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import {
   addSuggestedListsAction,
   importRegisterAction,
+  readSpreadsheetAction,
+  undoImportAction,
   saveCategoryAction,
   saveDestinationAction,
   saveRegistrySettingsAction,
@@ -18,6 +21,7 @@ import {
 } from "@/src/modules/registry/actions/registry-config-actions";
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 import { AREA, CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
+import { IMPORT_COLUMNS, IMPORT_COLUMN_LABELS, guessMapping, parseCsv, type ImportColumn } from "@/src/modules/registry/lib/import-register";
 import { NORMALIZATION_LABELS, NORMALIZATION_RULES } from "@/src/modules/numbering/lib/reference-normalize";
 import { AUTHORITY_KINDS, AUTHORITY_KIND_LABELS, REGISTRY_CAPABILITIES, REGISTRY_CAPABILITY_LABELS } from "@/src/modules/registry/lib/registry-rules";
 
@@ -171,34 +175,67 @@ export function SuggestedListButton({ list, label }: { list: "destinations" | "c
 
 const IMPORT_IDLE: ImportState = { status: "idle", message: "" };
 
-/** Check, then import, an earlier register as CSV. All rows or none. */
+/** Check, then import, an earlier register (CSV or Excel), matching its columns first. All rows or none. */
 export function ImportRegisterForm() {
   const [csv, setCsv] = useState("");
-  const [checkedCsv, setCheckedCsv] = useState<string | null>(null);
+  const [fileName, setFileName] = useState("");
+  const [reading, setReading] = useState(false);
+  const [mapping, setMapping] = useState<(ImportColumn | null)[]>([]);
+  const [checked, setChecked] = useState<string | null>(null);
+  const table = useMemo(() => (csv.trim() ? parseCsv(csv) : []), [csv]);
+  const header = table[0] ?? [];
+  const headerKey = header.join("\u0001");
+  const [mappedFor, setMappedFor] = useState("");
+  if (headerKey !== mappedFor) {
+    setMappedFor(headerKey);
+    setMapping(guessMapping(header));
+  }
+  const signature = `${csv}\u0002${JSON.stringify(mapping)}`;
   const [state, action, pending] = useToastAction(importRegisterAction, IMPORT_IDLE, (result) => {
-    if (result.status === "success" && result.checked) setCheckedCsv(csv);
-    else setCheckedCsv(null);
-    if (result.status === "success" && !result.checked) setCsv("");
+    if (result.status === "success" && result.checked) setChecked(signature);
+    else setChecked(null);
+    if (result.status === "success" && !result.checked) {
+      setCsv("");
+      setFileName("");
+    }
   });
-  const ready = checkedCsv !== null && checkedCsv === csv && csv.trim().length > 0;
+  const ready = checked !== null && checked === signature && csv.trim().length > 0;
 
   async function loadFile(file: File | undefined) {
     if (!file) return;
+    setChecked(null);
+    if (/\.xlsx$/i.test(file.name)) {
+      setReading(true);
+      const data = new FormData();
+      data.set("file", file);
+      const result = await readSpreadsheetAction({ status: "idle", message: "" }, data);
+      setReading(false);
+      if (result.status === "success" && result.csv) {
+        setCsv(result.csv);
+        setFileName(file.name);
+        toast.success(result.message);
+      } else toast.error(result.message);
+      return;
+    }
     setCsv(await file.text());
-    setCheckedCsv(null);
+    setFileName(file.name);
   }
 
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="mode" value={ready ? "import" : "check"} />
+      <input type="hidden" name="mapping" value={JSON.stringify(mapping)} />
+      <input type="hidden" name="fileName" value={fileName} />
       <label className={LABEL}>
-        CSV file
+        Excel or CSV file
         <input
           type="file"
-          accept=".csv,text/csv"
+          accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           className="mt-1.5 block text-sm"
+          data-testid="import-file"
           onChange={(event) => void loadFile(event.target.files?.[0])}
         />
+        <span className={HINT}>Excel: the first sheet is read, with its first row as the column names. Up to 5 MB.</span>
       </label>
       <label className={LABEL}>
         Or paste the rows
@@ -207,14 +244,59 @@ export function ImportRegisterForm() {
           value={csv}
           onChange={(event) => {
             setCsv(event.target.value);
-            setCheckedCsv(null);
+            setFileName("");
+            setChecked(null);
           }}
-          rows={10}
+          rows={8}
           className={`${AREA} font-mono text-xs`}
           placeholder={"reference,type,subject,date,department,destination,category,officer,decision,status,notes\nBN/2025/048,BN,Revision of fees,2025-11-14,ADMIN,BOARD,Finance,J. Smith,,Approved,"}
         />
       </label>
-      {state.problems && state.problems.length > 0 ? (
+      {header.length > 0 ? (
+        <fieldset className="space-y-2" data-testid="import-mapping">
+          <legend className={LABEL}>Match your columns</legend>
+          <p className={HINT}>Each of your columns fills one field. Columns set to “Don&apos;t import” are left out.</p>
+          <div className="overflow-x-auto rounded-lg border">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2 font-medium">Your column</th>
+                  <th className="px-3 py-2 font-medium">First value</th>
+                  <th className="px-3 py-2 font-medium">Goes into</th>
+                </tr>
+              </thead>
+              <tbody>
+                {header.map((name, index) => (
+                  <tr key={`${index}-${name}`} className="border-t">
+                    <td className="px-3 py-2 font-medium">{name || `Column ${index + 1}`}</td>
+                    <td className="max-w-48 truncate px-3 py-2 text-muted-foreground">{table[1]?.[index] ?? ""}</td>
+                    <td className="px-3 py-2">
+                      <select
+                        aria-label={`Column ${name || index + 1} goes into`}
+                        className={`${CONTROL} mt-0 h-9`}
+                        value={mapping[index] ?? ""}
+                        onChange={(event) => {
+                          const value = event.target.value as ImportColumn | "";
+                          setMapping((now) => header.map((_, at) => (at === index ? value || null : (now[at] ?? null))));
+                        }}
+                      >
+                        <option value="">Don&apos;t import</option>
+                        {IMPORT_COLUMNS.map((column) => (
+                          <option key={column} value={column}>
+                            {IMPORT_COLUMN_LABELS[column]}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className={HINT}>{Math.max(table.length - 1, 0)} row{table.length === 2 ? "" : "s"} below the column names.</p>
+        </fieldset>
+      ) : null}
+      {state.problems && state.problems.length > 0 && !ready ? (
         <div className="max-h-64 overflow-auto rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm" role="alert">
           <p className="mb-2 font-medium text-destructive">{state.message}</p>
           <ul className="space-y-1">
@@ -229,11 +311,45 @@ export function ImportRegisterForm() {
       ) : state.status === "error" ? (
         <ErrorLine state={state} />
       ) : null}
-      {ready ? <p className="text-sm text-success">{state.message}</p> : null}
-      <Button type="submit" disabled={pending || csv.trim().length === 0} variant={ready ? "default" : "secondary"}>
+      {ready ? <p className="text-sm text-success" data-testid="import-ready">{state.message}</p> : null}
+      <Button type="submit" disabled={pending || reading || csv.trim().length === 0} variant={ready ? "default" : "secondary"}>
         {ready ? <Upload /> : <FileCheck2 />}
-        {pending ? "Working…" : ready ? `Import ${state.rowCount ?? ""} references` : "Check file"}
+        {reading ? "Reading the file…" : pending ? "Working…" : ready ? `Import ${state.rowCount ?? ""} references` : "Check file"}
       </Button>
+    </form>
+  );
+}
+
+/** Undo a whole import, with a reason (only while nothing was added to its records). */
+export function UndoImportForm({ batchId }: { batchId: string }) {
+  const [open, setOpen] = useState(false);
+  const [, action, pending] = useToastAction(undoImportAction, IDLE, (result) => {
+    if (result.status === "success") setOpen(false);
+  });
+  if (!open) {
+    return (
+      <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <Undo2 />
+        Undo this import
+      </Button>
+    );
+  }
+  return (
+    <form onSubmit={submitKeepingValues(action)} className="mt-2 space-y-2" data-testid="undo-import">
+      <input type="hidden" name="batchId" value={batchId} />
+      <label className={LABEL}>
+        Why is it being undone?
+        <Input name="reason" required minLength={3} maxLength={500} className="mt-1.5" placeholder="e.g. Wrong file imported" />
+      </label>
+      <p className={HINT}>Every reference from this import is removed from the register. Their numbers were issued elsewhere, so no counter changes.</p>
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" variant="destructive" disabled={pending}>
+          {pending ? "Undoing…" : "Undo the import"}
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
     </form>
   );
 }

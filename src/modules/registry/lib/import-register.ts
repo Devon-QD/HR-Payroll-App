@@ -50,6 +50,44 @@ const HEADER_ALIASES: Record<string, ImportColumn> = {
 
 export const MAX_IMPORT_ROWS = 2000;
 
+export const IMPORT_COLUMN_LABELS: Record<ImportColumn, string> = {
+  reference: "Reference (required)",
+  subject: "Subject (required)",
+  type: "Type short code (required)",
+  description: "Description",
+  department: "Department",
+  date: "Date issued",
+  destination: "Destination or authority",
+  category: "Category",
+  officer: "Responsible officer",
+  status: "Status in the earlier register",
+  decision: "Decision reference",
+  notes: "Notes",
+};
+
+/** Which field each column of a header row fills, from the usual names; null when unknown. */
+export function guessMapping(header: readonly string[]): (ImportColumn | null)[] {
+  const used = new Set<ImportColumn>();
+  return header.map((cell) => {
+    const column = HEADER_ALIASES[cell.trim().toLowerCase()] ?? null;
+    if (!column || used.has(column)) return null;
+    used.add(column);
+    return column;
+  });
+}
+
+/** The column mapping chosen on screen (JSON array aligned with the header); null when absent or invalid. */
+export function parseMapping(raw: string): (ImportColumn | null)[] | null {
+  if (!raw) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value) || value.length > 100) return null;
+    return value.map((entry) => ((IMPORT_COLUMNS as readonly unknown[]).includes(entry) ? (entry as ImportColumn) : null));
+  } catch {
+    return null;
+  }
+}
+
 /** RFC 4180-style CSV: quoted fields, doubled quotes, CRLF or LF. */
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -140,16 +178,21 @@ export function parseImportDate(raw: string): string | null | undefined {
   return date.toISOString().slice(0, 10);
 }
 
-export function parseImport(text: string): ImportParse {
+export function parseImport(text: string, mapping: (ImportColumn | null)[] | null = null): ImportParse {
   const table = parseCsv(text);
   const errors: ImportParse["errors"] = [];
   if (table.length < 2) {
     return { rows: [], errors: [{ line: 1, message: "Paste a header row and at least one reference." }] };
   }
-  const header = table[0]!.map((cell) => HEADER_ALIASES[cell.trim().toLowerCase()] ?? null);
+  const header = mapping && mapping.length === table[0]!.length ? mapping : guessMapping(table[0]!);
+  for (const column of IMPORT_COLUMNS) {
+    if (header.filter((entry) => entry === column).length > 1) {
+      errors.push({ line: 1, message: `Two columns are set to fill "${IMPORT_COLUMN_LABELS[column]}". Choose one.` });
+    }
+  }
   for (const required of ["reference", "subject", "type"] as const) {
     if (!header.includes(required)) {
-      errors.push({ line: 1, message: `The header row needs a "${required}" column.` });
+      errors.push({ line: 1, message: `Choose the column that holds the ${required === "type" ? "type short code" : required}.` });
     }
   }
   if (errors.length > 0) return { rows: [], errors };

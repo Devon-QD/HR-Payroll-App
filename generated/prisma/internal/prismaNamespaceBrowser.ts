@@ -232,6 +232,8 @@ export const ModelName = {
   RegistryDestination: 'RegistryDestination',
   RegistryCategory: 'RegistryCategory',
   RegistryRecord: 'RegistryRecord',
+  RegistryImportBatch: 'RegistryImportBatch',
+  RegistrySavedView: 'RegistrySavedView',
   RegistryCorrespondence: 'RegistryCorrespondence',
   RegistryMeeting: 'RegistryMeeting',
   RegistryDecision: 'RegistryDecision',
@@ -4098,6 +4100,7 @@ export const RegistryRecordScalarFieldEnum = {
   budgetReference: 'budgetReference',
   notes: 'notes',
   createdByUserId: 'createdByUserId',
+  importBatchId: 'importBatchId',
   archivedAt: 'archivedAt',
   version: 'version',
   createdAt: 'createdAt',
@@ -4105,6 +4108,36 @@ export const RegistryRecordScalarFieldEnum = {
 } as const
 
 export type RegistryRecordScalarFieldEnum = (typeof RegistryRecordScalarFieldEnum)[keyof typeof RegistryRecordScalarFieldEnum]
+
+
+export const RegistryImportBatchScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  fileName: 'fileName',
+  rowCount: 'rowCount',
+  status: 'status',
+  createdByUserId: 'createdByUserId',
+  undoneAt: 'undoneAt',
+  undoneByUserId: 'undoneByUserId',
+  undoReason: 'undoReason',
+  createdAt: 'createdAt'
+} as const
+
+export type RegistryImportBatchScalarFieldEnum = (typeof RegistryImportBatchScalarFieldEnum)[keyof typeof RegistryImportBatchScalarFieldEnum]
+
+
+export const RegistrySavedViewScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  name: 'name',
+  query: 'query',
+  shared: 'shared',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistrySavedViewScalarFieldEnum = (typeof RegistrySavedViewScalarFieldEnum)[keyof typeof RegistrySavedViewScalarFieldEnum]
 
 
 export const RegistryCorrespondenceScalarFieldEnum = {

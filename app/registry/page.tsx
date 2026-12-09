@@ -4,7 +4,7 @@ import { BookmarkPlus, Download, Hash, Lock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DataTable, FilterBar, Pagination } from "@/src/components/app/collection";
+import { DataTable, FilterBar, Pagination, type DataTableColumn } from "@/src/components/app/collection";
 import { CollectionTemplate } from "@/src/components/app/collection/collection-template";
 import { EmptyState } from "@/src/components/app/states/states";
 import { PageActionsEnd } from "@/src/components/layout/page-actions";
@@ -16,6 +16,9 @@ import { getRegisterLookups, listRegister, type RegisterRow } from "@/src/module
 import { canOpenRecycleBin, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { RegisterBulkActions } from "@/src/modules/registry/components/register-bulk-actions";
 import { parseRegisterParams } from "@/src/modules/registry/lib/register-params";
+import { parseRegisterColumns, registerColumnsParam, type RegisterColumnId } from "@/src/modules/registry/lib/register-columns";
+import { RegisterColumns, RegisterViews } from "@/src/modules/registry/components/register-views";
+import { listSavedViews } from "@/src/modules/registry/services/registry-saved-views";
 import {
   APPROVAL_STATUSES,
   APPROVAL_STATUS_LABELS,
@@ -67,9 +70,11 @@ function StatusBadges({ row }: { row: RegisterRow }) {
 export default async function RegisterPage({ searchParams }: { searchParams: SearchParams }) {
   const [viewer, raw] = await Promise.all([requireRegistryViewer(), searchParams]);
   const filters = parseRegisterParams(raw);
-  const [{ rows, total, page, totalPages }, lookups] = await Promise.all([
+  const shown = parseRegisterColumns(raw.cols);
+  const [{ rows, total, page, totalPages }, lookups, savedViews] = await Promise.all([
     listRegister(viewer, filters),
     getRegisterLookups(viewer.organizationId),
+    listSavedViews(viewer),
   ]);
   const name = viewer.settings.displayName;
   const year = new Date().getFullYear();
@@ -90,6 +95,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
     year: filters.year ? String(filters.year) : undefined,
     sort: filters.sort === "date" ? undefined : filters.sort,
     order: filters.sort === "date" && filters.order === "desc" ? undefined : filters.order,
+    cols: registerColumnsParam(shown),
   };
   const listUrl: ListUrlState = { basePath: "/registry", params: { ...params, page: page > 1 ? String(page) : undefined } };
   const tabHref = (view: string | undefined) => {
@@ -113,9 +119,14 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
   ];
   const bin = filters.view === "bin";
   const canBulk = viewer.canEdit || viewer.canDelete || viewer.canManage || viewer.canCancel;
-  const exportQuery = new URLSearchParams(
+  const currentQuery = new URLSearchParams(
     Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])),
   ).toString();
+  const exportQuery = new URLSearchParams(
+    Object.entries(params).filter((entry): entry is [string, string] => entry[0] !== "cols" && Boolean(entry[1])),
+  ).toString();
+  const show = (id: RegisterColumnId) => shown.includes(id);
+  const dash = <span className="text-muted-foreground">—</span>;
 
   return (
     <CollectionTemplate
@@ -126,6 +137,8 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
             description="Official references for any matter, with their subjects and descriptions. Search by full or partial number, subject or description."
             actions={
               <PageActionsEnd>
+                <RegisterViews views={savedViews} currentQuery={currentQuery} canShare={viewer.canManage} />
+                <RegisterColumns shown={shown} currentQuery={currentQuery} />
                 {viewer.canExport ? (
                   <Button
                     variant="outline"
@@ -274,7 +287,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
             }
           />
         }
-        columns={[
+        columns={([
           {
             id: "reference",
             header: "Reference",
@@ -337,7 +350,13 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
                 row.createdByName ?? <span className="text-muted-foreground">—</span>
               ),
           },
-        ]}
+          { id: "recordDate", header: "Dated", nowrap: true, hideBelow: "lg", cell: (row) => (row.recordDate ? formatDisplayDate(row.recordDate) : dash) },
+          { id: "officer", header: "Responsible officer", hideBelow: "lg", cell: (row) => row.responsibleOfficer ?? dash },
+          { id: "category", header: "Category", hideBelow: "lg", cell: (row) => row.category?.name ?? dash },
+          { id: "source", header: "Source", hideBelow: "lg", cell: (row) => REFERENCE_SOURCE_LABELS[row.referenceSource as keyof typeof REFERENCE_SOURCE_LABELS] ?? row.referenceSource },
+          { id: "decision", header: "Decision reference", hideBelow: "lg", mono: true, cell: (row) => row.decisionReference ?? dash },
+          { id: "tags", header: "Tags", hideBelow: "lg", cell: (row) => (row.tags.length ? row.tags.join(", ") : dash) },
+        ] satisfies DataTableColumn<RegisterRow>[]).filter((column) => ["reference", "subject", "status"].includes(column.id) || show(column.id as RegisterColumnId))}
       />
     </CollectionTemplate>
   );

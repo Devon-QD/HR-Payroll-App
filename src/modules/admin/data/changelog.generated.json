@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.81.0",
+    "title": "Registry: Excel imports you can undo, saved views and columns",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Importing an earlier register** (Settings → Registry → Import)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Excel files (.xlsx) can now be uploaded as well as CSV. The first sheet is read, and dates come through as dates.",
+                "children": []
+              },
+              {
+                "text": "After loading a file, each of its columns is matched to a field (reference, subject, type, date and so on), with the first value shown as a guide. Your own column names work; the usual names are matched for you.",
+                "children": []
+              },
+              {
+                "text": "Checking still saves nothing. Importing still saves every row or none.",
+                "children": []
+              },
+              {
+                "text": "A reference already in the register is now also caught when it is written differently (spacing, dashes or capitals). Imported references are stored with the same normalised form as the rest of the register, so duplicate checks and partial-number search treat them alike.",
+                "children": []
+              },
+              {
+                "text": "**Undo an import:** every import is listed with its file, size, date and who ran it. A whole import can be undone, with a reason, while none of its references has been changed, linked, attached to, put on legal hold or given further details. Undoing removes those references and moves no counter. It is recorded in the audit log.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "The register"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Columns:** choose which columns show. Reference, subject and status always show. New optional columns: dated, responsible officer, category, source, decision reference and tags.",
+                "children": []
+              },
+              {
+                "text": "**Views:** save the current filters, sort and columns under a name, kept on the server so they follow you to any device. Registry managers can share a view with everyone who can open the register. A view only stores the search, so nobody sees more than their own access allows.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": true
+  },
+  {
     "version": "v0.80.0",
     "title": "Registry: choose what you use, and a library of reference types",
     "sections": [

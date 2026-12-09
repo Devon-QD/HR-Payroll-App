@@ -13,7 +13,10 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { getRegistryViewer, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { NumberingError, coerceFyFormat } from "@/src/modules/numbering/lib/numbering-format";
 import { SEPARATORS, YEAR_STYLES, coerceSplitBy, type Separator, type YearStyle } from "@/src/modules/numbering/lib/simple-format";
-import { parseImport } from "@/src/modules/registry/lib/import-register";
+import { parseImport, parseMapping } from "@/src/modules/registry/lib/import-register";
+import { MAX_SPREADSHEET_BYTES, spreadsheetToCsv } from "@/src/modules/registry/lib/import-xlsx";
+import { undoImport } from "@/src/modules/registry/services/registry-import";
+import { RegistryError } from "@/src/modules/registry/services/registry-service";
 import { TypeSetupError, installLibraryTypes, setupReferenceType, type TypeNumbering } from "@/src/modules/registry/services/type-setup-service";
 import { STARTER_PROFILE_DETAILS, coerceProfile } from "@/src/modules/registry/lib/type-library";
 import {
@@ -30,6 +33,7 @@ import {
 
 export type ConfigState = { status: "idle" | "success" | "error"; message: string };
 export type ImportState = ConfigState & {
+  batchId?: string;
   checked?: boolean;
   rowCount?: number;
   problems?: { line: number; message: string }[];
@@ -247,7 +251,8 @@ export async function importRegisterAction(_previous: ImportState, formData: For
   const viewer = await manager();
   if (!viewer) return DENIED;
   const mode = text(formData, "mode") === "import" ? "import" : "check";
-  const parsed = parseImport(typeof formData.get("csv") === "string" ? (formData.get("csv") as string) : "");
+  const parsed = parseImport(typeof formData.get("csv") === "string" ? (formData.get("csv") as string) : "", parseMapping(text(formData, "mapping")));
+  const fileName = text(formData, "fileName").slice(0, 200) || null;
   const problems = [...parsed.errors];
 
   const organizationId = viewer.organizationId;
@@ -257,23 +262,34 @@ export async function importRegisterAction(_previous: ImportState, formData: For
     prisma.registryDestination.findMany({ where: { organizationId }, select: { id: true, code: true, name: true } }),
     prisma.registryCategory.findMany({ where: { organizationId }, select: { id: true, name: true } }),
     parsed.rows.length > 0
-      ? prisma.numberIssuance.findMany({
-          where: { organizationId, reference: { in: parsed.rows.map((row) => row.reference) } },
-          select: { reference: true },
-        })
-      : [],
+      ? Promise.all([
+          prisma.numberIssuance.findMany({
+            where: { organizationId, reference: { in: parsed.rows.map((row) => row.reference) } },
+            select: { reference: true },
+          }),
+          // Also the same reference written differently (spaces, dashes, case).
+          prisma.registryRecord.findMany({
+            where: { organizationId, namespaceKey: "INTERNAL", normalizedReference: { in: parsed.rows.map((row) => normalizeReference(row.reference)) } },
+            select: { referenceNumber: true, normalizedReference: true },
+          }),
+        ])
+      : [[], []],
   ]);
+  const [issuedRows, normalisedRows] = existing as [{ reference: string }[], { referenceNumber: string | null; normalizedReference: string | null }[]];
+  const takenNormalised = new Map(normalisedRows.map((row) => [row.normalizedReference!, row.referenceNumber]));
   const byCode = <T extends { code: string | null }>(rows: T[], value: string | null) =>
     value ? rows.find((row) => row.code?.toUpperCase() === value.toUpperCase()) : undefined;
   const byName = <T extends { name: string }>(rows: T[], value: string | null) =>
     value ? rows.find((row) => row.name.toLowerCase() === value.toLowerCase()) : undefined;
-  const taken = new Set(existing.map((row) => row.reference));
+  const taken = new Set(issuedRows.map((row) => row.reference));
 
   const resolved = parsed.rows.map((row) => {
     const type = byCode(types, row.type);
     if (!type) problems.push({ line: row.line, message: `No reference type has the code ${row.type}.` });
     else if (!type.sequenceId) problems.push({ line: row.line, message: `Assign a numbering sequence to ${row.type} first.` });
+    const sameAs = takenNormalised.get(normalizeReference(row.reference));
     if (taken.has(row.reference)) problems.push({ line: row.line, message: `${row.reference} is already in the register.` });
+    else if (sameAs !== undefined) problems.push({ line: row.line, message: `${row.reference} is already in the register as ${sameAs ?? "a reference"}.` });
     const department = row.department ? byCode(departments, row.department) ?? byName(departments, row.department) : undefined;
     if (row.department && !department) problems.push({ line: row.line, message: `Department "${row.department}" was not found.` });
     const destination = row.destination ? byCode(destinations, row.destination) ?? byName(destinations, row.destination) : undefined;
@@ -303,9 +319,15 @@ export async function importRegisterAction(_previous: ImportState, formData: For
     };
   }
 
+  let batchId = "";
   try {
     await prisma.$transaction(
       async (tx) => {
+        const batch = await tx.registryImportBatch.create({
+          data: { organizationId, fileName, rowCount: resolved.length, createdByUserId: viewer.userId },
+          select: { id: true },
+        });
+        batchId = batch.id;
         for (const { row, type, department, destination, category } of resolved) {
           const issuedAt = row.date ? new Date(`${row.date}T12:00:00Z`) : new Date();
           const record = await tx.registryRecord.create({
@@ -313,6 +335,8 @@ export async function importRegisterAction(_previous: ImportState, formData: For
               organizationId,
               referenceTypeId: type!.id,
               referenceNumber: row.reference,
+              normalizedReference: normalizeReference(row.reference),
+              importBatchId: batch.id,
               subject: row.subject,
               description: row.description,
               departmentId: department?.id ?? null,
@@ -359,8 +383,9 @@ export async function importRegisterAction(_previous: ImportState, formData: For
           moduleKey: MODULE_KEY,
           action: "IMPORT",
           entityType: "RegistryRecord",
-          description: `Imported ${resolved.length} historical references`,
-          newValues: { references: resolved.slice(0, 50).map(({ row }) => row.reference), count: resolved.length },
+          description: `Imported ${resolved.length} historical references${fileName ? ` from ${fileName}` : ""}`,
+          entityId: batch.id,
+          newValues: { references: resolved.slice(0, 50).map(({ row }) => row.reference), count: resolved.length, batchId: batch.id },
         });
       },
       { timeout: 120_000 },
@@ -372,7 +397,13 @@ export async function importRegisterAction(_previous: ImportState, formData: For
     throw error;
   }
   revalidateRegistry();
-  return { status: "success", message: `Imported ${resolved.length} references. No new numbers were issued.`, checked: false, problems: [] };
+  return {
+    status: "success",
+    message: `Imported ${resolved.length} references. No new numbers were issued. You can undo this import from the list below while nothing has been added to them.`,
+    checked: false,
+    problems: [],
+    batchId,
+  };
 }
 
 export type TypeSetupState = ConfigState & {
@@ -501,4 +532,37 @@ export async function installLibraryTypesAction(_previous: LibraryState, formDat
     message: `Added ${count(result.added.length)}, switched off for you to review${result.skipped.length ? ` (${result.skipped.length} already set up)` : ""}.`,
     added: result.added,
   };
+}
+
+export type SpreadsheetState = { status: "idle" | "success" | "error"; message: string; csv?: string; fileName?: string };
+
+/** Reads an .xlsx file for the import screen; nothing is saved. */
+export async function readSpreadsheetAction(_previous: SpreadsheetState, formData: FormData): Promise<SpreadsheetState> {
+  const viewer = await manager();
+  if (!viewer) return DENIED;
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { status: "error", message: "Choose an Excel file." };
+  if (file.size > MAX_SPREADSHEET_BYTES) return { status: "error", message: "The file is larger than 5 MB. Split it into smaller files." };
+  if (!/\.xlsx$/i.test(file.name)) return { status: "error", message: "Choose an .xlsx file, or save the sheet as CSV." };
+  try {
+    const { csv, sheet } = await spreadsheetToCsv(await file.arrayBuffer());
+    if (!csv) return { status: "error", message: `The sheet "${sheet}" is empty.` };
+    return { status: "success", message: `Read the sheet "${sheet}". Match the columns, then check the file.`, csv, fileName: file.name };
+  } catch {
+    return { status: "error", message: "This file could not be read as an Excel workbook." };
+  }
+}
+
+/** Settings → Registry → Import: undo a whole import. */
+export async function undoImportAction(_previous: ConfigState, formData: FormData): Promise<ConfigState> {
+  const viewer = await manager();
+  if (!viewer) return DENIED;
+  try {
+    const count = await undoImport(viewer, text(formData, "batchId"), text(formData, "reason"), await getAuditRequestMetadata(formData));
+    revalidateRegistry();
+    return { status: "success", message: `Import undone: ${count} reference${count === 1 ? "" : "s"} removed from the register.` };
+  } catch (error) {
+    if (error instanceof RegistryError) return { status: "error", message: error.message };
+    throw error;
+  }
 }

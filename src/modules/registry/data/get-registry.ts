@@ -149,6 +149,7 @@ const registerSelect = {
   createdByUserId: true,
   responsibleOfficer: true,
   decisionReference: true,
+  recordDate: true,
   archivedAt: true,
   referenceType: { select: { id: true, name: true, code: true, trackingMode: true } },
   department: { select: { id: true, name: true, code: true } },

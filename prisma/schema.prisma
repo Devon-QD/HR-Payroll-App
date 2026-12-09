@@ -701,6 +701,8 @@ model Organization {
   registryDecisions           RegistryDecision[]
   registryActions             RegistryAction[]
   registryRequisitions        RegistryRequisition[]
+  registryImportBatches       RegistryImportBatch[]
+  registrySavedViews          RegistrySavedView[]
   registryApprovalSteps       RegistryApprovalStep[]
 
   leaveTypes            LeaveType[]
@@ -7768,12 +7770,15 @@ model RegistryRecord {
   budgetReference    String?
   notes              String?
   createdByUserId    String?
+  /// The import that brought this record in (R4b), so a whole import can be undone.
+  importBatchId      String?
   archivedAt         DateTime?
   version            Int       @default(1)
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
   organization  Organization             @relation(fields: [organizationId], references: [id])
+  importBatch   RegistryImportBatch?     @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
   referenceType RegistryReferenceType    @relation(fields: [referenceTypeId], references: [id], onDelete: Restrict)
   department    Department?              @relation("RegistryRecordDepartment", fields: [departmentId], references: [id], onDelete: Restrict)
   destination   RegistryDestination?     @relation(fields: [destinationId], references: [id], onDelete: Restrict)
@@ -7807,7 +7812,52 @@ model RegistryRecord {
   @@index([organizationId, referenceTypeId, createdAt])
   @@index([organizationId, departmentId])
   @@index([organizationId, createdByUserId])
+  @@index([importBatchId])
   @@map("registry_records")
+  @@schema("core")
+}
+
+/// One import of an earlier register (R4b). Undoing it removes the records it
+/// brought in, while none of them has been linked, attached to or held since.
+model RegistryImportBatch {
+  id                 String    @id @default(cuid())
+  organizationId     String
+  fileName           String?
+  rowCount           Int
+  /// ACTIVE | UNDONE
+  status             String    @default("ACTIVE")
+  createdByUserId    String?
+  undoneAt           DateTime?
+  undoneByUserId     String?
+  undoReason         String?
+  createdAt          DateTime  @default(now())
+
+  organization Organization     @relation(fields: [organizationId], references: [id])
+  records      RegistryRecord[]
+
+  @@index([organizationId, createdAt])
+  @@map("registry_import_batches")
+  @@schema("core")
+}
+
+/// A register view a person saved (R4b): filters, sort and columns, kept as
+/// the register's query string. Shared views are offered to everyone who can
+/// open the register; only Registry managers share.
+model RegistrySavedView {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  name           String
+  query          String
+  shared         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, userId, name])
+  @@index([organizationId, shared])
+  @@map("registry_saved_views")
   @@schema("core")
 }
 

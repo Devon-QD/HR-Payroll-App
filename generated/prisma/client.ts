@@ -1055,6 +1055,19 @@ export type RegistryCategory = Prisma.RegistryCategoryModel
  */
 export type RegistryRecord = Prisma.RegistryRecordModel
 /**
+ * Model RegistryImportBatch
+ * One import of an earlier register (R4b). Undoing it removes the records it
+ * brought in, while none of them has been linked, attached to or held since.
+ */
+export type RegistryImportBatch = Prisma.RegistryImportBatchModel
+/**
+ * Model RegistrySavedView
+ * A register view a person saved (R4b): filters, sort and columns, kept as
+ * the register's query string. Shared views are offered to everyone who can
+ * open the register; only Registry managers share.
+ */
+export type RegistrySavedView = Prisma.RegistrySavedViewModel
+/**
  * Model RegistryCorrespondence
  * A link from a reference to another record (an employee, contract,
  * asset, department, pay run, recurring pay item or another reference).
