@@ -14,6 +14,7 @@ import {
   getPairableChildAssets,
 } from "@/src/modules/assets/data/get-assets";
 import { requireAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
+import { RegistryReferencesCard } from "@/src/modules/registry/components/registry-references-card";
 import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -104,6 +105,12 @@ export default async function AssetDetailPage({
         history={history}
         hasClassifications={classificationOptions.some((option) => option.isActive)}
         comments={comments ? <RecordComments data={comments} /> : null}
+        references={
+          <RegistryReferencesCard
+            target={{ type: "ASSET", id: asset.id, label: asset.assetNumber }}
+            returnTo={`/assets/${asset.id}`}
+          />
+        }
         canDelete={canDeleteAssets(access.capabilities) && access.canOn("approve_disposal", asset)}
       />
     </>

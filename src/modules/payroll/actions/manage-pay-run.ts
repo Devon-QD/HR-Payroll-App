@@ -1,4 +1,5 @@
 "use server";
+import { describeRegistryApprovalGaps, findRegistryApprovalGaps } from "@/src/modules/registry/services/registry-payroll-check";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -2136,6 +2137,19 @@ export async function approveDraftPayRun(
       message:
         "Maker-checker: the user who created this pay run cannot approve it. Ask another payroll officer to approve.",
     };
+  }
+
+  // Optional Registry check: pay items marked "needs an approved Registry
+  // reference" (none by default) must have one before approval.
+  const registryGaps = await findRegistryApprovalGaps(prisma, {
+    organizationId: organization.id,
+    payRunId: payRun.id,
+    employeeIds: included.map((row) => row.employeeId),
+    periodStart: payRun.payrollPeriod.periodStart,
+    periodEnd: payRun.payrollPeriod.periodEnd,
+  });
+  if (registryGaps.length > 0) {
+    return { status: "error", message: describeRegistryApprovalGaps(registryGaps) };
   }
 
   const metadata = await getAuditRequestMetadata(formData);

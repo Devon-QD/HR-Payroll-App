@@ -13,6 +13,8 @@ import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record
 import { submitKeepingValues } from "@/src/lib/use-keep-values-form-action";
 import {
   FY_FORMATS,
+  NUMBERING_SCOPES,
+  SAMPLE_CONTEXT,
   localDateIn,
   periodKeyFor,
   previewScheme,
@@ -22,6 +24,8 @@ import {
 import {
   FY_FORMAT_EXAMPLES,
   SEPARATORS,
+  SPLIT_BY_LABELS,
+  coerceSplitBy,
   YEAR_STYLES,
   YEAR_STYLE_LABELS,
   simpleFormatToConfig,
@@ -179,8 +183,8 @@ export function TypeSetupForm({
     // The counter carries on when the period stays the same (e.g. a
     // separator change); a different restart rule starts a new count.
     const samePeriod = periodKeyFor(date, config) === periodKeyFor(date, initialConfig);
-    const last = typed ?? (numbering.lastValue && samePeriod && !config.pattern.includes("{DEPT}") ? BigInt(numbering.lastValue) : null);
-    return previewScheme(config, last, { date, typeCode: code || "BN", departmentCode: "HR", divisionCode: null }, 2);
+    const last = typed ?? (numbering.lastValue && samePeriod && config.scope === "ORGANISATION" ? BigInt(numbering.lastValue) : null);
+    return previewScheme(config, last, { ...SAMPLE_CONTEXT, date, typeCode: code || "BN" }, 2);
   }, [config, initialConfig, lastIssued, nextNumber, numbering.lastValue, code, timeZone]);
 
   return (
@@ -376,17 +380,24 @@ export function TypeSetupForm({
                         options={SEPARATORS.map((value) => ({ value, label: value }))}
                       />
                     </div>
-                    <label className="flex items-start gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        name="perDepartment"
-                        checked={format.perDepartment}
-                        onChange={(event) => set("perDepartment", event.target.checked)}
-                        className="mt-1"
-                      />
-                      <span>
-                        Each department numbers separately
-                        <span className={HINT}>Adds the department code, e.g. BN/HR/2026/001 and BN/FIN/2026/001.</span>
+                    <label className={`${LABEL} max-w-md`}>
+                      Who keeps their own numbers
+                      <select
+                        name="splitBy"
+                        className={CONTROL}
+                        value={format.splitBy}
+                        onChange={(event) => set("splitBy", coerceSplitBy(event.target.value))}
+                      >
+                        {NUMBERING_SCOPES.map((scope) => (
+                          <option key={scope} value={scope}>
+                            {SPLIT_BY_LABELS[scope].label}
+                          </option>
+                        ))}
+                      </select>
+                      <span className={HINT}>
+                        {format.splitBy === "ORGANISATION"
+                          ? "Everyone takes the next number from the same run."
+                          : `Adds the code to the reference, e.g. ${SPLIT_BY_LABELS[format.splitBy].example}.`}
                       </span>
                     </label>
                     <details className="text-sm" open={Boolean(format.custom)}>
@@ -433,8 +444,16 @@ export function TypeSetupForm({
                     {validation.errors.length === 0 && preview.following[0] ? (
                       <p className="mt-1 font-mono text-xs text-muted-foreground">then {preview.following[0]}</p>
                     ) : null}
-                    {format.perDepartment ? (
-                      <p className="mt-2 text-xs text-muted-foreground">HR is shown as an example department.</p>
+                    {format.splitBy !== "ORGANISATION" ? (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        {format.splitBy === "DEPARTMENT"
+                          ? "HR is shown as an example department."
+                          : format.splitBy === "LOCATION"
+                            ? "HQ is shown as an example location."
+                            : format.splitBy === "BRANCH"
+                              ? "MAIN is shown as an example branch."
+                              : "PRJ01 is shown as an example project."}
+                      </p>
                     ) : null}
                     {validation.errors.map((error) => (
                       <p key={error} role="alert" className="mt-2 text-xs text-destructive">
@@ -449,7 +468,7 @@ export function TypeSetupForm({
           </div>
         )}
 
-        {mode !== "shared" && !format.perDepartment && editing ? (
+        {mode !== "shared" && format.splitBy === "ORGANISATION" && editing ? (
           <label className={`${LABEL} mt-5 max-w-md`}>
             Next number <span className="font-normal text-muted-foreground">(optional)</span>
             <Input
@@ -467,7 +486,7 @@ export function TypeSetupForm({
             </span>
             {errorFor("lastIssued") ? <span className={ERROR}>{errorFor("lastIssued")}</span> : null}
           </label>
-        ) : mode !== "shared" && !format.perDepartment ? (
+        ) : mode !== "shared" && format.splitBy === "ORGANISATION" ? (
           <label className={`${LABEL} mt-5 max-w-md`}>
             Last number already issued by hand <span className="font-normal text-muted-foreground">(optional)</span>
             <Input

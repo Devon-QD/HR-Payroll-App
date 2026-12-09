@@ -15,6 +15,7 @@ import { activeStateBadgeVariant } from "@/src/config/ui-colors";
 import { DepartmentDetailActions } from "@/src/modules/hr/components/department-detail-actions";
 import { getDepartmentProfile } from "@/src/modules/hr/data/get-people-structure";
 import { requirePeopleDirectoryAccess } from "@/src/modules/hr/data/require-people-access";
+import { RegistryReferencesCard } from "@/src/modules/registry/components/registry-references-card";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { formatDisplayDate } from "@/src/lib/format";
 import { DEPARTMENT_KIND_LABELS, isDepartmentKind } from "@/src/modules/assets/lib/department-tree";
@@ -211,6 +212,13 @@ export default async function DepartmentPage({
             </div>
           )}
         </section>
+
+        <div className="mt-8">
+          <RegistryReferencesCard
+            target={{ type: "DEPARTMENT", id: department.id, label: department.name }}
+            returnTo={`/people/structure/departments/${department.id}`}
+          />
+        </div>
       </PageShell>
     </>
   );

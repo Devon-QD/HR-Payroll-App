@@ -336,12 +336,17 @@ function RegisterRound({
  * Board paper still being drafted, say). All or none; a retry returns the
  * same numbers. Unused reservations lapse and their numbers are retired.
  */
-export function BatchReferenceForm(props: {
+type BatchProps = {
   types: Option[];
   departments: Option[];
+  locations?: Option[];
+  businessUnits?: Option[];
   scopeByTypeId: Record<string, string>;
+  projectByTypeId?: Record<string, boolean>;
   viewerDepartmentId: string | null;
-}) {
+};
+
+export function BatchReferenceForm(props: BatchProps) {
   const [round, setRound] = useState(0);
   return <BatchRound key={round} {...props} onAnother={() => setRound((value) => value + 1)} />;
 }
@@ -349,16 +354,13 @@ export function BatchReferenceForm(props: {
 function BatchRound({
   types,
   departments,
+  locations = [],
+  businessUnits = [],
   scopeByTypeId,
+  projectByTypeId = {},
   viewerDepartmentId,
   onAnother,
-}: {
-  types: Option[];
-  departments: Option[];
-  scopeByTypeId: Record<string, string>;
-  viewerDepartmentId: string | null;
-  onAnother: () => void;
-}) {
+}: BatchProps & { onAnother: () => void }) {
   const [idempotencyKey] = useState(newKey);
   const [mode, setMode] = useState<"reserve" | "issue">("reserve");
   const [typeId, setTypeId] = useState(types[0]?.id ?? "");
@@ -451,6 +453,46 @@ function BatchRound({
               ))}
             </select>
           </label>
+          {scope === "LOCATION" ? (
+            <label className={LABEL}>
+              Location
+              <select name="locationId" className={CONTROL} defaultValue="" required>
+                <option value="">Choose the location</option>
+                {locations.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {scope === "BRANCH" ? (
+            <label className={LABEL}>
+              Branch
+              <select name="businessUnitId" className={CONTROL} defaultValue="" required>
+                <option value="">Choose the branch</option>
+                {businessUnits.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {scope === "PROJECT" || projectByTypeId[typeId] ? (
+            <label className={LABEL}>
+              Project code
+              <Input
+                name="projectCode"
+                className="mt-1.5 max-w-48 uppercase"
+                maxLength={20}
+                required
+                autoComplete="off"
+                placeholder="e.g. PRJ01"
+                pattern="[A-Za-z0-9][A-Za-z0-9-]*"
+              />
+            </label>
+          ) : null}
           <input type="hidden" name="description" value="" />
           <input type="hidden" name="confidentiality" value="NORMAL" />
         </div>

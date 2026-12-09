@@ -189,6 +189,11 @@ function DefinitionRow({
         <Badge variant={definition.isActive ? "success" : "secondary"}>
           {definition.isActive ? "Active" : "Inactive"}
         </Badge>
+        {definition.requiresRegistryApproval ? (
+          <Badge variant="outline" className="mt-1" title="Needs an approved Registry reference before a pay run is approved">
+            Needs approval reference
+          </Badge>
+        ) : null}
       </td>
       <td className="px-3 py-3 text-xs">{definition.assignmentCount}</td>
       {canManage ? (
@@ -325,6 +330,18 @@ function DefinitionForm({
             defaultChecked={definition?.isActive ?? true}
           />
           Active
+        </label>
+        <label className="flex items-start gap-2 text-sm" title="Before a pay run is approved, each employee's recurring item of this kind needs an approved Registry reference linked to it (or one linked to the pay run).">
+          <input
+            type="checkbox"
+            name="requiresRegistryApproval"
+            defaultChecked={definition?.requiresRegistryApproval ?? false}
+            className="mt-1"
+          />
+          <span>
+            Needs an approved Registry reference
+            <span className="block text-xs text-muted-foreground">Checked when a pay run is approved.</span>
+          </span>
         </label>
         <Button type="submit" disabled={pending}>
           <Save />

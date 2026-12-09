@@ -1,4 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
+import type { LinkTargetType } from "@/src/modules/registry/lib/registry-rules";
+import { addLink } from "@/src/modules/registry/services/registry-links";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { isUniqueConstraintError } from "@/src/lib/db-concurrency";
@@ -175,6 +177,7 @@ export async function generateReference(
           referenceSource: "GENERATED",
           locationId: input.locationId ?? null,
           businessUnitId: input.businessUnitId ?? null,
+          projectCode: input.projectCode ?? null,
           tags: input.tags ?? [],
           createdByUserId: viewer.userId,
         },
@@ -189,6 +192,7 @@ export async function generateReference(
         departmentId: input.departmentId,
         locationId: input.locationId ?? null,
         businessUnitId: input.businessUnitId ?? null,
+        projectCode: input.projectCode ?? null,
       });
       await tx.numberIssuance.create({
         data: {
@@ -247,6 +251,16 @@ export async function generateReference(
           confidentiality: input.confidentiality,
         },
       });
+      if (input.link) {
+        // From a module card: link in the same transaction, so a refused
+        // link issues nothing.
+        await addLink(
+          viewer,
+          { recordId: record.id, targetType: input.link.targetType as LinkTargetType, targetId: input.link.targetId },
+          audit,
+          tx,
+        );
+      }
       return { recordId: record.id, reference: allocation.reference };
     });
     return { status: "issued", ...result, repeated: false };

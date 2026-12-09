@@ -8,6 +8,7 @@ import {
   localDateIn,
   periodKeyFor,
   previewScheme,
+  SAMPLE_CONTEXT,
   schemeConfigFromRow,
   type SchemeConfig,
 } from "@/src/modules/numbering/lib/numbering-format";
@@ -89,8 +90,8 @@ async function nextReferenceFor(actor: NumberingActor, sequenceId: string, typeC
   const version = await findEffectiveVersion(prisma, sequenceId, new Date());
   if (!version) return null;
   const config = schemeConfigFromRow(version);
-  if (config.scope === "DEPARTMENT") {
-    return previewScheme(config, null, { date: localDateIn(new Date(), actor.timeZone), typeCode, departmentCode: "HR", divisionCode: null }, 1).next;
+  if (config.scope !== "ORGANISATION") {
+    return previewScheme(config, null, { ...SAMPLE_CONTEXT, date: localDateIn(new Date(), actor.timeZone), typeCode }, 1).next;
   }
   const date = localDateIn(new Date(), actor.timeZone);
   const counter = await prisma.numberingCounter.findUnique({
@@ -175,9 +176,9 @@ export async function setupReferenceType(
         firstValue: numbering.lastIssued != null ? numbering.lastIssued + BigInt(1) : null,
       });
       if (check.errors.length > 0) throw new TypeSetupError(check.errors[0]!, "format");
-      if (numbering.lastIssued != null && config.scope === "DEPARTMENT") {
+      if (numbering.lastIssued != null && config.scope !== "ORGANISATION") {
         throw new TypeSetupError(
-          "Each department numbers separately, so set the last numbers per department on the numbering page after saving.",
+          "Numbers are kept separately (per department, location, branch or project), so set the last numbers for each on the numbering page after saving.",
           "lastIssued",
         );
       }

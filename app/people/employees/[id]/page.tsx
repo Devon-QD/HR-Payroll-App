@@ -12,6 +12,7 @@ import { EmployeeOverviewMoreActions } from "@/src/modules/hr/components/employe
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
 import { EmployeeSignInNotice } from "@/src/modules/hr/components/employee-sign-in-notice";
 import { PersonDeleteSection } from "@/src/modules/hr/components/person-delete-section";
+import { RegistryReferencesCard } from "@/src/modules/registry/components/registry-references-card";
 import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -118,6 +119,23 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
         can: (code) => access.capabilities.can(code),
       })
     : null;
+
+  // Registry references: the person, their contracts and recurring pay items.
+  const [linkedContracts, linkedPayItems] = organizationId
+    ? await Promise.all([
+        prisma.employmentContract.findMany({
+          where: { employeeId: id },
+          select: { id: true, contractNumber: true },
+          orderBy: { startDate: "desc" },
+          take: 50,
+        }),
+        prisma.employeePayrollRecurringItem.findMany({
+          where: { employeeId: id, organizationId },
+          select: { id: true, definition: { select: { name: true } } },
+          take: 50,
+        }),
+      ])
+    : [[], []];
 
   const showFileCompleteness =
     access.canManage &&
@@ -277,6 +295,24 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
         hasHistoryTab={employee.workforceCategory !== "BOARD"}
         fieldAccess={fieldAccess}
       />
+      <div className="mt-6">
+        <RegistryReferencesCard
+          target={{ type: "EMPLOYEE", id: employee.id, label: `${employee.firstName} ${employee.lastName}` }}
+          returnTo={`/people/employees/${employee.id}`}
+          extraTargets={[
+            ...linkedContracts.map((contract) => ({
+              type: "CONTRACT" as const,
+              id: contract.id,
+              via: contract.contractNumber ? `contract ${contract.contractNumber}` : "a contract",
+            })),
+            ...linkedPayItems.map((item) => ({
+              type: "PAYROLL_RECURRING_ITEM" as const,
+              id: item.id,
+              via: item.definition.name,
+            })),
+          ]}
+        />
+      </div>
       {comments ? <RecordComments data={comments} /> : null}
       {access.canManage && organizationId ? (
         <PersonDeleteSection

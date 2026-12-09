@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { getRegistryViewer, hasWorkspaceAccess, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { previewNextReference, type ReferencePreview } from "@/src/modules/registry/data/get-registry";
-import { coerceConfidentiality, parseTags, type FieldErrors } from "@/src/modules/registry/lib/registry-rules";
+import { coerceConfidentiality, coerceLinkTarget, parseTags, type FieldErrors } from "@/src/modules/registry/lib/registry-rules";
+import { normaliseProjectCode } from "@/src/modules/numbering/lib/numbering-format";
 import {
   RegistryError,
   addRecordNote,
@@ -56,6 +57,19 @@ export async function generateReferenceAction(_previous: GenerateState, formData
   if ("error" in viewer) return { status: "error", message: viewer.error };
   if (!viewer.canGenerate) return { status: "error", message: "You are not authorised to generate references." };
 
+  const rawProject = text(formData, "projectCode").trim();
+  const projectCode = rawProject ? normaliseProjectCode(rawProject) : null;
+  if (rawProject && !projectCode) {
+    return {
+      status: "invalid",
+      message: "Check the highlighted fields.",
+      fieldErrors: { projectCode: "Enter a project code of up to 20 capital letters, digits or hyphens." },
+    };
+  }
+  const linkType = coerceLinkTarget(text(formData, "linkTargetType"));
+  const linkId = text(formData, "linkTargetId").trim();
+  const link = linkType && linkId ? { targetType: linkType, targetId: linkId } : null;
+
   const result = await generateReference(
     viewer,
     {
@@ -71,12 +85,16 @@ export async function generateReferenceAction(_previous: GenerateState, formData
       idempotencyKey: text(formData, "idempotencyKey"),
       locationId: optional(formData, "locationId"),
       businessUnitId: optional(formData, "businessUnitId"),
+      projectCode,
       tags: parseTags(text(formData, "tags")),
+      link,
     },
     await getAuditRequestMetadata(formData),
   );
   if (result.status === "issued") {
     revalidatePath("/registry");
+    const back = text(formData, "returnTo");
+    if (back.startsWith("/") && !back.startsWith("//")) revalidatePath(back);
     return {
       status: "issued",
       message: result.repeated ? `${result.reference} was already issued for this request.` : `Reference issued: ${result.reference}`,
@@ -95,11 +113,14 @@ export async function generateReferenceAction(_previous: GenerateState, formData
 export async function previewReferenceAction(
   typeId: string,
   departmentId: string | null,
-  scope: { locationId?: string | null; businessUnitId?: string | null } = {},
+  scope: { locationId?: string | null; businessUnitId?: string | null; projectCode?: string | null } = {},
 ): Promise<ReferencePreview | null> {
   const viewer = await activeViewer();
   if ("error" in viewer || !viewer.canGenerate || !typeId) return null;
-  return previewNextReference(viewer, typeId, departmentId || null, scope);
+  return previewNextReference(viewer, typeId, departmentId || null, {
+    ...scope,
+    projectCode: scope.projectCode ? normaliseProjectCode(scope.projectCode) : null,
+  });
 }
 
 function failure(error: unknown, fallback: string): RegistryActionState {

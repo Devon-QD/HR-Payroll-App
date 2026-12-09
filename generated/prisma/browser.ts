@@ -1031,6 +1031,13 @@ export type RegistryCategory = Prisma.RegistryCategoryModel
  */
 export type RegistryRecord = Prisma.RegistryRecordModel
 /**
+ * Model RegistryLink
+ * A link from a reference to another record (an employee, contract,
+ * asset, department, pay run, recurring pay item or another reference).
+ * Removing a link keeps the row (removedAt) for the audit trail.
+ */
+export type RegistryLink = Prisma.RegistryLinkModel
+/**
  * Model RegistryRecordActivity
  * Append-only updates and amendment history for a registry record.
  */

@@ -284,6 +284,8 @@ export type GenerateSetup = Awaited<ReturnType<typeof getRegisterLookups>> & {
   registrableTypeIds: string[];
   /** Sequences that need a location / branch chosen (scope of the current format). */
   scopeByTypeId: Record<string, string>;
+  /** Types whose current format uses {PROJECT} (the form asks for a project code). */
+  projectByTypeId: Record<string, boolean>;
 };
 
 export async function getGenerateSetup(viewer: RegistryViewer): Promise<GenerateSetup> {
@@ -292,12 +294,16 @@ export async function getGenerateSetup(viewer: RegistryViewer): Promise<Generate
   const now = new Date();
   const versions = await Promise.all(sequenceIds.map(async (id) => [id, await findEffectiveVersion(prisma, id, now)] as const));
   const scopeBySequence = new Map(versions.map(([id, version]) => [id, version?.scope ?? "ORGANISATION"]));
+  const projectBySequence = new Map(versions.map(([id, version]) => [id, Boolean(version?.pattern.includes("{PROJECT}"))]));
   return {
     ...lookups,
     issuableTypeIds: lookups.types.filter((type) => canIssueType(viewer, type)).map((type) => type.id),
     registrableTypeIds: lookups.types.filter((type) => canRegisterType(viewer, type)).map((type) => type.id),
     scopeByTypeId: Object.fromEntries(
       lookups.types.map((type) => [type.id, type.sequenceId ? scopeBySequence.get(type.sequenceId) ?? "ORGANISATION" : "ORGANISATION"]),
+    ),
+    projectByTypeId: Object.fromEntries(
+      lookups.types.map((type) => [type.id, type.sequenceId ? projectBySequence.get(type.sequenceId) ?? false : false]),
     ),
   };
 }
@@ -312,7 +318,7 @@ export async function previewNextReference(
   viewer: RegistryViewer,
   typeId: string,
   departmentId: string | null,
-  scope: { locationId?: string | null; businessUnitId?: string | null } = {},
+  scope: { locationId?: string | null; businessUnitId?: string | null; projectCode?: string | null } = {},
   at: Date = new Date(),
 ): Promise<ReferencePreview | null> {
   const type = await prisma.registryReferenceType.findFirst({
@@ -329,6 +335,7 @@ export async function previewNextReference(
     (config.scope === "DEPARTMENT" && !departmentId && "Choose the originating department to see the next reference.") ||
     (config.scope === "LOCATION" && !scope.locationId && "Choose the location to see the next reference.") ||
     (config.scope === "BRANCH" && !scope.businessUnitId && "Choose the branch to see the next reference.") ||
+    (config.scope === "PROJECT" && !scope.projectCode && "Enter the project code to see the next reference.") ||
     null;
   if (missingScope) {
     return {
@@ -340,7 +347,12 @@ export async function previewNextReference(
       scopeNeedsDepartment,
     };
   }
-  const ids = { departmentId, locationId: scope.locationId ?? null, businessUnitId: scope.businessUnitId ?? null };
+  const ids = {
+    departmentId,
+    locationId: scope.locationId ?? null,
+    businessUnitId: scope.businessUnitId ?? null,
+    projectCode: scope.projectCode ?? null,
+  };
   let codes: FullCodeContext;
   try {
     codes = await resolveCodeContext(prisma, viewer.organizationId, ids);
@@ -350,7 +362,7 @@ export async function previewNextReference(
   const periodKey = periodKeyFor(date, config);
   const scopeKey = scopeKeyFor(config.scope, ids);
   let last = await readCounter(prisma, type.sequenceId, periodKey, scopeKey);
-  let preview = previewScheme(config, last, { date, typeCode: type.code, ...codes }, 1);
+  let preview = previewScheme(config, last, { date, typeCode: type.code, ...codes, projectCode: ids.projectCode }, 1);
   // Numbers still in the register are skipped when issuing (after the next
   // number was set back), so the preview skips them too.
   for (let attempt = 0; preview.next && attempt < 1000; attempt += 1) {
@@ -366,7 +378,7 @@ export async function previewNextReference(
     });
     if (!taken) break;
     last = value;
-    preview = previewScheme(config, last, { date, typeCode: type.code, ...codes }, 1);
+    preview = previewScheme(config, last, { date, typeCode: type.code, ...codes, projectCode: ids.projectCode }, 1);
   }
   return { ...preview, scopeNeedsDepartment };
 }

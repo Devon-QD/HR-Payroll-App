@@ -9,6 +9,7 @@ import {
   DEFAULT_REGISTRY_SETTINGS,
   REGISTRY_SETTING_CODE,
   parseRegistrySettings,
+  type LinkTargetType,
   type RegistrySettings,
 } from "@/src/modules/registry/lib/registry-rules";
 
@@ -46,7 +47,19 @@ export type RegistryViewer = {
   canLegalHold: boolean;
   canImport: boolean;
   canViewAudit: boolean;
+  /**
+   * Which kinds of records the viewer may link to and see named in link
+   * lists (from their module permissions). Missing means only other
+   * references and departments.
+   */
+  linkTargets?: Partial<Record<LinkTargetType, boolean>>;
 };
+
+/** Whether the viewer may link to / see the names of this kind of record. */
+export function canUseLinkTarget(viewer: RegistryViewer, type: LinkTargetType): boolean {
+  if (type === "REGISTRY_RECORD" || type === "DEPARTMENT") return true;
+  return Boolean(viewer.linkTargets?.[type]);
+}
 
 export const getRegistrySettings = cache(async (organizationId: string): Promise<RegistrySettings> => {
   const row = await prisma.domainSetting.findUnique({
@@ -96,6 +109,13 @@ export const getRegistryViewer = cache(async (): Promise<RegistryViewer | null> 
     canLegalHold: can("registry.legal_hold"),
     canImport: can("registry.import"),
     canViewAudit: can("registry.audit.view"),
+    linkTargets: {
+      EMPLOYEE: can("people.directory.view") || can("people.manage"),
+      CONTRACT: can("contracts.view") || can("contracts.manage") || can("people.manage"),
+      ASSET: can("assets.view") || can("assets.manage"),
+      PAY_RUN: can("payroll.view") || can("payroll.manage"),
+      PAYROLL_RECURRING_ITEM: can("payroll.view") || can("payroll.manage"),
+    },
   };
 });
 

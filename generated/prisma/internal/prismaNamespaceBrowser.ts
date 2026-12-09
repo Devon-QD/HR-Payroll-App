@@ -232,6 +232,7 @@ export const ModelName = {
   RegistryDestination: 'RegistryDestination',
   RegistryCategory: 'RegistryCategory',
   RegistryRecord: 'RegistryRecord',
+  RegistryLink: 'RegistryLink',
   RegistryRecordActivity: 'RegistryRecordActivity',
   RegistryRecordAttachment: 'RegistryRecordAttachment'
 } as const
@@ -2550,6 +2551,7 @@ export const PayrollComponentDefinitionScalarFieldEnum = {
   taxTreatment: 'taxTreatment',
   isActive: 'isActive',
   defaultAmount: 'defaultAmount',
+  requiresRegistryApproval: 'requiresRegistryApproval',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4064,6 +4066,7 @@ export const RegistryRecordScalarFieldEnum = {
   retentionClass: 'retentionClass',
   reservedUntil: 'reservedUntil',
   supersededByRecordId: 'supersededByRecordId',
+  projectCode: 'projectCode',
   legalHold: 'legalHold',
   legalHoldReason: 'legalHoldReason',
   legalHoldAt: 'legalHoldAt',
@@ -4094,6 +4097,24 @@ export const RegistryRecordScalarFieldEnum = {
 } as const
 
 export type RegistryRecordScalarFieldEnum = (typeof RegistryRecordScalarFieldEnum)[keyof typeof RegistryRecordScalarFieldEnum]
+
+
+export const RegistryLinkScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  recordId: 'recordId',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  relation: 'relation',
+  note: 'note',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt',
+  removedByUserId: 'removedByUserId',
+  removeReason: 'removeReason'
+} as const
+
+export type RegistryLinkScalarFieldEnum = (typeof RegistryLinkScalarFieldEnum)[keyof typeof RegistryLinkScalarFieldEnum]
 
 
 export const RegistryRecordActivityScalarFieldEnum = {

@@ -240,8 +240,8 @@ describe.skipIf(!url)("one-step reference type set-up (database)", () => {
     const sequenceId = (await m.prisma.registryReferenceType.findUniqueOrThrow({ where: { id: a.typeId } })).sequenceId!;
     await expect(m.setup.setupReferenceType(two.actor, input("BN", { mode: "shared", sequenceId }), {})).rejects.toThrow(/not found/);
     await expect(
-      m.setup.setupReferenceType(two.actor, input("HR", own("HR", { perDepartment: true }, BigInt(5))), {}),
-    ).rejects.toThrow(/each department/i);
+      m.setup.setupReferenceType(two.actor, input("HR", own("HR", { splitBy: "DEPARTMENT" }, BigInt(5))), {}),
+    ).rejects.toThrow(/kept separately/i);
     await expect(m.setup.setupReferenceType(one.actor, input("BN", own("BN")), {})).rejects.toThrow(/already uses the short code/);
   });
 });

@@ -9,6 +9,7 @@ import { isPeriodRemittanceLedgerComplete } from "@/src/modules/payroll/data/get
 import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletion";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
+import { RegistryReferencesCard } from "@/src/modules/registry/components/registry-references-card";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
@@ -60,6 +61,12 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
       paymentSummary={paymentSummary}
       remittanceComplete={remittanceComplete}
       pendingExpenseCount={pendingExpenseCount}
+      references={
+        <RegistryReferencesCard
+          target={{ type: "PAY_RUN", id: run.id, label: `${run.period.name} · ${run.runNumber}` }}
+          returnTo={`/payroll/runs/${run.id}`}
+        />
+      }
     />
   );
 }

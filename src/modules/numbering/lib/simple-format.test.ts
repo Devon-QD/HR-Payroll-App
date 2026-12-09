@@ -33,7 +33,7 @@ describe("simple number format", () => {
       year: "FINANCIAL",
       fyStartMonth: 10,
       fyFormat: "YYYY-YYYY",
-      perDepartment: true,
+      splitBy: "DEPARTMENT",
       separator: "-",
       digits: 4,
     };
@@ -55,16 +55,19 @@ describe("simple number format", () => {
   it("every combination of choices passes the engine's checks", () => {
     for (const year of ["CALENDAR", "FINANCIAL", "NONE"] as const) {
       for (const separator of ["/", "-", "."] as const) {
-        for (const perDepartment of [false, true]) {
-          const config = simpleFormatToConfig({ ...defaultSimpleFormat("BN"), year, separator, perDepartment });
-          expect(validateScheme(config).errors, `${year} ${separator} ${perDepartment}`).toEqual([]);
+        for (const splitBy of ["ORGANISATION", "DEPARTMENT", "LOCATION", "BRANCH", "PROJECT"] as const) {
+          const config = simpleFormatToConfig({ ...defaultSimpleFormat("BN"), year, separator, splitBy });
+          expect(validateScheme(config).errors, `${year} ${separator} ${splitBy}`).toEqual([]);
+          const back = simpleFormatFromConfig(config);
+          expect(back.format.splitBy).toBe(splitBy);
+          expect(back.format.custom).toBeNull();
         }
       }
     }
   });
 
   it("reads a built format back into the same choices", () => {
-    const format: SimpleFormat = { ...defaultSimpleFormat("BN"), year: "FINANCIAL", separator: ".", perDepartment: true };
+    const format: SimpleFormat = { ...defaultSimpleFormat("BN"), year: "FINANCIAL", separator: ".", splitBy: "DEPARTMENT" };
     const back = simpleFormatFromConfig(simpleFormatToConfig(format));
     expect(back.simple).toBe(true);
     expect(back.format).toEqual({ ...format, fyStartMonth: 10 });
@@ -81,9 +84,11 @@ describe("simple number format", () => {
 
   it("describes the format in plain words", () => {
     expect(describeFormat(defaultSimpleFormat("BN"))).toBe("Restarts every year");
-    expect(describeFormat({ ...defaultSimpleFormat("BN"), year: "NONE", perDepartment: true })).toBe(
+    expect(describeFormat({ ...defaultSimpleFormat("BN"), year: "NONE", splitBy: "DEPARTMENT" })).toBe(
       "Never restarts · each department numbers separately",
     );
-    expect(builtPattern({ year: "NONE", separator: "-", perDepartment: false })).toBe("{PREFIX}-{SEQ}");
+    expect(builtPattern({ year: "NONE", separator: "-", splitBy: "ORGANISATION" })).toBe("{PREFIX}-{SEQ}");
+    expect(builtPattern({ year: "CALENDAR", separator: "/", splitBy: "PROJECT" })).toBe("{PREFIX}/{PROJECT}/{YYYY}/{SEQ}");
+    expect(describeFormat({ ...defaultSimpleFormat("BN"), splitBy: "BRANCH" })).toBe("Restarts every year · each branch numbers separately");
   });
 });

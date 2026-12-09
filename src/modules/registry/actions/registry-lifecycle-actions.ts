@@ -11,6 +11,7 @@ import {
   type FieldErrors,
   type GenerateInput,
 } from "@/src/modules/registry/lib/registry-rules";
+import { normaliseProjectCode } from "@/src/modules/numbering/lib/numbering-format";
 import { addAttachment, removeAttachment } from "@/src/modules/registry/services/registry-attachments";
 import {
   bulkUpdate,
@@ -78,6 +79,7 @@ function particulars(formData: FormData): GenerateInput {
     categoryId: optional(formData, "categoryId"),
     locationId: optional(formData, "locationId"),
     businessUnitId: optional(formData, "businessUnitId"),
+    projectCode: normaliseProjectCode(text(formData, "projectCode")) ?? null,
     responsibleOfficer: optional(formData, "responsibleOfficer"),
     recordDate: optional(formData, "recordDate"),
     confidentiality: coerceConfidentiality(text(formData, "confidentiality") || "NORMAL"),

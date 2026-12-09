@@ -158,6 +158,7 @@ export function AssetDetailView({
   history = [],
   hasClassifications = false,
   comments = null,
+  references = null,
   canDelete = false,
 }: {
   asset: AssetDetail;
@@ -182,6 +183,8 @@ export function AssetDetailView({
   hasClassifications?: boolean;
   /** Record comments, shown at the foot of the overview. */
   comments?: React.ReactNode;
+  /** Registry references linked to this asset. */
+  references?: React.ReactNode;
   /** Asset administrators can delete the record permanently. */
   canDelete?: boolean;
 }) {
@@ -816,6 +819,7 @@ export function AssetDetailView({
               ) : null}
             </aside>
 
+            {references ? <div className="min-w-0 lg:col-start-1">{references}</div> : null}
             {comments ? <div className="min-w-0 lg:col-start-1">{comments}</div> : null}
           </div>
         </div>

@@ -6,7 +6,10 @@ import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-ta
 import { GenerateReferenceForm } from "@/src/modules/registry/components/generate-reference-form";
 import { BatchReferenceForm, RegisterReferenceForm } from "@/src/modules/registry/components/register-reference-form";
 import { getGenerateSetup } from "@/src/modules/registry/data/get-registry";
-import { requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { canUseLinkTarget, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { LINK_TARGET_LABELS, coerceLinkTarget } from "@/src/modules/registry/lib/registry-rules";
+import { resolveLinkTarget } from "@/src/modules/registry/services/registry-links";
+import { prisma } from "@/lib/prisma";
 import { NotFoundState } from "@/src/components/app/states/states";
 
 export const metadata: Metadata = { title: "New reference" };
@@ -32,7 +35,7 @@ const COPY: Record<Mode, { title: string; description: string }> = {
 export default async function NewReferencePage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string; mode?: string }>;
+  searchParams: Promise<{ type?: string; mode?: string; linkType?: string; linkId?: string; returnTo?: string }>;
 }) {
   const [viewer, params] = await Promise.all([requireRegistryViewer(), searchParams]);
   const canRegister = viewer.canRegister || viewer.canManage;
@@ -52,6 +55,13 @@ export default async function NewReferencePage({
   const departments = setup.departments.map((department) => ({ id: department.id, name: department.name }));
   const issuableTypes = setup.types.filter((type) => issuable.has(type.id));
   const initialTypeId = params.type ?? null;
+  // Opened from a module page's References card.
+  const linkType = coerceLinkTarget(params.linkType ?? "");
+  const linkTarget =
+    linkType && params.linkId && canUseLinkTarget(viewer, linkType)
+      ? await resolveLinkTarget(prisma, viewer.organizationId, linkType, params.linkId)
+      : null;
+  const returnTo = params.returnTo && params.returnTo.startsWith("/") && !params.returnTo.startsWith("//") ? params.returnTo : null;
 
   return (
     <PageShell size="lg">
@@ -86,8 +96,20 @@ export default async function NewReferencePage({
             locations={setup.locations.map((row) => ({ id: row.id, name: row.name }))}
             businessUnits={setup.businessUnits.map((row) => ({ id: row.id, name: row.name }))}
             scopeByTypeId={setup.scopeByTypeId}
+            projectByTypeId={setup.projectByTypeId}
             initialTypeId={initialTypeId && issuable.has(initialTypeId) ? initialTypeId : null}
             viewerDepartmentId={viewer.departmentId}
+            link={
+              linkTarget
+                ? {
+                    targetType: linkTarget.type,
+                    targetId: linkTarget.id,
+                    label: linkTarget.label,
+                    typeLabel: LINK_TARGET_LABELS[linkTarget.type],
+                    returnTo: returnTo ?? linkTarget.href,
+                  }
+                : null
+            }
           />
         ) : null}
         {mode === "register" ? (
@@ -111,7 +133,10 @@ export default async function NewReferencePage({
           <BatchReferenceForm
             types={issuableTypes.map((type) => ({ id: type.id, name: type.name }))}
             departments={departments}
+            locations={setup.locations.map((row) => ({ id: row.id, name: row.name }))}
+            businessUnits={setup.businessUnits.map((row) => ({ id: row.id, name: row.name }))}
             scopeByTypeId={setup.scopeByTypeId}
+            projectByTypeId={setup.projectByTypeId}
             viewerDepartmentId={viewer.departmentId}
           />
         ) : null}

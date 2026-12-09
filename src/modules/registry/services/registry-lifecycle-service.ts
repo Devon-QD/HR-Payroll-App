@@ -1,4 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
+import { notifyLegalHoldChange } from "@/src/modules/registry/services/registry-notifications";
+import { countLiveLinks } from "@/src/modules/registry/services/registry-links";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { isUniqueConstraintError } from "@/src/lib/db-concurrency";
@@ -347,6 +349,7 @@ export async function issueBatch(
               categoryId: input.categoryId,
               locationId: input.locationId ?? null,
               businessUnitId: input.businessUnitId ?? null,
+              projectCode: input.projectCode ?? null,
               responsibleOfficer: input.responsibleOfficer?.trim() || null,
               confidentiality: input.confidentiality,
               tags: input.tags ?? [],
@@ -366,6 +369,7 @@ export async function issueBatch(
             departmentId: input.departmentId,
             locationId: input.locationId ?? null,
             businessUnitId: input.businessUnitId ?? null,
+            projectCode: input.projectCode ?? null,
           });
           const status = input.reserve ? "RESERVED" : "ISSUED";
           await tx.numberIssuance.create({
@@ -586,6 +590,7 @@ export async function setLegalHold(
 ): Promise<void> {
   if (!viewer.canLegalHold) throw new RegistryError("You are not authorised to manage legal holds.");
   const why = requireReason(reason, hold ? "the legal hold" : "lifting the legal hold");
+  let changed = false;
   await prisma.$transaction(async (tx) => {
     const record = await loadRecord(tx, viewer, recordId, true);
     if (record.legalHold === hold) return;
@@ -597,7 +602,9 @@ export async function setLegalHold(
     });
     await activity(tx, viewer, record.id, hold ? "LEGAL_HOLD" : "LEGAL_HOLD_LIFTED", { reason: why });
     await audit(tx, viewer, meta, hold ? "LEGAL_HOLD" : "LEGAL_HOLD_LIFT", record.id, `${hold ? "Legal hold on" : "Legal hold lifted from"} ${record.referenceNumber ?? "draft"}: ${why}`);
+    changed = true;
   });
+  if (changed) await notifyLegalHoldChange(recordId, hold, viewer.userId);
 }
 
 /**
@@ -634,6 +641,10 @@ export async function permanentRemovalBlockers(
   if (record._count.attachments > 0) blockers.push("It has attached documents. Remove them first, or use the recycle bin.");
   if (record.supersededByRecordId || record._count.supersedes > 0) {
     blockers.push("It is part of a supersession chain. Use the recycle bin instead.");
+  }
+  const links = await countLiveLinks(db, organizationId, recordId);
+  if (links > 0) {
+    blockers.push(`It is linked to ${links} other record${links === 1 ? "" : "s"}. Remove the links first, or use the recycle bin.`);
   }
   return blockers;
 }
@@ -683,6 +694,7 @@ export async function supersedeReference(
         categoryId: old.categoryId,
         locationId: old.locationId,
         businessUnitId: old.businessUnitId,
+        projectCode: old.projectCode,
         responsibleDepartmentId: old.responsibleDepartmentId,
         responsibleOfficer: old.responsibleOfficer,
         recordDate: old.recordDate,
@@ -706,6 +718,7 @@ export async function supersedeReference(
       departmentId,
       locationId: old.locationId,
       businessUnitId: old.businessUnitId,
+      projectCode: old.projectCode,
     });
     await tx.numberIssuance.create({
       data: {

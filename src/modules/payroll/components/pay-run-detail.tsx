@@ -1645,8 +1645,11 @@ export function PayRunDetailView({
   paymentSummary = null,
   remittanceComplete = false,
   pendingExpenseCount = 0,
+  references = null,
 }: {
   run: PayRunDetail;
+  /** Registry references card (server-rendered). */
+  references?: React.ReactNode;
   /** Approved expense claims for people on this draft run. */
   pendingExpenseCount?: number;
   canManage: boolean;
@@ -2201,6 +2204,8 @@ export function PayRunDetailView({
           </p>
         </details>
       ) : null}
+
+      {references ? <div className="mt-8">{references}</div> : null}
     </>
   );
 }

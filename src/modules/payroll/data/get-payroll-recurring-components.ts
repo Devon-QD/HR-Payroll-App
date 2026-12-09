@@ -14,6 +14,8 @@ export type PayrollComponentDefinitionRecord = {
   isTaxable: boolean;
   taxTreatment: "TAXABLE_EMPLOYMENT" | "NON_TAXABLE" | "NIS_ONLY" | "PAYE_EXEMPT";
   isActive: boolean;
+  /** Paid lines need an approved Registry reference before a run is approved. */
+  requiresRegistryApproval: boolean;
   defaultAmount: string | null;
   assignmentCount: number;
   updatedAt: string;
@@ -52,6 +54,7 @@ export async function getPayrollComponentDefinitions(
       isTaxable: true,
       taxTreatment: true,
       isActive: true,
+      requiresRegistryApproval: true,
       defaultAmount: true,
       updatedAt: true,
       _count: { select: { assignments: true } },
@@ -67,6 +70,7 @@ export async function getPayrollComponentDefinitions(
     isTaxable: row.isTaxable,
     taxTreatment: row.taxTreatment as PayrollComponentDefinitionRecord["taxTreatment"],
     isActive: row.isActive,
+    requiresRegistryApproval: row.requiresRegistryApproval,
     defaultAmount:
       row.defaultAmount != null ? row.defaultAmount.toString() : null,
     assignmentCount: row._count.assignments,

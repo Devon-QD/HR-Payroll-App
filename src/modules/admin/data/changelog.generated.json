@@ -1,5 +1,150 @@
 [
   {
+    "version": "v0.77.0",
+    "title": "Registry: links to people, assets and pay runs, project numbering, payroll approval check",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Link references to what they are about"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each reference has a **Related records** card. **Link to…** finds an employee, contract, department, asset, pay run, recurring pay item or another reference, with a relationship: relates to, authorises, responds to, implements or refers to.",
+                "children": []
+              },
+              {
+                "text": "A link between two references shows on both, read the right way round (for example \"Implements\" on one and \"Implemented by\" on the other).",
+                "children": []
+              },
+              {
+                "text": "**Unlink** asks for a reason. The link stops showing but is kept in the history with who removed it and why. A reference under legal hold keeps its links.",
+                "children": []
+              },
+              {
+                "text": "You only see the names of linked records you already have access to (people, contracts, assets, payroll). Otherwise the row says \"A record you do not have access to\". Assets follow your asset access scope.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "References on employee, department, asset and pay run pages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A **Registry references** card lists the references linked to the record. On an employee, it also lists those linked to their contracts and recurring pay items.",
+                "children": []
+              },
+              {
+                "text": "**Generate reference** opens the generate form already linked to the record. The number and the link are saved together: if the link is refused, no number is taken.",
+                "children": []
+              },
+              {
+                "text": "**Link existing** finds a reference by number or subject.",
+                "children": []
+              },
+              {
+                "text": "The card only appears when the Registry is on and you can use it, and it lists only references you may see.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Numbering per project"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A reference type can number each project separately. The project code (for example ROAD-12) goes into the reference: BN/ROAD-12/2026/001. The generate and reserve forms ask for the code.",
+                "children": []
+              },
+              {
+                "text": "The reference type form now offers **Who keeps their own numbers**: everyone, or each department, location, branch or project. Before, this was only possible on the numbering page.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Payroll approval check (off unless you turn it on)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Settings → Payroll → recurring components has a new option per pay item: **Needs an approved Registry reference**.",
+                "children": []
+              },
+              {
+                "text": "When it is on, a pay run can only be approved if each employee's recurring item of that kind has an approved, live reference linked to it, or the pay run itself has one. Approved or approved with conditions counts; cancelled, voided, superseded and deleted references don't.",
+                "children": []
+              },
+              {
+                "text": "The option is off for every existing pay item, so pay runs behave exactly as before.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Notices"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The person who reserved a number is reminded once when the reservation ends within 3 days.",
+                "children": []
+              },
+              {
+                "text": "The person who created a reference is told when a legal hold is placed on it or lifted (unless they did it).",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Smaller changes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Delete warns when the reference is linked to other records. **Remove permanently** is refused while links exist.",
+                "children": []
+              },
+              {
+                "text": "On the reference page, cancel, supersede/correct, archive, legal hold and delete moved into a **Manage this reference** card, so the title has room.",
+                "children": []
+              },
+              {
+                "text": "Reserve/issue several now asks for the location or branch when the type numbers per location or branch.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": true
+  },
+  {
     "version": "v0.76.0",
     "title": "Registry: register existing numbers, reservations, recycle bin and legal hold",
     "sections": [

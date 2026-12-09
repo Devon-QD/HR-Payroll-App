@@ -417,7 +417,11 @@ export type GenerateInput = {
   idempotencyKey: string;
   locationId?: string | null;
   businessUnitId?: string | null;
+  /** For {PROJECT} numbering, e.g. an EdgeProjects code. */
+  projectCode?: string | null;
   tags?: string[];
+  /** Link the new reference to this record straight away (from a module card). */
+  link?: { targetType: string; targetId: string } | null;
 };
 
 export type FieldErrors = Partial<Record<keyof GenerateInput | keyof RegisterInput, string>>;
@@ -451,5 +455,57 @@ export function validateGenerateInput(
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(input.idempotencyKey)) {
     errors.idempotencyKey = "Reload the page and try again.";
   }
+  if (input.projectCode != null && !/^[A-Z0-9][A-Z0-9-]{0,19}$/.test(input.projectCode)) {
+    errors.projectCode = "Enter a project code of up to 20 capital letters, digits or hyphens.";
+  }
   return errors;
 }
+
+// ------------------------------------------------------------------- links
+
+/** What a reference can be linked to. */
+export const LINK_TARGET_TYPES = [
+  "REGISTRY_RECORD",
+  "EMPLOYEE",
+  "CONTRACT",
+  "DEPARTMENT",
+  "ASSET",
+  "PAY_RUN",
+  "PAYROLL_RECURRING_ITEM",
+] as const;
+export type LinkTargetType = (typeof LINK_TARGET_TYPES)[number];
+export const LINK_TARGET_LABELS: Record<LinkTargetType, string> = {
+  REGISTRY_RECORD: "Another reference",
+  EMPLOYEE: "Employee",
+  CONTRACT: "Employment contract",
+  DEPARTMENT: "Department",
+  ASSET: "Asset",
+  PAY_RUN: "Pay run",
+  PAYROLL_RECURRING_ITEM: "Recurring pay item",
+};
+export function coerceLinkTarget(value: unknown): LinkTargetType | null {
+  return (LINK_TARGET_TYPES as readonly unknown[]).includes(value) ? (value as LinkTargetType) : null;
+}
+
+export const LINK_RELATIONS = ["RELATES_TO", "AUTHORISES", "RESPONDS_TO", "IMPLEMENTS", "REFERS_TO"] as const;
+export type LinkRelation = (typeof LINK_RELATIONS)[number];
+export const LINK_RELATION_LABELS: Record<LinkRelation, string> = {
+  RELATES_TO: "Relates to",
+  AUTHORISES: "Authorises",
+  RESPONDS_TO: "Responds to",
+  IMPLEMENTS: "Implements",
+  REFERS_TO: "Refers to",
+};
+/** How an incoming link reads from the other side. */
+export const LINK_RELATION_INVERSE_LABELS: Record<LinkRelation, string> = {
+  RELATES_TO: "Relates to",
+  AUTHORISES: "Authorised by",
+  RESPONDS_TO: "Answered by",
+  IMPLEMENTS: "Implemented by",
+  REFERS_TO: "Referred to by",
+};
+export function coerceLinkRelation(value: unknown): LinkRelation {
+  return (LINK_RELATIONS as readonly unknown[]).includes(value) ? (value as LinkRelation) : "RELATES_TO";
+}
+/** Approval statuses that satisfy the payroll check. */
+export const APPROVED_STATUSES = ["APPROVED", "APPROVED_WITH_CONDITIONS"] as const;

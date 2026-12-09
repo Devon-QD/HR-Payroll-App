@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookMarked, FileText, Gavel, Hash, History, Landmark, Paperclip, Pencil, Wallet } from "lucide-react";
+import { BookMarked, FileText, Gavel, Hash, History, Landmark, Link2, Paperclip, Pencil, Settings2, Wallet } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
@@ -23,7 +23,9 @@ import {
   UseReservationDialog,
 } from "@/src/modules/registry/components/record-lifecycle-actions";
 import { getRegistryRecord } from "@/src/modules/registry/data/get-registry";
-import { canEditRecord, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { canEditRecord, canUseLinkTarget, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { RelatedRecordsPanel } from "@/src/modules/registry/components/registry-links-ui";
+import { listRecordLinks } from "@/src/modules/registry/services/registry-links";
 import {
   ACTIVITY_KIND_LABELS,
   APPROVAL_STATUS_LABELS,
@@ -31,6 +33,8 @@ import {
   DECISION_OUTCOME_LABELS,
   IMPLEMENTATION_STATUS_LABELS,
   ISSUANCE_STATUS_LABELS,
+  LINK_TARGET_LABELS,
+  LINK_TARGET_TYPES,
   REFERENCE_SOURCE_LABELS,
   TRACKING_MODE_LABELS,
   coerceApprovalStatus,
@@ -76,6 +80,7 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
   const [viewer, { id }] = await Promise.all([requireRegistryViewer(), params]);
   const record = await getRegistryRecord(viewer, id);
   if (!record) notFound();
+  const links = await listRecordLinks(viewer, record.id);
 
   const mode = coerceTrackingMode(record.referenceType.trackingMode);
   const approval = coerceApprovalStatus(record.approvalStatus) ?? "NOT_REQUIRED";
@@ -95,6 +100,36 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
   );
   const hasMoney = Boolean(record.estimatedAmount || record.approvedAmount || record.fundingSource || record.budgetReference);
   const tracking = mode !== "NUMBERING_ONLY";
+
+  // Governance actions sit in their own card, so the header keeps room
+  // for the title (R1 follow-up: eight buttons squeezed it).
+  const manageActions = deleted ? null : (
+    <>
+          {viewer.canCancel && live && reference ? (
+            <CancelReferenceDialog recordId={record.id} reference={reference} />
+          ) : null}
+          {viewer.canCorrect && live && reference && !record.legalHold ? (
+            source !== "GENERATED" && !record.issuance ? (
+              <CorrectReferenceDialog recordId={record.id} reference={reference} version={record.version} />
+            ) : issuance !== "IMPORTED" ? (
+              <SupersedeDialog recordId={record.id} reference={reference} />
+            ) : null
+          ) : null}
+          {viewer.canManage || viewer.canCancel ? <ArchiveButton recordId={record.id} archived={Boolean(record.archivedAt)} /> : null}
+          {viewer.canLegalHold ? <LegalHoldDialog recordId={record.id} held={record.legalHold} /> : null}
+          {viewer.canDelete ? (
+            <MoveToBinDialog
+              recordId={record.id}
+              reference={reference ?? "this draft"}
+              blocked={record.legalHold ? "Under legal hold: it cannot be deleted." : null}
+              linkCount={links.length}
+            />
+          ) : null}
+          {viewer.canDelete && !record.legalHold ? (
+            <RemoveRecordButton kind="registryRecord" id={record.id} name={record.subject} label="Remove permanently" />
+          ) : null}
+    </>
+  );
 
   const band = (
     <RecordBand
@@ -155,28 +190,6 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
               <Pencil />
               Edit particulars
             </Button>
-          ) : null}
-          {viewer.canCancel && live && reference ? (
-            <CancelReferenceDialog recordId={record.id} reference={reference} />
-          ) : null}
-          {viewer.canCorrect && live && reference && !record.legalHold ? (
-            source !== "GENERATED" && !record.issuance ? (
-              <CorrectReferenceDialog recordId={record.id} reference={reference} version={record.version} />
-            ) : issuance !== "IMPORTED" ? (
-              <SupersedeDialog recordId={record.id} reference={reference} />
-            ) : null
-          ) : null}
-          {viewer.canManage || viewer.canCancel ? <ArchiveButton recordId={record.id} archived={Boolean(record.archivedAt)} /> : null}
-          {viewer.canLegalHold ? <LegalHoldDialog recordId={record.id} held={record.legalHold} /> : null}
-          {viewer.canDelete ? (
-            <MoveToBinDialog
-              recordId={record.id}
-              reference={reference ?? "this draft"}
-              blocked={record.legalHold ? "Under legal hold: it cannot be deleted." : null}
-            />
-          ) : null}
-          {viewer.canDelete && !record.legalHold ? (
-            <RemoveRecordButton kind="registryRecord" id={record.id} name={record.subject} label="Remove permanently" />
           ) : null}
         </>
         )
@@ -376,6 +389,28 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
             />
           </CalmCard>
 
+          <CalmCard icon={Link2} title="Related records">
+            <RelatedRecordsPanel
+              recordId={record.id}
+              canLink={editable}
+              targetTypes={LINK_TARGET_TYPES.filter((type) => canUseLinkTarget(viewer, type)).map((type) => ({
+                value: type,
+                label: LINK_TARGET_LABELS[type],
+              }))}
+              rows={links.map((link) => ({
+                linkId: link.linkId,
+                direction: link.direction,
+                relationLabel: link.relationLabel,
+                typeLabel: link.typeLabel,
+                label: link.target?.label ?? null,
+                secondary: link.target?.secondary ?? null,
+                href: link.target?.href ?? null,
+                note: link.note,
+                canUnlink: link.direction === "out" && editable && !record.legalHold,
+              }))}
+            />
+          </CalmCard>
+
           <CalmCard icon={Hash} title="Numbering">
             <DetailList columns={3}>
               <DetailItem label="Sequence" value={record.issuance?.sequence.name ?? record.issuance?.sequence.sequenceCode} />
@@ -398,6 +433,14 @@ export default async function RegistryRecordPage({ params }: { params: Promise<{
               <DetailItem label="Record ID" value={record.id} valueClassName="font-mono text-xs" />
             </DetailList>
           </CalmCard>
+
+          {manageActions ? (
+            <CalmCard icon={Settings2} title="Manage this reference">
+              <div className="flex flex-wrap gap-2" data-testid="record-manage-actions">
+                {manageActions}
+              </div>
+            </CalmCard>
+          ) : null}
 
           <CalmCard icon={History} title="Activity and history">
             {editable ? (

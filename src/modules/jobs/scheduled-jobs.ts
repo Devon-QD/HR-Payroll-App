@@ -38,6 +38,7 @@ import { autoCloseResolvedTickets } from "@/src/modules/communication/helpdesk/s
 import { takeMonthlyAssetSnapshots } from "@/src/modules/assets/services/asset-count-snapshot";
 import { runSystemHealthCheck } from "@/src/modules/admin/services/system-health";
 import { lapseExpiredReservations } from "@/src/modules/registry/services/registry-lifecycle-service";
+import { notifyEndingReservations } from "@/src/modules/registry/services/registry-notifications";
 
 export type ScheduledJobResult = {
   job: string;
@@ -67,6 +68,10 @@ const jobs: ScheduledJob[] = [
   {
     name: "registry-lapse-reservations",
     run: async () => ({ lapsed: await lapseExpiredReservations() }),
+  },
+  {
+    name: "registry-reservation-reminders",
+    run: () => notifyEndingReservations(),
   },
   {
     name: "expire-ended-employment-contracts",

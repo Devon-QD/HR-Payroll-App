@@ -223,7 +223,17 @@ export function LegalHoldDialog({ recordId, held }: { recordId: string; held: bo
   );
 }
 
-export function MoveToBinDialog({ recordId, reference, blocked }: { recordId: string; reference: string; blocked: string | null }) {
+export function MoveToBinDialog({
+  recordId,
+  reference,
+  blocked,
+  linkCount = 0,
+}: {
+  recordId: string;
+  reference: string;
+  blocked: string | null;
+  linkCount?: number;
+}) {
   const router = useRouter();
   if (blocked) {
     return (
@@ -242,6 +252,12 @@ export function MoveToBinDialog({ recordId, reference, blocked }: { recordId: st
           <li>It moves to the recycle bin and disappears from the register, search and exports.</li>
           <li>Its number stays retired and is never issued again.</li>
           <li>Its history and documents are kept; it can be restored.</li>
+          {linkCount > 0 ? (
+            <li>
+              It is linked to {linkCount} other record{linkCount === 1 ? "" : "s"}. The links are kept, but it stops showing on
+              those records while it is in the bin.
+            </li>
+          ) : null}
         </ul>
       }
       action={moveToRecycleBinAction}

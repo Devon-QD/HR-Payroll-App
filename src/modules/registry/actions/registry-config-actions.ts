@@ -11,7 +11,7 @@ import { isUniqueConstraintError } from "@/src/lib/db-concurrency";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getRegistryViewer, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { NumberingError, coerceFyFormat } from "@/src/modules/numbering/lib/numbering-format";
-import { SEPARATORS, YEAR_STYLES, type Separator, type YearStyle } from "@/src/modules/numbering/lib/simple-format";
+import { SEPARATORS, YEAR_STYLES, coerceSplitBy, type Separator, type YearStyle } from "@/src/modules/numbering/lib/simple-format";
 import { parseImport } from "@/src/modules/registry/lib/import-register";
 import { TypeSetupError, setupReferenceType, type TypeNumbering } from "@/src/modules/registry/services/type-setup-service";
 import {
@@ -421,7 +421,7 @@ export async function setupReferenceTypeAction(_previous: TypeSetupState, formDa
               year: (YEAR_STYLES as readonly string[]).includes(year) ? (year as YearStyle) : "CALENDAR",
               digits: Math.min(Math.max(Number.parseInt(text(formData, "digits") || "3", 10) || 3, 1), 8),
               separator: (SEPARATORS as readonly string[]).includes(separator) ? (separator as Separator) : "/",
-              perDepartment: formData.get("perDepartment") === "on",
+              splitBy: coerceSplitBy(text(formData, "splitBy")),
               fyStartMonth: Math.min(Math.max(Number.parseInt(text(formData, "fyStartMonth") || "10", 10) || 10, 1), 12),
               fyFormat: coerceFyFormat(text(formData, "fyFormat")),
               custom: formData.get("useCustom") === "on" ? text(formData, "customPattern") || null : null,

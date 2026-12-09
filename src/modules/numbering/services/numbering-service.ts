@@ -181,6 +181,7 @@ export async function allocateOfficialReference(
     departmentId: string | null;
     locationId?: string | null;
     businessUnitId?: string | null;
+    projectCode?: string | null;
   },
 ): Promise<OfficialAllocation> {
   const sequence = await tx.numberingSequence.findFirst({
@@ -204,6 +205,7 @@ export async function allocateOfficialReference(
     departmentId: input.departmentId,
     locationId: input.locationId ?? null,
     businessUnitId: input.businessUnitId ?? null,
+    projectCode: input.projectCode ?? null,
   });
   const codes = await resolveCodeContext(tx, input.organizationId, {
     departmentId: input.departmentId,
@@ -237,6 +239,7 @@ export async function allocateOfficialReference(
       divisionCode: codes.divisionCode,
       locationCode: codes.locationCode,
       branchCode: codes.branchCode,
+      projectCode: input.projectCode ?? null,
     });
     const taken = await tx.numberIssuance.findFirst({
       where: {

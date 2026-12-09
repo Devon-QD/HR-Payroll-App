@@ -134,6 +134,7 @@ export async function savePayrollComponentDefinition(
   // Keep legacy isTaxable in sync with TAXABLE_EMPLOYMENT treatment.
   const isTaxable = taxTreatment === "TAXABLE_EMPLOYMENT";
   const isActive = formData.get("isActive") === "on";
+  const requiresRegistryApproval = formData.get("requiresRegistryApproval") === "on";
 
   if (Object.keys(fieldErrors).length > 0 || !category) {
     return {
@@ -180,6 +181,7 @@ export async function savePayrollComponentDefinition(
         isTaxable,
         taxTreatment,
         isActive,
+        requiresRegistryApproval,
         defaultAmount:
           defaultAmount != null
             ? new Prisma.Decimal(defaultAmount)
@@ -203,6 +205,7 @@ export async function savePayrollComponentDefinition(
         isTaxable: existing.isTaxable,
         taxTreatment: existing.taxTreatment,
         isActive: existing.isActive,
+        requiresRegistryApproval: existing.requiresRegistryApproval,
         defaultAmount: existing.defaultAmount?.toString() ?? null,
       },
       newValues: {
@@ -213,6 +216,7 @@ export async function savePayrollComponentDefinition(
         isTaxable: updated.isTaxable,
         taxTreatment: updated.taxTreatment,
         isActive: updated.isActive,
+        requiresRegistryApproval: updated.requiresRegistryApproval,
         defaultAmount: updated.defaultAmount?.toString() ?? null,
       },
       ...metadata,
@@ -244,6 +248,7 @@ export async function savePayrollComponentDefinition(
       isTaxable,
       taxTreatment,
       isActive,
+      requiresRegistryApproval,
       defaultAmount:
         defaultAmount != null ? new Prisma.Decimal(defaultAmount) : null,
     },
@@ -265,6 +270,7 @@ export async function savePayrollComponentDefinition(
       isTaxable: created.isTaxable,
       taxTreatment: created.taxTreatment,
       isActive: created.isActive,
+      requiresRegistryApproval: created.requiresRegistryApproval,
       defaultAmount: created.defaultAmount?.toString() ?? null,
     },
     ...metadata,

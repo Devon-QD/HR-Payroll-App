@@ -45,6 +45,7 @@ export type PayrollComponentDefinitionMinAggregateOutputType = {
   taxTreatment: $Enums.PayrollTaxTreatment | null
   isActive: boolean | null
   defaultAmount: runtime.Decimal | null
+  requiresRegistryApproval: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -60,6 +61,7 @@ export type PayrollComponentDefinitionMaxAggregateOutputType = {
   taxTreatment: $Enums.PayrollTaxTreatment | null
   isActive: boolean | null
   defaultAmount: runtime.Decimal | null
+  requiresRegistryApproval: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -75,6 +77,7 @@ export type PayrollComponentDefinitionCountAggregateOutputType = {
   taxTreatment: number
   isActive: number
   defaultAmount: number
+  requiresRegistryApproval: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -100,6 +103,7 @@ export type PayrollComponentDefinitionMinAggregateInputType = {
   taxTreatment?: true
   isActive?: true
   defaultAmount?: true
+  requiresRegistryApproval?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -115,6 +119,7 @@ export type PayrollComponentDefinitionMaxAggregateInputType = {
   taxTreatment?: true
   isActive?: true
   defaultAmount?: true
+  requiresRegistryApproval?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -130,6 +135,7 @@ export type PayrollComponentDefinitionCountAggregateInputType = {
   taxTreatment?: true
   isActive?: true
   defaultAmount?: true
+  requiresRegistryApproval?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -232,6 +238,7 @@ export type PayrollComponentDefinitionGroupByOutputType = {
   taxTreatment: $Enums.PayrollTaxTreatment
   isActive: boolean
   defaultAmount: runtime.Decimal | null
+  requiresRegistryApproval: boolean
   createdAt: Date
   updatedAt: Date
   _count: PayrollComponentDefinitionCountAggregateOutputType | null
@@ -270,6 +277,7 @@ export type PayrollComponentDefinitionWhereInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFilter<"PayrollComponentDefinition"> | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFilter<"PayrollComponentDefinition"> | boolean
   defaultAmount?: Prisma.DecimalNullableFilter<"PayrollComponentDefinition"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFilter<"PayrollComponentDefinition"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PayrollComponentDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PayrollComponentDefinition"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -288,6 +296,7 @@ export type PayrollComponentDefinitionOrderByWithRelationInput = {
   taxTreatment?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   defaultAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  requiresRegistryApproval?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -310,6 +319,7 @@ export type PayrollComponentDefinitionWhereUniqueInput = Prisma.AtLeast<{
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFilter<"PayrollComponentDefinition"> | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFilter<"PayrollComponentDefinition"> | boolean
   defaultAmount?: Prisma.DecimalNullableFilter<"PayrollComponentDefinition"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFilter<"PayrollComponentDefinition"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PayrollComponentDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PayrollComponentDefinition"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -328,6 +338,7 @@ export type PayrollComponentDefinitionOrderByWithAggregationInput = {
   taxTreatment?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   defaultAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  requiresRegistryApproval?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PayrollComponentDefinitionCountOrderByAggregateInput
@@ -351,6 +362,7 @@ export type PayrollComponentDefinitionScalarWhereWithAggregatesInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentWithAggregatesFilter<"PayrollComponentDefinition"> | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolWithAggregatesFilter<"PayrollComponentDefinition"> | boolean
   defaultAmount?: Prisma.DecimalNullableWithAggregatesFilter<"PayrollComponentDefinition"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolWithAggregatesFilter<"PayrollComponentDefinition"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PayrollComponentDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PayrollComponentDefinition"> | Date | string
 }
@@ -365,6 +377,7 @@ export type PayrollComponentDefinitionCreateInput = {
   taxTreatment?: $Enums.PayrollTaxTreatment
   isActive?: boolean
   defaultAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollComponentDefinitionsInput
@@ -383,6 +396,7 @@ export type PayrollComponentDefinitionUncheckedCreateInput = {
   taxTreatment?: $Enums.PayrollTaxTreatment
   isActive?: boolean
   defaultAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutDefinitionInput
@@ -399,6 +413,7 @@ export type PayrollComponentDefinitionUpdateInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollComponentDefinitionsNestedInput
@@ -417,6 +432,7 @@ export type PayrollComponentDefinitionUncheckedUpdateInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutDefinitionNestedInput
@@ -434,6 +450,7 @@ export type PayrollComponentDefinitionCreateManyInput = {
   taxTreatment?: $Enums.PayrollTaxTreatment
   isActive?: boolean
   defaultAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -448,6 +465,7 @@ export type PayrollComponentDefinitionUpdateManyMutationInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -463,6 +481,7 @@ export type PayrollComponentDefinitionUncheckedUpdateManyInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -498,6 +517,7 @@ export type PayrollComponentDefinitionCountOrderByAggregateInput = {
   taxTreatment?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   defaultAmount?: Prisma.SortOrder
+  requiresRegistryApproval?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -517,6 +537,7 @@ export type PayrollComponentDefinitionMaxOrderByAggregateInput = {
   taxTreatment?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   defaultAmount?: Prisma.SortOrder
+  requiresRegistryApproval?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -532,6 +553,7 @@ export type PayrollComponentDefinitionMinOrderByAggregateInput = {
   taxTreatment?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   defaultAmount?: Prisma.SortOrder
+  requiresRegistryApproval?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -628,6 +650,7 @@ export type PayrollComponentDefinitionCreateWithoutOrganizationInput = {
   taxTreatment?: $Enums.PayrollTaxTreatment
   isActive?: boolean
   defaultAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutDefinitionInput
@@ -644,6 +667,7 @@ export type PayrollComponentDefinitionUncheckedCreateWithoutOrganizationInput = 
   taxTreatment?: $Enums.PayrollTaxTreatment
   isActive?: boolean
   defaultAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutDefinitionInput
@@ -690,6 +714,7 @@ export type PayrollComponentDefinitionScalarWhereInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFilter<"PayrollComponentDefinition"> | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFilter<"PayrollComponentDefinition"> | boolean
   defaultAmount?: Prisma.DecimalNullableFilter<"PayrollComponentDefinition"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFilter<"PayrollComponentDefinition"> | boolean
   createdAt?: Prisma.DateTimeFilter<"PayrollComponentDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PayrollComponentDefinition"> | Date | string
 }
@@ -704,6 +729,7 @@ export type PayrollComponentDefinitionCreateWithoutTreatmentOverridesInput = {
   taxTreatment?: $Enums.PayrollTaxTreatment
   isActive?: boolean
   defaultAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollComponentDefinitionsInput
@@ -721,6 +747,7 @@ export type PayrollComponentDefinitionUncheckedCreateWithoutTreatmentOverridesIn
   taxTreatment?: $Enums.PayrollTaxTreatment
   isActive?: boolean
   defaultAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutDefinitionInput
@@ -752,6 +779,7 @@ export type PayrollComponentDefinitionUpdateWithoutTreatmentOverridesInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollComponentDefinitionsNestedInput
@@ -769,6 +797,7 @@ export type PayrollComponentDefinitionUncheckedUpdateWithoutTreatmentOverridesIn
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutDefinitionNestedInput
@@ -784,6 +813,7 @@ export type PayrollComponentDefinitionCreateWithoutAssignmentsInput = {
   taxTreatment?: $Enums.PayrollTaxTreatment
   isActive?: boolean
   defaultAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutPayrollComponentDefinitionsInput
@@ -801,6 +831,7 @@ export type PayrollComponentDefinitionUncheckedCreateWithoutAssignmentsInput = {
   taxTreatment?: $Enums.PayrollTaxTreatment
   isActive?: boolean
   defaultAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   treatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutComponentDefinitionInput
@@ -832,6 +863,7 @@ export type PayrollComponentDefinitionUpdateWithoutAssignmentsInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPayrollComponentDefinitionsNestedInput
@@ -849,6 +881,7 @@ export type PayrollComponentDefinitionUncheckedUpdateWithoutAssignmentsInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   treatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutComponentDefinitionNestedInput
@@ -864,6 +897,7 @@ export type PayrollComponentDefinitionCreateManyOrganizationInput = {
   taxTreatment?: $Enums.PayrollTaxTreatment
   isActive?: boolean
   defaultAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -878,6 +912,7 @@ export type PayrollComponentDefinitionUpdateWithoutOrganizationInput = {
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutDefinitionNestedInput
@@ -894,6 +929,7 @@ export type PayrollComponentDefinitionUncheckedUpdateWithoutOrganizationInput = 
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutDefinitionNestedInput
@@ -910,6 +946,7 @@ export type PayrollComponentDefinitionUncheckedUpdateManyWithoutOrganizationInpu
   taxTreatment?: Prisma.EnumPayrollTaxTreatmentFieldUpdateOperationsInput | $Enums.PayrollTaxTreatment
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  requiresRegistryApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -965,6 +1002,7 @@ export type PayrollComponentDefinitionSelect<ExtArgs extends runtime.Types.Exten
   taxTreatment?: boolean
   isActive?: boolean
   defaultAmount?: boolean
+  requiresRegistryApproval?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -984,6 +1022,7 @@ export type PayrollComponentDefinitionSelectCreateManyAndReturn<ExtArgs extends 
   taxTreatment?: boolean
   isActive?: boolean
   defaultAmount?: boolean
+  requiresRegistryApproval?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1000,6 +1039,7 @@ export type PayrollComponentDefinitionSelectUpdateManyAndReturn<ExtArgs extends 
   taxTreatment?: boolean
   isActive?: boolean
   defaultAmount?: boolean
+  requiresRegistryApproval?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1016,11 +1056,12 @@ export type PayrollComponentDefinitionSelectScalar = {
   taxTreatment?: boolean
   isActive?: boolean
   defaultAmount?: boolean
+  requiresRegistryApproval?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PayrollComponentDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "kind" | "category" | "isTaxable" | "taxTreatment" | "isActive" | "defaultAmount" | "createdAt" | "updatedAt", ExtArgs["result"]["payrollComponentDefinition"]>
+export type PayrollComponentDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "kind" | "category" | "isTaxable" | "taxTreatment" | "isActive" | "defaultAmount" | "requiresRegistryApproval" | "createdAt" | "updatedAt", ExtArgs["result"]["payrollComponentDefinition"]>
 export type PayrollComponentDefinitionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   assignments?: boolean | Prisma.PayrollComponentDefinition$assignmentsArgs<ExtArgs>
@@ -1055,6 +1096,11 @@ export type $PayrollComponentDefinitionPayload<ExtArgs extends runtime.Types.Ext
     taxTreatment: $Enums.PayrollTaxTreatment
     isActive: boolean
     defaultAmount: runtime.Decimal | null
+    /**
+     * Paid lines need an approved Registry reference linked to the
+     * employee's recurring item (or to the pay run) before approval.
+     */
+    requiresRegistryApproval: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["payrollComponentDefinition"]>
@@ -1493,6 +1539,7 @@ export interface PayrollComponentDefinitionFieldRefs {
   readonly taxTreatment: Prisma.FieldRef<"PayrollComponentDefinition", 'PayrollTaxTreatment'>
   readonly isActive: Prisma.FieldRef<"PayrollComponentDefinition", 'Boolean'>
   readonly defaultAmount: Prisma.FieldRef<"PayrollComponentDefinition", 'Decimal'>
+  readonly requiresRegistryApproval: Prisma.FieldRef<"PayrollComponentDefinition", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"PayrollComponentDefinition", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PayrollComponentDefinition", 'DateTime'>
 }

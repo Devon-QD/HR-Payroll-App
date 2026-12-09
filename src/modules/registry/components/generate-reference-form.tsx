@@ -49,8 +49,12 @@ type FormProps = {
   businessUnits: Option[];
   /** ORGANISATION | DEPARTMENT | LOCATION | BRANCH, per type's current format. */
   scopeByTypeId: Record<string, string>;
+  /** Types whose format uses {PROJECT}. */
+  projectByTypeId?: Record<string, boolean>;
   initialTypeId: string | null;
   viewerDepartmentId: string | null;
+  /** Opened from a module page: the new reference is linked to this record. */
+  link?: { targetType: string; targetId: string; label: string; typeLabel: string; returnTo: string | null } | null;
 };
 
 /**
@@ -81,10 +85,13 @@ function GenerateRound({
   locations,
   businessUnits,
   scopeByTypeId,
+  projectByTypeId = {},
   initialTypeId,
   viewerDepartmentId,
+  link = null,
   onAnother,
 }: FormProps & { onAnother: (typeId: string) => void }) {
+  const [projectCode, setProjectCode] = useState("");
   const [locationId, setLocationId] = useState("");
   const [businessUnitId, setBusinessUnitId] = useState("");
   const [idempotencyKey] = useState(newKey);
@@ -102,14 +109,16 @@ function GenerateRound({
       const next = await previewReferenceAction(typeId, departmentId || null, {
         locationId: locationId || null,
         businessUnitId: businessUnitId || null,
+        projectCode: projectCode || null,
       });
       if (!cancelled) setPreview(next);
     });
     return () => {
       cancelled = true;
     };
-  }, [typeId, departmentId, locationId, businessUnitId, state.reference]);
+  }, [typeId, departmentId, locationId, businessUnitId, projectCode, state.reference]);
   const scope = scopeByTypeId[typeId] ?? "ORGANISATION";
+  const needsProject = scope === "PROJECT" || Boolean(projectByTypeId[typeId]);
   const preview = typeId ? loadedPreview : null;
 
   if (state.status === "issued" && state.reference && state.recordId) {
@@ -132,6 +141,11 @@ function GenerateRound({
             <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/registry/${state.recordId}`} />}>
               View record
             </Button>
+            {link?.returnTo ? (
+              <Button variant="outline" size="sm" nativeButton={false} render={<Link href={link.returnTo} />}>
+                Back to {link.label}
+              </Button>
+            ) : null}
             <Button
               variant="outline"
               size="sm"
@@ -172,6 +186,16 @@ function GenerateRound({
   return (
     <form onSubmit={submitKeepingValues(formAction)} className="space-y-5" noValidate>
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+      {link ? (
+        <>
+          <input type="hidden" name="linkTargetType" value={link.targetType} />
+          <input type="hidden" name="linkTargetId" value={link.targetId} />
+          {link.returnTo ? <input type="hidden" name="returnTo" value={link.returnTo} /> : null}
+          <p className="rounded-lg border bg-muted/30 px-3 py-2 text-sm" data-testid="generate-link-target">
+            The new reference will be linked to {link.typeLabel.toLowerCase()} <strong>{link.label}</strong>.
+          </p>
+        </>
+      ) : null}
       <CalmCard icon={FilePlus2} title="Reference">
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
           <div className="space-y-4">
@@ -260,6 +284,25 @@ function GenerateRound({
                   ))}
                 </select>
                 <span className={HINT}>Each branch has its own numbers for this type.</span>
+              </label>
+            ) : null}
+            {needsProject ? (
+              <label className={LABEL}>
+                Project code
+                <input
+                  name="projectCode"
+                  className={CONTROL}
+                  value={projectCode}
+                  onChange={(event) => setProjectCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20))}
+                  required
+                  autoComplete="off"
+                  placeholder="e.g. PRJ01"
+                  aria-invalid={Boolean(errors.projectCode)}
+                />
+                <span className={HINT}>
+                  {scope === "PROJECT" ? "Each project has its own numbers for this type. " : ""}Capital letters, digits and hyphens.
+                </span>
+                {errors.projectCode ? <span className={ERROR}>{errors.projectCode}</span> : null}
               </label>
             ) : null}
           </div>

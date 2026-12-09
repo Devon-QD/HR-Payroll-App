@@ -695,6 +695,7 @@ model Organization {
   registryRecords             RegistryRecord[]
   registryRecordActivities    RegistryRecordActivity[]
   registryRecordAttachments   RegistryRecordAttachment[]
+  registryLinks               RegistryLink[]
 
   leaveTypes            LeaveType[]
   leaveEntitlementRules LeaveEntitlementRule[]
@@ -4929,6 +4930,9 @@ model PayrollComponentDefinition {
   taxTreatment   PayrollTaxTreatment       @default(NON_TAXABLE)
   isActive       Boolean                   @default(true)
   defaultAmount  Decimal?                  @db.Decimal(14, 2)
+  /// Paid lines need an approved Registry reference linked to the
+  /// employee's recurring item (or to the pay run) before approval.
+  requiresRegistryApproval Boolean         @default(false)
   createdAt      DateTime                  @default(now())
   updatedAt      DateTime                  @updatedAt
 
@@ -7728,6 +7732,8 @@ model RegistryRecord {
   /// RESERVED references lapse (number retired, never reused) after this.
   reservedUntil      DateTime?
   supersededByRecordId String?
+  /// Project code for {PROJECT} numbering (e.g. an EdgeProjects code).
+  projectCode        String?
   legalHold          Boolean   @default(false)
   legalHoldReason    String?
   legalHoldAt        DateTime?
@@ -7767,6 +7773,7 @@ model RegistryRecord {
   issuance      NumberIssuance?
   activities    RegistryRecordActivity[]
   attachments   RegistryRecordAttachment[]
+  links         RegistryLink[]
   issuingAuthority RegistryDestination?   @relation("RegistryRecordIssuingAuthority", fields: [issuingAuthorityId], references: [id], onDelete: Restrict)
   location      Location?                @relation("RegistryRecordLocation", fields: [locationId], references: [id], onDelete: Restrict)
   businessUnit  BusinessUnit?            @relation("RegistryRecordBusinessUnit", fields: [businessUnitId], references: [id], onDelete: Restrict)
@@ -7784,6 +7791,34 @@ model RegistryRecord {
   @@index([organizationId, departmentId])
   @@index([organizationId, createdByUserId])
   @@map("registry_records")
+  @@schema("core")
+}
+
+/// A link from a reference to another record (an employee, contract,
+/// asset, department, pay run, recurring pay item or another reference).
+/// Removing a link keeps the row (removedAt) for the audit trail.
+model RegistryLink {
+  id              String    @id @default(cuid())
+  organizationId  String
+  recordId        String
+  /// REGISTRY_RECORD | EMPLOYEE | DEPARTMENT | ASSET | CONTRACT | PAY_RUN | PAYROLL_RECURRING_ITEM
+  targetType      String
+  targetId        String
+  /// RELATES_TO | AUTHORISES | RESPONDS_TO | IMPLEMENTS | REFERS_TO
+  relation        String    @default("RELATES_TO")
+  note            String?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+  removedAt       DateTime?
+  removedByUserId String?
+  removeReason    String?
+
+  organization Organization   @relation(fields: [organizationId], references: [id])
+  record       RegistryRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, targetType, targetId])
+  @@index([recordId])
+  @@map("registry_links")
   @@schema("core")
 }
 

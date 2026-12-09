@@ -20,6 +20,7 @@ export const NUMBERING_TOKENS = [
   "DIV",
   "LOC",
   "BRANCH",
+  "PROJECT",
   "YYYY",
   "YY",
   "FY",
@@ -39,6 +40,7 @@ export const TOKEN_LABELS: Record<NumberingToken, string> = {
   DIV: "Division code",
   LOC: "Location code",
   BRANCH: "Branch / business unit code",
+  PROJECT: "Project code",
   YYYY: "Calendar year (2026)",
   YY: "Two-digit year (26)",
   FY: "Financial year",
@@ -66,7 +68,7 @@ export const RESET_POLICY_LABELS: Record<ResetPolicy, string> = {
 export const FY_FORMATS = ["YYYY/YYYY", "YYYY-YYYY", "FYYYYY", "YY/YY"] as const;
 export type FyFormat = (typeof FY_FORMATS)[number];
 
-export const NUMBERING_SCOPES = ["ORGANISATION", "DEPARTMENT", "LOCATION", "BRANCH"] as const;
+export const NUMBERING_SCOPES = ["ORGANISATION", "DEPARTMENT", "LOCATION", "BRANCH", "PROJECT"] as const;
 export type NumberingScope = (typeof NUMBERING_SCOPES)[number];
 
 export const SCOPE_LABELS: Record<NumberingScope, string> = {
@@ -74,6 +76,7 @@ export const SCOPE_LABELS: Record<NumberingScope, string> = {
   DEPARTMENT: "A separate counter for each department",
   LOCATION: "A separate counter for each location",
   BRANCH: "A separate counter for each branch / business unit",
+  PROJECT: "A separate counter for each project",
 };
 
 /** The token a scoped counter needs so two scopes never render the same text. */
@@ -82,6 +85,7 @@ export const SCOPE_TOKEN: Record<NumberingScope, NumberingToken | null> = {
   DEPARTMENT: "DEPT",
   LOCATION: "LOC",
   BRANCH: "BRANCH",
+  PROJECT: "PROJECT",
 };
 
 export const MAX_PADDING = 12;
@@ -254,6 +258,11 @@ export function validateScheme(config: SchemeConfig): SchemeValidation {
       "Each location has its own counter, so the pattern needs {LOC}; otherwise two locations would issue the same reference.",
     );
   }
+  if (config.scope === "PROJECT" && !tokens.has("PROJECT")) {
+    errors.push(
+      "Each project has its own counter, so the pattern needs {PROJECT}; otherwise two projects would issue the same reference.",
+    );
+  }
   if (config.scope === "BRANCH" && !tokens.has("BRANCH")) {
     errors.push(
       "Each branch has its own counter, so the pattern needs {BRANCH}; otherwise two branches would issue the same reference.",
@@ -362,6 +371,7 @@ export type ScopeContext = {
   departmentId?: string | null;
   locationId?: string | null;
   businessUnitId?: string | null;
+  projectCode?: string | null;
 };
 
 /**
@@ -380,6 +390,9 @@ export function scopeKeyFor(scope: NumberingScope, context: string | null | unde
     case "BRANCH":
       if (!ctx.businessUnitId) throw new NumberingError("Choose the branch: this sequence numbers each branch separately.");
       return `BU:${ctx.businessUnitId}`;
+    case "PROJECT":
+      if (!ctx.projectCode) throw new NumberingError("Enter the project code: this sequence numbers each project separately.");
+      return `PRJ:${ctx.projectCode}`;
     default:
       return "ORG";
   }
@@ -403,6 +416,7 @@ export type RenderContext = {
   divisionCode?: string | null;
   locationCode?: string | null;
   branchCode?: string | null;
+  projectCode?: string | null;
 };
 
 export function padSequence(value: bigint | number, padding: number): string {
@@ -453,6 +467,8 @@ export function renderReference(
           return need("LOC", context.locationCode, "This reference includes the location code: choose a location that has a code.");
         case "BRANCH":
           return need("BRANCH", context.branchCode, "This reference includes the branch code: choose a branch that has a code.");
+        case "PROJECT":
+          return need("PROJECT", context.projectCode, "This reference includes the project code: enter the project code.");
         case "DD":
           return String(context.date.day).padStart(2, "0");
         case "YYYY":
@@ -521,7 +537,14 @@ export const SAMPLE_CONTEXT: Omit<RenderContext, "date"> = {
   divisionCode: "ADMIN",
   locationCode: "HQ",
   branchCode: "MAIN",
+  projectCode: "PRJ01",
 };
+
+/** Project codes: 1–20 capital letters, digits or hyphens. */
+export function normaliseProjectCode(value: unknown): string | null {
+  const code = typeof value === "string" ? value.trim().toUpperCase() : "";
+  return /^[A-Z0-9][A-Z0-9-]{0,19}$/.test(code) ? code : null;
+}
 
 export function coerceResetPolicy(value: unknown): ResetPolicy {
   return (RESET_POLICIES as readonly unknown[]).includes(value) ? (value as ResetPolicy) : "CONTINUOUS";
