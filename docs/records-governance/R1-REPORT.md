@@ -79,8 +79,19 @@ The migration was tested on a restored copy of the staging dump:
 | Issue a new number (skipping taken ones) | 11 |
 | Export 10,000 rows | 257 |
 
-- **Production build** through the host guard: _pending_.
-- **Staging e2e**: _pending_.
+- **Production build** through the host guard (`turhc-connect-app:rg-r1`): ok in 161 s, no OOM kills. pm-tu-app was paused only during each build, with the owner's OK.
+- **Staging** was refreshed from today's production backup (anonymised). The R1 migration applied cleanly to a fresh copy of production data.
+- **Registry e2e on staging**: 15/15 passed (`staging-registry.spec.ts` 9, new `staging-registry-r1.spec.ts` 6).
+  - The first R1 run found a real bug: the settings list called an external type "Not in use". It was fixed, rebuilt and re-run green.
+  - Screenshots are in `~/hr-baselines/20261209T144722Z/registry-r1-*.png`.
+- **Full staging regression** (default suite): 143 passed, 15 failed, 14 not run.
+  - All 15 failures are outside the Registry and follow from `staging-mfa-switch` turning site-wide two-step verification back on. After that, the staging admin, who has no authenticator, sees "Page not found" on admin pages.
+  - The same specs fail the same way on the released **v0.75.0** image with today's data (control run), so this is not caused by R1.
+
+## Known minor points
+
+- On the record page, the title column gets narrow when all eight lifecycle buttons show. This is cosmetic.
+- Released and lapsed reservations share one status. Its label is now "Reservation not used"; this label change is in the next image.
 
 ## Partially delivered in R1
 

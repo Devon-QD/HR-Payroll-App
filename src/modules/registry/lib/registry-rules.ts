@@ -67,7 +67,7 @@ export type IssuanceStatus = (typeof ISSUANCE_STATUSES)[number];
 export const ISSUANCE_STATUS_LABELS: Record<IssuanceStatus, string> = {
   DRAFT: "Draft",
   RESERVED: "Reserved",
-  LAPSED: "Reservation lapsed",
+  LAPSED: "Reservation not used",
   ISSUED: "Issued",
   REGISTERED: "Registered",
   CANCELLED: "Cancelled",
