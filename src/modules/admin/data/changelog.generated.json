@@ -1,5 +1,62 @@
 [
   {
+    "version": "v0.84.0",
+    "title": "Several emergency contacts per person; Roles page link fixed",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Several emergency contacts per person"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "An employee can now have up to **5 emergency contacts**, listed in the order to call them. The first is the **primary contact**.",
+                "children": []
+              },
+              {
+                "text": "On the employee form (People → employee → Edit) and in **My Profile → Edit contact details**, each contact has its own row: name, relationship and phone. Use **Add another contact** to add one, **Remove** to take one off, and **Make primary** / **Move up** to change the order.",
+                "children": []
+              },
+              {
+                "text": "Each contact needs a name or a phone number. Empty rows are ignored.",
+                "children": []
+              },
+              {
+                "text": "The employee's profile, the manager's **Team** page and the personal data export now list every contact. The same people as before can see them: HR, the employee and their direct manager.",
+                "children": []
+              },
+              {
+                "text": "Everyone's existing emergency contact carries over as their primary contact.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Users and Roles"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The address `/administration/access/roles` (used by **Open the Roles page** in Settings → Registry and by the Roles breadcrumb) showed \"page not found\". It now opens the **Roles** tab of Users and Roles. `/administration/access/users` opens the Users tab.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": false
+  },
+  {
     "version": "v0.83.0",
     "title": "Registry integration API",
     "sections": [
