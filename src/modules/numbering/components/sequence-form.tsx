@@ -15,6 +15,7 @@ import {
 } from "@/src/modules/numbering/actions/numbering-actions";
 import {
   FY_FORMATS,
+  NUMBERING_SCOPES,
   NUMBERING_TOKENS,
   RESET_POLICIES,
   RESET_POLICY_LABELS,
@@ -231,7 +232,7 @@ export function SequenceForm({
             <label className={LABEL}>
               Numbering scope
               <select name="scope" className={CONTROL} value={config.scope} onChange={(event) => set("scope", event.target.value as NumberingScope)}>
-                {(["ORGANISATION", "DEPARTMENT"] as const).map((scope) => (
+                {NUMBERING_SCOPES.map((scope) => (
                   <option key={scope} value={scope}>
                     {SCOPE_LABELS[scope]}
                   </option>
