@@ -148,7 +148,7 @@ export async function getRegistryOverview(organizationId: string, timeZone: stri
     prisma.registryReferenceType.findMany({
       where: { organizationId },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: { id: true, name: true, code: true, isActive: true, sequenceId: true, _count: { select: { records: true } } },
+      select: { id: true, name: true, code: true, isActive: true, sequenceId: true, issuerMode: true, _count: { select: { records: true } } },
     }),
     prisma.role.findMany({
       where: {

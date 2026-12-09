@@ -52,7 +52,9 @@ function Step({ number, done, title, intro, children }: { number: number; done: 
 export default async function RegistrySettingsPage() {
   const viewer = await requireRegistrySettingsViewer();
   const overview = await getRegistryOverview(viewer.organizationId, viewer.timeZone);
-  const ready = overview.types.filter((type) => type.isActive && type.next);
+  // External types need no numbering: they are ready once switched on.
+  const usable = (type: (typeof overview.types)[number]) => type.isActive && (type.issuerMode === "EXTERNAL" || Boolean(type.next));
+  const ready = overview.types.filter(usable);
   const issuers = overview.roles.filter((role) => role.issues && !role.isSystemAdministrator);
   const name = viewer.settings.displayName;
 
@@ -78,18 +80,20 @@ export default async function RegistrySettingsPage() {
                       {type.name} <span className="font-mono text-xs text-muted-foreground">{type.code}</span>
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {type.next ? (
+                      {type.issuerMode === "EXTERNAL" ? (
+                        "Numbers issued by another authority; registered, not generated"
+                      ) : type.next ? (
                         <>
                           Next: <span className="font-mono text-foreground">{type.next}</span> · {type.format}
                         </>
                       ) : (
                         "Choose how its numbers look"
                       )}
-                      {type._count.records > 0 ? ` · ${type._count.records} issued` : ""}
+                      {type._count.records > 0 ? ` · ${type._count.records} ${type.issuerMode === "EXTERNAL" ? "registered" : "issued"}` : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    {type.isActive && type.next ? <Badge variant="info">In use</Badge> : <Badge variant="outline">Not in use</Badge>}
+                    {usable(type) ? <Badge variant="info">In use</Badge> : <Badge variant="outline">Not in use</Badge>}
                     {viewer.canManage ? (
                       <Button size="sm" variant="outline" nativeButton={false} render={<Link href={`/settings/registry/types/${type.id}`} />}>
                         Edit
