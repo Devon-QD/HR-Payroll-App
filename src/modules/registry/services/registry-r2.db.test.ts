@@ -50,7 +50,7 @@ describe.skipIf(!url)("Records & Governance R2 (database)", () => {
       organizationId,
       departmentId: null,
       timeZone: TZ,
-      settings: { enabled: true, displayName: "Registry" },
+      settings: { enabled: true, displayName: "Registry", off: [] },
       canGenerate: true,
       canViewDepartment: false,
       canViewAll: true,

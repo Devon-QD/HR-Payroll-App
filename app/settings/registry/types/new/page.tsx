@@ -6,7 +6,7 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { TypeSetupForm } from "@/src/modules/registry/components/type-setup-form";
 import { getTypeSetup } from "@/src/modules/registry/data/get-registry-config";
 import { requireRegistrySettingsViewer } from "@/src/modules/registry/data/registry-access";
-import { REFERENCE_TYPE_TEMPLATES } from "@/src/modules/registry/lib/registry-rules";
+import { RECORD_KINDS, REFERENCE_TYPE_TEMPLATES, kindOn } from "@/src/modules/registry/lib/registry-rules";
 
 export const metadata: Metadata = { title: "Add a reference type" };
 export const dynamic = "force-dynamic";
@@ -28,7 +28,7 @@ export default async function NewReferenceTypePage({ searchParams }: { searchPar
           </span>
         ))}
       </p>
-      <TypeSetupForm key={template ?? "blank"} {...setup} timeZone={viewer.timeZone} />
+      <TypeSetupForm key={template ?? "blank"} {...setup} timeZone={viewer.timeZone} offKinds={RECORD_KINDS.filter((kind) => !kindOn(viewer.settings, kind))} />
     </PageShell>
   );
 }

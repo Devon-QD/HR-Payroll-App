@@ -11,7 +11,7 @@ import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-ta
 import { formatDisplayDate } from "@/src/lib/format";
 import { prisma } from "@/lib/prisma";
 import { ownerNames } from "@/src/modules/registry/data/governance-view";
-import { requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { requireCapability, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { listCorrespondence, type CorrespondenceView } from "@/src/modules/registry/services/registry-governance";
 
 export const metadata: Metadata = { title: "Correspondence" };
@@ -28,6 +28,7 @@ const VIEWS: { id: CorrespondenceView; label: string }[] = [
 
 export default async function CorrespondencePage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string }> }) {
   const [viewer, params] = await Promise.all([requireRegistryViewer(), searchParams]);
+  requireCapability(viewer, "correspondence");
   const view = VIEWS.some((row) => row.id === params.view) ? (params.view as CorrespondenceView) : "all";
   const q = (params.q ?? "").slice(0, 80);
   const [rows, types] = await Promise.all([

@@ -13,7 +13,7 @@ import {
   schemeConfigFromRow,
   type SchemeConfig,
 } from "@/src/modules/numbering/lib/numbering-format";
-import { simpleFormatToConfig, type SimpleFormat } from "@/src/modules/numbering/lib/simple-format";
+import { defaultSimpleFormat, simpleFormatToConfig, type SimpleFormat } from "@/src/modules/numbering/lib/simple-format";
 import {
   checkSchemeForPublish,
   setNextNumber,
@@ -22,6 +22,7 @@ import {
 } from "@/src/modules/numbering/services/numbering-admin-service";
 import { findEffectiveVersion } from "@/src/modules/numbering/services/numbering-service";
 import type { Confidentiality, TrackingMode } from "@/src/modules/registry/lib/registry-rules";
+import { libraryType } from "@/src/modules/registry/lib/type-library";
 
 /**
  * One-step set-up of a reference type and its numbering. The administrator
@@ -378,4 +379,62 @@ export async function setupReferenceType(
     formatChanged: Boolean(newVersion),
     nextReference: saved.sequenceId ? await nextReferenceFor(actor, saved.sequenceId, input.code) : null,
   };
+}
+
+export type LibraryInstallResult = { added: string[]; skipped: string[] };
+
+/**
+ * Adds library types (Settings → Registry → Type library), each switched off
+ * with its own numbering ready (CODE/YYYY/001), or registered-only for types
+ * whose numbers come from outside. Types whose short code is already used are
+ * left exactly as they are.
+ */
+export async function installLibraryTypes(
+  actor: NumberingActor,
+  codes: readonly string[],
+  audit: Partial<AuditRequestMetadata>,
+): Promise<LibraryInstallResult> {
+  const wanted = [...new Set(codes)].map((code) => libraryType(code)).filter((row) => row !== undefined);
+  const existing = await prisma.registryReferenceType.findMany({
+    where: { organizationId: actor.organizationId, code: { in: wanted.map((row) => row.code) } },
+    select: { code: true },
+  });
+  const taken = new Set(existing.map((row) => row.code));
+  const added: string[] = [];
+  const skipped: string[] = [];
+  for (const row of wanted) {
+    if (taken.has(row.code)) {
+      skipped.push(row.code);
+      continue;
+    }
+    try {
+      await setupReferenceType(
+        actor,
+        {
+          typeId: null,
+          name: row.name,
+          code: row.code,
+          description: row.description,
+          numbering: { mode: "own", format: defaultSimpleFormat(row.code), lastIssued: null, confirmChange: false },
+          trackingMode: row.trackingMode,
+          recordKind: row.recordKind,
+          issuerMode: row.external ? "EXTERNAL" : "INTERNAL",
+          descriptionRequired: true,
+          defaultConfidentiality: row.confidentiality,
+          defaultDestinationId: null,
+          defaultCategoryId: null,
+          issuingDepartmentIds: [],
+          isActive: false,
+          sortOrder: 0,
+        },
+        audit,
+      );
+      added.push(row.code);
+    } catch (error) {
+      // Added meanwhile by someone else: leave theirs alone.
+      if (error instanceof TypeSetupError && error.field === "code") skipped.push(row.code);
+      else throw error;
+    }
+  }
+  return { added, skipped };
 }

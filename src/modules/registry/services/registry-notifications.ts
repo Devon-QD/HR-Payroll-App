@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import { REGISTRY_SETTING_CODE, capabilityOn, parseRegistrySettings, type RegistryCapability } from "@/src/modules/registry/lib/registry-rules";
 import { todayUtc } from "@/src/modules/registry/services/registry-governance";
 import { REGISTRY_MODULE_KEY } from "@/src/modules/registry/services/registry-service";
 
@@ -85,6 +86,24 @@ export async function notifyLegalHoldChange(recordId: string, hold: boolean, byU
 }
 
 const DAY_MS = 86_400_000;
+
+/** Organisations (of those given) whose Registry is on with this capability on. */
+async function organisationsWith(organizationIds: string[], capability: RegistryCapability): Promise<Set<string>> {
+  const unique = [...new Set(organizationIds)];
+  if (unique.length === 0) return new Set();
+  const rows = await prisma.domainSetting.findMany({
+    where: { organizationId: { in: unique }, settingCode: REGISTRY_SETTING_CODE, status: "ACTIVE" },
+    select: { organizationId: true, value: true },
+  });
+  return new Set(
+    rows
+      .filter((row) => {
+        const settings = parseRegistrySettings(row.value);
+        return settings.enabled && capabilityOn(settings, capability);
+      })
+      .map((row) => row.organizationId),
+  );
+}
 /** Days before an action or reply is due that the owner is first reminded. */
 export const DUE_SOON_DAYS = 2;
 /** Days between repeat reminders for an overdue action. */
@@ -111,11 +130,13 @@ export async function notifyDueActions(now: Date = new Date()): Promise<{ remind
       OR: [{ lastReminderOn: null }, { lastReminderOn: { lt: repeatBefore } }],
       record: { deletedAt: null },
     },
-    select: { id: true, title: true, dueDate: true, ownerUserId: true, record: { select: { id: true, referenceNumber: true } } },
+    select: { id: true, organizationId: true, title: true, dueDate: true, ownerUserId: true, record: { select: { id: true, referenceNumber: true } } },
     take: 500,
   });
+  const live = await organisationsWith(due.map((row) => row.organizationId), "actions");
   let reminded = 0;
   for (const action of due) {
+    if (!live.has(action.organizationId)) continue;
     const userId = await activeUser(action.ownerUserId);
     if (userId && action.dueDate) {
       const overdue = action.dueDate < today;
@@ -153,6 +174,7 @@ export async function notifyRepliesDue(now: Date = new Date()): Promise<{ remind
     where: { responseRequired: true, respondedAt: null, responseDueDate: { lte: horizon }, record: { deletedAt: null } },
     select: {
       recordId: true,
+      organizationId: true,
       responseDueDate: true,
       assignedToUserId: true,
       counterpartName: true,
@@ -166,8 +188,10 @@ export async function notifyRepliesDue(now: Date = new Date()): Promise<{ remind
     select: { relatedType: true, relatedId: true },
   });
   const done = new Set(sent.map((row) => `${row.relatedType}:${row.relatedId}`));
+  const live = await organisationsWith(rows.map((row) => row.organizationId), "correspondence");
   let reminded = 0;
   for (const row of rows) {
+    if (!live.has(row.organizationId)) continue;
     if (!row.responseDueDate) continue;
     const overdue = row.responseDueDate < today;
     const kind = overdue ? REPLY_OVERDUE : REPLY_SOON;

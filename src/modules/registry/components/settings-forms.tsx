@@ -19,7 +19,7 @@ import {
 import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 import { AREA, CONTROL, HINT, LABEL, useToastAction } from "@/src/modules/registry/components/ui";
 import { NORMALIZATION_LABELS, NORMALIZATION_RULES } from "@/src/modules/numbering/lib/reference-normalize";
-import { AUTHORITY_KINDS, AUTHORITY_KIND_LABELS } from "@/src/modules/registry/lib/registry-rules";
+import { AUTHORITY_KINDS, AUTHORITY_KIND_LABELS, REGISTRY_CAPABILITIES, REGISTRY_CAPABILITY_LABELS } from "@/src/modules/registry/lib/registry-rules";
 
 const IDLE: ConfigState = { status: "idle", message: "" };
 
@@ -31,7 +31,7 @@ function ErrorLine({ state }: { state: ConfigState }) {
   ) : null;
 }
 
-export function RegistrySettingsForm({ enabled, displayName }: { enabled: boolean; displayName: string }) {
+export function RegistrySettingsForm({ enabled, displayName, off = [] }: { enabled: boolean; displayName: string; off?: readonly string[] }) {
   const [state, action, pending] = useToastAction(saveRegistrySettingsAction, IDLE);
   return (
     <form onSubmit={submitKeepingValues(action)} className="space-y-4">
@@ -50,6 +50,22 @@ export function RegistrySettingsForm({ enabled, displayName }: { enabled: boolea
         <Input name="displayName" defaultValue={displayName} maxLength={40} className="mt-1.5" placeholder="e.g. Administrative Registry" />
         <span className={HINT}>For example “Administrative Registry” or “Correspondence Register”.</span>
       </label>
+      <fieldset className="space-y-2" data-testid="registry-capabilities">
+        <legend className={LABEL}>What your organisation uses</legend>
+        <p className={HINT}>Switch off what you do not need: it leaves the menus, pages and reference type choices. Nothing recorded is lost, and switching it back on shows it again.</p>
+        <input type="hidden" name="capabilitiesShown" value="1" />
+        <div className="grid gap-2 sm:grid-cols-2">
+          {REGISTRY_CAPABILITIES.map((key) => (
+            <label key={key} className="flex items-start gap-2 rounded-lg border p-3 text-sm">
+              <input type="checkbox" name={`capability_${key}`} defaultChecked={!off.includes(key)} className="mt-1" />
+              <span>
+                <span className="font-medium">{REGISTRY_CAPABILITY_LABELS[key].label}</span>
+                <span className={HINT}>{REGISTRY_CAPABILITY_LABELS[key].hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <ErrorLine state={state} />
       <Button type="submit" disabled={pending}>
         <Save />

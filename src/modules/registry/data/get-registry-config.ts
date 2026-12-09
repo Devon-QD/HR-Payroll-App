@@ -8,7 +8,7 @@ import {
 import { defaultSimpleFormat, describeFormat, simpleFormatFromConfig } from "@/src/modules/numbering/lib/simple-format";
 import { findEffectiveVersion } from "@/src/modules/numbering/services/numbering-service";
 import type { TypeNumberingValues, TypeSetupValues } from "@/src/modules/registry/components/type-setup-form";
-import { REFERENCE_TYPE_TEMPLATES } from "@/src/modules/registry/lib/registry-rules";
+import { libraryType } from "@/src/modules/registry/lib/type-library";
 
 /** Option lists for the reference type form. */
 export async function getTypeFormOptions(organizationId: string) {
@@ -47,7 +47,7 @@ export async function getTypeSetup(organizationId: string, typeId: string | null
     }),
   ]);
   if (typeId && !type) return null;
-  const preset = !type && template ? REFERENCE_TYPE_TEMPLATES.find((row) => row.code === template) : undefined;
+  const preset = !type && template ? libraryType(template) : undefined;
 
   const values: TypeSetupValues = {
     id: type?.id ?? "",
@@ -56,9 +56,9 @@ export async function getTypeSetup(organizationId: string, typeId: string | null
     description: type?.description ?? preset?.description ?? "",
     trackingMode: type?.trackingMode ?? preset?.trackingMode ?? "NUMBERING_ONLY",
     recordKind: type?.recordKind ?? preset?.recordKind ?? "GENERAL",
-    issuerMode: type?.issuerMode ?? "INTERNAL",
+    issuerMode: type?.issuerMode ?? (preset?.external ? "EXTERNAL" : "INTERNAL"),
     descriptionRequired: type?.descriptionRequired ?? true,
-    defaultConfidentiality: type?.defaultConfidentiality ?? "NORMAL",
+    defaultConfidentiality: type?.defaultConfidentiality ?? preset?.confidentiality ?? "NORMAL",
     defaultDestinationId: type?.defaultDestinationId ?? "",
     defaultCategoryId: type?.defaultCategoryId ?? "",
     issuingDepartmentIds: type?.issuingDepartmentIds ?? [],

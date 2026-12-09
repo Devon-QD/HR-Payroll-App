@@ -4,24 +4,44 @@
 
 export const REGISTRY_SETTING_CODE = "registry.settings";
 
+/** Optional parts of the Registry an organisation can switch off (R4). */
+export const REGISTRY_CAPABILITIES = ["correspondence", "meetings", "actions", "requisitions", "reports"] as const;
+export type RegistryCapability = (typeof REGISTRY_CAPABILITIES)[number];
+export const REGISTRY_CAPABILITY_LABELS: Record<RegistryCapability, { label: string; hint: string }> = {
+  correspondence: { label: "Correspondence register", hint: "Letters in and out, replies due and overdue." },
+  meetings: { label: "Meetings, submissions and decisions", hint: "Board and committee meetings with the decisions taken." },
+  actions: { label: "Action tracker", hint: "Follow-ups on references with owners, due dates and reminders." },
+  requisitions: { label: "Requisitions", hint: "Requests with lines and an approval route." },
+  reports: { label: "Reports", hint: "Figures for a period, with CSV download." },
+};
+
 export type RegistrySettings = {
   enabled: boolean;
   /** What the organisation calls the workspace ("Registry", "Note Register"…). */
   displayName: string;
+  /** Capabilities switched off (everything else is on). */
+  off: RegistryCapability[];
 };
 
 export const DEFAULT_REGISTRY_SETTINGS: RegistrySettings = {
   enabled: false,
   displayName: "Registry",
+  off: [],
 };
 
 export function parseRegistrySettings(value: unknown): RegistrySettings {
   const raw = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
   const name = typeof raw.displayName === "string" ? raw.displayName.trim().slice(0, 40) : "";
+  const off = Array.isArray(raw.off) ? REGISTRY_CAPABILITIES.filter((key) => raw.off && (raw.off as unknown[]).includes(key)) : [];
   return {
     enabled: raw.enabled === true,
     displayName: name || DEFAULT_REGISTRY_SETTINGS.displayName,
+    off,
   };
+}
+
+export function capabilityOn(settings: { off?: readonly string[] }, capability: RegistryCapability): boolean {
+  return !(settings.off ?? []).includes(capability);
 }
 
 export const TRACKING_MODES = ["NUMBERING_ONLY", "TRACKING", "WORKFLOW"] as const;
@@ -583,6 +603,21 @@ export const APPROVAL_STEP_STATUS_LABELS: Record<string, string> = {
 };
 export const REQUISITION_MAX_LINES = 50;
 export const coerceRecordKind = (value: unknown): RecordKind => pick(RECORD_KINDS, value, "GENERAL");
+
+/** The capability a record kind belongs to (General belongs to none and is always on). */
+export const KIND_CAPABILITY: Record<RecordKind, RegistryCapability | null> = {
+  GENERAL: null,
+  CORRESPONDENCE: "correspondence",
+  MEETING: "meetings",
+  DECISION: "meetings",
+  SUBMISSION: "meetings",
+  REQUISITION: "requisitions",
+};
+
+export function kindOn(settings: { off?: readonly string[] }, kind: unknown): boolean {
+  const capability = KIND_CAPABILITY[coerceRecordKind(kind)];
+  return capability === null || capabilityOn(settings, capability);
+}
 
 export const CORRESPONDENCE_DIRECTIONS = ["INCOMING", "OUTGOING", "INTERNAL"] as const;
 export type CorrespondenceDirection = (typeof CORRESPONDENCE_DIRECTIONS)[number];

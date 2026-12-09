@@ -37,7 +37,8 @@ export type ApplicationChrome = {
   /** "Staging" etc. from APP_ENVIRONMENT; null in production (no badge). */
   environmentLabel: string | null;
   /** Registry workspace: on/off and the organisation's name for it. */
-  registry: { enabled: boolean; label: string };
+  /** `off`: Registry capabilities switched off (R4). */
+  registry: { enabled: boolean; label: string; off?: string[] };
 };
 
 const organizationIdentitySelect = {
@@ -72,7 +73,7 @@ async function loadRegistryChrome(organizationId: string): Promise<ApplicationCh
     select: { value: true, status: true },
   });
   const settings = row && row.status === "ACTIVE" ? parseRegistrySettings(row.value) : DEFAULT_REGISTRY_SETTINGS;
-  return { enabled: settings.enabled, label: settings.displayName };
+  return { enabled: settings.enabled, label: settings.displayName, off: settings.off };
 }
 
 const REGISTRY_OFF: ApplicationChrome["registry"] = {

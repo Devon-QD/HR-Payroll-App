@@ -13,6 +13,7 @@ import {
   type RegistryViewer,
 } from "@/src/modules/registry/data/registry-access";
 import {
+  capabilityOn,
   ACTION_STATUS_LABELS,
   CORRESPONDENCE_DIRECTION_LABELS,
   LIVE_ACTION_STATUSES,
@@ -359,6 +360,7 @@ async function assertDepartment(tx: Tx, organizationId: string, id: string | nul
 }
 
 export async function addAction(viewer: RegistryViewer, recordId: string, input: ActionInput, meta: Meta): Promise<string> {
+  if (!capabilityOn(viewer.settings, "actions")) throw new RegistryError("The action tracker is switched off in Settings → Registry.");
   return prisma.$transaction(async (tx) => {
     const record = await loadEditable(tx, viewer, recordId);
     if (record.deletedAt) throw new RegistryError("The reference is in the recycle bin.");

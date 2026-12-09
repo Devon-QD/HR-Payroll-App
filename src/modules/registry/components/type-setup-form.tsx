@@ -143,6 +143,7 @@ export function TypeSetupForm({
   categories,
   departments,
   timeZone,
+  offKinds = [],
 }: {
   values: TypeSetupValues;
   numbering: TypeNumberingValues;
@@ -152,6 +153,8 @@ export function TypeSetupForm({
   categories: Option[];
   departments: Option[];
   timeZone: string;
+  /** Kinds whose capability is switched off in Settings → Registry. */
+  offKinds?: readonly string[];
 }) {
   const router = useRouter();
   const [state, action, pending] = useToastAction(setupReferenceTypeAction, IDLE, (result) => {
@@ -238,7 +241,7 @@ export function TypeSetupForm({
               onChange={(event) => setRecordKind(coerceRecordKind(event.target.value))}
               className={`${CONTROL} max-w-md`}
             >
-              {RECORD_KINDS.map((kind) => (
+              {RECORD_KINDS.filter((kind) => kind === recordKind || !offKinds.includes(kind)).map((kind) => (
                 <option key={kind} value={kind}>
                   {RECORD_KIND_LABELS[kind].label}
                 </option>

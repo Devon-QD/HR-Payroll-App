@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getRegistryViewer, hasWorkspaceAccess } from "@/src/modules/registry/data/registry-access";
+import { capabilityOn } from "@/src/modules/registry/lib/registry-rules";
 import { buildReport, reportPeriod } from "@/src/modules/registry/data/report-view";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ function cell(value: unknown): string {
 /** CSV of the Registry report for a period. Audited. */
 export async function GET(request: Request) {
   const viewer = await getRegistryViewer();
-  if (!viewer || !viewer.settings.enabled || !hasWorkspaceAccess(viewer) || !viewer.canExport) {
+  if (!viewer || !viewer.settings.enabled || !hasWorkspaceAccess(viewer) || !viewer.canExport || !capabilityOn(viewer.settings, "reports")) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
   const params = Object.fromEntries(new URL(request.url).searchParams.entries());

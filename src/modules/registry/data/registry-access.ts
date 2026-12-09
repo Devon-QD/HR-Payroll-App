@@ -8,6 +8,8 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import {
   DEFAULT_REGISTRY_SETTINGS,
   REGISTRY_SETTING_CODE,
+  capabilityOn,
+  type RegistryCapability,
   parseRegistrySettings,
   type LinkTargetType,
   type RegistrySettings,
@@ -133,6 +135,11 @@ export async function requireRegistryViewer(): Promise<RegistryViewer> {
   if (!viewer) redirect("/login");
   if (!viewer.settings.enabled || !hasWorkspaceAccess(viewer)) notFound();
   return viewer;
+}
+
+/** Page guard for an optional part of the Registry: a 404 while it is switched off. */
+export function requireCapability(viewer: RegistryViewer, capability: RegistryCapability): void {
+  if (!capabilityOn(viewer.settings, capability)) notFound();
 }
 
 /** Page guard for Settings → Registry & Numbering (works while switched off). */

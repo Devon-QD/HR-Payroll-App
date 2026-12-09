@@ -5,6 +5,7 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { TypeSetupForm } from "@/src/modules/registry/components/type-setup-form";
 import { getTypeSetup } from "@/src/modules/registry/data/get-registry-config";
+import { RECORD_KINDS, kindOn } from "@/src/modules/registry/lib/registry-rules";
 import { requireRegistrySettingsViewer } from "@/src/modules/registry/data/registry-access";
 
 export const metadata: Metadata = { title: "Reference type" };
@@ -17,7 +18,7 @@ export default async function ReferenceTypePage({ params }: { params: Promise<{ 
   return (
     <PageShell size="lg">
       <PageHeader title={setup.values.name} description="References already issued keep their numbers, whatever you change here." />
-      <TypeSetupForm {...setup} timeZone={viewer.timeZone} />
+      <TypeSetupForm {...setup} timeZone={viewer.timeZone} offKinds={RECORD_KINDS.filter((kind) => !kindOn(viewer.settings, kind))} />
     </PageShell>
   );
 }

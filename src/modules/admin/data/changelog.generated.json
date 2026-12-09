@@ -1,5 +1,78 @@
 [
   {
+    "version": "v0.80.0",
+    "title": "Registry: choose what you use, and a library of reference types",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Choose what your organisation uses** (Settings → Registry)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Five optional parts can each be switched off: the correspondence register; meetings, submissions and decisions; the action tracker; requisitions; and reports.",
+                "children": []
+              },
+              {
+                "text": "A part that is switched off leaves the menu, and its page shows \"Page not found\". Its reference kinds are no longer offered when setting up a type, and references of that kind are issued and shown as General. Its reminders stop.",
+                "children": []
+              },
+              {
+                "text": "Nothing recorded is lost. Switching a part back on shows everything again.",
+                "children": []
+              },
+              {
+                "text": "Requisitions already waiting for approval can still be decided while requisitions are switched off, but no new ones can be submitted.",
+                "children": []
+              },
+              {
+                "text": "Everything is on by default, so nothing changes until an administrator switches something off.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Reference type library and starter profiles** (Settings → Registry → Type library and profiles)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A library of about 100 ready-made reference types in nine groups: government, corporate governance, procurement, human resources, finance and payroll, assets, administration, projects, and other.",
+                "children": []
+              },
+              {
+                "text": "Seven starter profiles: Government or public sector, Special-purpose company, Corporate organisation, Small or medium business, Construction or engineering, NGO or nonprofit, and Custom (empty). Choosing a profile shows exactly which types it adds.",
+                "children": []
+              },
+              {
+                "text": "Types can also be ticked one by one, or opened in the set-up form to change them before adding.",
+                "children": []
+              },
+              {
+                "text": "Everything added arrives **switched off**, with its own numbering ready (for example VO/2026/001), so staff see nothing until an administrator reviews it and switches it on. Types whose numbers come from outside (Executive Council and Cabinet minutes, ministerial approvals, supplier invoices) are added as registered-only. HR and legal types default to Confidential.",
+                "children": []
+              },
+              {
+                "text": "Types the organisation already has with the same short code are left exactly as they are.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-09",
+    "live": true
+  },
+  {
     "version": "v0.79.0",
     "title": "Registry: requisitions with an approval route",
     "sections": [

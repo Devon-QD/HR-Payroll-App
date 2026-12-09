@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Check, FolderInput, Hash, Landmark, Plus } from "lucide-react";
+import { Check, FolderInput, Hash, Landmark, Library, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -110,6 +110,10 @@ export default async function RegistrySettingsPage() {
                 <Plus />
                 Add a reference type
               </Button>
+              <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/settings/registry/library" />}>
+                <Library />
+                Type library and profiles
+              </Button>
               {overview.types.length === 0 ? (
                 <span className="text-sm text-muted-foreground">
                   or start from:{" "}
@@ -161,7 +165,7 @@ export default async function RegistrySettingsPage() {
           intro="Until then nobody sees the Registry. Switching it off later hides it again; nothing issued is lost."
         >
           {viewer.canManage ? (
-            <RegistrySettingsForm enabled={viewer.settings.enabled} displayName={viewer.settings.displayName} />
+            <RegistrySettingsForm enabled={viewer.settings.enabled} displayName={viewer.settings.displayName} off={viewer.settings.off} />
           ) : (
             <p className="text-sm">{viewer.settings.enabled ? "On." : "Off."}</p>
           )}

@@ -98,6 +98,8 @@ export type ShellNavItem = {
   badge?: NavBadge;
   /** Organisation feature that must be on. */
   feature?: "messages" | "registry";
+  /** Registry capability that must be on (Settings → Registry). */
+  registryCapability?: string;
   /** Not offered to Board members (payroll-only). */
   hideForBoard?: boolean;
   /** Shown in the launcher / palette as a secondary line. */
@@ -117,7 +119,7 @@ export type ShellNavViewer = {
   isSystemAdmin: boolean;
   workforceCategory: string | null | undefined;
   /** Registry switched on for the organisation, and its own name for it. */
-  registry: { enabled: boolean; label: string };
+  registry: { enabled: boolean; label: string; off?: readonly string[] };
   /** Direct messages on (the nav counts endpoint returns a number). */
   messagesEnabled: boolean;
   /** Server-computed, request-scoped facts the client cannot derive. */
@@ -756,11 +758,11 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         id: "registry-governance",
         label: "Governance",
         items: [
-          { id: "registry-correspondence", label: "Correspondence", href: "/registry/correspondence", icon: Mail, anyOf: REGISTRY_VIEW, feature: "registry" },
-          { id: "registry-meetings", label: "Meetings", href: "/registry/meetings", icon: CalendarDays, anyOf: REGISTRY_VIEW, feature: "registry" },
-          { id: "registry-approvals", label: "Requisitions", href: "/registry/approvals", icon: ClipboardList, anyOf: REGISTRY_VIEW, feature: "registry" },
-          { id: "registry-actions", label: "Actions", href: "/registry/actions", icon: ListChecks, anyOf: REGISTRY_VIEW, feature: "registry" },
-          { id: "registry-reports", label: "Reports", href: "/registry/reports", icon: BarChart3, anyOf: REGISTRY_VIEW, feature: "registry" },
+          { id: "registry-correspondence", label: "Correspondence", href: "/registry/correspondence", icon: Mail, anyOf: REGISTRY_VIEW, feature: "registry", registryCapability: "correspondence" },
+          { id: "registry-meetings", label: "Meetings", href: "/registry/meetings", icon: CalendarDays, anyOf: REGISTRY_VIEW, feature: "registry", registryCapability: "meetings" },
+          { id: "registry-approvals", label: "Requisitions", href: "/registry/approvals", icon: ClipboardList, anyOf: REGISTRY_VIEW, feature: "registry", registryCapability: "requisitions" },
+          { id: "registry-actions", label: "Actions", href: "/registry/actions", icon: ListChecks, anyOf: REGISTRY_VIEW, feature: "registry", registryCapability: "actions" },
+          { id: "registry-reports", label: "Reports", href: "/registry/reports", icon: BarChart3, anyOf: REGISTRY_VIEW, feature: "registry", registryCapability: "reports" },
         ],
       },
       {
@@ -961,6 +963,7 @@ export function itemMatchScore(
 function itemAllowed(item: ShellNavItem, viewer: ShellNavViewer): boolean {
   if (item.hideForBoard && viewer.workforceCategory === "BOARD") return false;
   if (item.feature === "registry" && !viewer.registry.enabled) return false;
+  if (item.registryCapability && viewer.registry.off?.includes(item.registryCapability)) return false;
   if (item.feature === "messages" && !viewer.messagesEnabled) return false;
   if (item.anyOf && item.anyOf.length > 0 && !viewer.canAny(...item.anyOf))
     return false;

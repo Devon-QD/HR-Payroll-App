@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { kindOn } from "@/src/modules/registry/lib/registry-rules";
 import {
   localDateIn,
   periodKeyFor,
@@ -305,7 +306,10 @@ export async function getGenerateSetup(viewer: RegistryViewer): Promise<Generate
     scopeByTypeId: Object.fromEntries(
       lookups.types.map((type) => [type.id, type.sequenceId ? scopeBySequence.get(type.sequenceId) ?? "ORGANISATION" : "ORGANISATION"]),
     ),
-    kindByTypeId: Object.fromEntries(lookups.types.map((type) => [type.id, type.recordKind ?? "GENERAL"])),
+    // A kind switched off in Settings → Registry is issued as General (no extra details).
+    kindByTypeId: Object.fromEntries(
+      lookups.types.map((type) => [type.id, kindOn(viewer.settings, type.recordKind) ? (type.recordKind ?? "GENERAL") : "GENERAL"]),
+    ),
     projectByTypeId: Object.fromEntries(
       lookups.types.map((type) => [type.id, type.sequenceId ? projectBySequence.get(type.sequenceId) ?? false : false]),
     ),

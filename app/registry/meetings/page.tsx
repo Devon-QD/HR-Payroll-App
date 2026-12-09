@@ -9,7 +9,7 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-tabs";
 import { formatDisplayDate } from "@/src/lib/format";
-import { requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { requireCapability, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { MEETING_STATUS_LABELS } from "@/src/modules/registry/lib/registry-rules";
 import { listMeetings } from "@/src/modules/registry/services/registry-governance";
 
@@ -18,6 +18,7 @@ export const dynamic = "force-dynamic";
 
 export default async function MeetingsPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const [viewer, params] = await Promise.all([requireRegistryViewer(), searchParams]);
+  requireCapability(viewer, "meetings");
   const view = params.view === "past" ? "past" : "upcoming";
   const [rows, types] = await Promise.all([
     listMeetings(viewer, view),

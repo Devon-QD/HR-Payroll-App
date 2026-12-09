@@ -24,6 +24,8 @@ import {
   coerceMeetingStatus,
   coerceOutcome,
   coerceRecordKind,
+  capabilityOn,
+  kindOn,
 } from "@/src/modules/registry/lib/registry-rules";
 import {
   getRecordGovernance,
@@ -53,7 +55,10 @@ export async function RecordGovernanceCards({
   editable: boolean;
   legalHold: boolean;
 }) {
-  const kind = coerceRecordKind(recordKind);
+  const declared = coerceRecordKind(recordKind);
+  // A switched-off kind shows as General (requisitions stay, so approvals in progress can finish).
+  const kind = declared === "REQUISITION" || kindOn(viewer.settings, declared) ? declared : "GENERAL";
+  const actionsOn = capabilityOn(viewer.settings, "actions");
   const canChange = editable && !legalHold;
   const governance = await getRecordGovernance(viewer, recordId, kind);
   const [people, departments, meetings, submissions, decisionTypes] = await Promise.all([
@@ -275,15 +280,17 @@ export async function RecordGovernanceCards({
   return (
     <>
       {details}
-      <CalmCard icon={ListChecks} title="Actions">
-        <RecordActionsPanel
-          recordId={recordId}
-          actions={actions}
-          canAdd={canChange}
-          people={people}
-          departments={departments}
-        />
-      </CalmCard>
+      {actionsOn ? (
+        <CalmCard icon={ListChecks} title="Actions">
+          <RecordActionsPanel
+            recordId={recordId}
+            actions={actions}
+            canAdd={canChange}
+            people={people}
+            departments={departments}
+          />
+        </CalmCard>
+      ) : null}
     </>
   );
 }

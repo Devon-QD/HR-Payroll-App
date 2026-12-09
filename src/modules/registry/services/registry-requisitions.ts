@@ -9,6 +9,7 @@ import { createSystemNotification } from "@/src/modules/notifications/services/c
 import { canEditRecord, canSeeRecord, type RegistryViewer } from "@/src/modules/registry/data/registry-access";
 import {
   REQUISITION_MAX_LINES,
+  capabilityOn,
   coerceRequisitionMode,
   coerceRequisitionStatus,
   type RequisitionMode,
@@ -322,6 +323,7 @@ async function notifyRequester(requesterUserId: string | null, record: { id: str
 
 /** Sends a draft or returned digital requisition to its first approver. */
 export async function submitRequisition(viewer: RegistryViewer, recordId: string, meta: Meta): Promise<void> {
+  if (!capabilityOn(viewer.settings, "requisitions")) throw new RegistryError("Requisitions are switched off in Settings → Registry.");
   const head = await prisma.registryRequisition.findFirst({
     where: { recordId, organizationId: viewer.organizationId },
     select: { requesterUserId: true, requesterEmployeeId: true },

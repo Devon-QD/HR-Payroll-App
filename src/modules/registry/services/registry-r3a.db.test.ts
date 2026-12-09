@@ -47,7 +47,7 @@ describe.skipIf(!url)("Records & Governance R3a (database)", () => {
       organizationId,
       departmentId: null,
       timeZone: TZ,
-      settings: { enabled: true, displayName: "Registry" },
+      settings: { enabled: true, displayName: "Registry", off: [] },
       canGenerate: true,
       canViewDepartment: false,
       canViewAll: true,
@@ -74,6 +74,10 @@ describe.skipIf(!url)("Records & Governance R3a (database)", () => {
     const code = `R${randomUUID().slice(0, 8).toUpperCase()}`;
     const org = await m.prisma.organization.create({ data: { code, name: `${label} ${code}` } });
     const dept = await m.prisma.department.create({ data: { organizationId: org.id, name: "Finance", code: "FIN" } });
+    // Reminders only go out where the Registry is switched on (R4).
+    await m.prisma.domainSetting.create({
+      data: { organizationId: org.id, settingCode: "registry.settings", moduleKey: "registry", name: "Registry", dataType: "JSON", value: { enabled: true } },
+    });
     const person = async (first: string) =>
       (await m.prisma.user.create({ data: { organizationId: org.id, email: `${first}.${code}@example.test`.toLowerCase(), firstName: first, lastName: "Tester" } })).id;
     return { org, dept, staff: await person("Alex"), other: await person("Sam") };

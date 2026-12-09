@@ -7,7 +7,7 @@ import { CalmCard } from "@/src/components/record/detail";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
-import { requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { requireCapability, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { buildReport, reportPeriod } from "@/src/modules/registry/data/report-view";
 import { LABEL } from "@/src/modules/registry/components/ui";
 
@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function RegistryReportsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const [viewer, params] = await Promise.all([requireRegistryViewer(), searchParams]);
+  requireCapability(viewer, "reports");
   const { from, to } = reportPeriod(params);
   const sections = await buildReport(viewer, from, to);
   return (

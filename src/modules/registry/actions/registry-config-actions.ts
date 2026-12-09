@@ -14,10 +14,12 @@ import { getRegistryViewer, type RegistryViewer } from "@/src/modules/registry/d
 import { NumberingError, coerceFyFormat } from "@/src/modules/numbering/lib/numbering-format";
 import { SEPARATORS, YEAR_STYLES, coerceSplitBy, type Separator, type YearStyle } from "@/src/modules/numbering/lib/simple-format";
 import { parseImport } from "@/src/modules/registry/lib/import-register";
-import { TypeSetupError, setupReferenceType, type TypeNumbering } from "@/src/modules/registry/services/type-setup-service";
+import { TypeSetupError, installLibraryTypes, setupReferenceType, type TypeNumbering } from "@/src/modules/registry/services/type-setup-service";
+import { STARTER_PROFILE_DETAILS, coerceProfile } from "@/src/modules/registry/lib/type-library";
 import {
   CATEGORY_TEMPLATES,
   DESTINATION_TEMPLATES,
+  REGISTRY_CAPABILITIES,
   REGISTRY_SETTING_CODE,
   coerceConfidentiality,
   coerceIssuerMode,
@@ -58,6 +60,10 @@ export async function saveRegistrySettingsAction(_previous: ConfigState, formDat
   const value = parseRegistrySettings({
     enabled: formData.get("enabled") === "on",
     displayName: text(formData, "displayName"),
+    // Older forms without the capability boxes keep what was saved.
+    off: formData.has("capabilitiesShown")
+      ? REGISTRY_CAPABILITIES.filter((key) => formData.get(`capability_${key}`) !== "on")
+      : viewer.settings.off,
   });
   await prisma.$transaction(async (tx) => {
     const before = await tx.domainSetting.findUnique({
@@ -86,7 +92,7 @@ export async function saveRegistrySettingsAction(_previous: ConfigState, formDat
       action: "UPDATE",
       entityType: "DomainSetting",
       entityId: REGISTRY_SETTING_CODE,
-      description: `Registry ${value.enabled ? "on" : "off"}, named "${value.displayName}"`,
+      description: `Registry ${value.enabled ? "on" : "off"}, named "${value.displayName}"${value.off.length ? `; switched off: ${value.off.join(", ")}` : ""}`,
       oldValues: before ? (before.value as object) : null,
       newValues: value,
     });
@@ -467,4 +473,32 @@ export async function setupReferenceTypeAction(_previous: TypeSetupState, formDa
     if (error instanceof NumberingError) return { status: "error", message: error.message, field: "format" };
     throw error;
   }
+}
+
+export type LibraryState = ConfigState & { added?: string[] };
+
+/** Settings → Registry → Type library: add a profile's types, or the ones ticked. */
+export async function installLibraryTypesAction(_previous: LibraryState, formData: FormData): Promise<LibraryState> {
+  const viewer = await manager();
+  if (!viewer) return DENIED;
+  const profile = coerceProfile(text(formData, "profile"));
+  const codes = profile ? STARTER_PROFILE_DETAILS[profile].codes : formData.getAll("code").map(String);
+  if (codes.length === 0) {
+    return { status: "error", message: profile ? "This profile adds nothing: pick types from the library below." : "Tick the types to add." };
+  }
+  const result = await installLibraryTypes(
+    { userId: viewer.userId, organizationId: viewer.organizationId, timeZone: viewer.timeZone },
+    codes,
+    await getAuditRequestMetadata(formData),
+  );
+  revalidateRegistry();
+  const count = (n: number) => `${n} type${n === 1 ? "" : "s"}`;
+  if (result.added.length === 0) {
+    return { status: "success", message: `Nothing new to add: ${count(result.skipped.length)} already set up.`, added: [] };
+  }
+  return {
+    status: "success",
+    message: `Added ${count(result.added.length)}, switched off for you to review${result.skipped.length ? ` (${result.skipped.length} already set up)` : ""}.`,
+    added: result.added,
+  };
 }

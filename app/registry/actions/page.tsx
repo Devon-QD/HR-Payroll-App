@@ -5,7 +5,7 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-tabs";
 import { ActionList } from "@/src/modules/registry/components/registry-governance-ui";
 import { toActionViews } from "@/src/modules/registry/data/governance-view";
-import { requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
+import { requireCapability, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { listActions, registryPeopleOptions, type ActionView } from "@/src/modules/registry/services/registry-governance";
 
 export const metadata: Metadata = { title: "Actions" };
@@ -20,6 +20,7 @@ const VIEWS: { id: ActionView; label: string; empty: string }[] = [
 
 export default async function ActionsPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const [viewer, params] = await Promise.all([requireRegistryViewer(), searchParams]);
+  requireCapability(viewer, "actions");
   const current = VIEWS.find((row) => row.id === params.view) ?? VIEWS[0];
   const rows = await listActions(viewer, current.id);
   const [actions, people] = await Promise.all([

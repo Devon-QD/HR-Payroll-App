@@ -8,7 +8,7 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { getRegistryViewer } from "@/src/modules/registry/data/registry-access";
-import { REQUISITION_STATUS_LABELS } from "@/src/modules/registry/lib/registry-rules";
+import { REQUISITION_STATUS_LABELS, capabilityOn } from "@/src/modules/registry/lib/registry-rules";
 import { listApprovalsFor, listMyRequisitions } from "@/src/modules/registry/services/registry-requisitions";
 
 export const metadata: Metadata = { title: "Requisition approvals" };
@@ -18,7 +18,9 @@ export default async function RequisitionApprovalsPage() {
   const viewer = await getRegistryViewer();
   if (!viewer) redirect("/login");
   if (!viewer.settings.enabled) notFound();
+  // Switched off: only people with approvals still waiting (or their own requisitions) keep the page.
   const [waiting, mine] = await Promise.all([listApprovalsFor(viewer), listMyRequisitions(viewer)]);
+  if (!capabilityOn(viewer.settings, "requisitions") && waiting.length === 0 && mine.length === 0) notFound();
   return (
     <PageShell size="lg">
       <PageHeader title="Requisitions" description="Requisitions waiting for your approval, and the ones you raised." />
