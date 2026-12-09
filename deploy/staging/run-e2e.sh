@@ -48,6 +48,14 @@ hr="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At
   join core.role_permissions rp on rp.\"roleId\" = ur.\"roleId\"
   join core.permissions pm on pm.id = rp.\"permissionId\" and pm.code = 'leave.manage'
   where u.\"isActive\" and u.email not in ('$employee', '$approver') order by 1 limit 1")"
+# Registry requisitions (R3b): an HR-pool approver who is not the admin (the
+# admin raises the requisition and cannot approve their own).
+registry_approver="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  select distinct u.email from core.users u
+  join core.user_roles ur on ur.\"userId\" = u.id and ur.status = 'ACTIVE'
+  join core.role_permissions rp on rp.\"roleId\" = ur.\"roleId\"
+  join core.permissions pm on pm.id = rp.\"permissionId\" and pm.code = 'leave.manage'
+  where u.\"isActive\" and u.email not in ('$admin', '$employee', '$approver') order by 1 limit 1")"
 # Help desk: an HR desk handler who also handles confidential requests (HR
 # Officer), not the employee. The admin login works the HR desk too but has
 # no confidential permission — the spec checks it never sees those tickets.
@@ -176,7 +184,7 @@ playwright() {
   docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -v "$REPO":/repo:ro -v "$OUT":/out -w /repo \
     -e PLAYWRIGHT_BASE_URL="$url" -e E2E_ADMIN_EMAIL="$admin" -e E2E_EMPLOYEE_EMAIL="$employee" \
-    -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_DESK_HR_EMAIL="$desk_hr" -e E2E_CASES_HR_EMAIL="$cases_hr" \
+    -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_REGISTRY_APPROVER_EMAIL="$registry_approver" -e E2E_DESK_HR_EMAIL="$desk_hr" -e E2E_CASES_HR_EMAIL="$cases_hr" \
     -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
     -e E2E_BOARD_EMAIL="$board_email" -e E2E_BOARD_IDS="$board_ids" -e E2E_BOARD_NAMES="$board_names" \
     -e E2E_STAFF_ACTIVE="$staff_active" \

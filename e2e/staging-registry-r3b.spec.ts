@@ -8,7 +8,8 @@ import { expect, test, type Browser, type Page } from "playwright/test";
  * Screenshots of the new screens go to E2E_BASELINE_DIR when set.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
-const HR = process.env.E2E_HR_EMAIL ?? "";
+// Not the admin: the admin raises the requisition and cannot approve their own.
+const HR = process.env.E2E_REGISTRY_APPROVER_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 const SETTLE = 30_000;
