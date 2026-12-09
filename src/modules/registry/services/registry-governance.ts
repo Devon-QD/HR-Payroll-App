@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "@/src/lib/format";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -680,7 +681,7 @@ export async function kindRecordOptions(viewer: RegistryViewer, kind: "MEETING" 
   return rows.map((row) => ({
     id: row.id,
     label: row.meeting
-      ? `${row.meeting.bodyName} · ${row.meeting.meetingDate.toISOString().slice(0, 10)} · ${row.referenceNumber ?? "Draft"}`
+      ? `${row.meeting.bodyName} · ${formatDisplayDate(row.meeting.meetingDate)} · ${row.referenceNumber ?? "Draft"}`
       : `${row.referenceNumber ?? "Draft"} · ${row.subject}`,
   }));
 }
@@ -757,7 +758,7 @@ export async function getRecordGovernance(viewer: RegistryViewer, recordId: stri
           meeting: await visibleRef(
             decision.meeting,
             decision.meeting?.meeting
-              ? `${decision.meeting.meeting.bodyName}, ${decision.meeting.meeting.meetingDate.toISOString().slice(0, 10)} (${decision.meeting.referenceNumber ?? "Draft"})`
+              ? `${decision.meeting.meeting.bodyName}, ${formatDisplayDate(decision.meeting.meeting.meetingDate)} (${decision.meeting.referenceNumber ?? "Draft"})`
               : decision.meeting?.referenceNumber ?? "",
           ),
           submission: await visibleRef(decision.submission, `${decision.submission?.referenceNumber ?? "Draft"} · ${decision.submission?.subject ?? ""}`),

@@ -150,7 +150,8 @@ test("a meeting, a decision added from it, and the meeting lists the decision", 
   await expect(page.locator('select[name="meetingRecordId"]').first()).toHaveValue(meetingId);
   await shot(page, "decision-form");
   await generate(page, `Staffing plan approved ${RUN}`);
-  await expect(page.getByTestId("decision-details")).toContainText(`Board meeting ${RUN}`, { timeout: 15_000 });
+  await expect(page.getByTestId("decision-details")).toContainText(`Board ${RUN}`, { timeout: 15_000 });
+  await expect(page.getByTestId("decision-details").getByRole("link").first()).toHaveAttribute("href", meetingHref);
 
   await page.goto(meetingHref);
   await expect(page.getByTestId("meeting-decisions")).toContainText(`Staffing plan approved ${RUN}`, { timeout: 15_000 });
