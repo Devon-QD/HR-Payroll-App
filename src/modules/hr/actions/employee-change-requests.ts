@@ -37,7 +37,6 @@ import {
   type BankRequestAccount,
   type BankRequestValues,
   buildPersonalChanges,
-  CONTACT_FIELDS,
   decisionBlocker,
   FIELD_LABELS,
   IDENTITY_FIELDS,
@@ -48,6 +47,17 @@ import {
   validateContactDetails,
 } from "@/src/modules/hr/lib/employee-change-request";
 import { redactIdentityForAudit } from "@/src/modules/hr/lib/redact-identity";
+import {
+  describeEmergencyContacts,
+  emergencyContactRowsFromForm,
+  resolveEmergencyContacts,
+  sameEmergencyContacts,
+  validateEmergencyContacts,
+} from "@/src/modules/hr/lib/emergency-contacts";
+import {
+  EMERGENCY_CONTACTS_SELECT,
+  replaceEmergencyContacts,
+} from "@/src/modules/hr/services/emergency-contacts";
 import { decryptAccountNumber, encryptAccountNumber } from "@/src/modules/payroll/lib/bank-account-crypto";
 import {
   isPayrollBankingFeatureEnabled,
@@ -163,18 +173,37 @@ export async function updateMyContactDetails(
   if (!own.ok) return { status: "error", message: own.message };
   const { actor, employee } = own;
 
-  const result = validateContactDetails(
-    Object.fromEntries(CONTACT_FIELDS.map((field) => [field, text(formData, field)])),
+  const phoneResult = validateContactDetails({ phone: text(formData, "phone") });
+  const contactsResult = validateEmergencyContacts(emergencyContactRowsFromForm(formData));
+  if (!phoneResult.ok || !contactsResult.ok) {
+    return {
+      status: "error",
+      message: contactsResult.ok ? "Check the highlighted fields." : contactsResult.message,
+      fieldErrors: {
+        ...(phoneResult.ok ? {} : phoneResult.fieldErrors),
+        ...(contactsResult.ok ? {} : contactsResult.fieldErrors),
+      },
+    };
+  }
+  const phone = phoneResult.values.phone;
+  const contacts = contactsResult.contacts;
+
+  const savedContacts = await prisma.employeeEmergencyContact.findMany({
+    where: { employeeId: employee.id },
+    ...EMERGENCY_CONTACTS_SELECT,
+  });
+  const currentContacts = resolveEmergencyContacts({ ...employee, contacts: savedContacts });
+  const phoneChanged = (employee.phone ?? null) !== phone;
+  const contactsChanged = !sameEmergencyContacts(currentContacts, contacts);
+  if (!phoneChanged && !contactsChanged) return { status: "success", message: "Nothing to change." };
+
+  const changedLabels = [phoneChanged ? FIELD_LABELS.phone : null, contactsChanged ? "Emergency contacts" : null].filter(
+    Boolean,
   );
-  if (!result.ok) return { status: "error", message: "Check the highlighted fields.", fieldErrors: result.fieldErrors };
-
-  const before = Object.fromEntries(CONTACT_FIELDS.map((field) => [field, employee[field]]));
-  const changed = CONTACT_FIELDS.filter((field) => (employee[field] ?? null) !== result.values[field]);
-  if (changed.length === 0) return { status: "success", message: "Nothing to change." };
-
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
-    await tx.employee.update({ where: { id: employee.id }, data: result.values });
+    if (phoneChanged) await tx.employee.update({ where: { id: employee.id }, data: { phone } });
+    if (contactsChanged) await replaceEmergencyContacts(tx, employee.id, contacts);
     await recordAuditEvent(tx, {
       userId: actor.userId,
       organizationId: employee.organizationId,
@@ -182,9 +211,9 @@ export async function updateMyContactDetails(
       action: "UPDATE",
       entityType: "Employee",
       entityId: employee.id,
-      description: `Employee ${employee.employeeNumber} updated their own contact details (${changed.map((field) => FIELD_LABELS[field]).join(", ")}).`,
-      oldValues: before,
-      newValues: result.values,
+      description: `Employee ${employee.employeeNumber} updated their own contact details (${changedLabels.join(", ")}).`,
+      oldValues: { phone: employee.phone, emergencyContacts: describeEmergencyContacts(currentContacts) },
+      newValues: { phone, emergencyContacts: describeEmergencyContacts(contacts) },
       ...metadata,
     });
   });

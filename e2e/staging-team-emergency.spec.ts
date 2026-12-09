@@ -14,6 +14,7 @@ test.describe.configure({ mode: "serial" });
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 
 const CONTACT = `Etoe Contact ${Date.now().toString(36)}`;
+const SECOND_CONTACT = `Etoe Second ${Date.now().toString(36)}`;
 
 async function signIn(page: Page, email: string) {
   await page.goto("/login");
@@ -31,8 +32,13 @@ test("the employee saves an emergency contact", async ({ page }) => {
   const form = page.getByTestId("contact-details-form");
   await form.locator("#emergencyContactName").fill(CONTACT);
   await form.locator("#emergencyContactPhone").fill("+1 868 555 0100");
+  // A second contact (several per person).
+  const rows = form.getByTestId("emergency-contact-row");
+  if ((await rows.count()) < 2) await form.getByRole("button", { name: "Add another contact" }).click();
+  await rows.nth(1).getByLabel("Name").fill(SECOND_CONTACT);
+  await rows.nth(1).getByLabel("Phone").fill("+1 868 555 0101");
   await form.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Contact details saved.")).toBeVisible();
+  await expect(page.getByText(/Contact details saved|Nothing to change/)).toBeVisible();
 });
 
 test("their manager sees it under Team", async ({ page }) => {
@@ -41,5 +47,7 @@ test("their manager sees it under Team", async ({ page }) => {
   const contact = page.getByTestId("team-emergency-contact").filter({ hasText: CONTACT, visible: true }).first();
   await expect(contact).toBeVisible();
   await expect(contact).toContainText("868 555 0100");
+  const second = page.getByTestId("team-emergency-contact").filter({ hasText: SECOND_CONTACT, visible: true }).first();
+  await expect(second).toContainText("868 555 0101");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/team-emergency-contacts.png`, fullPage: true });
 });

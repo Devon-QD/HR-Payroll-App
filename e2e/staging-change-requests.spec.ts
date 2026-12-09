@@ -43,6 +43,10 @@ test("employee updates contacts and asks for a personal and a bank change", asyn
 
   await panel.getByRole("button", { name: "Edit contact details" }).click();
   const contact = page.getByTestId("contact-details-form");
+  // A contact needs a name or a phone (v0.81: several contacts per person).
+  if (!(await contact.locator("#emergencyContactName").inputValue()).trim()) {
+    await contact.locator("#emergencyContactName").fill("Staging Sibling");
+  }
   await contact.locator("#emergencyContactRelationship").fill("Sibling");
   await contact.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText(/Contact details saved|Nothing to change/)).toBeVisible();

@@ -29,6 +29,7 @@ import {
 import type { ChangeRequestRow, MyChangeRequests } from "@/src/modules/hr/data/get-employee-change-requests";
 import { ID_TYPE_LABELS, ID_TYPES, MAX_BANK_REQUEST_ACCOUNTS } from "@/src/modules/hr/lib/employee-change-request";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { EmergencyContactsFieldset } from "@/src/modules/hr/components/emergency-contacts-fieldset";
 
 const idle: ChangeRequestFormState = { status: "idle", message: "" };
 const selectClass =
@@ -84,7 +85,7 @@ function ContactDialog({ data, open, onOpenChange }: { data: MyChangeRequests; o
   const errors = state.fieldErrors ?? {};
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Contact details</DialogTitle>
           <DialogDescription>These save straight away.</DialogDescription>
@@ -93,19 +94,7 @@ function ContactDialog({ data, open, onOpenChange }: { data: MyChangeRequests; o
           <Field id="phone" label="Phone" error={errors.phone}>
             <Input id="phone" name="phone" type="tel" defaultValue={data.contacts.phone ?? ""} />
           </Field>
-          <Field id="emergencyContactName" label="Emergency contact name" error={errors.emergencyContactName}>
-            <Input id="emergencyContactName" name="emergencyContactName" defaultValue={data.contacts.emergencyContactName ?? ""} />
-          </Field>
-          <Field id="emergencyContactRelationship" label="Relationship" error={errors.emergencyContactRelationship}>
-            <Input
-              id="emergencyContactRelationship"
-              name="emergencyContactRelationship"
-              defaultValue={data.contacts.emergencyContactRelationship ?? ""}
-            />
-          </Field>
-          <Field id="emergencyContactPhone" label="Emergency contact phone" error={errors.emergencyContactPhone}>
-            <Input id="emergencyContactPhone" name="emergencyContactPhone" type="tel" defaultValue={data.contacts.emergencyContactPhone ?? ""} />
-          </Field>
+          <EmergencyContactsFieldset contacts={data.contacts.emergencyContacts} fieldErrors={errors} />
           <DialogFooter>
             <Button type="submit" disabled={pending}>
               {pending ? "Saving…" : "Save"}

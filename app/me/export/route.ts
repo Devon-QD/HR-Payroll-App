@@ -5,6 +5,8 @@ import { relativeRedirect } from "@/src/lib/relative-redirect";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getEmployeePostedPayslipHistory } from "@/src/modules/payroll/data/get-pay-runs";
+import { resolveEmergencyContacts } from "@/src/modules/hr/lib/emergency-contacts";
+import { EMERGENCY_CONTACTS_SELECT } from "@/src/modules/hr/services/emergency-contacts";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +28,11 @@ export async function GET() {
 
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
-    include: { department: { select: { name: true } }, position: { select: { title: true } } },
+    include: {
+      department: { select: { name: true } },
+      position: { select: { title: true } },
+      emergencyContacts: EMERGENCY_CONTACTS_SELECT,
+    },
   });
   if (!employee) return new Response("Not found", { status: 404 });
 
@@ -71,11 +77,7 @@ export async function GET() {
       phone: employee.phone,
       address: employee.address,
       dateOfBirth: date(employee.dateOfBirth),
-      emergencyContact: {
-        name: employee.emergencyContactName,
-        relationship: employee.emergencyContactRelationship,
-        phone: employee.emergencyContactPhone,
-      },
+      emergencyContacts: resolveEmergencyContacts({ ...employee, contacts: employee.emergencyContacts }),
       nisNumber: employee.nisNumber,
       birNumber: employee.birNumber,
       idType: employee.idType,

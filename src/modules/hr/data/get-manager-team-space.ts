@@ -1,6 +1,8 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { resolveEmergencyContacts } from "@/src/modules/hr/lib/emergency-contacts";
+import { EMERGENCY_CONTACTS_SELECT } from "@/src/modules/hr/services/emergency-contacts";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getDirectReportsForSupervisor } from "@/src/modules/hr/data/get-team-documents";
@@ -31,6 +33,8 @@ export type ManagerTeamReport = {
   documentsHref: string;
   /** Direct reports only (field tiers, roadmap §2.2: managers see their emergency contacts). */
   emergencyContact: { name: string; relationship: string | null; phone: string | null } | null;
+  /** Every emergency contact, primary first (same as `emergencyContact` for the first). */
+  emergencyContacts: { name: string; relationship: string | null; phone: string | null }[];
 };
 
 export type ManagerTeamPendingLeave = {
@@ -116,6 +120,7 @@ export const getManagerTeamSpace = cache(
           emergencyContactName: true,
           emergencyContactRelationship: true,
           emergencyContactPhone: true,
+          emergencyContacts: EMERGENCY_CONTACTS_SELECT,
         },
       }),
       prisma.employmentContract.findMany({
@@ -180,16 +185,14 @@ export const getManagerTeamSpace = cache(
     }
 
     const emergencyById = new Map(
-      employees
-        .filter((row) => row.emergencyContactName?.trim() || row.emergencyContactPhone?.trim())
-        .map((row) => [
-          row.id,
-          {
-            name: row.emergencyContactName?.trim() || "Not named",
-            relationship: row.emergencyContactRelationship?.trim() || null,
-            phone: row.emergencyContactPhone?.trim() || null,
-          },
-        ]),
+      employees.map((row) => [
+        row.id,
+        resolveEmergencyContacts({ ...row, contacts: row.emergencyContacts }).map((contact) => ({
+          name: contact.name || "Not named",
+          relationship: contact.relationship,
+          phone: contact.phone,
+        })),
+      ]),
     );
 
     const enrichedReports: ManagerTeamReport[] = reports.map((report) => {
@@ -207,7 +210,8 @@ export const getManagerTeamSpace = cache(
           ? `/people/employees/${report.employeeId}`
           : null,
         documentsHref: `/people/employees/${report.employeeId}/documents`,
-        emergencyContact: emergencyById.get(report.employeeId) ?? null,
+        emergencyContact: emergencyById.get(report.employeeId)?.[0] ?? null,
+        emergencyContacts: emergencyById.get(report.employeeId) ?? [],
       };
     });
 

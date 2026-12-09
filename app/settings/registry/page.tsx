@@ -161,7 +161,7 @@ export default async function RegistrySettingsPage() {
               </li>
             ))}
           </ul>
-          <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/administration/access/roles" />}>
+          <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/administration/access?tab=roles" />}>
             Open the Roles page
           </Button>
         </Step>

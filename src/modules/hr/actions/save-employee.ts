@@ -40,6 +40,18 @@ import {
 import { planEmployeeSignIn } from "@/src/modules/hr/lib/employee-sign-in";
 import { alertBoardAssetReturnsAfterChange } from "@/src/modules/assets/services/notify-board-asset-returns";
 import { allocateSystemSequenceValue } from "@/src/modules/numbering/services/numbering-service";
+import {
+  describeEmergencyContacts,
+  emergencyContactRowsFromForm,
+  primaryEmergencyColumns,
+  resolveEmergencyContacts,
+  validateEmergencyContacts,
+  type EmergencyContact,
+} from "@/src/modules/hr/lib/emergency-contacts";
+import {
+  EMERGENCY_CONTACTS_SELECT,
+  replaceEmergencyContacts,
+} from "@/src/modules/hr/services/emergency-contacts";
 
 export type EmployeeFormState = {
   status: "idle" | "error" | "conflict";
@@ -136,6 +148,13 @@ function validateEmployee(formData: FormData) {
 
   const fieldErrors: Record<string, string> = {};
 
+  const emergency = validateEmergencyContacts(emergencyContactRowsFromForm(formData));
+  const emergencyContacts: EmergencyContact[] = emergency.ok ? emergency.contacts : [];
+  if (!emergency.ok) {
+    Object.assign(fieldErrors, emergency.fieldErrors);
+    fieldErrors.emergencyContacts = emergency.message;
+  }
+
   if (firstName.length < 2) {
     fieldErrors.firstName = "First name must contain at least two characters.";
   }
@@ -220,12 +239,10 @@ function validateEmployee(formData: FormData) {
       personalEmail,
       phone: nullableText(formData, "phone"),
       address: nullableText(formData, "address"),
-      emergencyContactName: nullableText(formData, "emergencyContactName"),
-      emergencyContactPhone: nullableText(formData, "emergencyContactPhone"),
-      emergencyContactRelationship: nullableText(
-        formData,
-        "emergencyContactRelationship",
-      ),
+      emergencyContacts,
+      /** False when the form had no contact inputs: leave saved contacts alone. */
+      emergencyContactsSubmitted: formData.has("emergencyContactName") || formData.has("emergencyContactPhone"),
+      ...primaryEmergencyColumns(emergencyContacts),
       dateOfBirth,
       nisNumber,
       birNumber,
@@ -445,6 +462,10 @@ export async function createEmployee(
         },
       });
 
+      if (validation.values.emergencyContacts.length > 0) {
+        await replaceEmergencyContacts(transaction, created.id, validation.values.emergencyContacts);
+      }
+
       if (created.departmentId && isFullEmployee(created.workforceCategory)) {
         let jobDescriptionId: string | null = null;
 
@@ -515,9 +536,7 @@ export async function createEmployee(
           personalEmail: created.personalEmail,
           phone: created.phone,
           address: created.address,
-          emergencyContactName: created.emergencyContactName,
-          emergencyContactPhone: created.emergencyContactPhone,
-          emergencyContactRelationship: created.emergencyContactRelationship,
+          emergencyContacts: describeEmergencyContacts(validation.values.emergencyContacts),
           dateOfBirth: created.dateOfBirth,
           nisNumber: redactIdentityForAudit(created.nisNumber),
           birNumber: redactIdentityForAudit(created.birNumber),
@@ -634,6 +653,7 @@ export async function updateEmployee(
       id,
       organizationId,
     },
+    include: { emergencyContacts: EMERGENCY_CONTACTS_SELECT },
   });
 
   if (!current) {
@@ -700,10 +720,9 @@ export async function updateEmployee(
           personalEmail: validation.values.personalEmail,
           phone: validation.values.phone,
           address: validation.values.address,
-          emergencyContactName: validation.values.emergencyContactName,
-          emergencyContactPhone: validation.values.emergencyContactPhone,
-          emergencyContactRelationship:
-            validation.values.emergencyContactRelationship,
+          ...(validation.values.emergencyContactsSubmitted
+            ? primaryEmergencyColumns(validation.values.emergencyContacts)
+            : {}),
           dateOfBirth: validation.values.dateOfBirth,
           nisNumber: validation.values.nisNumber,
           birNumber: validation.values.birNumber,
@@ -722,6 +741,10 @@ export async function updateEmployee(
 
       if (updateResult.count !== 1) {
         return false;
+      }
+
+      if (validation.values.emergencyContactsSubmitted) {
+        await replaceEmergencyContacts(transaction, id, validation.values.emergencyContacts);
       }
 
       const updated = await transaction.employee.findUniqueOrThrow({
@@ -784,9 +807,9 @@ export async function updateEmployee(
           personalEmail: current.personalEmail,
           phone: current.phone,
           address: current.address,
-          emergencyContactName: current.emergencyContactName,
-          emergencyContactPhone: current.emergencyContactPhone,
-          emergencyContactRelationship: current.emergencyContactRelationship,
+          emergencyContacts: describeEmergencyContacts(
+            resolveEmergencyContacts({ ...current, contacts: current.emergencyContacts }),
+          ),
           dateOfBirth: current.dateOfBirth,
           nisNumber: redactIdentityForAudit(current.nisNumber),
           birNumber: redactIdentityForAudit(current.birNumber),
@@ -810,9 +833,11 @@ export async function updateEmployee(
           personalEmail: updated.personalEmail,
           phone: updated.phone,
           address: updated.address,
-          emergencyContactName: updated.emergencyContactName,
-          emergencyContactPhone: updated.emergencyContactPhone,
-          emergencyContactRelationship: updated.emergencyContactRelationship,
+          emergencyContacts: validation.values.emergencyContactsSubmitted
+            ? describeEmergencyContacts(validation.values.emergencyContacts)
+            : describeEmergencyContacts(
+                resolveEmergencyContacts({ ...current, contacts: current.emergencyContacts }),
+              ),
           dateOfBirth: updated.dateOfBirth,
           nisNumber: redactIdentityForAudit(updated.nisNumber),
           birNumber: redactIdentityForAudit(updated.birNumber),

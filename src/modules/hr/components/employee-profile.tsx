@@ -225,9 +225,8 @@ export function EmployeeProfile({
   // Board members are payroll-only: no new HR actions for them.
   const editHref = manage && !isBoard ? `/people/employees/${employee.id}/edit` : null;
   const missing = missingEmployeeDetails(employee);
-  const hasEmergencyContact = Boolean(
-    employee.emergencyContactName?.trim() || employee.emergencyContactPhone?.trim(),
-  );
+  const emergencyContacts = employee.emergencyContacts;
+  const hasEmergencyContact = emergencyContacts.length > 0;
   const showEmergencyCard = (fieldAccess.emergency ?? fieldAccess.personal) && (!isBoard || hasEmergencyContact);
   const idLabel = idTypeLabel(employee.idType);
 
@@ -281,20 +280,32 @@ export function EmployeeProfile({
 
       <div className="grid min-w-0 gap-3.5 xl:grid-cols-2">
         {showEmergencyCard ? (
-          <CalmCard icon={HeartHandshake} title="Emergency contact">
+          <CalmCard
+            icon={HeartHandshake}
+            title={emergencyContacts.length > 1 ? "Emergency contacts" : "Emergency contact"}
+          >
             {hasEmergencyContact ? (
-              <DetailList columns={2}>
-                <DetailItem
-                  label="Name"
-                  value={employee.emergencyContactName}
-                  span="full"
-                />
-                <DetailItem
-                  label="Relationship"
-                  value={employee.emergencyContactRelationship}
-                />
-                <DetailItem label="Phone" value={employee.emergencyContactPhone} />
-              </DetailList>
+              <ol className="divide-y divide-border" data-testid="emergency-contacts-list">
+                {emergencyContacts.map((contact, index) => (
+                  <li key={index} className="py-2 first:pt-0 last:pb-0">
+                    <DetailList columns={2}>
+                      <DetailItem
+                        label={
+                          emergencyContacts.length > 1
+                            ? index === 0
+                              ? "Primary contact"
+                              : `Contact ${index + 1}`
+                            : "Name"
+                        }
+                        value={contact.name}
+                        span="full"
+                      />
+                      <DetailItem label="Relationship" value={contact.relationship} />
+                      <DetailItem label="Phone" value={contact.phone} />
+                    </DetailList>
+                  </li>
+                ))}
+              </ol>
             ) : (
               <EmptyLine
                 action={

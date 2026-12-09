@@ -29,6 +29,7 @@ import {
   WORKFORCE_CATEGORY_OPTIONS,
 } from "@/src/modules/hr/lib/workforce-category";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { EmergencyContactsFieldset } from "@/src/modules/hr/components/emergency-contacts-fieldset";
 
 type LeaveWorkflowProfileOption = {
   id: string;
@@ -327,58 +328,11 @@ export function EmployeeForm({
             </div>
 
             {!boardMode ? (
-              <>
-                <div>
-                  <label
-                    htmlFor="emergencyContactName"
-                    className="text-sm font-medium"
-                  >
-                    Emergency contact name
-                  </label>
-                  <Input
-                    id="emergencyContactName"
-                    name="emergencyContactName"
-                    defaultValue={employee?.emergencyContactName ?? ""}
-                    className="mt-2"
-                    autoComplete="name"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="emergencyContactPhone"
-                    className="text-sm font-medium"
-                  >
-                    Emergency contact phone
-                  </label>
-                  <Input
-                    id="emergencyContactPhone"
-                    name="emergencyContactPhone"
-                    type="tel"
-                    defaultValue={employee?.emergencyContactPhone ?? ""}
-                    className="mt-2"
-                    autoComplete="tel"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="emergencyContactRelationship"
-                    className="text-sm font-medium"
-                  >
-                    Emergency contact relationship
-                  </label>
-                  <Input
-                    id="emergencyContactRelationship"
-                    name="emergencyContactRelationship"
-                    defaultValue={
-                      employee?.emergencyContactRelationship ?? ""
-                    }
-                    placeholder="e.g. Spouse, Parent"
-                    className="mt-2"
-                  />
-                </div>
-              </>
+              <EmergencyContactsFieldset
+                className="md:col-span-2"
+                contacts={employee?.emergencyContacts ?? []}
+                fieldErrors={state.fieldErrors}
+              />
             ) : null}
 
             <div>

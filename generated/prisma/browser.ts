@@ -777,6 +777,14 @@ export type UserDeletedItem = Prisma.UserDeletedItemModel
  */
 export type DirectMessage = Prisma.DirectMessageModel
 /**
+ * Model EmployeeEmergencyContact
+ * An employee's emergency contacts, in the order to call them (owner
+ * request, 9 Dec 2026: more than one per person). `position` 0 is the
+ * primary contact and is mirrored onto the employee's
+ * `emergencyContact*` columns.
+ */
+export type EmployeeEmergencyContact = Prisma.EmployeeEmergencyContactModel
+/**
  * Model EmployeeChangeRequest
  * An employee's request to change their own record (owner decision,
  * 3 Dec 2026): PERSONAL (legal / preferred name, date of birth, address,

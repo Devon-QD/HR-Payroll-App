@@ -1552,6 +1552,9 @@ model Employee {
   phone            String?
   /// Postal / residential address (multiline free text).
   address          String?
+  /// Mirror of the first (primary) EmployeeEmergencyContact, kept in sync on
+  /// every save so older readers keep working. The list lives in
+  /// `emergencyContacts`.
   emergencyContactName         String?
   emergencyContactPhone        String?
   emergencyContactRelationship String?
@@ -1610,6 +1613,7 @@ model Employee {
   payrollAllocations EmployeePayrollAllocation[]
   payrollPayments PayrollPayment[]
   profilePhoto   EmployeeProfilePhoto?
+  emergencyContacts EmployeeEmergencyContact[]
 
   leaveBalances     EmployeeLeaveBalance[]
   leaveTransactions LeaveBalanceTransaction[]
@@ -6423,6 +6427,27 @@ enum EmployeeChangeRequestStatus {
   REJECTED
   WITHDRAWN
 
+  @@schema("hr")
+}
+
+/// An employee's emergency contacts, in the order to call them (owner
+/// request, 9 Dec 2026: more than one per person). `position` 0 is the
+/// primary contact and is mirrored onto the employee's
+/// `emergencyContact*` columns.
+model EmployeeEmergencyContact {
+  id           String   @id @default(cuid())
+  employeeId   String
+  position     Int
+  name         String?
+  relationship String?
+  phone        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, position])
+  @@map("employee_emergency_contacts")
   @@schema("hr")
 }
 

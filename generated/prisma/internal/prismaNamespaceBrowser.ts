@@ -193,6 +193,7 @@ export const ModelName = {
   UserArchive: 'UserArchive',
   UserDeletedItem: 'UserDeletedItem',
   DirectMessage: 'DirectMessage',
+  EmployeeEmergencyContact: 'EmployeeEmergencyContact',
   EmployeeChangeRequest: 'EmployeeChangeRequest',
   RecordDraft: 'RecordDraft',
   RecordComment: 'RecordComment',
@@ -3319,6 +3320,20 @@ export const DirectMessageScalarFieldEnum = {
 } as const
 
 export type DirectMessageScalarFieldEnum = (typeof DirectMessageScalarFieldEnum)[keyof typeof DirectMessageScalarFieldEnum]
+
+
+export const EmployeeEmergencyContactScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  position: 'position',
+  name: 'name',
+  relationship: 'relationship',
+  phone: 'phone',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeEmergencyContactScalarFieldEnum = (typeof EmployeeEmergencyContactScalarFieldEnum)[keyof typeof EmployeeEmergencyContactScalarFieldEnum]
 
 
 export const EmployeeChangeRequestScalarFieldEnum = {

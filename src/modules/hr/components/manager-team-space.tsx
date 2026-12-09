@@ -238,23 +238,27 @@ export function ManagerTeamSpace({
             },
             {
               id: "emergency",
-              header: "Emergency contact",
+              header: "Emergency contacts",
               cell: (report) =>
-                report.emergencyContact ? (
-                  <div className="text-sm" data-testid="team-emergency-contact">
-                    <span>{report.emergencyContact.name}</span>
-                    {report.emergencyContact.relationship ? (
-                      <span className="text-muted-foreground"> · {report.emergencyContact.relationship}</span>
-                    ) : null}
-                    {report.emergencyContact.phone ? (
-                      <a
-                        href={`tel:${report.emergencyContact.phone.replace(/[^+\d]/g, "")}`}
-                        className="block text-xs text-primary hover:underline"
-                      >
-                        {report.emergencyContact.phone}
-                      </a>
-                    ) : null}
-                  </div>
+                report.emergencyContacts.length > 0 ? (
+                  <ol className="space-y-1.5">
+                    {report.emergencyContacts.map((contact, index) => (
+                      <li key={index} className="text-sm" data-testid="team-emergency-contact">
+                        <span>{contact.name}</span>
+                        {contact.relationship ? (
+                          <span className="text-muted-foreground"> · {contact.relationship}</span>
+                        ) : null}
+                        {contact.phone ? (
+                          <a
+                            href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}
+                            className="block text-xs text-primary hover:underline"
+                          >
+                            {contact.phone}
+                          </a>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ol>
                 ) : (
                   <span className="text-xs text-muted-foreground">Not on file</span>
                 ),

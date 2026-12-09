@@ -9,6 +9,11 @@ import {
   reconcileEmploymentContractsForEmployee,
   liveEmploymentContractWhere,
 } from "@/src/modules/hr/services/expire-ended-employment-contracts";
+import {
+  resolveEmergencyContacts,
+  type EmergencyContact,
+} from "@/src/modules/hr/lib/emergency-contacts";
+import { EMERGENCY_CONTACTS_SELECT } from "@/src/modules/hr/services/emergency-contacts";
 
 export type EmployeeFormDepartment = {
   id: string;
@@ -33,6 +38,8 @@ export type EmployeeFormRecord = {
   emergencyContactName: string | null;
   emergencyContactPhone: string | null;
   emergencyContactRelationship: string | null;
+  /** All emergency contacts, primary first. */
+  emergencyContacts: EmergencyContact[];
   dateOfBirth: string | null;
   nisNumber: string | null;
   birNumber: string | null;
@@ -121,6 +128,7 @@ export async function getEmployeeById(
       emergencyContactName: true,
       emergencyContactPhone: true,
       emergencyContactRelationship: true,
+      emergencyContacts: EMERGENCY_CONTACTS_SELECT,
       dateOfBirth: true,
       nisNumber: true,
       birNumber: true,
@@ -170,6 +178,7 @@ export async function getEmployeeById(
     emergencyContactName: employee.emergencyContactName,
     emergencyContactPhone: employee.emergencyContactPhone,
     emergencyContactRelationship: employee.emergencyContactRelationship,
+    emergencyContacts: resolveEmergencyContacts({ ...employee, contacts: employee.emergencyContacts }),
     dateOfBirth: employee.dateOfBirth?.toISOString().slice(0, 10) ?? null,
     nisNumber: employee.nisNumber,
     birNumber: employee.birNumber,
@@ -261,6 +270,7 @@ export async function getEmployeeProfile(
       emergencyContactName: true,
       emergencyContactPhone: true,
       emergencyContactRelationship: true,
+      emergencyContacts: EMERGENCY_CONTACTS_SELECT,
       dateOfBirth: true,
       nisNumber: true,
       birNumber: true,
@@ -399,6 +409,7 @@ export async function getEmployeeProfile(
     emergencyContactName: employee.emergencyContactName,
     emergencyContactPhone: employee.emergencyContactPhone,
     emergencyContactRelationship: employee.emergencyContactRelationship,
+    emergencyContacts: resolveEmergencyContacts({ ...employee, contacts: employee.emergencyContacts }),
     dateOfBirth: employee.dateOfBirth?.toISOString().slice(0, 10) ?? null,
     nisNumber: employee.nisNumber,
     birNumber: employee.birNumber,

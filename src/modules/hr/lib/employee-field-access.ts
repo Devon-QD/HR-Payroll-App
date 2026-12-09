@@ -40,16 +40,22 @@ export const PERSONAL_TIER_FIELDS = [
   "emergencyContactRelationship",
 ] as const;
 
-/** A copy with the personal tier blanked when the viewer may not see it. */
-export function withFieldTiers<T extends Record<(typeof PERSONAL_TIER_FIELDS)[number], unknown>>(
-  record: T,
-  access: EmployeeFieldAccess,
-): T {
+/**
+ * A copy with the personal tier blanked when the viewer may not see it.
+ * The emergency contact list (`emergencyContacts`), when present, is
+ * emptied with the single emergency contact fields.
+ */
+export function withFieldTiers<
+  T extends Record<(typeof PERSONAL_TIER_FIELDS)[number], unknown> & { emergencyContacts?: unknown[] },
+>(record: T, access: EmployeeFieldAccess): T {
   if (access.personal) return record;
   const copy = { ...record };
   for (const field of PERSONAL_TIER_FIELDS) {
     if (access.emergency && field.startsWith("emergencyContact")) continue;
     (copy as Record<string, unknown>)[field] = null;
+  }
+  if (!access.emergency && "emergencyContacts" in copy) {
+    (copy as Record<string, unknown>).emergencyContacts = [];
   }
   return copy;
 }

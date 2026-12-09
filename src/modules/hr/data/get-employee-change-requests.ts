@@ -2,6 +2,11 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import {
+  resolveEmergencyContacts,
+  type EmergencyContact,
+} from "@/src/modules/hr/lib/emergency-contacts";
+import { EMERGENCY_CONTACTS_SELECT } from "@/src/modules/hr/services/emergency-contacts";
+import {
   bankRequestAccounts,
   bankShareLabel,
   isBankChangeRequest,
@@ -126,13 +131,18 @@ export type MyChangeRequests = {
     emergencyContactName: string | null;
     emergencyContactRelationship: string | null;
     emergencyContactPhone: string | null;
+    /** All emergency contacts, primary first. */
+    emergencyContacts: EmergencyContact[];
   };
   personal: Record<PersonalField, string | null>;
 };
 
 /** My Profile: your requests (pending first, then the last few decided) and what's on file now. */
 export async function getMyChangeRequests(employeeId: string): Promise<MyChangeRequests | null> {
-  const employee = await prisma.employee.findUnique({ where: { id: employeeId } });
+  const employee = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    include: { emergencyContacts: EMERGENCY_CONTACTS_SELECT },
+  });
   if (!employee) return null;
   const [requests, accounts] = await Promise.all([
     prisma.employeeChangeRequest.findMany({
@@ -154,6 +164,7 @@ export async function getMyChangeRequests(employeeId: string): Promise<MyChangeR
       emergencyContactName: employee.emergencyContactName,
       emergencyContactRelationship: employee.emergencyContactRelationship,
       emergencyContactPhone: employee.emergencyContactPhone,
+      emergencyContacts: resolveEmergencyContacts({ ...employee, contacts: employee.emergencyContacts }),
     },
     personal: {
       firstName: employee.firstName,
