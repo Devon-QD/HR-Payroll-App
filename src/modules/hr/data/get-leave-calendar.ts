@@ -5,6 +5,10 @@ import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabili
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { isIsoDateInContractLeaveYearPeriod } from "@/src/modules/hr/components/contract-leave-year-display";
 import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
+import {
+  getOrganizationHolidays,
+  type OrganizationHolidayRecord,
+} from "@/src/modules/hr/data/get-organization-holidays";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import {
   type CalendarViewMode,
@@ -380,6 +384,10 @@ export async function getLeaveCalendarBoard(input: {
   /** Organisation holidays by ISO date, covering every entry and the window. */
   holidays: Record<string, string>;
   teams: LeaveCalendarTeam[];
+  /** HR (leave.manage) can add and remove holidays from the calendar. */
+  canManageHolidays: boolean;
+  /** Every active holiday record, for the Holidays drawer (HR only). */
+  holidayRecords: OrganizationHolidayRecord[];
 }> {
   const access = await requireLeaveCalendarAccess();
   const organizationId = await getSessionOrganizationId();
@@ -485,9 +493,14 @@ export async function getLeaveCalendarBoard(input: {
     ? await getHolidayNamesInRange(organizationId, dataFrom, addIsoDays(lastEnd, 21))
     : {};
 
+  const canManageHolidays = access.capabilities.can("leave.manage");
+  const holidayRecords = canManageHolidays ? await getOrganizationHolidays() : [];
+
   return {
     view,
     anchor: window.anchor,
+    canManageHolidays,
+    holidayRecords,
     from: window.from,
     to: window.to,
     scope,

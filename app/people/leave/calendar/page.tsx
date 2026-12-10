@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { PageShell } from "@/src/components/layout/page-shell";
-import { formatDisplayDate } from "@/src/lib/format";
 import { LeaveCalendarBoard } from "@/src/modules/hr/components/leave-calendar-board";
-import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { getLeaveCalendarBoard } from "@/src/modules/hr/data/get-leave-calendar";
 import { PEOPLE_SHELL_SIZE } from "@/src/modules/hr/lib/people-shell";
 
@@ -42,34 +39,8 @@ export default async function LeaveCalendarPage({
     scope: params.scope,
   });
 
-  const rangeLabel = `${formatDisplayDate(board.from)} – ${formatDisplayDate(board.to)}`;
-
   return (
     <PageShell size={PEOPLE_SHELL_SIZE}>
-      <PeoplePageHeader
-        title="Who’s Out"
-        description={`Team leave calendar for ${rangeLabel}. People on leave now pulse; click anyone for a summary. Medical details are never shown.`}
-        actions={
-          <div className="flex flex-wrap items-center gap-3">
-            {board.access.canFilterAll ? (
-              <Link
-                href="/people/leave"
-                className="text-sm font-medium underline-offset-2 hover:underline"
-              >
-                Open leave queue
-              </Link>
-            ) : (
-              <Link
-                href="/me/leave"
-                className="text-sm font-medium underline-offset-2 hover:underline"
-              >
-                My leave
-              </Link>
-            )}
-          </div>
-        }
-      />
-
       <LeaveCalendarBoard
         view={board.view}
         anchor={board.anchor}
@@ -86,6 +57,8 @@ export default async function LeaveCalendarPage({
         today={board.today}
         holidays={board.holidays}
         teams={board.teams}
+        canManageHolidays={board.canManageHolidays}
+        holidayRecords={board.holidayRecords}
       />
     </PageShell>
   );

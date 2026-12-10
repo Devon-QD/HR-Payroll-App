@@ -125,3 +125,97 @@
     transparent 3px 6px
   );
 }
+
+/*
+ * Teal band (owner pick "A", 10 Dec 2026). The band is the People area colour
+ * (the same solid accent as record bands; teal by default), so it follows the
+ * organisation's palette and area-colour settings. Everything inside is white
+ * ink with frosted tiles; dark mode deepens the band like .nx-record-band (rule in app/globals.css).
+ */
+.wo-band {
+  --wo-band: var(--area-accent, var(--primary));
+  --wo-band-ink: #ffffff;
+  background: var(--wo-band);
+  color: var(--wo-band-ink);
+}
+
+.wo-band-soft {
+  color: color-mix(in srgb, var(--wo-band-ink) 86%, transparent);
+}
+
+.wo-band-tile {
+  background: color-mix(in srgb, var(--wo-band-ink) 13%, transparent);
+}
+
+.wo-band-tile-alert {
+  background: color-mix(in srgb, var(--wo-band-ink) 13%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wo-band-ink) 70%, transparent);
+}
+
+/* Pills and round buttons on the band. */
+.wo-band-chip {
+  background: color-mix(in srgb, var(--wo-band-ink) 16%, transparent);
+  color: var(--wo-band-ink);
+  transition: background-color 0.15s ease;
+}
+
+.wo-band-chip:hover {
+  background: color-mix(in srgb, var(--wo-band-ink) 26%, transparent);
+}
+
+.wo-band-chip:focus-visible,
+.wo-band-seg a:focus-visible {
+  outline: 2px solid var(--wo-band-ink);
+  outline-offset: 2px;
+}
+
+.wo-band-seg {
+  background: color-mix(in srgb, var(--wo-band-ink) 14%, transparent);
+}
+
+.wo-band-seg a {
+  color: var(--wo-band-ink);
+}
+
+.wo-band-seg a[aria-current="true"] {
+  background: var(--wo-band-ink);
+  color: var(--wo-band);
+}
+
+.wo-band-seg a:not([aria-current="true"]):hover {
+  background: color-mix(in srgb, var(--wo-band-ink) 14%, transparent);
+}
+
+/* Faces of people on leave now: ringed in the band colour, pulsing softly. */
+.wo-band-face {
+  position: relative;
+  display: inline-flex;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--wo-band);
+}
+
+.wo-band-face::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--wo-band-ink) 80%, transparent);
+  opacity: 0;
+  animation: wo-ring 3.4s ease-out infinite;
+  pointer-events: none;
+}
+
+.wo-band-more {
+  background: color-mix(in srgb, var(--wo-band-ink) 22%, var(--wo-band));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wo-band-face::after {
+    animation: none;
+  }
+}
+
+/* Public holidays: amber day with a hairline at the top, never a working day. */
+.wo-holiday {
+  box-shadow: inset 0 3px 0 -1px color-mix(in srgb, var(--warning) 70%, transparent);
+}
