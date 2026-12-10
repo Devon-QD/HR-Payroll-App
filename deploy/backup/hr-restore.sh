@@ -263,6 +263,8 @@ docker run --rm -v "$UPLOADS_VOLUME":/data "$HELPER_IMAGE" sh -c '
   find .restore-new -mindepth 1 -maxdepth 1 -exec mv {} . \;
   rmdir .restore-new' || fail "the files could not be switched."
 PHASE="files-swapped"
+# Drill hook: proves the rollback (used by the release test, never set in cron).
+[ "${HR_RESTORE_DRILL_FAIL:-}" = "after-swap" ] && fail "drill: stopped on purpose after the switch."
 
 # Newer database changes, then keys, as the app image itself would.
 docker run --rm --network "$APP_NETWORK" --env-file "$WORK/app.env" -v "$UPLOADS_VOLUME":/app/uploads \

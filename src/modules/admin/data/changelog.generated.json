@@ -1,5 +1,101 @@
 [
   {
+    "version": "v0.88.0",
+    "title": "Restore from a backup, in the app",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Restore from a backup"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Settings → Backups** has a new **Restore from a backup** section for system administrators.",
+                "children": [
+                  {
+                    "text": "Choose a backup file (`hr-payroll-….tar.gpg`). It uploads with a progress bar.",
+                    "children": []
+                  },
+                  {
+                    "text": "Type the backup passphrase, and type the organisation's name to confirm.",
+                    "children": []
+                  },
+                  {
+                    "text": "Press **Replace all data with this backup**.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "The server starts within 5 minutes and the page shows each step.",
+                "children": [
+                  {
+                    "text": "It first makes a backup of today's data, so that can be brought back too.",
+                    "children": []
+                  },
+                  {
+                    "text": "The backup is loaded while the app keeps running. The app is offline for only a few minutes while it switches over.",
+                    "children": []
+                  },
+                  {
+                    "text": "If anything goes wrong, the data is put back exactly as it was.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "A backup from **another install** works too: bank numbers, two-step sign-in and messages are converted so they keep working. People who use two-step recovery codes need new ones.",
+                "children": []
+              },
+              {
+                "text": "Afterwards:",
+                "children": [
+                  {
+                    "text": "everyone signs in again, with the accounts from the backup;",
+                    "children": []
+                  },
+                  {
+                    "text": "reminders, scheduled jobs and outgoing email stay **paused** until an administrator checks the data and presses **Resume jobs and email**.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "A restore can be cancelled until the server starts it. Every step is recorded in the audit trail, and administrators get a notice when it finishes.",
+                "children": []
+              },
+              {
+                "text": "You need a code from your authenticator app first, as for downloads.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "New installs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "`new-install.sh` now also sets up backups for each new install, so Settings → Backups (Back up now, Download, Restore) works there too, once the two cron lines in the install guide are added.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": true
+  },
+  {
     "version": "v0.87.0",
     "title": "Download a backup, restore into a new install",
     "sections": [

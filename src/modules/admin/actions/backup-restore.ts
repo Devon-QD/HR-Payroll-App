@@ -9,7 +9,7 @@ import { isRestoreUploadId, looksLikeGpgBundle, restoreConfirmationMatches, rest
 import { encryptBackupSecret } from "@/src/modules/admin/lib/backup-secret-crypto";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
-import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 
 export type RestoreFormState = { status: "idle" | "error" | "success"; message: string };
@@ -17,9 +17,10 @@ export type RestoreFormState = { status: "idle" | "error" | "success"; message: 
 const text = (formData: FormData, name: string) => String(formData.get(name) ?? "");
 
 async function systemAdmin() {
+  const actor = await requireActor("administration.view");
   const user = await getCurrentUser();
-  const capabilities = await getUserCapabilities();
-  if (!user?.isActive || !capabilities?.isSystemAdmin) {
+  const allowed = actor.ok && actor.actor.isSystemAdmin === true && user?.isActive === true && user.id === actor.actor.userId;
+  if (!allowed) {
     return { ok: false as const, message: "Only system administrators can restore backups." };
   }
   const mfa = await requireRecentMfa({ next: "/settings/backups" });
@@ -56,9 +57,14 @@ export async function requestRestore(_previous: RestoreFormState, formData: Form
     return { status: "error", message: "That isn't a backup file from this app (hr-payroll-….tar.gpg)." };
   }
 
-  const busy = await prisma.backupRun.findFirst({ where: { status: { in: ["REQUESTED", "RUNNING"] } }, select: { kind: true } });
+  // The server takes requests one at a time, oldest first; only another
+  // restore, or anything already running, blocks this one.
+  const busy = await prisma.backupRun.findFirst({
+    where: { OR: [{ kind: "RESTORE", status: { in: ["REQUESTED", "RUNNING"] } }, { status: "RUNNING" }] },
+    select: { kind: true },
+  });
   if (busy) {
-    return { status: "error", message: `A ${busy.kind === "RESTORE" ? "restore" : "backup or test"} is already waiting for the server. Try again when it has finished.` };
+    return { status: "error", message: `A ${busy.kind === "RESTORE" ? "restore" : "backup or test"} is already in progress. Try again when it has finished.` };
   }
 
   const metadata = await getAuditRequestMetadata(formData);

@@ -88,3 +88,49 @@ test("backup downloads are for system administrators only", async ({ browser }) 
     await expect(admin.getByTestId("backup-downloads-unavailable")).toBeVisible({ timeout: SETTLE });
   }
 });
+
+test("restore: upload a backup in pieces, confirm, then cancel before the server starts", async ({ browser }) => {
+  const employee = await signIn(browser, EMPLOYEE);
+  const refused = await employee.request.post("/settings/backups/restore/upload?offset=0", {
+    headers: { "x-restore-upload": "1", "content-type": "application/octet-stream" },
+    data: Buffer.from([0x8c, 0x0d]),
+  });
+  expect(refused.status()).toBe(404);
+
+  const admin = await signIn(browser, ADMIN);
+  await admin.goto("/settings/backups");
+  const panel = admin.getByTestId("backup-restore");
+  test.skip(!(await panel.count()), "the e2e admin is not a system administrator");
+  await expect(panel).toBeVisible({ timeout: SETTLE });
+  if (await admin.getByTestId("restore-verify").count()) {
+    // Two-step verification is on for this admin: the form waits for a code.
+    await expect(admin.getByTestId("restore-file")).toHaveCount(0);
+    return;
+  }
+  if (await admin.getByTestId("restore-cancel").count()) {
+    await admin.getByTestId("restore-cancel").click();
+    await expect(admin.getByTestId("restore-cancel")).toHaveCount(0, { timeout: SETTLE });
+  }
+
+  // 9 MB: two pieces. Starts like a GPG bundle; the server never opens it here.
+  const bundle = Buffer.concat([Buffer.from([0x8c, 0x0d, 0x04, 0x09]), Buffer.alloc(9 * 1024 * 1024, 7)]);
+  await admin.getByTestId("restore-file").setInputFiles({ name: "hr-payroll-20261209T060000Z.tar.gpg", mimeType: "application/octet-stream", buffer: bundle });
+  await expect(admin.getByTestId("restore-uploaded")).toBeVisible({ timeout: SETTLE });
+
+  await admin.locator("#restorePassphrase").fill("not-the-real-passphrase");
+  await admin.locator("#restoreConfirmation").fill("not the organisation");
+  await admin.getByTestId("restore-submit").click();
+  await expect(admin.getByText(/Type the organisation's name exactly/).first()).toBeVisible({ timeout: SETTLE });
+
+  const name = (await admin.locator('label[for="restoreConfirmation"] span').textContent())?.trim() ?? "";
+  await admin.locator("#restorePassphrase").fill("not-the-real-passphrase");
+  await admin.locator("#restoreConfirmation").fill(name);
+  await admin.getByTestId("restore-submit").click();
+  const latest = admin.getByTestId("restore-latest");
+  await expect(latest).toContainText("Waiting for the server", { timeout: SETTLE });
+  if (SHOTS) await admin.screenshot({ path: `${SHOTS}/settings-backups-restore.png`, fullPage: true });
+
+  // Staging runs no restore helper, so the request waits; withdraw it.
+  await admin.getByTestId("restore-cancel").click();
+  await expect(latest).toContainText("Cancelled before the server started", { timeout: SETTLE });
+});

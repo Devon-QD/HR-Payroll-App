@@ -78,7 +78,14 @@ export function BackupRestorePanel({
   const [sent, setSent] = useState<{ bytes: number; total: number } | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [requestState, request, requesting] = useActionState(withToast(requestRestore), idle);
+  const [, request, requesting] = useActionState(
+    withToast(async (previous: RestoreFormState, formData: FormData) => {
+      const result = await requestRestore(previous, formData);
+      if (result.status === "success") setUpload(null);
+      return result;
+    }),
+    idle,
+  );
   const [, cancel, cancelling] = useActionState(withToast(cancelRestore), idle);
   const [, resume, resuming] = useActionState(withToast(resumeAfterRestore), idle);
   const inProgress = latestRun && (latestRun.status === "REQUESTED" || latestRun.status === "RUNNING");
@@ -89,10 +96,6 @@ export function BackupRestorePanel({
     const timer = setInterval(() => router.refresh(), 15_000);
     return () => clearInterval(timer);
   }, [inProgress, router]);
-
-  useEffect(() => {
-    if (requestState.status === "success") setUpload(null);
-  }, [requestState]);
 
   async function choose(file: File | undefined) {
     setUpload(null);
