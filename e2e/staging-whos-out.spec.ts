@@ -154,3 +154,32 @@ test("departments have a Minimum at work field", async ({ page }) => {
   await page.goto("/people/structure/departments/new");
   await expect(page.locator("#minimumOnDuty")).toBeVisible();
 });
+
+test("teal band and one-click public holidays", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/people/leave/calendar?view=month&anchor=2027-08-01");
+  const band = page.getByRole("region", { name: "Today at a glance" });
+  await expect(band.getByRole("heading", { name: "Who’s Out" })).toBeVisible();
+  const bandBg = await band.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bandBg, "band is filled").not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+
+  await byTestId(page, "whos-out-holidays-open").click();
+  const drawer = page.getByTestId("whos-out-holidays");
+  await expect(drawer).toBeVisible();
+  await expect(drawer).toContainText("Emancipation Day");
+  await expect(drawer).toContainText("Divali");
+  await shot(page, "holidays-drawer");
+
+  await page.getByTestId("whos-out-holidays-add-preset").click();
+  await expect(page.getByText(/holidays? added/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("whos-out-holidays-add-preset")).toHaveText("All added");
+  await expect(drawer.getByRole("list").last()).toContainText("Emancipation Day");
+  await page.keyboard.press("Escape");
+
+  // Mon 2 Aug 2027 (Emancipation Day moved from Sunday) is shaded as a holiday.
+  await page.reload();
+  const holidayCells = page.locator('[data-holiday="true"]').filter({ visible: true });
+  await expect(holidayCells.filter({ hasText: "Emancipation Day" })).toHaveCount(1);
+  await expect(holidayCells.filter({ hasText: "Independence Day" })).toHaveCount(1);
+  await shot(page, "holidays-august");
+});

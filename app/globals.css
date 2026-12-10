@@ -538,6 +538,12 @@ html:has([data-print-document]) body {
     color: var(--band-deep);
   }
 
+  /* Who's Out teal band: deepened like the record band. */
+  html.dark .wo-band {
+    --wo-band: color-mix(in srgb, var(--area-accent) 45%, #1c1d21);
+    --wo-band-ink: #f2f4f7;
+  }
+
   /* Area accents in dark: the same mix-toward-white rule. */
   html.dark[data-area-colours="on"] [data-area]:not([data-area="none"]),
   html.dark[data-area-colours="on"] body[data-portal-area]:not([data-portal-area="none"]) > :not([data-slot="sidebar-wrapper"], :has(.nx-sidebar)) {
