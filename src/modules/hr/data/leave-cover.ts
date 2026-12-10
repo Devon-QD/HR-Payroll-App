@@ -12,10 +12,10 @@ export type LeaveCoverOption = {
   sameDepartment: boolean;
 };
 
-const CURRENT_STAFF = {
+/** Current employment; combined with staffOnlyEmployeeWhere() at each query. */
+const CURRENT_EMPLOYMENT = {
   isArchived: false,
   employmentStatus: { in: ["ACTIVE" as const, "ON_LEAVE" as const] },
-  ...staffOnlyEmployeeWhere(),
 };
 
 /** Current staff who could cover for `employeeId`, their own department first. */
@@ -25,14 +25,15 @@ export async function getLeaveCoverOptions(input: {
 }): Promise<LeaveCoverOption[]> {
   const [self, staff] = await Promise.all([
     prisma.employee.findFirst({
-      where: { id: input.employeeId, organizationId: input.organizationId },
+      where: { id: input.employeeId, organizationId: input.organizationId, ...staffOnlyEmployeeWhere() },
       select: { departmentId: true },
     }),
     prisma.employee.findMany({
       where: {
         organizationId: input.organizationId,
         id: { not: input.employeeId },
-        ...CURRENT_STAFF,
+        ...CURRENT_EMPLOYMENT,
+        ...staffOnlyEmployeeWhere(),
       },
       orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
       take: 2000,
@@ -69,7 +70,12 @@ export async function resolveLeaveCover(input: {
     return { ok: false, message: "Choose someone else to cover; it can't be the person on leave." };
   }
   const found = await prisma.employee.count({
-    where: { id: input.coverEmployeeId, organizationId: input.organizationId, ...CURRENT_STAFF },
+    where: {
+      id: input.coverEmployeeId,
+      organizationId: input.organizationId,
+      ...CURRENT_EMPLOYMENT,
+      ...staffOnlyEmployeeWhere(),
+    },
   });
   if (found === 0) {
     return { ok: false, message: "Choose a current colleague from the list to cover." };

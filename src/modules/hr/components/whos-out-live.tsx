@@ -535,6 +535,7 @@ export function WhosOutLive({
                   holidaySet={holidaySet}
                   team={teams.find((t) => t.id === teamOf.get(byId.get(selection.id)!.employeeId))}
                   teamCoverToday={(t) => teamCover(t, today)}
+                  coverAway={isCoverAway(byId.get(selection.id)!, entries)}
                 />
               ) : selection?.kind === "day" ? (
                 <DaySummary
@@ -548,6 +549,18 @@ export function WhosOutLive({
         </Popover.Portal>
       </Popover.Root>
     </div>
+  );
+}
+
+/** The named cover has approved leave overlapping this request's dates. */
+function isCoverAway(entry: LeaveCalendarEntry, entries: LeaveCalendarEntry[]): boolean {
+  if (!entry.coverEmployeeId) return false;
+  return entries.some(
+    (other) =>
+      other.employeeId === entry.coverEmployeeId &&
+      !isPendingLeave(other.status) &&
+      other.startDate <= entry.endDate &&
+      other.endDate >= entry.startDate,
   );
 }
 
@@ -885,12 +898,15 @@ function EntrySummary({
   holidaySet,
   team,
   teamCoverToday,
+  coverAway = false,
 }: {
   entry: LeaveCalendarEntry;
   today: string;
   holidaySet: ReadonlySet<string>;
   team: LeaveCalendarTeam | undefined;
   teamCoverToday: (team: LeaveCalendarTeam) => { atWork: number };
+  /** The covering colleague has approved leave overlapping these dates. */
+  coverAway?: boolean;
 }) {
   const phase = leavePhase(entry, today);
   const progress = leaveProgress(entry, today, holidaySet);
@@ -935,6 +951,10 @@ function EntrySummary({
           <dd className="text-right font-medium tabular-nums">{plural(progress.total, "working day")}</dd>
           <dt className="text-muted-foreground">Back at work</dt>
           <dd className="text-right font-medium tabular-nums">{fmtDay(progress.backOn)}</dd>
+          <dt className="text-muted-foreground">Covering</dt>
+          <dd className="truncate text-right font-medium" data-testid="whos-out-cover">
+            {entry.coverName ?? <span className="font-normal text-muted-foreground">No one named</span>}
+          </dd>
           {entry.decidedByName ? (
             <>
               <dt className="text-muted-foreground">Approved by</dt>
@@ -965,6 +985,11 @@ function EntrySummary({
           <p className="text-xs text-muted-foreground">
             {team.name} today: {teamCoverToday(team).atWork} of {team.members.length} at work
             {team.minimumOnDuty !== null ? `, needs ${team.minimumOnDuty}` : ""}.
+          </p>
+        ) : null}
+        {coverAway ? (
+          <p className="rounded-md bg-warning-bg px-2 py-1 text-xs font-medium text-warning-ink">
+            {entry.coverName} is also on leave during some of these dates.
           </p>
         ) : null}
         {isSick ? <p className="text-xs text-muted-foreground">Reason and medical notes are private to HR.</p> : null}

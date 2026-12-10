@@ -1,5 +1,6 @@
 import { todayIsoDate } from "@/src/lib/today";
 import { prisma } from "@/lib/prisma";
+import { canChangeLeaveCover } from "@/src/modules/hr/lib/leave-cover-rules";
 import {
   findLeaveDelegatedAuthority,
   getLeaveRequestEngineMode,
@@ -905,6 +906,8 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       employeeId: true,
       createdByUserId: true,
       pipelineSnapshot: true,
+      coverEmployeeId: true,
+      coverEmployee: { select: { firstName: true, lastName: true } },
       attachments: {
         orderBy: {
           uploadedAt: "asc",
@@ -1084,6 +1087,24 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
     canResubmit: isOwner && request.status === "RETURNED",
     /** Acting as a dated delegate / alternate for this approver. */
     delegatedFromUserId: delegated?.onBehalfOfUserId ?? null,
+    coverEmployeeId: request.coverEmployeeId,
+    coverName: request.coverEmployee
+      ? `${request.coverEmployee.firstName} ${request.coverEmployee.lastName}`.trim()
+      : null,
+    /**
+     * The person on leave, HR, or anyone on this request's route may name or
+     * change who covers, until the leave is over or the request is closed.
+     */
+    canChangeCover: canChangeLeaveCover({
+      status: request.status,
+      endDate: request.endDate.toISOString().slice(0, 10),
+      today: todayIsoDate(),
+      isOwner,
+      canManageLeave,
+      isOnRoute:
+        request.approvalSteps.some((step) => step.approverUserId === user.id) ||
+        request.acknowledgements.some((item) => item.acknowledgerUserId === user.id),
+    }),
     canCancel:
       request.status === "APPROVED" &&
       ((isOwner && leaveStartUtc > todayUtc) || (canManageLeave && !isOwner)),

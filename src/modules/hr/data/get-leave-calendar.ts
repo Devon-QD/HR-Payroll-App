@@ -41,6 +41,9 @@ export type LeaveCalendarEntry = {
   positionTitle: string | null;
   /** Who gave the final decision, when there is one. */
   decidedByName: string | null;
+  /** Colleague covering while this person is away, when named. */
+  coverEmployeeId: string | null;
+  coverName: string | null;
 };
 
 /** One team on the Who's Out cover panels (a department, or "My team"). */
@@ -230,6 +233,8 @@ export async function getLeaveCalendar(input?: {
         },
       },
       finalDecisionBy: { select: { firstName: true, lastName: true } },
+      coverEmployeeId: true,
+      coverEmployee: { select: { firstName: true, lastName: true } },
     },
   });
 
@@ -259,6 +264,10 @@ export async function getLeaveCalendar(input?: {
         row.employee.assignments[0]?.position?.title ?? row.employee.position?.title ?? null,
       decidedByName: row.finalDecisionBy
         ? `${row.finalDecisionBy.firstName} ${row.finalDecisionBy.lastName}`.trim()
+        : null,
+      coverEmployeeId: row.coverEmployeeId,
+      coverName: row.coverEmployee
+        ? `${row.coverEmployee.firstName} ${row.coverEmployee.lastName}`.trim()
         : null,
     })),
   };

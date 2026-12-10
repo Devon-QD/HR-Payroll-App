@@ -111,6 +111,8 @@ export type LeaveRequestCorrection = {
   endDate: string;
   reason: string | null;
   employeeComment: string | null;
+  /** Colleague covering while away; optional on older requests. */
+  coverEmployeeId?: string | null;
   returnComment: string | null;
 };
 
@@ -170,6 +172,13 @@ export function LeaveRequestForm({
   const [employeeComment, setEmployeeComment] = useState(
     correction?.employeeComment ?? "",
   );
+  const [coverEmployeeId, setCoverEmployeeId] = useState(() => {
+    const prefill = correction?.coverEmployeeId ?? "";
+    return data.coverOptions.some((option) => option.id === prefill) ? prefill : "";
+  });
+  const coverOption = data.coverOptions.find((option) => option.id === coverEmployeeId);
+  const sameDepartmentCover = data.coverOptions.filter((option) => option.sameDepartment);
+  const otherCover = data.coverOptions.filter((option) => !option.sameDepartment);
   const [physicalDocumentReceived, setPhysicalDocumentReceived] =
     useState(false);
   const [physicalDocumentNote, setPhysicalDocumentNote] = useState("");
@@ -1181,6 +1190,55 @@ export function LeaveRequestForm({
                       />
                     </div>
 
+                    <div>
+                      <label
+                        htmlFor="coverEmployeeId"
+                        className="text-sm font-medium"
+                      >
+                        {isOnBehalf
+                          ? "Who covers while they're away? (optional)"
+                          : "Who covers while you're away? (optional)"}
+                      </label>
+                      <select
+                        id="coverEmployeeId"
+                        name="coverEmployeeId"
+                        value={coverEmployeeId}
+                        onChange={(event) => setCoverEmployeeId(event.target.value)}
+                        aria-invalid={state.fieldErrors?.coverEmployeeId ? true : undefined}
+                        className="mt-2 h-9 w-full rounded-[var(--radius-control)] border border-input bg-card px-3 text-sm"
+                      >
+                        <option value="">No one named</option>
+                        {sameDepartmentCover.length > 0 ? (
+                          <optgroup label="Same department">
+                            {sameDepartmentCover.map((option) => (
+                              <option key={option.id} value={option.id}>
+                                {option.name}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ) : null}
+                        {otherCover.length > 0 ? (
+                          <optgroup label="Other departments">
+                            {otherCover.map((option) => (
+                              <option key={option.id} value={option.id}>
+                                {option.name}
+                                {option.departmentName ? ` · ${option.departmentName}` : ""}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ) : null}
+                      </select>
+                      {state.fieldErrors?.coverEmployeeId ? (
+                        <p className="mt-1.5 text-sm text-destructive">
+                          {state.fieldErrors.coverEmployeeId}
+                        </p>
+                      ) : (
+                        <p className="mt-1.5 text-xs text-muted-foreground">
+                          Shown on Who&apos;s Out so the team knows who to ask.
+                        </p>
+                      )}
+                    </div>
+
                     {isOnBehalf && allowHistoricalRecord ? (
                       <label className="flex items-start gap-3 rounded-xl border border-border p-3">
                         <input
@@ -1315,6 +1373,12 @@ export function LeaveRequestForm({
                     </dd>
                   </div>
                   <div>
+                    <dt className="text-xs text-muted-foreground">Covering</dt>
+                    <dd className="mt-1 font-medium">
+                      {coverOption ? coverOption.name : "No one named"}
+                    </dd>
+                  </div>
+                  <div>
                     <dt className="text-xs text-muted-foreground">
                       Chargeable days
                     </dt>
@@ -1377,6 +1441,11 @@ export function LeaveRequestForm({
                   name="employeeComment"
                   value={employeeComment}
                 />
+                <input
+                  type="hidden"
+                  name="coverEmployeeId"
+                  value={coverEmployeeId}
+                />
                 {!canSubmit ? (
                   <p className="text-sm text-destructive">
                     Cannot submit until balances and approver requirements are
@@ -1400,6 +1469,11 @@ export function LeaveRequestForm({
                       type="hidden"
                       name="employeeComment"
                       value={employeeComment}
+                    />
+                    <input
+                      type="hidden"
+                      name="coverEmployeeId"
+                      value={coverEmployeeId}
                     />
                   </>
                 ) : null}
