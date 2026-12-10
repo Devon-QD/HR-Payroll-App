@@ -117,7 +117,7 @@ server: without it, that install's backups can't be opened.
 
 Two ways:
 
-- **From the app** (v0.88.0): on an install whose backups are switched on
+- **From the app** (v0.89.0): on an install whose backups are switched on
   (above), a system administrator opens **Settings → Backups → Restore from a
   backup**, chooses the backup file, types its passphrase and confirms. The
   server backs up the install's current data first, then replaces it with the

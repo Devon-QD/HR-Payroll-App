@@ -70,7 +70,7 @@ After that, redeploy the stack so the app gets the new mounts.
 
 ## Restore from a backup (in the app)
 
-**Settings → Backups → Restore from a backup** (v0.88.0). For system administrators, with a two-step code from the last 15 minutes:
+**Settings → Backups → Restore from a backup** (v0.89.0). For system administrators, with a two-step code from the last 15 minutes:
 1. Choose a bundle (`hr-payroll-<stamp>.tar.gpg`). It uploads in 8 MB pieces into the `turhc-connect-restore` volume (`/app/restore-incoming`).
 2. Type the backup passphrase, and type the organisation's name to confirm.
 3. `hr-backup-poll.sh` starts `hr-restore.sh` within 5 minutes. The page shows each step.
@@ -95,7 +95,7 @@ What `hr-restore.sh` does:
 
 After checking the restored data, press **Resume jobs and email** on the page. Queued emails that were waiting in the backup then go out.
 
-One-time server setup (v0.88.0):
+One-time server setup (v0.89.0):
 
 ```bash
 install -m 700 deploy/backup/hr-backup.sh deploy/backup/hr-backup-poll.sh deploy/backup/hr-restore.sh ~/.local/lib/hr-backup/
