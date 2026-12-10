@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.94.2",
+    "title": "Payslip shows each payment once",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip shows each payment once"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Payments made outside ACH (for example to an insurer or credit union) are listed once, under Deductions, by the payee's name only — \"Guardian Life of the Caribbean\" instead of \"Manual payment — Guardian Life of the Caribbean\". The small \"Paid outside ACH\" note stays under the name.",
+                "children": []
+              },
+              {
+                "text": "The Payment distribution section at the bottom of the payslip is removed, so the same payments no longer appear twice. This applies on screen, in print and in PDF and ZIP downloads.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": false
+  },
+  {
     "version": "v0.94.1",
     "title": "Part-month pay matches a hand calculation",
     "sections": [
