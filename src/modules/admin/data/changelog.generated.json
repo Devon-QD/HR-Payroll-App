@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.94.1",
+    "title": "Part-month pay matches a hand calculation",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Part-month pay rounds once"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When someone joins, leaves or changes contract mid-month, their monthly pay (base salary plus allowances) is now pro-rated as one total and rounded once to the nearest cent. Before, each line was rounded up on its own, so the gross could come out a cent or two higher than a hand calculation.",
+                "children": []
+              },
+              {
+                "text": "Example: 33,000.00 a month for 25 of 31 days is now 26,612.90 (it was 26,612.91).",
+                "children": []
+              },
+              {
+                "text": "Allowances are rounded to the nearest cent and base salary takes any leftover cent, so the lines on the payslip still add up exactly to the gross.",
+                "children": []
+              },
+              {
+                "text": "Allowance lines on the payslip now show the allowance's own monthly rate instead of the base salary rate.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": false
+  },
+  {
     "version": "v0.94.0",
     "title": "Who's Out visibility and nine organisation themes",
     "sections": [
