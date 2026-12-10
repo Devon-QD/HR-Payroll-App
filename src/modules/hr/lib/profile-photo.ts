@@ -29,7 +29,7 @@ const VARIANT_DIR = "variants";
  * the 10 MB default (1–50 MB; anything else falls back to the default).
  */
 export function profilePhotoMaxUploadBytes(
-  env: NodeJS.ProcessEnv = process.env,
+  env: Record<string, string | undefined> = process.env,
 ): number {
   const mb = Number(env.PROFILE_PHOTO_MAX_UPLOAD_MB);
   if (Number.isFinite(mb) && mb >= 1 && mb <= 50) {

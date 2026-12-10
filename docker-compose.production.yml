@@ -100,6 +100,8 @@ services:
       CLAMAV_PORT: "3310"
       # Settings → Backups → Download (system administrators only).
       BACKUP_FILES_DIR: /app/backups
+      # Largest employee photo upload in MB (1-50; empty = 10).
+      PROFILE_PHOTO_MAX_UPLOAD_MB: ${PROFILE_PHOTO_MAX_UPLOAD_MB:-}
     volumes:
       - turhc-connect-data:/app/uploads
       # The nightly backup bundles (deploy/backup/hr-backup.sh), read-only.

@@ -1,5 +1,88 @@
 [
   {
+    "version": "v0.88.0",
+    "title": "Employee photos: view larger, safer uploads",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "View a photo larger"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Click a person's photo on their profile, in the staff directory, or on a contract page to open it larger.",
+                "children": []
+              },
+              {
+                "text": "The larger view shows the person's name and job title. You can zoom in and out with the buttons, the + and − keys, the mouse wheel, a double-click, or a pinch on a phone or tablet. Drag to look around when zoomed in.",
+                "children": []
+              },
+              {
+                "text": "Close it with Esc, the close button, or by clicking outside it. Clicking a photo in a list doesn't open the row.",
+                "children": []
+              },
+              {
+                "text": "People with initials only (no photo) look and behave exactly as before.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Adding or changing a photo"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Photos are now saved at up to 1024 × 1024 pixels (was 512), so the larger view is sharp. A small photo is never blown up; you get a note when a crop is under 400 × 400.",
+                "children": []
+              },
+              {
+                "text": "You can choose images of up to 10 MB. Zoom with the slider, the mouse wheel or a pinch, and see small previews of how the photo will look.",
+                "children": []
+              },
+              {
+                "text": "Optional: replace a plain background with light grey, white or blue-grey. It only recolours a plain backdrop around the edges and never changes the person; check the preview, and keep Original if it doesn't look right. Existing photos are not changed.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Privacy and security"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every photo is checked and re-saved on the server: location (GPS) and camera details are removed, and anything that isn't a real JPEG, PNG or WebP image is refused.",
+                "children": []
+              },
+              {
+                "text": "Photos are only shown to people allowed to see them, are never stored in public folders, and stop showing within minutes when someone loses access.",
+                "children": []
+              },
+              {
+                "text": "Pages load smaller copies of photos (lists use small thumbnails), so the directory loads faster.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": false
+  },
+  {
     "version": "v0.87.0",
     "title": "Download a backup, restore into a new install",
     "sections": [
