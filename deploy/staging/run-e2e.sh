@@ -204,6 +204,41 @@ staging_sql() {
 }
 BASELINE_FLAG="${1:-}"
 
+# Who's Out (v0.92.0): the spec needs someone on approved leave today. Give
+# one staff member approved vacation from two days ago to three days ahead.
+# It is never a sign-in another spec uses, nor an employee-only login (the
+# leave-year and contract-year checks pick from those). Not tied to a
+# balance, so nothing is deducted. Staging only; a refresh removes it.
+case "${E2E_SPECS:-staging-whos-out}" in *staging-whos-out*)
+  staging_sql "
+    insert into hr.leave_requests (id, \"organizationId\", \"employeeId\", \"contractId\", \"leaveTypeId\",
+      \"startDate\", \"endDate\", \"requestedQuantity\", status, \"submittedAt\", \"approvedAt\", \"updatedAt\")
+    select 'e2e-whos-out-live', e.\"organizationId\", e.id, c.id, t.id,
+      (now() at time zone 'America/Port_of_Spain')::date - 2, (now() at time zone 'America/Port_of_Spain')::date + 3,
+      4, 'APPROVED', now(), now(), now()
+    from hr.employees e
+    join lateral (select id from hr.employment_contracts where \"employeeId\" = e.id order by \"startDate\" desc limit 1) c on true
+    join hr.leave_types t on t.\"organizationId\" = e.\"organizationId\" and t.category = 'VACATION' and t.\"isActive\"
+    where not e.\"isArchived\" and e.\"employmentStatus\" = 'ACTIVE' and e.\"departmentId\" is not null
+      and (e.\"workforceCategory\" is null or e.\"workforceCategory\" <> 'BOARD')
+      and not exists (
+        select 1 from core.users u where u.\"employeeId\" = e.id and (
+          u.email in ('$admin', '$employee', '$approver', '$hr', '$registry_approver', '$desk_hr', '$cases_hr',
+                      '$asset_approver', '$people_approver', '$payroll_approver', '$gm_email',
+                      '$appraisal_outsider', '$mfa_user', '$board_email')
+          or not exists (
+            select 1 from core.user_roles ur join core.roles r on r.id = ur.\"roleId\"
+            where ur.\"userId\" = u.id and ur.status = 'ACTIVE' and r.code <> 'EMPLOYEE')))
+      and not exists (
+        select 1 from hr.leave_requests o where o.\"employeeId\" = e.id
+          and o.status in ('SUBMITTED', 'PENDING_APPROVAL', 'MANAGER_APPROVED', 'APPROVED', 'RECEIVED')
+          and o.\"endDate\" >= (now() at time zone 'America/Port_of_Spain')::date - 2
+          and o.\"startDate\" <= (now() at time zone 'America/Port_of_Spain')::date + 3)
+    order by e.\"createdAt\" limit 1
+    on conflict (id) do nothing" >/dev/null
+  ;;
+esac
+
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
 playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-mfa-switch.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-baseline.spec.ts}
