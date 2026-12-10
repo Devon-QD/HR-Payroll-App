@@ -1424,6 +1424,8 @@ model Department {
   budgetRef         String?
   /// The position that heads this department (used for asset approvals later).
   managerPositionId String?
+  /// People who must be at work on a working day (Who's Out team cover). Null = not set.
+  minimumOnDuty     Int?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 

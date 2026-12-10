@@ -15,6 +15,8 @@ import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-y
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { notFound } from "next/navigation";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { addIsoDays } from "@/src/modules/hr/lib/whos-out-live";
+import { todayIsoDate } from "@/src/lib/today";
 
 export type LeaveCalendarEntry = {
   id: string;
@@ -35,6 +37,19 @@ export type LeaveCalendarEntry = {
   status: string;
   startDate: string;
   endDate: string;
+  /** Current job title, for the summary popover. */
+  positionTitle: string | null;
+  /** Who gave the final decision, when there is one. */
+  decidedByName: string | null;
+};
+
+/** One team on the Who's Out cover panels (a department, or "My team"). */
+export type LeaveCalendarTeam = {
+  id: string;
+  name: string;
+  /** People who must be at work; null when the department has not set it. */
+  minimumOnDuty: number | null;
+  members: { id: string; name: string }[];
 };
 
 export type LeaveCalendarDepartmentOption = {
@@ -206,8 +221,15 @@ export async function getLeaveCalendar(input?: {
           lastName: true,
           departmentId: true,
           department: { select: { name: true } },
+          position: { select: { title: true } },
+          assignments: {
+            where: { isCurrent: true },
+            take: 1,
+            select: { position: { select: { title: true } } },
+          },
         },
       },
+      finalDecisionBy: { select: { firstName: true, lastName: true } },
     },
   });
 
@@ -233,8 +255,107 @@ export async function getLeaveCalendar(input?: {
       status: row.status,
       startDate: isoDay(row.startDate),
       endDate: isoDay(row.endDate),
+      positionTitle:
+        row.employee.assignments[0]?.position?.title ?? row.employee.position?.title ?? null,
+      decidedByName: row.finalDecisionBy
+        ? `${row.finalDecisionBy.firstName} ${row.finalDecisionBy.lastName}`.trim()
+        : null,
     })),
   };
+}
+
+/** Holiday names by ISO date (recurring ones repeat each year) for a range. */
+async function getHolidayNamesInRange(
+  organizationId: string,
+  from: string,
+  to: string,
+): Promise<Record<string, string>> {
+  const rows = await prisma.organizationHoliday.findMany({
+    where: {
+      organizationId,
+      isActive: true,
+      OR: [
+        { holidayDate: { gte: new Date(`${from}T00:00:00.000Z`), lte: new Date(`${to}T00:00:00.000Z`) } },
+        { isRecurring: true },
+      ],
+    },
+    select: { holidayDate: true, name: true, isRecurring: true },
+  });
+  const names: Record<string, string> = {};
+  const firstYear = Number(from.slice(0, 4));
+  const lastYear = Number(to.slice(0, 4));
+  for (const row of rows) {
+    const iso = isoDay(row.holidayDate);
+    const candidates = row.isRecurring
+      ? Array.from({ length: lastYear - firstYear + 1 }, (_, i) => `${firstYear + i}${iso.slice(4)}`)
+      : [iso];
+    for (const day of candidates) {
+      if (day >= from && day <= to && !names[day]) names[day] = row.name;
+    }
+  }
+  return names;
+}
+
+/** Teams for the cover panels: staff currently employed, grouped by department. */
+async function getCalendarTeams(input: {
+  organizationId: string;
+  scope: LeaveCalendarScope;
+  departmentId: string | null;
+  teamEmployeeIds: string[] | null;
+}): Promise<LeaveCalendarTeam[]> {
+  if (input.scope === "team" && (!input.teamEmployeeIds || input.teamEmployeeIds.length === 0)) {
+    return [];
+  }
+  const employees = await prisma.employee.findMany({
+    where: {
+      organizationId: input.organizationId,
+      isArchived: false,
+      employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },
+      ...staffOnlyEmployeeWhere(),
+      ...(input.scope === "team"
+        ? { id: { in: input.teamEmployeeIds ?? [] } }
+        : input.scope === "department" && input.departmentId
+          ? { departmentId: input.departmentId }
+          : { departmentId: { not: null } }),
+    },
+    orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
+    take: 2000,
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      department: { select: { id: true, name: true, minimumOnDuty: true } },
+    },
+  });
+
+  if (input.scope === "team") {
+    return [
+      {
+        id: "my-team",
+        name: "My team",
+        minimumOnDuty: null,
+        members: employees.map((e) => ({ id: e.id, name: `${e.firstName} ${e.lastName}` })),
+      },
+    ];
+  }
+
+  const teams = new Map<string, LeaveCalendarTeam>();
+  for (const employee of employees) {
+    const department = employee.department;
+    if (!department) continue;
+    let team = teams.get(department.id);
+    if (!team) {
+      team = {
+        id: department.id,
+        name: department.name,
+        minimumOnDuty: department.minimumOnDuty,
+        members: [],
+      };
+      teams.set(department.id, team);
+    }
+    team.members.push({ id: employee.id, name: `${employee.firstName} ${employee.lastName}` });
+  }
+  return [...teams.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getLeaveCalendarBoard(input: {
@@ -251,14 +372,20 @@ export async function getLeaveCalendarBoard(input: {
   departmentId: string | null;
   departments: LeaveCalendarDepartmentOption[];
   access: LeaveCalendarAccess;
+  /** Leave overlapping the calendar window, today and the next 14 days. */
   entries: LeaveCalendarEntry[];
   teamEmpty: boolean;
+  /** Today in the app's time zone. */
+  today: string;
+  /** Organisation holidays by ISO date, covering every entry and the window. */
+  holidays: Record<string, string>;
+  teams: LeaveCalendarTeam[];
 }> {
   const access = await requireLeaveCalendarAccess();
   const organizationId = await getSessionOrganizationId();
 
   const view: CalendarViewMode = input.view === "week" ? "week" : "month";
-  const todayIso = isoDay(new Date());
+  const todayIso = todayIsoDate();
   const anchorInput = input.anchor && /^\d{4}-\d{2}-\d{2}$/.test(input.anchor)
     ? input.anchor
     : todayIso;
@@ -313,16 +440,22 @@ export async function getLeaveCalendarBoard(input: {
   const blockEssWithoutDepartment =
     access.essDepartmentOnly && !access.myDepartmentId;
 
-  const [calendar, departments] = await Promise.all([
+  // Load enough to show who is out today and starting soon, even when the
+  // calendar shows another month.
+  const soonIso = addIsoDays(todayIso, 14);
+  const dataFrom = window.from < todayIso ? window.from : todayIso;
+  const dataTo = window.to > soonIso ? window.to : soonIso;
+
+  const [calendar, departments, teams] = await Promise.all([
     blockEssWithoutDepartment
       ? Promise.resolve({
-          from: window.from,
-          to: window.to,
+          from: dataFrom,
+          to: dataTo,
           entries: [] as LeaveCalendarEntry[],
         })
       : getLeaveCalendar({
-          from: window.from,
-          to: window.to,
+          from: dataFrom,
+          to: dataTo,
           departmentId: scope === "team" ? null : departmentId,
           teamEmployeeIds,
         }),
@@ -333,19 +466,39 @@ export async function getLeaveCalendarBoard(input: {
           select: { id: true, name: true },
         })
       : Promise.resolve([]),
+    organizationId && !blockEssWithoutDepartment
+      ? getCalendarTeams({
+          organizationId,
+          scope,
+          departmentId: scope === "team" ? null : departmentId,
+          teamEmployeeIds,
+        })
+      : Promise.resolve([] as LeaveCalendarTeam[]),
   ]);
+
+  // Holidays far enough out to find the day back from the longest leave.
+  const lastEnd = calendar.entries.reduce(
+    (latest, entry) => (entry.endDate > latest ? entry.endDate : latest),
+    dataTo,
+  );
+  const holidays = organizationId
+    ? await getHolidayNamesInRange(organizationId, dataFrom, addIsoDays(lastEnd, 21))
+    : {};
 
   return {
     view,
     anchor: window.anchor,
-    from: calendar.from,
-    to: calendar.to,
+    from: window.from,
+    to: window.to,
     scope,
     departmentId,
     departments,
     access,
     entries: calendar.entries,
     teamEmpty,
+    today: todayIso,
+    holidays,
+    teams,
   };
 }
 

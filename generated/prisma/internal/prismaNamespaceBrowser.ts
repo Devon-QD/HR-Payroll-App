@@ -661,6 +661,7 @@ export const DepartmentScalarFieldEnum = {
   costCentre: 'costCentre',
   budgetRef: 'budgetRef',
   managerPositionId: 'managerPositionId',
+  minimumOnDuty: 'minimumOnDuty',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

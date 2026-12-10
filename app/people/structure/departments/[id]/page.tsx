@@ -115,6 +115,12 @@ export default async function DepartmentPage({
                 )}
               </dd>
             </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Minimum at work</dt>
+              <dd className="tabular-nums">
+                {department.minimumOnDuty === null ? "Not set" : department.minimumOnDuty}
+              </dd>
+            </div>
             {department.children.length > 0 ? (
               <div className="sm:col-span-2">
                 <dt className="text-xs text-muted-foreground">Inside it</dt>

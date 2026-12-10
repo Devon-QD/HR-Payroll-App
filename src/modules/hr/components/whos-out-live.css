@@ -1,0 +1,127 @@
+/*
+ * Who's Out live states (owner request, 10 Dec 2026).
+ * People on leave right now breathe slowly; hovering or focusing quickens the
+ * pulse. Every colour comes from theme tokens or the leave type's --wo-c, so
+ * light and dark themes follow automatically. Motion stops for reduced motion.
+ */
+
+.wo-bar {
+  --wo-c: var(--primary);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.wo-bar:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.wo-bar[data-dimmed="true"] {
+  opacity: 0.3;
+}
+
+.wo-bar[data-selected="true"] {
+  box-shadow: 0 0 0 2px var(--wo-c);
+}
+
+.wo-bar[data-live="true"] {
+  animation: wo-breathe 3.4s ease-in-out infinite;
+}
+
+.wo-bar[data-live="true"]:hover,
+.wo-bar[data-live="true"]:focus-visible {
+  animation-duration: 1.3s;
+  transform: translateY(-1px);
+}
+
+.wo-bar[data-live="true"] .wo-avatar::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 2px solid var(--wo-c);
+  animation: wo-ring 3.4s ease-out infinite;
+  pointer-events: none;
+}
+
+.wo-bar[data-live="true"]:hover .wo-avatar::after,
+.wo-bar[data-live="true"]:focus-visible .wo-avatar::after {
+  animation-duration: 1.3s;
+}
+
+@keyframes wo-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wo-c) 0%, transparent);
+    background-color: color-mix(in srgb, var(--wo-c) 16%, var(--card));
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--wo-c) 22%, transparent),
+      0 0 14px color-mix(in srgb, var(--wo-c) 30%, transparent);
+    background-color: color-mix(in srgb, var(--wo-c) 26%, var(--card));
+  }
+}
+
+@keyframes wo-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* Small "at leave now" dot on avatars in the rail and the popover status. */
+.wo-live-dot {
+  animation: wo-blink 2.4s ease-in-out infinite;
+}
+
+@keyframes wo-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Team seats: people out gently outline in their leave colour. */
+.wo-seat-out {
+  animation: wo-seat 3.4s ease-in-out infinite;
+}
+
+@keyframes wo-seat {
+  50% {
+    border-color: var(--wo-c);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wo-bar[data-live="true"],
+  .wo-bar[data-live="true"] .wo-avatar::after,
+  .wo-live-dot,
+  .wo-seat-out {
+    animation: none;
+  }
+
+  .wo-bar[data-live="true"] {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--wo-c) 40%, transparent);
+  }
+
+  .wo-bar[data-live="true"] .wo-avatar::after {
+    display: none;
+  }
+}
+
+/* Weekends and holidays on the team cover strip. */
+.wo-hatch {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--muted) 0 3px,
+    transparent 3px 6px
+  );
+}

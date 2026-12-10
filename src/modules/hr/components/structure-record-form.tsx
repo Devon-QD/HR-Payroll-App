@@ -95,6 +95,23 @@ function DepartmentStructureFields({
           <FieldLabel htmlFor="budgetRef">Budget reference</FieldLabel>
           <Input id="budgetRef" name="budgetRef" maxLength={40} defaultValue={department?.budgetRef ?? ""} className="mt-2 font-mono" />
         </div>
+        <div>
+          <FieldLabel htmlFor="minimumOnDuty">Minimum at work</FieldLabel>
+          <Input
+            id="minimumOnDuty"
+            name="minimumOnDuty"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={9999}
+            step={1}
+            defaultValue={department?.minimumOnDuty ?? ""}
+            className="mt-2 w-32 tabular-nums"
+          />
+          <FieldHint className="mt-1.5">
+            People who must be at work on a working day. Who&apos;s Out warns when leave takes the team below this.
+          </FieldHint>
+        </div>
         <div className="md:col-span-2">
           <FieldLabel htmlFor="managerPositionId">Head of department (position)</FieldLabel>
           <select
