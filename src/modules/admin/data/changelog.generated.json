@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.93.1",
+    "title": "Weekends and holidays stand out on Who's Out",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Days off are easier to spot on Who's Out** (the \"hatched days off\" option you picked)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Weekends have soft diagonal stripes, the same pattern as the team cover strip, and the Sat and Sun headings are grey.",
+                "children": []
+              },
+              {
+                "text": "Public holidays have an amber wash, an amber bar along the top, the date in an amber circle and the holiday's name at the foot of the day.",
+                "children": []
+              },
+              {
+                "text": "Today's date keeps its own colour, even on a holiday. Month and Week views match, and dark mode follows the app's colours.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": true
+  },
+  {
     "version": "v0.93.0",
     "title": "Who's Out in colour, public holidays in one click, and who covers",
     "sections": [
