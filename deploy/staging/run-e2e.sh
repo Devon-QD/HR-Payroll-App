@@ -206,8 +206,8 @@ BASELINE_FLAG="${1:-}"
 
 # Who's Out (v0.92.0): the spec needs someone on approved leave today. Give
 # one staff member approved vacation from two days ago to three days ahead.
-# It is never a sign-in another spec uses, nor an employee-only login (the
-# leave-year and contract-year checks pick from those). Not tied to a
+# It is never a sign-in another spec uses, nor the first or last
+# employee-only login by email (leave-year and contract-year use those). Not tied to a
 # balance, so nothing is deducted. Staging only; a refresh removes it.
 case "${E2E_SPECS:-staging-whos-out}" in *staging-whos-out*)
   staging_sql "
@@ -222,19 +222,18 @@ case "${E2E_SPECS:-staging-whos-out}" in *staging-whos-out*)
     where not e.\"isArchived\" and e.\"employmentStatus\" = 'ACTIVE' and e.\"departmentId\" is not null
       and (e.\"workforceCategory\" is null or e.\"workforceCategory\" <> 'BOARD')
       and not exists (
-        select 1 from core.users u where u.\"employeeId\" = e.id and (
+        select 1 from core.users u where u.\"employeeId\" = e.id and
           u.email in ('$admin', '$employee', '$approver', '$hr', '$registry_approver', '$desk_hr', '$cases_hr',
                       '$asset_approver', '$people_approver', '$payroll_approver', '$gm_email',
-                      '$appraisal_outsider', '$mfa_user', '$board_email')
-          or not exists (
-            select 1 from core.user_roles ur join core.roles r on r.id = ur.\"roleId\"
-            where ur.\"userId\" = u.id and ur.status = 'ACTIVE' and r.code <> 'EMPLOYEE')))
+                      '$appraisal_outsider', '$mfa_user', '$board_email'))
       and not exists (
         select 1 from hr.leave_requests o where o.\"employeeId\" = e.id
           and o.status in ('SUBMITTED', 'PENDING_APPROVAL', 'MANAGER_APPROVED', 'APPROVED', 'RECEIVED')
           and o.\"endDate\" >= (now() at time zone 'America/Port_of_Spain')::date - 2
           and o.\"startDate\" <= (now() at time zone 'America/Port_of_Spain')::date + 3)
-    order by e.\"createdAt\" limit 1
+    order by (select min(u.email) from core.users u where u.\"employeeId\" = e.id) nulls last
+    -- Second by email: leave-year takes the first, contract-year the last.
+    limit 1 offset 1
     on conflict (id) do nothing" >/dev/null
   ;;
 esac
