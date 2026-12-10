@@ -1,5 +1,52 @@
 [
   {
+    "version": "v0.91.0",
+    "title": "Backups: one list, restore a saved backup",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Settings → Backups, simpler"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Saved backups** replaces \"Recent backups\" and \"Download a backup\", which listed the same backups twice. Each backup kept on the server is shown once: when it was taken, how it went, the USB and network copies, how long it's kept, and its size.",
+                "children": []
+              },
+              {
+                "text": "Every saved backup has **Download** and **Restore**.",
+                "children": []
+              },
+              {
+                "text": "**Restore** on a saved backup asks for the backup passphrase and the organisation's name, like before, but nothing has to be downloaded and uploaded again: the server restores the file from its own backup folder.",
+                "children": []
+              },
+              {
+                "text": "All the safeguards stay: a code from your authenticator app, a backup of today's data first, the data put back if anything fails, everyone signs in again, and jobs and email stay paused until you resume them.",
+                "children": []
+              },
+              {
+                "text": "**Other activity** lists drive and share tests, restores, and backups that didn't finish or are no longer kept.",
+                "children": []
+              },
+              {
+                "text": "**Restore from a file** (at the bottom) is still there for a backup from another install, a USB drive or a computer.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": true
+  },
+  {
     "version": "v0.90.0",
     "title": "A livelier dashboard, and restore from a backup",
     "sections": [
