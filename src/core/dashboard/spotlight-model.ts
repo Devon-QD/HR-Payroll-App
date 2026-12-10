@@ -1,0 +1,249 @@
+/**
+ * Pure helpers behind the dashboard spotlight: types, date maths and the
+ * sentences it shows. Kept free of Prisma so they can be unit-tested.
+ */
+
+export type SpotlightTone = "default" | "success" | "warning" | "danger";
+
+export type SpotlightMetric = {
+  key: "people" | "payroll" | "leave" | "probation" | "contracts";
+  /** Tile label. */
+  title: string;
+  /** Tile figure. */
+  value: string;
+  /** Tile line under the figure. */
+  hint: string;
+  tone: SpotlightTone;
+  href: string;
+  /** Spotlight: small caps line, large headline, one sentence, link. */
+  eyebrow: string;
+  headline: string;
+  summary: string;
+  linkLabel: string;
+  /** Spotlight mini bars, oldest first. */
+  trend: { label: string; value: number }[];
+  /** Screen-reader description of what the bars show. */
+  trendLabel: string;
+};
+
+export type ComingUpKind = "holiday" | "probation" | "contract" | "starter" | "task" | "payroll";
+
+export type ComingUpItem = {
+  id: string;
+  /** yyyy-mm-dd */
+  date: string;
+  kind: ComingUpKind;
+  title: string;
+  detail: string;
+  href: string | null;
+};
+
+const DAY_MS = 86_400_000;
+
+export function addDaysIso(isoDate: string, days: number): string {
+  return new Date(Date.parse(`${isoDate.slice(0, 10)}T00:00:00Z`) + days * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+}
+
+/** Monday of the week holding `isoDate`. */
+export function mondayOf(isoDate: string): string {
+  const weekday = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`).getUTCDay(); // 0 = Sunday
+  return addDaysIso(isoDate, weekday === 0 ? -6 : 1 - weekday);
+}
+
+/**
+ * The last `count` months ending with the month of `isoDate`, oldest first.
+ * `end` is the month's last day, except the current month, which ends on `isoDate`.
+ */
+export function monthEndsBack(
+  isoDate: string,
+  count: number,
+): { label: string; end: string }[] {
+  const year = Number(isoDate.slice(0, 4));
+  const month = Number(isoDate.slice(5, 7)) - 1;
+  const out: { label: string; end: string }[] = [];
+  for (let back = count - 1; back >= 0; back -= 1) {
+    const first = new Date(Date.UTC(year, month - back, 1));
+    const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
+    const lastIso = last.toISOString().slice(0, 10);
+    out.push({
+      label: new Intl.DateTimeFormat("en-TT", { month: "short", timeZone: "UTC" }).format(first),
+      end: back === 0 && lastIso > isoDate ? isoDate.slice(0, 10) : lastIso,
+    });
+  }
+  return out;
+}
+
+/** Staff on the books on `isoDate`: hired by then and not yet gone. */
+export function headcountAt(
+  rows: { hireDate: string; terminationDate: string | null; isArchived: boolean }[],
+  isoDate: string,
+): number {
+  return rows.filter((row) => {
+    if (row.hireDate > isoDate) return false;
+    if (row.terminationDate) return row.terminationDate > isoDate;
+    return !row.isArchived;
+  }).length;
+}
+
+function plural(count: number, one: string, many: string): string {
+  return count === 1 ? `1 ${one}` : `${count} ${many}`;
+}
+
+export function describeHeadcount(input: {
+  joined: number;
+  left: number;
+  largest: [string, number] | null;
+}): string {
+  const { joined, left, largest } = input;
+  const movement =
+    joined === 0 && left === 0
+      ? "Nobody has joined or left this year."
+      : `${plural(joined, "person", "people")} joined this year, ${left} left.`;
+  return largest
+    ? `${movement} ${largest[0]} is the largest team with ${plural(largest[1], "person", "people")}.`
+    : movement;
+}
+
+const MONEY = new Intl.NumberFormat("en-TT", {
+  style: "currency",
+  currency: "TTD",
+  currencyDisplay: "narrowSymbol",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+export function formatCompactMoney(value: number): string {
+  return `TT${MONEY.format(value)}`;
+}
+
+export function describePayroll(input: {
+  status: string;
+  periodEnd: string | null;
+  today: string;
+  posted: { label: string; gross: number }[];
+}): string {
+  const { status, periodEnd, today, posted } = input;
+  const parts: string[] = [];
+  if (status === "DRAFT" || status === "APPROVED") {
+    const stage = status === "DRAFT" ? "Draft" : "Approved, not yet posted";
+    if (periodEnd && periodEnd >= today) {
+      const days = Math.round((Date.parse(periodEnd) - Date.parse(today)) / DAY_MS);
+      parts.push(
+        `${stage}. The period ends ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}.`,
+      );
+    } else {
+      parts.push(`${stage}.`);
+    }
+  } else {
+    parts.push("Posted.");
+  }
+  const last = posted.at(-1);
+  const before = posted.at(-2);
+  if (last && before && before.gross > 0) {
+    const change = ((last.gross - before.gross) / before.gross) * 100;
+    const direction = Math.abs(change) < 0.05 ? "level with" : change > 0 ? "up" : "down";
+    parts.push(
+      direction === "level with"
+        ? `${last.label} gross ${formatCompactMoney(last.gross)}, level with ${before.label}.`
+        : `${last.label} gross ${formatCompactMoney(last.gross)}, ${direction} ${Math.abs(change).toFixed(1)}% on ${before.label}.`,
+    );
+  } else if (last) {
+    parts.push(`${last.label} gross ${formatCompactMoney(last.gross)}.`);
+  }
+  return parts.join(" ");
+}
+
+/** This year's (or next year's) date for a recurring holiday. */
+function holidayOccurrence(date: string, isRecurring: boolean, today: string): string {
+  if (!isRecurring) return date;
+  const thisYear = `${today.slice(0, 4)}${date.slice(4)}`;
+  return thisYear >= today ? thisYear : `${Number(today.slice(0, 4)) + 1}${date.slice(4)}`;
+}
+
+export function buildComingUp(input: {
+  today: string;
+  end: string;
+  holidays: { id: string; name: string; date: string; isRecurring: boolean }[];
+  probations: { id: string; employeeId: string; employeeName: string; probationEndDate: string; positionTitle: string }[];
+  contracts: { id: string; employeeId: string; employeeName: string; endDate: string; positionTitle: string }[];
+  starters: { id: string; name: string; date: string }[];
+  tasks: { id: string; label: string; employeeId: string; employeeName: string; dueAt: string | null; kind: "onboarding" | "offboarding" }[];
+  payPeriod: { id: string; name: string; date: string } | null;
+  limit?: number;
+}): ComingUpItem[] {
+  const { today, end } = input;
+  const inWindow = (date: string) => date >= today && date <= end;
+  const items: ComingUpItem[] = [];
+
+  const seenHolidays = new Set<string>();
+  for (const holiday of input.holidays) {
+    const date = holidayOccurrence(holiday.date.slice(0, 10), holiday.isRecurring, today);
+    const key = `${date}:${holiday.name}`;
+    if (!inWindow(date) || seenHolidays.has(key)) continue;
+    seenHolidays.add(key);
+    items.push({ id: `holiday-${holiday.id}`, date, kind: "holiday", title: holiday.name, detail: "Public holiday", href: null });
+  }
+  for (const probation of input.probations) {
+    const date = probation.probationEndDate.slice(0, 10);
+    if (!inWindow(date)) continue;
+    items.push({
+      id: `probation-${probation.id}`,
+      date,
+      kind: "probation",
+      title: `${probation.employeeName}'s probation ends`,
+      detail: probation.positionTitle,
+      href: `/people/employees/${probation.employeeId}/contracts/${probation.id}`,
+    });
+  }
+  for (const contract of input.contracts) {
+    const date = contract.endDate.slice(0, 10);
+    if (!inWindow(date)) continue;
+    items.push({
+      id: `contract-${contract.id}`,
+      date,
+      kind: "contract",
+      title: `${contract.employeeName}'s contract ends`,
+      detail: contract.positionTitle,
+      href: `/people/employees/${contract.employeeId}/contracts/${contract.id}`,
+    });
+  }
+  for (const starter of input.starters) {
+    if (!inWindow(starter.date)) continue;
+    items.push({
+      id: `starter-${starter.id}`,
+      date: starter.date,
+      kind: "starter",
+      title: `${starter.name} starts`,
+      detail: "First day",
+      href: `/people/employees/${starter.id}`,
+    });
+  }
+  for (const task of input.tasks) {
+    const date = task.dueAt?.slice(0, 10);
+    if (!date || !inWindow(date)) continue;
+    items.push({
+      id: `task-${task.id}`,
+      date,
+      kind: "task",
+      title: task.label,
+      detail: `${task.kind === "onboarding" ? "Onboarding" : "Offboarding"} · ${task.employeeName}`,
+      href: `/people/employees/${task.employeeId}/lifecycle`,
+    });
+  }
+  if (input.payPeriod && inWindow(input.payPeriod.date)) {
+    items.push({
+      id: `payroll-${input.payPeriod.id}`,
+      date: input.payPeriod.date,
+      kind: "payroll",
+      title: `${input.payPeriod.name} pay period ends`,
+      detail: "Calculate, approve and post the run",
+      href: `/payroll/runs/${input.payPeriod.id}`,
+    });
+  }
+
+  return items
+    .sort((a, b) => (a.date === b.date ? a.title.localeCompare(b.title) : a.date < b.date ? -1 : 1))
+    .slice(0, input.limit ?? 12);
+}

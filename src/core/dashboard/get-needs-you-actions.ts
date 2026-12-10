@@ -18,7 +18,18 @@ export type NeedsYouAction = {
   urgency: "high" | "medium" | "low";
   /** Group key for inline category counts. */
   category: NeedsYouCategoryId;
+  /** Whole days until the date this is about (negative = past). Drives the days-left badge. */
+  dueInDays?: number;
+  /** Short verb shown on the row ("Review", "Decide"). */
+  actionLabel?: string;
 };
+
+/** Whole UTC days from today to an ISO date (yyyy-mm-dd…). */
+function daysFromToday(isoDate: string, today: string): number {
+  return Math.round(
+    (Date.parse(isoDate.slice(0, 10)) - Date.parse(today)) / 86_400_000,
+  );
+}
 
 export type NeedsYouCategoryId =
   | "leave"
@@ -61,6 +72,8 @@ export async function getNeedsYouActions(
       href: `/people/leave/${request.id}`,
       urgency: "high",
       category: "leave",
+      dueInDays: daysFromToday(request.startDate, todayIsoDate()),
+      actionLabel: "Review",
     });
   }
 
@@ -75,6 +88,8 @@ export async function getNeedsYouActions(
       href: `/people/employees/${contract.employeeId}/contracts/${contract.id}`,
       urgency: contract.daysUntilExpiry <= 30 ? "high" : "medium",
       category: "contracts",
+      dueInDays: contract.daysUntilExpiry,
+      actionLabel: "Review",
     });
   }
 
@@ -89,6 +104,8 @@ export async function getNeedsYouActions(
       href: `/people/employees/${probation.employeeId}/contracts/${probation.id}`,
       urgency: probation.daysUntilEnd <= 7 ? "high" : "medium",
       category: "probation",
+      dueInDays: probation.daysUntilEnd,
+      actionLabel: "Decide",
     });
   }
 
@@ -165,6 +182,8 @@ export async function getNeedsYouActions(
       href: `/people/employees/${task.employeeId}/lifecycle`,
       urgency: due && due <= soon ? "high" : "medium",
       category: "lifecycle",
+      ...(due ? { dueInDays: daysFromToday(due, today) } : {}),
+      actionLabel: "Open",
     });
   }
   if ((dashboard.unassignedLifecycleTaskCount ?? 0) > 0) {
@@ -208,6 +227,7 @@ export async function getNeedsYouActions(
       href: "/administration/access/review",
       urgency: "medium",
       category: "changes",
+      actionLabel: "Start",
     });
   }
 

@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  addDaysIso,
+  buildComingUp,
+  describeHeadcount,
+  describePayroll,
+  headcountAt,
+  mondayOf,
+  monthEndsBack,
+} from "@/src/core/dashboard/spotlight-model";
+
+describe("spotlight dates", () => {
+  it("finds the Monday of a week, Sundays included", () => {
+    expect(mondayOf("2026-12-10")).toBe("2026-12-07");
+    expect(mondayOf("2026-12-13")).toBe("2026-12-07");
+    expect(mondayOf("2026-12-07")).toBe("2026-12-07");
+    expect(addDaysIso("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  it("lists month ends oldest first, the current month ending today", () => {
+    const months = monthEndsBack("2026-12-10", 3);
+    expect(months.map((month) => month.end)).toEqual(["2026-10-31", "2026-11-30", "2026-12-10"]);
+    expect(monthEndsBack("2026-03-15", 4)[0]!.end).toBe("2025-12-31");
+  });
+});
+
+describe("headcount", () => {
+  const rows = [
+    { hireDate: "2025-01-01", terminationDate: null, isArchived: false },
+    { hireDate: "2026-11-15", terminationDate: null, isArchived: false },
+    { hireDate: "2024-05-01", terminationDate: "2026-10-31", isArchived: true },
+    { hireDate: "2024-05-01", terminationDate: null, isArchived: true },
+  ];
+
+  it("counts people hired by the date and not yet gone", () => {
+    expect(headcountAt(rows, "2026-10-30")).toBe(2);
+    expect(headcountAt(rows, "2026-11-30")).toBe(2);
+    expect(headcountAt(rows, "2026-11-01")).toBe(1);
+  });
+
+  it("describes movement and the largest team", () => {
+    expect(describeHeadcount({ joined: 3, left: 1, largest: ["Projects", 5] })).toBe(
+      "3 people joined this year, 1 left. Projects is the largest team with 5 people.",
+    );
+    expect(describeHeadcount({ joined: 0, left: 0, largest: null })).toBe(
+      "Nobody has joined or left this year.",
+    );
+  });
+});
+
+describe("payroll sentence", () => {
+  it("says how long a draft has and compares the last two posted periods", () => {
+    const text = describePayroll({
+      status: "DRAFT",
+      periodEnd: "2026-12-31",
+      today: "2026-12-10",
+      posted: [
+        { label: "October 2026", gross: 100_000 },
+        { label: "November 2026", gross: 103_100 },
+      ],
+    });
+    expect(text).toMatch(/^Draft\. The period ends in 21 days\. November 2026 gross TT\$103\.1K, up 3\.1% on October 2026\.$/);
+  });
+
+  it("handles a posted run with no history", () => {
+    expect(describePayroll({ status: "POSTED", periodEnd: null, today: "2026-12-10", posted: [] })).toBe("Posted.");
+  });
+});
+
+describe("coming up", () => {
+  const base = {
+    today: "2026-12-10",
+    end: "2027-01-09",
+    probations: [],
+    contracts: [],
+    starters: [],
+    tasks: [],
+    payPeriod: null,
+  };
+
+  it("moves recurring holidays to their next date and sorts by date", () => {
+    const items = buildComingUp({
+      ...base,
+      holidays: [
+        { id: "h1", name: "Christmas Day", date: "2020-12-25", isRecurring: true },
+        { id: "h2", name: "New Year's Day", date: "2020-01-01", isRecurring: true },
+        { id: "h3", name: "One-off", date: "2026-11-01", isRecurring: false },
+      ],
+      starters: [{ id: "e1", name: "Jordan Ali", date: "2026-12-14" }],
+      payPeriod: { id: "r1", name: "December 2026", date: "2026-12-31" },
+    });
+    expect(items.map((item) => [item.date, item.title])).toEqual([
+      ["2026-12-14", "Jordan Ali starts"],
+      ["2026-12-25", "Christmas Day"],
+      ["2026-12-31", "December 2026 pay period ends"],
+      ["2027-01-01", "New Year's Day"],
+    ]);
+    expect(items[0]!.href).toBe("/people/employees/e1");
+  });
+
+  it("leaves out dates outside the window", () => {
+    const items = buildComingUp({
+      ...base,
+      holidays: [],
+      probations: [
+        { id: "c1", employeeId: "e1", employeeName: "A B", probationEndDate: "2026-12-15", positionTitle: "Officer" },
+        { id: "c2", employeeId: "e2", employeeName: "C D", probationEndDate: "2027-03-01", positionTitle: "Officer" },
+      ],
+    });
+    expect(items.map((item) => item.id)).toEqual(["probation-c1"]);
+  });
+});
