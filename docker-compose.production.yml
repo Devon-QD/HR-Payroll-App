@@ -98,8 +98,16 @@ services:
       # saved; while the scanner is starting or down, uploads are refused.
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
+      # Settings → Backups → Download (system administrators only).
+      BACKUP_FILES_DIR: /app/backups
     volumes:
       - turhc-connect-data:/app/uploads
+      # The nightly backup bundles (deploy/backup/hr-backup.sh), read-only.
+      # They stay GPG-encrypted; the passphrase is never mounted.
+      # Only the three bundle folders: logs and locks beside them stay private.
+      - ${HR_BACKUP_DIR:-/home/devon/backups/hr-payroll}/daily:/app/backups/daily:ro
+      - ${HR_BACKUP_DIR:-/home/devon/backups/hr-payroll}/weekly:/app/backups/weekly:ro
+      - ${HR_BACKUP_DIR:-/home/devon/backups/hr-payroll}/monthly:/app/backups/monthly:ro
     networks:
       - turhc-connect-net
     shm_size: "256mb"

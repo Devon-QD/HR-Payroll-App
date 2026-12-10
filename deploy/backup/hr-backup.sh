@@ -91,6 +91,7 @@ trap 'on_error $LINENO' ERR
 trap '[ -n "$WORK" ] && rm -rf "$WORK"' EXIT
 
 mkdir -p "$BACKUP_ROOT/daily" "$BACKUP_ROOT/weekly" "$BACKUP_ROOT/monthly"
+chmod 755 "$BACKUP_ROOT/daily" "$BACKUP_ROOT/weekly" "$BACKUP_ROOT/monthly"
 exec 9>"$BACKUP_ROOT/.lock"
 flock -n 9 || { log "another backup is running; exiting"; exit 0; }
 
@@ -152,6 +153,10 @@ tar -C "$WORK" -cf - db.dump uploads.tgz app-env.json counts.txt info.txt manife
 gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$PASSPHRASE_FILE" -d "$OUT.tmp" | tar -tf - > /dev/null
 mv "$OUT.tmp" "$OUT"
 (cd "$BACKUP_ROOT/daily" && sha256sum "$NAME" > "$NAME.sha256")
+# Settings → Backups → Download: the app container (uid 1001) reads bundles
+# through read-only mounts of daily/, weekly/ and monthly/ only. Bundles are
+# encrypted, so they may be readable; logs and locks in $BACKUP_ROOT stay 0600/0700.
+chmod 644 "$OUT" "$OUT.sha256"
 SIZE="$(stat -c %s "$OUT")"
 
 # 6. Weekly (Sunday) and monthly (1st) copies — hard links, no extra space.

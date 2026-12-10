@@ -105,6 +105,61 @@ Each install needs its own backups of its database volume
 database backup without them is unreadable. The TURHC backup script does not
 cover new installs.
 
+## Restoring a backup into a new install
+
+Use this to move the app to another server, or to rebuild it after a failure.
+It takes a backup bundle (`hr-payroll-<stamp>.tar.gpg`) and builds a new
+install that holds all of the backup's data: people, payroll, documents,
+assets, sign-ins and settings.
+
+1. **Get the bundle onto the server.** Either:
+   - download it in **Settings → Backups → Download a backup**, then copy it over; or
+   - use the old server's `~/backups/hr-payroll/daily/`, or the USB drive or
+     network share.
+
+   You also need the **backup passphrase** (`~/.config/hr-backup/passphrase` on
+   the old server). Without it, the bundle can't be opened.
+
+2. **Restore** from a copy of this repository on the new server, at the same
+   version as the old server or newer:
+
+   ```bash
+   deploy/install/restore-install.sh ~/hr-payroll-20261209T060000Z.tar.gpg turhc2 10.0.0.5
+   ```
+
+   Ports work the same as for `new-install.sh`. The script:
+   - reads the passphrase from `~/.config/hr-backup/passphrase`, or asks you for it;
+   - checks every file's checksum;
+   - refuses a backup from a newer version than this code;
+   - writes `~/hr-installs/turhc2/` with the backup's encryption keys, so bank
+     details, two-step setups and messages still open;
+   - restores the database and the uploaded files into the new install's
+     volumes;
+   - compares the row and file counts with the backup.
+
+   It only ever writes into a **new** install. It stops if that install's
+   folder or volumes already exist, and it never touches another install.
+
+3. **Deploy the stack** `hr-turhc2` as in step 2 of "Steps" above, with
+   `~/hr-installs/turhc2/stack.env`. The app applies any newer database
+   changes when it starts.
+
+4. **Trust the certificate.** Install `~/hr-installs/turhc2/tls/ca.crt` on the
+   PCs that will use the new address.
+
+5. **Sign in with an account from the backup.** Passwords and authenticator
+   apps work as before. No first-run administrator is created.
+
+6. **Check the install, then switch jobs on.** It starts with background jobs
+   off (`ENABLE_BACKGROUND_JOBS=false`), so no reminders run and no queued
+   emails are sent. Check people, payroll, documents and bank details. Then
+   set `ENABLE_BACKGROUND_JOBS=true` in the stack and redeploy.
+
+If the restore stops part-way, it prints what to remove before you try again.
+
+`stack.env` holds the same keys as the old install. Keep `~/hr-installs/turhc2/`
+as private as the old server's settings.
+
 ## Safety notes
 
 - First-start setup only runs on an empty database (or while the only

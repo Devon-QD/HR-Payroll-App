@@ -5,7 +5,10 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { BackupRequestButtons, BackupRunsTable, BackupSettingsForm } from "@/src/modules/admin/components/backup-settings-form";
+import { BackupDownloads } from "@/src/modules/admin/components/backup-downloads";
+import { listBackupFiles } from "@/src/modules/admin/data/backup-files";
 import { getBackupPageData } from "@/src/modules/admin/data/backup-settings";
+import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
 export const metadata: Metadata = { title: "Backups" };
@@ -24,6 +27,9 @@ export default async function BackupsPage() {
   if (!organizationId) return <NotFoundState />;
   const data = await getBackupPageData(organizationId);
   const canChange = capabilities.canAny("administration.manage", "administration.manage_domain_setting");
+  // Downloads: system administrators only, after a recent two-step check.
+  const downloads = capabilities.isSystemAdmin ? await listBackupFiles() : null;
+  const mfa = downloads ? await requireRecentMfa({ next: "/settings/backups" }) : null;
   return (
     <PageShell size="md">
       <PageHeader
@@ -42,6 +48,7 @@ export default async function BackupsPage() {
             Copies are encrypted; without the backup passphrase they can&apos;t be opened, so a lost drive doesn&apos;t expose anyone&apos;s data. Keep the passphrase somewhere safe off the server (it is not stored on the drive or share).
           </p>
         </section>
+        {downloads ? <BackupDownloads listing={downloads} verifyHref={mfa && !mfa.ok ? mfa.href : null} /> : null}
       </div>
     </PageShell>
   );

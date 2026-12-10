@@ -49,6 +49,25 @@ install -m 600 deploy/backup/hr-backup-lib.sh deploy/backup/decrypt-share-passwo
 ( crontab -l; echo '*/5 * * * * /home/devon/.local/lib/hr-backup/hr-backup-poll.sh >> /home/devon/backups/hr-payroll/poll.log 2>&1' ) | crontab -
 ```
 
+## Download a backup from the app
+
+**Settings → Backups → Download a backup** lists every bundle kept on the server (daily, weekly and monthly) and downloads one to the administrator's computer, a USB stick or a network drive.
+- **System administrators only.** Each download needs a two-step verification code from the last 15 minutes, and is recorded in the audit trail as `EXPORT BackupFile`.
+- **Downloads stay encrypted.** You need the backup passphrase to open or restore one, and the app never sees it.
+- **How the app reads the files:** the production stack mounts only `daily/`, `weekly/` and `monthly/` into the app, read-only, at `/app/backups` (`BACKUP_FILES_DIR`). The logs, locks and passphrase are never mounted.
+- **Permissions:** the app runs as uid 1001, so `hr-backup.sh` makes the three folders `755` and each bundle (and its `.sha256`) `644`. The root folder stays `700`.
+- **Restoring a downloaded bundle** on a new server: see "Restoring a backup into a new install" in `deploy/install/README.md`.
+
+One-time server setup for this release (needs the owner's approval):
+
+```bash
+install -m 700 deploy/backup/hr-backup.sh ~/.local/lib/hr-backup/
+chmod 755 ~/backups/hr-payroll/daily ~/backups/hr-payroll/weekly ~/backups/hr-payroll/monthly
+find ~/backups/hr-payroll/daily ~/backups/hr-payroll/weekly ~/backups/hr-payroll/monthly -maxdepth 1 -type f -name 'hr-payroll-*.tar.gpg*' -exec chmod 644 {} +
+```
+
+After that, redeploy the stack so the app gets the new mounts.
+
 ## Alerts
 
 - Problems are posted as in-app notifications to every active System / Super Administrator: backup failed, USB missing, USB or NAS copy failed, no recent backup.
@@ -67,6 +86,8 @@ install -m 600 deploy/backup/hr-backup-lib.sh deploy/backup/decrypt-share-passwo
 - `~/.config/hr-backup/backup.env` holds optional settings, for example `OFFSITE_TARGET="user@nas:/path"` for an rsync copy off the server.
 
 ## Restoring for real
+
+To move the app to a new server, or rebuild it after a failure, restore into a **new install** with `deploy/install/restore-install.sh`. The steps are in `deploy/install/README.md`. Restoring over a running install is not supported.
 
 Restoring into production replaces live data, so it needs a separate approval. To inspect a bundle first:
 

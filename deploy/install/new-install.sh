@@ -23,6 +23,11 @@
 #   ca/ca.key        the authority's private key: keep it safe, never share it
 #
 # Refuses to overwrite an existing install folder.
+#
+# restore-install.sh calls this with RESTORE_KEYS_FILE set: the encryption keys
+# then come from the backup (so its bank details, two-step setups and messages
+# can be read) instead of being made fresh, and the install starts with
+# background jobs off and no first-run administrator.
 set -euo pipefail
 
 usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
@@ -57,6 +62,21 @@ mkdir -p "$ROOT/tls" "$ROOT/ca"
 
 hex() { openssl rand -hex "$1"; }
 b64() { openssl rand -base64 48 | tr -d '\n'; }
+
+RESTORE_KEYS_FILE="${RESTORE_KEYS_FILE:-}"
+if [ -n "$RESTORE_KEYS_FILE" ] && [ ! -s "$RESTORE_KEYS_FILE" ]; then
+  echo "RESTORE_KEYS_FILE is empty or missing: $RESTORE_KEYS_FILE" >&2
+  rm -rf "$ROOT"
+  exit 1
+fi
+# A key from the backup when restoring, otherwise a fresh one.
+key() {
+  local name="$1" value=""
+  if [ -n "$RESTORE_KEYS_FILE" ]; then
+    value="$(sed -n "s/^${name}=//p" "$RESTORE_KEYS_FILE" | head -1)"
+  fi
+  if [ -n "$value" ]; then printf '%s' "$value"; else b64; fi
+}
 
 # --- HTTPS certificate --------------------------------------------------------
 if [[ "$ADDRESS" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -93,17 +113,39 @@ TLS_CERT_DIR=${ROOT}/tls
 POSTGRES_DB=hr_app
 POSTGRES_USER=hr_app
 POSTGRES_PASSWORD=$(hex 32)
-AUTH_SECRET=$(b64)
-INITIAL_ADMIN_PASSWORD=$(hex 12)
-BANK_ACCOUNT_ENCRYPTION_KEY=$(b64)
-MFA_ENCRYPTION_KEY=$(b64)
-MESSAGES_ENCRYPTION_KEY=$(b64)
-SMTP_ENCRYPTION_KEY=$(b64)
-ENABLE_BACKGROUND_JOBS=true
+AUTH_SECRET=$(key AUTH_SECRET)
+BANK_ACCOUNT_ENCRYPTION_KEY=$(key BANK_ACCOUNT_ENCRYPTION_KEY)
+MFA_ENCRYPTION_KEY=$(key MFA_ENCRYPTION_KEY)
+MESSAGES_ENCRYPTION_KEY=$(key MESSAGES_ENCRYPTION_KEY)
+SMTP_ENCRYPTION_KEY=$(key SMTP_ENCRYPTION_KEY)
 PAYROLL_RUN_APPROVAL_REQUIRED=true
 SMTP_ENABLED=false
 EOF
+if [ -n "$RESTORE_KEYS_FILE" ]; then
+  # Optional keys, only when the backup had them.
+  for name in MESSAGES_ENCRYPTION_KEY_PREVIOUS BACKUP_ENCRYPTION_KEY; do
+    value="$(sed -n "s/^${name}=//p" "$RESTORE_KEYS_FILE" | head -1)"
+    if [ -n "$value" ]; then echo "${name}=${value}" >> "$ROOT/stack.env"; fi
+  done
+  {
+    echo "# Restored from a backup: people and sign-ins come from the backup, and"
+    echo "# scheduled jobs (reminders, queued emails, retention) stay off until an"
+    echo "# administrator has checked the install. Then set this to true and redeploy."
+    echo "ENABLE_BACKGROUND_JOBS=false"
+    echo "FIRST_RUN_SETUP=false"
+  } >> "$ROOT/stack.env"
+else
+  {
+    echo "INITIAL_ADMIN_PASSWORD=$(hex 12)"
+    echo "ENABLE_BACKGROUND_JOBS=true"
+  } >> "$ROOT/stack.env"
+fi
 chmod 600 "$ROOT/stack.env"
+
+if [ -n "$RESTORE_KEYS_FILE" ]; then
+  echo "Prepared install \"${INSTANCE}\" in ${ROOT} with the backup's encryption keys."
+  exit 0
+fi
 
 cat <<EOF
 Prepared install "${INSTANCE}" in ${ROOT}

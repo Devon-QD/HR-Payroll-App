@@ -71,3 +71,20 @@ test("an employee can't open the backup settings", async ({ browser }) => {
   await page.goto("/settings/backups");
   await expect(page.getByTestId("backups")).toHaveCount(0);
 });
+
+test("backup downloads are for system administrators only", async ({ browser }) => {
+  const name = "hr-payroll-20261209T060000Z.tar.gpg";
+  const employee = await signIn(browser, EMPLOYEE);
+  const refused = await employee.request.get(`/settings/backups/download/${name}`, { maxRedirects: 0 });
+  expect(refused.status()).toBe(404);
+  // Names outside the backup script's pattern are never looked up.
+  const admin = await signIn(browser, ADMIN);
+  const traversal = await admin.request.get(`/settings/backups/download/${encodeURIComponent("../../etc/passwd")}`, { maxRedirects: 0 });
+  expect([303, 404]).toContain(traversal.status());
+  await admin.goto("/settings/backups");
+  // Staging has no backup folder mounted: system administrators see why.
+  const downloads = admin.getByTestId("backup-downloads");
+  if (await downloads.count()) {
+    await expect(admin.getByTestId("backup-downloads-unavailable")).toBeVisible({ timeout: SETTLE });
+  }
+});
