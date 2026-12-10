@@ -43,8 +43,8 @@
         ]
       }
     ],
-    "deployedOn": "2026-12-09",
-    "live": false
+    "deployedOn": "2026-12-10",
+    "live": true
   },
   {
     "version": "v0.85.0",
