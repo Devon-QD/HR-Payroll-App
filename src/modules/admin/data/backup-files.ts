@@ -10,6 +10,7 @@ import {
   parseSha256Line,
   type BackupFileEntry,
   type BackupFileRow,
+  type BackupTier,
 } from "@/src/modules/admin/lib/backup-files";
 
 /**
@@ -49,7 +50,7 @@ export async function listBackupFiles(): Promise<BackupFilesListing> {
   return anyFolder ? { available: true, files: mergeBackupEntries(entries) } : { available: false, files: [] };
 }
 
-export type ResolvedBackupFile = { absolutePath: string; bytes: number; sha256: string | null };
+export type ResolvedBackupFile = { absolutePath: string; tier: BackupTier; bytes: number; sha256: string | null };
 
 /**
  * Finds a bundle by its exact name. The name must match the backup script's
@@ -69,7 +70,7 @@ export async function resolveBackupFile(name: string): Promise<ResolvedBackupFil
       } catch {
         sha256 = null;
       }
-      return { absolutePath, bytes: stat.size, sha256 };
+      return { absolutePath, tier, bytes: stat.size, sha256 };
     } catch {
       continue;
     }

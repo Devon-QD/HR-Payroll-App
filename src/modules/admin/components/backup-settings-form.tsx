@@ -189,7 +189,7 @@ export function BackupRequestButtons({ pendingRun, canChange }: { pendingRun: Ba
   );
 }
 
-const STATUS_BADGE: Record<string, { label: string; variant: "secondary" | "outline" | "destructive" }> = {
+export const BACKUP_STATUS_BADGE: Record<string, { label: string; variant: "secondary" | "outline" | "destructive" }> = {
   OK: { label: "OK", variant: "secondary" },
   PARTIAL: { label: "Partly done", variant: "outline" },
   FAILED: { label: "Failed", variant: "destructive" },
@@ -221,7 +221,7 @@ export function BackupRunsTable({ runs }: { runs: BackupRunRow[] }) {
         </thead>
         <tbody>
           {runs.map((run) => {
-            const badge = STATUS_BADGE[run.status] ?? { label: run.status, variant: "outline" as const };
+            const badge = BACKUP_STATUS_BADGE[run.status] ?? { label: run.status, variant: "outline" as const };
             return (
               <tr key={run.id} className="border-t border-border align-top">
                 <td className="py-2 pr-3 whitespace-nowrap tabular-nums">
@@ -231,7 +231,7 @@ export function BackupRunsTable({ runs }: { runs: BackupRunRow[] }) {
                   </span>
                 </td>
                 <td className="py-2 pr-3">
-                  {run.kind === "TEST" ? "Test" : run.kind === "RESTORE" ? "Restore from upload" : run.trigger === "REQUESTED" ? "Backup (asked for)" : "Nightly backup"}
+                  {run.kind === "TEST" ? "Test" : run.kind === "RESTORE" ? "Restore" : run.trigger === "REQUESTED" ? "Backup (asked for)" : "Nightly backup"}
                   {run.requestedBy ? <span className="block text-xs text-muted-foreground">by {run.requestedBy}</span> : null}
                 </td>
                 <td className="py-2 pr-3">

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# hr-restore.sh RUN_ID — restore an uploaded backup, as asked for in
+# hr-restore.sh RUN_ID — restore a saved or uploaded backup, as asked for in
 # Settings → Backups → Restore from a backup. Started by hr-backup-poll.sh.
 #
 # Replaces ALL of the install's data with the backup's, safely:
@@ -133,7 +133,15 @@ UPDATE core.backup_runs SET "secretCipher" = NULL, "updatedAt" = now() WHERE id 
 SQL
 record_run "$RUN_ID" RUNNING started=1 "detail=Checking the backup."
 log "restore $RUN_ID started ($UPLOAD_NAME)"
-[[ "$UPLOAD_NAME" =~ ^[a-f0-9]{32}\.tar\.gpg$ ]] || fail "the upload is missing."
+# Either an upload in the restore volume, or a backup saved on this server
+# ("saved:<daily|weekly|monthly>/hr-payroll-<stamp>.tar.gpg", read from BACKUP_ROOT).
+SAVED_PATH=""
+if [[ "$UPLOAD_NAME" =~ ^saved:(daily|weekly|monthly)/(hr-payroll-[0-9]{8}T[0-9]{6}Z\.tar\.gpg)$ ]]; then
+  SAVED_PATH="$BACKUP_ROOT/${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
+  [ -f "$SAVED_PATH" ] && [ ! -L "$SAVED_PATH" ] || fail "that backup is no longer on the server."
+else
+  [[ "$UPLOAD_NAME" =~ ^[a-f0-9]{32}\.tar\.gpg$ ]] || fail "the upload is missing."
+fi
 [[ "$CIPHER" == v1:* ]] || fail "the passphrase is missing."
 for c in "$DB_CONTAINER" "$APP_CONTAINER"; do
   [ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" = "true" ] || fail "container $c is not running."
@@ -144,8 +152,17 @@ mkdir "$WORK/x"
 CIPHER="$CIPHER" docker exec -i -e CIPHER "$APP_CONTAINER" node --input-type=module - < "$HERE/decrypt-share-password.mjs" > "$WORK/pass" 2>/dev/null \
   || fail "the passphrase could not be read."
 unset CIPHER
-docker run --rm -v "$RESTORE_VOLUME":/in:ro "$HELPER_IMAGE" cat "/in/$UPLOAD_NAME" > "$WORK/bundle.tar.gpg" 2>/dev/null \
-  || fail "the uploaded file could not be read."
+if [ -n "$SAVED_PATH" ]; then
+  # Copied now: the backup of the current data (below) may prune old dailies.
+  cp "$SAVED_PATH" "$WORK/bundle.tar.gpg" || fail "the saved backup could not be read."
+  if [ -s "$SAVED_PATH.sha256" ]; then
+    [ "$(sha256sum "$WORK/bundle.tar.gpg" | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$SAVED_PATH.sha256")" ] \
+      || fail "the saved backup is damaged (checksum mismatch)."
+  fi
+else
+  docker run --rm -v "$RESTORE_VOLUME":/in:ro "$HELPER_IMAGE" cat "/in/$UPLOAD_NAME" > "$WORK/bundle.tar.gpg" 2>/dev/null \
+    || fail "the uploaded file could not be read."
+fi
 
 # --- 2. Decrypt, verify, version ---------------------------------------------------
 if ! gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$WORK/pass" -d "$WORK/bundle.tar.gpg" 2>/dev/null | tar -xf - -C "$WORK/x" 2>/dev/null; then
@@ -309,6 +326,6 @@ PHASE="done"
 
 # --- 6. Tidy up ------------------------------------------------------------------------
 docker run --rm -v "$UPLOADS_VOLUME":/data "$HELPER_IMAGE" rm -rf /data/.restore-old || true
-docker run --rm -v "$RESTORE_VOLUME":/in "$HELPER_IMAGE" rm -f "/in/$UPLOAD_NAME" || true
+[ -n "$SAVED_PATH" ] || docker run --rm -v "$RESTORE_VOLUME":/in "$HELPER_IMAGE" rm -f "/in/$UPLOAD_NAME" || true
 notify_admins SUCCESS "Backup restored" "$DETAIL" "restore-$RUN_ID-ok"
 log "restore $RUN_ID done in $(( $(date -u +%s) - STARTED_EPOCH ))s; previous database kept as $PREVIOUS_DB"

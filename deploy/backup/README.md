@@ -70,7 +70,9 @@ After that, redeploy the stack so the app gets the new mounts.
 
 ## Restore from a backup (in the app)
 
-**Settings → Backups → Restore from a backup** (v0.89.0). For system administrators, with a two-step code from the last 15 minutes:
+**Settings → Backups → Saved backups** lists every backup kept on the server once, with its result, where copies went, and **Download** and **Restore**. Restore on a saved backup asks for the passphrase and the organisation's name; the request names the file as `saved:<tier>/<name>` and `hr-restore.sh` reads it from `BACKUP_ROOT` (nothing is uploaded; the app's mount stays read-only). Tests, restores and unfinished backups are under **Other activity**.
+
+**Restore from a file** (a bundle from another install, a USB drive or a computer). For system administrators, with a two-step code from the last 15 minutes:
 1. Choose a bundle (`hr-payroll-<stamp>.tar.gpg`). It uploads in 8 MB pieces into the `turhc-connect-restore` volume (`/app/restore-incoming`).
 2. Type the backup passphrase, and type the organisation's name to confirm.
 3. `hr-backup-poll.sh` starts `hr-restore.sh` within 5 minutes. The page shows each step.

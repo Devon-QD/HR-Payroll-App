@@ -60,35 +60,59 @@ async function uploadInPieces(file: File, onProgress: (sent: number) => void): P
   return { id: id!, name: file.name, size: file.size };
 }
 
-export function BackupRestorePanel({
-  available,
-  verifyHref,
-  organizationName,
-  latestRun,
-  holds,
-}: {
-  available: boolean;
-  verifyHref: string | null;
-  organizationName: string;
-  latestRun: RestoreRunView | null;
-  holds: ActiveOperationHold[];
-}) {
-  const router = useRouter();
-  const [upload, setUpload] = useState<Upload | null>(null);
-  const [sent, setSent] = useState<{ bytes: number; total: number } | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [, request, requesting] = useActionState(
+/** Restore requests toast from their own result (the form disappears). */
+export function useRestoreRequest(onSuccess: () => void) {
+  return useActionState(
     withToast(async (previous: RestoreFormState, formData: FormData) => {
       const result = await requestRestore(previous, formData);
-      if (result.status === "success") setUpload(null);
+      if (result.status === "success") onSuccess();
       return result;
     }),
     idle,
   );
+}
+
+export function restoreInProgress(latestRun: RestoreRunView | null): boolean {
+  return Boolean(latestRun && (latestRun.status === "REQUESTED" || latestRun.status === "RUNNING"));
+}
+
+/** The passphrase, confirmation and what happens next; shared by both ways to restore. */
+export function RestoreConfirmFields({ organizationName, requesting, idPrefix = "restore" }: { organizationName: string; requesting: boolean; idPrefix?: string }) {
+  return (
+    <>
+      <div className="space-y-1.5">
+        <label htmlFor={`${idPrefix}Passphrase`} className="text-sm font-medium">
+          Backup passphrase
+        </label>
+        <Input id={`${idPrefix}Passphrase`} name="passphrase" type="password" autoComplete="off" required />
+        <p className="text-xs text-muted-foreground">The passphrase the backups are encrypted with (kept off the server by whoever looks after it). It&apos;s only used for this restore.</p>
+      </div>
+      <div className="space-y-1.5">
+        <label htmlFor={`${idPrefix}Confirmation`} className="text-sm font-medium">
+          Type <span className="font-semibold">{organizationName}</span> to confirm
+        </label>
+        <Input id={`${idPrefix}Confirmation`} name="confirmation" autoComplete="off" required />
+      </div>
+      <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+        <li>This <strong>replaces everything</strong> in the app with the backup&apos;s records and files.</li>
+        <li>The server takes a backup of today&apos;s data first, so it can be brought back too.</li>
+        <li>The app is unavailable for a few minutes while the backup is loaded.</li>
+        <li>Everyone signs in again afterwards, with the accounts in the backup.</li>
+        <li>Reminders and emails stay paused until you resume them here.</li>
+      </ul>
+      <Button type="submit" variant="destructive" disabled={requesting} data-testid="restore-submit">
+        Replace all data with this backup
+      </Button>
+    </>
+  );
+}
+
+/** Paused jobs/email after a restore, and the latest restore's progress. */
+export function RestoreStatus({ latestRun, holds }: { latestRun: RestoreRunView | null; holds: ActiveOperationHold[] }) {
+  const router = useRouter();
   const [, cancel, cancelling] = useActionState(withToast(cancelRestore), idle);
   const [, resume, resuming] = useActionState(withToast(resumeAfterRestore), idle);
-  const inProgress = latestRun && (latestRun.status === "REQUESTED" || latestRun.status === "RUNNING");
+  const inProgress = restoreInProgress(latestRun);
 
   // While the server works, check back every 15 seconds.
   useEffect(() => {
@@ -96,6 +120,93 @@ export function BackupRestorePanel({
     const timer = setInterval(() => router.refresh(), 15_000);
     return () => clearInterval(timer);
   }, [inProgress, router]);
+
+  if (!holds.length && !latestRun) return null;
+  return (
+    <div className="space-y-3">
+      {holds.length ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning/40 bg-warning-bg p-3 text-sm text-warning-ink" data-testid="restore-holds">
+          <PauseCircle className="size-4" aria-hidden />
+          <span className="min-w-0 flex-1">
+            {holds.some((h) => h.scope === "JOBS") && holds.some((h) => h.scope === "EMAIL")
+              ? "Background jobs and email are paused"
+              : holds.some((h) => h.scope === "JOBS")
+                ? "Background jobs are paused"
+                : "Email is paused"}{" "}
+            since {when(holds[0]!.createdAt)}: {holds[0]!.reason} Check people, payroll and documents, then resume.
+          </span>
+          <form action={resume}>
+            <Button type="submit" size="sm" disabled={resuming} data-testid="restore-resume">
+              Resume jobs and email
+            </Button>
+          </form>
+        </div>
+      ) : null}
+
+      {latestRun ? (
+        <div className="space-y-1 rounded-lg border border-border p-3 text-sm" data-testid="restore-latest" role="status">
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">Last restore</span>
+            <Badge variant={latestRun.status === "FAILED" ? "destructive" : latestRun.status === "OK" ? "secondary" : "outline"}>
+              {latestRun.status === "OK" ? "Restored" : latestRun.status === "FAILED" ? "Not restored" : latestRun.status === "PARTIAL" ? "Restored, check" : "In progress"}
+            </Badge>
+            <span className="text-muted-foreground">Asked for {when(latestRun.requestedAt)}</span>
+          </p>
+          <p>{restoreProgressLabel(latestRun)}</p>
+          {latestRun.status === "REQUESTED" ? (
+            <form action={cancel}>
+              <input type="hidden" name="run" value={latestRun.id} />
+              <Button type="submit" variant="outline" size="sm" disabled={cancelling} data-testid="restore-cancel">
+                Cancel restore
+              </Button>
+            </form>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function RestoreVerifyPrompt({ verifyHref, what }: { verifyHref: string; what: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/40 p-3 text-sm" data-testid="restore-verify">
+      <ShieldCheck className="size-4 text-muted-foreground" aria-hidden />
+      <span>{what} needs a code from your authenticator app first.</span>
+      <Link href={verifyHref} className={buttonVariants({ size: "sm", variant: "outline" })}>
+        Verify it&apos;s you
+      </Link>
+    </div>
+  );
+}
+
+/**
+ * Restore from a file: a backup from another install, a USB drive or this
+ * computer, uploaded in pieces. Backups saved on this server are restored
+ * from the Saved backups list instead.
+ */
+export function BackupRestorePanel({
+  available,
+  verifyHref,
+  organizationName,
+  inProgress,
+  showStatus,
+  latestRun,
+  holds,
+}: {
+  available: boolean;
+  verifyHref: string | null;
+  organizationName: string;
+  inProgress: boolean;
+  /** Show the restore status here (when there is no Saved backups list to show it). */
+  showStatus: boolean;
+  latestRun: RestoreRunView | null;
+  holds: ActiveOperationHold[];
+}) {
+  const [upload, setUpload] = useState<Upload | null>(null);
+  const [sent, setSent] = useState<{ bytes: number; total: number } | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [, request, requesting] = useRestoreRequest(() => setUpload(null));
 
   async function choose(file: File | undefined) {
     setUpload(null);
@@ -121,69 +232,26 @@ export function BackupRestorePanel({
       <div className="space-y-1">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-heading">
           <History className="size-4 text-muted-foreground" aria-hidden />
-          Restore from a backup
+          Restore from a file
         </h2>
         <p className="text-sm text-muted-foreground">
-          Load a backup file to bring back all of its records and files. This <strong>replaces everything</strong> in the app with the backup&apos;s data. The server backs up the current data first, so it can be brought back too.
+          For a backup file that isn&apos;t in the list above: one from another install, a USB drive or this computer. It replaces everything in the app with the backup&apos;s data.
         </p>
       </div>
 
-      {holds.length ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning/40 bg-warning-bg p-3 text-sm text-warning-ink" data-testid="restore-holds">
-          <PauseCircle className="size-4" aria-hidden />
-          <span className="min-w-0 flex-1">
-            {holds.some((h) => h.scope === "JOBS") && holds.some((h) => h.scope === "EMAIL")
-              ? "Background jobs and email are paused"
-              : holds.some((h) => h.scope === "JOBS")
-                ? "Background jobs are paused"
-                : "Email is paused"}{" "}
-            since {when(holds[0]!.createdAt)}: {holds[0]!.reason} Check people, payroll and documents, then resume.
-          </span>
-          <form action={resume}>
-            <Button type="submit" size="sm" disabled={resuming} data-testid="restore-resume">
-              Resume jobs and email
-            </Button>
-          </form>
-        </div>
-      ) : null}
-
-      {latestRun ? (
-        <div className="space-y-1 text-sm" data-testid="restore-latest" role="status">
-          <p className="flex flex-wrap items-center gap-2">
-            <Badge variant={latestRun.status === "FAILED" ? "destructive" : latestRun.status === "OK" ? "secondary" : "outline"}>
-              {latestRun.status === "OK" ? "Restored" : latestRun.status === "FAILED" ? "Not restored" : latestRun.status === "PARTIAL" ? "Restored, check" : "In progress"}
-            </Badge>
-            <span className="text-muted-foreground">Asked for {when(latestRun.requestedAt)}</span>
-          </p>
-          <p>{restoreProgressLabel(latestRun)}</p>
-          {latestRun.status === "REQUESTED" ? (
-            <form action={cancel}>
-              <input type="hidden" name="run" value={latestRun.id} />
-              <Button type="submit" variant="outline" size="sm" disabled={cancelling} data-testid="restore-cancel">
-                Cancel restore
-              </Button>
-            </form>
-          ) : null}
-        </div>
-      ) : null}
+      {showStatus ? <RestoreStatus latestRun={latestRun} holds={holds} /> : null}
 
       {!available ? (
         <p className="text-sm text-muted-foreground" data-testid="restore-unavailable">
-          Restoring isn&apos;t set up on this install yet (the server&apos;s restore folder isn&apos;t connected to the app).
+          Restoring from a file isn&apos;t set up on this install yet (the server&apos;s restore folder isn&apos;t connected to the app).
         </p>
       ) : inProgress ? null : verifyHref ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/40 p-3 text-sm" data-testid="restore-verify">
-          <ShieldCheck className="size-4 text-muted-foreground" aria-hidden />
-          <span>Restoring a backup needs a code from your authenticator app first.</span>
-          <Link href={verifyHref} className={buttonVariants({ size: "sm", variant: "outline" })}>
-            Verify it&apos;s you
-          </Link>
-        </div>
+        <RestoreVerifyPrompt verifyHref={verifyHref} what="Restoring a backup" />
       ) : (
         <div className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="restoreFile" className="text-sm font-medium">
-              1. Backup file
+              Backup file
             </label>
             <Input
               ref={fileInput}
@@ -217,28 +285,7 @@ export function BackupRestorePanel({
             <form action={request} className="space-y-4" data-testid="restore-form">
               <input type="hidden" name="upload" value={upload.id} />
               <input type="hidden" name="size" value={upload.size} />
-              <div className="space-y-1.5">
-                <label htmlFor="restorePassphrase" className="text-sm font-medium">
-                  2. Backup passphrase
-                </label>
-                <Input id="restorePassphrase" name="passphrase" type="password" autoComplete="off" required />
-                <p className="text-xs text-muted-foreground">The passphrase the backups are encrypted with (kept off the server by whoever looks after it). It&apos;s only used for this restore.</p>
-              </div>
-              <div className="space-y-1.5">
-                <label htmlFor="restoreConfirmation" className="text-sm font-medium">
-                  3. Type <span className="font-semibold">{organizationName}</span> to confirm
-                </label>
-                <Input id="restoreConfirmation" name="confirmation" autoComplete="off" required />
-              </div>
-              <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
-                <li>The server takes a backup of today&apos;s data first.</li>
-                <li>The app is unavailable for a few minutes while the backup is loaded.</li>
-                <li>Everyone signs in again afterwards, with the accounts in the backup.</li>
-                <li>Reminders and emails stay paused until you resume them here.</li>
-              </ul>
-              <Button type="submit" variant="destructive" disabled={requesting} data-testid="restore-submit">
-                Replace all data with this backup
-              </Button>
+              <RestoreConfirmFields organizationName={organizationName} requesting={requesting} />
             </form>
           ) : null}
         </div>

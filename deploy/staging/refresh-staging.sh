@@ -131,6 +131,18 @@ docker run --rm -v hr-staging_hr-staging-uploads:/data -v "$WORK/uploads":/in:ro
 log "uploads replaced with placeholders ($(find "$WORK/uploads" -type f | wc -l) files)"
 
 # --- 5. start app + proxy, re-key bank numbers --------------------------------
+# Stand-in backup folder for Settings → Backups → Saved backups: one dummy
+# bundle (random bytes behind a GPG header; it can't be opened or restored,
+# and staging runs no restore helper). Never a real backup.
+SB="${HR_STAGING_BACKUP_DIR:-$HOME/.local/state/hr-staging/backups}"
+mkdir -p "$SB/daily" "$SB/weekly" "$SB/monthly"
+chmod 755 "$SB" "$SB/daily" "$SB/weekly" "$SB/monthly"
+DUMMY="hr-payroll-20261201T060000Z.tar.gpg"
+if [ ! -s "$SB/daily/$DUMMY" ]; then
+  { printf '\x8c\x0d\x04\x09'; head -c 65536 /dev/urandom; } > "$SB/daily/$DUMMY"
+  (cd "$SB/daily" && sha256sum "$DUMMY" > "$DUMMY.sha256")
+  chmod 644 "$SB/daily/$DUMMY" "$SB/daily/$DUMMY.sha256"
+fi
 "${COMPOSE[@]}" up -d app edge >/dev/null
 for _ in $(seq 1 90); do
   curl -ksf https://10.1.1.40:3443/api/health 2>/dev/null | grep -q '"status":"ok"' && break; sleep 2

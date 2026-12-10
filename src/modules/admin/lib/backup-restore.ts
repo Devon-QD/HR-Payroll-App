@@ -72,3 +72,12 @@ export function restoreProgressLabel(run: RestoreRunView): string {
       return run.detail ?? "The restore did not finish. Nothing was changed.";
   }
 }
+
+/**
+ * A restore of a backup saved on the server names it for the server's helper
+ * as "saved:<tier>/<bundle name>"; hr-restore.sh accepts only this shape.
+ */
+export function savedRestoreName(tier: "daily" | "weekly" | "monthly", name: string): string {
+  if (!/^hr-payroll-\d{8}T\d{6}Z\.tar\.gpg$/.test(name)) throw new Error("Not a backup name.");
+  return `saved:${tier}/${name}`;
+}

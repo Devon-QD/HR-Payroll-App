@@ -81,12 +81,42 @@ test("backup downloads are for system administrators only", async ({ browser }) 
   const admin = await signIn(browser, ADMIN);
   const traversal = await admin.request.get(`/settings/backups/download/${encodeURIComponent("../../etc/passwd")}`, { maxRedirects: 0 });
   expect([303, 404]).toContain(traversal.status());
+});
+
+test("saved backups: one list with download and restore; restore a saved backup, then cancel", async ({ browser }) => {
+  const admin = await signIn(browser, ADMIN);
   await admin.goto("/settings/backups");
-  // Staging has no backup folder mounted: system administrators see why.
-  const downloads = admin.getByTestId("backup-downloads");
-  if (await downloads.count()) {
-    await expect(admin.getByTestId("backup-downloads-unavailable")).toBeVisible({ timeout: SETTLE });
+  const saved = admin.getByTestId("saved-backups");
+  test.skip(!(await saved.count()), "no backup folder on this staging (or the e2e admin is not a system administrator)");
+  await expect(saved).toBeVisible({ timeout: SETTLE });
+  // The old separate "Download a backup" section is gone.
+  await expect(admin.getByRole("heading", { name: "Download a backup" })).toHaveCount(0);
+  if (await admin.getByTestId("restore-verify").count()) return; // MFA on: actions wait for a code.
+  if (await admin.getByTestId("restore-cancel").count()) {
+    await admin.getByTestId("restore-cancel").click();
+    await expect(admin.getByTestId("restore-cancel")).toHaveCount(0, { timeout: SETTLE });
   }
+
+  // refresh-staging.sh's dummy bundle.
+  const row = saved.getByTestId("saved-backup").filter({ hasText: "Daily" }).first();
+  await expect(row.getByTestId("backup-download")).toBeVisible();
+  const download = await admin.request.get(await row.getByTestId("backup-download").getAttribute("href") ?? "", { maxRedirects: 0 });
+  expect(download.status()).toBe(200);
+
+  await row.getByTestId("saved-backup-restore").click();
+  const form = saved.getByTestId("restore-form");
+  await expect(form).toBeVisible();
+  const name = (await admin.locator('label[for="restoreConfirmation"] span').textContent())?.trim() ?? "";
+  await admin.locator("#restorePassphrase").fill("not-the-real-passphrase");
+  await admin.locator("#restoreConfirmation").fill(name);
+  await form.getByTestId("restore-submit").click();
+  const latest = admin.getByTestId("restore-latest");
+  await expect(latest).toContainText("Waiting for the server", { timeout: SETTLE });
+  // While it waits, no other restore can be started.
+  await expect(saved.getByTestId("saved-backup-restore")).toHaveCount(0);
+  if (SHOTS) await admin.screenshot({ path: `${SHOTS}/settings-backups-saved.png`, fullPage: true });
+  await admin.getByTestId("restore-cancel").click();
+  await expect(latest).toContainText("Cancelled before the server started", { timeout: SETTLE });
 });
 
 test("restore: upload a backup in pieces, confirm, then cancel before the server starts", async ({ browser }) => {

@@ -53,9 +53,13 @@ services:
       ENABLE_BACKGROUND_JOBS: "false"
       PAYROLL_RUN_APPROVAL_REQUIRED: "true"
       RESTORE_INCOMING_DIR: /app/restore-incoming
+      # A stand-in backup folder (refresh-staging.sh puts one dummy bundle in
+      # it, never real data) so Settings → Backups shows Saved backups.
+      BACKUP_FILES_DIR: /app/backups
     volumes:
       - hr-staging-uploads:/app/uploads
       - hr-staging-restore:/app/restore-incoming
+      - ${HR_STAGING_BACKUP_DIR:-/home/devon/.local/state/hr-staging/backups}:/app/backups:ro
       - ./:/staging:ro
     networks: [internal]
     deploy:

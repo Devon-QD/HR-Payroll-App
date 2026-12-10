@@ -23,6 +23,7 @@ export type BackupRunRow = {
   requestedAt: string;
   finishedAt: string | null;
   bytes: number | null;
+  fileName: string | null;
   usbState: string | null;
   networkState: string | null;
   detail: string | null;
@@ -41,7 +42,7 @@ export type BackupPageData = {
 export async function getBackupPageData(organizationId: string): Promise<BackupPageData> {
   const [{ settings }, runs] = await Promise.all([
     loadBackupSettings(organizationId),
-    prisma.backupRun.findMany({ orderBy: { requestedAt: "desc" }, take: 15 }),
+    prisma.backupRun.findMany({ orderBy: { requestedAt: "desc" }, take: 60 }),
   ]);
   const userIds = [...new Set(runs.map((r) => r.requestedByUserId).filter((v): v is string => Boolean(v)))];
   const users = userIds.length
@@ -56,6 +57,7 @@ export async function getBackupPageData(organizationId: string): Promise<BackupP
     requestedAt: r.requestedAt.toISOString(),
     finishedAt: r.finishedAt?.toISOString() ?? null,
     bytes: r.bytes == null ? null : Number(r.bytes),
+    fileName: r.fileName,
     usbState: r.usbState,
     networkState: r.networkState,
     detail: r.detail,

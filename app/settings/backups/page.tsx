@@ -6,8 +6,9 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { BackupRequestButtons, BackupRunsTable, BackupSettingsForm } from "@/src/modules/admin/components/backup-settings-form";
 import { prisma } from "@/lib/prisma";
-import { BackupDownloads } from "@/src/modules/admin/components/backup-downloads";
 import { BackupRestorePanel } from "@/src/modules/admin/components/backup-restore-panel";
+import { SavedBackups } from "@/src/modules/admin/components/saved-backups";
+import { mergeSavedBackups } from "@/src/modules/admin/lib/saved-backups";
 import { listBackupFiles } from "@/src/modules/admin/data/backup-files";
 import { isRestoreIncomingAvailable } from "@/src/modules/admin/data/restore-uploads";
 import type { RestoreRunView } from "@/src/modules/admin/lib/backup-restore";
@@ -57,10 +58,16 @@ export default async function BackupsPage() {
   if (!organizationId) return <NotFoundState />;
   const data = await getBackupPageData(organizationId);
   const canChange = capabilities.canAny("administration.manage", "administration.manage_domain_setting");
-  // Downloads: system administrators only, after a recent two-step check.
-  const downloads = capabilities.isSystemAdmin ? await listBackupFiles() : null;
-  const mfa = downloads ? await requireRecentMfa({ next: "/settings/backups" }) : null;
+  // Saved backups (download, restore): system administrators only, after a
+  // recent two-step check. Others see the run history as before.
+  const files = capabilities.isSystemAdmin ? await listBackupFiles() : null;
+  const mfa = capabilities.isSystemAdmin ? await requireRecentMfa({ next: "/settings/backups" }) : null;
+  const verifyHref = mfa && !mfa.ok ? mfa.href : null;
   const restore = capabilities.isSystemAdmin ? await loadRestore(organizationId) : null;
+  const restoreBusy = Boolean(restore?.latestRun && (restore.latestRun.status === "REQUESTED" || restore.latestRun.status === "RUNNING"));
+  const merged = files?.available ? mergeSavedBackups(files.files, data.runs) : null;
+  const buttons = <BackupRequestButtons pendingRun={data.pending} canChange={canChange} />;
+  const recentRuns = merged ? merged.activity.slice(0, 10) : data.runs.slice(0, 15);
   return (
     <PageShell size="md">
       <PageHeader
@@ -69,18 +76,45 @@ export default async function BackupsPage() {
       />
       <div className="space-y-5" data-testid="backups">
         <BackupSettingsForm data={data} canChange={canChange} />
-        <section className="space-y-3 rounded-xl border border-border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-heading">Recent backups</h2>
-            <BackupRequestButtons pendingRun={data.pending} canChange={canChange} />
-          </div>
-          <BackupRunsTable runs={data.runs} />
-          <p className="border-t border-border pt-3 text-xs text-muted-foreground">
-            Copies are encrypted; without the backup passphrase they can&apos;t be opened, so a lost drive doesn&apos;t expose anyone&apos;s data. Keep the passphrase somewhere safe off the server (it is not stored on the drive or share).
-          </p>
-        </section>
-        {downloads ? <BackupDownloads listing={downloads} verifyHref={mfa && !mfa.ok ? mfa.href : null} /> : null}
-        {restore ? <BackupRestorePanel {...restore} verifyHref={mfa && !mfa.ok ? mfa.href : null} /> : null}
+        {merged && restore ? (
+          <SavedBackups
+            rows={merged.saved}
+            actions={buttons}
+            verifyHref={verifyHref}
+            organizationName={restore.organizationName}
+            latestRun={restore.latestRun}
+            holds={restore.holds}
+            restoreBusy={restoreBusy}
+          />
+        ) : null}
+        {!merged || recentRuns.length ? (
+          <section className="space-y-3 rounded-xl border border-border bg-card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-heading">{merged ? "Other activity" : "Recent backups"}</h2>
+              {merged ? null : buttons}
+            </div>
+            {merged ? (
+              <p className="text-sm text-muted-foreground">Tests of the USB drive and network folder, restores, and backups that didn&apos;t finish or are no longer kept.</p>
+            ) : null}
+            <BackupRunsTable runs={recentRuns} />
+            {merged ? null : (
+              <p className="border-t border-border pt-3 text-xs text-muted-foreground">
+                Copies are encrypted; without the backup passphrase they can&apos;t be opened, so a lost drive doesn&apos;t expose anyone&apos;s data. Keep the passphrase somewhere safe off the server (it is not stored on the drive or share).
+              </p>
+            )}
+          </section>
+        ) : null}
+        {restore ? (
+          <BackupRestorePanel
+            available={restore.available}
+            verifyHref={verifyHref}
+            organizationName={restore.organizationName}
+            inProgress={restoreBusy}
+            showStatus={!merged}
+            latestRun={restore.latestRun}
+            holds={restore.holds}
+          />
+        ) : null}
       </div>
     </PageShell>
   );
