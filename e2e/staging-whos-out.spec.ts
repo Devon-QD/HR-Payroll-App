@@ -181,5 +181,9 @@ test("teal band and one-click public holidays", async ({ page }) => {
   const holidayCells = page.locator('[data-holiday="true"]').filter({ visible: true });
   await expect(holidayCells.filter({ hasText: "Emancipation Day" })).toHaveCount(1);
   await expect(holidayCells.filter({ hasText: "Independence Day" })).toHaveCount(1);
+  // Weekends are hatched; holidays get the amber wash and top bar.
+  expect(await page.locator(".wo-dayoff").filter({ visible: true }).count()).toBeGreaterThanOrEqual(8);
+  const holidayBar = await holidayCells.first().evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(holidayBar).toContain("inset");
   await shot(page, "holidays-august");
 });

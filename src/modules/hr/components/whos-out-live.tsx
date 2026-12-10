@@ -313,7 +313,7 @@ export function WhosOutLive({
                       key={label}
                       className={cn(
                         "px-3 py-2.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
-                        index >= 5 && "bg-muted/30",
+                        index >= 5 && "bg-muted text-foreground/70",
                       )}
                     >
                       {label}
@@ -707,9 +707,9 @@ function DayCell({
     <div
       className={cn(
         "flex min-w-0 flex-col border-r border-border/60 px-2 pt-2 last:border-r-0",
-        col >= 5 && "bg-muted/30",
-        isToday && "bg-tint/60",
-        holiday && "wo-holiday bg-warning-bg",
+        col >= 5 && !holiday && "wo-dayoff",
+        isToday && !holiday && "bg-tint/60",
+        holiday && "wo-holiday",
       )}
       data-holiday={holiday ? "true" : undefined}
     >
@@ -719,7 +719,8 @@ function DayCell({
             className={cn(
               "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums",
               isToday && "bg-primary font-semibold text-primary-foreground",
-              !isToday && !inMonth && "text-muted-foreground/50",
+              !isToday && holiday && "bg-warning font-semibold text-warning-foreground",
+              !isToday && !holiday && !inMonth && "text-muted-foreground/50",
             )}
             aria-current={isToday ? "date" : undefined}
           >
