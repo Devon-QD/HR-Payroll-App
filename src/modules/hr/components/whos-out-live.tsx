@@ -112,6 +112,7 @@ export function WhosOutLive({
   essDepartmentOnly,
   toolbar,
   actions,
+  notice,
 }: {
   view: CalendarViewMode;
   /** YYYY-MM of the month on screen (month view). */
@@ -128,6 +129,8 @@ export function WhosOutLive({
   toolbar?: ReactNode;
   /** Band actions (leave queue link, Holidays). */
   actions?: ReactNode;
+  /** Optional notice under the band (e.g. no holidays set up yet). */
+  notice?: ReactNode;
 }) {
   const isWeek = view === "week";
   const holidaySet = useMemo(() => new Set(Object.keys(holidays)), [holidays]);
@@ -300,6 +303,8 @@ export function WhosOutLive({
           </Kpi>
         </div>
       </section>
+
+      {notice}
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-4">

@@ -283,3 +283,73 @@ export function WhosOutHolidays({
     </Drawer>
   );
 }
+
+/**
+ * Shown under the band when the year on screen has no holidays yet (owner
+ * report, 10 Dec 2026: "my public holidays are not being highlighted"): one
+ * click adds that year's Trinidad and Tobago public holidays.
+ */
+export function WhosOutHolidaysPrompt({
+  records,
+  year,
+}: {
+  records: OrganizationHolidayRecord[];
+  year: number;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [dismissed, setDismissed] = useState(false);
+  const missing = holidaysInYear(records, year).length === 0;
+  const items = ttPublicHolidays(year)
+    .filter((h) => !h.needsDate)
+    .map((h) => ({ date: h.date, name: h.name }));
+
+  if (!missing || dismissed) return null;
+
+  function addAll() {
+    const form = new FormData();
+    form.set("items", JSON.stringify(items));
+    startTransition(async () => {
+      const result = await addOrganizationHolidays(form);
+      if (result.ok) {
+        toast.success(`${result.message} Add Eid-ul-Fitr and Divali from Holidays once announced.`);
+        router.refresh();
+      } else {
+        toast.error(result.message);
+      }
+    });
+  }
+
+  return (
+    <section
+      aria-label={`No public holidays for ${year}`}
+      data-testid="whos-out-holidays-prompt"
+      className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-warning/50 bg-warning-bg px-4 py-3"
+    >
+      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-warning text-warning-foreground">
+        <CalendarDays className="size-4.5" aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-warning-ink">No public holidays for {year} yet</p>
+        <p className="text-xs text-warning-ink/85">
+          Holidays are shaded on the calendar and aren’t counted as leave days. Add the {items.length} Trinidad and
+          Tobago public holidays for {year} in one click.
+        </p>
+      </div>
+      <div className="flex items-center gap-2">
+        <Button size="sm" variant="ghost" onClick={() => setDismissed(true)} disabled={pending}>
+          Not now
+        </Button>
+        <Button
+          size="sm"
+          onClick={addAll}
+          disabled={pending}
+          data-testid="whos-out-holidays-prompt-add"
+          className="border-warning bg-warning text-warning-foreground hover:border-warning hover:bg-warning/90"
+        >
+          {pending ? "Adding…" : `Add ${year} holidays`}
+        </Button>
+      </div>
+    </section>
+  );
+}

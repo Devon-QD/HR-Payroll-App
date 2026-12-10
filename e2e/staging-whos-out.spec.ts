@@ -155,6 +155,21 @@ test("departments have a Minimum at work field", async ({ page }) => {
   await expect(page.locator("#minimumOnDuty")).toBeVisible();
 });
 
+test("a year without holidays offers to add them in one click", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/people/leave/calendar?view=month&anchor=2026-12-01");
+  const prompt = page.getByTestId("whos-out-holidays-prompt");
+  await expect(prompt, "staging starts from production, which has no 2026 holidays").toBeVisible();
+  await expect(prompt).toContainText("No public holidays for 2026 yet");
+  await shot(page, "holidays-prompt");
+  await page.getByTestId("whos-out-holidays-prompt-add").click();
+  await expect(page.getByText(/holidays? added/)).toBeVisible({ timeout: 15_000 });
+  await expect(prompt).toBeHidden({ timeout: 15_000 });
+  const holidayCells = page.locator('[data-holiday="true"]').filter({ visible: true });
+  await expect(holidayCells.filter({ hasText: "Christmas Day" })).toHaveCount(1);
+  await expect(holidayCells.filter({ hasText: "Boxing Day" })).toHaveCount(1);
+});
+
 test("teal band and one-click public holidays", async ({ page }) => {
   await signIn(page);
   await page.goto("/people/leave/calendar?view=month&anchor=2027-08-01");

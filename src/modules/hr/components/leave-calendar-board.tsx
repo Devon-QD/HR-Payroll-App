@@ -18,7 +18,7 @@ import {
 } from "@/src/modules/hr/lib/leave-calendar-grid";
 
 import { LeaveCalendarDepartmentSelect } from "./leave-calendar-department-select";
-import { WhosOutHolidays } from "./whos-out-holidays";
+import { WhosOutHolidays, WhosOutHolidaysPrompt } from "./whos-out-holidays";
 import { WhosOutLive } from "./whos-out-live";
 
 function buildCalendarHref(params: {
@@ -243,6 +243,11 @@ export function LeaveCalendarBoard({
         essDepartmentOnly={essDepartmentOnly}
         toolbar={toolbar}
         actions={actions}
+        notice={
+          canManageHolidays ? (
+            <WhosOutHolidaysPrompt records={holidayRecords} year={Number(focusMonth.slice(0, 4))} />
+          ) : null
+        }
       />
     </div>
   );
