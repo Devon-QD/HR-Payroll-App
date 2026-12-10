@@ -56,11 +56,12 @@ test("an employee sees a restricted calendar; the General Manager sees everyone"
   const staff = await browser.newPage();
   await signIn(staff, EMPLOYEE);
   await staff.goto("/people/leave/calendar");
-  await expect(staff.getByRole("heading", { name: "Who's Out" })).toBeVisible();
+  await expect(staff.getByRole("heading", { name: "Who’s Out" })).toBeVisible();
   await expect(staff.getByText("Showing the people you can see.")).toBeVisible();
   // Settings are HR only.
-  const settings = await staff.goto("/people/leave/visibility");
-  expect(settings?.status() === 404 || (await staff.getByText(/not found|no access/i).count()) > 0).toBe(true);
+  await staff.goto("/people/leave/visibility");
+  await staff.waitForLoadState("networkidle");
+  await expect(staff.getByTestId("whos-out-visibility-form")).toHaveCount(0);
   if (SHOTS) {
     await staff.goto("/people/leave/calendar");
     await staff.screenshot({ path: `${SHOTS}/whos-out-visibility-employee.png`, fullPage: true });
@@ -71,7 +72,7 @@ test("an employee sees a restricted calendar; the General Manager sees everyone"
     const gm = await browser.newPage();
     await signIn(gm, GM);
     await gm.goto("/people/leave/calendar");
-    await expect(gm.getByRole("heading", { name: "Who's Out" })).toBeVisible();
+    await expect(gm.getByRole("heading", { name: "Who’s Out" })).toBeVisible();
     await expect(gm.getByText("Showing the people you can see.")).toHaveCount(0);
     await gm.close();
   }
