@@ -1,5 +1,91 @@
 [
   {
+    "version": "v0.94.0",
+    "title": "Who's Out visibility and nine organisation themes",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Who's Out visibility** (Settings › Leave › Who's Out visibility)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Choose who can see whose leave:",
+                "children": [
+                  {
+                    "text": "**Reporting line:** staff see their own leave; managers see everyone below them, all levels down, never above.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Open:** everyone sees everyone as names and dates only; managers see full details for the people below them.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Department:** staff see their department; managers also see everyone below them.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "Two switches: **Managers can see each other's leave** (managers who report to the same person) and **Everyone can see who is out today** (names and dates only).",
+                "children": []
+              },
+              {
+                "text": "Always: people see their own leave and leave they cover. HR and anyone with the new **See everyone's leave on Who's Out** permission see everyone. The Executive role has it.",
+                "children": []
+              },
+              {
+                "text": "Where only names and dates show, the leave reads as \"Leave\", with no type, cover, approver or link, so sick leave is never identifiable.",
+                "children": []
+              },
+              {
+                "text": "Team cover counts and the department list only count people the viewer can see. The rules are applied on the server.",
+                "children": []
+              },
+              {
+                "text": "The page lists the roles that see everyone and a reporting-line check (positions that report to no one, staff with no position).",
+                "children": []
+              },
+              {
+                "text": "Until HR saves the setting, the calendar works exactly as before.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Nine organisation themes** (Settings › Appearance)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Iris Violet (new default), Cobalt Blue, Midnight Navy, Ocean Teal, Pine Green, Plum, Rosewood, Warm Terracotta and Graphite.",
+                "children": []
+              },
+              {
+                "text": "Warm Terracotta and Ocean Teal are unchanged. EdgeConnect Violet, Trust Blue, Modern Emerald, Soft Indigo and Executive Slate are retired. An organisation that chose one of those sees its nearest new theme; the saved setting is not rewritten.",
+                "children": []
+              },
+              {
+                "text": "Every theme colour takes white text at AA contrast.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": true
+  },
+  {
     "version": "v0.93.2",
     "title": "Who's Out asks to add public holidays",
     "sections": [
