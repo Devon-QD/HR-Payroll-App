@@ -12,9 +12,9 @@ export const productBrand = {
   company: "Inverted Edge Solutions Limited",
   companyUrl: "https://inverted-edge.com/",
   /**
-   * Inverted Edge violet, the default application accent: the single opaque
-   * colour of the original logo file. Keep `--brand-violet` and the "edge"
-   * palette (globals.css, palettes.ts) in step; brand.test.ts checks.
+   * Inverted Edge violet: the single opaque colour of the original logo file,
+   * kept as `--brand-violet` for the wordmark. Since 10 Dec 2026 the default
+   * application theme is Iris Violet (palettes.ts), not this colour.
    */
   violet: "#4808f8",
   /**

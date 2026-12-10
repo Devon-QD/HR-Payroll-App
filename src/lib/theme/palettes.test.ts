@@ -24,22 +24,39 @@ function cssBlock(selector: string): string {
 }
 
 describe("organisation palettes", () => {
-  it("has EdgeConnect Violet first, then the six palettes from the mock-up", () => {
+  it("has the nine themes, Iris Violet (the default) first", () => {
     expect(THEME_PALETTES.map((palette) => palette.id)).toEqual([
-      "edge",
-      "trust",
-      "emerald",
-      "indigo",
+      "iris",
+      "cobalt",
+      "navy",
       "teal",
-      "slate",
+      "pine",
+      "plum",
+      "rosewood",
       "terracotta",
+      "graphite",
     ]);
+  });
+
+  it("every primary takes white text at AA (4.5:1)", () => {
+    const lum = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (const palette of THEME_PALETTES) {
+      for (const colour of [palette.primary, palette.primaryHover]) {
+        expect(1.05 / (lum(colour) + 0.05), `${palette.id} ${colour}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   it("palette tokens stay in sync with globals.css", () => {
     for (const palette of THEME_PALETTES) {
       const block =
-        palette.id === "edge"
+        palette.id === "iris"
           ? cssBlock(":root")
           : cssBlock(`[data-theme="${palette.id}"]`);
       expect(block).toContain(`--palette-primary: ${palette.primary};`);
@@ -78,34 +95,43 @@ describe("organisation palettes", () => {
 });
 
 describe("resolveOrgTheme", () => {
-  it("defaults to EdgeConnect Violet with no settings", () => {
+  it("defaults to Iris Violet with no settings", () => {
     expect(resolveOrgTheme({})).toEqual(DEFAULT_ORG_THEME);
-    expect(DEFAULT_ORG_THEME.palette).toBe("edge");
+    expect(DEFAULT_ORG_THEME.palette).toBe("iris");
   });
 
-  it("keeps an organisation that chose Trust Blue on Trust Blue", () => {
-    expect(resolveOrgTheme({ themeSetting: { palette: "trust" } }).palette).toBe("trust");
+  it("keeps the two kept themes as they are", () => {
+    expect(resolveOrgTheme({ themeSetting: { palette: "terracotta" } }).palette).toBe("terracotta");
+    expect(resolveOrgTheme({ themeSetting: { palette: "teal" } }).palette).toBe("teal");
+  });
+
+  it("shows a retired theme as its nearest new one, without rewriting it", () => {
+    expect(resolveOrgTheme({ themeSetting: { palette: "edge" } }).palette).toBe("iris");
+    expect(resolveOrgTheme({ themeSetting: { palette: "trust" } }).palette).toBe("cobalt");
+    expect(resolveOrgTheme({ themeSetting: { palette: "emerald" } }).palette).toBe("pine");
+    expect(resolveOrgTheme({ themeSetting: { palette: "indigo" } }).palette).toBe("iris");
+    expect(resolveOrgTheme({ themeSetting: { palette: "slate" } }).palette).toBe("graphite");
   });
 
   it("prefers the stored theme setting", () => {
     expect(
       resolveOrgTheme({
-        themeSetting: { palette: "indigo" },
+        themeSetting: { palette: "plum" },
         brandAccentSetting: { hex: "#047857" },
       }),
-    ).toEqual({ palette: "indigo", customHex: "#047857", source: "setting" });
+    ).toEqual({ palette: "plum", customHex: "#047857", source: "setting" });
   });
 
   it("maps an existing accent to the nearest palette without writing", () => {
-    // The original default teal accent lands on Ocean Teal.
-    expect(resolveOrgTheme({ brandAccentSetting: { hex: "#0f766e" } })).toEqual({
+    // An Ocean Teal-like accent lands on Ocean Teal; a green one on Pine Green.
+    expect(resolveOrgTheme({ brandAccentSetting: { hex: "#0a7f8c" } })).toEqual({
       palette: "teal",
-      customHex: "#0f766e",
+      customHex: "#0a7f8c",
       source: "brand-accent",
     });
     expect(
       resolveOrgTheme({ brandAccentSetting: { hex: "#047857" } }).palette,
-    ).toBe("emerald");
+    ).toBe("pine");
   });
 
   it("keeps a far-away accent as a custom theme", () => {
@@ -116,15 +142,16 @@ describe("resolveOrgTheme", () => {
     });
   });
 
-  it("falls back to EdgeConnect Violet when custom is stored without an accent", () => {
+  it("falls back to Iris Violet when custom is stored without an accent", () => {
     expect(resolveOrgTheme({ themeSetting: { palette: "custom" } }).palette).toBe(
-      "edge",
+      "iris",
     );
   });
 
   it("ignores unknown stored values", () => {
     expect(parseThemePaletteSetting({ palette: "neon" })).toBeNull();
-    expect(parseThemePaletteSetting("slate")).toBe("slate");
+    expect(parseThemePaletteSetting("graphite")).toBe("graphite");
+    expect(parseThemePaletteSetting("slate")).toBe("graphite");
     expect(resolveOrgTheme({ themeSetting: { palette: "neon" } })).toEqual(
       DEFAULT_ORG_THEME,
     );

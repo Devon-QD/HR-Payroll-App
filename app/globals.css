@@ -32,11 +32,11 @@
     "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 
   /* Palette — EdgeConnect Violet (default; Inverted Edge brand colour) */
-  --palette-primary: #4808f8;
-  --palette-primary-hover: #3b07cb;
-  --palette-tint: #ede6fe;
+  --palette-primary: #5b4bdb;
+  --palette-primary-hover: #4a3bc0;
+  --palette-tint: #eeecfc;
   --palette-canvas: #f8f7fe;
-  --palette-heading: #1c1340;
+  --palette-heading: #221c4d;
 
   /*
    * EdgeConnect product brand (src/config/brand.ts). Fixed in every
@@ -234,27 +234,20 @@
   --motion-toast: 0ms;
 }
 
-/* Organisation palettes (light only). EdgeConnect Violet is the :root default. */
-[data-theme="trust"] {
-  --palette-primary: #3563d9;
-  --palette-primary-hover: #284fba;
-  --palette-tint: #eaf0ff;
-  --palette-canvas: #f6f8fc;
-  --palette-heading: #172b4d;
+/* Organisation palettes (light only). Iris Violet is the :root default. */
+[data-theme="cobalt"] {
+  --palette-primary: #2458d3;
+  --palette-primary-hover: #1c46ad;
+  --palette-tint: #e9effd;
+  --palette-canvas: #f6f8fd;
+  --palette-heading: #14264f;
 }
-[data-theme="emerald"] {
-  --palette-primary: #28785b;
-  --palette-primary-hover: #206047;
-  --palette-tint: #e8f4ee;
-  --palette-canvas: #f6f9f7;
-  --palette-heading: #19382f;
-}
-[data-theme="indigo"] {
-  --palette-primary: #6554c0;
-  --palette-primary-hover: #5141a5;
-  --palette-tint: #f0edfc;
-  --palette-canvas: #f8f7fc;
-  --palette-heading: #292541;
+[data-theme="navy"] {
+  --palette-primary: #1f3c75;
+  --palette-primary-hover: #172e5a;
+  --palette-tint: #e7ecf5;
+  --palette-canvas: #f6f7fa;
+  --palette-heading: #121d33;
 }
 [data-theme="teal"] {
   --palette-primary: #087c89;
@@ -263,12 +256,26 @@
   --palette-canvas: #f4f9fa;
   --palette-heading: #193a43;
 }
-[data-theme="slate"] {
-  --palette-primary: #475569;
-  --palette-primary-hover: #334155;
-  --palette-tint: #e9edf2;
-  --palette-canvas: #f6f8fa;
-  --palette-heading: #1e293b;
+[data-theme="pine"] {
+  --palette-primary: #1d7356;
+  --palette-primary-hover: #165b44;
+  --palette-tint: #e6f3ee;
+  --palette-canvas: #f5f9f7;
+  --palette-heading: #12352a;
+}
+[data-theme="plum"] {
+  --palette-primary: #7a3f86;
+  --palette-primary-hover: #62326c;
+  --palette-tint: #f4ecf6;
+  --palette-canvas: #faf7fb;
+  --palette-heading: #321a38;
+}
+[data-theme="rosewood"] {
+  --palette-primary: #ad2e55;
+  --palette-primary-hover: #8d2445;
+  --palette-tint: #fbebf0;
+  --palette-canvas: #fcf7f9;
+  --palette-heading: #44172a;
 }
 [data-theme="terracotta"] {
   --palette-primary: #a6533a;
@@ -276,6 +283,13 @@
   --palette-tint: #f8ede6;
   --palette-canvas: #fcf9f6;
   --palette-heading: #432c25;
+}
+[data-theme="graphite"] {
+  --palette-primary: #3f4654;
+  --palette-primary-hover: #2f343d;
+  --palette-tint: #eceef1;
+  --palette-canvas: #f6f7f8;
+  --palette-heading: #1b1f26;
 }
 
 /*

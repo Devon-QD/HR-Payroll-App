@@ -31,8 +31,9 @@ describe("EdgeConnect product brand", () => {
     expect(productCopyrightYear(new Date("2027-06-01T12:00:00Z"))).toBe("© 2027");
   });
 
-  it("uses the brand violet as the default accent, in CSS too", () => {
-    expect(getThemePalette(DEFAULT_THEME_PALETTE).primary).toBe(productBrand.violet);
+  it("keeps the brand violet for the wordmark; Iris Violet is the default theme", () => {
+    expect(DEFAULT_THEME_PALETTE).toBe("iris");
+    expect(getThemePalette(DEFAULT_THEME_PALETTE).primary).toBe("#5b4bdb");
     const css = readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
     expect(css).toContain(`--brand-violet: ${productBrand.violet};`);
     expect(css).toMatch(/--brand-wordmark: #[0-9a-f]{6};[\s\S]*html\.dark[\s\S]*--brand-wordmark: #[0-9a-f]{6};/);

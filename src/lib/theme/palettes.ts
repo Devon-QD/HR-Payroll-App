@@ -9,13 +9,15 @@ import { parseBrandAccentSetting } from "@/src/lib/theme/brand-accent";
  * `palette tokens stay in sync` test keeps the two aligned.
  */
 export const THEME_PALETTE_IDS = [
-  "edge",
-  "trust",
-  "emerald",
-  "indigo",
+  "iris",
+  "cobalt",
+  "navy",
   "teal",
-  "slate",
+  "pine",
+  "plum",
+  "rosewood",
   "terracotta",
+  "graphite",
 ] as const;
 
 export type ThemePaletteId = (typeof THEME_PALETTE_IDS)[number];
@@ -34,47 +36,42 @@ export type ThemePalette = {
   heading: string;
 };
 
+/*
+ * The nine themes (owner decision, 10 Dec 2026): Warm Terracotta and Ocean
+ * Teal kept; seven new ones replace EdgeConnect Violet, Trust Blue, Modern
+ * Emerald, Soft Indigo and Executive Slate. Every primary takes white text at
+ * AA, and none sits near the warning amber or the error red.
+ */
 export const THEME_PALETTES: readonly ThemePalette[] = [
   {
-    // Inverted Edge brand violet (src/config/brand.ts) — the product default.
-    id: "edge",
-    label: "EdgeConnect Violet",
-    description: "Default · the EdgeConnect brand",
-    primary: "#4808f8",
-    primaryHover: "#3b07cb",
-    tint: "#ede6fe",
+    id: "iris",
+    label: "Iris Violet",
+    description: "Default · modern, product-like",
+    primary: "#5b4bdb",
+    primaryHover: "#4a3bc0",
+    tint: "#eeecfc",
     canvas: "#f8f7fe",
-    heading: "#1c1340",
+    heading: "#221c4d",
   },
   {
-    id: "trust",
-    label: "Trust Blue",
-    description: "Calm, dependable",
-    primary: "#3563d9",
-    primaryHover: "#284fba",
-    tint: "#eaf0ff",
-    canvas: "#f6f8fc",
-    heading: "#172b4d",
+    id: "cobalt",
+    label: "Cobalt Blue",
+    description: "Crisp, trustworthy",
+    primary: "#2458d3",
+    primaryHover: "#1c46ad",
+    tint: "#e9effd",
+    canvas: "#f6f8fd",
+    heading: "#14264f",
   },
   {
-    id: "emerald",
-    label: "Modern Emerald",
-    description: "Fresh, growth",
-    primary: "#28785b",
-    primaryHover: "#206047",
-    tint: "#e8f4ee",
-    canvas: "#f6f9f7",
-    heading: "#19382f",
-  },
-  {
-    id: "indigo",
-    label: "Soft Indigo",
-    description: "Creative, modern",
-    primary: "#6554c0",
-    primaryHover: "#5141a5",
-    tint: "#f0edfc",
-    canvas: "#f8f7fc",
-    heading: "#292541",
+    id: "navy",
+    label: "Midnight Navy",
+    description: "Formal, executive",
+    primary: "#1f3c75",
+    primaryHover: "#172e5a",
+    tint: "#e7ecf5",
+    canvas: "#f6f7fa",
+    heading: "#121d33",
   },
   {
     id: "teal",
@@ -87,14 +84,34 @@ export const THEME_PALETTES: readonly ThemePalette[] = [
     heading: "#193a43",
   },
   {
-    id: "slate",
-    label: "Executive Slate",
-    description: "Neutral, understated",
-    primary: "#475569",
-    primaryHover: "#334155",
-    tint: "#e9edf2",
-    canvas: "#f6f8fa",
-    heading: "#1e293b",
+    id: "pine",
+    label: "Pine Green",
+    description: "Fresh, grounded",
+    primary: "#1d7356",
+    primaryHover: "#165b44",
+    tint: "#e6f3ee",
+    canvas: "#f5f9f7",
+    heading: "#12352a",
+  },
+  {
+    id: "plum",
+    label: "Plum",
+    description: "Refined, distinctive",
+    primary: "#7a3f86",
+    primaryHover: "#62326c",
+    tint: "#f4ecf6",
+    canvas: "#faf7fb",
+    heading: "#321a38",
+  },
+  {
+    id: "rosewood",
+    label: "Rosewood",
+    description: "Bold, warm",
+    primary: "#ad2e55",
+    primaryHover: "#8d2445",
+    tint: "#fbebf0",
+    canvas: "#fcf7f9",
+    heading: "#44172a",
   },
   {
     id: "terracotta",
@@ -106,9 +123,31 @@ export const THEME_PALETTES: readonly ThemePalette[] = [
     canvas: "#fcf9f6",
     heading: "#432c25",
   },
+  {
+    id: "graphite",
+    label: "Graphite",
+    description: "Neutral, sleek",
+    primary: "#3f4654",
+    primaryHover: "#2f343d",
+    tint: "#eceef1",
+    canvas: "#f6f7f8",
+    heading: "#1b1f26",
+  },
 ];
 
-export const DEFAULT_THEME_PALETTE: ThemePaletteId = "edge";
+/**
+ * Themes retired on 10 Dec 2026 and the new theme each one now shows as.
+ * Stored settings are never rewritten; they are read through this map.
+ */
+export const RETIRED_THEME_PALETTES: Readonly<Record<string, ThemePaletteId>> = {
+  edge: "iris",
+  trust: "cobalt",
+  emerald: "pine",
+  indigo: "iris",
+  slate: "graphite",
+};
+
+export const DEFAULT_THEME_PALETTE: ThemePaletteId = "iris";
 
 /** DomainSetting code for the organisation theme (added beside the accent). */
 export const THEME_PALETTE_SETTING_CODE = "ui.theme_palette";
@@ -187,13 +226,14 @@ export function parseThemePaletteSetting(
         ? (value as { palette: unknown }).palette
         : null;
   if (raw === "custom") return "custom";
-  return isThemePaletteId(raw) ? raw : null;
+  if (isThemePaletteId(raw)) return raw;
+  return typeof raw === "string" ? (RETIRED_THEME_PALETTES[raw] ?? null) : null;
 }
 
 /**
  * Resolves the organisation theme from the two settings, read-only:
  * the stored theme wins; otherwise an existing brand accent is mapped to
- * the nearest palette (or kept as "custom"); otherwise EdgeConnect Violet.
+ * the nearest palette (or kept as "custom"); otherwise Iris Violet.
  * Nothing is written — the brand accent row is never changed.
  */
 export function resolveOrgTheme(input: {
