@@ -1,5 +1,100 @@
 [
   {
+    "version": "v0.93.0",
+    "title": "Who's Out in colour, public holidays in one click, and who covers",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Who's Out in colour (the \"Teal band\" design you picked)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The top of the page is one coloured band in the People colour: the title, how many people are away today, the faces of people on leave now (gently pulsing; click to open the first one's summary), the month and filter controls, and the four headline numbers.",
+                "children": []
+              },
+              {
+                "text": "Today's column is tinted; public holidays are amber with the holiday's name.",
+                "children": []
+              },
+              {
+                "text": "It follows the app's area colours and dark mode.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Public holidays, all at once"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "People with leave-management rights see a **Holidays** button on Who's Out.",
+                "children": []
+              },
+              {
+                "text": "It lists the **Trinidad and Tobago public holidays** for the chosen year with their dates already worked out, including Good Friday, Easter Monday and Corpus Christi. A holiday that falls on a Sunday moves to the next working day (for 2027: Indian Arrival Day Mon 31 May, Emancipation Day Mon 2 Aug, Boxing Day Mon 27 Dec).",
+                "children": []
+              },
+              {
+                "text": "**Add 12 holidays** puts them all on the calendar in one click. Ones already there are ticked and not added twice.",
+                "children": []
+              },
+              {
+                "text": "**Eid-ul-Fitr** and **Divali** follow the moon: type their date in once announced.",
+                "children": []
+              },
+              {
+                "text": "**Other days off**: paste a list, one per line, such as `2027-02-08 Carnival Monday` or `08/02/2027 Carnival Monday`.",
+                "children": []
+              },
+              {
+                "text": "The year's holidays are listed with a remove button. Use the arrows to move between years.",
+                "children": []
+              },
+              {
+                "text": "Holidays aren't working days: leave requests don't count them, and Who's Out shades them. Each bulk add is one entry in the audit log.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Who covers while someone is away"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New leave requests have an optional **Who covers?** picker (your own department first).",
+                "children": []
+              },
+              {
+                "text": "The request page shows **Covering**. The person on leave, HR or the request's approvers can **Change** it until the leave ends; changes are audited.",
+                "children": []
+              },
+              {
+                "text": "Who's Out summaries show who is covering, and warn if that person is also on leave.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": true
+  },
+  {
     "version": "v0.92.0",
     "title": "Who's Out comes alive, and one list of backups",
     "sections": [
