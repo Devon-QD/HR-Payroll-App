@@ -116,7 +116,28 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("Profile photo could not be served:", error);
+    reportUnservable(photo.storedFileId, error);
     return notFound();
   }
+}
+
+/** Photos already reported as unservable in this server process. */
+const reported = new Set<string>();
+
+/**
+ * A photo row whose file is gone (e.g. a restored copy without its uploads)
+ * is a plain 404 with no log. A file that can't be decoded is logged once
+ * per photo per process, not on every page view.
+ */
+function reportUnservable(storedFileId: string, error: unknown) {
+  if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
+    return;
+  }
+  if (reported.has(storedFileId)) return;
+  if (reported.size > 1000) reported.clear();
+  reported.add(storedFileId);
+  console.error(
+    `Profile photo ${storedFileId} could not be served:`,
+    error instanceof Error ? error.message : error,
+  );
 }
