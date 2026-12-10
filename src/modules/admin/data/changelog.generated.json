@@ -1,5 +1,101 @@
 [
   {
+    "version": "v0.92.0",
+    "title": "Who's Out comes alive, and one list of backups",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Who's Out, at a glance"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "People who are **on leave right now** gently pulse on the calendar. Point at one (or tab to it) and the pulse quickens.",
+                "children": []
+              },
+              {
+                "text": "**Click anyone's leave** for a summary: their job and department, the leave type and dates, how many working days it is, which day they're on (\"Day 4 of 10\"), the day they're back, who approved it and how many of their team are at work today. For sick leave the reason stays private to HR.",
+                "children": []
+              },
+              {
+                "text": "Busy days show **+N more**; click it to see everyone off that day.",
+                "children": []
+              },
+              {
+                "text": "Across the top: **Out today**, **Back within a week**, **Awaiting approval** and the **Next cover gap**, the first day in the next two weeks a team drops below the people it needs.",
+                "children": []
+              },
+              {
+                "text": "Beside the calendar:",
+                "children": [
+                  {
+                    "text": "**On leave now**: who is away, how far through their leave they are and the day they're back. Click a name to find them on the calendar.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Teams today**: each team's people, with those on leave highlighted and a line marking how many must be at work.",
+                    "children": []
+                  },
+                  {
+                    "text": "**Starting in the next 14 days**: leave about to begin, including requests still waiting for approval.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "**Team cover, day by day**: one row per team across the month (or week), amber when a team is at its minimum and red when it's below.",
+                "children": []
+              },
+              {
+                "text": "Public holidays you've set up are shaded and named on the calendar and aren't counted as working days.",
+                "children": []
+              },
+              {
+                "text": "If **Reduce motion** is on (in the app or on your computer), nothing moves.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Minimum at work for each department"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**People › Organisation › a department › Edit** has a new **Minimum at work** box: how many people must be at work on a working day. Who's Out uses it to warn about cover gaps. Leave it empty if you don't need it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Backups, simpler** (from v0.91.0)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Saved backups** in Settings → Backups lists each backup once, with **Download** and **Restore**. Restoring a saved backup no longer needs a download and upload. Full details: docs/releases/v0.91.0.md.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": true
+  },
+  {
     "version": "v0.91.0",
     "title": "Backups: one list, restore a saved backup",
     "sections": [
