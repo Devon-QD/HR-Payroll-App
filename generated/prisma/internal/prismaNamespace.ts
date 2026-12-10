@@ -16088,6 +16088,7 @@ export const LeaveRequestScalarFieldEnum = {
   physicalDocumentReceivedAt: 'physicalDocumentReceivedAt',
   physicalDocumentReceivedByUserId: 'physicalDocumentReceivedByUserId',
   physicalDocumentNote: 'physicalDocumentNote',
+  coverEmployeeId: 'coverEmployeeId',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
