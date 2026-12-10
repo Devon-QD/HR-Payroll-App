@@ -1,5 +1,105 @@
 [
   {
+    "version": "v0.90.0",
+    "title": "A livelier dashboard, and restore from a backup",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "A new dashboard"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The top of the dashboard is now a band in your organisation's colour, with your greeting, what needs attention and your main actions.",
+                "children": []
+              },
+              {
+                "text": "A **spotlight** in the band moves through the key numbers on its own: people, the latest pay run, leave, probation and contracts. Each one has a short summary, a small chart and a link straight to it.",
+                "children": [
+                  {
+                    "text": "Point at (or tab to) a number under the band to show it in the spotlight. That also pauses it.",
+                    "children": []
+                  },
+                  {
+                    "text": "Click a number to open its page, as before.",
+                    "children": []
+                  },
+                  {
+                    "text": "The pause button in the spotlight's corner stops it moving. If **Reduce motion** is on (in the app or on your computer), nothing moves.",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "text": "A thin bar on the number in the spotlight fills up to show when the next one is coming.",
+                "children": []
+              },
+              {
+                "text": "**Coming up** lists the next 30 days: public holidays, probation and contract end dates, new starters, your hiring and leaving tasks, and the pay period ending. It scrolls slowly; point at it to stop it.",
+                "children": []
+              },
+              {
+                "text": "**Needs you** shows how many days are left on each item (red when it's within a week, amber within a month) and what to do: Review, Decide, Start, Open.",
+                "children": []
+              },
+              {
+                "text": "The menus, top bar and side panel haven't changed.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "**Restore from a backup** (from v0.89.0)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Settings → Backups** has a new **Restore from a backup** section for system administrators. Choose a backup file, type the passphrase and the organisation's name, and press **Replace all data with this backup**.",
+                "children": []
+              },
+              {
+                "text": "The server first backs up today's data, loads the backup while the app keeps running, and is offline for only a few minutes while it switches over. If anything goes wrong, everything is put back as it was.",
+                "children": []
+              },
+              {
+                "text": "Afterwards everyone signs in again, and reminders, jobs and email stay paused until an administrator presses **Resume jobs and email**.",
+                "children": []
+              },
+              {
+                "text": "Full details: docs/releases/v0.89.0.md.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Smaller fix"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A missing profile photo file now shows initials quietly instead of filling the server log.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": true
+  },
+  {
     "version": "v0.89.0",
     "title": "Restore from a backup, in the app",
     "sections": [
