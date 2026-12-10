@@ -4,6 +4,7 @@ import {
   calculateCalendarOverlapDays,
   calculateCalendarProration,
   prorateMoney,
+  prorateSegmentPay,
   resolveContractPaySegments,
 } from "./payroll-period-adjustments";
 
@@ -126,7 +127,7 @@ describe("resolveContractPaySegments", () => {
     expect(result.segments[0]?.contractId).toBe("current");
     expect(result.segments[0]?.days).toBe(16);
     expect(result.segments[0]?.baseSalary).toBe(30_000);
-    expect(prorateMoney(30_000, result.segments[0]!.factor)).toBe(15_483.88);
+    expect(prorateMoney(30_000, result.segments[0]!.factor)).toBe(15_483.87);
   });
 
   it("pays the prior superseded rate for days before a mid-month amendment", () => {
@@ -168,7 +169,7 @@ describe("resolveContractPaySegments", () => {
     expect(result.segments[0]?.days).toBe(15);
     expect(result.segments[1]?.days).toBe(16);
     expect(prorateMoney(20_000, result.segments[0]!.factor)).toBe(9_677.42);
-    expect(prorateMoney(30_000, result.segments[1]!.factor)).toBe(15_483.88);
+    expect(prorateMoney(30_000, result.segments[1]!.factor)).toBe(15_483.87);
   });
 });
 
@@ -358,11 +359,11 @@ describe("resolveContractPaySegments unpaid gaps", () => {
     ]);
     expect(result.segments[0]?.days).toBe(9);
     expect(result.segments[1]?.days).toBe(13);
-    expect(prorateMoney(5_150, 18 / 31)).toBe(2_990.33);
-    expect(prorateMoney(6_500, 6 / 31)).toBe(1_258.07);
+    expect(prorateMoney(5_150, 18 / 31)).toBe(2_990.32);
+    expect(prorateMoney(6_500, 6 / 31)).toBe(1_258.06);
     expect(result.workedDays).toBe(22);
     expect(result.unpaidGapDays).toBe(9);
-    expect(prorateMoney(5_150, result.segments[0]!.factor)).toBe(1_495.17);
+    expect(prorateMoney(5_150, result.segments[0]!.factor)).toBe(1_495.16);
     expect(prorateMoney(6_500, result.segments[1]!.factor)).toBe(2_725.81);
     expect(result.segments[0]?.detail).toContain("CON-00043");
     expect(result.segments[1]?.detail).toContain("CON-00044");
@@ -406,5 +407,35 @@ describe("resolveContractPaySegments unpaid gaps", () => {
     expect(result.segments[0]?.contractId).toBe("expired");
     expect(result.segments[1]?.contractId).toBe("live");
     expect(result.unpaidGapDays).toBe(9);
+  });
+});
+
+describe("prorateSegmentPay", () => {
+  it("rounds the pro-rated total once and puts the leftover cent on base salary", () => {
+    // 29 800 base + 2 500 + 700 allowances, 7–31 Dec (25 of 31 days).
+    const pay = prorateSegmentPay({
+      baseSalary: 29_800,
+      allowances: [2_500, 700],
+      factor: 25 / 31,
+    });
+
+    expect(pay.total).toBe(26_612.9);
+    expect(pay.allowances).toEqual([2_016.13, 564.52]);
+    expect(pay.baseSalary).toBe(24_032.25);
+    expect(
+      Math.round((pay.baseSalary + pay.allowances[0]! + pay.allowances[1]!) * 100),
+    ).toBe(2_661_290);
+  });
+
+  it("leaves full-period pay untouched", () => {
+    expect(
+      prorateSegmentPay({ baseSalary: 29_800, allowances: [2_500, 700], factor: 1 }),
+    ).toEqual({ baseSalary: 29_800, allowances: [2_500, 700], total: 33_000 });
+  });
+
+  it("pays nothing for a zero factor", () => {
+    expect(
+      prorateSegmentPay({ baseSalary: 29_800, allowances: [2_500], factor: 0 }),
+    ).toEqual({ baseSalary: 0, allowances: [0], total: 0 });
   });
 });

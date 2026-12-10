@@ -1,5 +1,5 @@
 type DateLike = Date | string | null | undefined;
-import { roundUpToCents } from "@/src/modules/payroll/lib/money";
+import { fromCents, roundToCents, toCents } from "@/src/modules/payroll/lib/money";
 
 function toUtcNoon(value: DateLike): Date | null {
   if (!value) {
@@ -125,9 +125,41 @@ export function exactDayFactor(days: number, periodDays: number): number {
   return days / periodDays;
 }
 
-/** Rate × exact day fraction, rounded up to the next cent when any fraction remains. */
+/** Rate × exact day fraction, rounded to the nearest cent. */
 export function prorateMoney(amount: number, factor: number): number {
-  return roundUpToCents(amount * factor);
+  return roundToCents(amount * factor);
+}
+
+/**
+ * Pro-rate one contract segment's monthly pay so the payslip lines add up to
+ * the pro-rated total. The total (base + all allowances) is pro-rated and
+ * rounded once; each allowance is rounded to the nearest cent, and base salary
+ * takes whatever is left, so any rounding cent lands on base salary.
+ *
+ * Example: 29 800 + 2 500 + 700 at 25/31 → total 26 612.90; allowances
+ * 2 016.13 and 564.52; base 24 032.25 (not 24 032.26 + per-line rounding).
+ */
+export function prorateSegmentPay(input: {
+  baseSalary: number;
+  /** Monthly allowance amounts, in the caller's order. */
+  allowances: number[];
+  factor: number;
+}): { baseSalary: number; allowances: number[]; total: number } {
+  const fullCents = input.allowances.reduce(
+    (sum, amount) => sum + toCents(amount),
+    toCents(input.baseSalary),
+  );
+  const totalCents = toCents(fromCents(fullCents) * input.factor);
+  const allowanceCents = input.allowances.map((amount) =>
+    toCents(amount * input.factor),
+  );
+  const baseCents =
+    totalCents - allowanceCents.reduce((sum, cents) => sum + cents, 0);
+  return {
+    baseSalary: fromCents(baseCents),
+    allowances: allowanceCents.map(fromCents),
+    total: fromCents(totalCents),
+  };
 }
 
 function effectiveContractEnd(contract: {

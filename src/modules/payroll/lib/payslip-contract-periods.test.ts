@@ -4,6 +4,7 @@ import {
   buildPayslipContractPeriodBreakdowns,
   formatContractPeriodSalaryDetail,
   formatContractPeriodSalaryLabel,
+  prorateContractSegment,
 } from "@/src/modules/payroll/lib/payslip-contract-periods";
 import type { ContractPaySegment } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 
@@ -84,7 +85,7 @@ describe("buildPayslipContractPeriodBreakdowns", () => {
     expect(periods).toHaveLength(2);
     expect(periods[0]?.jobTitle).toBe("Business Operations Assistant I");
     expect(periods[1]?.jobTitle).toBe("Clerical Assistant");
-    expect(periods[0]?.baseSalary).toBe(1495.17);
+    expect(periods[0]?.baseSalary).toBe(1495.16);
     expect(periods[1]?.baseSalary).toBe(2725.81);
 
     const payeSum =
@@ -218,5 +219,35 @@ describe("buildPayslipContractPeriodBreakdowns", () => {
 
     expect(periods[0]?.allocatedHealth).toBe(8.25);
     expect(periods[1]?.allocatedHealth).toBe(16.5);
+  });
+});
+
+describe("prorateContractSegment", () => {
+  it("makes the lines add up to the pro-rated monthly total (joiner on 7 Dec)", () => {
+    const prorated = prorateContractSegment(
+      segment({
+        contractId: "k",
+        contractNumber: "CON-00048",
+        jobTitle: "Manager",
+        baseSalary: 29_800,
+        startDate: "2026-12-07",
+        endDate: "2026-12-31",
+        days: 25,
+        factor: 25 / 31,
+        allowances: [
+          { label: "Travelling", amount: 2_500, frequency: "Monthly", isTaxable: true },
+          { label: "Phone Allowance", amount: 700, frequency: "Monthly", isTaxable: true },
+        ],
+      }),
+    );
+
+    expect(prorated.grossPay).toBe(26_612.9);
+    expect(prorated.baseSalary).toBe(24_032.25);
+    expect(prorated.allowances.map((a) => a.proratedAmount)).toEqual([
+      2_016.13, 564.52,
+    ]);
+    expect(prorated.allowances.map((a) => a.monthlyAmount)).toEqual([2_500, 700]);
+    expect(prorated.allowancesTotal).toBe(2_580.65);
+    expect(prorated.taxableEarnings).toBe(26_612.9);
   });
 });

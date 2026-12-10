@@ -1,5 +1,5 @@
-import { roundToCents } from "@/src/modules/payroll/lib/money";
-import { prorateMoney } from "@/src/modules/payroll/lib/payroll-period-adjustments";
+import { roundToCents, sumMoney } from "@/src/modules/payroll/lib/money";
+import { prorateSegmentPay } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 import type { ContractPaySegment } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 
 function toMonthlyPeriodAmount(amount: number, frequency: string): number {
@@ -126,22 +126,63 @@ export type SegmentNisStamp = {
   weeksInPeriod: number;
 };
 
+export type ProratedContractSegment = {
+  baseSalary: number;
+  allowances: Array<
+    ContractPaySegment["allowances"][number] & {
+      /** Monthly equivalent before pro-rating. */
+      monthlyAmount: number;
+      /** Pro-rated amount for this period. */
+      proratedAmount: number;
+    }
+  >;
+  allowancesTotal: number;
+  grossPay: number;
+  taxableEarnings: number;
+};
+
+/**
+ * Pro-rate a contract segment's pay. Gross is the monthly total pro-rated and
+ * rounded once; any rounding cent goes on base salary so the lines add up.
+ */
+export function prorateContractSegment(
+  segment: ContractPaySegment,
+): ProratedContractSegment {
+  const monthly = segment.allowances.map((allowance) =>
+    toMonthlyPeriodAmount(allowance.amount, allowance.frequency),
+  );
+  const pay = prorateSegmentPay({
+    baseSalary: segment.baseSalary,
+    allowances: monthly,
+    factor: segment.factor,
+  });
+  const allowances = segment.allowances.map((allowance, index) => ({
+    ...allowance,
+    monthlyAmount: monthly[index]!,
+    proratedAmount: pay.allowances[index]!,
+  }));
+  const allowancesTotal = sumMoney(
+    ...allowances.map((allowance) => allowance.proratedAmount),
+  );
+  const taxableAllowances = sumMoney(
+    ...allowances
+      .filter((allowance) => allowance.isTaxable)
+      .map((allowance) => allowance.proratedAmount),
+  );
+  return {
+    baseSalary: pay.baseSalary,
+    allowances,
+    allowancesTotal,
+    grossPay: pay.total,
+    taxableEarnings: sumMoney(pay.baseSalary, taxableAllowances),
+  };
+}
+
 /** Prorated taxable earnings for a contract pay segment (salary + taxable allowances). */
 export function taxableEarningsForContractSegment(
   segment: ContractPaySegment,
 ): number {
-  let taxableAllowances = 0;
-  for (const allowance of segment.allowances) {
-    if (!allowance.isTaxable) {
-      continue;
-    }
-    const monthly = toMonthlyPeriodAmount(allowance.amount, allowance.frequency);
-    taxableAllowances = roundToCents(
-      taxableAllowances + prorateMoney(monthly, segment.factor),
-    );
-  }
-  const baseSalary = prorateMoney(segment.baseSalary, segment.factor);
-  return roundToCents(baseSalary + taxableAllowances);
+  return prorateContractSegment(segment).taxableEarnings;
 }
 
 /**
@@ -166,23 +207,8 @@ export function buildPayslipContractPeriodBreakdowns(input: {
   }
 
   const drafts = input.segments.map((segment) => {
-    let allowancesTotal = 0;
-    let taxableAllowances = 0;
-    for (const allowance of segment.allowances) {
-      const monthly = toMonthlyPeriodAmount(
-        allowance.amount,
-        allowance.frequency,
-      );
-      const prorated = prorateMoney(monthly, segment.factor);
-      allowancesTotal = roundToCents(allowancesTotal + prorated);
-      if (allowance.isTaxable) {
-        taxableAllowances = roundToCents(taxableAllowances + prorated);
-      }
-    }
-
-    const baseSalary = prorateMoney(segment.baseSalary, segment.factor);
-    const grossPay = roundToCents(baseSalary + allowancesTotal);
-    const taxableEarnings = roundToCents(baseSalary + taxableAllowances);
+    const { baseSalary, allowancesTotal, grossPay, taxableEarnings } =
+      prorateContractSegment(segment);
 
     const draft: PayslipContractPeriodBreakdown = {
       contractId: segment.contractId,

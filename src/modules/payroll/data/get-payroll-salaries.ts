@@ -9,13 +9,10 @@ import {
   workforceCategoryBadgeLabel,
 } from "@/src/modules/hr/lib/workforce-category";
 import { resolveBankAccountsForReadiness } from "@/src/modules/payroll/lib/employee-bank-account-adapter";
-import { toMonthlyPeriodAmount } from "@/src/modules/payroll/lib/payslip-preview";
 import { evaluatePayrollReadiness } from "@/src/modules/payroll/lib/payroll-readiness";
 import { addCents, fromCents, toCents } from "@/src/modules/payroll/lib/money";
-import {
-  prorateMoney,
-  resolveContractPaySegments,
-} from "@/src/modules/payroll/lib/payroll-period-adjustments";
+import { resolveContractPaySegments } from "@/src/modules/payroll/lib/payroll-period-adjustments";
+import { prorateContractSegment } from "@/src/modules/payroll/lib/payslip-contract-periods";
 import {
   PAY_RUN_PAYEE_GROUP_OPTIONS,
   parsePayRunPayeeGroup,
@@ -328,16 +325,10 @@ export async function getPayrollSalaries(
       let taxableAllowancesCents = 0;
       let baseCents = 0;
       for (const segment of coverage.segments) {
-        baseCents = addCents(
-          baseCents,
-          toCents(prorateMoney(segment.baseSalary, segment.factor)),
-        );
-        for (const allowance of segment.allowances) {
-          const monthly = toMonthlyPeriodAmount(
-            allowance.amount,
-            allowance.frequency,
-          );
-          const proratedCents = toCents(prorateMoney(monthly, segment.factor));
+        const prorated = prorateContractSegment(segment);
+        baseCents = addCents(baseCents, toCents(prorated.baseSalary));
+        for (const allowance of prorated.allowances) {
+          const proratedCents = toCents(allowance.proratedAmount);
           allowancesCents = addCents(allowancesCents, proratedCents);
           if (allowance.isTaxable) {
             taxableAllowancesCents = addCents(

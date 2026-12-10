@@ -46,12 +46,12 @@ import {
   buildPayslipContractPeriodBreakdowns,
   formatContractPeriodSalaryDetail,
   formatContractPeriodSalaryLabel,
+  prorateContractSegment,
   taxableEarningsForContractSegment,
 } from "@/src/modules/payroll/lib/payslip-contract-periods";
 import {
   calculateCalendarOverlapDays,
   employmentContractsOverlappingPeriodWhere,
-  prorateMoney,
   resolveContractPaySegments,
 } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 import {
@@ -572,7 +572,8 @@ function buildEmployeePayslipPreview(
   const earnings: PayslipEarningInput[] = [];
 
   for (const segment of coverage.segments) {
-    const salaryAmount = prorateMoney(segment.baseSalary, segment.factor);
+    const prorated = prorateContractSegment(segment);
+    const salaryAmount = prorated.baseSalary;
     earnings.push({
       label: formatContractPeriodSalaryLabel({
         jobTitle: segment.jobTitle,
@@ -590,11 +591,12 @@ function buildEmployeePayslipPreview(
       }),
     });
 
-    for (const allowance of segment.allowances) {
+    for (const allowance of prorated.allowances) {
       earnings.push({
         label: allowance.label,
-        amount: prorateMoney(allowance.amount, segment.factor),
-        frequency: allowance.frequency,
+        // Already the pro-rated monthly-period amount.
+        amount: allowance.proratedAmount,
+        frequency: "Monthly",
         isTaxable: allowance.isTaxable,
         source: "CONTRACT_ALLOWANCE",
         detail: formatContractPeriodSalaryDetail({
@@ -602,7 +604,7 @@ function buildEmployeePayslipPreview(
           endDate: segment.endDate,
           days: segment.days,
           periodDays: coverage.periodDays,
-          monthlyRate: segment.baseSalary,
+          monthlyRate: allowance.monthlyAmount,
         }),
       });
     }
