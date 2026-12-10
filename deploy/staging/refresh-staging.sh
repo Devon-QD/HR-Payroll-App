@@ -164,6 +164,12 @@ ADMIN_GRACE_RESET="$(docker exec hr-staging-postgres psql -U "$DBUSER" -d "$DB" 
   update core.users set \"mfaGraceStartedAt\" = null
   where email = '$ADMIN_EMAIL' and \"mfaGraceStartedAt\" is not null returning id" | grep -c . || true)"
 [ "$ADMIN_GRACE_RESET" = "0" ] || log "staging only: restarted the test admin's two-step set-up grace period"
+# The production dump holds its own backup run (and any other in flight) as
+# unfinished; staging has no backup helper, so close them or the Backups page
+# shows "Backup running…" and refuses a restore request. Staging copy only.
+docker exec hr-staging-postgres psql -U "$DBUSER" -d "$DB" -q -c "
+  update core.backup_runs set status = 'FAILED', \"finishedAt\" = now(), \"updatedAt\" = now(),
+    detail = 'Not finished in this copy (staging).' where status in ('REQUESTED', 'RUNNING')" >/dev/null
 {
   echo "url=https://10.1.1.40:3443"
   echo "password=$STAGING_PASSWORD"

@@ -281,7 +281,15 @@ rm -f "$WORK/keys.json"
 
 # Everyone signs in again; jobs and email wait for an administrator.
 REASON="Restored from backup $BACKUP_STAMP on $(date -u +'%d %b %Y %H:%M') UTC."
-db_sql -v id="$RUN_ID" -v reason="$REASON" >/dev/null <<'SQL'
+db_sql -v id="$RUN_ID" -v reason="$REASON" -v bk="bk_$BACKUP_STAMP" >/dev/null <<'SQL'
+-- A backup's dump holds its own run (and any other in flight) as unfinished;
+-- close them so the restored install doesn't show "Backup running…" forever.
+UPDATE core.backup_runs SET
+  status = CASE WHEN id = :'bk' THEN 'OK' ELSE 'FAILED' END,
+  "finishedAt" = COALESCE("finishedAt", now()), "secretCipher" = NULL, "updatedAt" = now(),
+  detail = CASE WHEN id = :'bk' THEN 'Saved on the server. This is the backup that was restored.'
+                ELSE 'Not finished: the data was replaced by a restore while this was in progress.' END
+WHERE status IN ('REQUESTED', 'RUNNING') AND id <> :'id';
 UPDATE core.user_sessions SET "revokedAt" = now(), "revokeReason" = 'system_restore' WHERE "revokedAt" IS NULL;
 INSERT INTO core.operation_holds (id, scope, reason, "createdAt")
 VALUES ('hold_jobs_' || :'id', 'JOBS', :'reason', now()), ('hold_email_' || :'id', 'EMAIL', :'reason', now())
