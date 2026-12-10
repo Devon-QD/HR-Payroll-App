@@ -20,6 +20,15 @@ import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-co
 import { notFound } from "next/navigation";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { addIsoDays } from "@/src/modules/hr/lib/whos-out-live";
+import {
+  type CalendarVisibilityDecision,
+  decideCalendarVisibility,
+  entryVisibility,
+  LEAVE_CALENDAR_VISIBILITY_SETTING_CODE,
+  type LeaveCalendarVisibility,
+  memberVisible,
+  parseLeaveCalendarVisibility,
+} from "@/src/modules/hr/lib/leave-calendar-visibility";
 import { todayIsoDate } from "@/src/lib/today";
 
 export type LeaveCalendarEntry = {
@@ -48,6 +57,11 @@ export type LeaveCalendarEntry = {
   /** Colleague covering while this person is away, when named. */
   coverEmployeeId: string | null;
   coverName: string | null;
+  /**
+   * Names and dates only (Who's Out visibility): leave type, cover and
+   * approver are withheld, so sick leave reads as "Leave".
+   */
+  limited: boolean;
 };
 
 /** One team on the Who's Out cover panels (a department, or "My team"). */
@@ -72,6 +86,7 @@ export type LeaveCalendarAccess = {
   essDepartmentOnly: boolean;
   myDepartmentId: string | null;
   myPositionId: string | null;
+  myEmployeeId: string | null;
   canFilterAll: boolean;
 };
 
@@ -96,6 +111,7 @@ export async function requireLeaveCalendarAccess(): Promise<LeaveCalendarAccess>
   const user = await getCurrentUser();
   let myDepartmentId: string | null = null;
   let myPositionId: string | null = null;
+  const myEmployeeId: string | null = user?.employeeId ?? null;
 
   if (user?.employeeId) {
     const employee = await prisma.employee.findUnique({
@@ -120,6 +136,7 @@ export async function requireLeaveCalendarAccess(): Promise<LeaveCalendarAccess>
     essDepartmentOnly: !canManageOrApprove && canEssRead,
     myDepartmentId,
     myPositionId,
+    myEmployeeId,
     canFilterAll: canManageOrApprove,
   };
 }
@@ -273,6 +290,7 @@ export async function getLeaveCalendar(input?: {
       coverName: row.coverEmployee
         ? `${row.coverEmployee.firstName} ${row.coverEmployee.lastName}`.trim()
         : null,
+      limited: false,
     })),
   };
 }
@@ -371,6 +389,82 @@ async function getCalendarTeams(input: {
   return [...teams.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** Who's Out visibility setting for the organisation (default: not yet saved). */
+export async function loadLeaveCalendarVisibility(
+  organizationId: string,
+): Promise<LeaveCalendarVisibility> {
+  const row = await prisma.domainSetting.findUnique({
+    where: {
+      organizationId_settingCode: {
+        organizationId,
+        settingCode: LEAVE_CALENDAR_VISIBILITY_SETTING_CODE,
+      },
+    },
+    select: { value: true, status: true },
+  });
+  return parseLeaveCalendarVisibility(row && row.status === "ACTIVE" ? row.value : null);
+}
+
+async function loadVisibilityDecision(
+  organizationId: string,
+  access: LeaveCalendarAccess,
+  settings: LeaveCalendarVisibility,
+): Promise<CalendarVisibilityDecision> {
+  const seesEverything = access.capabilities.canAny("leave.manage", "leave.view_all");
+  const legacySeesEverything = access.canFilterAll;
+  if (seesEverything || (!settings.saved && legacySeesEverything)) return { everyone: true };
+
+  const [employees, positions] = await Promise.all([
+    prisma.employee.findMany({
+      where: { organizationId, isArchived: false, ...staffOnlyEmployeeWhere() },
+      select: {
+        id: true,
+        departmentId: true,
+        positionId: true,
+        assignments: { where: { isCurrent: true }, take: 1, select: { positionId: true } },
+      },
+      take: 5000,
+    }),
+    prisma.position.findMany({
+      where: { department: { organizationId } },
+      select: { id: true, reportsToPositionId: true },
+      take: 5000,
+    }),
+  ]);
+  return decideCalendarVisibility({
+    settings,
+    seesEverything,
+    legacySeesEverything,
+    viewer: {
+      employeeId: access.myEmployeeId,
+      departmentId: access.myDepartmentId,
+      positionId: access.myPositionId,
+    },
+    employees: employees.map((e) => ({
+      id: e.id,
+      departmentId: e.departmentId,
+      positionId: e.assignments[0]?.positionId ?? e.positionId,
+    })),
+    positions,
+  });
+}
+
+/** Withhold everything but the name and dates. */
+function limitEntry(entry: LeaveCalendarEntry): LeaveCalendarEntry {
+  return {
+    ...entry,
+    leaveTypeName: "Leave",
+    leaveTypeCode: "LEAVE",
+    leaveTypeCategory: "OTHER",
+    leaveTypeColour: "#64748b",
+    requiresDocument: false,
+    decidedByName: null,
+    coverEmployeeId: null,
+    coverName: null,
+    limited: true,
+  };
+}
+
 export async function getLeaveCalendarBoard(input: {
   view?: string;
   anchor?: string;
@@ -397,9 +491,20 @@ export async function getLeaveCalendarBoard(input: {
   canManageHolidays: boolean;
   /** Every active holiday record, for the Holidays drawer (HR only). */
   holidayRecords: OrganizationHolidayRecord[];
+  /** The viewer sees only part of the organisation (Who's Out visibility). */
+  restricted: boolean;
 }> {
   const access = await requireLeaveCalendarAccess();
   const organizationId = await getSessionOrganizationId();
+  const visibility = organizationId
+    ? await loadLeaveCalendarVisibility(organizationId)
+    : parseLeaveCalendarVisibility(null);
+  // Once the visibility setting is saved, it decides what each person sees;
+  // the old "staff see their department only" rule applies only before that.
+  if (visibility.saved) {
+    access.essDepartmentOnly = false;
+    access.canFilterAll = true;
+  }
 
   const view: CalendarViewMode = input.view === "week" ? "week" : "month";
   const todayIso = todayIsoDate();
@@ -502,6 +607,35 @@ export async function getLeaveCalendarBoard(input: {
     ? await getHolidayNamesInRange(organizationId, dataFrom, addIsoDays(lastEnd, 21))
     : {};
 
+  const decision = organizationId
+    ? await loadVisibilityDecision(organizationId, access, visibility)
+    : ({ everyone: true } as const);
+  const entries: LeaveCalendarEntry[] = [];
+  for (const entry of calendar.entries) {
+    const shown = entryVisibility(decision, entry, access.myEmployeeId, todayIso);
+    if (shown === "full") entries.push(entry);
+    else if (shown === "limited") entries.push(limitEntry(entry));
+  }
+  const visibleTeams = decision.everyone
+    ? teams
+    : teams
+        .map((team) => ({ ...team, members: team.members.filter((m) => memberVisible(decision, m.id)) }))
+        .filter((team) => team.members.length > 0);
+  let visibleDepartments = departments;
+  if (!decision.everyone && !decision.limitedAll && organizationId) {
+    const seen = await prisma.employee.findMany({
+      where: {
+        organizationId,
+        id: { in: [...decision.full] },
+        departmentId: { not: null },
+        ...staffOnlyEmployeeWhere(),
+      },
+      select: { departmentId: true },
+    });
+    const ids = new Set(seen.map((row) => row.departmentId));
+    visibleDepartments = departments.filter((d) => ids.has(d.id));
+  }
+
   const canManageHolidays = access.capabilities.can("leave.manage");
   const holidayRecords = canManageHolidays ? await getOrganizationHolidays() : [];
 
@@ -514,13 +648,14 @@ export async function getLeaveCalendarBoard(input: {
     to: window.to,
     scope,
     departmentId,
-    departments,
+    departments: visibleDepartments,
     access,
-    entries: calendar.entries,
+    entries,
     teamEmpty,
     today: todayIso,
     holidays,
-    teams,
+    teams: visibleTeams,
+    restricted: !decision.everyone,
   };
 }
 

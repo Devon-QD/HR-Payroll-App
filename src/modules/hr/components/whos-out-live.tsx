@@ -110,6 +110,7 @@ export function WhosOutLive({
   teams,
   teamEmpty,
   essDepartmentOnly,
+  restricted = false,
   toolbar,
   actions,
   notice,
@@ -125,6 +126,8 @@ export function WhosOutLive({
   teams: LeaveCalendarTeam[];
   teamEmpty: boolean;
   essDepartmentOnly: boolean;
+  /** The viewer sees only part of the organisation (Who's Out visibility). */
+  restricted?: boolean;
   /** Period navigation and filters, drawn inside the band. */
   toolbar?: ReactNode;
   /** Band actions (leave queue link, Holidays). */
@@ -406,6 +409,7 @@ export function WhosOutLive({
                     ? "No leave in this period."
                     : "Click a bar for a summary. Reasons and medical documents stay private."}
                 {essDepartmentOnly ? " Showing your department." : null}
+                {restricted && !essDepartmentOnly ? " Showing the people you can see." : null}
               </span>
             </div>
           </section>
@@ -996,8 +1000,12 @@ function EntrySummary({
       </div>
       <div className="grid gap-2.5 px-3.5 py-3">
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
-          <dt className="text-muted-foreground">Leave type</dt>
-          <dd className="text-right font-medium">{entry.leaveTypeName}</dd>
+          {entry.limited ? null : (
+            <>
+              <dt className="text-muted-foreground">Leave type</dt>
+              <dd className="text-right font-medium">{entry.leaveTypeName}</dd>
+            </>
+          )}
           <dt className="text-muted-foreground">Dates</dt>
           <dd className="text-right font-medium tabular-nums">
             {entry.startDate === entry.endDate
@@ -1008,10 +1016,14 @@ function EntrySummary({
           <dd className="text-right font-medium tabular-nums">{plural(progress.total, "working day")}</dd>
           <dt className="text-muted-foreground">Back at work</dt>
           <dd className="text-right font-medium tabular-nums">{fmtDay(progress.backOn)}</dd>
-          <dt className="text-muted-foreground">Covering</dt>
-          <dd className="truncate text-right font-medium" data-testid="whos-out-cover">
-            {entry.coverName ?? <span className="font-normal text-muted-foreground">No one named</span>}
-          </dd>
+          {entry.limited ? null : (
+            <>
+              <dt className="text-muted-foreground">Covering</dt>
+              <dd className="truncate text-right font-medium" data-testid="whos-out-cover">
+                {entry.coverName ?? <span className="font-normal text-muted-foreground">No one named</span>}
+              </dd>
+            </>
+          )}
           {entry.decidedByName ? (
             <>
               <dt className="text-muted-foreground">Approved by</dt>
@@ -1050,17 +1062,24 @@ function EntrySummary({
           </p>
         ) : null}
         {isSick ? <p className="text-xs text-muted-foreground">Reason and medical notes are private to HR.</p> : null}
+        {entry.limited ? (
+          <p className="text-xs text-muted-foreground" data-testid="whos-out-limited">
+            Names and dates only. Ask HR or their manager for details.
+          </p>
+        ) : null}
       </div>
       <div className="flex justify-end gap-2 border-t border-border px-3.5 py-2.5">
         <Popover.Close className="inline-flex h-8 items-center rounded-full border border-border bg-card px-3 text-xs font-medium hover:bg-muted">
           Close
         </Popover.Close>
-        <Link
-          href={`/people/leave/${entry.id}`}
-          className="inline-flex h-8 items-center rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary-hover"
-        >
-          {phase === "pending" ? "Review request" : "Open request"}
-        </Link>
+        {entry.limited ? null : (
+          <Link
+            href={`/people/leave/${entry.id}`}
+            className="inline-flex h-8 items-center rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary-hover"
+          >
+            {phase === "pending" ? "Review request" : "Open request"}
+          </Link>
+        )}
       </div>
     </div>
   );

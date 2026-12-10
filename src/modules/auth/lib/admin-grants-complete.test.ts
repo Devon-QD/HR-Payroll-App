@@ -22,6 +22,7 @@ const SCAN_ROOTS = ["src", "app", "lib", "components", "proxy.ts"];
  */
 const NON_PERMISSION_KEYS = new Set([
   "contracts.workflow",
+  "leave.calendar_visibility",
   "leave.forfeiture",
   "leave.workflow",
   "leave.year",

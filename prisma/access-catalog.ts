@@ -43,6 +43,11 @@ export const permissions = [
     moduleKey: "leave",
   },
   {
+    code: "leave.view_all",
+    name: "See everyone's leave on Who's Out, whatever the visibility setting",
+    moduleKey: "leave",
+  },
+  {
     code: "contracts.view",
     name: "View contracts",
     moduleKey: "contracts",
@@ -529,6 +534,12 @@ export const messagesPermissionCodes = ["messages.use"] as const
  */
 export const casePermissionCodes = ["cases.manage"] as const
 
+/**
+ * Who's Out visibility: see everyone's leave whatever the setting. Granted
+ * additively to EXECUTIVE and SYSTEM_ADMINISTRATOR by 20270115090000_leave_view_all.
+ */
+export const leaveViewAllPermissionCodes = ["leave.view_all"] as const
+
 export const selfServicePermissionCodes = [
   "notification.view_own",
   "people.profile.view_own",
@@ -919,6 +930,7 @@ export const catalogueRoleTemplates: RoleTemplate[] = [
       ...selfServicePermissionCodes,
       "people.directory.view",
       "reports.view",
+      ...leaveViewAllPermissionCodes,
     ],
   },
   {

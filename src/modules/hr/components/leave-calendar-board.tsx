@@ -76,6 +76,7 @@ export function LeaveCalendarBoard({
   canFilterAll,
   myDepartmentId,
   essDepartmentOnly,
+  restricted = false,
   today,
   holidays,
   teams,
@@ -94,6 +95,7 @@ export function LeaveCalendarBoard({
   canFilterAll: boolean;
   myDepartmentId: string | null;
   essDepartmentOnly: boolean;
+  restricted?: boolean;
   today: string;
   holidays: Record<string, string>;
   teams: LeaveCalendarTeam[];
@@ -241,6 +243,7 @@ export function LeaveCalendarBoard({
         teams={teams}
         teamEmpty={teamEmpty}
         essDepartmentOnly={essDepartmentOnly}
+        restricted={restricted}
         toolbar={toolbar}
         actions={actions}
         notice={

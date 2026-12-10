@@ -10,6 +10,7 @@ import {
   catalogueRoleTemplates,
   messagesPermissionCodes,
   casePermissionCodes,
+  leaveViewAllPermissionCodes,
   deskPermissionCodes,
   payrollApprovalCodes,
   permissions,
@@ -272,6 +273,7 @@ describe("migration 20261201160000_role_catalogue_templates", () => {
       ...deskPermissionCodes,
       ...casePermissionCodes,
       ...employmentConfigPermissionCodes,
+      ...leaveViewAllPermissionCodes,
     ]);
     const fromCatalog = catalogueRoleTemplates
       .flatMap((t) =>
@@ -501,5 +503,27 @@ describe("migration 20261213090000_employee_cases", () => {
       expect(statements).toContain(`CREATE TABLE "${match[1]}"."${match[2]}"`);
     }
     expect(statements).not.toMatch(/ALTER TYPE/);
+  });
+});
+
+describe("migration 20270115090000_leave_view_all", () => {
+  const sql = readFileSync(
+    path.join(REPO_ROOT, "prisma/migrations/20270115090000_leave_view_all/migration.sql"),
+    "utf8",
+  );
+  const statements = sql
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("--"))
+    .join("\n");
+
+  it("gives See all leave to Executive and System Administrator only, insert-only", () => {
+    expect(grants("EXECUTIVE")).toContain("leave.view_all");
+    for (const template of [...roleTemplates, ...catalogueRoleTemplates]) {
+      if (template.code === "EXECUTIVE") continue;
+      expect(template.permissionCodes, template.code).not.toContain("leave.view_all");
+    }
+    expect(statements).toContain("IN ('EXECUTIVE', 'SYSTEM_ADMINISTRATOR')");
+    expect(statements).not.toMatch(/(^|;)\s*(UPDATE|DELETE|DROP|TRUNCATE|ALTER)\b/m);
+    expect(statements).not.toContain("DO UPDATE");
   });
 });

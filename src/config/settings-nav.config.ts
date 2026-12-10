@@ -7,6 +7,7 @@ import {
   Banknote,
   Building2,
   CalendarDays,
+  Eye,
   ClipboardList,
   FileClock,
   FileSpreadsheet,
@@ -245,7 +246,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
   {
     id: "leave",
     label: "Leave",
-    description: "Leave categories, the leave year and holidays.",
+    description: "Leave categories, the leave year, holidays and who sees whose leave.",
     items: [
       {
         label: "Leave types",
@@ -268,6 +269,13 @@ export const settingsGroups: readonly SettingsGroup[] = [
         description: "Days excluded when counting leave.",
         href: "/people/leave/holidays",
         icon: CalendarDays,
+        anyOf: LEAVE_MANAGE,
+      },
+      {
+        label: "Who's Out visibility",
+        description: "Who can see whose leave on the Who's Out calendar.",
+        href: "/people/leave/visibility",
+        icon: Eye,
         anyOf: LEAVE_MANAGE,
       },
     ],

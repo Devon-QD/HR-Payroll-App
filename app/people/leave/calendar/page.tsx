@@ -54,6 +54,7 @@ export default async function LeaveCalendarPage({
         canFilterAll={board.access.canFilterAll}
         myDepartmentId={board.access.myDepartmentId}
         essDepartmentOnly={board.access.essDepartmentOnly}
+        restricted={board.restricted}
         today={board.today}
         holidays={board.holidays}
         teams={board.teams}
