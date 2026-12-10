@@ -48,7 +48,7 @@ export default async function LeaveCalendarPage({
     <PageShell size={PEOPLE_SHELL_SIZE}>
       <PeoplePageHeader
         title="Who’s Out"
-        description={`Team leave calendar for ${rangeLabel}. Overlap counts hint at staffing pressure — medical details are never shown.`}
+        description={`Team leave calendar for ${rangeLabel}. People on leave now pulse; click anyone for a summary. Medical details are never shown.`}
         actions={
           <div className="flex flex-wrap items-center gap-3">
             {board.access.canFilterAll ? (
@@ -83,6 +83,9 @@ export default async function LeaveCalendarPage({
         canFilterAll={board.access.canFilterAll}
         myDepartmentId={board.access.myDepartmentId}
         essDepartmentOnly={board.access.essDepartmentOnly}
+        today={board.today}
+        holidays={board.holidays}
+        teams={board.teams}
       />
     </PageShell>
   );

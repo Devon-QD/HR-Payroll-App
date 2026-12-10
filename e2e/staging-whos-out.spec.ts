@@ -1,0 +1,128 @@
+import { expect, test, type Page } from "playwright/test";
+
+/**
+ * Who's Out live calendar on STAGING (read-only):
+ *  - people on leave today breathe; reduced motion stops it
+ *  - clicking a bar opens a summary; clicking another bar swaps it; Escape closes
+ *  - the side panels and the team cover strip render
+ *  - departments have a "Minimum at work" field
+ * Needs approved leave covering today on staging (the check seeds it).
+ */
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+
+test.skip(
+  !/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD,
+  "staging only",
+);
+test.describe.configure({ mode: "serial" });
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
+
+const byTestId = (page: Page, id: string) => page.getByTestId(id).filter({ visible: true });
+
+async function signIn(page: Page) {
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+}
+
+async function shot(page: Page, name: string) {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/whos-out-${name}.png`, fullPage: true });
+}
+
+test("live bars pulse and open a summary", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/people/leave/calendar");
+  await expect(byTestId(page, "whos-out-live")).toBeVisible();
+
+  const live = page.locator('[data-testid="whos-out-bar"][data-live="true"]').filter({ visible: true });
+  expect(await live.count(), "someone on leave today").toBeGreaterThan(0);
+  const animation = await live.first().evaluate((el) => getComputedStyle(el).animationName);
+  expect(animation).toBe("wo-breathe");
+
+  await expect(page.getByRole("region", { name: "On leave now" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Teams today" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Team cover by day" })).toBeVisible();
+  await shot(page, "month");
+
+  // Open one summary.
+  const bars = page.locator('[data-testid="whos-out-bar"]').filter({ visible: true });
+  const firstName = (await live.first().getAttribute("aria-label"))!.split(",")[0];
+  await live.first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText(firstName);
+  await expect(dialog).toContainText("On leave now");
+  await expect(dialog.getByRole("link", { name: /Open request|Review request/ })).toBeVisible();
+  await shot(page, "summary");
+
+  // Clicking a different person's bar swaps the summary (it must not just close).
+  // Pick a bar the open summary does not cover.
+  const box = await dialog.boundingBox();
+  const candidates = await bars.evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { label: el.getAttribute("aria-label") ?? "", top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+    }),
+  );
+  const otherIndex = candidates.findIndex(
+    (c) =>
+      c.label.split(",")[0] !== firstName &&
+      (!box || c.bottom < box.y || c.top > box.y + box.height || c.right < box.x || c.left > box.x + box.width),
+  );
+  const labels = candidates.map((c) => c.label);
+  if (otherIndex >= 0) {
+    const otherName = labels[otherIndex].split(",")[0];
+    await bars.nth(otherIndex).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByRole("dialog")).toContainText(otherName);
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // From the side panel: opens the summary for that person.
+  await page.getByRole("region", { name: "On leave now" }).getByRole("button").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto("/people/leave/calendar?view=week");
+  await expect(byTestId(page, "whos-out-live")).toBeVisible();
+  await shot(page, "week");
+});
+
+test("reduced motion stops the pulse", async ({ browser }) => {
+  const context = await browser.newContext({
+    ignoreHTTPSErrors: true,
+    reducedMotion: "reduce",
+    viewport: { width: 1440, height: 1000 },
+  });
+  const page = await context.newPage();
+  await signIn(page);
+  await page.goto("/people/leave/calendar");
+  const live = page.locator('[data-testid="whos-out-bar"][data-live="true"]').filter({ visible: true });
+  await expect(live.first()).toBeVisible();
+  expect(await live.first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  await context.close();
+});
+
+test("phone width keeps the page inside the screen", async ({ browser }) => {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await signIn(page);
+  await page.goto("/people/leave/calendar");
+  await expect(byTestId(page, "whos-out-live")).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  await shot(page, "phone");
+  await context.close();
+});
+
+test("departments have a Minimum at work field", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/people/structure/departments/new");
+  await expect(page.locator("#minimumOnDuty")).toBeVisible();
+});

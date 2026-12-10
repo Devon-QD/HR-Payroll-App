@@ -216,6 +216,7 @@ export async function createDepartment(
             costCentre: created.costCentre,
             budgetRef: created.budgetRef,
             managerPositionId: created.managerPositionId,
+            minimumOnDuty: created.minimumOnDuty,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,
@@ -407,6 +408,7 @@ export async function updateDepartment(
             costCentre: current.costCentre,
             budgetRef: current.budgetRef,
             managerPositionId: current.managerPositionId,
+            minimumOnDuty: current.minimumOnDuty,
           },
           newValues: {
             name: updated.name,
@@ -418,6 +420,7 @@ export async function updateDepartment(
             costCentre: updated.costCentre,
             budgetRef: updated.budgetRef,
             managerPositionId: updated.managerPositionId,
+            minimumOnDuty: updated.minimumOnDuty,
           },
           ipAddress: metadata.ipAddress,
           userAgent: metadata.userAgent,

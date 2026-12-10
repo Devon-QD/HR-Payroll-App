@@ -20,8 +20,18 @@ export type DepartmentModel = runtime.Types.Result.DefaultSelection<Prisma.$Depa
 
 export type AggregateDepartment = {
   _count: DepartmentCountAggregateOutputType | null
+  _avg: DepartmentAvgAggregateOutputType | null
+  _sum: DepartmentSumAggregateOutputType | null
   _min: DepartmentMinAggregateOutputType | null
   _max: DepartmentMaxAggregateOutputType | null
+}
+
+export type DepartmentAvgAggregateOutputType = {
+  minimumOnDuty: number | null
+}
+
+export type DepartmentSumAggregateOutputType = {
+  minimumOnDuty: number | null
 }
 
 export type DepartmentMinAggregateOutputType = {
@@ -36,6 +46,7 @@ export type DepartmentMinAggregateOutputType = {
   costCentre: string | null
   budgetRef: string | null
   managerPositionId: string | null
+  minimumOnDuty: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +63,7 @@ export type DepartmentMaxAggregateOutputType = {
   costCentre: string | null
   budgetRef: string | null
   managerPositionId: string | null
+  minimumOnDuty: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,11 +80,20 @@ export type DepartmentCountAggregateOutputType = {
   costCentre: number
   budgetRef: number
   managerPositionId: number
+  minimumOnDuty: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type DepartmentAvgAggregateInputType = {
+  minimumOnDuty?: true
+}
+
+export type DepartmentSumAggregateInputType = {
+  minimumOnDuty?: true
+}
 
 export type DepartmentMinAggregateInputType = {
   id?: true
@@ -86,6 +107,7 @@ export type DepartmentMinAggregateInputType = {
   costCentre?: true
   budgetRef?: true
   managerPositionId?: true
+  minimumOnDuty?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -102,6 +124,7 @@ export type DepartmentMaxAggregateInputType = {
   costCentre?: true
   budgetRef?: true
   managerPositionId?: true
+  minimumOnDuty?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +141,7 @@ export type DepartmentCountAggregateInputType = {
   costCentre?: true
   budgetRef?: true
   managerPositionId?: true
+  minimumOnDuty?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -161,6 +185,18 @@ export type DepartmentAggregateArgs<ExtArgs extends runtime.Types.Extensions.Int
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: DepartmentAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: DepartmentSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: DepartmentMinAggregateInputType
@@ -191,6 +227,8 @@ export type DepartmentGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   _count?: DepartmentCountAggregateInputType | true
+  _avg?: DepartmentAvgAggregateInputType
+  _sum?: DepartmentSumAggregateInputType
   _min?: DepartmentMinAggregateInputType
   _max?: DepartmentMaxAggregateInputType
 }
@@ -207,9 +245,12 @@ export type DepartmentGroupByOutputType = {
   costCentre: string | null
   budgetRef: string | null
   managerPositionId: string | null
+  minimumOnDuty: number | null
   createdAt: Date
   updatedAt: Date
   _count: DepartmentCountAggregateOutputType | null
+  _avg: DepartmentAvgAggregateOutputType | null
+  _sum: DepartmentSumAggregateOutputType | null
   _min: DepartmentMinAggregateOutputType | null
   _max: DepartmentMaxAggregateOutputType | null
 }
@@ -244,6 +285,7 @@ export type DepartmentWhereInput = {
   costCentre?: Prisma.StringNullableFilter<"Department"> | string | null
   budgetRef?: Prisma.StringNullableFilter<"Department"> | string | null
   managerPositionId?: Prisma.StringNullableFilter<"Department"> | string | null
+  minimumOnDuty?: Prisma.IntNullableFilter<"Department"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -275,6 +317,7 @@ export type DepartmentOrderByWithRelationInput = {
   costCentre?: Prisma.SortOrderInput | Prisma.SortOrder
   budgetRef?: Prisma.SortOrderInput | Prisma.SortOrder
   managerPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  minimumOnDuty?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -311,6 +354,7 @@ export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
   costCentre?: Prisma.StringNullableFilter<"Department"> | string | null
   budgetRef?: Prisma.StringNullableFilter<"Department"> | string | null
   managerPositionId?: Prisma.StringNullableFilter<"Department"> | string | null
+  minimumOnDuty?: Prisma.IntNullableFilter<"Department"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -342,11 +386,14 @@ export type DepartmentOrderByWithAggregationInput = {
   costCentre?: Prisma.SortOrderInput | Prisma.SortOrder
   budgetRef?: Prisma.SortOrderInput | Prisma.SortOrder
   managerPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  minimumOnDuty?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DepartmentCountOrderByAggregateInput
+  _avg?: Prisma.DepartmentAvgOrderByAggregateInput
   _max?: Prisma.DepartmentMaxOrderByAggregateInput
   _min?: Prisma.DepartmentMinOrderByAggregateInput
+  _sum?: Prisma.DepartmentSumOrderByAggregateInput
 }
 
 export type DepartmentScalarWhereWithAggregatesInput = {
@@ -364,6 +411,7 @@ export type DepartmentScalarWhereWithAggregatesInput = {
   costCentre?: Prisma.StringNullableWithAggregatesFilter<"Department"> | string | null
   budgetRef?: Prisma.StringNullableWithAggregatesFilter<"Department"> | string | null
   managerPositionId?: Prisma.StringNullableWithAggregatesFilter<"Department"> | string | null
+  minimumOnDuty?: Prisma.IntNullableWithAggregatesFilter<"Department"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Department"> | Date | string
 }
@@ -377,6 +425,7 @@ export type DepartmentCreateInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -408,6 +457,7 @@ export type DepartmentUncheckedCreateInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -433,6 +483,7 @@ export type DepartmentUpdateInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -464,6 +515,7 @@ export type DepartmentUncheckedUpdateInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -492,6 +544,7 @@ export type DepartmentCreateManyInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -505,6 +558,7 @@ export type DepartmentUpdateManyMutationInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -521,6 +575,7 @@ export type DepartmentUncheckedUpdateManyInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -562,8 +617,13 @@ export type DepartmentCountOrderByAggregateInput = {
   costCentre?: Prisma.SortOrder
   budgetRef?: Prisma.SortOrder
   managerPositionId?: Prisma.SortOrder
+  minimumOnDuty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type DepartmentAvgOrderByAggregateInput = {
+  minimumOnDuty?: Prisma.SortOrder
 }
 
 export type DepartmentMaxOrderByAggregateInput = {
@@ -578,6 +638,7 @@ export type DepartmentMaxOrderByAggregateInput = {
   costCentre?: Prisma.SortOrder
   budgetRef?: Prisma.SortOrder
   managerPositionId?: Prisma.SortOrder
+  minimumOnDuty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -594,8 +655,13 @@ export type DepartmentMinOrderByAggregateInput = {
   costCentre?: Prisma.SortOrder
   budgetRef?: Prisma.SortOrder
   managerPositionId?: Prisma.SortOrder
+  minimumOnDuty?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type DepartmentSumOrderByAggregateInput = {
+  minimumOnDuty?: Prisma.SortOrder
 }
 
 export type DepartmentScalarRelationFilter = {
@@ -663,6 +729,14 @@ export type DepartmentUncheckedCreateNestedManyWithoutParentInput = {
   connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutParentInput | Prisma.DepartmentCreateOrConnectWithoutParentInput[]
   createMany?: Prisma.DepartmentCreateManyParentInputEnvelope
   connect?: Prisma.DepartmentWhereUniqueInput | Prisma.DepartmentWhereUniqueInput[]
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type DepartmentUpdateOneWithoutChildrenNestedInput = {
@@ -922,6 +996,7 @@ export type DepartmentCreateWithoutOrganizationInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   parent?: Prisma.DepartmentCreateNestedOneWithoutChildrenInput
@@ -951,6 +1026,7 @@ export type DepartmentUncheckedCreateWithoutOrganizationInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -1008,6 +1084,7 @@ export type DepartmentScalarWhereInput = {
   costCentre?: Prisma.StringNullableFilter<"Department"> | string | null
   budgetRef?: Prisma.StringNullableFilter<"Department"> | string | null
   managerPositionId?: Prisma.StringNullableFilter<"Department"> | string | null
+  minimumOnDuty?: Prisma.IntNullableFilter<"Department"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
 }
@@ -1021,6 +1098,7 @@ export type DepartmentCreateWithoutChildrenInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -1051,6 +1129,7 @@ export type DepartmentUncheckedCreateWithoutChildrenInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   names?: Prisma.DepartmentNameUncheckedCreateNestedManyWithoutDepartmentInput
@@ -1080,6 +1159,7 @@ export type DepartmentCreateWithoutParentInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -1109,6 +1189,7 @@ export type DepartmentUncheckedCreateWithoutParentInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -1155,6 +1236,7 @@ export type DepartmentUpdateWithoutChildrenInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -1185,6 +1267,7 @@ export type DepartmentUncheckedUpdateWithoutChildrenInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   names?: Prisma.DepartmentNameUncheckedUpdateManyWithoutDepartmentNestedInput
@@ -1225,6 +1308,7 @@ export type DepartmentCreateWithoutNamesInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -1255,6 +1339,7 @@ export type DepartmentUncheckedCreateWithoutNamesInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -1295,6 +1380,7 @@ export type DepartmentUpdateWithoutNamesInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -1325,6 +1411,7 @@ export type DepartmentUncheckedUpdateWithoutNamesInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -1349,6 +1436,7 @@ export type DepartmentCreateWithoutAssetRolesInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -1379,6 +1467,7 @@ export type DepartmentUncheckedCreateWithoutAssetRolesInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -1419,6 +1508,7 @@ export type DepartmentUpdateWithoutAssetRolesInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -1449,6 +1539,7 @@ export type DepartmentUncheckedUpdateWithoutAssetRolesInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -1473,6 +1564,7 @@ export type DepartmentCreateWithoutPositionsInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -1503,6 +1595,7 @@ export type DepartmentUncheckedCreateWithoutPositionsInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -1532,6 +1625,7 @@ export type DepartmentCreateWithoutSubDepartmentPositionsInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -1562,6 +1656,7 @@ export type DepartmentUncheckedCreateWithoutSubDepartmentPositionsInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -1591,6 +1686,7 @@ export type DepartmentCreateWithoutManagerPositionInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -1620,6 +1716,7 @@ export type DepartmentUncheckedCreateWithoutManagerPositionInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -1666,6 +1763,7 @@ export type DepartmentUpdateWithoutPositionsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -1696,6 +1794,7 @@ export type DepartmentUncheckedUpdateWithoutPositionsInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -1731,6 +1830,7 @@ export type DepartmentUpdateWithoutSubDepartmentPositionsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -1761,6 +1861,7 @@ export type DepartmentUncheckedUpdateWithoutSubDepartmentPositionsInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -1801,6 +1902,7 @@ export type DepartmentCreateWithoutEmployeesInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -1831,6 +1933,7 @@ export type DepartmentUncheckedCreateWithoutEmployeesInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -1871,6 +1974,7 @@ export type DepartmentUpdateWithoutEmployeesInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -1901,6 +2005,7 @@ export type DepartmentUncheckedUpdateWithoutEmployeesInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -1925,6 +2030,7 @@ export type DepartmentCreateWithoutEmployeeAssignmentsInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -1955,6 +2061,7 @@ export type DepartmentUncheckedCreateWithoutEmployeeAssignmentsInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -1995,6 +2102,7 @@ export type DepartmentUpdateWithoutEmployeeAssignmentsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -2025,6 +2133,7 @@ export type DepartmentUncheckedUpdateWithoutEmployeeAssignmentsInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -2049,6 +2158,7 @@ export type DepartmentCreateWithoutEmploymentContractsInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -2079,6 +2189,7 @@ export type DepartmentUncheckedCreateWithoutEmploymentContractsInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -2119,6 +2230,7 @@ export type DepartmentUpdateWithoutEmploymentContractsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -2149,6 +2261,7 @@ export type DepartmentUncheckedUpdateWithoutEmploymentContractsInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -2173,6 +2286,7 @@ export type DepartmentCreateWithoutResponsibleForAssetsInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -2203,6 +2317,7 @@ export type DepartmentUncheckedCreateWithoutResponsibleForAssetsInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -2243,6 +2358,7 @@ export type DepartmentUpdateWithoutResponsibleForAssetsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -2273,6 +2389,7 @@ export type DepartmentUncheckedUpdateWithoutResponsibleForAssetsInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -2297,6 +2414,7 @@ export type DepartmentCreateWithoutEmploymentRecordsInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -2327,6 +2445,7 @@ export type DepartmentUncheckedCreateWithoutEmploymentRecordsInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -2367,6 +2486,7 @@ export type DepartmentUpdateWithoutEmploymentRecordsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -2397,6 +2517,7 @@ export type DepartmentUncheckedUpdateWithoutEmploymentRecordsInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -2421,6 +2542,7 @@ export type DepartmentCreateWithoutRegistryRecordsInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -2451,6 +2573,7 @@ export type DepartmentUncheckedCreateWithoutRegistryRecordsInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -2480,6 +2603,7 @@ export type DepartmentCreateWithoutResponsibleRegistryRecordsInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
@@ -2510,6 +2634,7 @@ export type DepartmentUncheckedCreateWithoutResponsibleRegistryRecordsInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.DepartmentUncheckedCreateNestedManyWithoutParentInput
@@ -2550,6 +2675,7 @@ export type DepartmentUpdateWithoutRegistryRecordsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -2580,6 +2706,7 @@ export type DepartmentUncheckedUpdateWithoutRegistryRecordsInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -2615,6 +2742,7 @@ export type DepartmentUpdateWithoutResponsibleRegistryRecordsInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -2645,6 +2773,7 @@ export type DepartmentUncheckedUpdateWithoutResponsibleRegistryRecordsInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -2671,6 +2800,7 @@ export type DepartmentCreateManyOrganizationInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2684,6 +2814,7 @@ export type DepartmentUpdateWithoutOrganizationInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parent?: Prisma.DepartmentUpdateOneWithoutChildrenNestedInput
@@ -2713,6 +2844,7 @@ export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -2740,6 +2872,7 @@ export type DepartmentUncheckedUpdateManyWithoutOrganizationInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2755,6 +2888,7 @@ export type DepartmentCreateManyParentInput = {
   costCentre?: string | null
   budgetRef?: string | null
   managerPositionId?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2768,6 +2902,7 @@ export type DepartmentUpdateWithoutParentInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -2797,6 +2932,7 @@ export type DepartmentUncheckedUpdateWithoutParentInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -2824,6 +2960,7 @@ export type DepartmentUncheckedUpdateManyWithoutParentInput = {
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2839,6 +2976,7 @@ export type DepartmentCreateManyManagerPositionInput = {
   kind?: string | null
   costCentre?: string | null
   budgetRef?: string | null
+  minimumOnDuty?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2852,6 +2990,7 @@ export type DepartmentUpdateWithoutManagerPositionInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
@@ -2881,6 +3020,7 @@ export type DepartmentUncheckedUpdateWithoutManagerPositionInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.DepartmentUncheckedUpdateManyWithoutParentNestedInput
@@ -2908,6 +3048,7 @@ export type DepartmentUncheckedUpdateManyWithoutManagerPositionInput = {
   kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costCentre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minimumOnDuty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3054,6 +3195,7 @@ export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   costCentre?: boolean
   budgetRef?: boolean
   managerPositionId?: boolean
+  minimumOnDuty?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -3086,6 +3228,7 @@ export type DepartmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   costCentre?: boolean
   budgetRef?: boolean
   managerPositionId?: boolean
+  minimumOnDuty?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -3105,6 +3248,7 @@ export type DepartmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   costCentre?: boolean
   budgetRef?: boolean
   managerPositionId?: boolean
+  minimumOnDuty?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -3124,11 +3268,12 @@ export type DepartmentSelectScalar = {
   costCentre?: boolean
   budgetRef?: boolean
   managerPositionId?: boolean
+  minimumOnDuty?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DepartmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "code" | "description" | "isActive" | "parentId" | "kind" | "costCentre" | "budgetRef" | "managerPositionId" | "createdAt" | "updatedAt", ExtArgs["result"]["department"]>
+export type DepartmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "code" | "description" | "isActive" | "parentId" | "kind" | "costCentre" | "budgetRef" | "managerPositionId" | "minimumOnDuty" | "createdAt" | "updatedAt", ExtArgs["result"]["department"]>
 export type DepartmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.Department$parentArgs<ExtArgs>
@@ -3198,6 +3343,10 @@ export type $DepartmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
      * The position that heads this department (used for asset approvals later).
      */
     managerPositionId: string | null
+    /**
+     * People who must be at work on a working day (Who's Out team cover). Null = not set.
+     */
+    minimumOnDuty: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["department"]>
@@ -3649,6 +3798,7 @@ export interface DepartmentFieldRefs {
   readonly costCentre: Prisma.FieldRef<"Department", 'String'>
   readonly budgetRef: Prisma.FieldRef<"Department", 'String'>
   readonly managerPositionId: Prisma.FieldRef<"Department", 'String'>
+  readonly minimumOnDuty: Prisma.FieldRef<"Department", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Department", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Department", 'DateTime'>
 }

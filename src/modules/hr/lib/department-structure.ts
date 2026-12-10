@@ -18,6 +18,8 @@ export type DepartmentStructureValues = {
   costCentre?: string | null;
   budgetRef?: string | null;
   managerPositionId?: string | null;
+  /** Who's Out team cover: people who must be at work. Null = not set. */
+  minimumOnDuty?: number | null;
 };
 
 function optional(formData: FormData, key: string): string | null | undefined {
@@ -40,6 +42,17 @@ export async function parseDepartmentStructure(
     budgetRef: optional(formData, "budgetRef"),
     managerPositionId: optional(formData, "managerPositionId"),
   };
+
+  const minimumText = optional(formData, "minimumOnDuty");
+  if (minimumText !== undefined) {
+    if (minimumText === null) {
+      values.minimumOnDuty = null;
+    } else if (/^\d{1,4}$/.test(minimumText)) {
+      values.minimumOnDuty = Number(minimumText);
+    } else {
+      return { ok: false, message: "Minimum at work must be a whole number, such as 3." };
+    }
+  }
 
   if (values.kind && !isDepartmentKind(values.kind)) {
     return { ok: false, message: "Choose a department type from the list." };

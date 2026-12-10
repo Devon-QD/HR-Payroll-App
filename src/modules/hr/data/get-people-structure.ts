@@ -111,6 +111,8 @@ export type DepartmentProfileRecord = {
   costCentre: string | null;
   budgetRef: string | null;
   managerPositionId: string | null;
+  /** Who's Out team cover: people who must be at work. */
+  minimumOnDuty: number | null;
   parent: { id: string; name: string } | null;
   managerPosition: { id: string; title: string } | null;
   children: { id: string; name: string; isActive: boolean }[];
@@ -154,6 +156,7 @@ export async function getDepartmentProfile(
       costCentre: true,
       budgetRef: true,
       managerPositionId: true,
+      minimumOnDuty: true,
       parent: { select: { id: true, name: true } },
       managerPosition: { select: { id: true, title: true } },
       children: { orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } },
@@ -222,6 +225,7 @@ export async function getDepartmentProfile(
     costCentre: department.costCentre,
     budgetRef: department.budgetRef,
     managerPositionId: department.managerPositionId,
+    minimumOnDuty: department.minimumOnDuty,
     parent: department.parent,
     managerPosition: department.managerPosition,
     children: department.children,
