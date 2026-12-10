@@ -14,6 +14,8 @@ import {
 import type { NeedsYouAction } from "@/src/core/dashboard/get-needs-you-actions";
 import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 
+import "./dashboard-spotlight.css";
+
 type NeedsYouStreamProps = {
   actions: NeedsYouAction[];
   userId: string;
@@ -217,8 +219,15 @@ export function NeedsYouStream({
                     )}
                     onClick={() => dismissOne(action.id)}
                   >
+                    {action.dueInDays !== undefined ? (
+                      <DaysBadge days={action.dueInDays} urgency={action.urgency} />
+                    ) : null}
                     <StreamBody action={action} />
-                    {action.urgency === "high" ? (
+                    {action.actionLabel ? (
+                      <span className="nx-row-action" aria-hidden>
+                        {action.actionLabel}
+                      </span>
+                    ) : action.urgency === "high" ? (
                       <Badge variant="warning" className="mt-0.5 shrink-0">
                         Urgent
                       </Badge>
@@ -276,6 +285,34 @@ export function NeedsYouStream({
         </p>
       )}
     </div>
+  );
+}
+
+/** "5 days", "Today", "3 days late" — coloured by how soon it is. */
+function DaysBadge({
+  days,
+  urgency,
+}: {
+  days: number;
+  urgency: NeedsYouAction["urgency"];
+}) {
+  const tone =
+    days < 0 || days <= 7 || urgency === "high"
+      ? "danger"
+      : days <= 30
+        ? "warning"
+        : "default";
+  const [figure, unit] =
+    days === 0
+      ? ["Today", ""]
+      : days < 0
+        ? [String(Math.abs(days)), Math.abs(days) === 1 ? "day late" : "days late"]
+        : [String(days), days === 1 ? "day" : "days"];
+  return (
+    <span className="nx-days-badge mt-0.5" data-tone={tone} title={days < 0 ? "Overdue" : "Days left"}>
+      {figure}
+      {unit ? <small>{unit}</small> : null}
+    </span>
   );
 }
 

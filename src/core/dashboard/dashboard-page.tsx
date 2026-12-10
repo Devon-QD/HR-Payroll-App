@@ -3,19 +3,13 @@ import { cookies } from "next/headers";
 
 import {
   BarChart3,
-  CalendarDays,
   CalendarPlus,
-  FileSignature,
-  type LucideIcon,
   PackagePlus,
   UserPlus,
-  Users,
   Wallet,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { HubMetricTile } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
 import {
   DASHBOARD_DISMISS_COOKIE,
@@ -23,6 +17,9 @@ import {
 } from "@/src/core/dashboard/dashboard-dismissals";
 import { getNeedsYouActions } from "@/src/core/dashboard/get-needs-you-actions";
 import { getDashboardSummary } from "@/src/core/dashboard/get-dashboard-summary";
+import { getDashboardSpotlight } from "@/src/core/dashboard/get-dashboard-spotlight";
+import { DashboardSpotlight } from "@/src/core/dashboard/dashboard-spotlight";
+import { ComingUpCard } from "@/src/core/dashboard/coming-up-card";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { AnnouncementsDashboardPanel } from "@/src/modules/communication/announcements/components/announcements-dashboard-panel";
@@ -130,57 +127,7 @@ export async function DashboardPage() {
     canViewPayroll: dashboard.canViewPayroll,
   });
 
-  const tiles: StatTile[] = [];
-  if (summary.headcount) {
-    tiles.push({
-      key: "headcount",
-      label: "Active people",
-      value: String(summary.headcount.employees),
-      hint: "Staff",
-      href: "/people",
-      icon: Users,
-      tone: "default",
-    });
-  }
-  if (summary.latestPayRun) {
-    tiles.push({
-      key: "payroll",
-      label: "Latest pay run",
-      value: summary.latestPayRun.periodName,
-      hint: `${summary.latestPayRun.runNumber} · ${titleCase(summary.latestPayRun.status)}`,
-      href: `/payroll/runs/${summary.latestPayRun.id}`,
-      icon: Wallet,
-      tone: "info",
-    });
-  }
-  if (dashboard.canApproveLeave || dashboard.canViewLeave) {
-    tiles.push({
-      key: "leave",
-      label: "Leave awaiting you",
-      value: String(dashboard.pendingLeaveCount),
-      hint:
-        dashboard.currentlyOnLeaveCount > 0
-          ? `${dashboard.currentlyOnLeaveCount} on leave today`
-          : "Nobody on leave today",
-      href: "/people/leave",
-      icon: CalendarDays,
-      tone: dashboard.pendingLeaveCount > 0 ? "warning" : "success",
-    });
-  }
-  if (dashboard.canViewContracts) {
-    tiles.push({
-      key: "contracts",
-      label: "Contracts ending",
-      value: String(dashboard.contractsExpiringCount),
-      hint:
-        dashboard.contractsExpiringUrgentCount > 0
-          ? `${dashboard.contractsExpiringUrgentCount} within 30 days`
-          : "Next 90 days",
-      href: "/contracts",
-      icon: FileSignature,
-      tone: dashboard.contractsExpiringUrgentCount > 0 ? "danger" : "default",
-    });
-  }
+  const spotlight = await getDashboardSpotlight(dashboard, summary);
 
   const quickActions = [
     capabilities?.can("people.manage")
@@ -215,110 +162,101 @@ export async function DashboardPage() {
         : null,
   ].filter((action) => action !== null);
 
-  return (
-    <PageShell size="lg" template="dashboard">
-      <header
-        data-slot="page-header"
-        className={cn("nx-page-band flex flex-col gap-4", UI_MOTION.pageEnter)}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0">
-            <h1
-              id="dashboard-org"
-              className="font-heading text-[1.5rem] leading-tight font-semibold tracking-[-0.015em] text-heading sm:text-[1.875rem]"
-            >
-              {greeting}, {dashboard.firstName}
-            </h1>
-            <p className="mt-1.5 text-[0.9375rem] text-muted-foreground">
-              {todayLabel} · {chrome.organizationName}
-              {needsYou.attentionTotal > 0 ? (
-                <>
-                  {" · "}
-                  <span className="font-medium text-heading">
-                    {needsYou.attentionTotal === 1
-                      ? "1 thing needs you today"
-                      : `${needsYou.attentionTotal} things need you today`}
-                  </span>
-                </>
-              ) : null}
-            </p>
-          </div>
-          {headerActions.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {headerActions.map((action, index) => {
-                const Icon = action.icon;
-                return (
-                  <Button
-                    key={action.href}
-                    nativeButton={false}
-                    variant={index === headerActions.length - 1 ? "default" : "outline"}
-                    size="lg"
-                    render={<Link href={action.href} />}
-                  >
-                    <Icon aria-hidden />
-                    {action.label}
-                  </Button>
-                );
-              })}
-            </div>
-          ) : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm">
-          {hasAttention || unreadAlertCount > 0 ? (
-            <>
-              <span className="inline-flex items-center gap-2 font-semibold text-health-at-risk">
-                <span className="nx-attention-dot nx-attention-dot--pulse" aria-hidden />
-                Needs attention
-              </span>
-              {needsYou.categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={cat.href}
-                  className="rounded-full border border-border bg-card px-3 py-1 text-foreground/85 shadow-card transition-colors duration-hover hover:border-primary/40 hover:text-primary"
-                >
-                  {cat.label} <span className="font-semibold tabular-nums">{cat.count}</span>
-                </Link>
-              ))}
-              {unreadAlertCount > 0 ? (
-                <Link
-                  href={notificationInboxFilterHref({ kind: "unread" })}
-                  className="rounded-full border border-border bg-card px-3 py-1 text-foreground/85 shadow-card transition-colors duration-hover hover:border-primary/40 hover:text-primary"
-                >
-                  Alerts <span className="font-semibold tabular-nums">{unreadAlertCount}</span>
-                </Link>
-              ) : null}
-            </>
-          ) : (
-            <span className="inline-flex items-center gap-2 rounded-full bg-success-bg px-3 py-1 font-semibold text-success">
-              <span className="nx-attention-dot nx-attention-dot--clear" aria-hidden />
-              All clear
-            </span>
-          )}
-        </div>
-      </header>
-
-      {tiles.length > 0 ? (
-        <section
-          aria-label="Key numbers"
-          className={cn(
-            "nx-dashboard-tiles grid grid-cols-2 gap-3 sm:gap-4",
-            tiles.length >= 4 ? "xl:grid-cols-4" : "lg:grid-cols-3",
-          )}
+  const intro = (
+    <header data-slot="page-header" className={cn("flex flex-col gap-4", UI_MOTION.pageEnter)}>
+      <div className="min-w-0">
+        <h1
+          id="dashboard-org"
+          className="font-heading text-[1.625rem] leading-tight font-semibold tracking-[-0.015em] text-primary-foreground sm:text-[2rem]"
         >
-          {tiles.map((tile) => (
-            <HubMetricTile
-              key={tile.key}
-              href={tile.href}
-              label={tile.label}
-              value={tile.value}
-              hint={tile.hint}
-              icon={tile.icon}
-              tone={tile.tone}
-            />
-          ))}
-        </section>
+          {greeting}, {dashboard.firstName}
+        </h1>
+        <p className="mt-1.5 text-[0.9375rem] text-primary-foreground/85">
+          {todayLabel} · {chrome.organizationName}
+          {needsYou.attentionTotal > 0 ? (
+            <>
+              {" · "}
+              <span className="font-semibold text-primary-foreground">
+                {needsYou.attentionTotal === 1
+                  ? "1 thing needs you today"
+                  : `${needsYou.attentionTotal} things need you today`}
+              </span>
+            </>
+          ) : null}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        {hasAttention || unreadAlertCount > 0 ? (
+          <>
+            <span className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 font-semibold text-health-at-risk">
+              <span className="nx-attention-dot nx-attention-dot--pulse" aria-hidden />
+              Needs attention
+            </span>
+            {needsYou.categories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={cat.href}
+                className="rounded-full bg-primary-foreground/15 px-3 py-1 text-primary-foreground transition-colors duration-hover hover:bg-primary-foreground/25"
+              >
+                {cat.label} <span className="font-semibold tabular-nums">{cat.count}</span>
+              </Link>
+            ))}
+            {unreadAlertCount > 0 ? (
+              <Link
+                href={notificationInboxFilterHref({ kind: "unread" })}
+                className="rounded-full bg-primary-foreground/15 px-3 py-1 text-primary-foreground transition-colors duration-hover hover:bg-primary-foreground/25"
+              >
+                Alerts <span className="font-semibold tabular-nums">{unreadAlertCount}</span>
+              </Link>
+            ) : null}
+          </>
+        ) : (
+          <span className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 font-semibold text-success">
+            <span className="nx-attention-dot nx-attention-dot--clear" aria-hidden />
+            All clear
+          </span>
+        )}
+      </div>
+      {headerActions.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {headerActions.map((action, index) => {
+            const Icon = action.icon;
+            const primary = index === headerActions.length - 1;
+            return (
+              <Link
+                key={action.href}
+                href={action.href}
+                className={cn(
+                  "inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-semibold transition-colors duration-hover",
+                  primary
+                    ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                    : "border border-primary-foreground/60 text-primary-foreground hover:bg-primary-foreground/10",
+                )}
+              >
+                <Icon className="size-4" aria-hidden />
+                {action.label}
+              </Link>
+            );
+          })}
+        </div>
       ) : null}
+    </header>
+  );
 
+  return (
+    <PageShell
+      size="lg"
+      template="dashboard"
+      className="max-w-none gap-0 p-0 sm:gap-0 md:p-0 lg:px-0 lg:pt-0 lg:pb-0 min-[1920px]:max-w-none"
+    >
+      <DashboardSpotlight metrics={spotlight.metrics} intro={intro} />
+
+      <div
+        className={cn(
+          "flex w-full max-w-[96rem] flex-col gap-5 px-4 pb-10 md:px-6 lg:px-8 min-[1920px]:max-w-none",
+          spotlight.metrics.length > 0 ? "pt-5" : "-mt-16",
+        )}
+      >
       <div className="nx-dashboard-grid grid gap-4 lg:grid-cols-3 lg:gap-5">
         <section
           aria-labelledby="dashboard-org"
@@ -336,6 +274,7 @@ export async function DashboardPage() {
         </section>
 
         <aside className="nx-dashboard-aside flex min-w-0 flex-col gap-4 lg:gap-5">
+          <ComingUpCard items={spotlight.comingUp} />
           <AnnouncementsDashboardPanel />
           <ContactHelpCard />
           <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="quick-actions">
@@ -383,24 +322,8 @@ export async function DashboardPage() {
             </section>
           ) : null}
         </aside>
+        </div>
       </div>
     </PageShell>
   );
-}
-
-type StatTile = {
-  key: string;
-  label: string;
-  value: string;
-  hint: string;
-  href: string;
-  icon: LucideIcon;
-  tone: "default" | "success" | "warning" | "danger" | "info";
-};
-
-function titleCase(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
 }
