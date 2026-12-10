@@ -7,6 +7,7 @@ import { sumMoney } from "@/src/modules/payroll/lib/money";
 import {
   findPayslipMetaAllowanceAmount,
   isPayslipEarningsTableLine,
+  payslipDeductionLabelForDisplay,
   payslipLineDetailForDisplay,
   type PayslipLineItem,
   type PayslipPreview,
@@ -409,12 +410,12 @@ export function PayslipDocument({
   const { currency } = payslip;
   const position = meta.jobTitle?.trim() || "—";
 
-  const employeeDeductions = payslip.deductions;
+  const employeeDeductions = payslip.deductions.map((line) => ({
+    ...line,
+    label: payslipDeductionLabelForDisplay(line.label),
+  }));
   const employeeDeductionTotal = sumMoney(
     ...employeeDeductions.map((line) => line.amount),
-  );
-  const paymentDistribution = (payslip.bankDistribution ?? []).filter(
-    (line) => line.amount > 0,
   );
   const salaryAmount =
     findPayslipMetaAllowanceAmount(payslip.earnings, "salary") ??
@@ -643,55 +644,6 @@ export function PayslipDocument({
             </div>
           </div>
         </section>
-
-        {paymentDistribution.length > 0 ? (
-          <section className="border-b border-border/70">
-            <div className="border-b border-border/60 px-3 py-1.5 sm:px-4 print:px-2.5 print:py-0.5">
-              <SectionTitle>Payment distribution</SectionTitle>
-            </div>
-            <div className="divide-y divide-border/60">
-              {paymentDistribution.map((line, index) => {
-                const kindLabel =
-                  line.kind === "FIXED"
-                    ? line.settlementMethod === "MANUAL"
-                      ? "Manual payment"
-                      : "Fixed transfer"
-                    : line.kind === "PERCENTAGE"
-                      ? "Percentage"
-                      : "Remainder";
-                const detail = [
-                  kindLabel,
-                  line.settlementMethod === "MANUAL"
-                    ? "outside ACH"
-                    : line.accountNumberMasked || null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ");
-                return (
-                  <div
-                    key={`${line.bankName}-${line.kind}-${index}`}
-                    className="flex items-baseline justify-between gap-3 px-3 py-1.5 sm:px-4 print:px-2.5 print:py-0.5"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm text-foreground print:text-[10px]">
-                        {line.bankName}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground print:text-[9px]">
-                        {detail}
-                      </p>
-                    </div>
-                    <Amount
-                      amount={line.amount}
-                      currency={currency}
-                      showCurrency
-                      className="text-sm font-medium text-foreground print:text-[10px]"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        ) : null}
 
         {ytd ? (
           <YtdSection

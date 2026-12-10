@@ -448,6 +448,20 @@ export function isPaymentAllocationDeduction(line: PayslipLineItem): boolean {
   );
 }
 
+const MANUAL_PAYMENT_LABEL_PREFIX = "Manual payment —";
+
+/**
+ * Payslip display label for a deduction line. Manual (outside-ACH) payment
+ * allocations show just the payee name — the stored label keeps its
+ * "Manual payment —" prefix so exports and matching still work.
+ */
+export function payslipDeductionLabelForDisplay(label: string): string {
+  if (!label.startsWith(MANUAL_PAYMENT_LABEL_PREFIX)) {
+    return label;
+  }
+  return label.slice(MANUAL_PAYMENT_LABEL_PREFIX.length).trim() || label;
+}
+
 function getTrinidadMonthParts(referenceDate: Date): {
   year: number;
   month: number;

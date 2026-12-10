@@ -18,6 +18,7 @@ import {
   payslipPeriodToAsOfDate,
   resolveDefaultLivePayslipPeriod,
   toMonthlyPeriodAmount,
+  payslipDeductionLabelForDisplay,
 } from "./payslip-preview";
 
 describe("toMonthlyPeriodAmount", () => {
@@ -908,5 +909,22 @@ describe("assemblePayslipPreview", () => {
         expect.stringContaining("employee opt out"),
       ]),
     );
+  });
+});
+
+describe("payslipDeductionLabelForDisplay", () => {
+  it("shows only the payee for manual (outside ACH) payments", () => {
+    expect(
+      payslipDeductionLabelForDisplay(
+        "Manual payment — Guardian Life of the Caribbean",
+      ),
+    ).toBe("Guardian Life of the Caribbean");
+  });
+
+  it("leaves other deduction labels unchanged", () => {
+    expect(payslipDeductionLabelForDisplay("PAYE")).toBe("PAYE");
+    expect(
+      payslipDeductionLabelForDisplay("Bank transfer — Republic Bank"),
+    ).toBe("Bank transfer — Republic Bank");
   });
 });
