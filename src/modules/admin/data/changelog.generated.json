@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.93.2",
+    "title": "Who's Out asks to add public holidays",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "One-click public holidays"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When the year on screen has no public holidays, people who manage leave see an amber notice under the Who's Out band: **No public holidays for 2026 yet**.",
+                "children": []
+              },
+              {
+                "text": "**Add 2026 holidays** adds that year's Trinidad and Tobago public holidays at once (Sunday holidays moved to the next working day). The days are shaded straight away and aren't counted as leave days.",
+                "children": []
+              },
+              {
+                "text": "Eid-ul-Fitr and Divali follow the moon: add them from the **Holidays** button once announced.",
+                "children": []
+              },
+              {
+                "text": "**Not now** hides the notice until the page is reloaded.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": true
+  },
+  {
     "version": "v0.93.1",
     "title": "Weekends and holidays stand out on Who's Out",
     "sections": [
