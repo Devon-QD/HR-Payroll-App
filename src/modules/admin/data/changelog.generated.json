@@ -1,5 +1,70 @@
 [
   {
+    "version": "v0.87.0",
+    "title": "Download a backup, restore into a new install",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Download a backup"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Settings → Backups** has a new **Download a backup** section. It lists every backup kept on the server (daily, weekly and monthly), and you can save any of them to your computer, a USB stick or a network drive.",
+                "children": []
+              },
+              {
+                "text": "A backup holds everything: every record, every uploaded file, the sign-ins and the app's keys.",
+                "children": []
+              },
+              {
+                "text": "**System administrators only.** You need a code from your authenticator app first (it lasts 15 minutes), and each download is recorded in the audit trail.",
+                "children": []
+              },
+              {
+                "text": "Downloads stay encrypted. Opening or restoring one needs the backup passphrase, which is kept on the server and not in the app.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Restore a backup into a new install"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "For your IT administrator: `deploy/install/restore-install.sh` builds a new install from a backup, to move the app to another server or rebuild it after a failure.",
+                "children": []
+              },
+              {
+                "text": "It checks the backup, brings over the keys so bank details and two-step sign-in keep working, restores every record and file, and compares the counts.",
+                "children": []
+              },
+              {
+                "text": "The new install starts with reminders and queued emails switched off until an administrator has checked it.",
+                "children": []
+              },
+              {
+                "text": "It only ever writes into a new, empty install. Steps are in `deploy/install/README.md`.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-10",
+    "live": false
+  },
+  {
     "version": "v0.86.0",
     "title": "No-pay months",
     "sections": [
