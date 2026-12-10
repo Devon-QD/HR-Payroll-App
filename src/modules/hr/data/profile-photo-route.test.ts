@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -159,5 +159,39 @@ describe("photo route access", () => {
     expect((await call("emp-1", "?s=../../etc")).status).toBe(400);
     expect((await call("../../etc/passwd")).status).toBe(404);
     expect((await call("x".repeat(200))).status).toBe(404);
+  });
+
+  it("answers 404 without logging for a missing file, and logs a broken file once", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    state.caps = { employeeId: "emp-9", permissions: ["people.directory.view"] };
+    state.photos.push(
+      {
+        organizationId: "org-a",
+        employeeId: "emp-gone",
+        storedFileId: "file-gone",
+        storedFile: { storageKey: "profile-photo/org-a/emp-gone/1-photo.jpg", mimeType: "image/jpeg" },
+      },
+      {
+        organizationId: "org-a",
+        employeeId: "emp-broken",
+        storedFileId: "file-broken",
+        storedFile: { storageKey: "profile-photo/org-a/emp-broken/1-employee", mimeType: "image/jpeg" },
+      },
+    );
+    const brokenDir = path.join(tmp, "uploads/profile-photo/org-a/emp-broken");
+    await mkdir(brokenDir, { recursive: true });
+    await writeFile(path.join(brokenDir, "1-employee"), "placeholder, not an image");
+
+    for (let i = 0; i < 3; i++) {
+      expect((await call("emp-gone", "?s=64")).status).toBe(404);
+    }
+    expect(errors).not.toHaveBeenCalled();
+
+    for (let i = 0; i < 3; i++) {
+      expect((await call("emp-broken", "?s=64")).status).toBe(404);
+    }
+    expect(errors).toHaveBeenCalledTimes(1);
+    expect(String(errors.mock.calls[0][0])).toContain("file-broken");
+    errors.mockRestore();
   });
 });
