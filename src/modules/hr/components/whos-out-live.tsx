@@ -712,11 +712,6 @@ function DayCell({
           >
             {Number(day.slice(8, 10))}
           </span>
-          {holiday ? (
-            <span className="truncate text-[10px] font-semibold text-warning-ink" title={holiday}>
-              {holiday}
-            </span>
-          ) : null}
         </span>
         {working && out > 0 ? (
           <span
@@ -740,11 +735,19 @@ function DayCell({
           </span>
         ) : null}
       </div>
+      {holiday ? (
+        <span
+          className="mt-auto mb-1.5 line-clamp-2 text-[11px] leading-tight font-semibold text-warning-ink"
+          title={holiday}
+        >
+          {holiday}
+        </span>
+      ) : null}
       {hidden > 0 ? (
         <button
           type="button"
           onClick={(ev) => onMore(ev.currentTarget)}
-          className="mt-auto mb-1 self-start rounded px-1 text-[11px] font-medium text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+          className={cn(!holiday && "mt-auto", "mb-1 self-start rounded px-1 text-[11px] font-medium text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring")}
         >
           +{hidden} more
         </button>
