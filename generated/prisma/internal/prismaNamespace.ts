@@ -416,6 +416,7 @@ export const ModelName = {
   FeatureControl: 'FeatureControl',
   DomainSetting: 'DomainSetting',
   BackupRun: 'BackupRun',
+  OperationHold: 'OperationHold',
   NumberingSequence: 'NumberingSequence',
   ModuleStatus: 'ModuleStatus',
   Department: 'Department',
@@ -610,7 +611,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2017,6 +2018,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.BackupRunCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.BackupRunCountAggregateOutputType> | number
+        }
+      }
+    }
+    OperationHold: {
+      payload: Prisma.$OperationHoldPayload<ExtArgs>
+      fields: Prisma.OperationHoldFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OperationHoldFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OperationHoldFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload>
+        }
+        findFirst: {
+          args: Prisma.OperationHoldFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OperationHoldFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload>
+        }
+        findMany: {
+          args: Prisma.OperationHoldFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload>[]
+        }
+        create: {
+          args: Prisma.OperationHoldCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload>
+        }
+        createMany: {
+          args: Prisma.OperationHoldCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OperationHoldCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload>[]
+        }
+        delete: {
+          args: Prisma.OperationHoldDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload>
+        }
+        update: {
+          args: Prisma.OperationHoldUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload>
+        }
+        deleteMany: {
+          args: Prisma.OperationHoldDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OperationHoldUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OperationHoldUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload>[]
+        }
+        upsert: {
+          args: Prisma.OperationHoldUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperationHoldPayload>
+        }
+        aggregate: {
+          args: Prisma.OperationHoldAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOperationHold>
+        }
+        groupBy: {
+          args: Prisma.OperationHoldGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperationHoldGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OperationHoldCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperationHoldCountAggregateOutputType> | number
         }
       }
     }
@@ -15627,11 +15702,25 @@ export const BackupRunScalarFieldEnum = {
   usbState: 'usbState',
   networkState: 'networkState',
   detail: 'detail',
+  uploadName: 'uploadName',
+  secretCipher: 'secretCipher',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type BackupRunScalarFieldEnum = (typeof BackupRunScalarFieldEnum)[keyof typeof BackupRunScalarFieldEnum]
+
+
+export const OperationHoldScalarFieldEnum = {
+  id: 'id',
+  scope: 'scope',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  releasedAt: 'releasedAt',
+  releasedByUserId: 'releasedByUserId'
+} as const
+
+export type OperationHoldScalarFieldEnum = (typeof OperationHoldScalarFieldEnum)[keyof typeof OperationHoldScalarFieldEnum]
 
 
 export const NumberingSequenceScalarFieldEnum = {
@@ -21797,6 +21886,7 @@ export type GlobalOmitConfig = {
   featureControl?: Prisma.FeatureControlOmit
   domainSetting?: Prisma.DomainSettingOmit
   backupRun?: Prisma.BackupRunOmit
+  operationHold?: Prisma.OperationHoldOmit
   numberingSequence?: Prisma.NumberingSequenceOmit
   moduleStatus?: Prisma.ModuleStatusOmit
   department?: Prisma.DepartmentOmit

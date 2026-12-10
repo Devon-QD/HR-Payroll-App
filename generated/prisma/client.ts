@@ -144,6 +144,13 @@ export type DomainSetting = Prisma.DomainSettingModel
  */
 export type BackupRun = Prisma.BackupRunModel
 /**
+ * Model OperationHold
+ * A pause on background work, set by the server after a restore so nothing
+ * runs on restored data until an administrator has checked it.
+ * scope: JOBS (scheduled jobs) or EMAIL (outgoing email queue).
+ */
+export type OperationHold = Prisma.OperationHoldModel
+/**
  * Model NumberingSequence
  * 
  */

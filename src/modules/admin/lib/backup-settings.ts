@@ -117,7 +117,7 @@ export function validateBackupForm(input: BackupFormInput): Record<string, strin
 }
 
 export type BackupRunStatus = "REQUESTED" | "RUNNING" | "OK" | "PARTIAL" | "FAILED";
-export type BackupRunKind = "BACKUP" | "TEST";
+export type BackupRunKind = "BACKUP" | "TEST" | "RESTORE";
 
 /** What a copy state from the server script means, in words. */
 export function copyStateLabel(state: string | null): string {

@@ -70,6 +70,7 @@ export const ModelName = {
   FeatureControl: 'FeatureControl',
   DomainSetting: 'DomainSetting',
   BackupRun: 'BackupRun',
+  OperationHold: 'OperationHold',
   NumberingSequence: 'NumberingSequence',
   ModuleStatus: 'ModuleStatus',
   Department: 'Department',
@@ -589,11 +590,25 @@ export const BackupRunScalarFieldEnum = {
   usbState: 'usbState',
   networkState: 'networkState',
   detail: 'detail',
+  uploadName: 'uploadName',
+  secretCipher: 'secretCipher',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type BackupRunScalarFieldEnum = (typeof BackupRunScalarFieldEnum)[keyof typeof BackupRunScalarFieldEnum]
+
+
+export const OperationHoldScalarFieldEnum = {
+  id: 'id',
+  scope: 'scope',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  releasedAt: 'releasedAt',
+  releasedByUserId: 'releasedByUserId'
+} as const
+
+export type OperationHoldScalarFieldEnum = (typeof OperationHoldScalarFieldEnum)[keyof typeof OperationHoldScalarFieldEnum]
 
 
 export const NumberingSequenceScalarFieldEnum = {

@@ -142,6 +142,26 @@ else
 fi
 chmod 600 "$ROOT/stack.env"
 
+# --- Backups for this install ---------------------------------------------------
+# Settings for deploy/backup/hr-backup.sh, hr-backup-poll.sh and hr-restore.sh
+# (nightly backup, Settings → Backups → Back up now / Restore). Enable with the
+# cron lines in deploy/install/README.md → "Backups".
+openssl rand -base64 32 | tr -d '\n' > "$ROOT/backup-passphrase"
+chmod 600 "$ROOT/backup-passphrase"
+cat > "$ROOT/backup.env" <<EOF
+# Backups for install "${INSTANCE}" (HR_BACKUP_CONFIG=${ROOT}/backup.env).
+DB_CONTAINER=hr-${INSTANCE}-postgres-1
+APP_CONTAINER=hr-${INSTANCE}-app-1
+DB_NAME=hr_app
+DB_USER=hr_app
+UPLOADS_VOLUME=hr-${INSTANCE}_uploads
+RESTORE_VOLUME=hr-${INSTANCE}_restore
+BACKUP_ROOT=\$HOME/backups/hr-${INSTANCE}
+PASSPHRASE_FILE=${ROOT}/backup-passphrase
+USB_REQUIRED=false
+EOF
+chmod 600 "$ROOT/backup.env"
+
 if [ -n "$RESTORE_KEYS_FILE" ]; then
   echo "Prepared install \"${INSTANCE}\" in ${ROOT} with the backup's encryption keys."
   exit 0

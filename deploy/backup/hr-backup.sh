@@ -94,6 +94,11 @@ mkdir -p "$BACKUP_ROOT/daily" "$BACKUP_ROOT/weekly" "$BACKUP_ROOT/monthly"
 chmod 755 "$BACKUP_ROOT/daily" "$BACKUP_ROOT/weekly" "$BACKUP_ROOT/monthly"
 exec 9>"$BACKUP_ROOT/.lock"
 flock -n 9 || { log "another backup is running; exiting"; exit 0; }
+# A restore (hr-restore.sh) is switching data over: skip, unless it is the
+# restore itself asking for its backup of the current data.
+if [ "${HR_RESTORE_SAFETY_BACKUP:-}" != "1" ] && ! flock -n "$BACKUP_ROOT/.restore.lock" true; then
+  log "a restore is running; skipping this backup"; exit 0
+fi
 
 [ -s "$PASSPHRASE_FILE" ] || { log "passphrase file missing: $PASSPHRASE_FILE"; false; }
 for c in "$DB_CONTAINER" "$APP_CONTAINER"; do

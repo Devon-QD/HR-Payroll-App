@@ -52,8 +52,10 @@ services:
       SMTP_ENABLED: "false"
       ENABLE_BACKGROUND_JOBS: "false"
       PAYROLL_RUN_APPROVAL_REQUIRED: "true"
+      RESTORE_INCOMING_DIR: /app/restore-incoming
     volumes:
       - hr-staging-uploads:/app/uploads
+      - hr-staging-restore:/app/restore-incoming
       - ./:/staging:ro
     networks: [internal]
     deploy:
@@ -92,3 +94,4 @@ networks:
 volumes:
   hr-staging-pgdata:
   hr-staging-uploads:
+  hr-staging-restore:

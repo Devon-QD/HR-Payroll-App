@@ -68,6 +68,42 @@ find ~/backups/hr-payroll/daily ~/backups/hr-payroll/weekly ~/backups/hr-payroll
 
 After that, redeploy the stack so the app gets the new mounts.
 
+## Restore from a backup (in the app)
+
+**Settings → Backups → Restore from a backup** (v0.88.0). For system administrators, with a two-step code from the last 15 minutes:
+1. Choose a bundle (`hr-payroll-<stamp>.tar.gpg`). It uploads in 8 MB pieces into the `turhc-connect-restore` volume (`/app/restore-incoming`).
+2. Type the backup passphrase, and type the organisation's name to confirm.
+3. `hr-backup-poll.sh` starts `hr-restore.sh` within 5 minutes. The page shows each step.
+
+What `hr-restore.sh` does:
+- It clears the encrypted passphrase from the database as soon as it reads it.
+- It decrypts the bundle and checks every checksum.
+- It refuses a backup newer than the running app.
+- It takes a normal backup of the **current** data first. If that fails, it stops.
+- It loads the backup into `<db>_restoring` while the app keeps running, and compares row counts. It unpacks the files into `.restore-new` in the uploads volume.
+- It stops the app, then:
+  - renames the live database to `<db>_pre_restore_<stamp>` (kept until you drop it) and the restored one into its place;
+  - swaps the files;
+  - runs the image's `--migrate-only`;
+  - converts encrypted fields with `rekey-restored.mjs` if the backup's keys differ (bank numbers, two-step secrets, message keys, SMTP and share passwords; recovery codes can't be converted);
+  - signs everyone out;
+  - pauses jobs and email (`core.operation_holds`);
+  - records the result, starts the app and checks its health.
+- If anything fails after the app stops, it puts back the previous database and files and restarts the app.
+- The nightly backup skips while a restore is running.
+- Log: `~/backups/hr-payroll/restore.log`.
+
+After checking the restored data, press **Resume jobs and email** on the page. Queued emails that were waiting in the backup then go out.
+
+One-time server setup (v0.88.0):
+
+```bash
+install -m 700 deploy/backup/hr-backup.sh deploy/backup/hr-backup-poll.sh deploy/backup/hr-restore.sh ~/.local/lib/hr-backup/
+install -m 600 deploy/backup/rekey-restored.mjs ~/.local/lib/hr-backup/
+```
+
+To free the space of an old pre-restore database once you're sure: `docker exec turhc-connect-postgres dropdb -U turhc_connect turhc_connect_pre_restore_<stamp>`.
+
 ## Alerts
 
 - Problems are posted as in-app notifications to every active System / Super Administrator: backup failed, USB missing, USB or NAS copy failed, no recent backup.

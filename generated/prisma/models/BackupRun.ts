@@ -50,6 +50,8 @@ export type BackupRunMinAggregateOutputType = {
   usbState: string | null
   networkState: string | null
   detail: string | null
+  uploadName: string | null
+  secretCipher: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +70,8 @@ export type BackupRunMaxAggregateOutputType = {
   usbState: string | null
   networkState: string | null
   detail: string | null
+  uploadName: string | null
+  secretCipher: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -86,6 +90,8 @@ export type BackupRunCountAggregateOutputType = {
   usbState: number
   networkState: number
   detail: number
+  uploadName: number
+  secretCipher: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -114,6 +120,8 @@ export type BackupRunMinAggregateInputType = {
   usbState?: true
   networkState?: true
   detail?: true
+  uploadName?: true
+  secretCipher?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -132,6 +140,8 @@ export type BackupRunMaxAggregateInputType = {
   usbState?: true
   networkState?: true
   detail?: true
+  uploadName?: true
+  secretCipher?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -150,6 +160,8 @@ export type BackupRunCountAggregateInputType = {
   usbState?: true
   networkState?: true
   detail?: true
+  uploadName?: true
+  secretCipher?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -255,6 +267,8 @@ export type BackupRunGroupByOutputType = {
   usbState: string | null
   networkState: string | null
   detail: string | null
+  uploadName: string | null
+  secretCipher: string | null
   createdAt: Date
   updatedAt: Date
   _count: BackupRunCountAggregateOutputType | null
@@ -296,6 +310,8 @@ export type BackupRunWhereInput = {
   usbState?: Prisma.StringNullableFilter<"BackupRun"> | string | null
   networkState?: Prisma.StringNullableFilter<"BackupRun"> | string | null
   detail?: Prisma.StringNullableFilter<"BackupRun"> | string | null
+  uploadName?: Prisma.StringNullableFilter<"BackupRun"> | string | null
+  secretCipher?: Prisma.StringNullableFilter<"BackupRun"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BackupRun"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BackupRun"> | Date | string
 }
@@ -314,6 +330,8 @@ export type BackupRunOrderByWithRelationInput = {
   usbState?: Prisma.SortOrderInput | Prisma.SortOrder
   networkState?: Prisma.SortOrderInput | Prisma.SortOrder
   detail?: Prisma.SortOrderInput | Prisma.SortOrder
+  uploadName?: Prisma.SortOrderInput | Prisma.SortOrder
+  secretCipher?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -335,6 +353,8 @@ export type BackupRunWhereUniqueInput = Prisma.AtLeast<{
   usbState?: Prisma.StringNullableFilter<"BackupRun"> | string | null
   networkState?: Prisma.StringNullableFilter<"BackupRun"> | string | null
   detail?: Prisma.StringNullableFilter<"BackupRun"> | string | null
+  uploadName?: Prisma.StringNullableFilter<"BackupRun"> | string | null
+  secretCipher?: Prisma.StringNullableFilter<"BackupRun"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BackupRun"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BackupRun"> | Date | string
 }, "id">
@@ -353,6 +373,8 @@ export type BackupRunOrderByWithAggregationInput = {
   usbState?: Prisma.SortOrderInput | Prisma.SortOrder
   networkState?: Prisma.SortOrderInput | Prisma.SortOrder
   detail?: Prisma.SortOrderInput | Prisma.SortOrder
+  uploadName?: Prisma.SortOrderInput | Prisma.SortOrder
+  secretCipher?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BackupRunCountOrderByAggregateInput
@@ -379,6 +401,8 @@ export type BackupRunScalarWhereWithAggregatesInput = {
   usbState?: Prisma.StringNullableWithAggregatesFilter<"BackupRun"> | string | null
   networkState?: Prisma.StringNullableWithAggregatesFilter<"BackupRun"> | string | null
   detail?: Prisma.StringNullableWithAggregatesFilter<"BackupRun"> | string | null
+  uploadName?: Prisma.StringNullableWithAggregatesFilter<"BackupRun"> | string | null
+  secretCipher?: Prisma.StringNullableWithAggregatesFilter<"BackupRun"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"BackupRun"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"BackupRun"> | Date | string
 }
@@ -397,6 +421,8 @@ export type BackupRunCreateInput = {
   usbState?: string | null
   networkState?: string | null
   detail?: string | null
+  uploadName?: string | null
+  secretCipher?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -415,6 +441,8 @@ export type BackupRunUncheckedCreateInput = {
   usbState?: string | null
   networkState?: string | null
   detail?: string | null
+  uploadName?: string | null
+  secretCipher?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -433,6 +461,8 @@ export type BackupRunUpdateInput = {
   usbState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   networkState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secretCipher?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -451,6 +481,8 @@ export type BackupRunUncheckedUpdateInput = {
   usbState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   networkState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secretCipher?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -469,6 +501,8 @@ export type BackupRunCreateManyInput = {
   usbState?: string | null
   networkState?: string | null
   detail?: string | null
+  uploadName?: string | null
+  secretCipher?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -487,6 +521,8 @@ export type BackupRunUpdateManyMutationInput = {
   usbState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   networkState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secretCipher?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -505,6 +541,8 @@ export type BackupRunUncheckedUpdateManyInput = {
   usbState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   networkState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uploadName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  secretCipher?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -523,6 +561,8 @@ export type BackupRunCountOrderByAggregateInput = {
   usbState?: Prisma.SortOrder
   networkState?: Prisma.SortOrder
   detail?: Prisma.SortOrder
+  uploadName?: Prisma.SortOrder
+  secretCipher?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -545,6 +585,8 @@ export type BackupRunMaxOrderByAggregateInput = {
   usbState?: Prisma.SortOrder
   networkState?: Prisma.SortOrder
   detail?: Prisma.SortOrder
+  uploadName?: Prisma.SortOrder
+  secretCipher?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -563,6 +605,8 @@ export type BackupRunMinOrderByAggregateInput = {
   usbState?: Prisma.SortOrder
   networkState?: Prisma.SortOrder
   detail?: Prisma.SortOrder
+  uploadName?: Prisma.SortOrder
+  secretCipher?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -587,6 +631,8 @@ export type BackupRunSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   usbState?: boolean
   networkState?: boolean
   detail?: boolean
+  uploadName?: boolean
+  secretCipher?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["backupRun"]>
@@ -605,6 +651,8 @@ export type BackupRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   usbState?: boolean
   networkState?: boolean
   detail?: boolean
+  uploadName?: boolean
+  secretCipher?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["backupRun"]>
@@ -623,6 +671,8 @@ export type BackupRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   usbState?: boolean
   networkState?: boolean
   detail?: boolean
+  uploadName?: boolean
+  secretCipher?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["backupRun"]>
@@ -641,11 +691,13 @@ export type BackupRunSelectScalar = {
   usbState?: boolean
   networkState?: boolean
   detail?: boolean
+  uploadName?: boolean
+  secretCipher?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BackupRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kind" | "trigger" | "status" | "requestedByUserId" | "requestedAt" | "startedAt" | "finishedAt" | "fileName" | "bytes" | "usbState" | "networkState" | "detail" | "createdAt" | "updatedAt", ExtArgs["result"]["backupRun"]>
+export type BackupRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kind" | "trigger" | "status" | "requestedByUserId" | "requestedAt" | "startedAt" | "finishedAt" | "fileName" | "bytes" | "usbState" | "networkState" | "detail" | "uploadName" | "secretCipher" | "createdAt" | "updatedAt", ExtArgs["result"]["backupRun"]>
 
 export type $BackupRunPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BackupRun"
@@ -653,7 +705,7 @@ export type $BackupRunPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     /**
-     * BACKUP or TEST (check the USB drive and share without backing up).
+     * BACKUP, TEST (check the USB drive and share) or RESTORE (from an upload).
      */
     kind: string
     /**
@@ -676,6 +728,15 @@ export type $BackupRunPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     usbState: string | null
     networkState: string | null
     detail: string | null
+    /**
+     * RESTORE only: the uploaded bundle's file name in the restore volume.
+     */
+    uploadName: string | null
+    /**
+     * RESTORE only: the backup passphrase, encrypted (backup-secret-crypto);
+     * the server clears it as soon as it picks the request up.
+     */
+    secretCipher: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["backupRun"]>
@@ -1114,6 +1175,8 @@ export interface BackupRunFieldRefs {
   readonly usbState: Prisma.FieldRef<"BackupRun", 'String'>
   readonly networkState: Prisma.FieldRef<"BackupRun", 'String'>
   readonly detail: Prisma.FieldRef<"BackupRun", 'String'>
+  readonly uploadName: Prisma.FieldRef<"BackupRun", 'String'>
+  readonly secretCipher: Prisma.FieldRef<"BackupRun", 'String'>
   readonly createdAt: Prisma.FieldRef<"BackupRun", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"BackupRun", 'DateTime'>
 }

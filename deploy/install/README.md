@@ -99,13 +99,33 @@ redeploy**. Database changes apply on start and only ever add to the data.
 
 ## Backups
 
-Each install needs its own backups of its database volume
-(`hr-<id>_pgdata`) **and** of `~/hr-installs/<id>/`. The encryption keys in
-`stack.env` are required to read bank details and messages from a backup; a
-database backup without them is unreadable. The TURHC backup script does not
-cover new installs.
+`new-install.sh` also writes `backup.env` and `backup-passphrase` into
+`~/hr-installs/<id>/`. The same scripts as TURHC (`deploy/backup/`) then give
+the install nightly encrypted backups and make **Settings → Backups** work
+there: Back up now, Download, and **Restore from a backup**. Turn them on once
+the stack is running (installed copies in `~/.local/lib/hr-backup/`, see
+`deploy/backup/README.md`):
+
+```bash
+( crontab -l; echo "15 6 * * * HR_BACKUP_CONFIG=$HOME/hr-installs/acme/backup.env $HOME/.local/lib/hr-backup/hr-backup.sh >> $HOME/backups/hr-acme.log 2>&1"; echo "*/5 * * * * HR_BACKUP_CONFIG=$HOME/hr-installs/acme/backup.env $HOME/.local/lib/hr-backup/hr-backup-poll.sh >> $HOME/backups/hr-acme-poll.log 2>&1" ) | crontab -
+```
+
+Keep a copy of `~/hr-installs/<id>/` (keys and backup passphrase) off the
+server: without it, that install's backups can't be opened.
 
 ## Restoring a backup into a new install
+
+Two ways:
+
+- **From the app** (v0.88.0): on an install whose backups are switched on
+  (above), a system administrator opens **Settings → Backups → Restore from a
+  backup**, chooses the backup file, types its passphrase and confirms. The
+  server backs up the install's current data first, then replaces it with the
+  backup's. A backup from another install works too: its encrypted details are
+  converted to this install's keys. To move to a new server this way: install
+  normally (Steps above), sign in as the first administrator, then restore.
+- **From the server**, as below. This also works when the new install has no
+  backups set up yet, and keeps the old install's keys.
 
 Use this to move the app to another server, or to rebuild it after a failure.
 It takes a backup bundle (`hr-payroll-<stamp>.tar.gpg`) and builds a new

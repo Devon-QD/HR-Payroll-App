@@ -5,8 +5,13 @@ import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { BackupRequestButtons, BackupRunsTable, BackupSettingsForm } from "@/src/modules/admin/components/backup-settings-form";
+import { prisma } from "@/lib/prisma";
 import { BackupDownloads } from "@/src/modules/admin/components/backup-downloads";
+import { BackupRestorePanel } from "@/src/modules/admin/components/backup-restore-panel";
 import { listBackupFiles } from "@/src/modules/admin/data/backup-files";
+import { isRestoreIncomingAvailable } from "@/src/modules/admin/data/restore-uploads";
+import type { RestoreRunView } from "@/src/modules/admin/lib/backup-restore";
+import { getActiveOperationHolds } from "@/src/modules/admin/services/operation-holds";
 import { getBackupPageData } from "@/src/modules/admin/data/backup-settings";
 import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
@@ -20,6 +25,31 @@ export const dynamic = "force-dynamic";
  * "Back up now", and the recent runs. The server's backup scripts read these
  * settings and record each run.
  */
+/** Restore section (system administrators): last restore, pauses, readiness. */
+async function loadRestore(organizationId: string) {
+  const [available, run, holds, organization] = await Promise.all([
+    isRestoreIncomingAvailable(),
+    prisma.backupRun.findFirst({
+      where: { kind: "RESTORE" },
+      orderBy: { requestedAt: "desc" },
+      select: { id: true, status: true, requestedAt: true, finishedAt: true, detail: true },
+    }),
+    getActiveOperationHolds(),
+    prisma.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
+  ]);
+  const statuses = ["REQUESTED", "RUNNING", "OK", "PARTIAL", "FAILED"] as const;
+  const latestRun: RestoreRunView | null = run
+    ? {
+        id: run.id,
+        status: (statuses as readonly string[]).includes(run.status) ? (run.status as RestoreRunView["status"]) : "FAILED",
+        requestedAt: run.requestedAt.toISOString(),
+        finishedAt: run.finishedAt?.toISOString() ?? null,
+        detail: run.detail,
+      }
+    : null;
+  return { available, latestRun, holds, organizationName: organization?.name ?? "" };
+}
+
 export default async function BackupsPage() {
   const capabilities = await requireAuthenticatedCapabilities();
   if (!capabilities.can("administration.view")) return <NotFoundState />;
@@ -30,6 +60,7 @@ export default async function BackupsPage() {
   // Downloads: system administrators only, after a recent two-step check.
   const downloads = capabilities.isSystemAdmin ? await listBackupFiles() : null;
   const mfa = downloads ? await requireRecentMfa({ next: "/settings/backups" }) : null;
+  const restore = capabilities.isSystemAdmin ? await loadRestore(organizationId) : null;
   return (
     <PageShell size="md">
       <PageHeader
@@ -49,6 +80,7 @@ export default async function BackupsPage() {
           </p>
         </section>
         {downloads ? <BackupDownloads listing={downloads} verifyHref={mfa && !mfa.ok ? mfa.href : null} /> : null}
+        {restore ? <BackupRestorePanel {...restore} verifyHref={mfa && !mfa.ok ? mfa.href : null} /> : null}
       </div>
     </PageShell>
   );

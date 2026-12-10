@@ -1311,7 +1311,7 @@ model DomainSetting {
 /// from Settings → Backups. Rows are only ever added and updated by status.
 model BackupRun {
   id                String    @id @default(cuid())
-  /// BACKUP or TEST (check the USB drive and share without backing up).
+  /// BACKUP, TEST (check the USB drive and share) or RESTORE (from an upload).
   kind              String    @default("BACKUP")
   /// SCHEDULED (nightly) or REQUESTED (from the settings page).
   trigger           String    @default("SCHEDULED")
@@ -1327,12 +1327,33 @@ model BackupRun {
   usbState          String?
   networkState      String?
   detail            String?
+  /// RESTORE only: the uploaded bundle's file name in the restore volume.
+  uploadName        String?
+  /// RESTORE only: the backup passphrase, encrypted (backup-secret-crypto);
+  /// the server clears it as soon as it picks the request up.
+  secretCipher      String?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @default(now()) @updatedAt
 
   @@index([status, requestedAt])
   @@index([requestedAt])
   @@map("backup_runs")
+  @@schema("core")
+}
+
+/// A pause on background work, set by the server after a restore so nothing
+/// runs on restored data until an administrator has checked it.
+/// scope: JOBS (scheduled jobs) or EMAIL (outgoing email queue).
+model OperationHold {
+  id               String    @id @default(cuid())
+  scope            String
+  reason           String
+  createdAt        DateTime  @default(now())
+  releasedAt       DateTime?
+  releasedByUserId String?
+
+  @@index([scope, releasedAt])
+  @@map("operation_holds")
   @@schema("core")
 }
 

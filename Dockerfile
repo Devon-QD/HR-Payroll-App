@@ -97,7 +97,7 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/* \
   && groupadd --system --gid 1001 nodejs \
   && useradd --system --uid 1001 --gid nodejs nextjs \
-  && mkdir -p /app/uploads /ms-playwright \
+  && mkdir -p /app/uploads /app/restore-incoming /ms-playwright \
   && chown -R nextjs:nodejs /app /ms-playwright
 
 # Next.js standalone server (includes traced runtime deps)

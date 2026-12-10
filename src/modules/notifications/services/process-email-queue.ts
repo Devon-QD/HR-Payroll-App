@@ -2,6 +2,7 @@ import { EmailDeliveryStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { payslipDeliveryStatusFromEmailQueue } from "@/src/modules/payroll/lib/payslip-release";
 
+import { isOperationHeld } from "@/src/modules/admin/services/operation-holds";
 import { resolveSmtpConfiguration } from "./smtp-config";
 import { getSmtpTransport } from "./smtp-transport";
 
@@ -62,7 +63,9 @@ export async function processEmailQueue(
 ): Promise<EmailQueueProcessingResult> {
   const configuration = await resolveSmtpConfiguration();
 
-  if (!configuration.enabled) {
+  // After a restore the server holds outgoing email until an administrator
+  // resumes it in Settings → Backups; queued messages stay PENDING.
+  if (!configuration.enabled || (await isOperationHeld("EMAIL"))) {
     return {
       processed: 0,
       sent: 0,

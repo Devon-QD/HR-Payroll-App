@@ -5,6 +5,7 @@
 #   TEST:   checks the USB drive can be found and opened, and writes, reads
 #           and deletes a small file on the network folder. No backup made.
 #   BACKUP: runs hr-backup.sh for that request (same as the nightly one).
+#   RESTORE: runs hr-restore.sh for an uploaded backup (Restore from a backup).
 set -uo pipefail
 umask 077
 
@@ -45,6 +46,12 @@ db_sql >/dev/null 2>&1 <<'SQL' || true
 UPDATE core.backup_runs SET status = 'FAILED', "finishedAt" = now(), detail = 'Not picked up by the server within a day.', "updatedAt" = now()
 WHERE status = 'REQUESTED' AND "requestedAt" <= now() - interval '1 day';
 SQL
+
+if [ "$KIND" = "RESTORE" ]; then
+  log "running requested restore $ID"
+  "$HERE/hr-restore.sh" "$ID" >> "$BACKUP_ROOT/restore.log" 2>&1
+  exit 0
+fi
 
 if [ "$KIND" = "BACKUP" ]; then
   log "running requested backup $ID"

@@ -15,6 +15,7 @@ import { notifyLifecycleTaskReminders } from "@/src/modules/hr/services/notify-l
 import { notifyProbationEndingReminders } from "@/src/modules/hr/services/notify-probation-ending";
 import { notifyVacationForfeitureReminders } from "@/src/modules/hr/services/notify-vacation-forfeiture";
 import { postLeaveAccruals } from "@/src/modules/hr/services/post-leave-accruals";
+import { isOperationHeld } from "@/src/modules/admin/services/operation-holds";
 import { postLeaveCarryForwards } from "@/src/modules/hr/services/post-leave-carry-forward";
 import { rollLeaveCycles } from "@/src/modules/hr/services/rolling-leave-cycles";
 import {
@@ -268,6 +269,13 @@ export async function runScheduledJobsOnce(): Promise<ScheduledJobResult[]> {
 export async function runScheduledJobsExclusive(): Promise<
   ScheduledJobResult[] | null
 > {
+  // After a restore the server pauses jobs until an administrator resumes
+  // them in Settings → Backups.
+  if (await isOperationHeld("JOBS")) {
+    console.log("[jobs] Skipped: background jobs are paused after a restore (Settings → Backups).");
+    return null;
+  }
+
   const outcome = await withScheduledJobsLock(() => runScheduledJobsOnce());
 
   if (!outcome.ran) {

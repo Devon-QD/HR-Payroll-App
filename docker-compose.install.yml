@@ -88,10 +88,12 @@ services:
       PLAYWRIGHT_DOCKER: "true"
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       UPLOADS_DIR: /app/uploads
+      RESTORE_INCOMING_DIR: /app/restore-incoming
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
     volumes:
       - uploads:/app/uploads
+      - restore:/app/restore-incoming
     networks:
       - internal
     shm_size: "256mb"
@@ -176,3 +178,4 @@ volumes:
   pgdata:
   uploads:
   clamav:
+  restore:

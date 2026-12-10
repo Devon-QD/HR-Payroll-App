@@ -100,8 +100,12 @@ services:
       CLAMAV_PORT: "3310"
       # Settings → Backups → Download (system administrators only).
       BACKUP_FILES_DIR: /app/backups
+      # Settings → Backups → Restore: uploaded bundles wait here for the
+      # server's restore helper (deploy/backup/hr-restore.sh).
+      RESTORE_INCOMING_DIR: /app/restore-incoming
     volumes:
       - turhc-connect-data:/app/uploads
+      - turhc-connect-restore:/app/restore-incoming
       # The nightly backup bundles (deploy/backup/hr-backup.sh), read-only.
       # They stay GPG-encrypted; the passphrase is never mounted.
       # Only the three bundle folders: logs and locks beside them stay private.
@@ -216,3 +220,5 @@ volumes:
     name: turhc-connect-data
   turhc-connect-clamav:
     name: turhc-connect-clamav
+  turhc-connect-restore:
+    name: turhc-connect-restore
