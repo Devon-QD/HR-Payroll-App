@@ -60,6 +60,7 @@ function shortName(name: string): string {
 }
 
 function plural(count: number, word: string): string {
+  if (word === "person") return `${count} ${count === 1 ? "person" : "people"}`;
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
@@ -839,7 +840,7 @@ function TeamToday({
         <span className="truncate font-semibold">{team.name}</span>
         {team.minimumOnDuty !== null || cover.level === "below" ? (
           <span className={cn("shrink-0 rounded-full px-2 text-[11px] font-semibold", COVER_STYLES[cover.level])}>
-            {COVER_LABELS[cover.level]}
+            {team.minimumOnDuty === null && cover.level === "below" ? "Everyone out" : COVER_LABELS[cover.level]}
           </span>
         ) : null}
       </div>
