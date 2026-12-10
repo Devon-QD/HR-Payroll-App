@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Info, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { PhotoViewerTrigger } from "@/src/components/app/photo-viewer";
+import { profilePhotoSizedSrc } from "@/src/modules/hr/lib/profile-photo-shared";
 
 import { RecordSummaryRail } from "./record-summary-rail";
 import "./record.css";
@@ -256,16 +258,37 @@ export function QuickFactPerson({
   photoSrc?: string | null;
   href?: string | null;
 }) {
+  const avatar = (
+    <span className="nx-qf-avatar" aria-hidden>
+      {photoSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked image route
+        <img
+          src={profilePhotoSizedSrc(photoSrc, 64)}
+          alt=""
+          width={30}
+          height={30}
+          loading="lazy"
+        />
+      ) : (
+        initials
+      )}
+    </span>
+  );
   const content = (
     <>
-      <span className="nx-qf-avatar" aria-hidden>
-        {photoSrc ? (
-          // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked image route
-          <img src={photoSrc} alt="" width={30} height={30} />
-        ) : (
-          initials
-        )}
-      </span>
+      {href ? (
+        // Inside a link to the person's record: the whole line navigates
+        // (a button can't sit inside a link); the record page enlarges it.
+        avatar
+      ) : (
+        <PhotoViewerTrigger
+          src={photoSrc}
+          name={name}
+          className="h-auto w-auto flex-none rounded-full"
+        >
+          {avatar}
+        </PhotoViewerTrigger>
+      )}
       <span className="min-w-0">
         <b>{name}</b>
         {subtitle ? <small>{subtitle}</small> : null}

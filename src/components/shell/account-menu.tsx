@@ -91,7 +91,7 @@ export function AccountMenu() {
   const canOpenSettings = canAny(...SETTINGS_ACCESS_PERMISSIONS);
   const photoVersion = user?.employee?.profilePhoto?.storedFileId;
   const photoUrl =
-    user?.employeeId && photoVersion ? profilePhotoUrl(user.employeeId, photoVersion) : null;
+    user?.employeeId && photoVersion ? profilePhotoUrl(user.employeeId, photoVersion, 64) : null;
   // A photo that fails to load (file missing) falls back to initials.
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   const photoSrc = photoUrl && photoUrl !== failedPhoto ? photoUrl : null;

@@ -8,6 +8,7 @@ import {
   useTransition,
   type KeyboardEvent,
   type PointerEvent,
+  type WheelEvent,
 } from "react";
 import { Camera, ImageUp, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -27,10 +28,22 @@ import {
   type ProfilePhotoActionState,
 } from "@/src/modules/hr/actions/manage-profile-photo";
 import {
+  hexToRgb,
+  replacePlainBackground,
+} from "@/src/modules/hr/lib/photo-background";
+import {
+  formatPhotoBytes,
+  PROFILE_PHOTO_BACKGROUNDS,
+  PROFILE_PHOTO_DEFAULT_MAX_UPLOAD_BYTES,
+  PROFILE_PHOTO_HARD_MIN,
   PROFILE_PHOTO_MIME_TYPES,
+  PROFILE_PHOTO_RECOMMENDED_MIN,
   PROFILE_PHOTO_SIZE,
-  PROFILE_PHOTO_SOURCE_MAX_BYTES,
 } from "@/src/modules/hr/lib/profile-photo-shared";
+
+type BackgroundId = (typeof PROFILE_PHOTO_BACKGROUNDS)[number]["id"];
+
+const MAX_ZOOM = 3;
 
 const initialState: ProfilePhotoActionState = { status: "idle", message: "" };
 
@@ -46,23 +59,34 @@ type Loaded = {
 
 /**
  * Upload / replace / remove a profile photo. The chosen image is cropped to
- * a square in the browser (drag or arrow keys to move, slider to zoom) and
- * sent as a 512×512 JPEG.
+ * a square in the browser (drag, arrow keys, slider, mouse wheel or pinch)
+ * and sent as a JPEG of up to 1024×1024 — never enlarged past the photo's
+ * own detail. The original never leaves the device. Browsers draw photos
+ * upright from their EXIF orientation, and the canvas copy carries no EXIF
+ * or GPS data; the server re-checks and re-encodes it anyway.
+ *
+ * Optional: replace a plain background with a standard colour (see
+ * photo-background.ts; previewed, never applied to existing photos).
  */
 export function ProfilePhotoEditor({
   employeeId,
   displayName,
   hasPhoto,
+  maxUploadBytes = PROFILE_PHOTO_DEFAULT_MAX_UPLOAD_BYTES,
 }: {
   employeeId: string;
   displayName: string;
   hasPhoto: boolean;
+  /** Largest image the person may choose (server setting). */
+  maxUploadBytes?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [error, setError] = useState<string | null>(null);
+  const [background, setBackground] = useState<BackgroundId>("original");
+  const [tolerance, setTolerance] = useState(40);
   const [uploadState, uploadAction, uploading] = useActionState(
     uploadProfilePhoto,
     initialState,
@@ -73,6 +97,10 @@ export function ProfilePhotoEditor({
   );
   const [, startTransition] = useTransition();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const previewLarge = useRef<HTMLCanvasElement>(null);
+  const previewSmall = useRef<HTMLCanvasElement>(null);
+  const pinch = useRef(new Map<number, { x: number; y: number }>());
+  const pinchStart = useRef<{ distance: number; zoom: number } | null>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(
     null,
   );
@@ -130,13 +158,26 @@ export function ProfilePhotoEditor({
       w,
       h,
     );
-  }, [loaded, zoom, offset]);
+    applyBackground(canvas, background, tolerance);
+    // Small previews: how it will look as an avatar.
+    for (const preview of [previewLarge.current, previewSmall.current]) {
+      if (!preview) continue;
+      const pctx = preview.getContext("2d");
+      if (!pctx) continue;
+      preview.width = preview.clientWidth * ratio;
+      preview.height = preview.clientHeight * ratio;
+      pctx.imageSmoothingQuality = "high";
+      pctx.drawImage(canvas, 0, 0, preview.width, preview.height);
+    }
+  }, [loaded, zoom, offset, background, tolerance]);
 
   function reset() {
     setLoaded(null);
     setZoom(1);
     setOffset({ x: 0, y: 0 });
     setError(null);
+    setBackground("original");
+    setTolerance(40);
     if (fileInput.current) fileInput.current.value = "";
   }
 
@@ -147,13 +188,20 @@ export function ProfilePhotoEditor({
       setError("Choose a JPEG, PNG or WebP image.");
       return;
     }
-    if (file.size > PROFILE_PHOTO_SOURCE_MAX_BYTES) {
-      setError("Choose an image of 15 MB or less.");
+    if (file.size > maxUploadBytes) {
+      setError(`Choose an image of ${formatPhotoBytes(maxUploadBytes)} or less.`);
       return;
     }
     const url = URL.createObjectURL(file);
     const image = new Image();
     image.onload = () => {
+      if (Math.min(image.width, image.height) < PROFILE_PHOTO_HARD_MIN) {
+        URL.revokeObjectURL(url);
+        setError(
+          `That image is too small. Use at least ${PROFILE_PHOTO_RECOMMENDED_MIN} × ${PROFILE_PHOTO_RECOMMENDED_MIN} pixels.`,
+        );
+        return;
+      }
       const baseScale = VIEW / Math.min(image.width, image.height);
       setLoaded({ image, url, baseScale });
       setZoom(1);
@@ -168,10 +216,34 @@ export function ProfilePhotoEditor({
 
   function onPointerDown(event: PointerEvent<HTMLCanvasElement>) {
     event.currentTarget.setPointerCapture(event.pointerId);
+    pinch.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinch.current.size >= 2) {
+      const [a, b] = [...pinch.current.values()];
+      pinchStart.current = { distance: Math.hypot(a.x - b.x, a.y - b.y), zoom };
+      drag.current = null;
+      return;
+    }
     drag.current = { x: event.clientX, y: event.clientY, ox: offset.x, oy: offset.y };
   }
 
+  function endPointer(event: PointerEvent<HTMLCanvasElement>) {
+    pinch.current.delete(event.pointerId);
+    if (pinch.current.size < 2) pinchStart.current = null;
+    drag.current = null;
+  }
+
   function onPointerMove(event: PointerEvent<HTMLCanvasElement>) {
+    if (pinch.current.has(event.pointerId)) {
+      pinch.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    }
+    if (pinchStart.current && pinch.current.size >= 2) {
+      const [a, b] = [...pinch.current.values()];
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchStart.current.distance > 0) {
+        onZoom(pinchStart.current.zoom * (distance / pinchStart.current.distance));
+      }
+      return;
+    }
     if (!drag.current) return;
     setOffset(
       clampOffset({
@@ -198,30 +270,48 @@ export function ProfilePhotoEditor({
   }
 
   function onZoom(value: number) {
-    setZoom(value);
-    setOffset((current) => clampOffset(current, value));
+    const next = Math.min(MAX_ZOOM, Math.max(1, value));
+    setZoom(next);
+    setOffset((current) => clampOffset(current, next));
   }
 
+  function onWheel(event: WheelEvent<HTMLCanvasElement>) {
+    onZoom(zoom * (event.deltaY < 0 ? 1.05 : 1 / 1.05));
+  }
+
+  /**
+   * Output edge: the crop's real detail, capped at 1024 — a small photo is
+   * saved small rather than blown up.
+   */
+  const cropSourcePixels = loaded
+    ? Math.floor(VIEW / (loaded.baseScale * zoom))
+    : 0;
+  const outputSize = Math.min(PROFILE_PHOTO_SIZE, cropSourcePixels);
+  const lowResolution =
+    loaded !== null && outputSize < PROFILE_PHOTO_RECOMMENDED_MIN;
+
   function save() {
-    if (!loaded) return;
+    if (!loaded || outputSize < 1) return;
     const out = document.createElement("canvas");
-    out.width = PROFILE_PHOTO_SIZE;
-    out.height = PROFILE_PHOTO_SIZE;
+    out.width = outputSize;
+    out.height = outputSize;
     const ctx = out.getContext("2d");
     if (!ctx) return;
-    const factor = PROFILE_PHOTO_SIZE / VIEW;
+    ctx.imageSmoothingQuality = "high";
+    const factor = outputSize / VIEW;
     const scale = loaded.baseScale * zoom * factor;
     const w = loaded.image.width * scale;
     const h = loaded.image.height * scale;
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, PROFILE_PHOTO_SIZE, PROFILE_PHOTO_SIZE);
+    ctx.fillRect(0, 0, outputSize, outputSize);
     ctx.drawImage(
       loaded.image,
-      PROFILE_PHOTO_SIZE / 2 - w / 2 + offset.x * factor,
-      PROFILE_PHOTO_SIZE / 2 - h / 2 + offset.y * factor,
+      outputSize / 2 - w / 2 + offset.x * factor,
+      outputSize / 2 - h / 2 + offset.y * factor,
       w,
       h,
     );
+    applyBackground(out, background, tolerance);
     out.toBlob(
       (blob) => {
         if (!blob) {
@@ -230,6 +320,7 @@ export function ProfilePhotoEditor({
         }
         const formData = new FormData();
         formData.set("employeeId", employeeId);
+        formData.set("background", background);
         formData.set(
           "photo",
           new File([blob], "photo.jpg", { type: "image/jpeg" }),
@@ -274,8 +365,9 @@ export function ProfilePhotoEditor({
           <DialogHeader>
             <DialogTitle>{hasPhoto ? "Change photo" : "Add a photo"}</DialogTitle>
             <DialogDescription>
-              Photo for {displayName}. JPEG, PNG or WebP. It is cropped to a
-              square.
+              Photo for {displayName}. JPEG, PNG or WebP up to{" "}
+              {formatPhotoBytes(maxUploadBytes)}; best at 1024 × 1024 pixels
+              (at least 400 × 400). It is cropped to a square.
             </DialogDescription>
           </DialogHeader>
 
@@ -290,12 +382,9 @@ export function ProfilePhotoEditor({
                   className="size-64 cursor-grab touch-none rounded-2xl border border-border bg-tint shadow-card focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:outline-none active:cursor-grabbing"
                   onPointerDown={onPointerDown}
                   onPointerMove={onPointerMove}
-                  onPointerUp={() => {
-                    drag.current = null;
-                  }}
-                  onPointerCancel={() => {
-                    drag.current = null;
-                  }}
+                  onPointerUp={endPointer}
+                  onPointerCancel={endPointer}
+                  onWheel={onWheel}
                   onKeyDown={onKeyDown}
                 />
                 <label className="flex w-64 items-center gap-3 text-sm text-muted-foreground">
@@ -303,19 +392,95 @@ export function ProfilePhotoEditor({
                   <input
                     type="range"
                     min={1}
-                    max={3}
+                    max={MAX_ZOOM}
                     step={0.01}
                     value={zoom}
                     onChange={(event) => onZoom(Number(event.target.value))}
                     className="flex-1 accent-primary"
                   />
                 </label>
+                <div className="flex w-64 items-center gap-3 text-xs text-muted-foreground">
+                  <span>Preview</span>
+                  <canvas
+                    ref={previewLarge}
+                    aria-hidden
+                    className="size-12 rounded-[0.75rem] border border-border"
+                  />
+                  <canvas
+                    ref={previewSmall}
+                    aria-hidden
+                    className="size-9 rounded-full border border-border"
+                  />
+                  <span className="ml-auto tabular-nums" data-testid="photo-output-size">
+                    {outputSize} × {outputSize}
+                  </span>
+                </div>
+                {lowResolution ? (
+                  <p className="w-64 text-xs text-warning-ink" role="status">
+                    This crop is {outputSize} × {outputSize} pixels, so it may look
+                    soft. A photo of at least 400 × 400 is best — zoom out or
+                    choose a larger image.
+                  </p>
+                ) : null}
+                <fieldset className="w-64 space-y-2">
+                  <legend className="text-sm text-muted-foreground">
+                    Background (optional)
+                  </legend>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PROFILE_PHOTO_BACKGROUNDS.map((option) => (
+                      <label
+                        key={option.id}
+                        className="flex cursor-pointer items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs has-checked:border-primary has-checked:text-primary has-focus-visible:ring-2 has-focus-visible:ring-[var(--focus-ring)]"
+                      >
+                        <input
+                          type="radio"
+                          name="photo-background"
+                          value={option.id}
+                          checked={background === option.id}
+                          onChange={() => setBackground(option.id)}
+                          className="sr-only"
+                        />
+                        {option.color ? (
+                          <span
+                            aria-hidden
+                            className="size-3 rounded-full border border-border-strong"
+                            style={{ background: option.color }}
+                          />
+                        ) : null}
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
+                  {background !== "original" ? (
+                    <>
+                      <label className="flex items-center gap-3 text-xs text-muted-foreground">
+                        Strength
+                        <input
+                          type="range"
+                          min={10}
+                          max={90}
+                          step={1}
+                          value={tolerance}
+                          onChange={(event) => setTolerance(Number(event.target.value))}
+                          className="flex-1 accent-primary"
+                        />
+                      </label>
+                      <p className="text-xs text-muted-foreground">
+                        Recolours only a plain backdrop around the edges. The
+                        person is never changed; check the preview, and keep
+                        Original if it doesn&apos;t look right.
+                      </p>
+                    </>
+                  ) : null}
+                </fieldset>
               </>
             ) : (
               <label className="flex size-64 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border-strong bg-canvas text-sm text-muted-foreground hover:border-primary hover:text-primary focus-within:ring-3 focus-within:ring-ring/50">
                 <ImageUp className="size-8" aria-hidden />
                 <span className="font-medium">Choose an image</span>
-                <span className="text-xs">Up to 15 MB</span>
+                <span className="text-xs">
+                  Up to {formatPhotoBytes(maxUploadBytes)} · best 1024 × 1024
+                </span>
                 <input
                   ref={fileInput}
                   type="file"
@@ -362,4 +527,19 @@ export function ProfilePhotoEditor({
       </Dialog>
     </>
   );
+}
+
+/** Recolours a plain background on a canvas (no-op for "original"). */
+function applyBackground(
+  canvas: HTMLCanvasElement,
+  background: BackgroundId,
+  tolerance: number,
+) {
+  const option = PROFILE_PHOTO_BACKGROUNDS.find((item) => item.id === background);
+  if (!option?.color) return;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return;
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  replacePlainBackground(image, hexToRgb(option.color), tolerance);
+  ctx.putImageData(image, 0, 0);
 }

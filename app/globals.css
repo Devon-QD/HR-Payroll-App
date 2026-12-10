@@ -2189,3 +2189,23 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
   animation-duration: 0s !important;
   animation-delay: 0s !important;
 }
+
+/* Photo viewer trigger: an invisible button that fills an existing photo
+   avatar (same box, same radius), so clicking the photo opens the viewer
+   without changing how the avatar looks. */
+@layer components {
+.nx-photo-trigger {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  cursor: zoom-in;
+}
+/* Drawn inside the edge: the record photo frame clips anything outside. */
+.nx-photo-trigger:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+}

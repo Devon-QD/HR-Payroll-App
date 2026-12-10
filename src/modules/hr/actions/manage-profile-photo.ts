@@ -4,6 +4,13 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { deleteStoredFile, formatStoredFileMaxBytesLabel } from "@/src/lib/stored-file";
+import { assertCleanUpload } from "@/src/lib/virus-scan";
+import {
+  isRateLimited,
+  recordRateLimitHit,
+  type RateLimitRule,
+} from "@/src/modules/auth/services/auth-rate-limit";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { canChangeProfilePhoto } from "@/src/modules/hr/data/profile-photo";
 import {
@@ -11,10 +18,21 @@ import {
   sha256Hex,
 } from "@/src/modules/hr/lib/create-stored-file-record";
 import {
-  PROFILE_PHOTO_MAX_BYTES,
-  PROFILE_PHOTO_MIME_TYPES,
+  profilePhotoMaxUploadBytes,
+  pruneProfilePhotoVariants,
+  resolveProfilePhotoAbsolutePath,
   storeProfilePhotoFile,
 } from "@/src/modules/hr/lib/profile-photo";
+import {
+  ProfilePhotoRejectedError,
+  sanitizeProfilePhoto,
+} from "@/src/modules/hr/lib/profile-photo-image";
+
+/** Photo saves / removals per signed-in user (each save decodes an image). */
+const PROFILE_PHOTO_CHANGE_RULE: RateLimitRule = {
+  limit: 20,
+  windowSeconds: 15 * 60,
+};
 
 export type ProfilePhotoActionState = {
   status: "idle" | "error" | "success";
@@ -27,9 +45,24 @@ function revalidatePhotoPaths(employeeId: string) {
   revalidatePath("/people");
 }
 
-async function loadTarget(employeeId: string) {
-  return prisma.employee.findUnique({
-    where: { id: employeeId },
+/** Background the person chose in the cropper (recorded in the audit). */
+function backgroundChoice(formData: FormData): string {
+  const value = String(formData.get("background") ?? "original");
+  return /^[a-z-]{1,20}$/.test(value) ? value : "original";
+}
+
+/**
+ * The employee, only when they belong to the actor's organisation (a
+ * guessed id from another organisation reads as "not found").
+ */
+async function loadTarget(employeeId: string, actorUserId: string) {
+  const actor = await prisma.user.findUnique({
+    where: { id: actorUserId },
+    select: { organizationId: true },
+  });
+  if (!actor) return null;
+  return prisma.employee.findFirst({
+    where: { id: employeeId, organizationId: actor.organizationId },
     select: {
       id: true,
       organizationId: true,
@@ -40,7 +73,24 @@ async function loadTarget(employeeId: string) {
   });
 }
 
-/** Upload or replace a photo. The browser has already cropped it square. */
+async function overPhotoLimit(userId: string): Promise<boolean> {
+  const key = `profile-photo:user:${userId}`;
+  if (await isRateLimited([{ key, rule: PROFILE_PHOTO_CHANGE_RULE }])) {
+    return true;
+  }
+  await recordRateLimitHit(key, PROFILE_PHOTO_CHANGE_RULE);
+  return false;
+}
+
+const TOO_MANY = "Too many photo changes in a short time. Try again in a few minutes.";
+
+/**
+ * Upload or replace a photo. The browser has already cropped it; the server
+ * still treats the bytes as untrusted: signature check, size and pixel
+ * limits, virus scan, full decode and re-encode without metadata. The new
+ * file is written under its own key and only linked once everything has
+ * passed, so a failed upload never touches the current photo.
+ */
 export async function uploadProfilePhoto(
   _previous: ProfilePhotoActionState,
   formData: FormData,
@@ -59,14 +109,15 @@ export async function uploadProfilePhoto(
   if (!(file instanceof File) || file.size <= 0) {
     return { status: "error", message: "Choose a photo to upload." };
   }
-  if (!PROFILE_PHOTO_MIME_TYPES.has(file.type)) {
-    return { status: "error", message: "Photos must be JPEG, PNG or WebP images." };
-  }
-  if (file.size > PROFILE_PHOTO_MAX_BYTES) {
-    return { status: "error", message: "The cropped photo must be 2 MB or smaller." };
+  const maxBytes = profilePhotoMaxUploadBytes();
+  if (file.size > maxBytes) {
+    return {
+      status: "error",
+      message: `Photos must be ${formatStoredFileMaxBytesLabel(maxBytes)} or smaller.`,
+    };
   }
 
-  const employee = await loadTarget(employeeId);
+  const employee = await loadTarget(employeeId, capabilities.userId);
   if (!employee) {
     return { status: "error", message: "Employee not found." };
   }
@@ -80,17 +131,28 @@ export async function uploadProfilePhoto(
   if (!allowed) {
     return { status: "error", message: "You can't change this photo." };
   }
+  if (await overPhotoLimit(capabilities.userId)) {
+    return { status: "error", message: TOO_MANY };
+  }
 
   const audit = await getAuditRequestMetadata(formData);
+  const previousFileId = employee.profilePhoto?.storedFileId ?? null;
+  let storedKey: string | null = null;
 
   try {
-    const bytes = Buffer.from(await file.arrayBuffer());
+    const original = Buffer.from(await file.arrayBuffer());
+    if (original.byteLength > maxBytes) {
+      return { status: "error", message: "That photo is too large." };
+    }
+    await assertCleanUpload(original);
+    const clean = await sanitizeProfilePhoto(original);
+    const bytes = clean.data;
     const stored = await storeProfilePhotoFile({
       organizationId: employee.organizationId,
       employeeId,
-      file: new File([bytes], file.name || "photo", { type: file.type }),
+      file: new File([new Uint8Array(bytes)], "photo.jpg", { type: clean.mimeType }),
     });
-    const previousFileId = employee.profilePhoto?.storedFileId ?? null;
+    storedKey = stored.storageKey;
 
     await prisma.$transaction(async (tx) => {
       const storedFileId = await createStoredFileRecord(
@@ -127,20 +189,42 @@ export async function uploadProfilePhoto(
           entityId: employeeId,
           description: `${previousFileId ? "Replaced" : "Uploaded"} the profile photo for ${employee.employeeNumber}.`,
           oldValues: previousFileId ? { storedFileId: previousFileId } : undefined,
-          newValues: { storedFileId, fileSize: stored.fileSize },
+          newValues: {
+            storedFileId,
+            fileSize: stored.fileSize,
+            width: clean.width,
+            height: clean.height,
+            background: backgroundChoice(formData),
+          },
           ipAddress: audit.ipAddress,
           userAgent: audit.userAgent,
         },
       });
     });
   } catch (error) {
-    return {
-      status: "error",
-      message:
-        error instanceof Error ? error.message : "Unable to save the photo.",
-    };
+    // Nothing was linked: drop the new file so it doesn't linger.
+    if (storedKey) {
+      await deleteStoredFile(storedKey, resolveProfilePhotoAbsolutePath).catch(
+        () => undefined,
+      );
+    }
+    if (error instanceof ProfilePhotoRejectedError) {
+      return { status: "error", message: error.message };
+    }
+    if (error instanceof Error && /virus scanner|blocked/i.test(error.message)) {
+      return { status: "error", message: error.message };
+    }
+    console.error("Profile photo upload failed:", error);
+    return { status: "error", message: "Unable to save the photo." };
   }
 
+  // Resized copies of the old photo are no longer needed (the old file
+  // itself stays as history in the file store).
+  await pruneProfilePhotoVariants({
+    organizationId: employee.organizationId,
+    employeeId,
+    keepStoredFileId: null,
+  });
   revalidatePhotoPaths(employeeId);
   return { status: "success", message: "Photo saved." };
 }
@@ -159,7 +243,9 @@ export async function removeProfilePhoto(
   }
   const capabilities = session.actor;
   const employeeId = String(formData.get("employeeId") ?? "").trim();
-  const employee = employeeId ? await loadTarget(employeeId) : null;
+  const employee = employeeId
+    ? await loadTarget(employeeId, capabilities.userId)
+    : null;
 
   if (!employee) {
     return { status: "error", message: "Employee not found." };
@@ -176,6 +262,9 @@ export async function removeProfilePhoto(
   });
   if (!allowed) {
     return { status: "error", message: "You can't change this photo." };
+  }
+  if (await overPhotoLimit(capabilities.userId)) {
+    return { status: "error", message: TOO_MANY };
   }
 
   const audit = await getAuditRequestMetadata(formData);
@@ -199,6 +288,11 @@ export async function removeProfilePhoto(
     }),
   ]);
 
+  await pruneProfilePhotoVariants({
+    organizationId: employee.organizationId,
+    employeeId,
+    keepStoredFileId: null,
+  });
   revalidatePhotoPaths(employeeId);
   return { status: "success", message: "Photo removed." };
 }

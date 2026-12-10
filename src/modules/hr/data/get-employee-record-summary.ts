@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 import { getProfilePhotoSrc } from "@/src/modules/hr/data/profile-photo";
+import { profilePhotoMaxUploadBytes } from "@/src/modules/hr/lib/profile-photo";
 import {
   getSelfServiceProfileExtras,
   type SelfServiceSupervisorSummary,
@@ -21,6 +22,8 @@ export type EmployeeRecordSummary = {
   workforceCategory: string;
   hireDate: Date;
   photoSrc: string | null;
+  /** Largest photo upload (server setting), for the photo cropper. */
+  photoMaxUploadBytes: number;
   supervisor: SelfServiceSupervisorSummary | null;
   vacation: { available: number; entitlement: number } | null;
   sick: { available: number; entitlement: number } | null;
@@ -72,6 +75,7 @@ export const getEmployeeRecordSummary = cache(
     return {
       ...employee,
       photoSrc,
+      photoMaxUploadBytes: profilePhotoMaxUploadBytes(),
       supervisor: extras.supervisor,
       vacation: vacationRow
         ? {
