@@ -34,6 +34,7 @@ async function loadCorrection(
       endDate: true,
       reason: true,
       employeeComment: true,
+      coverEmployeeId: true,
       finalDecisionComment: true,
     },
   });
@@ -47,6 +48,7 @@ async function loadCorrection(
     endDate: returned.endDate.toISOString().slice(0, 10),
     reason: returned.reason,
     employeeComment: returned.employeeComment,
+    coverEmployeeId: returned.coverEmployeeId,
     returnComment: returned.finalDecisionComment,
   };
 }

@@ -10,6 +10,7 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { resolveLeaveCover } from "@/src/modules/hr/data/leave-cover";
 import { ConcurrentChangeError, lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -254,6 +255,16 @@ export async function createLeaveRequest(
         "Historical leave must end before today. Uncheck past approved leave for future or current requests.";
     }
   }
+
+  const cover = await resolveLeaveCover({
+    organizationId: targetEmployee.organizationId,
+    employeeId: targetEmployee.id,
+    coverEmployeeId: nullableText(formData, "coverEmployeeId"),
+  });
+  if (!cover.ok) {
+    fieldErrors.coverEmployeeId = cover.message;
+  }
+  const coverEmployeeId = cover.ok ? cover.coverEmployeeId : null;
 
   if (Object.keys(fieldErrors).length > 0) {
     return {
@@ -598,6 +609,7 @@ export async function createLeaveRequest(
           vacationSliceQuantity: validated.vacationSliceQuantity,
           reason,
           employeeComment,
+          coverEmployeeId,
           status: initialStatus,
           submittedAt: new Date(),
           ...(physicalDocumentReceived
@@ -802,6 +814,7 @@ export async function createLeaveRequest(
                 : null,
             startDate: startDate!.toISOString(),
             endDate: endDate!.toISOString(),
+            coverEmployeeId,
             requestedQuantity: validated.requestedQuantity.toString(),
             status: initialStatus,
             pipelineKind: pipelineSnapshot?.kind ?? null,

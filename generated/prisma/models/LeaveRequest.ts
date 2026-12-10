@@ -62,6 +62,7 @@ export type LeaveRequestMinAggregateOutputType = {
   physicalDocumentReceivedAt: Date | null
   physicalDocumentReceivedByUserId: string | null
   physicalDocumentNote: string | null
+  coverEmployeeId: string | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -93,6 +94,7 @@ export type LeaveRequestMaxAggregateOutputType = {
   physicalDocumentReceivedAt: Date | null
   physicalDocumentReceivedByUserId: string | null
   physicalDocumentNote: string | null
+  coverEmployeeId: string | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -125,6 +127,7 @@ export type LeaveRequestCountAggregateOutputType = {
   physicalDocumentReceivedAt: number
   physicalDocumentReceivedByUserId: number
   physicalDocumentNote: number
+  coverEmployeeId: number
   createdByUserId: number
   createdAt: number
   updatedAt: number
@@ -168,6 +171,7 @@ export type LeaveRequestMinAggregateInputType = {
   physicalDocumentReceivedAt?: true
   physicalDocumentReceivedByUserId?: true
   physicalDocumentNote?: true
+  coverEmployeeId?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -199,6 +203,7 @@ export type LeaveRequestMaxAggregateInputType = {
   physicalDocumentReceivedAt?: true
   physicalDocumentReceivedByUserId?: true
   physicalDocumentNote?: true
+  coverEmployeeId?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -231,6 +236,7 @@ export type LeaveRequestCountAggregateInputType = {
   physicalDocumentReceivedAt?: true
   physicalDocumentReceivedByUserId?: true
   physicalDocumentNote?: true
+  coverEmployeeId?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -350,6 +356,7 @@ export type LeaveRequestGroupByOutputType = {
   physicalDocumentReceivedAt: Date | null
   physicalDocumentReceivedByUserId: string | null
   physicalDocumentNote: string | null
+  coverEmployeeId: string | null
   createdByUserId: string | null
   createdAt: Date
   updatedAt: Date
@@ -405,11 +412,13 @@ export type LeaveRequestWhereInput = {
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   physicalDocumentNote?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  coverEmployeeId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  coverEmployee?: Prisma.XOR<Prisma.EmployeeNullableScalarRelationFilter, Prisma.EmployeeWhereInput> | null
   contract?: Prisma.XOR<Prisma.EmploymentContractScalarRelationFilter, Prisma.EmploymentContractWhereInput>
   leaveType?: Prisma.XOR<Prisma.LeaveTypeScalarRelationFilter, Prisma.LeaveTypeWhereInput>
   leaveBalance?: Prisma.XOR<Prisma.EmployeeLeaveBalanceNullableScalarRelationFilter, Prisma.EmployeeLeaveBalanceWhereInput> | null
@@ -449,11 +458,13 @@ export type LeaveRequestOrderByWithRelationInput = {
   physicalDocumentReceivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalDocumentNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverEmployeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
+  coverEmployee?: Prisma.EmployeeOrderByWithRelationInput
   contract?: Prisma.EmploymentContractOrderByWithRelationInput
   leaveType?: Prisma.LeaveTypeOrderByWithRelationInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceOrderByWithRelationInput
@@ -497,11 +508,13 @@ export type LeaveRequestWhereUniqueInput = Prisma.AtLeast<{
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   physicalDocumentNote?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  coverEmployeeId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
+  coverEmployee?: Prisma.XOR<Prisma.EmployeeNullableScalarRelationFilter, Prisma.EmployeeWhereInput> | null
   contract?: Prisma.XOR<Prisma.EmploymentContractScalarRelationFilter, Prisma.EmploymentContractWhereInput>
   leaveType?: Prisma.XOR<Prisma.LeaveTypeScalarRelationFilter, Prisma.LeaveTypeWhereInput>
   leaveBalance?: Prisma.XOR<Prisma.EmployeeLeaveBalanceNullableScalarRelationFilter, Prisma.EmployeeLeaveBalanceWhereInput> | null
@@ -541,6 +554,7 @@ export type LeaveRequestOrderByWithAggregationInput = {
   physicalDocumentReceivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   physicalDocumentNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverEmployeeId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -581,6 +595,7 @@ export type LeaveRequestScalarWhereWithAggregatesInput = {
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequest"> | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   physicalDocumentNote?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
+  coverEmployeeId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
@@ -610,6 +625,7 @@ export type LeaveRequestCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
@@ -649,6 +665,7 @@ export type LeaveRequestUncheckedCreateInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -682,6 +699,7 @@ export type LeaveRequestUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
@@ -721,6 +739,7 @@ export type LeaveRequestUncheckedUpdateInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -757,6 +776,7 @@ export type LeaveRequestCreateManyInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -813,6 +833,7 @@ export type LeaveRequestUncheckedUpdateManyInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -860,6 +881,7 @@ export type LeaveRequestCountOrderByAggregateInput = {
   physicalDocumentReceivedAt?: Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrder
   physicalDocumentNote?: Prisma.SortOrder
+  coverEmployeeId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -896,6 +918,7 @@ export type LeaveRequestMaxOrderByAggregateInput = {
   physicalDocumentReceivedAt?: Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrder
   physicalDocumentNote?: Prisma.SortOrder
+  coverEmployeeId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -927,6 +950,7 @@ export type LeaveRequestMinOrderByAggregateInput = {
   physicalDocumentReceivedAt?: Prisma.SortOrder
   physicalDocumentReceivedByUserId?: Prisma.SortOrder
   physicalDocumentNote?: Prisma.SortOrder
+  coverEmployeeId?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1117,10 +1141,24 @@ export type LeaveRequestCreateNestedManyWithoutEmployeeInput = {
   connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
 }
 
+export type LeaveRequestCreateNestedManyWithoutCoverEmployeeInput = {
+  create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutCoverEmployeeInput, Prisma.LeaveRequestUncheckedCreateWithoutCoverEmployeeInput> | Prisma.LeaveRequestCreateWithoutCoverEmployeeInput[] | Prisma.LeaveRequestUncheckedCreateWithoutCoverEmployeeInput[]
+  connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutCoverEmployeeInput | Prisma.LeaveRequestCreateOrConnectWithoutCoverEmployeeInput[]
+  createMany?: Prisma.LeaveRequestCreateManyCoverEmployeeInputEnvelope
+  connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+}
+
 export type LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput = {
   create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutEmployeeInput, Prisma.LeaveRequestUncheckedCreateWithoutEmployeeInput> | Prisma.LeaveRequestCreateWithoutEmployeeInput[] | Prisma.LeaveRequestUncheckedCreateWithoutEmployeeInput[]
   connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutEmployeeInput | Prisma.LeaveRequestCreateOrConnectWithoutEmployeeInput[]
   createMany?: Prisma.LeaveRequestCreateManyEmployeeInputEnvelope
+  connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+}
+
+export type LeaveRequestUncheckedCreateNestedManyWithoutCoverEmployeeInput = {
+  create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutCoverEmployeeInput, Prisma.LeaveRequestUncheckedCreateWithoutCoverEmployeeInput> | Prisma.LeaveRequestCreateWithoutCoverEmployeeInput[] | Prisma.LeaveRequestUncheckedCreateWithoutCoverEmployeeInput[]
+  connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutCoverEmployeeInput | Prisma.LeaveRequestCreateOrConnectWithoutCoverEmployeeInput[]
+  createMany?: Prisma.LeaveRequestCreateManyCoverEmployeeInputEnvelope
   connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
 }
 
@@ -1138,6 +1176,20 @@ export type LeaveRequestUpdateManyWithoutEmployeeNestedInput = {
   deleteMany?: Prisma.LeaveRequestScalarWhereInput | Prisma.LeaveRequestScalarWhereInput[]
 }
 
+export type LeaveRequestUpdateManyWithoutCoverEmployeeNestedInput = {
+  create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutCoverEmployeeInput, Prisma.LeaveRequestUncheckedCreateWithoutCoverEmployeeInput> | Prisma.LeaveRequestCreateWithoutCoverEmployeeInput[] | Prisma.LeaveRequestUncheckedCreateWithoutCoverEmployeeInput[]
+  connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutCoverEmployeeInput | Prisma.LeaveRequestCreateOrConnectWithoutCoverEmployeeInput[]
+  upsert?: Prisma.LeaveRequestUpsertWithWhereUniqueWithoutCoverEmployeeInput | Prisma.LeaveRequestUpsertWithWhereUniqueWithoutCoverEmployeeInput[]
+  createMany?: Prisma.LeaveRequestCreateManyCoverEmployeeInputEnvelope
+  set?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  disconnect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  delete?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  update?: Prisma.LeaveRequestUpdateWithWhereUniqueWithoutCoverEmployeeInput | Prisma.LeaveRequestUpdateWithWhereUniqueWithoutCoverEmployeeInput[]
+  updateMany?: Prisma.LeaveRequestUpdateManyWithWhereWithoutCoverEmployeeInput | Prisma.LeaveRequestUpdateManyWithWhereWithoutCoverEmployeeInput[]
+  deleteMany?: Prisma.LeaveRequestScalarWhereInput | Prisma.LeaveRequestScalarWhereInput[]
+}
+
 export type LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput = {
   create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutEmployeeInput, Prisma.LeaveRequestUncheckedCreateWithoutEmployeeInput> | Prisma.LeaveRequestCreateWithoutEmployeeInput[] | Prisma.LeaveRequestUncheckedCreateWithoutEmployeeInput[]
   connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutEmployeeInput | Prisma.LeaveRequestCreateOrConnectWithoutEmployeeInput[]
@@ -1149,6 +1201,20 @@ export type LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput = {
   connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
   update?: Prisma.LeaveRequestUpdateWithWhereUniqueWithoutEmployeeInput | Prisma.LeaveRequestUpdateWithWhereUniqueWithoutEmployeeInput[]
   updateMany?: Prisma.LeaveRequestUpdateManyWithWhereWithoutEmployeeInput | Prisma.LeaveRequestUpdateManyWithWhereWithoutEmployeeInput[]
+  deleteMany?: Prisma.LeaveRequestScalarWhereInput | Prisma.LeaveRequestScalarWhereInput[]
+}
+
+export type LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeNestedInput = {
+  create?: Prisma.XOR<Prisma.LeaveRequestCreateWithoutCoverEmployeeInput, Prisma.LeaveRequestUncheckedCreateWithoutCoverEmployeeInput> | Prisma.LeaveRequestCreateWithoutCoverEmployeeInput[] | Prisma.LeaveRequestUncheckedCreateWithoutCoverEmployeeInput[]
+  connectOrCreate?: Prisma.LeaveRequestCreateOrConnectWithoutCoverEmployeeInput | Prisma.LeaveRequestCreateOrConnectWithoutCoverEmployeeInput[]
+  upsert?: Prisma.LeaveRequestUpsertWithWhereUniqueWithoutCoverEmployeeInput | Prisma.LeaveRequestUpsertWithWhereUniqueWithoutCoverEmployeeInput[]
+  createMany?: Prisma.LeaveRequestCreateManyCoverEmployeeInputEnvelope
+  set?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  disconnect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  delete?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  connect?: Prisma.LeaveRequestWhereUniqueInput | Prisma.LeaveRequestWhereUniqueInput[]
+  update?: Prisma.LeaveRequestUpdateWithWhereUniqueWithoutCoverEmployeeInput | Prisma.LeaveRequestUpdateWithWhereUniqueWithoutCoverEmployeeInput[]
+  updateMany?: Prisma.LeaveRequestUpdateManyWithWhereWithoutCoverEmployeeInput | Prisma.LeaveRequestUpdateManyWithWhereWithoutCoverEmployeeInput[]
   deleteMany?: Prisma.LeaveRequestScalarWhereInput | Prisma.LeaveRequestScalarWhereInput[]
 }
 
@@ -1361,6 +1427,7 @@ export type LeaveRequestCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
@@ -1399,6 +1466,7 @@ export type LeaveRequestUncheckedCreateWithoutOrganizationInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1464,6 +1532,7 @@ export type LeaveRequestScalarWhereInput = {
   physicalDocumentReceivedAt?: Prisma.DateTimeNullableFilter<"LeaveRequest"> | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   physicalDocumentNote?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
+  coverEmployeeId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdByUserId?: Prisma.StringNullableFilter<"LeaveRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequest"> | Date | string
@@ -1493,6 +1562,7 @@ export type LeaveRequestCreateWithoutCreatedByInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
@@ -1531,6 +1601,7 @@ export type LeaveRequestUncheckedCreateWithoutCreatedByInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   days?: Prisma.LeaveRequestDayUncheckedCreateNestedManyWithoutLeaveRequestInput
@@ -1573,6 +1644,7 @@ export type LeaveRequestCreateWithoutFinalDecisionByInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
@@ -1610,6 +1682,7 @@ export type LeaveRequestUncheckedCreateWithoutFinalDecisionByInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1653,6 +1726,7 @@ export type LeaveRequestCreateWithoutPhysicalDocumentReceivedByInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
@@ -1690,6 +1764,7 @@ export type LeaveRequestUncheckedCreateWithoutPhysicalDocumentReceivedByInput = 
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1780,6 +1855,7 @@ export type LeaveRequestCreateWithoutEmployeeInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
@@ -1818,6 +1894,7 @@ export type LeaveRequestUncheckedCreateWithoutEmployeeInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1837,6 +1914,88 @@ export type LeaveRequestCreateManyEmployeeInputEnvelope = {
   skipDuplicates?: boolean
 }
 
+export type LeaveRequestCreateWithoutCoverEmployeeInput = {
+  id?: string
+  requestNumber?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: string | null
+  employeeComment?: string | null
+  status?: $Enums.LeaveRequestStatus
+  submittedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
+  rejectedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  withdrawnAt?: Date | string | null
+  finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Date | string | null
+  physicalDocumentNote?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
+  leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
+  leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
+  finalDecisionBy?: Prisma.UserCreateNestedOneWithoutFinalLeaveDecisionsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCreatedLeaveRequestsInput
+  physicalDocumentReceivedBy?: Prisma.UserCreateNestedOneWithoutPhysicalLeaveDocumentsReceivedInput
+  days?: Prisma.LeaveRequestDayCreateNestedManyWithoutLeaveRequestInput
+  approvalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutLeaveRequestInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutLeaveRequestInput
+  attachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutLeaveRequestInput
+}
+
+export type LeaveRequestUncheckedCreateWithoutCoverEmployeeInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  contractId: string
+  leaveTypeId: string
+  leaveBalanceId?: string | null
+  requestNumber?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: string | null
+  employeeComment?: string | null
+  status?: $Enums.LeaveRequestStatus
+  submittedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
+  rejectedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  withdrawnAt?: Date | string | null
+  finalDecisionByUserId?: string | null
+  finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Date | string | null
+  physicalDocumentReceivedByUserId?: string | null
+  physicalDocumentNote?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  days?: Prisma.LeaveRequestDayUncheckedCreateNestedManyWithoutLeaveRequestInput
+  approvalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutLeaveRequestInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutLeaveRequestInput
+  attachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutLeaveRequestInput
+}
+
+export type LeaveRequestCreateOrConnectWithoutCoverEmployeeInput = {
+  where: Prisma.LeaveRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeaveRequestCreateWithoutCoverEmployeeInput, Prisma.LeaveRequestUncheckedCreateWithoutCoverEmployeeInput>
+}
+
+export type LeaveRequestCreateManyCoverEmployeeInputEnvelope = {
+  data: Prisma.LeaveRequestCreateManyCoverEmployeeInput | Prisma.LeaveRequestCreateManyCoverEmployeeInput[]
+  skipDuplicates?: boolean
+}
+
 export type LeaveRequestUpsertWithWhereUniqueWithoutEmployeeInput = {
   where: Prisma.LeaveRequestWhereUniqueInput
   update: Prisma.XOR<Prisma.LeaveRequestUpdateWithoutEmployeeInput, Prisma.LeaveRequestUncheckedUpdateWithoutEmployeeInput>
@@ -1851,6 +2010,22 @@ export type LeaveRequestUpdateWithWhereUniqueWithoutEmployeeInput = {
 export type LeaveRequestUpdateManyWithWhereWithoutEmployeeInput = {
   where: Prisma.LeaveRequestScalarWhereInput
   data: Prisma.XOR<Prisma.LeaveRequestUpdateManyMutationInput, Prisma.LeaveRequestUncheckedUpdateManyWithoutEmployeeInput>
+}
+
+export type LeaveRequestUpsertWithWhereUniqueWithoutCoverEmployeeInput = {
+  where: Prisma.LeaveRequestWhereUniqueInput
+  update: Prisma.XOR<Prisma.LeaveRequestUpdateWithoutCoverEmployeeInput, Prisma.LeaveRequestUncheckedUpdateWithoutCoverEmployeeInput>
+  create: Prisma.XOR<Prisma.LeaveRequestCreateWithoutCoverEmployeeInput, Prisma.LeaveRequestUncheckedCreateWithoutCoverEmployeeInput>
+}
+
+export type LeaveRequestUpdateWithWhereUniqueWithoutCoverEmployeeInput = {
+  where: Prisma.LeaveRequestWhereUniqueInput
+  data: Prisma.XOR<Prisma.LeaveRequestUpdateWithoutCoverEmployeeInput, Prisma.LeaveRequestUncheckedUpdateWithoutCoverEmployeeInput>
+}
+
+export type LeaveRequestUpdateManyWithWhereWithoutCoverEmployeeInput = {
+  where: Prisma.LeaveRequestScalarWhereInput
+  data: Prisma.XOR<Prisma.LeaveRequestUpdateManyMutationInput, Prisma.LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeInput>
 }
 
 export type LeaveRequestCreateWithoutLeaveTypeInput = {
@@ -1877,6 +2052,7 @@ export type LeaveRequestCreateWithoutLeaveTypeInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
   finalDecisionBy?: Prisma.UserCreateNestedOneWithoutFinalLeaveDecisionsInput
@@ -1914,6 +2090,7 @@ export type LeaveRequestUncheckedCreateWithoutLeaveTypeInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1973,6 +2150,7 @@ export type LeaveRequestCreateWithoutLeaveBalanceInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   finalDecisionBy?: Prisma.UserCreateNestedOneWithoutFinalLeaveDecisionsInput
@@ -2010,6 +2188,7 @@ export type LeaveRequestUncheckedCreateWithoutLeaveBalanceInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2069,6 +2248,7 @@ export type LeaveRequestCreateWithoutDaysInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
@@ -2107,6 +2287,7 @@ export type LeaveRequestUncheckedCreateWithoutDaysInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2155,6 +2336,7 @@ export type LeaveRequestUpdateWithoutDaysInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
@@ -2193,6 +2375,7 @@ export type LeaveRequestUncheckedUpdateWithoutDaysInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2225,6 +2408,7 @@ export type LeaveRequestCreateWithoutApprovalStepsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
@@ -2263,6 +2447,7 @@ export type LeaveRequestUncheckedCreateWithoutApprovalStepsInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2311,6 +2496,7 @@ export type LeaveRequestUpdateWithoutApprovalStepsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
@@ -2349,6 +2535,7 @@ export type LeaveRequestUncheckedUpdateWithoutApprovalStepsInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2381,6 +2568,7 @@ export type LeaveRequestCreateWithoutAcknowledgementsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
@@ -2419,6 +2607,7 @@ export type LeaveRequestUncheckedCreateWithoutAcknowledgementsInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2467,6 +2656,7 @@ export type LeaveRequestUpdateWithoutAcknowledgementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
@@ -2505,6 +2695,7 @@ export type LeaveRequestUncheckedUpdateWithoutAcknowledgementsInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2537,6 +2728,7 @@ export type LeaveRequestCreateWithoutAttachmentsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   contract: Prisma.EmploymentContractCreateNestedOneWithoutLeaveRequestsInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
@@ -2575,6 +2767,7 @@ export type LeaveRequestUncheckedCreateWithoutAttachmentsInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2623,6 +2816,7 @@ export type LeaveRequestUpdateWithoutAttachmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
@@ -2661,6 +2855,7 @@ export type LeaveRequestUncheckedUpdateWithoutAttachmentsInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2693,6 +2888,7 @@ export type LeaveRequestCreateWithoutContractInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutLeaveRequestsInput
   employee: Prisma.EmployeeCreateNestedOneWithoutLeaveRequestsInput
+  coverEmployee?: Prisma.EmployeeCreateNestedOneWithoutLeaveCoversInput
   leaveType: Prisma.LeaveTypeCreateNestedOneWithoutRequestsInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceCreateNestedOneWithoutRequestsInput
   finalDecisionBy?: Prisma.UserCreateNestedOneWithoutFinalLeaveDecisionsInput
@@ -2730,6 +2926,7 @@ export type LeaveRequestUncheckedCreateWithoutContractInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2791,6 +2988,7 @@ export type LeaveRequestCreateManyOrganizationInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2819,6 +3017,7 @@ export type LeaveRequestUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
@@ -2857,6 +3056,7 @@ export type LeaveRequestUncheckedUpdateWithoutOrganizationInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2892,6 +3092,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutOrganizationInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2924,6 +3125,7 @@ export type LeaveRequestCreateManyCreatedByInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2954,6 +3156,7 @@ export type LeaveRequestCreateManyFinalDecisionByInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2985,6 +3188,7 @@ export type LeaveRequestCreateManyPhysicalDocumentReceivedByInput = {
   vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3014,6 +3218,7 @@ export type LeaveRequestUpdateWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
@@ -3052,6 +3257,7 @@ export type LeaveRequestUncheckedUpdateWithoutCreatedByInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   days?: Prisma.LeaveRequestDayUncheckedUpdateManyWithoutLeaveRequestNestedInput
@@ -3087,6 +3293,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutCreatedByInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3115,6 +3322,7 @@ export type LeaveRequestUpdateWithoutFinalDecisionByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
@@ -3152,6 +3360,7 @@ export type LeaveRequestUncheckedUpdateWithoutFinalDecisionByInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3187,6 +3396,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3216,6 +3426,7 @@ export type LeaveRequestUpdateWithoutPhysicalDocumentReceivedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
@@ -3253,6 +3464,7 @@ export type LeaveRequestUncheckedUpdateWithoutPhysicalDocumentReceivedByInput = 
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3288,6 +3500,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByInpu
   vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3296,6 +3509,39 @@ export type LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByInpu
 export type LeaveRequestCreateManyEmployeeInput = {
   id?: string
   organizationId: string
+  contractId: string
+  leaveTypeId: string
+  leaveBalanceId?: string | null
+  requestNumber?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  requestedQuantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: string | null
+  employeeComment?: string | null
+  status?: $Enums.LeaveRequestStatus
+  submittedAt?: Date | string | null
+  approvedAt?: Date | string | null
+  receivedAt?: Date | string | null
+  rejectedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  withdrawnAt?: Date | string | null
+  finalDecisionByUserId?: string | null
+  finalDecisionComment?: string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Date | string | null
+  physicalDocumentReceivedByUserId?: string | null
+  physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LeaveRequestCreateManyCoverEmployeeInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
   contractId: string
   leaveTypeId: string
   leaveBalanceId?: string | null
@@ -3347,6 +3593,7 @@ export type LeaveRequestUpdateWithoutEmployeeInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
@@ -3385,6 +3632,7 @@ export type LeaveRequestUncheckedUpdateWithoutEmployeeInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3397,6 +3645,111 @@ export type LeaveRequestUncheckedUpdateWithoutEmployeeInput = {
 export type LeaveRequestUncheckedUpdateManyWithoutEmployeeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  contractId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveBalanceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type LeaveRequestUpdateWithoutCoverEmployeeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
+  leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
+  finalDecisionBy?: Prisma.UserUpdateOneWithoutFinalLeaveDecisionsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCreatedLeaveRequestsNestedInput
+  physicalDocumentReceivedBy?: Prisma.UserUpdateOneWithoutPhysicalLeaveDocumentsReceivedNestedInput
+  days?: Prisma.LeaveRequestDayUpdateManyWithoutLeaveRequestNestedInput
+  approvalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutLeaveRequestNestedInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutLeaveRequestNestedInput
+  attachments?: Prisma.LeaveAttachmentUpdateManyWithoutLeaveRequestNestedInput
+}
+
+export type LeaveRequestUncheckedUpdateWithoutCoverEmployeeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  contractId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  leaveBalanceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requestedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finalDecisionByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  finalDecisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pipelineSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  vacationSliceQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  days?: Prisma.LeaveRequestDayUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  approvalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  acknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutLeaveRequestNestedInput
+  attachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutLeaveRequestNestedInput
+}
+
+export type LeaveRequestUncheckedUpdateManyWithoutCoverEmployeeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
   contractId?: Prisma.StringFieldUpdateOperationsInput | string
   leaveTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   leaveBalanceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3451,6 +3804,7 @@ export type LeaveRequestCreateManyLeaveTypeInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3480,6 +3834,7 @@ export type LeaveRequestUpdateWithoutLeaveTypeInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
   finalDecisionBy?: Prisma.UserUpdateOneWithoutFinalLeaveDecisionsNestedInput
@@ -3517,6 +3872,7 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveTypeInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3552,6 +3908,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveTypeInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3583,6 +3940,7 @@ export type LeaveRequestCreateManyLeaveBalanceInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3612,6 +3970,7 @@ export type LeaveRequestUpdateWithoutLeaveBalanceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   contract?: Prisma.EmploymentContractUpdateOneRequiredWithoutLeaveRequestsNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   finalDecisionBy?: Prisma.UserUpdateOneWithoutFinalLeaveDecisionsNestedInput
@@ -3649,6 +4008,7 @@ export type LeaveRequestUncheckedUpdateWithoutLeaveBalanceInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3684,6 +4044,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutLeaveBalanceInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3715,6 +4076,7 @@ export type LeaveRequestCreateManyContractInput = {
   physicalDocumentReceivedAt?: Date | string | null
   physicalDocumentReceivedByUserId?: string | null
   physicalDocumentNote?: string | null
+  coverEmployeeId?: string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3744,6 +4106,7 @@ export type LeaveRequestUpdateWithoutContractInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutLeaveRequestsNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  coverEmployee?: Prisma.EmployeeUpdateOneWithoutLeaveCoversNestedInput
   leaveType?: Prisma.LeaveTypeUpdateOneRequiredWithoutRequestsNestedInput
   leaveBalance?: Prisma.EmployeeLeaveBalanceUpdateOneWithoutRequestsNestedInput
   finalDecisionBy?: Prisma.UserUpdateOneWithoutFinalLeaveDecisionsNestedInput
@@ -3781,6 +4144,7 @@ export type LeaveRequestUncheckedUpdateWithoutContractInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3816,6 +4180,7 @@ export type LeaveRequestUncheckedUpdateManyWithoutContractInput = {
   physicalDocumentReceivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   physicalDocumentReceivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   physicalDocumentNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3906,11 +4271,13 @@ export type LeaveRequestSelect<ExtArgs extends runtime.Types.Extensions.Internal
   physicalDocumentReceivedAt?: boolean
   physicalDocumentReceivedByUserId?: boolean
   physicalDocumentNote?: boolean
+  coverEmployeeId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  coverEmployee?: boolean | Prisma.LeaveRequest$coverEmployeeArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   leaveBalance?: boolean | Prisma.LeaveRequest$leaveBalanceArgs<ExtArgs>
@@ -3951,11 +4318,13 @@ export type LeaveRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   physicalDocumentReceivedAt?: boolean
   physicalDocumentReceivedByUserId?: boolean
   physicalDocumentNote?: boolean
+  coverEmployeeId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  coverEmployee?: boolean | Prisma.LeaveRequest$coverEmployeeArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   leaveBalance?: boolean | Prisma.LeaveRequest$leaveBalanceArgs<ExtArgs>
@@ -3991,11 +4360,13 @@ export type LeaveRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   physicalDocumentReceivedAt?: boolean
   physicalDocumentReceivedByUserId?: boolean
   physicalDocumentNote?: boolean
+  coverEmployeeId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  coverEmployee?: boolean | Prisma.LeaveRequest$coverEmployeeArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   leaveBalance?: boolean | Prisma.LeaveRequest$leaveBalanceArgs<ExtArgs>
@@ -4031,15 +4402,17 @@ export type LeaveRequestSelectScalar = {
   physicalDocumentReceivedAt?: boolean
   physicalDocumentReceivedByUserId?: boolean
   physicalDocumentNote?: boolean
+  coverEmployeeId?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LeaveRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "leaveTypeId" | "leaveBalanceId" | "requestNumber" | "startDate" | "endDate" | "requestedQuantity" | "reason" | "employeeComment" | "status" | "submittedAt" | "approvedAt" | "receivedAt" | "rejectedAt" | "cancelledAt" | "withdrawnAt" | "finalDecisionByUserId" | "finalDecisionComment" | "pipelineSnapshot" | "vacationSliceQuantity" | "physicalDocumentReceivedAt" | "physicalDocumentReceivedByUserId" | "physicalDocumentNote" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequest"]>
+export type LeaveRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "leaveTypeId" | "leaveBalanceId" | "requestNumber" | "startDate" | "endDate" | "requestedQuantity" | "reason" | "employeeComment" | "status" | "submittedAt" | "approvedAt" | "receivedAt" | "rejectedAt" | "cancelledAt" | "withdrawnAt" | "finalDecisionByUserId" | "finalDecisionComment" | "pipelineSnapshot" | "vacationSliceQuantity" | "physicalDocumentReceivedAt" | "physicalDocumentReceivedByUserId" | "physicalDocumentNote" | "coverEmployeeId" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequest"]>
 export type LeaveRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  coverEmployee?: boolean | Prisma.LeaveRequest$coverEmployeeArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   leaveBalance?: boolean | Prisma.LeaveRequest$leaveBalanceArgs<ExtArgs>
@@ -4055,6 +4428,7 @@ export type LeaveRequestInclude<ExtArgs extends runtime.Types.Extensions.Interna
 export type LeaveRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  coverEmployee?: boolean | Prisma.LeaveRequest$coverEmployeeArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   leaveBalance?: boolean | Prisma.LeaveRequest$leaveBalanceArgs<ExtArgs>
@@ -4065,6 +4439,7 @@ export type LeaveRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types
 export type LeaveRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
+  coverEmployee?: boolean | Prisma.LeaveRequest$coverEmployeeArgs<ExtArgs>
   contract?: boolean | Prisma.EmploymentContractDefaultArgs<ExtArgs>
   leaveType?: boolean | Prisma.LeaveTypeDefaultArgs<ExtArgs>
   leaveBalance?: boolean | Prisma.LeaveRequest$leaveBalanceArgs<ExtArgs>
@@ -4078,6 +4453,7 @@ export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     employee: Prisma.$EmployeePayload<ExtArgs>
+    coverEmployee: Prisma.$EmployeePayload<ExtArgs> | null
     contract: Prisma.$EmploymentContractPayload<ExtArgs>
     leaveType: Prisma.$LeaveTypePayload<ExtArgs>
     leaveBalance: Prisma.$EmployeeLeaveBalancePayload<ExtArgs> | null
@@ -4128,6 +4504,10 @@ export type $LeaveRequestPayload<ExtArgs extends runtime.Types.Extensions.Intern
     physicalDocumentReceivedAt: Date | null
     physicalDocumentReceivedByUserId: string | null
     physicalDocumentNote: string | null
+    /**
+     * Colleague covering the work while this person is away (optional).
+     */
+    coverEmployeeId: string | null
     createdByUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -4527,6 +4907,7 @@ export interface Prisma__LeaveRequestClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   employee<T extends Prisma.EmployeeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeDefaultArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  coverEmployee<T extends Prisma.LeaveRequest$coverEmployeeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$coverEmployeeArgs<ExtArgs>>): Prisma.Prisma__EmployeeClient<runtime.Types.Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   contract<T extends Prisma.EmploymentContractDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentContractDefaultArgs<ExtArgs>>): Prisma.Prisma__EmploymentContractClient<runtime.Types.Result.GetResult<Prisma.$EmploymentContractPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   leaveType<T extends Prisma.LeaveTypeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveTypeDefaultArgs<ExtArgs>>): Prisma.Prisma__LeaveTypeClient<runtime.Types.Result.GetResult<Prisma.$LeaveTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   leaveBalance<T extends Prisma.LeaveRequest$leaveBalanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LeaveRequest$leaveBalanceArgs<ExtArgs>>): Prisma.Prisma__EmployeeLeaveBalanceClient<runtime.Types.Result.GetResult<Prisma.$EmployeeLeaveBalancePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -4592,6 +4973,7 @@ export interface LeaveRequestFieldRefs {
   readonly physicalDocumentReceivedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly physicalDocumentReceivedByUserId: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly physicalDocumentNote: Prisma.FieldRef<"LeaveRequest", 'String'>
+  readonly coverEmployeeId: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly createdByUserId: Prisma.FieldRef<"LeaveRequest", 'String'>
   readonly createdAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LeaveRequest", 'DateTime'>
@@ -4993,6 +5375,25 @@ export type LeaveRequestDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many LeaveRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * LeaveRequest.coverEmployee
+ */
+export type LeaveRequest$coverEmployeeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Employee
+   */
+  select?: Prisma.EmployeeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Employee
+   */
+  omit?: Prisma.EmployeeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeInclude<ExtArgs> | null
+  where?: Prisma.EmployeeWhereInput
 }
 
 /**

@@ -35,6 +35,8 @@ import { LeaveAcknowledgeForm } from "@/src/modules/hr/components/leave-acknowle
 import { LeaveApproverDecisionPanel } from "@/src/modules/hr/components/leave-approver-decision-panel";
 import { LeaveDecisionForm } from "@/src/modules/hr/components/leave-decision-form";
 import { LeaveLifecycleActions } from "@/src/modules/hr/components/leave-lifecycle-actions";
+import { LeaveCoverField } from "@/src/modules/hr/components/leave-cover-field";
+import type { LeaveCoverOption } from "@/src/modules/hr/data/leave-cover";
 import { LeavePhysicalDocumentForm } from "@/src/modules/hr/components/leave-physical-document-form";
 import { LeaveRequestDeleteAction } from "@/src/modules/hr/components/leave-request-delete-action";
 import type { LeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
@@ -295,8 +297,11 @@ export function LeaveRequestDetailView({
   balanceContext = null,
   approverContext = null,
   timeline = null,
+  coverOptions = null,
 }: {
   request: LeaveRequestDetail;
+  /** Colleagues to choose from; given only when the viewer may change the cover. */
+  coverOptions?: LeaveCoverOption[] | null;
   /** Workflow engine route + history; replaces the step list when given. */
   timeline?: LeaveWorkflowTimeline | null;
   /** Year-scoped entitlement for everyone viewing the request. */
@@ -516,6 +521,18 @@ export function LeaveRequestDetailView({
           {request.contractNumber ? (
             <DetailItem label="Contract" value={request.contractNumber} />
           ) : null}
+          <DetailItem
+            label="Covering"
+            span="full"
+            value={
+              <LeaveCoverField
+                leaveRequestId={request.id}
+                coverEmployeeId={request.coverEmployeeId}
+                coverName={request.coverName}
+                options={request.canChangeCover ? coverOptions : null}
+              />
+            }
+          />
           {showDocumentation ? (
             <DetailItem
               label="Supporting documents"

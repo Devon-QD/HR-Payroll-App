@@ -8,6 +8,7 @@ import {
   getLeaveOverlapHints,
 } from "@/src/modules/hr/data/get-leave-calendar";
 import { getLeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
+import { getLeaveCoverOptions } from "@/src/modules/hr/data/leave-cover";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
@@ -73,11 +74,19 @@ export default async function LeaveRequestPage({
         })
       : [];
 
+  const coverOptions = request.canChangeCover
+    ? await getLeaveCoverOptions({
+        organizationId: await requireSessionOrganizationId(),
+        employeeId: request.employeeId,
+      })
+    : null;
+
   return (
     <>
       <BreadcrumbRecordName href={`/people/leave/${request.id}`} name={`${request.leaveTypeName} · ${request.employeeName}`} />
       <LeaveRequestDetailView
         request={request}
+        coverOptions={coverOptions}
         timeline={timeline}
         balanceContext={balance}
         approverContext={

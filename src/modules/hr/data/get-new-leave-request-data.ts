@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getLeaveCoverOptions } from "@/src/modules/hr/data/leave-cover";
 import {
   getWorkflowEngineSettings,
   resolveLeaveEngineRoute,
@@ -430,8 +431,14 @@ export async function getNewLeaveRequestData(
         ).route.ok
       : false;
 
+  const coverOptions = await getLeaveCoverOptions({
+    organizationId: options.organizationId,
+    employeeId: employee.id,
+  });
+
   return {
     mode: options.mode,
+    coverOptions,
     employee: {
       id: employee.id,
       employeeNumber: employee.employeeNumber,

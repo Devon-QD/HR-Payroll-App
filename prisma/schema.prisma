@@ -1642,7 +1642,9 @@ model Employee {
   leaveBalances     EmployeeLeaveBalance[]
   leaveTransactions LeaveBalanceTransaction[]
 
-  leaveRequests LeaveRequest[]
+  leaveRequests LeaveRequest[] @relation("LeaveRequestEmployee")
+  /// Leave requests where this person covers the absent colleague.
+  leaveCovers   LeaveRequest[] @relation("LeaveRequestCover")
   leaveAcknowledgements LeaveRequestAcknowledgement[]
   correspondences EmployeeCorrespondence[]
   credentials     EmployeeCredential[]
@@ -1981,12 +1983,15 @@ model LeaveRequest {
   physicalDocumentReceivedAt       DateTime?
   physicalDocumentReceivedByUserId String?
   physicalDocumentNote             String?
+  /// Colleague covering the work while this person is away (optional).
+  coverEmployeeId       String?
   createdByUserId       String?
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
 
   organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  employee        Employee              @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee        Employee              @relation("LeaveRequestEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+  coverEmployee   Employee?             @relation("LeaveRequestCover", fields: [coverEmployeeId], references: [id], onDelete: SetNull)
   contract        EmploymentContract    @relation(fields: [contractId], references: [id], onDelete: Restrict)
   leaveType       LeaveType             @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
   leaveBalance    EmployeeLeaveBalance? @relation(fields: [leaveBalanceId], references: [id], onDelete: SetNull)
@@ -2003,6 +2008,7 @@ model LeaveRequest {
   @@index([organizationId, status, submittedAt])
   @@index([organizationId, status, startDate, endDate])
   @@index([employeeId])
+  @@index([coverEmployeeId])
   @@index([contractId])
   @@index([leaveTypeId])
   @@index([leaveBalanceId])

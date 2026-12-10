@@ -6,6 +6,7 @@ import { expect, test, type Page } from "playwright/test";
  *  - clicking a bar opens a summary; clicking another bar swaps it; Escape closes
  *  - the side panels and the team cover strip render
  *  - departments have a "Minimum at work" field
+ *  - HR names who covers on a request; the summary shows it
  * Needs approved leave covering today on staging (the check seeds it).
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
@@ -92,6 +93,33 @@ test("live bars pulse and open a summary", async ({ page }) => {
   await page.goto("/people/leave/calendar?view=week");
   await expect(byTestId(page, "whos-out-live")).toBeVisible();
   await shot(page, "week");
+});
+
+test("HR names who covers; Who's Out shows it", async ({ page }) => {
+  await signIn(page);
+  // The runner seeds this request (approved, covering today) for the spec.
+  const response = await page.goto("/people/leave/e2e-whos-out-live");
+  test.skip(response?.status() === 404, "seeded leave not present");
+
+  const field = byTestId(page, "leave-cover");
+  await expect(field).toBeVisible();
+  await field.getByRole("button", { name: /Change|Name someone/ }).click();
+  const select = page.locator("#leaveCoverSelect");
+  const choice = await select.evaluate((el) => {
+    const options = [...(el as HTMLSelectElement).options].filter((o) => o.value);
+    return options[0] ? { value: options[0].value, name: options[0].text.split(" · ")[0] } : null;
+  });
+  expect(choice, "a colleague to choose").not.toBeNull();
+  await select.selectOption(choice!.value);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(byTestId(page, "leave-cover")).toContainText(choice!.name);
+
+  await page.goto("/people/leave/calendar");
+  const bar = page.locator('[data-testid="whos-out-bar"][data-entry-id="e2e-whos-out-live"]').filter({ visible: true }).first();
+  await bar.click();
+  await expect(page.getByRole("dialog").getByTestId("whos-out-cover")).toHaveText(choice!.name);
+  await shot(page, "cover");
+  await page.keyboard.press("Escape");
 });
 
 test("reduced motion stops the pulse", async ({ browser }) => {
