@@ -1,5 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { PhotoOrInitials } from "@/src/components/app/photo-or-initials";
+import { PhotoViewerTrigger } from "@/src/components/app/photo-viewer";
+import { profilePhotoSizedSrc } from "@/src/modules/hr/lib/profile-photo-shared";
 import type { DataTableColumn } from "@/src/components/app/collection";
 import { employmentStatusBadgeVariant } from "@/src/config/ui-colors";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -40,12 +42,22 @@ export function directoryColumns(
       sortKey: sortable ? "name" : undefined,
       cell: (employee) => (
         <div className="flex min-w-0 items-start gap-3">
-        <span
-          className="mt-0.5 grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-xs font-bold text-primary"
-          aria-hidden
+        <PhotoViewerTrigger
+          src={employee.photoSrc}
+          name={displayNameOf(employee)}
+          subtitle={employee.position?.title ?? null}
+          className="relative z-[2] h-auto w-auto shrink-0 rounded-full"
         >
-          <PhotoOrInitials src={employee.photoSrc} initials={personInitials(employee.preferredName ?? employee.firstName, employee.lastName)} />
-        </span>
+          <span
+            className="mt-0.5 grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-xs font-bold text-primary"
+            aria-hidden
+          >
+            <PhotoOrInitials
+              src={employee.photoSrc ? profilePhotoSizedSrc(employee.photoSrc, 128) : null}
+              initials={personInitials(employee.preferredName ?? employee.firstName, employee.lastName)}
+            />
+          </span>
+        </PhotoViewerTrigger>
         <div className="min-w-0">
           <span className="font-medium">
             <HighlightedQueryText

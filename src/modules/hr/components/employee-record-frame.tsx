@@ -121,12 +121,15 @@ export function EmployeeRecordFrame({
       src={summary.photoSrc}
       initials={initials}
       alt={`Photo of ${identity.displayName}`}
+      name={identity.displayName}
+      subtitle={subtitle || null}
       editor={
         canChangePhoto ? (
           <ProfilePhotoEditor
             employeeId={identity.id}
             displayName={identity.displayName}
             hasPhoto={Boolean(summary.photoSrc)}
+            maxUploadBytes={summary.photoMaxUploadBytes}
           />
         ) : null
       }

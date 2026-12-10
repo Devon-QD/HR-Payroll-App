@@ -159,6 +159,9 @@ const nextConfig: NextConfig = {
     "/*": [
       "./node_modules/playwright/**/*",
       "./node_modules/playwright-core/**/*",
+      // Employee photos are decoded / re-encoded with sharp (libvips).
+      "./node_modules/sharp/**/*",
+      "./node_modules/@img/**/*",
     ],
     // Account menu → What's new reads the release notes at request time.
     "/whats-new": ["./docs/releases/*.md"],

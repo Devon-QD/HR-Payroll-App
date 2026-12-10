@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { PhotoViewerTrigger } from "@/src/components/app/photo-viewer";
+import { profilePhotoSizedSrc } from "@/src/modules/hr/lib/profile-photo-shared";
 import type { AppArea } from "@/src/lib/theme/area-colours";
 
 import "./record.css";
@@ -119,19 +121,33 @@ export function RecordPhoto({
   src,
   initials,
   alt,
+  name,
+  subtitle,
   editor,
 }: {
   src: string | null;
   initials: string;
   alt: string;
+  /** Person's name for the enlarged-photo viewer (opens on click). */
+  name?: string;
+  /** Job title under the name in the viewer. */
+  subtitle?: string | null;
   /** Edit button (ProfilePhotoEditor) for people allowed to change it. */
   editor?: ReactNode;
 }) {
   return (
     <div className="nx-record-photo" data-slot="record-photo">
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked image route
-        <img src={src} alt={alt} width={136} height={136} decoding="async" />
+        <PhotoViewerTrigger src={src} name={name ?? alt} subtitle={subtitle}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- private, auth-checked image route */}
+          <img
+            src={profilePhotoSizedSrc(src, 512)}
+            alt={alt}
+            width={136}
+            height={136}
+            decoding="async"
+          />
+        </PhotoViewerTrigger>
       ) : (
         <span className="nx-record-photo-initials" role="img" aria-label={alt}>
           {initials}

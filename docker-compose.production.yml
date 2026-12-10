@@ -103,6 +103,8 @@ services:
       # Settings → Backups → Restore: uploaded bundles wait here for the
       # server's restore helper (deploy/backup/hr-restore.sh).
       RESTORE_INCOMING_DIR: /app/restore-incoming
+      # Largest employee photo upload in MB (1-50; empty = 10).
+      PROFILE_PHOTO_MAX_UPLOAD_MB: ${PROFILE_PHOTO_MAX_UPLOAD_MB:-}
     volumes:
       - turhc-connect-data:/app/uploads
       - turhc-connect-restore:/app/restore-incoming
