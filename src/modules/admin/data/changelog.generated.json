@@ -1,5 +1,72 @@
 [
   {
+    "version": "v0.94.17",
+    "title": "Leave follows the reporting line",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Dashboard"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Request leave and Start pay run are no longer on the greeting. Use New for those.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Organization"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A position can be Junior, Senior, Manager, or General Manager, and that level is part of its name.",
+                "children": []
+              },
+              {
+                "text": "Adding a position includes who it reports to. The chart and leave follow that line.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Leave"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Sick leave is shown as recorded. Vacation and personal leave stay on approval.",
+                "children": []
+              },
+              {
+                "text": "Each leave kind's path is written in plain language, and a kind can ask the person to confirm they are back.",
+                "children": []
+              },
+              {
+                "text": "When someone records or approves leave, the department's overlap at that moment is kept with the decision.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.16",
     "title": "Compact half-page payslip",
     "sections": [
