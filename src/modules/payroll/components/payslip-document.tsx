@@ -9,7 +9,7 @@ import {
   isPayslipEarningsTableLine,
   payslipDeductionLabelForDisplay,
   payslipLineDetailForDisplay,
-  payslipNetPayBankName,
+  payslipNetPayBank,
   type PayslipLineItem,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
@@ -223,15 +223,15 @@ function TotalRow({
     <div
       className={
         emphasize
-          ? "flex items-baseline justify-between gap-3 border-t border-border/70 bg-muted/20 px-3 py-1.5 print:bg-transparent print:px-2.5 print:py-0.5 sm:px-4"
-          : "flex items-baseline justify-between gap-3 border-t border-border/60 px-3 py-1.5 print:px-2.5 print:py-0.5 sm:px-4"
+          ? "flex flex-nowrap items-baseline justify-between gap-3 border-t border-border/70 bg-muted/20 px-3 py-1.5 print:bg-transparent print:px-2.5 print:py-0.5 sm:px-4"
+          : "flex flex-nowrap items-baseline justify-between gap-3 border-t border-border/60 px-3 py-1.5 print:px-2.5 print:py-0.5 sm:px-4"
       }
     >
       <p
         className={
           emphasize
-            ? "text-sm font-semibold text-foreground print:text-[10px]"
-            : "text-sm text-foreground print:text-[10px]"
+            ? "shrink-0 text-sm font-semibold text-foreground print:text-[10px]"
+            : "shrink-0 text-sm text-foreground print:text-[10px]"
         }
       >
         {label}
@@ -242,8 +242,8 @@ function TotalRow({
         showCurrency
         className={
           emphasize
-            ? "text-sm font-semibold text-foreground print:text-[10px]"
-            : "text-sm font-medium text-foreground print:text-[10px]"
+            ? "w-auto shrink-0 text-sm font-semibold text-foreground print:text-[10px]"
+            : "w-auto shrink-0 text-sm font-medium text-foreground print:text-[10px]"
         }
       />
     </div>
@@ -415,7 +415,7 @@ export function PayslipDocument({
     ...line,
     label: payslipDeductionLabelForDisplay(line.label),
   }));
-  const netPayBank = payslipNetPayBankName(payslip.bankDistribution);
+  const netPayBank = payslipNetPayBank(payslip.bankDistribution);
   const employeeDeductionTotal = sumMoney(
     ...employeeDeductions.map((line) => line.amount),
   );
@@ -612,8 +612,22 @@ export function PayslipDocument({
 
         <section className="border-b border-border/70">
           <div className="border-t border-primary/20 bg-primary/5 px-3 py-2.5 print:border-border print:bg-transparent print:px-2.5 print:py-1 sm:px-4">
-            <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5 print:gap-y-0">
+            <div className="flex flex-nowrap items-center justify-between gap-4">
               <div className="min-w-0">
+                {netPayBank ? (
+                  <>
+                    <p className="text-sm font-medium text-foreground print:text-[10px]">
+                      {netPayBank.bankName}
+                    </p>
+                    {netPayBank.accountNumberMasked ? (
+                      <p className="mt-0.5 text-[11px] text-muted-foreground print:mt-0 print:text-[8px]">
+                        {netPayBank.accountNumberMasked}
+                      </p>
+                    ) : null}
+                  </>
+                ) : null}
+              </div>
+              <div className="shrink-0 text-right">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-primary print:text-[8px]">
                   Net pay
                 </p>
@@ -622,32 +636,11 @@ export function PayslipDocument({
                     value={payslip.netPay}
                     currency={currency}
                     size="lg"
-                    className="sm:text-3xl print:text-base"
+                    align="end"
+                    className="w-auto sm:text-3xl print:text-base"
                   />
                 </div>
-                {netPayBank ? (
-                  <p className="mt-0.5 text-sm font-medium text-foreground print:mt-0 print:text-[10px]">
-                    {netPayBank}
-                  </p>
-                ) : null}
               </div>
-              <p className="text-right text-[11px] leading-relaxed text-muted-foreground sm:text-xs print:text-[9px] print:leading-tight">
-                Gross{" "}
-                <Amount
-                  amount={payslip.grossPay}
-                  currency={currency}
-                  showCurrency
-                  className="font-medium text-foreground"
-                />
-                <span className="mx-1 text-muted-foreground/70">−</span>
-                deductions{" "}
-                <Amount
-                  amount={payslip.totalDeductions}
-                  currency={currency}
-                  showCurrency
-                  className="font-medium text-foreground"
-                />
-              </p>
             </div>
           </div>
         </section>

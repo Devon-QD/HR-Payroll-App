@@ -452,9 +452,8 @@ const MANUAL_PAYMENT_LABEL_PREFIX = "Manual payment —";
 
 /**
  * Payslip display label for a deduction line.
- * Manual (outside-ACH) allocations show just the payee name.
- * Bank transfers show "with {bank}".
- * Stored labels keep their prefixes so exports and matching still work.
+ * Manual (outside-ACH) allocations and bank transfers show just the payee
+ * or bank name. Stored labels keep their prefixes so exports still match.
  */
 export function payslipDeductionLabelForDisplay(label: string): string {
   if (label.startsWith(MANUAL_PAYMENT_LABEL_PREFIX)) {
@@ -462,18 +461,30 @@ export function payslipDeductionLabelForDisplay(label: string): string {
   }
   const bank = label.match(/^Bank transfer\s+[—–-]\s+(.+)$/i);
   const bankName = bank?.[1]?.trim();
-  return bankName ? `with ${bankName}` : label;
+  return bankName || label;
 }
 
+export type PayslipNetPayBank = {
+  bankName: string;
+  accountNumberMasked: string | null;
+};
+
 /** Bank that receives net pay (primary remainder), when one is allocated. */
-export function payslipNetPayBankName(
+export function payslipNetPayBank(
   lines: PayslipBankLine[] | null | undefined,
-): string | null {
+): PayslipNetPayBank | null {
   const remainder = (lines ?? []).find(
     (line) => line.kind === "REMAINDER" && line.amount > 0,
   );
-  const bank = remainder?.bankName.trim();
-  return bank ? bank : null;
+  const bankName = remainder?.bankName.trim();
+  if (!bankName) {
+    return null;
+  }
+  const masked = remainder?.accountNumberMasked.trim() ?? "";
+  return {
+    bankName,
+    accountNumberMasked: masked || null,
+  };
 }
 
 function getTrinidadMonthParts(referenceDate: Date): {

@@ -19,7 +19,7 @@ import {
   resolveDefaultLivePayslipPeriod,
   toMonthlyPeriodAmount,
   payslipDeductionLabelForDisplay,
-  payslipNetPayBankName,
+  payslipNetPayBank,
 } from "./payslip-preview";
 
 describe("toMonthlyPeriodAmount", () => {
@@ -922,39 +922,44 @@ describe("payslipDeductionLabelForDisplay", () => {
     ).toBe("Guardian Life of the Caribbean");
   });
 
-  it("shows a bank transfer as with the bank name", () => {
+  it("shows a bank transfer as the bank name only", () => {
     expect(
-      payslipDeductionLabelForDisplay("Bank transfer — First Citizens Bank"),
-    ).toBe("with First Citizens Bank");
+      payslipDeductionLabelForDisplay(
+        "Bank transfer — First Citizens Bank Limited",
+      ),
+    ).toBe("First Citizens Bank Limited");
     expect(payslipDeductionLabelForDisplay("PAYE")).toBe("PAYE");
   });
 
-  it("names the remainder bank on net pay", () => {
+  it("names the remainder bank and its masked account on net pay", () => {
     expect(
-      payslipNetPayBankName([
+      payslipNetPayBank([
         {
-          bankName: "Unit Trust",
-          accountNumberMasked: "••••7766",
-          amount: 500,
+          bankName: "First Citizens Bank Limited",
+          accountNumberMasked: "••••8552",
+          amount: 3200,
           kind: "FIXED",
           accountType: null,
           settlementMethod: "ACH",
         },
         {
-          bankName: "First Citizens Bank",
-          accountNumberMasked: "••••7890",
-          amount: 8000,
+          bankName: "Republic Bank Limited",
+          accountNumberMasked: "••••0331",
+          amount: 9235.29,
           kind: "REMAINDER",
           accountType: null,
           settlementMethod: "ACH",
         },
       ]),
-    ).toBe("First Citizens Bank");
+    ).toEqual({
+      bankName: "Republic Bank Limited",
+      accountNumberMasked: "••••0331",
+    });
     expect(
-      payslipNetPayBankName([
+      payslipNetPayBank([
         {
-          bankName: "First Citizens Bank",
-          accountNumberMasked: "••••7890",
+          bankName: "Republic Bank Limited",
+          accountNumberMasked: "••••0331",
           amount: 0,
           kind: "REMAINDER",
           accountType: null,
@@ -962,6 +967,6 @@ describe("payslipDeductionLabelForDisplay", () => {
         },
       ]),
     ).toBeNull();
-    expect(payslipNetPayBankName(null)).toBeNull();
+    expect(payslipNetPayBank(null)).toBeNull();
   });
 });

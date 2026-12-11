@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.94.4",
+    "title": "Payslip bank and net pay layout",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip bank and net pay layout"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A bank-transfer deduction shows the bank name only — \"First Citizens Bank Limited\" instead of \"with First Citizens Bank Limited\". The account ending stays under the name.",
+                "children": []
+              },
+              {
+                "text": "The bank that receives net pay is on the left, with its account ending under the name. The net amount stays large and sits on the right.",
+                "children": []
+              },
+              {
+                "text": "Gross pay and total deductions each stay on one row: the label on the left, the amount on the right.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.3",
     "title": "Payslip names the bank",
     "sections": [
