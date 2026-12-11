@@ -387,7 +387,8 @@ describe("payslip document layout", () => {
     const documentAt = withMarks.indexOf('data-payslip-document=""');
     expect(watermarkAt).toBeGreaterThan(headerAt);
     expect(withMarks.slice(documentAt, watermarkAt)).toContain(longOrg);
-    expect(withMarks).toContain("opacity-[0.038]");
+    expect(withMarks).toContain("opacity-[0.08]");
+    expect(withMarks).toContain("print:opacity-[0.08]");
     expect(withMarks).toContain("inset-x-[8%]");
     expect(official(withMarks)).toContain('data-payslip-watermark=""');
     expect(withMarks.slice(withMarks.indexOf("</article>"))).not.toContain(

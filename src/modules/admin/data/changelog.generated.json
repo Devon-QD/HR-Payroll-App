@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.94.13",
+    "title": "Payslip watermark a little easier to see",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The organisation logo behind the payslip body is a little easier to see: 8% opacity on screen, in print, and in the PDF (was 3.8% on screen and 4% in print). It stays the same size, centered, with the same side margin, and only inside the official slip.",
+                "children": []
+              },
+              {
+                "text": "Organisations with no watermark still print a blank background. The mark is not hardcoded to one employer.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.12",
     "title": "Payslips print on A4",
     "sections": [

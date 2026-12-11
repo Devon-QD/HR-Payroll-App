@@ -476,7 +476,7 @@ export function PayslipDocument({
                 src={watermarkSrc}
                 alt=""
                 data-payslip-watermark=""
-                className="h-full max-h-full w-full max-w-full object-contain opacity-[0.038] grayscale print:opacity-[0.04]"
+                className="h-full max-h-full w-full max-w-full object-contain opacity-[0.08] grayscale print:opacity-[0.08]"
               />
             </div>
           ) : null}
