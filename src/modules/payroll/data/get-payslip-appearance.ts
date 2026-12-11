@@ -17,6 +17,7 @@ export type PayslipPresentation = {
   logoSrc: string | null;
   showAnnualTd1Deductions: boolean;
   showSoftwareAttribution: boolean;
+  printFormat: PayslipAppearanceSettings["printFormat"];
 };
 
 export async function loadPayslipAppearanceSettings(
@@ -62,7 +63,7 @@ export async function savePayslipAppearanceSettings(input: {
       moduleKey: "payroll",
       name: "Payslip appearance",
       description:
-        "Payslip background watermark image — default brand mark, custom upload, or none.",
+        "Payslip watermark, print format, and display lines — organisation setting.",
       dataType: SettingDataType.JSON,
       value: normalized,
       status: ConfigurationStatus.ACTIVE,
@@ -112,6 +113,7 @@ function presentationFrom(
     logoSrc,
     showAnnualTd1Deductions: settings.displayAnnualTd1Deductions,
     showSoftwareAttribution: settings.showSoftwareAttribution,
+    printFormat: settings.printFormat,
   };
 }
 

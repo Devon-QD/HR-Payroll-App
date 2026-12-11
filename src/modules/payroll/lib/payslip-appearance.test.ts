@@ -12,6 +12,7 @@ describe("payslip appearance", () => {
     expect(settings.watermarkMode).toBe("default");
     expect(settings.displayAnnualTd1Deductions).toBe(true);
     expect(settings.showSoftwareAttribution).toBe(true);
+    expect(settings.printFormat).toBe("standard");
     expect(resolvePayslipWatermarkSrc(settings)).toBe(
       DEFAULT_PAYSLIP_WATERMARK_SRC,
     );
@@ -21,6 +22,19 @@ describe("payslip appearance", () => {
     const settings = parsePayslipAppearanceSettings({ watermarkMode: "none" });
     expect(settings.displayAnnualTd1Deductions).toBe(true);
     expect(settings.showSoftwareAttribution).toBe(true);
+    expect(settings.printFormat).toBe("standard");
+  });
+
+  it("keeps standard spacing when the print format is absent or unknown", () => {
+    expect(
+      parsePayslipAppearanceSettings({ watermarkMode: "default" }).printFormat,
+    ).toBe("standard");
+    expect(
+      parsePayslipAppearanceSettings({ printFormat: "half" }).printFormat,
+    ).toBe("standard");
+    expect(
+      parsePayslipAppearanceSettings({ printFormat: "compact" }).printFormat,
+    ).toBe("compact");
   });
 
   it("stores an explicit choice to hide the TD1 line and the attribution", () => {

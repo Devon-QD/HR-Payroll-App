@@ -172,6 +172,38 @@ export function PayslipAppearanceForm({
           <section className="space-y-3">
             <SectionHeading>Payslip lines</SectionHeading>
             <form onSubmit={displayAction} className="space-y-3">
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">
+                  Payslip print format
+                </legend>
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="printFormat"
+                    value="standard"
+                    defaultChecked={settings.printFormat !== "compact"}
+                    disabled={pending}
+                    className="mt-1"
+                  />
+                  <span>Standard — current spacing</span>
+                </label>
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="printFormat"
+                    value="compact"
+                    defaultChecked={settings.printFormat === "compact"}
+                    disabled={pending}
+                    className="mt-1"
+                  />
+                  <span>Compact — half-page spacing</span>
+                </label>
+                <p className="text-muted-foreground">
+                  Same payslip, sections, and figures. Compact tightens
+                  spacing so an ordinary slip fits about half an A4 page.
+                  Standard keeps the current layout.
+                </p>
+              </fieldset>
               <label className="flex items-start gap-2 text-sm">
                 <input
                   type="checkbox"

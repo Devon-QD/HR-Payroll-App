@@ -267,6 +267,8 @@ export async function updatePayslipDisplayPreferences(
       displayAnnualTd1Deductions:
         formData.get("displayAnnualTd1Deductions") === "on",
       showSoftwareAttribution: formData.get("showSoftwareAttribution") === "on",
+      printFormat:
+        formData.get("printFormat") === "compact" ? "compact" : "standard",
     },
   });
 

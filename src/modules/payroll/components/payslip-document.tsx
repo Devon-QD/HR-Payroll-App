@@ -336,6 +336,7 @@ export function PayslipDocument({
   const frequencyLine = [frequency, currency].filter(Boolean).join(" · ");
   const showAnnualTd1 = meta.showAnnualTd1Deductions !== false;
   const showAttribution = meta.showSoftwareAttribution !== false;
+  const printFormat = meta.printFormat === "compact" ? "compact" : "standard";
   const paymentDate =
     meta.showPaymentDate === true
       ? formatPayslipHeaderDate(meta.paymentDate)
@@ -393,11 +394,15 @@ export function PayslipDocument({
         </section>
       ) : null}
 
+      <div data-payslip-density={printFormat}>
       <article
         data-payslip-document=""
         className="relative min-w-0 bg-white text-neutral-950 print:overflow-visible"
       >
-        <div className="border-b-[0.5pt] border-neutral-200 px-4 py-2.5">
+        <div
+          data-payslip-band="header"
+          className="border-b-[0.5pt] border-neutral-200 px-4 py-2.5"
+        >
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0 flex-1">
               {meta.logoSrc ? (
@@ -427,7 +432,10 @@ export function PayslipDocument({
           </div>
         </div>
 
-        <section className="border-b-[0.5pt] border-neutral-200 px-4 py-2">
+        <section
+          data-payslip-band="employee"
+          className="border-b-[0.5pt] border-neutral-200 px-4 py-2"
+        >
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0 flex-1">
               <p className="break-words text-[12pt] font-semibold leading-snug">
@@ -578,7 +586,10 @@ export function PayslipDocument({
         </section>
 
         {reference ? (
-          <div className="relative z-10 px-4 py-2 text-[7.5pt] leading-snug text-neutral-500">
+          <div
+            data-payslip-band="reference"
+            className="relative z-10 px-4 py-2 text-[7.5pt] leading-snug text-neutral-500"
+          >
             <p className="break-words">Reference {reference}</p>
           </div>
         ) : null}
@@ -590,6 +601,7 @@ export function PayslipDocument({
       </article>
 
       {showAttribution ? <PayslipSoftwareAttribution /> : null}
+      </div>
     </>
   );
 }

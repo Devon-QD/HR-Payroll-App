@@ -103,6 +103,11 @@ export type PayslipDocumentMeta = {
    */
   showSoftwareAttribution?: boolean;
   /**
+   * Spacing density. Undefined matches the current premium layout (standard).
+   * Compact only tightens spacing and type. Read at render time, not frozen.
+   */
+  printFormat?: "standard" | "compact";
+  /**
    * Existing org choice to print a stored payment date. The date is shown
    * only when this is true and `paymentDate` is already on the slip.
    */
@@ -334,6 +339,7 @@ type SharedPayslipPreviewInputs = {
   logoSrc: string | null;
   showAnnualTd1Deductions: boolean;
   showSoftwareAttribution: boolean;
+  printFormat: "standard" | "compact";
 };
 
 async function loadPayslipPreviewInputs(
@@ -457,6 +463,7 @@ async function loadPayslipPreviewInputs(
       logoSrc: presentation.logoSrc,
       showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
       showSoftwareAttribution: presentation.showSoftwareAttribution,
+      printFormat: presentation.printFormat,
     },
     byEmployee,
   };
@@ -489,6 +496,7 @@ function buildEmployeePayslipPreview(
     logoSrc,
     showAnnualTd1Deductions,
     showSoftwareAttribution,
+    printFormat,
   } = shared;
 
   // Opening YTD (same employer / go-live) folds into current-employer bucket —
@@ -947,6 +955,7 @@ function buildEmployeePayslipPreview(
       logoSrc,
       showAnnualTd1Deductions,
       showSoftwareAttribution,
+      printFormat,
     },
     statutory: {
       ...toPayslipStatutorySnapshot(statutoryBundle),

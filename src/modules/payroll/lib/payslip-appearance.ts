@@ -21,6 +21,9 @@ export const PAYSLIP_WATERMARK_MIME_TYPES = new Set([
 
 export type PayslipWatermarkMode = "default" | "custom" | "none";
 
+/** Standard keeps the current premium spacing. Compact is the half-page density. */
+export type PayslipPrintFormat = "standard" | "compact";
+
 export type PayslipAppearanceSettings = {
   watermarkMode: PayslipWatermarkMode;
   customFileName: string | null;
@@ -39,6 +42,11 @@ export type PayslipAppearanceSettings = {
    * payslip itself.
    */
   showSoftwareAttribution: boolean;
+  /**
+   * Spacing density for the shared payslip. Absent stored values stay
+   * standard so existing organisations keep the current layout.
+   */
+  printFormat: PayslipPrintFormat;
 };
 
 export const DEFAULT_PAYSLIP_APPEARANCE: PayslipAppearanceSettings = {
@@ -49,7 +57,12 @@ export const DEFAULT_PAYSLIP_APPEARANCE: PayslipAppearanceSettings = {
   updatedAt: null,
   displayAnnualTd1Deductions: true,
   showSoftwareAttribution: true,
+  printFormat: "standard",
 };
+
+export function parsePayslipPrintFormat(value: unknown): PayslipPrintFormat {
+  return value === "compact" ? "compact" : "standard";
+}
 
 export function parsePayslipAppearanceSettings(
   value: unknown,
@@ -67,6 +80,7 @@ export function parsePayslipAppearanceSettings(
     typeof row.showSoftwareAttribution === "boolean"
       ? row.showSoftwareAttribution
       : true;
+  const printFormat = parsePayslipPrintFormat(row.printFormat);
   const mode = row.watermarkMode;
   const watermarkMode: PayslipWatermarkMode =
     mode === "custom" || mode === "none" || mode === "default"
@@ -102,6 +116,7 @@ export function parsePayslipAppearanceSettings(
       updatedAt,
       displayAnnualTd1Deductions,
       showSoftwareAttribution,
+      printFormat,
     };
   }
 
@@ -113,6 +128,7 @@ export function parsePayslipAppearanceSettings(
     updatedAt,
     displayAnnualTd1Deductions,
     showSoftwareAttribution,
+    printFormat,
   };
 }
 

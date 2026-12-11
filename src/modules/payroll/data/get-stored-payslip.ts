@@ -140,6 +140,7 @@ function payslipMetaForDisplay(
     logoSrc: string | null;
     showAnnualTd1Deductions: boolean;
     showSoftwareAttribution: boolean;
+    printFormat: "standard" | "compact";
   },
 ): PayslipDocumentMeta {
   return {
@@ -148,6 +149,7 @@ function payslipMetaForDisplay(
     logoSrc: input.logoSrc,
     showAnnualTd1Deductions: input.showAnnualTd1Deductions,
     showSoftwareAttribution: input.showSoftwareAttribution,
+    printFormat: input.printFormat,
     legalName: input.legalName,
     shortName: input.shortName,
     organizationCode: input.organizationCode,
@@ -256,6 +258,7 @@ export async function getStoredPayslip(
       logoSrc: presentation.logoSrc,
       showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
       showSoftwareAttribution: presentation.showSoftwareAttribution,
+      printFormat: presentation.printFormat,
     }),
     ytd,
     ytdBreakdown,
@@ -371,6 +374,7 @@ export async function getPayRunBatchPrint(
           logoSrc: presentation.logoSrc,
           showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
           showSoftwareAttribution: presentation.showSoftwareAttribution,
+          printFormat: presentation.printFormat,
         }),
         ytd: ytdByPayslipId.get(slip.id) ?? null,
         ytdBreakdown: breakdownByPayslipId.get(slip.id) ?? null,
@@ -587,6 +591,7 @@ export async function getMostRecentPostedPayslip(
       logoSrc: presentation.logoSrc,
       showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
       showSoftwareAttribution: presentation.showSoftwareAttribution,
+      printFormat: presentation.printFormat,
     }),
     ytd,
     ytdBreakdown,

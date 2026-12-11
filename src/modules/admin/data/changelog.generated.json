@@ -1,5 +1,110 @@
 [
   {
+    "version": "v0.94.16",
+    "title": "Compact half-page payslip",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Settings → Payslip appearance (`/payroll/settings/payslip-appearance`) now has **Payslip print format**, next to the EdgeConnect attribution and TD1 disclosure toggles.",
+                "children": []
+              },
+              {
+                "text": "**Standard — current spacing** is the default. It is the same premium layout already in production. Organisations with no stored choice keep that layout.",
+                "children": []
+              },
+              {
+                "text": "**Compact — half-page spacing** uses the same slip: same sections, labels, order, colours, watermark, and figures. Only vertical spacing and type size change, so an ordinary slip and the EdgeConnect credit under it fit in about half an A4 page. The credit stays outside the border.",
+                "children": []
+              },
+              {
+                "text": "The choice is for the organisation. It applies to the on-screen payslip, print, PDF, batch print, and self-service. There is one payslip document; compact is a density on that document.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
+    "version": "v0.94.15",
+    "title": "One settings menu",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Settings"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The settings list appears once, in the panel beside the rail. The second copy that sat inside the page is gone.",
+                "children": []
+              },
+              {
+                "text": "The current page still highlights in that panel.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
+    "version": "v0.94.14",
+    "title": "Settings stay in one list",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Settings"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every settings page now keeps a Settings list beside it, grouped the way the catalog already is: organisation, workflows, registry, people, leave, payroll, banking, notifications, access, system, and what's new.",
+                "children": []
+              },
+              {
+                "text": "The list only shows pages you are allowed to open. The current page stays highlighted, including child pages such as a leave type or a NIS class.",
+                "children": []
+              },
+              {
+                "text": "Page addresses are unchanged. Existing links, bookmarks, and the Settings cards still work.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": true
+  },
+  {
     "version": "v0.94.13",
     "title": "Payslip watermark a little easier to see",
     "sections": [

@@ -1279,6 +1279,103 @@ html:has([data-print-document]) body {
   color: #737373;
 }
 
+/*
+ * Compact density. Same slip, colours, and figures as standard. Only
+ * vertical spacing and type size change, so an ordinary slip plus the
+ * credit under it stays inside about half an A4 sheet (148 mm) after the
+ * 12 mm top margin. Type stays at or above the standard small labels
+ * (7.5 pt). Net pay drops one step (16 pt → 14 pt) and stays the largest
+ * figure. The watermark opacity is unchanged; it scales with the shorter
+ * body. A long deduction list grows the slip instead of dropping lines.
+ */
+[data-payslip-density="compact"] [data-payslip-band="header"] {
+  padding-top: 1.4mm;
+  padding-bottom: 1.4mm;
+}
+
+[data-payslip-density="compact"] [data-payslip-logo] {
+  max-height: 7.5mm;
+  margin-bottom: 0;
+}
+
+[data-payslip-density="compact"] [data-payslip-band="employee"],
+[data-payslip-density="compact"] [data-payslip-deductions],
+[data-payslip-density="compact"] .payslip-net-block {
+  padding-top: 1.1mm;
+  padding-bottom: 1.1mm;
+}
+
+[data-payslip-density="compact"] [data-payslip-band="reference"],
+[data-payslip-density="compact"] [data-payslip-ytd] {
+  padding-top: 0.7mm;
+  padding-bottom: 0.7mm;
+}
+
+[data-payslip-density="compact"] .payslip-earnings {
+  padding: 1.5mm 4mm;
+}
+
+[data-payslip-density="compact"] .payslip-earnings-row,
+[data-payslip-density="compact"] .payslip-earnings-follow {
+  margin-top: 1mm;
+}
+
+[data-payslip-density="compact"] [data-payslip-deductions] .mt-2,
+[data-payslip-density="compact"] .payslip-total-row {
+  margin-top: 1mm;
+}
+
+[data-payslip-density="compact"] [data-payslip-deductions] .mt-1,
+[data-payslip-density="compact"] [data-payslip-document] .mt-0\.5,
+[data-payslip-density="compact"] [data-payslip-document] .mt-px {
+  margin-top: 0.3mm;
+}
+
+[data-payslip-density="compact"] .payslip-total-row {
+  padding-top: 0.5mm;
+}
+
+[data-payslip-density="compact"] [data-payslip-line] {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+[data-payslip-density="compact"] [data-payslip-document] .leading-snug {
+  line-height: 1.2;
+}
+
+[data-payslip-density="compact"] .text-\[12pt\] {
+  font-size: 11pt;
+}
+
+[data-payslip-density="compact"] .text-\[10\.5pt\] {
+  font-size: 9.5pt;
+}
+
+[data-payslip-density="compact"] .text-\[13pt\] {
+  font-size: 12pt;
+}
+
+[data-payslip-density="compact"] .text-\[16pt\] {
+  font-size: 14pt;
+}
+
+[data-payslip-density="compact"] .text-\[8\.5pt\] {
+  font-size: 8pt;
+}
+
+[data-payslip-density="compact"] .payslip-total-label {
+  font-size: 9.5pt;
+}
+
+[data-payslip-density="compact"] .payslip-total-amount {
+  font-size: 10pt;
+}
+
+[data-payslip-density="compact"] [data-payslip-attribution] {
+  margin-top: 3.5mm;
+}
+
 @media print {
   .payslip-print-letter,
   .payslip-print-batch-letter {

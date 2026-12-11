@@ -28,7 +28,7 @@ export default async function PayslipAppearanceSettingsPage() {
   return (
     <SettingsSectionChrome
         title="Payslip appearance"
-        description="Background watermark shown on employee payslips. Upload a custom mark, restore the default, or turn it off."
+        description="Watermark, print format, and the lines shown on employee payslips. The print format is for this organisation."
     >
       <PayslipAppearanceForm
         settings={data.settings}

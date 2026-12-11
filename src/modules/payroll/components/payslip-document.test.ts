@@ -730,4 +730,107 @@ describe("payslip document layout", () => {
       html.indexOf("</article>"),
     );
   });
+
+  it("uses one slip for standard and compact, and only the density changes", () => {
+    const preview = assembled([
+      {
+        label: "Salary",
+        amount: 18_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+      {
+        label: "Housing allowance",
+        amount: 1_200,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_ALLOWANCE",
+      },
+    ]);
+    const ytd: PayslipYtdTotals = {
+      year: 2026,
+      periodCount: 7,
+      grossPay: preview.grossPay * 7,
+      totalDeductions: preview.totalDeductions * 7,
+      netPay: preview.netPay * 7,
+      paye: 0,
+      nisEmployee: 0,
+      healthSurcharge: 0,
+      taxableEarnings: preview.monthlyTaxableEarnings * 7,
+    };
+    const marked = {
+      ...meta,
+      watermarkSrc: "/branding/payslip-watermark.png",
+    };
+    const standard = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta: marked,
+        ytd,
+        isOfficial: true,
+      }),
+    );
+    const compact = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta: { ...marked, printFormat: "compact" },
+        ytd,
+        isOfficial: true,
+      }),
+    );
+
+    expect(standard).toContain('data-payslip-density="standard"');
+    expect(compact).toContain('data-payslip-density="compact"');
+    expect(official(standard)).toBe(official(compact));
+    assertDisplayedTotals(preview, standard);
+    assertDisplayedTotals(preview, compact);
+
+    const markers = [
+      "data-payslip-earnings",
+      "data-payslip-deductions",
+      "data-payslip-total",
+      "data-payslip-net",
+      "data-payslip-ytd",
+    ];
+    const positions = markers.map((marker) => official(standard).indexOf(marker));
+    expect(positions.every((index) => index >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+
+    const labels = (html: string) =>
+      [...html.matchAll(/data-payslip-line="([^"]*)"/g)].map((match) => match[1]);
+    expect(labels(compact)).toEqual(labels(standard));
+    expect(compact).toContain("opacity-[0.08]");
+    expect(compact).toContain("print:opacity-[0.08]");
+    expect(compact).toContain("Base salary");
+    expect(official(compact)).not.toContain("data-payslip-attribution");
+    expect(compact.indexOf('data-payslip-attribution=""')).toBeGreaterThan(
+      compact.indexOf("</article>"),
+    );
+
+    const source = readFileSync(
+      "src/modules/payroll/components/payslip-document.tsx",
+      "utf8",
+    );
+    expect(source.match(/function LineRows/g)).toHaveLength(1);
+    expect(source.match(/data-payslip-deductions=/g)).toHaveLength(1);
+    expect(source.match(/data-payslip-net=/g)).toHaveLength(1);
+    expect(source.match(/data-payslip-ytd=/g)).toHaveLength(1);
+    expect(source).not.toMatch(/printFormat === "compact" \? \([\s\S]*data-payslip-line/);
+
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/\.payslip-earnings\s*\{[^}]*padding:\s*3\.2mm 4mm/);
+    expect(css).toMatch(
+      /\[data-payslip-density="compact"\] \.payslip-earnings\s*\{[^}]*padding:\s*1\.5mm 4mm/,
+    );
+    expect(css).toMatch(
+      /\[data-payslip-density="compact"\] \[data-payslip-attribution\]\s*\{[^}]*margin-top:\s*3\.5mm/,
+    );
+    const netRule = css.slice(css.indexOf(".text-\\[16pt\\]"));
+    expect(netRule.startsWith(".text-\\[16pt\\]")).toBe(true);
+    expect(netRule.slice(0, 80)).toContain("font-size: 14pt");
+    expect(css).not.toMatch(
+      /\[data-payslip-density="compact"\][^{]*watermark[^{]*\{[^}]*opacity/,
+    );
+  });
 });
