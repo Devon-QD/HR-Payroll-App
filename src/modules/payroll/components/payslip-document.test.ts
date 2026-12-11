@@ -11,6 +11,7 @@ import {
   assemblePayslipPreview,
   payslipDisplayedDeductionTotal,
   payslipDisplayedNetPay,
+  payslipEarningLabelForDisplay,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
 import { TT_PAYE_2026_CONFIG } from "@/src/modules/payroll/lib/statutory-test-values.fixture";
@@ -613,5 +614,119 @@ describe("payslip document layout", () => {
     expect(css).toMatch(/\.payslip-total-row\s*\{[^}]*flex-flow:\s*row nowrap/);
     expect(css).toMatch(/\.payslip-total-label[\s\S]*font-weight:\s*600/);
     expect(css).toMatch(/\.payslip-total-amount\s*\{[^}]*font-weight:\s*600/);
+  });
+
+  it("shows Base salary without a trailing dash, and position with unit under the name", () => {
+    expect(payslipEarningLabelForDisplay("Base salary")).toBe("Base salary");
+    expect(payslipEarningLabelForDisplay("Base salary —")).toBe("Base salary");
+    expect(payslipEarningLabelForDisplay("Base salary –")).toBe("Base salary");
+    expect(payslipEarningLabelForDisplay("Base salary -")).toBe("Base salary");
+    expect(payslipEarningLabelForDisplay("Salary —")).toBe("Base salary");
+    expect(payslipEarningLabelForDisplay("Basic pay —")).toBe("Base salary");
+    expect(payslipEarningLabelForDisplay("Base salary — Manager")).toBe("Base salary");
+    expect(payslipEarningLabelForDisplay("Travelling")).toBe("Travelling");
+    expect(payslipEarningLabelForDisplay("Telephone")).toBe("Telephone");
+    expect(payslipEarningLabelForDisplay("Travelling —")).toBe("Travelling");
+    expect(payslipEarningLabelForDisplay("Acting — North")).toBe("Acting — North");
+
+    const preview = assembled([
+      {
+        label: "Base salary —",
+        amount: 20_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+      {
+        label: "Travelling",
+        amount: 1_500,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_ALLOWANCE",
+      },
+      {
+        label: "Telephone —",
+        amount: 300,
+        frequency: "Monthly",
+        isTaxable: false,
+        source: "CONTRACT_ALLOWANCE",
+      },
+    ]);
+    const html = slip(
+      createElement(PayslipDocument, { payslip: preview, meta, isOfficial: true }),
+    );
+    const earnings = html.slice(
+      html.indexOf('data-payslip-earnings=""'),
+      html.indexOf('data-payslip-deductions="'),
+    );
+    expect(earnings).toContain("Base salary");
+    expect(earnings).toContain("Travelling");
+    expect(earnings).toContain("Telephone");
+    expect(earnings).not.toMatch(/Base salary\s*[—–-]/);
+    expect(earnings).not.toMatch(/Travelling\s*[—–-]/);
+    expect(earnings).not.toMatch(/Telephone\s*[—–-]/);
+    expect(earnings).not.toContain("Manager");
+    expect(earnings).toContain("payslip-earnings-row");
+    expect(earnings).toContain("tabular-nums");
+    expect(earnings).toContain("Gross earnings");
+    expect(html).toContain(preview.employee.displayName);
+    expect(html).toContain(
+      "Senior Community Housing Officer, Northern District · Housing",
+    );
+    const role = html.slice(
+      html.indexOf('data-payslip-role=""'),
+      html.indexOf("</p>", html.indexOf('data-payslip-role=""')),
+    );
+    expect(role).toContain("break-words");
+    expect(role).not.toMatch(/truncate|line-clamp|whitespace-nowrap/);
+
+    const positionOnly = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta: { ...meta, departmentName: "  " },
+        isOfficial: true,
+      }),
+    );
+    const positionRole = positionOnly.slice(
+      positionOnly.indexOf('data-payslip-role=""'),
+      positionOnly.indexOf("</p>", positionOnly.indexOf('data-payslip-role=""')),
+    );
+    expect(positionRole).toContain("Senior Community Housing Officer, Northern District");
+    expect(positionRole).not.toContain("·");
+
+    const unitOnly = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta: { ...meta, jobTitle: null },
+        isOfficial: true,
+      }),
+    );
+    const unitRole = unitOnly.slice(
+      unitOnly.indexOf('data-payslip-role=""'),
+      unitOnly.indexOf("</p>", unitOnly.indexOf('data-payslip-role=""')),
+    );
+    expect(unitRole).toMatch(/>Housing\s*$/);
+    expect(unitRole).not.toContain("·");
+
+    const neither = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta: { ...meta, jobTitle: null, departmentName: null },
+        isOfficial: true,
+      }),
+    );
+    expect(neither).not.toContain("data-payslip-role");
+    expect(neither).toContain(preview.employee.displayName);
+
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/\.payslip-earnings\s*\{[^}]*padding:\s*3\.2mm 4mm/);
+    expect(css).toMatch(/\.payslip-earnings-row\s*\{[^}]*column-gap:\s*5mm/);
+    expect(css).toMatch(/\.payslip-earnings-row\s*\{[^}]*display:\s*grid/);
+    expect(css).toMatch(/\[data-payslip-attribution\]\s*\{[^}]*margin-top:\s*5mm/);
+    expect(css).toMatch(/\[data-payslip-document\]\s*\{[^}]*border:\s*0\.5pt solid #e5e5e5/);
+    expect(official(html)).not.toContain("data-payslip-attribution");
+    expect(html.indexOf('data-payslip-attribution=""')).toBeGreaterThan(
+      html.indexOf("</article>"),
+    );
   });
 });

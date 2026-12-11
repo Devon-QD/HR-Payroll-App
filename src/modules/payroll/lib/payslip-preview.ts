@@ -506,6 +506,25 @@ export function payslipDeductionLabelForDisplay(label: string): string {
   return bankName || label;
 }
 
+const BASE_PAY_EARNING_LABEL =
+  /^(?:base salary|basic salary|basic pay|base pay|salary)(?:\s*[—–-]\s*.*)?$/i;
+
+/**
+ * Earnings-summary label. Display only; stored snapshot labels stay as saved.
+ * Base or basic pay renders as "Base salary", including a dangling dash or a
+ * job-title suffix after one ("Base salary —", "Salary —", "Base salary — Manager").
+ * Other lines keep their names. A dash with nothing after it is removed
+ * ("Travelling —" → "Travelling"). A real suffix on those lines stays.
+ */
+export function payslipEarningLabelForDisplay(label: string): string {
+  const trimmed = label.trim().replace(/\s+/g, " ");
+  if (BASE_PAY_EARNING_LABEL.test(trimmed)) {
+    return "Base salary";
+  }
+  const withoutDangling = trimmed.replace(/(?:\s*[—–-]\s*)+$/u, "").trim();
+  return withoutDangling || trimmed;
+}
+
 /** Registered name shown for Tobago Urban & Rural Housing Corporation (TURHC). */
 export const TURHC_REGISTERED_NAME =
   "Tobago Urban & Rural Housing Corporation Limited";

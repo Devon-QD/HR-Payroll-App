@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.94.11",
+    "title": "Payslip name, earnings label, and credit",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Basic pay in the earnings summary reads **Base salary**. A stored label of \"Base salary\", \"Base salary —\", \"Salary —\", or the same name with a job title after the dash no longer shows a trailing dash. Travelling, telephone, and other earnings keep their names; only a dash with nothing after it is removed.",
+                "children": []
+              },
+              {
+                "text": "Under the employee name, the payslip shows position and unit (the job title and the department already stored on the slip). If one is missing, the other is shown. Long values wrap.",
+                "children": []
+              },
+              {
+                "text": "Earnings summary has even padding above and below, and equal space between each component and gross. Amounts stay tabular. Gross stays on the right. More than four components still use the itemised list. Type sizes are unchanged.",
+                "children": []
+              },
+              {
+                "text": "The EdgeConnect credit sits below the payslip, outside the bordered document, with 5 mm of clear space and no shared border or background.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.10",
     "title": "Payslip year-to-date row",
     "sections": [

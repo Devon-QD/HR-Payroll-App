@@ -1115,10 +1115,55 @@ html:has([data-print-document]) body {
 }
 
 @media screen {
-  .payslip-print-page .payslip-sheet {
+  /* The bordered card is the payslip article. A sheet that also holds the
+     software credit must not paint a box around that credit. */
+  .payslip-print-page .payslip-sheet:not(:has([data-payslip-document])) {
     border: 0.5pt solid #e5e5e5;
     background: #fff;
   }
+
+  .payslip-print-page [data-payslip-document] {
+    border: 0.5pt solid #e5e5e5;
+    background: #fff;
+    box-shadow: none;
+  }
+}
+
+/* Credit sits under the slip: 5 mm of clear space, no shared frame. */
+[data-payslip-attribution] {
+  margin-top: 5mm;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/*
+ * Earnings summary: a little air above and below, equal columns, tabular
+ * amounts. Type sizes stay on the elements; this only spaces them.
+ */
+.payslip-earnings {
+  border-bottom: 0.5pt solid #e5e5e5;
+  background: rgba(23, 23, 23, 0.02);
+  padding: 3.2mm 4mm;
+}
+
+.payslip-earnings-row {
+  display: grid;
+  align-items: end;
+  column-gap: 5mm;
+  margin-top: 2.6mm;
+}
+
+.payslip-earnings-row > * {
+  min-width: 0;
+}
+
+.payslip-earnings-follow {
+  margin-top: 2.6mm;
+}
+
+.payslip-earnings-gross {
+  text-align: right;
 }
 
 .payslip-net-block {

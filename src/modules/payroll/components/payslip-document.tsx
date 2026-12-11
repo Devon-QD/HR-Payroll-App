@@ -9,6 +9,7 @@ import {
   payslipDeductionsForDisplay,
   payslipDisplayedDeductionTotal,
   payslipDisplayedNetPay,
+  payslipEarningLabelForDisplay,
   payslipEmployerNameForDisplay,
   payslipFrequencyLabel,
   payslipLineSecondaryForDisplay,
@@ -135,9 +136,14 @@ function EarningsSummary({
   taxableEarnings: number;
   showTaxable: boolean;
 }) {
-  const horizontal = lines.length > 0 && lines.length <= HORIZONTAL_EARNINGS_LIMIT;
+  const displayLines = lines.map((line) => ({
+    ...line,
+    label: payslipEarningLabelForDisplay(line.label),
+  }));
+  const horizontal =
+    displayLines.length > 0 && displayLines.length <= HORIZONTAL_EARNINGS_LIMIT;
   const gross = (
-    <div className={horizontal ? "ml-auto min-w-[8.5rem] text-right" : "pt-1 text-right"}>
+    <div className={horizontal ? "payslip-earnings-gross min-w-0" : "pt-1 text-right"}>
       <p className="text-[8pt] text-neutral-500">Gross earnings</p>
       <p data-payslip-gross={grossPay}>
         <Amount
@@ -163,23 +169,26 @@ function EarningsSummary({
   );
 
   return (
-    <section
-      className="relative z-10 border-b-[0.5pt] border-neutral-200 bg-transparent px-4 py-2"
-      data-payslip-earnings=""
-    >
+    <section className="payslip-earnings relative z-10" data-payslip-earnings="">
       <SectionHeading>Earnings summary · {currency}</SectionHeading>
-      {lines.length === 0 ? (
-        <div className="mt-1">{gross}</div>
+      {displayLines.length === 0 ? (
+        <div className="payslip-earnings-follow">{gross}</div>
       ) : horizontal ? (
-        <div className="mt-1.5 flex flex-wrap items-end gap-x-5 gap-y-2">
-          {lines.map((line, index) => (
-            <div key={`${line.label}-${index}`} className="min-w-0 max-w-full">
+        <div
+          className="payslip-earnings-row"
+          style={{
+            gridTemplateColumns: `repeat(${displayLines.length + 1}, minmax(0, 1fr))`,
+          }}
+        >
+          {displayLines.map((line, index) => (
+            <div key={`${line.label}-${index}`} className="min-w-0">
               <p className="break-words text-[7.5pt] leading-snug text-neutral-500">
                 {line.label}
               </p>
               <Amount
                 amount={line.amount}
                 currency={currency}
+                align="start"
                 className="text-[10.5pt] font-medium text-neutral-900"
               />
             </div>
@@ -187,8 +196,8 @@ function EarningsSummary({
           {gross}
         </div>
       ) : (
-        <div className="mt-1">
-          <LineRows lines={lines} currency={currency} showAnnualTd1={false} />
+        <div className="payslip-earnings-follow">
+          <LineRows lines={displayLines} currency={currency} showAnnualTd1={false} />
           {gross}
         </div>
       )}
@@ -299,6 +308,8 @@ export function PayslipDocument({
 }) {
   const { currency } = payslip;
   const position = meta.jobTitle?.trim() || "";
+  const unit = meta.departmentName?.trim() || "";
+  const roleLine = [position, unit].filter(Boolean).join(" · ");
   const deductionGroups = payslipDeductionsForDisplay(payslip.deductions);
   const employeeDeductionTotal = payslipDisplayedDeductionTotal(payslip.deductions);
   const displayedNetPay = payslipDisplayedNetPay({
@@ -422,9 +433,12 @@ export function PayslipDocument({
               <p className="break-words text-[12pt] font-semibold leading-snug">
                 {payslip.employee.displayName}
               </p>
-              {position ? (
-                <p className="mt-0.5 break-words text-[8.5pt] leading-snug text-neutral-500">
-                  {position}
+              {roleLine ? (
+                <p
+                  data-payslip-role=""
+                  className="mt-0.5 break-words text-[8.5pt] leading-snug text-neutral-500"
+                >
+                  {roleLine}
                 </p>
               ) : null}
             </div>
