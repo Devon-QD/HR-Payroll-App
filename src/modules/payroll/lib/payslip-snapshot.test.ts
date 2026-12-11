@@ -90,6 +90,23 @@ describe("pay-period", () => {
 });
 
 describe("payslip-snapshot", () => {
+  it("does not freeze display-only header facts onto the snapshot", () => {
+    const snapshot = buildPayslipSnapshot(samplePayslip, {
+      ...sampleMeta,
+      legalName: "Tobago Urban & Rural Housing Corporation Limited",
+      shortName: "TURHC",
+      organizationCode: "TURHC",
+      payPeriodStart: "2026-12-01",
+      payPeriodEnd: "2026-12-31",
+      paymentDate: "2026-12-31",
+      payslipReference: "PS-1",
+    });
+
+    expect(snapshot.meta).toEqual(sampleMeta);
+    expect(snapshot.payslip.netPay).toBe(9_500);
+    expect(snapshot.payslip.deductions).toEqual(samplePayslip.deductions);
+  });
+
   it("round-trips a frozen snapshot without recalculation", () => {
     const snapshot = buildPayslipSnapshot(samplePayslip, sampleMeta);
     const parsed = parsePayslipSnapshot(snapshot);

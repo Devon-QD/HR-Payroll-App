@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.94.5",
+    "title": "Payslip deductions and salary allocation",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip deductions and salary allocation"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The employer header shows Tobago Urban & Rural Housing Corporation Limited. The TURHC watermark is unchanged.",
+                "children": []
+              },
+              {
+                "text": "The header shows the pay period and the payment date taken from the ACH batch. A payslip number is shown only when one is already stored.",
+                "children": []
+              },
+              {
+                "text": "Deductions are grouped under Statutory and Voluntary / other authorised. Total deductions is those lines only.",
+                "children": []
+              },
+              {
+                "text": "Bank transfers are listed under Salary allocation, with the bank name and account ending. They are not deductions, and they do not reduce the net pay shown.",
+                "children": []
+              },
+              {
+                "text": "Net pay stays on one row: the label on the left, the amount large on the right.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.4",
     "title": "Payslip bank and net pay layout",
     "sections": [

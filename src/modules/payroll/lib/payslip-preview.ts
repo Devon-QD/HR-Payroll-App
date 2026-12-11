@@ -464,27 +464,277 @@ export function payslipDeductionLabelForDisplay(label: string): string {
   return bankName || label;
 }
 
-export type PayslipNetPayBank = {
-  bankName: string;
-  accountNumberMasked: string | null;
+/** Registered name shown for Tobago Urban & Rural Housing Corporation (TURHC). */
+export const TURHC_REGISTERED_NAME =
+  "Tobago Urban & Rural Housing Corporation Limited";
+
+function isTurhcOrganizationHint(value: string | null | undefined): boolean {
+  const normalized = value?.trim().toLowerCase().replace(/\s+/g, " ") ?? "";
+  if (!normalized) {
+    return false;
+  }
+  if (normalized === "turhc") {
+    return true;
+  }
+  return (
+    normalized.includes("tobago urban") &&
+    normalized.includes("rural housing")
+  );
+}
+
+/**
+ * Header employer name. Uses the organisation legal name when it is already
+ * the TURHC registered name; otherwise shows that registered name for TURHC.
+ * Other organisations keep the name already on the slip.
+ */
+export function payslipEmployerNameForDisplay(input: {
+  organizationName: string;
+  legalName?: string | null;
+  shortName?: string | null;
+  organizationCode?: string | null;
+}): string {
+  const legal = input.legalName?.trim() ?? "";
+  if (legal === TURHC_REGISTERED_NAME) {
+    return legal;
+  }
+  const turhc = [
+    input.organizationName,
+    input.shortName,
+    input.organizationCode,
+    legal,
+  ].some((value) => isTurhcOrganizationHint(value));
+  if (turhc) {
+    return TURHC_REGISTERED_NAME;
+  }
+  return input.organizationName.trim() || legal || "Organization";
+}
+
+/** Employee statutory lines. Matched on the stored label, before display rename. */
+export function isPayslipStatutoryDeductionLabel(label: string): boolean {
+  const normalized = label.trim().toLowerCase();
+  return (
+    normalized === "nis (employee)" ||
+    normalized === "paye" ||
+    normalized === "paye (income tax)" ||
+    normalized === "health surcharge"
+  );
+}
+
+/** Bank-transfer split stored as a deduction label. Not a manual payment. */
+export function isPayslipBankTransferDeductionLabel(label: string): boolean {
+  return /^Bank transfer\s+[—–-]\s+/i.test(label.trim());
+}
+
+export type PayslipDeductionDisplayGroups = {
+  statutory: PayslipLineItem[];
+  voluntary: PayslipLineItem[];
 };
 
-/** Bank that receives net pay (primary remainder), when one is allocated. */
-export function payslipNetPayBank(
-  lines: PayslipBankLine[] | null | undefined,
-): PayslipNetPayBank | null {
-  const remainder = (lines ?? []).find(
-    (line) => line.kind === "REMAINDER" && line.amount > 0,
+/**
+ * Deductions for the payslip document.
+ * Bank-transfer lines are salary allocation, not deductions, so they are omitted.
+ * Labels are display names; stored snapshot labels are unchanged.
+ */
+export function payslipDeductionsForDisplay(
+  lines: PayslipLineItem[],
+): PayslipDeductionDisplayGroups {
+  const statutory: PayslipLineItem[] = [];
+  const voluntary: PayslipLineItem[] = [];
+  for (const line of lines) {
+    if (isPayslipBankTransferDeductionLabel(line.label)) {
+      continue;
+    }
+    const display = {
+      ...line,
+      label: payslipDeductionLabelForDisplay(line.label),
+    };
+    if (isPayslipStatutoryDeductionLabel(line.label)) {
+      statutory.push(display);
+    } else {
+      voluntary.push(display);
+    }
+  }
+  return { statutory, voluntary };
+}
+
+/** Statutory + voluntary/manual amounts. Bank-transfer splits are excluded. */
+export function payslipDisplayedDeductionTotal(lines: PayslipLineItem[]): number {
+  const { statutory, voluntary } = payslipDeductionsForDisplay(lines);
+  return sumMoney(
+    ...statutory.map((line) => line.amount),
+    ...voluntary.map((line) => line.amount),
   );
-  const bankName = remainder?.bankName.trim();
-  if (!bankName) {
+}
+
+/**
+ * Net shown on the document: gross minus statutory and voluntary/manual
+ * deductions. A bank-transfer split does not reduce this figure.
+ */
+export function payslipDisplayedNetPay(input: {
+  grossPay: number;
+  deductions: PayslipLineItem[];
+}): number {
+  return fromCents(
+    subCents(
+      toCents(input.grossPay),
+      toCents(payslipDisplayedDeductionTotal(input.deductions)),
+    ),
+  );
+}
+
+export type PayslipSalaryAllocationLine = {
+  bankName: string;
+  /** Stored mask only. Empty when the distribution line has none. */
+  accountNumberMasked: string | null;
+  amount: number;
+};
+
+/**
+ * Bank splits of pay, including the remainder account.
+ * Manual (outside-ACH) destinations stay in voluntary deductions.
+ */
+export function payslipSalaryAllocationLines(
+  lines: PayslipBankLine[] | null | undefined,
+): PayslipSalaryAllocationLine[] {
+  const allocation: PayslipSalaryAllocationLine[] = [];
+  for (const line of lines ?? []) {
+    if (line.settlementMethod === "MANUAL" || line.amount <= 0) {
+      continue;
+    }
+    const bankName = line.bankName.trim();
+    if (!bankName) {
+      continue;
+    }
+    const masked = line.accountNumberMasked.trim();
+    allocation.push({
+      bankName,
+      accountNumberMasked: masked || null,
+      amount: line.amount,
+    });
+  }
+  return allocation;
+}
+
+const PAYSLIP_HEADER_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+function payslipHeaderDateParts(
+  value: string | null | undefined,
+): { year: number; month: number; day: number } | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value?.trim() ?? "");
+  if (!match) {
     return null;
   }
-  const masked = remainder?.accountNumberMasked.trim() ?? "";
-  return {
-    bankName,
-    accountNumberMasked: masked || null,
-  };
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return null;
+  }
+  return { year, month, day };
+}
+
+/** Compact header date, e.g. `01 Dec 2026`. Null when the value is absent. */
+export function formatPayslipHeaderDate(
+  value: string | null | undefined,
+): string | null {
+  const parts = payslipHeaderDateParts(value);
+  if (!parts) {
+    return null;
+  }
+  const day = String(parts.day).padStart(2, "0");
+  return `${day} ${PAYSLIP_HEADER_MONTHS[parts.month - 1]} ${parts.year}`;
+}
+
+/**
+ * Pay period for the header. Uses stored start and end when both are present.
+ * Otherwise a monthly slip uses the calendar month of its period date.
+ */
+export function payslipPayPeriodLabel(input: {
+  periodStart?: string | null;
+  periodEnd?: string | null;
+  asOf?: string | null;
+  payFrequency?: string | null;
+}): string | null {
+  const start = formatPayslipHeaderDate(input.periodStart);
+  const end = formatPayslipHeaderDate(input.periodEnd);
+  if (start && end) {
+    return `${start} – ${end}`;
+  }
+
+  const frequency = input.payFrequency?.trim().toLowerCase() ?? "";
+  if (frequency !== "monthly") {
+    return null;
+  }
+  const asOf = payslipHeaderDateParts(input.asOf);
+  if (!asOf) {
+    return null;
+  }
+  const lastDay = new Date(Date.UTC(asOf.year, asOf.month, 0)).getUTCDate();
+  const monthStart = formatPayslipHeaderDate(
+    `${asOf.year}-${String(asOf.month).padStart(2, "0")}-01`,
+  );
+  const monthEnd = formatPayslipHeaderDate(
+    `${asOf.year}-${String(asOf.month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`,
+  );
+  if (!monthStart || !monthEnd) {
+    return null;
+  }
+  return `${monthStart} – ${monthEnd}`;
+}
+
+function snapshotRecord(value: unknown): Record<string, unknown> | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
+  }
+  return value as Record<string, unknown>;
+}
+
+function snapshotText(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed || null;
+}
+
+/**
+ * Payslip number already stored on the snapshot. Does not invent one.
+ */
+export function payslipReferenceFromSnapshot(snapshot: unknown): string | null {
+  const root = snapshotRecord(snapshot);
+  if (!root) {
+    return null;
+  }
+  const meta = snapshotRecord(root.meta);
+  const payslip = snapshotRecord(root.payslip);
+  const candidates = [
+    meta?.payslipNumber,
+    meta?.payslipReference,
+    payslip?.payslipNumber,
+    payslip?.referenceNumber,
+    root.payslipNumber,
+    root.referenceNumber,
+  ];
+  for (const candidate of candidates) {
+    const text = snapshotText(candidate);
+    if (text) {
+      return text;
+    }
+  }
+  return null;
 }
 
 function getTrinidadMonthParts(referenceDate: Date): {

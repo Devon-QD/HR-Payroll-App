@@ -17,6 +17,7 @@ import { PAYSLIP_PAGE_STYLE } from "@/src/modules/payroll/lib/payslip-print-page
 import { PAYSLIP_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
 import {
   isPayslipMetaAllowanceLine,
+  payslipSalaryAllocationLines,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
 import type {
@@ -49,6 +50,8 @@ function printUnitsForDocument(doc: PayslipBatchPrintDocument): number {
   return estimatePayslipPrintUnits({
     extraEarningLines,
     deductionLines,
+    allocationLines: payslipSalaryAllocationLines(doc.payslip.bankDistribution)
+      .length,
     hasYtd: doc.ytd != null,
   });
 }

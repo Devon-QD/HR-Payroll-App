@@ -29,10 +29,14 @@ export function estimatePayslipPrintUnits(input: {
   extraEarningLines: number;
   /** Employee deduction rows (NIS / PAYE / Health / other; not bank transfers). */
   deductionLines: number;
+  /** Bank splits listed under salary allocation. */
+  allocationLines?: number;
   hasYtd: boolean;
 }): number {
   const lines =
-    Math.max(0, input.extraEarningLines) + Math.max(0, input.deductionLines);
+    Math.max(0, input.extraEarningLines) +
+    Math.max(0, input.deductionLines) +
+    Math.max(0, input.allocationLines ?? 0);
   return (
     PRINT_CHROME_UNITS +
     PRINT_LINE_UNITS * lines +

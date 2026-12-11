@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   getPayslipYtdBreakdown,
@@ -12,7 +13,10 @@ import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employe
 import { getSessionPayslipWatermarkSrc } from "@/src/modules/payroll/data/get-payslip-appearance";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { isPayslipIncludedInRun } from "@/src/modules/payroll/lib/pay-run-membership";
-import type { PayslipPreview } from "@/src/modules/payroll/lib/payslip-preview";
+import {
+  payslipReferenceFromSnapshot,
+  type PayslipPreview,
+} from "@/src/modules/payroll/lib/payslip-preview";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 import type {
   PayslipYtdBreakdown,
@@ -60,6 +64,94 @@ export type PayRunBatchPrintResult = {
   documents: PayRunBatchPrintDocument[];
 };
 
+function isoDateOnly(value: Date | null | undefined): string | null {
+  if (!value) {
+    return null;
+  }
+  const iso = value.toISOString().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : null;
+}
+
+/**
+ * ACH effective payment date for a payslip, when one batch date is stored.
+ * Period end is not used as a stand-in.
+ */
+async function paymentDatesByPayslipId(
+  payslipIds: string[],
+): Promise<Map<string, string>> {
+  const datesByPayslipId = new Map<string, string>();
+  if (payslipIds.length === 0) {
+    return datesByPayslipId;
+  }
+
+  const payments = await prisma.payrollPayment.findMany({
+    where: { payslipId: { in: payslipIds } },
+    select: {
+      payslipId: true,
+      allocations: {
+        select: {
+          batchDetails: {
+            select: {
+              achPaymentBatch: {
+                select: { status: true, effectivePaymentDate: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  for (const payment of payments) {
+    const dates = new Set<string>();
+    for (const allocation of payment.allocations) {
+      for (const detail of allocation.batchDetails) {
+        if (detail.achPaymentBatch.status === "CANCELLED") {
+          continue;
+        }
+        const iso = isoDateOnly(detail.achPaymentBatch.effectivePaymentDate);
+        if (iso) {
+          dates.add(iso);
+        }
+      }
+    }
+    if (dates.size === 1) {
+      const [paymentDate] = dates;
+      if (paymentDate) {
+        datesByPayslipId.set(payment.payslipId, paymentDate);
+      }
+    }
+  }
+
+  return datesByPayslipId;
+}
+
+function payslipMetaForDisplay(
+  meta: PayslipDocumentMeta,
+  input: {
+    legalName: string | null;
+    shortName: string | null;
+    organizationCode: string | null;
+    payPeriodStart: string | null;
+    payPeriodEnd: string | null;
+    paymentDate: string | null;
+    payslipReference: string | null;
+    watermarkSrc: string | null;
+  },
+): PayslipDocumentMeta {
+  return {
+    ...meta,
+    watermarkSrc: input.watermarkSrc,
+    legalName: input.legalName,
+    shortName: input.shortName,
+    organizationCode: input.organizationCode,
+    payPeriodStart: input.payPeriodStart,
+    payPeriodEnd: input.payPeriodEnd,
+    paymentDate: input.paymentDate,
+    payslipReference: input.payslipReference,
+  };
+}
+
 export async function getStoredPayslip(
   payslipId: string,
 ): Promise<StoredPayslipResult | null> {
@@ -87,6 +179,7 @@ export async function getStoredPayslip(
           name: true,
           periodKey: true,
           year: true,
+          periodStart: true,
           periodEnd: true,
         },
       },
@@ -124,13 +217,16 @@ export async function getStoredPayslip(
         current,
       });
   const ytdBreakdown = await getPayslipYtdBreakdown(row.employeeId, ytd);
-  const [projectedTaxYearPosition, watermarkSrc] = await Promise.all([
-    getApprovedProjectedTaxYearPosition(
-      row.employeeId,
-      row.payrollPeriod.year,
-    ),
-    getSessionPayslipWatermarkSrc(),
-  ]);
+  const [projectedTaxYearPosition, watermarkSrc, organization, paymentDates] =
+    await Promise.all([
+      getApprovedProjectedTaxYearPosition(
+        row.employeeId,
+        row.payrollPeriod.year,
+      ),
+      getSessionPayslipWatermarkSrc(),
+      getOrganizationProfile(),
+      paymentDatesByPayslipId([row.id]),
+    ]);
 
   return {
     id: row.id,
@@ -142,7 +238,16 @@ export async function getStoredPayslip(
     isPosted,
     isReleased,
     payslip: snapshot.payslip,
-    meta: { ...snapshot.meta, watermarkSrc },
+    meta: payslipMetaForDisplay(snapshot.meta, {
+      legalName: organization?.legalName ?? null,
+      shortName: organization?.shortName ?? null,
+      organizationCode: organization?.code ?? null,
+      payPeriodStart: isoDateOnly(row.payrollPeriod.periodStart),
+      payPeriodEnd: isoDateOnly(row.payrollPeriod.periodEnd),
+      paymentDate: paymentDates.get(row.id) ?? null,
+      payslipReference: payslipReferenceFromSnapshot(row.snapshot),
+      watermarkSrc,
+    }),
     ytd,
     ytdBreakdown,
     projectedTaxYearPosition,
@@ -166,6 +271,7 @@ export async function getPayRunBatchPrint(
           name: true,
           periodKey: true,
           year: true,
+          periodStart: true,
           periodEnd: true,
         },
       },
@@ -225,7 +331,11 @@ export async function getPayRunBatchPrint(
       ),
   );
 
-  const watermarkSrc = await getSessionPayslipWatermarkSrc();
+  const [watermarkSrc, organization, paymentDates] = await Promise.all([
+    getSessionPayslipWatermarkSrc(),
+    getOrganizationProfile(),
+    paymentDatesByPayslipId(printable.map((slip) => slip.id)),
+  ]);
   const documents: PayRunBatchPrintDocument[] = await Promise.all(
     printable.map(async (slip) => {
       const snapshot = parsePayslipSnapshot(slip.snapshot)!;
@@ -240,7 +350,16 @@ export async function getPayRunBatchPrint(
         employeeName: slip.employeeName,
         employeeNumber: slip.employeeNumber,
         payslip: snapshot.payslip,
-        meta: { ...snapshot.meta, watermarkSrc },
+        meta: payslipMetaForDisplay(snapshot.meta, {
+          legalName: organization?.legalName ?? null,
+          shortName: organization?.shortName ?? null,
+          organizationCode: organization?.code ?? null,
+          payPeriodStart: isoDateOnly(run.payrollPeriod.periodStart),
+          payPeriodEnd: isoDateOnly(run.payrollPeriod.periodEnd),
+          paymentDate: paymentDates.get(slip.id) ?? null,
+          payslipReference: payslipReferenceFromSnapshot(slip.snapshot),
+          watermarkSrc,
+        }),
         ytd: ytdByPayslipId.get(slip.id) ?? null,
         ytdBreakdown: breakdownByPayslipId.get(slip.id) ?? null,
         projectedTaxYearPosition,
@@ -396,6 +515,7 @@ export async function getMostRecentPostedPayslip(
           name: true,
           periodKey: true,
           year: true,
+          periodStart: true,
           periodEnd: true,
         },
       },
@@ -422,13 +542,16 @@ export async function getMostRecentPostedPayslip(
     current: payslipPreviewToYtdContribution(snapshot.payslip),
   });
   const ytdBreakdown = await getPayslipYtdBreakdown(row.employeeId, ytd);
-  const [projectedTaxYearPosition, watermarkSrc] = await Promise.all([
-    getApprovedProjectedTaxYearPosition(
-      row.employeeId,
-      row.payrollPeriod.year,
-    ),
-    getSessionPayslipWatermarkSrc(),
-  ]);
+  const [projectedTaxYearPosition, watermarkSrc, organization, paymentDates] =
+    await Promise.all([
+      getApprovedProjectedTaxYearPosition(
+        row.employeeId,
+        row.payrollPeriod.year,
+      ),
+      getSessionPayslipWatermarkSrc(),
+      getOrganizationProfile(),
+      paymentDatesByPayslipId([row.id]),
+    ]);
 
   return {
     id: row.id,
@@ -440,7 +563,16 @@ export async function getMostRecentPostedPayslip(
     isPosted: true,
     isReleased: true,
     payslip: snapshot.payslip,
-    meta: { ...snapshot.meta, watermarkSrc },
+    meta: payslipMetaForDisplay(snapshot.meta, {
+      legalName: organization?.legalName ?? null,
+      shortName: organization?.shortName ?? null,
+      organizationCode: organization?.code ?? null,
+      payPeriodStart: isoDateOnly(row.payrollPeriod.periodStart),
+      payPeriodEnd: isoDateOnly(row.payrollPeriod.periodEnd),
+      paymentDate: paymentDates.get(row.id) ?? null,
+      payslipReference: payslipReferenceFromSnapshot(row.snapshot),
+      watermarkSrc,
+    }),
     ytd,
     ytdBreakdown,
     projectedTaxYearPosition,

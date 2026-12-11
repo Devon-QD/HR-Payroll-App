@@ -18,8 +18,15 @@ import {
   payslipPeriodToAsOfDate,
   resolveDefaultLivePayslipPeriod,
   toMonthlyPeriodAmount,
+  formatPayslipHeaderDate,
   payslipDeductionLabelForDisplay,
-  payslipNetPayBank,
+  payslipDeductionsForDisplay,
+  payslipDisplayedNetPay,
+  payslipEmployerNameForDisplay,
+  payslipPayPeriodLabel,
+  payslipReferenceFromSnapshot,
+  payslipSalaryAllocationLines,
+  TURHC_REGISTERED_NAME,
 } from "./payslip-preview";
 
 describe("toMonthlyPeriodAmount", () => {
@@ -931,9 +938,106 @@ describe("payslipDeductionLabelForDisplay", () => {
     expect(payslipDeductionLabelForDisplay("PAYE")).toBe("PAYE");
   });
 
-  it("names the remainder bank and its masked account on net pay", () => {
+  it("keeps a plain statutory label", () => {
+    expect(payslipDeductionLabelForDisplay("PAYE (income tax)")).toBe(
+      "PAYE (income tax)",
+    );
+  });
+});
+
+describe("payslip employer name", () => {
+  it("uses the organisation legal name when it is the TURHC registered name", () => {
     expect(
-      payslipNetPayBank([
+      payslipEmployerNameForDisplay({
+        organizationName: "TURHC",
+        legalName: TURHC_REGISTERED_NAME,
+        shortName: "TURHC",
+        organizationCode: "TURHC",
+      }),
+    ).toBe(TURHC_REGISTERED_NAME);
+  });
+
+  it("shows the registered name for TURHC when the slip only has the short name", () => {
+    expect(
+      payslipEmployerNameForDisplay({
+        organizationName: "TURHC",
+      }),
+    ).toBe("Tobago Urban & Rural Housing Corporation Limited");
+  });
+
+  it("uses the ampersand registered name when the stored legal name says and", () => {
+    expect(
+      payslipEmployerNameForDisplay({
+        organizationName: "TURHC",
+        legalName: "Tobago Urban and Rural Housing Corporation Limited",
+        shortName: "TURHC",
+        organizationCode: "TURHC",
+      }),
+    ).toBe("Tobago Urban & Rural Housing Corporation Limited");
+  });
+
+  it("leaves another organisation name as stored", () => {
+    expect(
+      payslipEmployerNameForDisplay({
+        organizationName: "Acme Ltd",
+        legalName: "Acme Holdings Limited",
+        shortName: "Acme",
+      }),
+    ).toBe("Acme Ltd");
+  });
+});
+
+describe("payslip deduction groups and displayed net", () => {
+  const deductions = [
+    { label: "NIS (employee)", amount: 400 },
+    { label: "PAYE (income tax)", amount: 900 },
+    { label: "Health Surcharge", amount: 64.71 },
+    {
+      label: "Manual payment — Mt. Pleasant Credit Union",
+      amount: 200,
+      detail: "Paid outside ACH",
+    },
+    {
+      label: "Bank transfer — First Citizens Bank Limited",
+      amount: 3200,
+      detail: "••••8552",
+    },
+  ];
+
+  it("splits statutory and voluntary lines and leaves bank transfers out", () => {
+    expect(payslipDeductionsForDisplay(deductions)).toEqual({
+      statutory: [
+        { label: "NIS (employee)", amount: 400 },
+        { label: "PAYE (income tax)", amount: 900 },
+        { label: "Health Surcharge", amount: 64.71 },
+      ],
+      voluntary: [
+        {
+          label: "Mt. Pleasant Credit Union",
+          amount: 200,
+          detail: "Paid outside ACH",
+        },
+      ],
+    });
+  });
+
+  it("adds the bank split back into displayed net pay", () => {
+    const remainder = 9235.29;
+    const bankSplit = 3200;
+    const statutoryAndVoluntary = 400 + 900 + 64.71 + 200;
+    const grossPay = remainder + bankSplit + statutoryAndVoluntary;
+
+    expect(
+      payslipDisplayedNetPay({ grossPay, deductions }),
+    ).toBeCloseTo(remainder + bankSplit, 2);
+    expect(remainder + bankSplit).toBe(12435.29);
+  });
+});
+
+describe("payslip salary allocation", () => {
+  it("lists bank splits and the remainder, using stored masks only", () => {
+    expect(
+      payslipSalaryAllocationLines([
         {
           bankName: "First Citizens Bank Limited",
           accountNumberMasked: "••••8552",
@@ -941,6 +1045,13 @@ describe("payslipDeductionLabelForDisplay", () => {
           kind: "FIXED",
           accountType: null,
           settlementMethod: "ACH",
+        },
+        {
+          bankName: "Mt. Pleasant Credit Union",
+          accountNumberMasked: "",
+          amount: 200,
+          kind: "FIXED",
+          settlementMethod: "MANUAL",
         },
         {
           bankName: "Republic Bank Limited",
@@ -951,22 +1062,74 @@ describe("payslipDeductionLabelForDisplay", () => {
           settlementMethod: "ACH",
         },
       ]),
-    ).toEqual({
-      bankName: "Republic Bank Limited",
-      accountNumberMasked: "••••0331",
-    });
+    ).toEqual([
+      {
+        bankName: "First Citizens Bank Limited",
+        accountNumberMasked: "••••8552",
+        amount: 3200,
+      },
+      {
+        bankName: "Republic Bank Limited",
+        accountNumberMasked: "••••0331",
+        amount: 9235.29,
+      },
+    ]);
+  });
+
+  it("does not invent a mask when the distribution line has none", () => {
     expect(
-      payslipNetPayBank([
+      payslipSalaryAllocationLines([
         {
           bankName: "Republic Bank Limited",
-          accountNumberMasked: "••••0331",
-          amount: 0,
+          accountNumberMasked: "",
+          amount: 100,
           kind: "REMAINDER",
-          accountType: null,
           settlementMethod: "ACH",
         },
       ]),
+    ).toEqual([
+      {
+        bankName: "Republic Bank Limited",
+        accountNumberMasked: null,
+        amount: 100,
+      },
+    ]);
+    expect(payslipSalaryAllocationLines(null)).toEqual([]);
+  });
+});
+
+describe("payslip header facts", () => {
+  it("formats a stored pay period and omits a missing payment date", () => {
+    expect(
+      payslipPayPeriodLabel({
+        periodStart: "2026-12-01",
+        periodEnd: "2026-12-31",
+      }),
+    ).toBe("01 Dec 2026 – 31 Dec 2026");
+    expect(
+      payslipPayPeriodLabel({
+        asOf: "2026-12-31T12:00:00.000Z",
+        payFrequency: "Monthly",
+      }),
+    ).toBe("01 Dec 2026 – 31 Dec 2026");
+    expect(formatPayslipHeaderDate(null)).toBeNull();
+    expect(formatPayslipHeaderDate("")).toBeNull();
+  });
+
+  it("reads a payslip number only when the snapshot already has one", () => {
+    expect(
+      payslipReferenceFromSnapshot({
+        version: 2,
+        payslip: { payslipNumber: " PS-22 " },
+        meta: { organizationName: "TURHC" },
+      }),
+    ).toBe("PS-22");
+    expect(
+      payslipReferenceFromSnapshot({
+        version: 2,
+        payslip: { employee: { employeeNumber: "22" } },
+        meta: { organizationName: "TURHC" },
+      }),
     ).toBeNull();
-    expect(payslipNetPayBank(null)).toBeNull();
   });
 });

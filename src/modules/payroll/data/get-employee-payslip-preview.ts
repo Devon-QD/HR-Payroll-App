@@ -81,6 +81,17 @@ export type PayslipDocumentMeta = {
    * `null` = no background; omit/undefined falls back to the packaged default.
    */
   watermarkSrc?: string | null;
+  /**
+   * Display-only. Read at render time and stripped before a snapshot is frozen.
+   * Absent values are omitted from the document rather than filled in.
+   */
+  legalName?: string | null;
+  shortName?: string | null;
+  organizationCode?: string | null;
+  payPeriodStart?: string | null;
+  payPeriodEnd?: string | null;
+  paymentDate?: string | null;
+  payslipReference?: string | null;
 };
 
 export type EmployeePayslipPreviewResult = {
@@ -886,6 +897,11 @@ function buildEmployeePayslipPreview(
         organization?.legalName?.trim() ||
         organization?.name?.trim() ||
         "Organization",
+      legalName: organization?.legalName ?? null,
+      shortName: organization?.shortName ?? null,
+      organizationCode: organization?.code ?? null,
+      payPeriodStart: periodStart.toISOString().slice(0, 10),
+      payPeriodEnd: periodEnd.toISOString().slice(0, 10),
       jobTitle:
         periodJobTitles.length > 1
           ? periodJobTitles.join(" · ")

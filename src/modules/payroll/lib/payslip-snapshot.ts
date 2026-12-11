@@ -203,18 +203,33 @@ function isPayslipDocumentMeta(value: unknown): value is PayslipDocumentMeta {
   );
 }
 
+/** Fields frozen on a posted slip. Display-only header facts are not stored. */
+function frozenPayslipDocumentMeta(
+  meta: PayslipDocumentMeta,
+): PayslipDocumentMeta {
+  return {
+    organizationName: meta.organizationName,
+    jobTitle: meta.jobTitle,
+    departmentName: meta.departmentName,
+    ...(meta.watermarkSrc !== undefined
+      ? { watermarkSrc: meta.watermarkSrc }
+      : {}),
+  };
+}
+
 export function buildPayslipSnapshot(
   payslip: PayslipPreview,
   meta: PayslipDocumentMeta,
   statutory?: PayslipStatutorySnapshot | null,
 ): PayslipSnapshotPayload {
   const redactedPayslip = redactPayslipPreview(payslip);
+  const frozenMeta = frozenPayslipDocumentMeta(meta);
 
   if (statutory) {
     return {
       version: 2,
       payslip: redactedPayslip,
-      meta,
+      meta: frozenMeta,
       statutory,
     };
   }
@@ -222,7 +237,7 @@ export function buildPayslipSnapshot(
   return {
     version: 1,
     payslip: redactedPayslip,
-    meta,
+    meta: frozenMeta,
   };
 }
 
