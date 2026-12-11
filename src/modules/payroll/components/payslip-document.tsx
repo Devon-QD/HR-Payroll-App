@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 
 import { MoneyAmount } from "@/src/components/money-amount";
@@ -34,21 +34,25 @@ function Amount({
   amount,
   currency,
   showCurrency = false,
+  align = "end",
   className = "",
+  ...rest
 }: {
   amount: number;
   currency: string;
   showCurrency?: boolean;
+  align?: "start" | "end";
   className?: string;
-}) {
+} & Omit<ComponentPropsWithoutRef<"span">, "children" | "className">) {
   return (
     <MoneyAmount
       value={amount}
       currency={currency}
       showCurrency={showCurrency}
       size="sm"
-      align="end"
+      align={align}
       className={className}
+      {...rest}
     />
   );
 }
