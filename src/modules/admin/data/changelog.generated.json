@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.94.3",
+    "title": "Payslip names the bank",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip names the bank"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A bank-transfer deduction shows as \"with First Citizens Bank\" instead of \"Bank transfer — First Citizens Bank\". The account ending stays under the name.",
+                "children": []
+              },
+              {
+                "text": "The net-pay row shows the bank that received the remainder, under the amount. Cheque, cash, and a zero remainder stay unlabeled.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.2",
     "title": "Payslip shows each payment once",
     "sections": [

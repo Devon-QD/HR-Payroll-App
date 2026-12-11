@@ -9,6 +9,7 @@ import {
   isPayslipEarningsTableLine,
   payslipDeductionLabelForDisplay,
   payslipLineDetailForDisplay,
+  payslipNetPayBankName,
   type PayslipLineItem,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
@@ -414,6 +415,7 @@ export function PayslipDocument({
     ...line,
     label: payslipDeductionLabelForDisplay(line.label),
   }));
+  const netPayBank = payslipNetPayBankName(payslip.bankDistribution);
   const employeeDeductionTotal = sumMoney(
     ...employeeDeductions.map((line) => line.amount),
   );
@@ -623,6 +625,11 @@ export function PayslipDocument({
                     className="sm:text-3xl print:text-base"
                   />
                 </div>
+                {netPayBank ? (
+                  <p className="mt-0.5 text-sm font-medium text-foreground print:mt-0 print:text-[10px]">
+                    {netPayBank}
+                  </p>
+                ) : null}
               </div>
               <p className="text-right text-[11px] leading-relaxed text-muted-foreground sm:text-xs print:text-[9px] print:leading-tight">
                 Gross{" "}

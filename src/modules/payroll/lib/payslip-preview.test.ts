@@ -19,6 +19,7 @@ import {
   resolveDefaultLivePayslipPeriod,
   toMonthlyPeriodAmount,
   payslipDeductionLabelForDisplay,
+  payslipNetPayBankName,
 } from "./payslip-preview";
 
 describe("toMonthlyPeriodAmount", () => {
@@ -921,10 +922,46 @@ describe("payslipDeductionLabelForDisplay", () => {
     ).toBe("Guardian Life of the Caribbean");
   });
 
-  it("leaves other deduction labels unchanged", () => {
-    expect(payslipDeductionLabelForDisplay("PAYE")).toBe("PAYE");
+  it("shows a bank transfer as with the bank name", () => {
     expect(
-      payslipDeductionLabelForDisplay("Bank transfer — Republic Bank"),
-    ).toBe("Bank transfer — Republic Bank");
+      payslipDeductionLabelForDisplay("Bank transfer — First Citizens Bank"),
+    ).toBe("with First Citizens Bank");
+    expect(payslipDeductionLabelForDisplay("PAYE")).toBe("PAYE");
+  });
+
+  it("names the remainder bank on net pay", () => {
+    expect(
+      payslipNetPayBankName([
+        {
+          bankName: "Unit Trust",
+          accountNumberMasked: "••••7766",
+          amount: 500,
+          kind: "FIXED",
+          accountType: null,
+          settlementMethod: "ACH",
+        },
+        {
+          bankName: "First Citizens Bank",
+          accountNumberMasked: "••••7890",
+          amount: 8000,
+          kind: "REMAINDER",
+          accountType: null,
+          settlementMethod: "ACH",
+        },
+      ]),
+    ).toBe("First Citizens Bank");
+    expect(
+      payslipNetPayBankName([
+        {
+          bankName: "First Citizens Bank",
+          accountNumberMasked: "••••7890",
+          amount: 0,
+          kind: "REMAINDER",
+          accountType: null,
+          settlementMethod: "ACH",
+        },
+      ]),
+    ).toBeNull();
+    expect(payslipNetPayBankName(null)).toBeNull();
   });
 });

@@ -451,15 +451,29 @@ export function isPaymentAllocationDeduction(line: PayslipLineItem): boolean {
 const MANUAL_PAYMENT_LABEL_PREFIX = "Manual payment —";
 
 /**
- * Payslip display label for a deduction line. Manual (outside-ACH) payment
- * allocations show just the payee name — the stored label keeps its
- * "Manual payment —" prefix so exports and matching still work.
+ * Payslip display label for a deduction line.
+ * Manual (outside-ACH) allocations show just the payee name.
+ * Bank transfers show "with {bank}".
+ * Stored labels keep their prefixes so exports and matching still work.
  */
 export function payslipDeductionLabelForDisplay(label: string): string {
-  if (!label.startsWith(MANUAL_PAYMENT_LABEL_PREFIX)) {
-    return label;
+  if (label.startsWith(MANUAL_PAYMENT_LABEL_PREFIX)) {
+    return label.slice(MANUAL_PAYMENT_LABEL_PREFIX.length).trim() || label;
   }
-  return label.slice(MANUAL_PAYMENT_LABEL_PREFIX.length).trim() || label;
+  const bank = label.match(/^Bank transfer\s+[—–-]\s+(.+)$/i);
+  const bankName = bank?.[1]?.trim();
+  return bankName ? `with ${bankName}` : label;
+}
+
+/** Bank that receives net pay (primary remainder), when one is allocated. */
+export function payslipNetPayBankName(
+  lines: PayslipBankLine[] | null | undefined,
+): string | null {
+  const remainder = (lines ?? []).find(
+    (line) => line.kind === "REMAINDER" && line.amount > 0,
+  );
+  const bank = remainder?.bankName.trim();
+  return bank ? bank : null;
 }
 
 function getTrinidadMonthParts(referenceDate: Date): {
