@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { formatMoneyParts } from "@/src/lib/format";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { TT_HEALTH_SURCHARGE_2026 } from "@/src/modules/payroll/lib/health-surcharge";
 import { TT_NIS_2026_CLASSES } from "@/src/modules/payroll/lib/nis-seed-data";
@@ -246,7 +248,7 @@ describe("payslip document layout", () => {
     expect(deductionsHtml).not.toContain("Manual payment —");
     const netBlock = html.slice(
       html.indexOf("payslip-net-block"),
-      html.indexOf("Confidential"),
+      html.indexOf("Reference"),
     );
     expect(netBlock).toContain("Coastal Bank Limited");
     expect(netBlock).toContain("....0331");
@@ -425,7 +427,8 @@ describe("payslip document layout", () => {
     );
     expect(html).not.toContain("Payment date");
     expect(html).toContain("NIS NI-1044551 · BIR 0001044551");
-    expect(html).toContain("Confidential — prepared for the named employee.");
+    expect(html).not.toMatch(/prepared for the named employee/i);
+    expect(html).not.toMatch(/Confidential\s*[—–-]/);
     expect(html).toContain("Reference PS-1044");
 
     const hidden = slip(
@@ -516,19 +519,99 @@ describe("payslip document layout", () => {
         isOfficial: true,
       }),
     );
-    expect(html).toContain(
+    const officialHtml = official(html);
+    const ytdSection = officialHtml.slice(officialHtml.indexOf('data-payslip-ytd=""'));
+    const ytdRow = ytdSection.slice(
+      ytdSection.indexOf('data-payslip-ytd-row=""'),
+      ytdSection.indexOf("</div>"),
+    );
+    expect(ytdRow).toContain(
       "Partial year · 2 periods on record · not a full calendar-year total",
     );
-    const officialHtml = official(html);
+    expect(ytdSection.match(/<div/g)).toHaveLength(1);
     expect(officialHtml.lastIndexOf('data-payslip-ytd=""')).toBeGreaterThan(
       officialHtml.lastIndexOf("payslip-net-block"),
     );
-    expect(officialHtml.lastIndexOf('data-payslip-ytd=""')).toBeGreaterThan(
-      officialHtml.lastIndexOf("Confidential"),
-    );
+    expect(officialHtml).not.toMatch(/prepared for the named employee/i);
     expect(html).toContain("Overtime");
     expect(html).toContain("Back pay");
     expect(html).toContain("Earnings summary · TTD");
     assertDisplayedTotals(preview, html);
+  });
+
+  it("keeps year-to-date and total deductions on one row and drops the confidentiality line", () => {
+    const preview = assembled([
+      {
+        label: "Salary",
+        amount: 26_612.9,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+    ]);
+    const ytd: PayslipYtdTotals = {
+      year: 2026,
+      periodCount: 12,
+      grossPay: preview.grossPay,
+      totalDeductions: preview.totalDeductions,
+      netPay: preview.netPay,
+      paye: 4_200,
+      nisEmployee: 1_104.6,
+      healthSurcharge: 258.84,
+      taxableEarnings: preview.monthlyTaxableEarnings,
+    };
+    const html = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta,
+        ytd,
+        isOfficial: true,
+      }),
+    );
+    const officialHtml = official(html);
+
+    expect(officialHtml).not.toMatch(/prepared for the named employee/i);
+    expect(officialHtml).not.toMatch(/Confidential\s*[—–-]\s*prepared/i);
+    expect(html).toContain("Reference PS-1044");
+
+    const totalAt = officialHtml.indexOf('data-payslip-total=""');
+    const total = officialHtml.slice(
+      officialHtml.lastIndexOf("<div", totalAt),
+      officialHtml.indexOf("</div>", totalAt),
+    );
+    const totalAmount = formatMoneyParts(payslipDisplayedDeductionTotal(preview.deductions))?.amount;
+    expect(total).toContain("payslip-total-row");
+    expect(total).toContain("Total deductions");
+    expect(total).toContain(totalAmount);
+    expect(total.indexOf("Total deductions")).toBeLessThan(total.indexOf(totalAmount ?? "missing"));
+    expect(total.slice(total.indexOf(">") + 1)).not.toContain("<div");
+
+    const ytdSection = officialHtml.slice(officialHtml.indexOf('data-payslip-ytd=""'));
+    const ytdRow = ytdSection.slice(
+      ytdSection.indexOf('data-payslip-ytd-row=""'),
+      ytdSection.indexOf("</div>"),
+    );
+    expect(ytdSection.match(/<div/g)).toHaveLength(1);
+    expect(ytdRow).toContain("payslip-ytd-row");
+    for (const label of ["Gross", "Employee NIS", "Health surcharge", "PAYE", "12 periods"]) {
+      expect(ytdRow).toContain(label);
+    }
+    expect(ytdRow).toContain(formatMoneyParts(ytd.grossPay)?.amount);
+    expect(ytdRow).toContain(formatMoneyParts(ytd.nisEmployee)?.amount);
+    expect(ytdRow).toContain(formatMoneyParts(ytd.healthSurcharge)?.amount);
+    expect(ytdRow).toContain(formatMoneyParts(ytd.paye)?.amount);
+    expect(ytdSection.slice(ytdSection.indexOf("</div>"))).not.toMatch(/<p|<div/);
+    expect(officialHtml.lastIndexOf('data-payslip-ytd=""')).toBeGreaterThan(
+      officialHtml.lastIndexOf("payslip-net-block"),
+    );
+
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/\.payslip-ytd-row\s*\{[^}]*flex-flow:\s*row nowrap/);
+    expect(css).toMatch(/\.payslip-ytd-row\s*\{[^}]*justify-content:\s*space-between/);
+    expect(css).toMatch(/\.payslip-ytd-row\s*\{[^}]*tabular-nums/);
+    expect(css).toMatch(/\.payslip-ytd-amount\s*\{[^}]*font-size:\s*9pt/);
+    expect(css).toMatch(/\.payslip-total-row\s*\{[^}]*flex-flow:\s*row nowrap/);
+    expect(css).toMatch(/\.payslip-total-label[\s\S]*font-weight:\s*600/);
+    expect(css).toMatch(/\.payslip-total-amount\s*\{[^}]*font-weight:\s*600/);
   });
 });

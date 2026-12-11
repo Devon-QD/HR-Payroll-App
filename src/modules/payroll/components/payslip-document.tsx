@@ -238,36 +238,36 @@ function YtdStrip({
     { label: "PAYE", amount: source.paye },
   ];
   const coverage = payslipYtdCoverageNote(ytd);
-  const periodLabel = `${ytd.periodCount} period${ytd.periodCount === 1 ? "" : "s"} on record`;
+  const periodLabel = `${ytd.periodCount} period${ytd.periodCount === 1 ? "" : "s"}`;
 
   return (
     <section
-      className="relative z-10 border-b-[0.5pt] border-neutral-200 px-4 py-2"
+      className="relative z-10 border-b-[0.5pt] border-neutral-200 px-4 py-1.5"
       data-payslip-ytd=""
     >
-      <p className="text-[8.5pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
-        Year to date · {ytd.year}
-        {showPrior ? (
-          <span className="ml-2 font-normal normal-case tracking-normal">
-            Includes prior employer
-          </span>
-        ) : null}
-      </p>
-      <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+      <div data-payslip-ytd-row="" className="payslip-ytd-row">
+        <p data-payslip-ytd-title="" className="payslip-ytd-title">
+          Year to date · {ytd.year}
+          {showPrior ? (
+            <span className="payslip-ytd-prior">Includes prior employer</span>
+          ) : null}
+        </p>
         {metrics.map((metric) => (
-          <span key={metric.label} className="inline-flex items-baseline gap-1.5">
-            <span className="text-[7.5pt] text-neutral-500">{metric.label}</span>
+          <span key={metric.label} className="payslip-ytd-metric" data-payslip-ytd-metric="">
+            <span className="payslip-ytd-label">{metric.label}</span>
             <Amount
               amount={metric.amount}
               currency={currency}
-              className="text-[10.5pt] font-medium text-neutral-900"
+              align="start"
+              data-payslip-ytd-amount=""
+              className="payslip-ytd-amount"
             />
           </span>
         ))}
+        <span data-payslip-ytd-periods="" className="payslip-ytd-periods">
+          {coverage ?? periodLabel}
+        </span>
       </div>
-      <p className="mt-1 text-[7.5pt] text-neutral-500">
-        {coverage ?? periodLabel}
-      </p>
     </section>
   );
 }
@@ -513,14 +513,17 @@ export function PayslipDocument({
                 <p className="mt-1 text-[8pt] text-neutral-500">None</p>
               )}
             </div>
-            <div className="mt-2 flex items-baseline justify-between gap-4 border-t-[0.5pt] border-neutral-300 pt-1">
-              <p className="text-[10.5pt] font-semibold text-neutral-800">
-                Total deductions
-              </p>
+            <div
+              data-payslip-total=""
+              className="payslip-total-row mt-2 border-t-[0.5pt] border-neutral-300 pt-1"
+            >
+              <p className="payslip-total-label">Total deductions</p>
               <Amount
                 amount={employeeDeductionTotal}
                 currency={currency}
-                className="text-[11pt] font-semibold text-neutral-900"
+                align="start"
+                data-payslip-total-amount=""
+                className="payslip-total-amount"
               />
             </div>
           </div>
@@ -556,10 +559,11 @@ export function PayslipDocument({
           </div>
         </section>
 
-        <div className="relative z-10 px-4 py-2 text-[7.5pt] leading-snug text-neutral-500">
-          <p>Confidential — prepared for the named employee.</p>
-          {reference ? <p className="break-words">Reference {reference}</p> : null}
-        </div>
+        {reference ? (
+          <div className="relative z-10 px-4 py-2 text-[7.5pt] leading-snug text-neutral-500">
+            <p className="break-words">Reference {reference}</p>
+          </div>
+        ) : null}
 
         {ytd ? (
           <YtdStrip currency={currency} ytd={ytd} ytdBreakdown={ytdBreakdown} />

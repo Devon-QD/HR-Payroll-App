@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.94.10",
+    "title": "Payslip year-to-date row",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Year to date is one row, in a smaller size than the pay lines. Gross, employee NIS, health surcharge, PAYE, and the period count sit on that row with even gaps and tabular figures.",
+                "children": []
+              },
+              {
+                "text": "The line \"Confidential — prepared for the named employee\" is removed. An employer reference, when the payslip already has one, stays.",
+                "children": []
+              },
+              {
+                "text": "Total deductions is one row: the label and the amount on the same line, in the same bold weight as net pay.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.9",
     "title": "Payslip destination and watermark",
     "sections": [
