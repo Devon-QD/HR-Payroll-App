@@ -667,6 +667,20 @@ export function payslipAccountEndingLabel(
   return `Account ending ${digits.slice(-4)}`;
 }
 
+/**
+ * Net-pay destination only: four dots and the last four stored digits
+ * (`....9431`). No words, and no bullet characters from the stored mask.
+ */
+export function payslipRemainderAccountMask(
+  masked: string | null | undefined,
+): string | null {
+  const digits = (masked?.trim() ?? "").replace(/\D/g, "");
+  if (digits.length < 4) {
+    return null;
+  }
+  return `....${digits.slice(-4)}`;
+}
+
 /** Pay frequency for the header, once: "Monthly". */
 export function payslipFrequencyLabel(
   value: string | null | undefined,

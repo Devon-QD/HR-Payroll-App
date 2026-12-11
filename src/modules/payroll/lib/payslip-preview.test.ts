@@ -25,6 +25,7 @@ import {
   payslipEmployerNameForDisplay,
   payslipNetPayBank,
   payslipAccountEndingLabel,
+  payslipRemainderAccountMask,
   payslipLineSecondaryForDisplay,
   payslipPaidDaysLabel,
   payslipPayPeriodLabel,
@@ -1158,6 +1159,9 @@ describe("payslip header facts", () => {
     expect(payslipAccountEndingLabel("••••0331")).toBe("Account ending 0331");
     expect(payslipAccountEndingLabel("")).toBeNull();
     expect(payslipAccountEndingLabel("••")).toBeNull();
+    expect(payslipRemainderAccountMask("••••9431")).toBe("....9431");
+    expect(payslipRemainderAccountMask("Account ending 8552")).toBe("....8552");
+    expect(payslipRemainderAccountMask("••")).toBeNull();
   });
 
   it("shows a stored PAYE disclosure and omits the line when the snapshot has none", () => {

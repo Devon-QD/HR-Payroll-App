@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.94.9",
+    "title": "Payslip destination and watermark",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Under net pay, the payment destination is only the primary bank. Beneath the bank name is the stored account as four dots and the last four digits, such as `....9431`. It does not say \"Account ending\", and it does not repeat other payments.",
+                "children": []
+              },
+              {
+                "text": "Credit union, insurance, and other bank transfers stay in the deductions list only.",
+                "children": []
+              },
+              {
+                "text": "Year to date is the last section inside the payslip, after net pay.",
+                "children": []
+              },
+              {
+                "text": "The organisation watermark fills the payslip body below the employer name, centered, with a margin so it does not clip or cover the name. It stays faint (3.8% opacity). Organisations with no watermark stay blank.",
+                "children": []
+              },
+              {
+                "text": "EdgeConnect attribution stays outside the payslip, with a gap and no shared border.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "PAYE"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When no TD1 declaration is in force, the next calculation uses statutory withholding: no personal allowance and no other undeclared relief. That withholds more PAYE than 0.94.6. Posted payslips are unchanged.",
+                "children": []
+              },
+              {
+                "text": "The line under PAYE uses the annual figure stored on that payroll. Hiding it does not change PAYE, total deductions, or net pay.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.8",
     "title": "PAYE when no TD1 is in force",
     "sections": [

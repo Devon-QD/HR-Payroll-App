@@ -6,7 +6,6 @@ import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employe
 import { toCents } from "@/src/modules/payroll/lib/money";
 import {
   formatPayslipHeaderDate,
-  payslipAccountEndingLabel,
   payslipDeductionsForDisplay,
   payslipDisplayedDeductionTotal,
   payslipDisplayedNetPay,
@@ -15,7 +14,7 @@ import {
   payslipLineSecondaryForDisplay,
   payslipNetPayBank,
   payslipPaidDaysLabel,
-  type PayslipBankLine,
+  payslipRemainderAccountMask,
   type PayslipLineItem,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
@@ -161,7 +160,7 @@ function EarningsSummary({
 
   return (
     <section
-      className="border-b-[0.5pt] border-neutral-200 bg-neutral-50 px-4 py-2"
+      className="relative z-10 border-b-[0.5pt] border-neutral-200 bg-transparent px-4 py-2"
       data-payslip-earnings=""
     >
       <SectionHeading>Earnings summary · {currency}</SectionHeading>
@@ -243,7 +242,7 @@ function YtdStrip({
 
   return (
     <section
-      className="border-b-[0.5pt] border-neutral-200 px-4 py-2"
+      className="relative z-10 border-b-[0.5pt] border-neutral-200 px-4 py-2"
       data-payslip-ytd=""
     >
       <p className="text-[8.5pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
@@ -270,45 +269,6 @@ function YtdStrip({
         {coverage ?? periodLabel}
       </p>
     </section>
-  );
-}
-
-function DistributionLines({
-  lines,
-  currency,
-  primary,
-}: {
-  lines: PayslipBankLine[];
-  currency: string;
-  primary: PayslipBankLine | null;
-}) {
-  const others = lines.filter(
-    (line) => line !== primary && line.amount > 0 && line.bankName.trim(),
-  );
-  if (others.length === 0) {
-    return null;
-  }
-  return (
-    <div className="mt-1 space-y-0.5" data-payslip-distribution="">
-      {others.map((line) => {
-        const ending = payslipAccountEndingLabel(line.accountNumberMasked);
-        return (
-          <p
-            key={`${line.bankName}-${line.accountNumberMasked}-${line.amount}`}
-            className="break-words text-[8pt] leading-snug text-neutral-500"
-          >
-            {line.bankName}
-            {ending ? ` · ${ending}` : ""}
-            {" · "}
-            <Amount
-              amount={line.amount}
-              currency={currency}
-              className="inline text-[8pt] font-medium text-neutral-700"
-            />
-          </p>
-        );
-      })}
-    </div>
   );
 }
 
@@ -382,13 +342,10 @@ export function PayslipDocument({
     meta.watermarkSrc === undefined
       ? "/branding/payslip-watermark.png"
       : meta.watermarkSrc;
-  const accountEnding = payslipAccountEndingLabel(
+  const remainderMask = payslipRemainderAccountMask(
     netPayBank?.accountNumberMasked,
   );
   const reference = meta.payslipReference?.trim() || null;
-  const banks = payslip.bankDistribution ?? [];
-  const primaryBank =
-    banks.find((line) => line.kind === "REMAINDER" && line.amount > 0) ?? null;
   const payeLine = payslip.deductions.find(
     (line) =>
       line.label.trim().toLowerCase() === "paye" ||
@@ -490,6 +447,22 @@ export function PayslipDocument({
           </div>
         </section>
 
+        <div className="relative">
+          {watermarkSrc ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-[8%] inset-y-[3%] z-0 flex items-center justify-center"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- org watermark for print fidelity */}
+              <img
+                src={watermarkSrc}
+                alt=""
+                data-payslip-watermark=""
+                className="h-full max-h-full w-full max-w-full object-contain opacity-[0.038] grayscale print:opacity-[0.04]"
+              />
+            </div>
+          ) : null}
+
         <EarningsSummary
           lines={payslip.earnings}
           currency={currency}
@@ -499,7 +472,7 @@ export function PayslipDocument({
         />
         {(payslip.contractPeriods ?? []).length > 1 ||
         (payslip.unpaidGapDays ?? 0) > 0 ? (
-          <div className="border-b-[0.5pt] border-neutral-200 px-4 py-1.5">
+          <div className="relative z-10 border-b-[0.5pt] border-neutral-200 px-4 py-1.5">
             <ContractNote
               periods={payslip.contractPeriods ?? []}
               unpaidGapDays={payslip.unpaidGapDays ?? 0}
@@ -508,25 +481,11 @@ export function PayslipDocument({
         ) : null}
 
         <section
-          className="relative border-b-[0.5pt] border-neutral-200 px-4 py-2"
+          className="relative z-10 border-b-[0.5pt] border-neutral-200 px-4 py-2"
           data-payslip-deductions={employeeDeductionTotal}
           data-payslip-paye={payeLine?.amount ?? ""}
           data-payslip-nis={nisLine?.amount ?? ""}
         >
-          {watermarkSrc ? (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-[18%] bottom-[8%] z-0 flex items-center justify-center overflow-hidden"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- org watermark for print fidelity */}
-              <img
-                src={watermarkSrc}
-                alt=""
-                data-payslip-watermark=""
-                className="max-h-[70%] max-w-[42%] object-contain opacity-[0.038] grayscale print:opacity-[0.04]"
-              />
-            </div>
-          ) : null}
           <div className="relative z-10">
             <SectionHeading>Statutory deductions</SectionHeading>
             {deductionGroups.statutory.length > 0 ? (
@@ -567,7 +526,7 @@ export function PayslipDocument({
           </div>
         </section>
 
-        <section className="payslip-net-block border-b-[0.5pt] border-neutral-200 px-4 py-2">
+        <section className="payslip-net-block relative z-10 border-b-[0.5pt] border-neutral-200 px-4 py-2">
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0 flex-1">
               <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
@@ -577,14 +536,11 @@ export function PayslipDocument({
                 {netPayBank?.bankName ??
                   paymentMethodLabel(payslip.period.paymentMethod)}
               </p>
-              {accountEnding ? (
-                <p className="text-[8pt] text-neutral-500">{accountEnding}</p>
+              {remainderMask ? (
+                <p className="text-[8pt] text-neutral-500" data-payslip-account-mask="">
+                  {remainderMask}
+                </p>
               ) : null}
-              <DistributionLines
-                lines={banks}
-                currency={currency}
-                primary={primaryBank}
-              />
             </div>
             <div className="shrink-0 text-right" data-payslip-net={displayedNetPay}>
               <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
@@ -600,13 +556,14 @@ export function PayslipDocument({
           </div>
         </section>
 
+        <div className="relative z-10 px-4 py-2 text-[7.5pt] leading-snug text-neutral-500">
+          <p>Confidential — prepared for the named employee.</p>
+          {reference ? <p className="break-words">Reference {reference}</p> : null}
+        </div>
+
         {ytd ? (
           <YtdStrip currency={currency} ytd={ytd} ytdBreakdown={ytdBreakdown} />
         ) : null}
-
-        <div className="px-4 py-2 text-[7.5pt] leading-snug text-neutral-500">
-          <p>Confidential — prepared for the named employee.</p>
-          {reference ? <p className="break-words">Reference {reference}</p> : null}
         </div>
       </article>
 

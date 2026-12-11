@@ -244,8 +244,16 @@ describe("payslip document layout", () => {
     expect(deductionsHtml).toContain("Harbour Credit Union");
     expect(deductionsHtml).not.toContain("Bank transfer —");
     expect(deductionsHtml).not.toContain("Manual payment —");
-    expect(html).toContain("Coastal Bank Limited");
-    expect(html).toContain("Account ending 0331");
+    const netBlock = html.slice(
+      html.indexOf("payslip-net-block"),
+      html.indexOf("Confidential"),
+    );
+    expect(netBlock).toContain("Coastal Bank Limited");
+    expect(netBlock).toContain("....0331");
+    expect(netBlock).not.toContain("Account ending");
+    expect(netBlock).not.toContain("Harbour Bank");
+    expect(netBlock).not.toContain("8552");
+    expect(netBlock).not.toContain("••••");
     expect(Number(attr(html, "payslip-net"))).toBeCloseTo(9235.29, 2);
     expect(attr(html, "payslip-deductions")).toBe(
       String(payslipDisplayedDeductionTotal(deductions)),
@@ -371,10 +379,17 @@ describe("payslip document layout", () => {
     expect(withMarks).toContain(longOrg);
     expect(withMarks).toContain('data-payslip-logo=""');
     expect(withMarks).toContain('src="/brand-logo?v=4"');
-    const deductionsAt = withMarks.indexOf('data-payslip-deductions="');
+    const headerAt = withMarks.indexOf(longOrg);
     const watermarkAt = withMarks.indexOf('data-payslip-watermark=""');
-    expect(watermarkAt).toBeGreaterThan(deductionsAt);
-    expect(withMarks.slice(0, deductionsAt)).not.toContain("data-payslip-watermark");
+    const documentAt = withMarks.indexOf('data-payslip-document=""');
+    expect(watermarkAt).toBeGreaterThan(headerAt);
+    expect(withMarks.slice(documentAt, watermarkAt)).toContain(longOrg);
+    expect(withMarks).toContain("opacity-[0.038]");
+    expect(withMarks).toContain("inset-x-[8%]");
+    expect(official(withMarks)).toContain('data-payslip-watermark=""');
+    expect(withMarks.slice(withMarks.indexOf("</article>"))).not.toContain(
+      "data-payslip-watermark",
+    );
 
     const plain = slip(
       createElement(PayslipDocument, {
@@ -503,6 +518,13 @@ describe("payslip document layout", () => {
     );
     expect(html).toContain(
       "Partial year · 2 periods on record · not a full calendar-year total",
+    );
+    const officialHtml = official(html);
+    expect(officialHtml.lastIndexOf('data-payslip-ytd=""')).toBeGreaterThan(
+      officialHtml.lastIndexOf("payslip-net-block"),
+    );
+    expect(officialHtml.lastIndexOf('data-payslip-ytd=""')).toBeGreaterThan(
+      officialHtml.lastIndexOf("Confidential"),
     );
     expect(html).toContain("Overtime");
     expect(html).toContain("Back pay");
