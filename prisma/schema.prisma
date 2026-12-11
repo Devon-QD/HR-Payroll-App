@@ -592,6 +592,17 @@ enum PositionChartGroup {
   @@schema("hr")
 }
 
+/// Title level on a position. Reporting is still reportsToPositionId.
+enum PositionAuthority {
+  NONE
+  JUNIOR
+  SENIOR
+  MANAGER
+  GENERAL_MANAGER
+
+  @@schema("hr")
+}
+
 /// Which workforce category a regular pay run includes (kept separate so board fees don't mix with salary).
 enum PayRunPayeeGroup {
   EMPLOYEE
@@ -847,6 +858,7 @@ model User {
   leaveAcknowledgements    LeaveRequestAcknowledgement[] @relation("LeaveAcknowledgementUser")
   uploadedLeaveAttachments LeaveAttachment[]   @relation("LeaveAttachmentUploader")
   physicalLeaveDocumentsReceived LeaveRequest[] @relation("LeavePhysicalDocumentReceiver")
+  returnToDutyConfirmations      LeaveRequest[] @relation("LeaveReturnConfirmedBy")
 
   issuedCorrespondences              EmployeeCorrespondence[] @relation("CorrespondenceIssuer")
   acknowledgedCorrespondences        EmployeeCorrespondence[] @relation("CorrespondenceAcknowledger")
@@ -1511,6 +1523,8 @@ model Position {
   /// Position named as Head of Department on this role's job description.
   headOfDepartmentPositionId String?
   title                      String
+  /// Title level. The chart label remains `title`.
+  authority                  PositionAuthority @default(NONE)
   code                       String?
   description                String?
   /** Optional Role.code granted to the holder (allowlisted operational roles only — never SYSTEM_ADMINISTRATOR). */
@@ -1988,6 +2002,10 @@ model LeaveRequest {
   physicalDocumentNote             String?
   /// Colleague covering the work while this person is away (optional).
   coverEmployeeId       String?
+  /// Set from the category pipeline at submit. Separate from request status.
+  returnToDutyRequired    Boolean   @default(false)
+  returnConfirmedAt       DateTime?
+  returnConfirmedByUserId String?
   createdByUserId       String?
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
@@ -2001,6 +2019,7 @@ model LeaveRequest {
   finalDecisionBy User?                 @relation("LeaveFinalDecisionUser", fields: [finalDecisionByUserId], references: [id], onDelete: SetNull)
   createdBy       User?                 @relation("LeaveRequestCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
   physicalDocumentReceivedBy User?      @relation("LeavePhysicalDocumentReceiver", fields: [physicalDocumentReceivedByUserId], references: [id], onDelete: SetNull)
+  returnConfirmedBy          User?      @relation("LeaveReturnConfirmedBy", fields: [returnConfirmedByUserId], references: [id], onDelete: SetNull)
   days             LeaveRequestDay[]
   approvalSteps    LeaveApprovalStep[]
   acknowledgements LeaveRequestAcknowledgement[]
@@ -2020,6 +2039,7 @@ model LeaveRequest {
   @@index([finalDecisionByUserId])
   @@index([createdByUserId])
   @@index([physicalDocumentReceivedByUserId])
+  @@index([returnConfirmedByUserId])
   @@map("leave_requests")
   @@schema("hr")
 }
@@ -2052,6 +2072,8 @@ model LeaveApprovalStep {
   assignedAt         DateTime            @default(now())
   decidedAt          DateTime?
   decisionComment    String?
+  /// Department overlap presented when this step was decided.
+  staffingSnapshot   Json?
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 
@@ -2079,6 +2101,8 @@ model LeaveRequestAcknowledgement {
   assignedAt             DateTime                    @default(now())
   acknowledgedAt         DateTime?
   comment                String?
+  /// Department overlap presented when this acknowledgement was recorded.
+  staffingSnapshot       Json?
   createdAt              DateTime                    @default(now())
   updatedAt              DateTime                    @updatedAt
 

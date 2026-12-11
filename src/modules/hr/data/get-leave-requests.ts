@@ -9,6 +9,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
+import { parseStaffingSnapshot } from "@/src/modules/hr/lib/leave-staffing-snapshot";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { parseLeaveCategoryPipelineSnapshot } from "@/src/modules/hr/lib/leave-category-pipeline-api";
 import {
@@ -91,6 +92,7 @@ function serializeRequest(request: {
       lastName: string;
       email: string;
     } | null;
+    staffingSnapshot?: unknown;
   }[];
   acknowledgements?: {
     id: string;
@@ -111,7 +113,14 @@ function serializeRequest(request: {
       firstName: string;
       lastName: string;
     } | null;
+    staffingSnapshot?: unknown;
   }[];
+  returnToDutyRequired?: boolean;
+  returnConfirmedAt?: Date | null;
+  returnConfirmedBy?: {
+    firstName: string;
+    lastName: string;
+  } | null;
   receivedAt?: Date | null;
   physicalDocumentReceivedAt?: Date | null;
   physicalDocumentNote?: string | null;
@@ -198,6 +207,7 @@ function serializeRequest(request: {
         ? `${step.approverUser.firstName} ${step.approverUser.lastName}`
         : null,
       approverEmail: step.approverUser?.email ?? null,
+      staffingSnapshot: parseStaffingSnapshot(step.staffingSnapshot),
     })),
     acknowledgements: (request.acknowledgements ?? []).map((item) => ({
       id: item.id,
@@ -213,7 +223,13 @@ function serializeRequest(request: {
           ? `${item.acknowledgerEmployee.firstName} ${item.acknowledgerEmployee.lastName}`
           : null,
       acknowledgerEmail: item.acknowledgerUser?.email ?? null,
+      staffingSnapshot: parseStaffingSnapshot(item.staffingSnapshot),
     })),
+    returnToDutyRequired: request.returnToDutyRequired ?? false,
+    returnConfirmedAt: request.returnConfirmedAt?.toISOString() ?? null,
+    returnConfirmedByName: request.returnConfirmedBy
+      ? `${request.returnConfirmedBy.firstName} ${request.returnConfirmedBy.lastName}`
+      : null,
   };
 }
 
@@ -237,6 +253,14 @@ const requestSelect = {
   createdAt: true,
   physicalDocumentReceivedAt: true,
   physicalDocumentNote: true,
+  returnToDutyRequired: true,
+  returnConfirmedAt: true,
+  returnConfirmedBy: {
+    select: {
+      firstName: true,
+      lastName: true,
+    },
+  },
   physicalDocumentReceivedBy: {
     select: {
       firstName: true,
@@ -320,6 +344,7 @@ const requestSelect = {
           email: true,
         },
       },
+      staffingSnapshot: true,
     },
   },
   acknowledgements: {
@@ -351,6 +376,7 @@ const requestSelect = {
           lastName: true,
         },
       },
+      staffingSnapshot: true,
     },
   },
 } as const;
@@ -1121,6 +1147,11 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
           (item) => item.acknowledgerUserId === user.id,
         )),
     isOwner,
+    canConfirmReturn:
+      request.returnToDutyRequired &&
+      !request.returnConfirmedAt &&
+      (request.status === "APPROVED" || request.status === "RECEIVED") &&
+      (isOwner || canManageLeave),
   };
 }
 

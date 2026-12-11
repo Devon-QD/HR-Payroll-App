@@ -15884,6 +15884,7 @@ export const PositionScalarFieldEnum = {
   subDepartmentId: 'subDepartmentId',
   headOfDepartmentPositionId: 'headOfDepartmentPositionId',
   title: 'title',
+  authority: 'authority',
   code: 'code',
   description: 'description',
   systemRoleCode: 'systemRoleCode',
@@ -16151,6 +16152,9 @@ export const LeaveRequestScalarFieldEnum = {
   physicalDocumentReceivedByUserId: 'physicalDocumentReceivedByUserId',
   physicalDocumentNote: 'physicalDocumentNote',
   coverEmployeeId: 'coverEmployeeId',
+  returnToDutyRequired: 'returnToDutyRequired',
+  returnConfirmedAt: 'returnConfirmedAt',
+  returnConfirmedByUserId: 'returnConfirmedByUserId',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -16183,6 +16187,7 @@ export const LeaveApprovalStepScalarFieldEnum = {
   assignedAt: 'assignedAt',
   decidedAt: 'decidedAt',
   decisionComment: 'decisionComment',
+  staffingSnapshot: 'staffingSnapshot',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -16201,6 +16206,7 @@ export const LeaveRequestAcknowledgementScalarFieldEnum = {
   assignedAt: 'assignedAt',
   acknowledgedAt: 'acknowledgedAt',
   comment: 'comment',
+  staffingSnapshot: 'staffingSnapshot',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -19933,6 +19939,20 @@ export type EnumModuleHealthFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'ModuleHealth[]'
  */
 export type ListEnumModuleHealthFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ModuleHealth[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PositionAuthority'
+ */
+export type EnumPositionAuthorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PositionAuthority'>
+    
+
+
+/**
+ * Reference to a field of type 'PositionAuthority[]'
+ */
+export type ListEnumPositionAuthorityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PositionAuthority[]'>
     
 
 

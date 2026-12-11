@@ -8,6 +8,11 @@ import {
   getLeaveOverlapHints,
 } from "@/src/modules/hr/data/get-leave-calendar";
 import { getLeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
+import {
+  buildStaffingSnapshot,
+  staffingChangeSentence,
+  type StaffingSnapshot,
+} from "@/src/modules/hr/lib/leave-staffing-snapshot";
 import { getLeaveCoverOptions } from "@/src/modules/hr/data/leave-cover";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -74,6 +79,26 @@ export default async function LeaveRequestPage({
         })
       : [];
 
+  const previousStaffing = [
+    ...request.approvalSteps.map((step) => step.staffingSnapshot),
+    ...request.acknowledgements.map((item) => item.staffingSnapshot),
+  ]
+    .filter((snapshot): snapshot is StaffingSnapshot => snapshot !== null)
+    .sort((left, right) => left.capturedAt.localeCompare(right.capturedAt))
+    .at(-1) ?? null;
+  const staffingChange = staffingChangeSentence(
+    previousStaffing,
+    buildStaffingSnapshot({
+      capturedAt: new Date().toISOString(),
+      overlaps: overlapHints.map((hint) => ({
+        employeeName: hint.employeeName,
+        status: hint.status,
+        startDate: hint.startDate,
+        endDate: hint.endDate,
+      })),
+    }),
+  );
+
   const coverOptions = request.canChangeCover
     ? await getLeaveCoverOptions({
         organizationId: await requireSessionOrganizationId(),
@@ -91,7 +116,7 @@ export default async function LeaveRequestPage({
         balanceContext={balance}
         approverContext={
           showApproverContext
-            ? { overlapHints, balance }
+            ? { overlapHints, balance, staffingChange }
             : null
         }
       />

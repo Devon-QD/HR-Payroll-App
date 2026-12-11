@@ -31,6 +31,7 @@ export function toStructureDepartments(
       code: null,
       description: null,
       systemRoleCode: null,
+      authority: "NONE",
       reportsToPositionId: null,
       isActive: true,
       updatedAt: "",

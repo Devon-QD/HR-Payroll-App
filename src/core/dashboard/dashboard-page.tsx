@@ -150,18 +150,6 @@ export async function DashboardPage() {
       : null,
   ].filter((action) => action !== null);
 
-  /** Mock-up header: one secondary + one primary action at most. */
-  const headerActions = [
-    capabilities?.employeeId
-      ? { href: "/me/leave/new", label: "Request leave", icon: CalendarPlus }
-      : null,
-    capabilities?.can("payroll.manage")
-      ? { href: "/payroll/runs/new", label: "Start pay run", icon: Wallet }
-      : capabilities?.can("people.manage")
-        ? { href: "/people/employees/new", label: "Add a person", icon: UserPlus }
-        : null,
-  ].filter((action) => action !== null);
-
   const intro = (
     <header data-slot="page-header" className={cn("flex flex-col gap-4", UI_MOTION.pageEnter)}>
       <div className="min-w-0">
@@ -217,29 +205,6 @@ export async function DashboardPage() {
           </span>
         )}
       </div>
-      {headerActions.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2">
-          {headerActions.map((action, index) => {
-            const Icon = action.icon;
-            const primary = index === headerActions.length - 1;
-            return (
-              <Link
-                key={action.href}
-                href={action.href}
-                className={cn(
-                  "inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-semibold transition-colors duration-hover",
-                  primary
-                    ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90"
-                    : "border border-primary-foreground/60 text-primary-foreground hover:bg-primary-foreground/10",
-                )}
-              >
-                <Icon className="size-4" aria-hidden />
-                {action.label}
-              </Link>
-            );
-          })}
-        </div>
-      ) : null}
     </header>
   );
 

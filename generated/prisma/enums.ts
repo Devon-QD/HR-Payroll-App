@@ -617,6 +617,17 @@ export const PositionChartGroup = {
 export type PositionChartGroup = (typeof PositionChartGroup)[keyof typeof PositionChartGroup]
 
 
+export const PositionAuthority = {
+  NONE: 'NONE',
+  JUNIOR: 'JUNIOR',
+  SENIOR: 'SENIOR',
+  MANAGER: 'MANAGER',
+  GENERAL_MANAGER: 'GENERAL_MANAGER'
+} as const
+
+export type PositionAuthority = (typeof PositionAuthority)[keyof typeof PositionAuthority]
+
+
 export const PayRunPayeeGroup = {
   EMPLOYEE: 'EMPLOYEE',
   BOARD: 'BOARD',

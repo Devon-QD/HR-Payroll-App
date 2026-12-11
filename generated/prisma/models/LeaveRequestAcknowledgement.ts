@@ -75,6 +75,7 @@ export type LeaveRequestAcknowledgementCountAggregateOutputType = {
   assignedAt: number
   acknowledgedAt: number
   comment: number
+  staffingSnapshot: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -130,6 +131,7 @@ export type LeaveRequestAcknowledgementCountAggregateInputType = {
   assignedAt?: true
   acknowledgedAt?: true
   comment?: true
+  staffingSnapshot?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -232,6 +234,7 @@ export type LeaveRequestAcknowledgementGroupByOutputType = {
   assignedAt: Date
   acknowledgedAt: Date | null
   comment: string | null
+  staffingSnapshot: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
   _count: LeaveRequestAcknowledgementCountAggregateOutputType | null
@@ -270,6 +273,7 @@ export type LeaveRequestAcknowledgementWhereInput = {
   assignedAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   acknowledgedAt?: Prisma.DateTimeNullableFilter<"LeaveRequestAcknowledgement"> | Date | string | null
   comment?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
+  staffingSnapshot?: Prisma.JsonNullableFilter<"LeaveRequestAcknowledgement">
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   leaveRequest?: Prisma.XOR<Prisma.LeaveRequestScalarRelationFilter, Prisma.LeaveRequestWhereInput>
@@ -289,6 +293,7 @@ export type LeaveRequestAcknowledgementOrderByWithRelationInput = {
   assignedAt?: Prisma.SortOrder
   acknowledgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
+  staffingSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   leaveRequest?: Prisma.LeaveRequestOrderByWithRelationInput
@@ -312,6 +317,7 @@ export type LeaveRequestAcknowledgementWhereUniqueInput = Prisma.AtLeast<{
   assignedAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   acknowledgedAt?: Prisma.DateTimeNullableFilter<"LeaveRequestAcknowledgement"> | Date | string | null
   comment?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
+  staffingSnapshot?: Prisma.JsonNullableFilter<"LeaveRequestAcknowledgement">
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   leaveRequest?: Prisma.XOR<Prisma.LeaveRequestScalarRelationFilter, Prisma.LeaveRequestWhereInput>
@@ -331,6 +337,7 @@ export type LeaveRequestAcknowledgementOrderByWithAggregationInput = {
   assignedAt?: Prisma.SortOrder
   acknowledgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
+  staffingSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.LeaveRequestAcknowledgementCountOrderByAggregateInput
@@ -354,6 +361,7 @@ export type LeaveRequestAcknowledgementScalarWhereWithAggregatesInput = {
   assignedAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequestAcknowledgement"> | Date | string
   acknowledgedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveRequestAcknowledgement"> | Date | string | null
   comment?: Prisma.StringNullableWithAggregatesFilter<"LeaveRequestAcknowledgement"> | string | null
+  staffingSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"LeaveRequestAcknowledgement">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequestAcknowledgement"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveRequestAcknowledgement"> | Date | string
 }
@@ -365,6 +373,7 @@ export type LeaveRequestAcknowledgementCreateInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutAcknowledgementsInput
@@ -384,6 +393,7 @@ export type LeaveRequestAcknowledgementUncheckedCreateInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -395,6 +405,7 @@ export type LeaveRequestAcknowledgementUpdateInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutAcknowledgementsNestedInput
@@ -414,6 +425,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -429,6 +441,7 @@ export type LeaveRequestAcknowledgementCreateManyInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -440,6 +453,7 @@ export type LeaveRequestAcknowledgementUpdateManyMutationInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -455,6 +469,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateManyInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -485,6 +500,7 @@ export type LeaveRequestAcknowledgementCountOrderByAggregateInput = {
   assignedAt?: Prisma.SortOrder
   acknowledgedAt?: Prisma.SortOrder
   comment?: Prisma.SortOrder
+  staffingSnapshot?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -706,6 +722,7 @@ export type LeaveRequestAcknowledgementCreateWithoutAcknowledgerUserInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutAcknowledgementsInput
@@ -723,6 +740,7 @@ export type LeaveRequestAcknowledgementUncheckedCreateWithoutAcknowledgerUserInp
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -767,6 +785,7 @@ export type LeaveRequestAcknowledgementScalarWhereInput = {
   assignedAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   acknowledgedAt?: Prisma.DateTimeNullableFilter<"LeaveRequestAcknowledgement"> | Date | string | null
   comment?: Prisma.StringNullableFilter<"LeaveRequestAcknowledgement"> | string | null
+  staffingSnapshot?: Prisma.JsonNullableFilter<"LeaveRequestAcknowledgement">
   createdAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveRequestAcknowledgement"> | Date | string
 }
@@ -778,6 +797,7 @@ export type LeaveRequestAcknowledgementCreateWithoutPositionInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutAcknowledgementsInput
@@ -795,6 +815,7 @@ export type LeaveRequestAcknowledgementUncheckedCreateWithoutPositionInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -832,6 +853,7 @@ export type LeaveRequestAcknowledgementCreateWithoutAcknowledgerEmployeeInput = 
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutAcknowledgementsInput
@@ -849,6 +871,7 @@ export type LeaveRequestAcknowledgementUncheckedCreateWithoutAcknowledgerEmploye
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -886,6 +909,7 @@ export type LeaveRequestAcknowledgementCreateWithoutLeaveRequestInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   position?: Prisma.PositionCreateNestedOneWithoutLeaveAcknowledgementsInput
@@ -903,6 +927,7 @@ export type LeaveRequestAcknowledgementUncheckedCreateWithoutLeaveRequestInput =
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -943,6 +968,7 @@ export type LeaveRequestAcknowledgementCreateManyAcknowledgerUserInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -954,6 +980,7 @@ export type LeaveRequestAcknowledgementUpdateWithoutAcknowledgerUserInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutAcknowledgementsNestedInput
@@ -971,6 +998,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateWithoutAcknowledgerUserInp
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -985,6 +1013,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUse
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -999,6 +1028,7 @@ export type LeaveRequestAcknowledgementCreateManyPositionInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1010,6 +1040,7 @@ export type LeaveRequestAcknowledgementUpdateWithoutPositionInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutAcknowledgementsNestedInput
@@ -1027,6 +1058,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateWithoutPositionInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1041,6 +1073,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateManyWithoutPositionInput =
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1055,6 +1088,7 @@ export type LeaveRequestAcknowledgementCreateManyAcknowledgerEmployeeInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1066,6 +1100,7 @@ export type LeaveRequestAcknowledgementUpdateWithoutAcknowledgerEmployeeInput = 
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutAcknowledgementsNestedInput
@@ -1083,6 +1118,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateWithoutAcknowledgerEmploye
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1097,6 +1133,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerEmp
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1111,6 +1148,7 @@ export type LeaveRequestAcknowledgementCreateManyLeaveRequestInput = {
   assignedAt?: Date | string
   acknowledgedAt?: Date | string | null
   comment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1122,6 +1160,7 @@ export type LeaveRequestAcknowledgementUpdateWithoutLeaveRequestInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   position?: Prisma.PositionUpdateOneWithoutLeaveAcknowledgementsNestedInput
@@ -1139,6 +1178,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateWithoutLeaveRequestInput =
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1153,6 +1193,7 @@ export type LeaveRequestAcknowledgementUncheckedUpdateManyWithoutLeaveRequestInp
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1170,6 +1211,7 @@ export type LeaveRequestAcknowledgementSelect<ExtArgs extends runtime.Types.Exte
   assignedAt?: boolean
   acknowledgedAt?: boolean
   comment?: boolean
+  staffingSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
@@ -1189,6 +1231,7 @@ export type LeaveRequestAcknowledgementSelectCreateManyAndReturn<ExtArgs extends
   assignedAt?: boolean
   acknowledgedAt?: boolean
   comment?: boolean
+  staffingSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
@@ -1208,6 +1251,7 @@ export type LeaveRequestAcknowledgementSelectUpdateManyAndReturn<ExtArgs extends
   assignedAt?: boolean
   acknowledgedAt?: boolean
   comment?: boolean
+  staffingSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
@@ -1227,11 +1271,12 @@ export type LeaveRequestAcknowledgementSelectScalar = {
   assignedAt?: boolean
   acknowledgedAt?: boolean
   comment?: boolean
+  staffingSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LeaveRequestAcknowledgementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "leaveRequestId" | "sequenceNumber" | "positionId" | "acknowledgerUserId" | "acknowledgerEmployeeId" | "status" | "assignedAt" | "acknowledgedAt" | "comment" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequestAcknowledgement"]>
+export type LeaveRequestAcknowledgementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "leaveRequestId" | "sequenceNumber" | "positionId" | "acknowledgerUserId" | "acknowledgerEmployeeId" | "status" | "assignedAt" | "acknowledgedAt" | "comment" | "staffingSnapshot" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveRequestAcknowledgement"]>
 export type LeaveRequestAcknowledgementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
   position?: boolean | Prisma.LeaveRequestAcknowledgement$positionArgs<ExtArgs>
@@ -1273,6 +1318,10 @@ export type $LeaveRequestAcknowledgementPayload<ExtArgs extends runtime.Types.Ex
     assignedAt: Date
     acknowledgedAt: Date | null
     comment: string | null
+    /**
+     * Department overlap presented when this acknowledgement was recorded.
+     */
+    staffingSnapshot: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["leaveRequestAcknowledgement"]>
@@ -1712,6 +1761,7 @@ export interface LeaveRequestAcknowledgementFieldRefs {
   readonly assignedAt: Prisma.FieldRef<"LeaveRequestAcknowledgement", 'DateTime'>
   readonly acknowledgedAt: Prisma.FieldRef<"LeaveRequestAcknowledgement", 'DateTime'>
   readonly comment: Prisma.FieldRef<"LeaveRequestAcknowledgement", 'String'>
+  readonly staffingSnapshot: Prisma.FieldRef<"LeaveRequestAcknowledgement", 'Json'>
   readonly createdAt: Prisma.FieldRef<"LeaveRequestAcknowledgement", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LeaveRequestAcknowledgement", 'DateTime'>
 }

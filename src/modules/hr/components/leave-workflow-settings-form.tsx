@@ -18,7 +18,6 @@ import {
   type LeaveWorkflowFormState,
 } from "@/src/modules/hr/actions/save-leave-workflow-settings";
 import { LeaveCategoryPipelineEditor } from "@/src/modules/hr/components/leave-category-pipeline-editor";
-import { LeaveWorkflowProfilesPanel } from "@/src/modules/hr/components/leave-workflow-profiles-panel";
 import type { LeaveWorkflowSettingsPageData } from "@/src/modules/hr/data/get-leave-workflow-settings-page";
 import {
   cloneLeaveCategoryPipelines,
@@ -94,7 +93,7 @@ export function LeaveWorkflowSettingsForm({
   return (
     <SettingsSectionChrome
       title="Leave workflow"
-      description="Default routing is one supervisory action, then HR — aligned with contract-year entitlements and personal leave that slices vacation. Named profiles override these defaults for specific employees or positions."
+      description="Set the path for each kind of leave. The reporting officer comes from the organization chart. Named profiles, for one person or one position, live on their own page."
       actions={
         <OverflowMenu
           label="Workflow actions"
@@ -158,8 +157,6 @@ export function LeaveWorkflowSettingsForm({
           </Button>
         </div>
       </form>
-
-      <LeaveWorkflowProfilesPanel profiles={data.leaveWorkflowProfiles} />
 
       {showLegacy ? (
         <form onSubmit={legacyAction} className="space-y-8 border-t border-border/70 pt-8">

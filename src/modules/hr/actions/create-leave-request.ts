@@ -622,6 +622,7 @@ export async function createLeaveRequest(
           pipelineSnapshot: pipelineSnapshot
             ? (pipelineSnapshot as unknown as Prisma.InputJsonValue)
             : undefined,
+          returnToDutyRequired: pipelineSnapshot?.returnToDutyRequired === true,
           ...(historicalRecord
             ? {
                 approvedAt: new Date(),

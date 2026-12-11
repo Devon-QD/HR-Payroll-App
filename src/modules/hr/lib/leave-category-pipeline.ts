@@ -61,6 +61,8 @@ export type LeaveCategoryPipelineStep = {
 export type LeaveCategoryPipeline = {
   kind: LeavePipelineKind;
   steps: LeaveCategoryPipelineStep[];
+  /** When true, the employee or HR confirms return after the absence. */
+  returnToDutyRequired?: boolean;
 };
 
 export type LeaveCategoryPipelines = Record<
@@ -76,6 +78,7 @@ export type LeaveCategoryPipelineSnapshot = {
   terminal: LeavePipelineTerminal;
   steps: LeaveCategoryPipelineStep[];
   capturedAt: string;
+  returnToDutyRequired?: boolean;
 };
 
 export const LEAVE_MANAGE_CAPABILITY_CODE = "leave.manage";
@@ -191,6 +194,7 @@ export function cloneLeaveCategoryPipeline(
       positionId: item.positionId ?? null,
       label: item.label ?? null,
     })),
+    ...(pipeline.returnToDutyRequired ? { returnToDutyRequired: true } : {}),
   };
 }
 
@@ -286,7 +290,13 @@ export function parseLeaveCategoryPipeline(
     return cloneLeaveCategoryPipeline({ ...fallback, kind });
   }
 
-  return { kind, steps };
+  return {
+    kind,
+    steps,
+    ...(record.returnToDutyRequired === true
+      ? { returnToDutyRequired: true }
+      : {}),
+  };
 }
 
 /**
@@ -485,6 +495,7 @@ export function snapshotLeaveCategoryPipeline(input: {
     terminal: leavePipelineTerminalForKind(pipeline.kind),
     steps: pipeline.steps,
     capturedAt: input.capturedAt ?? new Date().toISOString(),
+    ...(pipeline.returnToDutyRequired ? { returnToDutyRequired: true } : {}),
   };
 }
 
@@ -523,13 +534,16 @@ export function parseLeaveCategoryPipelineSnapshot(
     terminal: leavePipelineTerminalForKind(parsed.kind),
     steps: parsed.steps,
     capturedAt,
+    ...(record.returnToDutyRequired === true
+      ? { returnToDutyRequired: true }
+      : {}),
   };
 }
 
 export function leavePipelineKindLabel(kind: LeavePipelineKind): string {
   switch (kind) {
     case "ACKNOWLEDGE":
-      return "Acknowledge";
+      return "Record";
     case "APPROVE":
       return "Approve";
     default:
@@ -542,13 +556,13 @@ export function leavePipelineAssigneeKindLabel(
 ): string {
   switch (kind) {
     case "IMMEDIATE_SUPERVISOR":
-      return "Immediate supervisor / eligible officer";
+      return "Reporting officer";
     case "REPORTING_LINE_MANAGER":
-      return "Higher officer on reporting line";
+      return "Next officer up the line";
     case "CAPABILITY":
-      return "Capability holders (e.g. HR)";
+      return "HR";
     case "POSITION":
-      return "Named position";
+      return "A specific position";
     default:
       return kind;
   }
@@ -560,13 +574,13 @@ export function leaveCategoryPipelineGuidance(
 ): string {
   switch (key) {
     case "SICK":
-      return "Ordinary sick leave is recorded retrospectively: one supervisory acknowledgement, then HR verification. Prefer Acknowledge pipelines. Do not add a Decline step for ordinary sick leave.";
+      return "Sick leave is recorded: the reporting officer confirms the absence, then HR records the days and the balance left.";
     case "VACATION":
-      return "Vacation is requested in advance: one authorized manager (or eligible higher officer) approves or declines, then HR verifies and records. Entitlements are per contract year.";
+      return "Vacation is approved in advance by the reporting officer, then HR. The balance follows the contract year.";
     case "PERSONAL":
-      return "Personal leave uses the same decision + HR path as vacation. When the contract year sets personal days, those days also reduce vacation (shown on My Leave and the request form).";
+      return "Personal leave follows the same approval path as vacation. When personal days come from vacation, that balance is reduced.";
     case "OTHER":
-      return "Other leave types follow the vacation-style approve path by default. Adjust steps only when policy requires an extra recommendation or a named position.";
+      return "Other leave follows the vacation path unless you add another officer or a specific position.";
     default:
       return "";
   }
@@ -650,8 +664,8 @@ export function leaveCategoryPipelinePreviewLine(
     !hasNamedPosition
   ) {
     return pipeline.kind === "ACKNOWLEDGE"
-      ? "Supervisor then HR (acknowledge → received)"
-      : "One manager then HR (approve → verify)";
+      ? "Reporting officer, then HR records it"
+      : "Reporting officer approves, then HR";
   }
 
   const parts: string[] = [];

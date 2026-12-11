@@ -13,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { assertSession } from "@/src/modules/auth/lib/assert-session";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { captureLeaveStaffingSnapshot } from "@/src/modules/hr/data/capture-leave-staffing-snapshot";
 import { getLeaveWorkflowSettings } from "@/src/modules/hr/data/get-leave-workflow-settings";
 import { resolveLeaveCategoryPipelineStepAssignee } from "@/src/modules/hr/data/resolve-leave-category-pipeline-assignees";
 import { resolveFinalApproverByPosition } from "@/src/modules/hr/data/resolve-leave-reporting-line";
@@ -341,6 +342,13 @@ export async function decideLeaveRequest(
   const metadata = await getAuditRequestMetadata(formData);
   const now = new Date();
   const quantity = request.requestedQuantity.toString();
+  const staffingSnapshot = await captureLeaveStaffingSnapshot({
+    employeeId: request.employeeId,
+    organizationId: request.organizationId,
+    startDate: request.startDate,
+    endDate: request.endDate,
+    excludeRequestId: request.id,
+  });
   const awaitingStatuses = [
     LeaveRequestStatus.SUBMITTED,
     LeaveRequestStatus.PENDING_APPROVAL,
@@ -370,6 +378,7 @@ export async function decideLeaveRequest(
               : LeaveApprovalStatus.REJECTED,
           decidedAt: now,
           decisionComment,
+          ...(staffingSnapshot ? { staffingSnapshot } : {}),
           ...(assignedStep
             ? {}
             : {

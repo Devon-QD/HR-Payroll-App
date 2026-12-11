@@ -152,6 +152,7 @@ export function PeopleOrganizationWorkspace({
   const [editingPosition, setEditingPosition] = useState<{
     id: string;
     title: string;
+    authority: "NONE" | "JUNIOR" | "SENIOR" | "MANAGER" | "GENERAL_MANAGER";
     code: string | null;
     description: string | null;
     systemRoleCode: string | null;
@@ -379,6 +380,7 @@ export function PeopleOrganizationWorkspace({
     setEditingPosition({
       id: selectedPosition.id,
       title: selectedPosition.title,
+      authority: selectedPosition.authority,
       code: selectedPosition.code,
       description: selectedPosition.description,
       systemRoleCode: selectedPosition.systemRoleCode,
@@ -647,7 +649,19 @@ export function PeopleOrganizationWorkspace({
                       const chartPosition = chartPositionById.get(position.id);
                       const holders = chartPosition?.holders ?? [];
                       const usual = position.reportsToPositionId ? chartPositionById.get(position.reportsToPositionId) : null;
-                      const ownLines = holders.filter((h) => h.reportsToPositionId && h.reportsToPositionId !== position.reportsToPositionId).length;
+                      const personalLines = holders.flatMap((holder) => {
+                        if (
+                          !holder.reportsToPositionId ||
+                          holder.reportsToPositionId === position.reportsToPositionId
+                        ) {
+                          return [];
+                        }
+                        const officer =
+                          chartPositionById.get(holder.reportsToPositionId)?.title ??
+                          "another officer";
+                        const name = holder.preferredName ?? holder.employeeName;
+                        return [`${name} reports to ${officer}`];
+                      });
                       return (
                         <li key={position.id}>
                           <button
@@ -663,9 +677,15 @@ export function PeopleOrganizationWorkspace({
                                   : "Vacant"}
                               </span>
                             </span>
-                            <span className={cn("text-xs", usual ? "text-muted-foreground" : "font-medium text-warning-ink")}>
-                              {usual ? `Reports to ${usual.title}` : "No manager set"}
-                              {ownLines ? ` · ${ownLines} report to someone else` : ""}
+                            <span className="text-right">
+                              <span className={cn("block text-xs", usual ? "text-muted-foreground" : "font-medium text-warning-ink")}>
+                                {usual ? `Usual line · ${usual.title}` : "No manager set"}
+                              </span>
+                              {personalLines.map((line) => (
+                                <span key={line} className="block text-xs text-foreground/80">
+                                  {line}
+                                </span>
+                              ))}
                             </span>
                           </button>
                         </li>

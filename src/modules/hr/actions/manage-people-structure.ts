@@ -13,6 +13,11 @@ import {
   parseDepartmentStructure,
   recordDepartmentRename,
 } from "@/src/modules/hr/lib/department-structure";
+import {
+  composePositionTitle,
+  isPositionAuthority,
+  type PositionAuthority,
+} from "@/src/modules/hr/lib/position-authority";
 
 export type StructureFormState = {
   status: "idle" | "success" | "error" | "conflict";
@@ -35,6 +40,36 @@ export type StructureFormState = {
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
+}
+
+function positionFromForm(
+  formData: FormData,
+):
+  | { ok: true; title: string; authority: PositionAuthority }
+  | { ok: false; message: string } {
+  const authorityRaw = textValue(formData, "authority") || "NONE";
+  if (!isPositionAuthority(authorityRaw)) {
+    return { ok: false, message: "Choose a position authority." };
+  }
+
+  const role = textValue(formData, "role") || textValue(formData, "title");
+  if (
+    (authorityRaw === "NONE" ||
+      authorityRaw === "JUNIOR" ||
+      authorityRaw === "SENIOR") &&
+    role.length < 2
+  ) {
+    return {
+      ok: false,
+      message: "Enter the position, such as ICT Officer or Clerical Assistant.",
+    };
+  }
+
+  return {
+    ok: true,
+    title: composePositionTitle(authorityRaw, role),
+    authority: authorityRaw,
+  };
 }
 
 function nullableText(formData: FormData, key: string): string | null {
@@ -483,7 +518,7 @@ export async function createPosition(
   }
 
   const departmentId = textValue(formData, "departmentId");
-  const title = textValue(formData, "title");
+  const named = positionFromForm(formData);
   const code = nullableText(formData, "code");
   const description = nullableText(formData, "description");
   const systemRoleParsed = parsePositionSystemRoleCode(
@@ -499,7 +534,15 @@ export async function createPosition(
 
   const systemRoleCode = systemRoleParsed.code;
 
-  if (!departmentId || title.length < 2) {
+  if (!named.ok) {
+    return { status: "error", message: named.message };
+  }
+
+  const title = named.title;
+  const authority = named.authority;
+  const reportsToPositionId = nullableText(formData, "reportsToPositionId");
+
+  if (!departmentId) {
     return {
       status: "error",
       message: "Select a department and enter a valid title.",
@@ -514,6 +557,7 @@ export async function createPosition(
       select: {
         id: true,
         name: true,
+        organizationId: true,
       },
     });
 
@@ -544,6 +588,26 @@ export async function createPosition(
       };
     }
 
+    if (reportsToPositionId) {
+      const manager = await prisma.position.findUnique({
+        where: { id: reportsToPositionId },
+        select: {
+          id: true,
+          isActive: true,
+          department: { select: { organizationId: true } },
+        },
+      });
+      if (
+        !manager?.isActive ||
+        manager.department.organizationId !== department.organizationId
+      ) {
+        return {
+          status: "error",
+          message: "Choose a reporting position in this organization.",
+        };
+      }
+    }
+
     const metadata = await getAuditRequestMetadata(formData);
 
     const positionId = await prisma.$transaction(async (transaction) => {
@@ -551,6 +615,8 @@ export async function createPosition(
         data: {
           departmentId,
           title,
+          authority,
+          reportsToPositionId,
           code,
           description,
           systemRoleCode,
@@ -568,6 +634,8 @@ export async function createPosition(
         newValues: {
           departmentId,
           title: position.title,
+          authority: position.authority,
+          reportsToPositionId: position.reportsToPositionId,
           code: position.code,
           description: position.description,
           systemRoleCode: position.systemRoleCode,
@@ -618,7 +686,7 @@ export async function updatePosition(
 
   const id = textValue(formData, "id");
   const submittedUpdatedAt = textValue(formData, "updatedAt");
-  const title = textValue(formData, "title");
+  const named = positionFromForm(formData);
   const code = nullableText(formData, "code");
   const description = nullableText(formData, "description");
   const systemRoleParsed = parsePositionSystemRoleCode(
@@ -635,7 +703,14 @@ export async function updatePosition(
 
   const systemRoleCode = systemRoleParsed.code;
 
-  if (!id || !submittedUpdatedAt || title.length < 2) {
+  if (!named.ok) {
+    return { status: "error", message: named.message };
+  }
+
+  const title = named.title;
+  const authority = named.authority;
+
+  if (!id || !submittedUpdatedAt) {
     return {
       status: "error",
       message: "The position information is incomplete.",
@@ -704,6 +779,7 @@ export async function updatePosition(
         },
         data: {
           title,
+          authority,
           code,
           description,
           systemRoleCode,
@@ -730,6 +806,7 @@ export async function updatePosition(
         description: `Updated position ${updated.title}.`,
         oldValues: {
           title: current.title,
+          authority: current.authority,
           code: current.code,
           description: current.description,
           systemRoleCode: current.systemRoleCode,
@@ -737,6 +814,7 @@ export async function updatePosition(
         },
         newValues: {
           title: updated.title,
+          authority: updated.authority,
           code: updated.code,
           description: updated.description,
           systemRoleCode: updated.systemRoleCode,

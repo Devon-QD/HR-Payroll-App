@@ -16,6 +16,7 @@ export type DepartmentRecord = {
     code: string | null;
     description: string | null;
     systemRoleCode: string | null;
+    authority: "NONE" | "JUNIOR" | "SENIOR" | "MANAGER" | "GENERAL_MANAGER";
     reportsToPositionId: string | null;
     isActive: boolean;
     updatedAt: string;
@@ -62,6 +63,7 @@ export async function getPeopleStructure(): Promise<DepartmentRecord[]> {
           code: true,
           description: true,
           systemRoleCode: true,
+          authority: true,
           reportsToPositionId: true,
           isActive: true,
           updatedAt: true,
@@ -89,6 +91,7 @@ export async function getPeopleStructure(): Promise<DepartmentRecord[]> {
       code: position.code,
       description: position.description,
       systemRoleCode: position.systemRoleCode,
+      authority: position.authority,
       reportsToPositionId: position.reportsToPositionId,
       isActive: position.isActive,
       updatedAt: position.updatedAt.toISOString(),

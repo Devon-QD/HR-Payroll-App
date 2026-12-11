@@ -29,20 +29,24 @@ function label(value: string): string {
  * Kept dense so it supports the decision CTA without competing with the summary.
  */
 export function LeaveApproverDecisionPanel({
-  request: _request,
+  request,
   overlapHints,
   balance,
+  staffingChange,
+  embedded = false,
 }: {
   request: LeaveRequestDetail;
   overlapHints: OverlapHint[];
   balance: LeaveApproverBalanceContext | null;
+  staffingChange?: string | null;
+  /** Sit inside What’s next instead of a second card. */
+  embedded?: boolean;
 }) {
   // Who's Out is a band action, document status is in the Request card and
   // the year's entitlement / remaining balance are quick facts.
   const scoped = Boolean(balance?.scopedToContractYear);
-
-  return (
-    <CalmCard icon={Scale} title="Approver context" id="leave-approver-context">
+  const recording = request.leaveTypeCategory.toUpperCase() === "SICK";
+  const body = (
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
         <div>
           <div className="mb-2 flex items-center gap-1.5">
@@ -51,6 +55,9 @@ export function LeaveApproverDecisionPanel({
               Department overlap
             </p>
           </div>
+          {staffingChange ? (
+            <p className="mb-2 text-sm text-foreground">{staffingChange}</p>
+          ) : null}
           {overlapHints.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No other department leave overlaps these dates.
@@ -115,7 +122,7 @@ export function LeaveApproverDecisionPanel({
               </div>
               <div className="flex items-baseline justify-between gap-3 border-t border-border/60 pt-1.5">
                 <dt className="text-xs font-medium text-foreground">
-                  After approve
+                  {recording ? "After recording" : "After approval"}
                 </dt>
                 <dd className="font-semibold tabular-nums">
                   {balance.availableAfterApprove}{" "}
@@ -138,6 +145,19 @@ export function LeaveApproverDecisionPanel({
           )}
         </div>
       </div>
+  );
+
+  if (embedded) {
+    return (
+      <div className="mt-4 border-t border-border pt-4" id="leave-approver-context">
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <CalmCard icon={Scale} title="Approver context" id="leave-approver-context">
+      {body}
     </CalmCard>
   );
 }

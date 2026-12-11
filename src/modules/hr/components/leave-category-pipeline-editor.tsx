@@ -84,8 +84,8 @@ function normalizeStep(
 
 function terminalHint(kind: LeavePipelineKind): string {
   return leavePipelineTerminalForKind(kind) === "RECEIVED"
-    ? "After the last step (usually HR), the absence is Recorded / Received — not vacation-approved."
-    : "After the last step (usually HR verification), the request is Approved or Rejected.";
+    ? "HR records the absence. The employee is told the days taken and the balance left."
+    : "HR finishes the request. The employee is told it was approved, with the balance before and after.";
 }
 
 export function LeaveCategoryPipelineEditor({
@@ -224,7 +224,7 @@ export function LeaveCategoryPipelineEditor({
               className="text-sm font-medium"
               htmlFor={`pipeline-kind-${activeCategory}`}
             >
-              Pipeline kind
+              How this leave finishes
             </label>
             <select
               id={`pipeline-kind-${activeCategory}`}
@@ -286,7 +286,7 @@ export function LeaveCategoryPipelineEditor({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5 sm:col-span-2">
                     <label className="text-xs font-medium text-muted-foreground">
-                      Assignee kind
+                      Who acts
                     </label>
                     <select
                       value={step.assigneeKind}
@@ -428,6 +428,27 @@ export function LeaveCategoryPipelineEditor({
             ))}
           </ol>
         </div>
+
+        <label className="flex items-start gap-3 border-t border-border/60 pt-4 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4"
+            checked={pipeline.returnToDutyRequired === true}
+            onChange={(event) =>
+              updateActive({
+                ...pipeline,
+                returnToDutyRequired: event.target.checked,
+              })
+            }
+          />
+          <span>
+            <span className="font-medium">Confirm return to duty</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              After HR finishes, the employee or HR confirms the person is back.
+              Requests already submitted keep the rule they started with.
+            </span>
+          </span>
+        </label>
       </div>
     </section>
   );

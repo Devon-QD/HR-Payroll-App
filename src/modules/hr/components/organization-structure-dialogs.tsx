@@ -26,6 +26,13 @@ import {
 } from "@/src/modules/hr/actions/manage-people-structure";
 import type { DepartmentRecord } from "@/src/modules/hr/data/get-people-structure";
 import { POSITION_SYSTEM_ROLE_OPTIONS } from "@/src/modules/auth/lib/position-system-roles";
+import {
+  POSITION_AUTHORITIES,
+  inferPositionAuthority,
+  positionAuthorityLabel,
+  roleFromPosition,
+  type PositionAuthority,
+} from "@/src/modules/hr/lib/position-authority";
 
 const initialState: StructureFormState = {
   status: "idle",
@@ -200,6 +207,7 @@ type PositionDialogProps = {
   position?: {
     id: string;
     title: string;
+    authority?: PositionAuthority | null;
     code: string | null;
     description: string | null;
     systemRoleCode: string | null;
@@ -296,15 +304,75 @@ function PositionDialogForm({
       )}
 
       <div>
-        <FieldLabel htmlFor={`${formId}-title`}>Position</FieldLabel>
-        <Input
-          id={`${formId}-title`}
-          name="title"
-          defaultValue={position?.title ?? ""}
-          className="mt-2"
-          required
-        />
+        <FieldLabel htmlFor={`${formId}-authority`}>Authority</FieldLabel>
+        <select
+          id={`${formId}-authority`}
+          name="authority"
+          defaultValue={
+            position?.authority ??
+            (position ? inferPositionAuthority(position.title) : "NONE")
+          }
+          className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
+        >
+          {POSITION_AUTHORITIES.map((authority) => (
+            <option key={authority} value={authority}>
+              {positionAuthorityLabel(authority)}
+            </option>
+          ))}
+        </select>
+        <FieldHint>
+          Junior and Senior prefix the role. Manager and General Manager can
+          stand alone. The department stays separate.
+        </FieldHint>
       </div>
+
+      <div>
+        <FieldLabel htmlFor={`${formId}-role`}>Position</FieldLabel>
+        <Input
+          id={`${formId}-role`}
+          name="role"
+          defaultValue={
+            position
+              ? roleFromPosition(
+                  position.authority ?? inferPositionAuthority(position.title),
+                  position.title,
+                )
+              : ""
+          }
+          className="mt-2"
+          placeholder="ICT Officer"
+        />
+        <FieldHint>
+          The role in this department, such as ICT Officer. Leave this blank
+          for Manager or General Manager.
+        </FieldHint>
+      </div>
+
+      {!position ? (
+        <div>
+          <FieldLabel htmlFor={`${formId}-reportsTo`}>Reports to</FieldLabel>
+          <select
+            id={`${formId}-reportsTo`}
+            name="reportsToPositionId"
+            defaultValue=""
+            className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
+          >
+            <option value="">No one — top of the chart</option>
+            {departments.flatMap((department) =>
+              department.positions
+                .filter((item) => item.isActive)
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title} · {department.name}
+                  </option>
+                )),
+            )}
+          </select>
+          <FieldHint>
+            The chart and leave approval follow this reporting line.
+          </FieldHint>
+        </div>
+      ) : null}
 
       <div>
         <FieldLabel htmlFor={`${formId}-code`}>Code</FieldLabel>

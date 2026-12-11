@@ -14,6 +14,7 @@ import {
 import { PageAlert } from "@/src/components/ui/page-alert";
 import { SectionHeading } from "@/src/components/ui/section-heading";
 import { leaveStatusBadgeVariant } from "@/src/config/ui-colors";
+import { leaveStatusLabel } from "@/src/modules/hr/lib/leave-status-label";
 import type { LeaveWorkspaceData } from "@/src/modules/hr/data/get-leave-requests";
 import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import type { VacationForfeitureQueueItem } from "@/src/modules/hr/data/get-vacation-forfeiture-queue";
@@ -38,13 +39,6 @@ import {
   sortRows,
   type ListUrlState,
 } from "@/src/lib/collection-url";
-
-function label(value: string): string {
-  return value
-    .replaceAll("_", " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-}
 
 function formatDate(value: string): string {
   return formatDisplayDate(value);
@@ -119,7 +113,7 @@ function requestColumns({
       card: "badges",
       cell: (request) => (
         <Badge variant={leaveStatusBadgeVariant(request.status)}>
-          {label(request.status)}
+          {leaveStatusLabel(request.status, request.leaveTypeCategory)}
         </Badge>
       ),
     },

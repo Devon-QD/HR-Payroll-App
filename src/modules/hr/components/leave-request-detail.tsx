@@ -32,6 +32,7 @@ import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
 import { personInitialsFromDisplayName } from "@/src/lib/person-initials";
 import { cn } from "@/lib/utils";
 import { LeaveAcknowledgeForm } from "@/src/modules/hr/components/leave-acknowledge-form";
+import { ConfirmReturnToDutyForm } from "@/src/modules/hr/components/confirm-return-to-duty-form";
 import { LeaveApproverDecisionPanel } from "@/src/modules/hr/components/leave-approver-decision-panel";
 import { LeaveDecisionForm } from "@/src/modules/hr/components/leave-decision-form";
 import { LeaveLifecycleActions } from "@/src/modules/hr/components/leave-lifecycle-actions";
@@ -45,6 +46,7 @@ import { LeaveReturnAction } from "@/src/modules/workflow/components/leave-retur
 import { LeaveWorkflowTimelineSection } from "@/src/modules/workflow/components/leave-workflow-timeline";
 import type { LeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
 import { PEOPLE_SHELL_SIZE } from "@/src/modules/hr/lib/people-shell";
+import { leaveStatusLabel } from "@/src/modules/hr/lib/leave-status-label";
 
 function label(value: string): string {
   return value
@@ -181,6 +183,7 @@ function resolveNextAction(args: {
     (item) => item.status.toUpperCase() === "PENDING",
   );
   const status = request.status.toUpperCase();
+  const recording = request.leaveTypeCategory.toUpperCase() === "SICK";
 
   if (needsAction) {
     if (request.canAcknowledge && request.canDecide) {
@@ -191,20 +194,35 @@ function resolveNextAction(args: {
     }
     if (request.canAcknowledge) {
       return {
-        title: "Your acknowledgement needed",
+        title: recording ? "Record this absence" : "Your acknowledgement needed",
         detail: pending
           ? `Waiting on you as ${pending.title}.`
-          : "Confirm you have seen this request.",
+          : recording
+            ? "Confirm the absence so HR can record it."
+            : "Confirm you have seen this request.",
       };
     }
     return {
       title:
         request.decisionMode === "hr"
-          ? "Your HR confirmation needed"
+          ? recording
+            ? "Record this absence"
+            : "Your HR confirmation needed"
           : "Your approval needed",
       detail: pending
         ? `Waiting on you as ${pending.title}.`
-        : "Approve or reject this leave request.",
+        : recording
+          ? "Record the days taken and the balance left."
+          : "Approve or reject this leave request.",
+    };
+  }
+
+  if (status === "RECEIVED" || (recording && status === "APPROVED")) {
+    return {
+      title: "Recorded",
+      detail: request.finalDecisionByName
+        ? `HR recorded this absence. Finished by ${request.finalDecisionByName}.`
+        : "HR has recorded this absence.",
     };
   }
 
@@ -244,7 +262,9 @@ function resolveNextAction(args: {
 
   if (pending) {
     return {
-      title: `Waiting on ${pending.title}`,
+      title: recording
+        ? `Waiting to be recorded by ${pending.title}`
+        : `Waiting on ${pending.title}`,
       detail: pending.meta ?? "Next step in the leave workflow.",
     };
   }
@@ -307,6 +327,7 @@ export function LeaveRequestDetailView({
   /** Year-scoped entitlement for everyone viewing the request. */
   balanceContext?: LeaveApproverBalanceContext | null;
   approverContext?: {
+    staffingChange?: string | null;
     overlapHints: {
       id: string;
       employeeName: string;
@@ -369,7 +390,7 @@ export function LeaveRequestDetailView({
       icon={<CalendarDays />}
       chips={
         <RecordBandChip
-          label={label(request.status)}
+          label={leaveStatusLabel(request.status, request.leaveTypeCategory)}
           tone={statusTone(request.status)}
         />
       }
@@ -476,6 +497,16 @@ export function LeaveRequestDetailView({
           {nextAction.detail}
         </p>
 
+        {approverContext ? (
+          <LeaveApproverDecisionPanel
+            embedded
+            request={request}
+            overlapHints={approverContext.overlapHints}
+            balance={approverContext.balance}
+            staffingChange={approverContext.staffingChange}
+          />
+        ) : null}
+
         {needsAction ? (
           <div className="mt-4 space-y-4 border-t border-border pt-4">
             {request.canAcknowledge ? (
@@ -498,6 +529,9 @@ export function LeaveRequestDetailView({
               />
             ) : null}
           </div>
+        ) : null}
+        {request.canConfirmReturn ? (
+          <ConfirmReturnToDutyForm leaveRequestId={request.id} />
         ) : null}
         {request.canResubmit ? (
           <div className="mt-4 border-t border-border pt-4">
@@ -555,16 +589,18 @@ export function LeaveRequestDetailView({
               span="full"
             />
           ) : null}
+          {request.returnToDutyRequired ? (
+            <DetailItem
+              label="Return to duty"
+              value={
+                request.returnConfirmedAt
+                  ? `Confirmed${request.returnConfirmedByName ? ` by ${request.returnConfirmedByName}` : ""}`
+                  : "Confirmation still required"
+              }
+            />
+          ) : null}
         </DetailList>
       </CalmCard>
-
-      {approverContext ? (
-        <LeaveApproverDecisionPanel
-          request={request}
-          overlapHints={approverContext.overlapHints}
-          balance={approverContext.balance}
-        />
-      ) : null}
 
       {timeline ? (
         <LeaveWorkflowTimelineSection

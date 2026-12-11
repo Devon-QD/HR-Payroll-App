@@ -545,11 +545,28 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
+export type EnumPositionAuthorityFilter<$PrismaModel = never> = {
+  equals?: $Enums.PositionAuthority | Prisma.EnumPositionAuthorityFieldRefInput<$PrismaModel>
+  in?: $Enums.PositionAuthority[] | Prisma.ListEnumPositionAuthorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PositionAuthority[] | Prisma.ListEnumPositionAuthorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPositionAuthorityFilter<$PrismaModel> | $Enums.PositionAuthority
+}
+
 export type EnumPositionChartGroupNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.PositionChartGroup | Prisma.EnumPositionChartGroupFieldRefInput<$PrismaModel> | null
   in?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
   notIn?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
   not?: Prisma.NestedEnumPositionChartGroupNullableFilter<$PrismaModel> | $Enums.PositionChartGroup | null
+}
+
+export type EnumPositionAuthorityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PositionAuthority | Prisma.EnumPositionAuthorityFieldRefInput<$PrismaModel>
+  in?: $Enums.PositionAuthority[] | Prisma.ListEnumPositionAuthorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PositionAuthority[] | Prisma.ListEnumPositionAuthorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPositionAuthorityWithAggregatesFilter<$PrismaModel> | $Enums.PositionAuthority
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPositionAuthorityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPositionAuthorityFilter<$PrismaModel>
 }
 
 export type EnumPositionChartGroupNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -3533,11 +3550,28 @@ export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
+export type NestedEnumPositionAuthorityFilter<$PrismaModel = never> = {
+  equals?: $Enums.PositionAuthority | Prisma.EnumPositionAuthorityFieldRefInput<$PrismaModel>
+  in?: $Enums.PositionAuthority[] | Prisma.ListEnumPositionAuthorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PositionAuthority[] | Prisma.ListEnumPositionAuthorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPositionAuthorityFilter<$PrismaModel> | $Enums.PositionAuthority
+}
+
 export type NestedEnumPositionChartGroupNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.PositionChartGroup | Prisma.EnumPositionChartGroupFieldRefInput<$PrismaModel> | null
   in?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
   notIn?: $Enums.PositionChartGroup[] | Prisma.ListEnumPositionChartGroupFieldRefInput<$PrismaModel> | null
   not?: Prisma.NestedEnumPositionChartGroupNullableFilter<$PrismaModel> | $Enums.PositionChartGroup | null
+}
+
+export type NestedEnumPositionAuthorityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PositionAuthority | Prisma.EnumPositionAuthorityFieldRefInput<$PrismaModel>
+  in?: $Enums.PositionAuthority[] | Prisma.ListEnumPositionAuthorityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PositionAuthority[] | Prisma.ListEnumPositionAuthorityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPositionAuthorityWithAggregatesFilter<$PrismaModel> | $Enums.PositionAuthority
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPositionAuthorityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPositionAuthorityFilter<$PrismaModel>
 }
 
 export type NestedEnumPositionChartGroupNullableWithAggregatesFilter<$PrismaModel = never> = {

@@ -31,6 +31,7 @@ export type PositionMinAggregateOutputType = {
   subDepartmentId: string | null
   headOfDepartmentPositionId: string | null
   title: string | null
+  authority: $Enums.PositionAuthority | null
   code: string | null
   description: string | null
   systemRoleCode: string | null
@@ -48,6 +49,7 @@ export type PositionMaxAggregateOutputType = {
   subDepartmentId: string | null
   headOfDepartmentPositionId: string | null
   title: string | null
+  authority: $Enums.PositionAuthority | null
   code: string | null
   description: string | null
   systemRoleCode: string | null
@@ -65,6 +67,7 @@ export type PositionCountAggregateOutputType = {
   subDepartmentId: number
   headOfDepartmentPositionId: number
   title: number
+  authority: number
   code: number
   description: number
   systemRoleCode: number
@@ -84,6 +87,7 @@ export type PositionMinAggregateInputType = {
   subDepartmentId?: true
   headOfDepartmentPositionId?: true
   title?: true
+  authority?: true
   code?: true
   description?: true
   systemRoleCode?: true
@@ -101,6 +105,7 @@ export type PositionMaxAggregateInputType = {
   subDepartmentId?: true
   headOfDepartmentPositionId?: true
   title?: true
+  authority?: true
   code?: true
   description?: true
   systemRoleCode?: true
@@ -118,6 +123,7 @@ export type PositionCountAggregateInputType = {
   subDepartmentId?: true
   headOfDepartmentPositionId?: true
   title?: true
+  authority?: true
   code?: true
   description?: true
   systemRoleCode?: true
@@ -208,6 +214,7 @@ export type PositionGroupByOutputType = {
   subDepartmentId: string | null
   headOfDepartmentPositionId: string | null
   title: string
+  authority: $Enums.PositionAuthority
   code: string | null
   description: string | null
   systemRoleCode: string | null
@@ -246,6 +253,7 @@ export type PositionWhereInput = {
   subDepartmentId?: Prisma.StringNullableFilter<"Position"> | string | null
   headOfDepartmentPositionId?: Prisma.StringNullableFilter<"Position"> | string | null
   title?: Prisma.StringFilter<"Position"> | string
+  authority?: Prisma.EnumPositionAuthorityFilter<"Position"> | $Enums.PositionAuthority
   code?: Prisma.StringNullableFilter<"Position"> | string | null
   description?: Prisma.StringNullableFilter<"Position"> | string | null
   systemRoleCode?: Prisma.StringNullableFilter<"Position"> | string | null
@@ -282,6 +290,7 @@ export type PositionOrderByWithRelationInput = {
   subDepartmentId?: Prisma.SortOrderInput | Prisma.SortOrder
   headOfDepartmentPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
+  authority?: Prisma.SortOrder
   code?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   systemRoleCode?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -322,6 +331,7 @@ export type PositionWhereUniqueInput = Prisma.AtLeast<{
   subDepartmentId?: Prisma.StringNullableFilter<"Position"> | string | null
   headOfDepartmentPositionId?: Prisma.StringNullableFilter<"Position"> | string | null
   title?: Prisma.StringFilter<"Position"> | string
+  authority?: Prisma.EnumPositionAuthorityFilter<"Position"> | $Enums.PositionAuthority
   code?: Prisma.StringNullableFilter<"Position"> | string | null
   description?: Prisma.StringNullableFilter<"Position"> | string | null
   systemRoleCode?: Prisma.StringNullableFilter<"Position"> | string | null
@@ -358,6 +368,7 @@ export type PositionOrderByWithAggregationInput = {
   subDepartmentId?: Prisma.SortOrderInput | Prisma.SortOrder
   headOfDepartmentPositionId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
+  authority?: Prisma.SortOrder
   code?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   systemRoleCode?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -381,6 +392,7 @@ export type PositionScalarWhereWithAggregatesInput = {
   subDepartmentId?: Prisma.StringNullableWithAggregatesFilter<"Position"> | string | null
   headOfDepartmentPositionId?: Prisma.StringNullableWithAggregatesFilter<"Position"> | string | null
   title?: Prisma.StringWithAggregatesFilter<"Position"> | string
+  authority?: Prisma.EnumPositionAuthorityWithAggregatesFilter<"Position"> | $Enums.PositionAuthority
   code?: Prisma.StringNullableWithAggregatesFilter<"Position"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Position"> | string | null
   systemRoleCode?: Prisma.StringNullableWithAggregatesFilter<"Position"> | string | null
@@ -394,6 +406,7 @@ export type PositionScalarWhereWithAggregatesInput = {
 export type PositionCreateInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -429,6 +442,7 @@ export type PositionUncheckedCreateInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -456,6 +470,7 @@ export type PositionUncheckedCreateInput = {
 export type PositionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -491,6 +506,7 @@ export type PositionUncheckedUpdateInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -522,6 +538,7 @@ export type PositionCreateManyInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -535,6 +552,7 @@ export type PositionCreateManyInput = {
 export type PositionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -551,6 +569,7 @@ export type PositionUncheckedUpdateManyInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -588,6 +607,7 @@ export type PositionCountOrderByAggregateInput = {
   subDepartmentId?: Prisma.SortOrder
   headOfDepartmentPositionId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  authority?: Prisma.SortOrder
   code?: Prisma.SortOrder
   description?: Prisma.SortOrder
   systemRoleCode?: Prisma.SortOrder
@@ -605,6 +625,7 @@ export type PositionMaxOrderByAggregateInput = {
   subDepartmentId?: Prisma.SortOrder
   headOfDepartmentPositionId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  authority?: Prisma.SortOrder
   code?: Prisma.SortOrder
   description?: Prisma.SortOrder
   systemRoleCode?: Prisma.SortOrder
@@ -622,6 +643,7 @@ export type PositionMinOrderByAggregateInput = {
   subDepartmentId?: Prisma.SortOrder
   headOfDepartmentPositionId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  authority?: Prisma.SortOrder
   code?: Prisma.SortOrder
   description?: Prisma.SortOrder
   systemRoleCode?: Prisma.SortOrder
@@ -791,6 +813,10 @@ export type PositionUncheckedCreateNestedManyWithoutHeadOfDepartmentPositionInpu
   connectOrCreate?: Prisma.PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput | Prisma.PositionCreateOrConnectWithoutHeadOfDepartmentPositionInput[]
   createMany?: Prisma.PositionCreateManyHeadOfDepartmentPositionInputEnvelope
   connect?: Prisma.PositionWhereUniqueInput | Prisma.PositionWhereUniqueInput[]
+}
+
+export type EnumPositionAuthorityFieldUpdateOperationsInput = {
+  set?: $Enums.PositionAuthority
 }
 
 export type NullableEnumPositionChartGroupFieldUpdateOperationsInput = {
@@ -1074,6 +1100,7 @@ export type PositionUpdateOneWithoutEmploymentRecordsNestedInput = {
 export type PositionCreateWithoutUserRoleGrantsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1108,6 +1135,7 @@ export type PositionUncheckedCreateWithoutUserRoleGrantsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1150,6 +1178,7 @@ export type PositionUpdateToOneWithWhereWithoutUserRoleGrantsInput = {
 export type PositionUpdateWithoutUserRoleGrantsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1184,6 +1213,7 @@ export type PositionUncheckedUpdateWithoutUserRoleGrantsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1210,6 +1240,7 @@ export type PositionUncheckedUpdateWithoutUserRoleGrantsInput = {
 export type PositionCreateWithoutManagedDepartmentsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1244,6 +1275,7 @@ export type PositionUncheckedCreateWithoutManagedDepartmentsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1275,6 +1307,7 @@ export type PositionCreateOrConnectWithoutManagedDepartmentsInput = {
 export type PositionCreateWithoutDepartmentInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1308,6 +1341,7 @@ export type PositionUncheckedCreateWithoutDepartmentInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1345,6 +1379,7 @@ export type PositionCreateManyDepartmentInputEnvelope = {
 export type PositionCreateWithoutSubDepartmentInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1378,6 +1413,7 @@ export type PositionUncheckedCreateWithoutSubDepartmentInput = {
   reportsToPositionId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1426,6 +1462,7 @@ export type PositionUpdateToOneWithWhereWithoutManagedDepartmentsInput = {
 export type PositionUpdateWithoutManagedDepartmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1460,6 +1497,7 @@ export type PositionUncheckedUpdateWithoutManagedDepartmentsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1509,6 +1547,7 @@ export type PositionScalarWhereInput = {
   subDepartmentId?: Prisma.StringNullableFilter<"Position"> | string | null
   headOfDepartmentPositionId?: Prisma.StringNullableFilter<"Position"> | string | null
   title?: Prisma.StringFilter<"Position"> | string
+  authority?: Prisma.EnumPositionAuthorityFilter<"Position"> | $Enums.PositionAuthority
   code?: Prisma.StringNullableFilter<"Position"> | string | null
   description?: Prisma.StringNullableFilter<"Position"> | string | null
   systemRoleCode?: Prisma.StringNullableFilter<"Position"> | string | null
@@ -1538,6 +1577,7 @@ export type PositionUpdateManyWithWhereWithoutSubDepartmentInput = {
 export type PositionCreateWithoutDirectReportsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1572,6 +1612,7 @@ export type PositionUncheckedCreateWithoutDirectReportsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1603,6 +1644,7 @@ export type PositionCreateOrConnectWithoutDirectReportsInput = {
 export type PositionCreateWithoutReportsToPositionInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1636,6 +1678,7 @@ export type PositionUncheckedCreateWithoutReportsToPositionInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1673,6 +1716,7 @@ export type PositionCreateManyReportsToPositionInputEnvelope = {
 export type PositionCreateWithoutHeadedPositionsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1707,6 +1751,7 @@ export type PositionUncheckedCreateWithoutHeadedPositionsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1738,6 +1783,7 @@ export type PositionCreateOrConnectWithoutHeadedPositionsInput = {
 export type PositionCreateWithoutHeadOfDepartmentPositionInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1771,6 +1817,7 @@ export type PositionUncheckedCreateWithoutHeadOfDepartmentPositionInput = {
   reportsToPositionId?: string | null
   subDepartmentId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -1819,6 +1866,7 @@ export type PositionUpdateToOneWithWhereWithoutDirectReportsInput = {
 export type PositionUpdateWithoutDirectReportsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1853,6 +1901,7 @@ export type PositionUncheckedUpdateWithoutDirectReportsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1906,6 +1955,7 @@ export type PositionUpdateToOneWithWhereWithoutHeadedPositionsInput = {
 export type PositionUpdateWithoutHeadedPositionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1940,6 +1990,7 @@ export type PositionUncheckedUpdateWithoutHeadedPositionsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1982,6 +2033,7 @@ export type PositionUpdateManyWithWhereWithoutHeadOfDepartmentPositionInput = {
 export type PositionCreateWithoutEmployeesInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2016,6 +2068,7 @@ export type PositionUncheckedCreateWithoutEmployeesInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2058,6 +2111,7 @@ export type PositionUpdateToOneWithWhereWithoutEmployeesInput = {
 export type PositionUpdateWithoutEmployeesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2092,6 +2146,7 @@ export type PositionUncheckedUpdateWithoutEmployeesInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2118,6 +2173,7 @@ export type PositionUncheckedUpdateWithoutEmployeesInput = {
 export type PositionCreateWithoutDefaultLeaveWorkflowProfileInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2152,6 +2208,7 @@ export type PositionUncheckedCreateWithoutDefaultLeaveWorkflowProfileInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2204,6 +2261,7 @@ export type PositionUpdateManyWithWhereWithoutDefaultLeaveWorkflowProfileInput =
 export type PositionCreateWithoutJobDescriptionsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2238,6 +2296,7 @@ export type PositionUncheckedCreateWithoutJobDescriptionsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2280,6 +2339,7 @@ export type PositionUpdateToOneWithWhereWithoutJobDescriptionsInput = {
 export type PositionUpdateWithoutJobDescriptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2314,6 +2374,7 @@ export type PositionUncheckedUpdateWithoutJobDescriptionsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2340,6 +2401,7 @@ export type PositionUncheckedUpdateWithoutJobDescriptionsInput = {
 export type PositionCreateWithoutAssignmentsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2374,6 +2436,7 @@ export type PositionUncheckedCreateWithoutAssignmentsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2405,6 +2468,7 @@ export type PositionCreateOrConnectWithoutAssignmentsInput = {
 export type PositionCreateWithoutAssignmentReportingOverridesInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2439,6 +2503,7 @@ export type PositionUncheckedCreateWithoutAssignmentReportingOverridesInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2481,6 +2546,7 @@ export type PositionUpdateToOneWithWhereWithoutAssignmentsInput = {
 export type PositionUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2515,6 +2581,7 @@ export type PositionUncheckedUpdateWithoutAssignmentsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2552,6 +2619,7 @@ export type PositionUpdateToOneWithWhereWithoutAssignmentReportingOverridesInput
 export type PositionUpdateWithoutAssignmentReportingOverridesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2586,6 +2654,7 @@ export type PositionUncheckedUpdateWithoutAssignmentReportingOverridesInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2612,6 +2681,7 @@ export type PositionUncheckedUpdateWithoutAssignmentReportingOverridesInput = {
 export type PositionCreateWithoutLeaveApprovalStepsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2646,6 +2716,7 @@ export type PositionUncheckedCreateWithoutLeaveApprovalStepsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2688,6 +2759,7 @@ export type PositionUpdateToOneWithWhereWithoutLeaveApprovalStepsInput = {
 export type PositionUpdateWithoutLeaveApprovalStepsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2722,6 +2794,7 @@ export type PositionUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2748,6 +2821,7 @@ export type PositionUncheckedUpdateWithoutLeaveApprovalStepsInput = {
 export type PositionCreateWithoutLeaveAcknowledgementsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2782,6 +2856,7 @@ export type PositionUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2824,6 +2899,7 @@ export type PositionUpdateToOneWithWhereWithoutLeaveAcknowledgementsInput = {
 export type PositionUpdateWithoutLeaveAcknowledgementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2858,6 +2934,7 @@ export type PositionUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2884,6 +2961,7 @@ export type PositionUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
 export type PositionCreateWithoutEmploymentContractsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2918,6 +2996,7 @@ export type PositionUncheckedCreateWithoutEmploymentContractsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -2960,6 +3039,7 @@ export type PositionUpdateToOneWithWhereWithoutEmploymentContractsInput = {
 export type PositionUpdateWithoutEmploymentContractsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2994,6 +3074,7 @@ export type PositionUncheckedUpdateWithoutEmploymentContractsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3020,6 +3101,7 @@ export type PositionUncheckedUpdateWithoutEmploymentContractsInput = {
 export type PositionCreateWithoutContractApprovalStepsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3054,6 +3136,7 @@ export type PositionUncheckedCreateWithoutContractApprovalStepsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3096,6 +3179,7 @@ export type PositionUpdateToOneWithWhereWithoutContractApprovalStepsInput = {
 export type PositionUpdateWithoutContractApprovalStepsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3130,6 +3214,7 @@ export type PositionUncheckedUpdateWithoutContractApprovalStepsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3156,6 +3241,7 @@ export type PositionUncheckedUpdateWithoutContractApprovalStepsInput = {
 export type PositionCreateWithoutJobDescriptionFilesInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3190,6 +3276,7 @@ export type PositionUncheckedCreateWithoutJobDescriptionFilesInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3232,6 +3319,7 @@ export type PositionUpdateToOneWithWhereWithoutJobDescriptionFilesInput = {
 export type PositionUpdateWithoutJobDescriptionFilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3266,6 +3354,7 @@ export type PositionUncheckedUpdateWithoutJobDescriptionFilesInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3292,6 +3381,7 @@ export type PositionUncheckedUpdateWithoutJobDescriptionFilesInput = {
 export type PositionCreateWithoutEmploymentRecordsInput = {
   id?: string
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3326,6 +3416,7 @@ export type PositionUncheckedCreateWithoutEmploymentRecordsInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3368,6 +3459,7 @@ export type PositionUpdateToOneWithWhereWithoutEmploymentRecordsInput = {
 export type PositionUpdateWithoutEmploymentRecordsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3402,6 +3494,7 @@ export type PositionUncheckedUpdateWithoutEmploymentRecordsInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3431,6 +3524,7 @@ export type PositionCreateManyDepartmentInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3447,6 +3541,7 @@ export type PositionCreateManySubDepartmentInput = {
   reportsToPositionId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3460,6 +3555,7 @@ export type PositionCreateManySubDepartmentInput = {
 export type PositionUpdateWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3493,6 +3589,7 @@ export type PositionUncheckedUpdateWithoutDepartmentInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3523,6 +3620,7 @@ export type PositionUncheckedUpdateManyWithoutDepartmentInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3536,6 +3634,7 @@ export type PositionUncheckedUpdateManyWithoutDepartmentInput = {
 export type PositionUpdateWithoutSubDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3569,6 +3668,7 @@ export type PositionUncheckedUpdateWithoutSubDepartmentInput = {
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3599,6 +3699,7 @@ export type PositionUncheckedUpdateManyWithoutSubDepartmentInput = {
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3615,6 +3716,7 @@ export type PositionCreateManyReportsToPositionInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3631,6 +3733,7 @@ export type PositionCreateManyHeadOfDepartmentPositionInput = {
   reportsToPositionId?: string | null
   subDepartmentId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3644,6 +3747,7 @@ export type PositionCreateManyHeadOfDepartmentPositionInput = {
 export type PositionUpdateWithoutReportsToPositionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3677,6 +3781,7 @@ export type PositionUncheckedUpdateWithoutReportsToPositionInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3707,6 +3812,7 @@ export type PositionUncheckedUpdateManyWithoutReportsToPositionInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3720,6 +3826,7 @@ export type PositionUncheckedUpdateManyWithoutReportsToPositionInput = {
 export type PositionUpdateWithoutHeadOfDepartmentPositionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3753,6 +3860,7 @@ export type PositionUncheckedUpdateWithoutHeadOfDepartmentPositionInput = {
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3783,6 +3891,7 @@ export type PositionUncheckedUpdateManyWithoutHeadOfDepartmentPositionInput = {
   reportsToPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3800,6 +3909,7 @@ export type PositionCreateManyDefaultLeaveWorkflowProfileInput = {
   subDepartmentId?: string | null
   headOfDepartmentPositionId?: string | null
   title: string
+  authority?: $Enums.PositionAuthority
   code?: string | null
   description?: string | null
   systemRoleCode?: string | null
@@ -3812,6 +3922,7 @@ export type PositionCreateManyDefaultLeaveWorkflowProfileInput = {
 export type PositionUpdateWithoutDefaultLeaveWorkflowProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3846,6 +3957,7 @@ export type PositionUncheckedUpdateWithoutDefaultLeaveWorkflowProfileInput = {
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3876,6 +3988,7 @@ export type PositionUncheckedUpdateManyWithoutDefaultLeaveWorkflowProfileInput =
   subDepartmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   headOfDepartmentPositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  authority?: Prisma.EnumPositionAuthorityFieldUpdateOperationsInput | $Enums.PositionAuthority
   code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   systemRoleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4040,6 +4153,7 @@ export type PositionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   subDepartmentId?: boolean
   headOfDepartmentPositionId?: boolean
   title?: boolean
+  authority?: boolean
   code?: boolean
   description?: boolean
   systemRoleCode?: boolean
@@ -4077,6 +4191,7 @@ export type PositionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   subDepartmentId?: boolean
   headOfDepartmentPositionId?: boolean
   title?: boolean
+  authority?: boolean
   code?: boolean
   description?: boolean
   systemRoleCode?: boolean
@@ -4099,6 +4214,7 @@ export type PositionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   subDepartmentId?: boolean
   headOfDepartmentPositionId?: boolean
   title?: boolean
+  authority?: boolean
   code?: boolean
   description?: boolean
   systemRoleCode?: boolean
@@ -4121,6 +4237,7 @@ export type PositionSelectScalar = {
   subDepartmentId?: boolean
   headOfDepartmentPositionId?: boolean
   title?: boolean
+  authority?: boolean
   code?: boolean
   description?: boolean
   systemRoleCode?: boolean
@@ -4131,7 +4248,7 @@ export type PositionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PositionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "departmentId" | "reportsToPositionId" | "subDepartmentId" | "headOfDepartmentPositionId" | "title" | "code" | "description" | "systemRoleCode" | "defaultLeaveWorkflowProfileId" | "chartGroup" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["position"]>
+export type PositionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "departmentId" | "reportsToPositionId" | "subDepartmentId" | "headOfDepartmentPositionId" | "title" | "authority" | "code" | "description" | "systemRoleCode" | "defaultLeaveWorkflowProfileId" | "chartGroup" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["position"]>
 export type PositionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   subDepartment?: boolean | Prisma.Position$subDepartmentArgs<ExtArgs>
@@ -4211,6 +4328,10 @@ export type $PositionPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      */
     headOfDepartmentPositionId: string | null
     title: string
+    /**
+     * Title level. The chart label remains `title`.
+     */
+    authority: $Enums.PositionAuthority
     code: string | null
     description: string | null
     /**
@@ -4677,6 +4798,7 @@ export interface PositionFieldRefs {
   readonly subDepartmentId: Prisma.FieldRef<"Position", 'String'>
   readonly headOfDepartmentPositionId: Prisma.FieldRef<"Position", 'String'>
   readonly title: Prisma.FieldRef<"Position", 'String'>
+  readonly authority: Prisma.FieldRef<"Position", 'PositionAuthority'>
   readonly code: Prisma.FieldRef<"Position", 'String'>
   readonly description: Prisma.FieldRef<"Position", 'String'>
   readonly systemRoleCode: Prisma.FieldRef<"Position", 'String'>

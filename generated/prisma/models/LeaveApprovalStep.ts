@@ -72,6 +72,7 @@ export type LeaveApprovalStepCountAggregateOutputType = {
   assignedAt: number
   decidedAt: number
   decisionComment: number
+  staffingSnapshot: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -124,6 +125,7 @@ export type LeaveApprovalStepCountAggregateInputType = {
   assignedAt?: true
   decidedAt?: true
   decisionComment?: true
+  staffingSnapshot?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -225,6 +227,7 @@ export type LeaveApprovalStepGroupByOutputType = {
   assignedAt: Date
   decidedAt: Date | null
   decisionComment: string | null
+  staffingSnapshot: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
   _count: LeaveApprovalStepCountAggregateOutputType | null
@@ -262,6 +265,7 @@ export type LeaveApprovalStepWhereInput = {
   assignedAt?: Prisma.DateTimeFilter<"LeaveApprovalStep"> | Date | string
   decidedAt?: Prisma.DateTimeNullableFilter<"LeaveApprovalStep"> | Date | string | null
   decisionComment?: Prisma.StringNullableFilter<"LeaveApprovalStep"> | string | null
+  staffingSnapshot?: Prisma.JsonNullableFilter<"LeaveApprovalStep">
   createdAt?: Prisma.DateTimeFilter<"LeaveApprovalStep"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveApprovalStep"> | Date | string
   leaveRequest?: Prisma.XOR<Prisma.LeaveRequestScalarRelationFilter, Prisma.LeaveRequestWhereInput>
@@ -279,6 +283,7 @@ export type LeaveApprovalStepOrderByWithRelationInput = {
   assignedAt?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   decisionComment?: Prisma.SortOrderInput | Prisma.SortOrder
+  staffingSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   leaveRequest?: Prisma.LeaveRequestOrderByWithRelationInput
@@ -300,6 +305,7 @@ export type LeaveApprovalStepWhereUniqueInput = Prisma.AtLeast<{
   assignedAt?: Prisma.DateTimeFilter<"LeaveApprovalStep"> | Date | string
   decidedAt?: Prisma.DateTimeNullableFilter<"LeaveApprovalStep"> | Date | string | null
   decisionComment?: Prisma.StringNullableFilter<"LeaveApprovalStep"> | string | null
+  staffingSnapshot?: Prisma.JsonNullableFilter<"LeaveApprovalStep">
   createdAt?: Prisma.DateTimeFilter<"LeaveApprovalStep"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveApprovalStep"> | Date | string
   leaveRequest?: Prisma.XOR<Prisma.LeaveRequestScalarRelationFilter, Prisma.LeaveRequestWhereInput>
@@ -317,6 +323,7 @@ export type LeaveApprovalStepOrderByWithAggregationInput = {
   assignedAt?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   decisionComment?: Prisma.SortOrderInput | Prisma.SortOrder
+  staffingSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.LeaveApprovalStepCountOrderByAggregateInput
@@ -339,6 +346,7 @@ export type LeaveApprovalStepScalarWhereWithAggregatesInput = {
   assignedAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveApprovalStep"> | Date | string
   decidedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"LeaveApprovalStep"> | Date | string | null
   decisionComment?: Prisma.StringNullableWithAggregatesFilter<"LeaveApprovalStep"> | string | null
+  staffingSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"LeaveApprovalStep">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveApprovalStep"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LeaveApprovalStep"> | Date | string
 }
@@ -350,6 +358,7 @@ export type LeaveApprovalStepCreateInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutApprovalStepsInput
@@ -367,6 +376,7 @@ export type LeaveApprovalStepUncheckedCreateInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -378,6 +388,7 @@ export type LeaveApprovalStepUpdateInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutApprovalStepsNestedInput
@@ -395,6 +406,7 @@ export type LeaveApprovalStepUncheckedUpdateInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -409,6 +421,7 @@ export type LeaveApprovalStepCreateManyInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -420,6 +433,7 @@ export type LeaveApprovalStepUpdateManyMutationInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -434,6 +448,7 @@ export type LeaveApprovalStepUncheckedUpdateManyInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -463,6 +478,7 @@ export type LeaveApprovalStepCountOrderByAggregateInput = {
   assignedAt?: Prisma.SortOrder
   decidedAt?: Prisma.SortOrder
   decisionComment?: Prisma.SortOrder
+  staffingSnapshot?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -640,6 +656,7 @@ export type LeaveApprovalStepCreateWithoutApproverUserInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutApprovalStepsInput
@@ -655,6 +672,7 @@ export type LeaveApprovalStepUncheckedCreateWithoutApproverUserInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -698,6 +716,7 @@ export type LeaveApprovalStepScalarWhereInput = {
   assignedAt?: Prisma.DateTimeFilter<"LeaveApprovalStep"> | Date | string
   decidedAt?: Prisma.DateTimeNullableFilter<"LeaveApprovalStep"> | Date | string | null
   decisionComment?: Prisma.StringNullableFilter<"LeaveApprovalStep"> | string | null
+  staffingSnapshot?: Prisma.JsonNullableFilter<"LeaveApprovalStep">
   createdAt?: Prisma.DateTimeFilter<"LeaveApprovalStep"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LeaveApprovalStep"> | Date | string
 }
@@ -709,6 +728,7 @@ export type LeaveApprovalStepCreateWithoutApproverPositionInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   leaveRequest: Prisma.LeaveRequestCreateNestedOneWithoutApprovalStepsInput
@@ -724,6 +744,7 @@ export type LeaveApprovalStepUncheckedCreateWithoutApproverPositionInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -761,6 +782,7 @@ export type LeaveApprovalStepCreateWithoutLeaveRequestInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   approverUser?: Prisma.UserCreateNestedOneWithoutLeaveApprovalStepsInput
@@ -776,6 +798,7 @@ export type LeaveApprovalStepUncheckedCreateWithoutLeaveRequestInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -815,6 +838,7 @@ export type LeaveApprovalStepCreateManyApproverUserInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -826,6 +850,7 @@ export type LeaveApprovalStepUpdateWithoutApproverUserInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutApprovalStepsNestedInput
@@ -841,6 +866,7 @@ export type LeaveApprovalStepUncheckedUpdateWithoutApproverUserInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -854,6 +880,7 @@ export type LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -867,6 +894,7 @@ export type LeaveApprovalStepCreateManyApproverPositionInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -878,6 +906,7 @@ export type LeaveApprovalStepUpdateWithoutApproverPositionInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   leaveRequest?: Prisma.LeaveRequestUpdateOneRequiredWithoutApprovalStepsNestedInput
@@ -893,6 +922,7 @@ export type LeaveApprovalStepUncheckedUpdateWithoutApproverPositionInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -906,6 +936,7 @@ export type LeaveApprovalStepUncheckedUpdateManyWithoutApproverPositionInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -919,6 +950,7 @@ export type LeaveApprovalStepCreateManyLeaveRequestInput = {
   assignedAt?: Date | string
   decidedAt?: Date | string | null
   decisionComment?: string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -930,6 +962,7 @@ export type LeaveApprovalStepUpdateWithoutLeaveRequestInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   approverUser?: Prisma.UserUpdateOneWithoutLeaveApprovalStepsNestedInput
@@ -945,6 +978,7 @@ export type LeaveApprovalStepUncheckedUpdateWithoutLeaveRequestInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -958,6 +992,7 @@ export type LeaveApprovalStepUncheckedUpdateManyWithoutLeaveRequestInput = {
   assignedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  staffingSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -974,6 +1009,7 @@ export type LeaveApprovalStepSelect<ExtArgs extends runtime.Types.Extensions.Int
   assignedAt?: boolean
   decidedAt?: boolean
   decisionComment?: boolean
+  staffingSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
@@ -991,6 +1027,7 @@ export type LeaveApprovalStepSelectCreateManyAndReturn<ExtArgs extends runtime.T
   assignedAt?: boolean
   decidedAt?: boolean
   decisionComment?: boolean
+  staffingSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
@@ -1008,6 +1045,7 @@ export type LeaveApprovalStepSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   assignedAt?: boolean
   decidedAt?: boolean
   decisionComment?: boolean
+  staffingSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
@@ -1025,11 +1063,12 @@ export type LeaveApprovalStepSelectScalar = {
   assignedAt?: boolean
   decidedAt?: boolean
   decisionComment?: boolean
+  staffingSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LeaveApprovalStepOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "leaveRequestId" | "stepNumber" | "approverUserId" | "approverPositionId" | "status" | "assignedAt" | "decidedAt" | "decisionComment" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveApprovalStep"]>
+export type LeaveApprovalStepOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "leaveRequestId" | "stepNumber" | "approverUserId" | "approverPositionId" | "status" | "assignedAt" | "decidedAt" | "decisionComment" | "staffingSnapshot" | "createdAt" | "updatedAt", ExtArgs["result"]["leaveApprovalStep"]>
 export type LeaveApprovalStepInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   leaveRequest?: boolean | Prisma.LeaveRequestDefaultArgs<ExtArgs>
   approverUser?: boolean | Prisma.LeaveApprovalStep$approverUserArgs<ExtArgs>
@@ -1063,6 +1102,10 @@ export type $LeaveApprovalStepPayload<ExtArgs extends runtime.Types.Extensions.I
     assignedAt: Date
     decidedAt: Date | null
     decisionComment: string | null
+    /**
+     * Department overlap presented when this step was decided.
+     */
+    staffingSnapshot: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["leaveApprovalStep"]>
@@ -1500,6 +1543,7 @@ export interface LeaveApprovalStepFieldRefs {
   readonly assignedAt: Prisma.FieldRef<"LeaveApprovalStep", 'DateTime'>
   readonly decidedAt: Prisma.FieldRef<"LeaveApprovalStep", 'DateTime'>
   readonly decisionComment: Prisma.FieldRef<"LeaveApprovalStep", 'String'>
+  readonly staffingSnapshot: Prisma.FieldRef<"LeaveApprovalStep", 'Json'>
   readonly createdAt: Prisma.FieldRef<"LeaveApprovalStep", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LeaveApprovalStep", 'DateTime'>
 }
