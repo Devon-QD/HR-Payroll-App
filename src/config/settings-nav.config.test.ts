@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { filterNavigationForCapabilities } from "@/src/config/navigation.config";
 import {
   filterSettingsGroups,
+  isSettingsRoute,
+  matchSettingsItem,
   SETTINGS_ACCESS_PERMISSIONS,
   settingsGroups,
 } from "@/src/config/settings-nav.config";
@@ -117,5 +119,38 @@ describe("Settings sidebar item", () => {
     expect(has(["leave.manage"])).toBe(true);
     expect(has(["payroll.view"])).toBe(true);
     expect(has(["people.profile.view_own"])).toBe(false);
+  });
+});
+
+describe("matchSettingsItem", () => {
+  const items = settingsGroups.flatMap((group) => group.items);
+
+  it("keeps a child page on the longer catalog item", () => {
+    expect(matchSettingsItem(items, "/payroll/settings/nis/class-z")?.href).toBe(
+      "/payroll/settings/nis/class-z",
+    );
+    expect(matchSettingsItem(items, "/payroll/settings/nis/new")?.href).toBe(
+      "/payroll/settings/nis",
+    );
+    expect(matchSettingsItem(items, "/administration/notifications/email/setup")?.href).toBe(
+      "/administration/notifications/email/setup",
+    );
+  });
+
+  it("uses the query when two items share a path", () => {
+    expect(matchSettingsItem(items, "/administration/access", "tab=roles")?.label).toBe(
+      "Roles & permissions",
+    );
+    expect(matchSettingsItem(items, "/administration/access", "tab=users")?.label).toBe(
+      "Users",
+    );
+  });
+
+  it("treats catalog pages as settings and leaves leave requests alone", () => {
+    expect(isSettingsRoute("/settings")).toBe(true);
+    expect(isSettingsRoute("/payroll/settings/paye")).toBe(true);
+    expect(isSettingsRoute("/people/leave/types/abc")).toBe(true);
+    expect(isSettingsRoute("/people/leave")).toBe(false);
+    expect(isSettingsRoute("/payroll")).toBe(false);
   });
 });

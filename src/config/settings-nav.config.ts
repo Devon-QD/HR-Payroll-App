@@ -569,3 +569,57 @@ export function filterSettingsGroups(viewer: {
     }))
     .filter((group) => group.items.length > 0);
 }
+
+/** Path of a catalog href, without a query string. */
+export function settingsItemPath(href: string): string {
+  return href.split("?")[0] ?? href;
+}
+
+/**
+ * Catalog item that owns this URL. The longest path wins, so a child page
+ * stays on its own item. When two items share a path, the one whose query
+ * matches the address wins.
+ */
+export function matchSettingsItem(
+  items: readonly SettingsItem[],
+  pathname: string,
+  search = "",
+): SettingsItem | null {
+  const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
+  let best: SettingsItem | null = null;
+  let bestLength = -1;
+  let bestQuery = false;
+
+  for (const item of items) {
+    const path = settingsItemPath(item.href);
+    const query = item.href.split("?")[1] ?? "";
+    if (!path) continue;
+    const matches = pathname === path || pathname.startsWith(`${path}/`);
+    if (!matches) continue;
+
+    const queryMatch = query
+      ? [...new URLSearchParams(query).entries()].every(
+          ([key, value]) => params.get(key) === value,
+        )
+      : false;
+
+    if (path.length > bestLength || (path.length === bestLength && queryMatch && !bestQuery)) {
+      best = item;
+      bestLength = path.length;
+      bestQuery = queryMatch;
+    }
+  }
+
+  return best;
+}
+
+/** True when this URL is the settings hub or one of its catalog pages. */
+export function isSettingsRoute(pathname: string): boolean {
+  if (pathname === "/settings" || pathname.startsWith("/settings/")) return true;
+  return (
+    matchSettingsItem(
+      settingsGroups.flatMap((group) => group.items),
+      pathname,
+    ) !== null
+  );
+}

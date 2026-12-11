@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
@@ -19,6 +19,8 @@ import type { ShellServerNav } from "@/src/config/app-modules";
 import { resolvePageArea } from "@/src/config/page-accents";
 import { UI_SURFACE } from "@/src/config/ui-typography";
 import type { NavMode } from "@/src/lib/shell/shell-preferences";
+import { SettingsRail } from "@/src/components/settings/settings-rail";
+import { isSettingsRoute } from "@/src/config/settings-nav.config";
 import { AnnouncementBanner } from "@/src/modules/communication/announcements/components/announcement-banner";
 
 /**
@@ -39,6 +41,24 @@ function usePortalArea(area: string | null) {
       delete body.dataset.portalArea;
     };
   }, [area]);
+}
+
+function Workspace({ children }: { children: ReactNode }) {
+  const pathname = usePathname() ?? "/";
+  const showSettings = isSettingsRoute(pathname);
+
+  return (
+    <div className={cn("flex min-w-0 flex-1 flex-col", showSettings && "lg:flex-row")}>
+      {showSettings ? (
+        <Suspense fallback={null}>
+          <SettingsRail />
+        </Suspense>
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
+        <PageTransition>{children}</PageTransition>
+      </div>
+    </div>
+  );
 }
 
 function ShellFrame({ children }: { children: ReactNode }) {
@@ -84,7 +104,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       >
         <AnnouncementBanner />
         <div data-slot="area-scope" data-area={area ?? undefined} className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-          <PageTransition>{children}</PageTransition>
+          <Workspace>{children}</Workspace>
         </div>
       </main>
       <ContextFlyout />
