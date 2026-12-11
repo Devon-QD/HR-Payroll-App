@@ -68,6 +68,7 @@ export async function uploadPayslipWatermark(
     const saved = await savePayslipAppearanceSettings({
       organizationId,
       settings: {
+        ...existing,
         watermarkMode: "custom",
         customFileName: stored.fileName,
         customMimeType: stored.mimeType,
@@ -144,6 +145,7 @@ export async function setPayslipWatermarkMode(
   if (removeFile && existing.customStorageKey) {
     await deletePayslipWatermarkFile(existing.customStorageKey);
     next = {
+      ...existing,
       watermarkMode: mode === "custom" ? "default" : mode,
       customFileName: null,
       customMimeType: null,
@@ -189,6 +191,49 @@ export async function removePayslipWatermark(
   formData.set("watermarkMode", "none");
   formData.set("removeFile", "1");
   return setPayslipWatermarkMode(_previous, formData);
+}
+
+export async function updatePayslipDisplayPreferences(
+  _previous: PayslipAppearanceFormState,
+  formData: FormData,
+): Promise<PayslipAppearanceFormState> {
+  const actor = await requireActor("payroll.manage", "payroll.setup");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+
+  const currentUser = await getCurrentUser();
+  const organizationId = currentUser?.organizationId;
+  if (!organizationId) {
+    return { status: "error", message: "Organization is required." };
+  }
+
+  const existing = await loadPayslipAppearanceSettings(organizationId);
+  const saved = await savePayslipAppearanceSettings({
+    organizationId,
+    settings: {
+      ...existing,
+      displayAnnualTd1Deductions:
+        formData.get("displayAnnualTd1Deductions") === "on",
+      showSoftwareAttribution: formData.get("showSoftwareAttribution") === "on",
+    },
+  });
+
+  const metadata = await getAuditRequestMetadata(formData);
+  await recordAuditEvent(prisma, {
+    userId: actor.actor.userId,
+    organizationId,
+    moduleKey: "payroll",
+    action: "UPDATE_PAYSLIP_APPEARANCE",
+    entityType: "DomainSetting",
+    entityId: PAYSLIP_APPEARANCE_SETTING_CODE,
+    description: "Updated payslip display preferences.",
+    newValues: saved as unknown as import("@/generated/prisma/client").Prisma.InputJsonValue,
+    ...metadata,
+  });
+
+  revalidatePayslipAppearancePaths();
+  return { status: "success", message: "Payslip display preferences saved." };
 }
 
 export async function restoreDefaultPayslipWatermark(

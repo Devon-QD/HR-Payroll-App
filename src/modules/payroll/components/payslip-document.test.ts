@@ -1,0 +1,512 @@
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
+import { TT_HEALTH_SURCHARGE_2026 } from "@/src/modules/payroll/lib/health-surcharge";
+import { TT_NIS_2026_CLASSES } from "@/src/modules/payroll/lib/nis-seed-data";
+import {
+  assemblePayslipPreview,
+  payslipDisplayedDeductionTotal,
+  payslipDisplayedNetPay,
+  type PayslipPreview,
+} from "@/src/modules/payroll/lib/payslip-preview";
+import { TT_PAYE_2026_CONFIG } from "@/src/modules/payroll/lib/statutory-test-values.fixture";
+import type { PayslipYtdTotals } from "@/src/modules/payroll/lib/payslip-ytd";
+
+import { PayslipDocument } from "./payslip-document";
+
+function render(node: ReactElement): string {
+  return renderToStaticMarkup(node);
+}
+
+function attr(html: string, name: string): string | null {
+  const match = new RegExp(`data-${name}="([^"]*)"`).exec(html);
+  return match?.[1] ?? null;
+}
+
+function official(html: string): string {
+  const start = html.indexOf("<article");
+  const end = html.indexOf("</article>");
+  if (start < 0 || end < 0) {
+    return html;
+  }
+  return html.slice(start, end + "</article>".length);
+}
+
+const meta: PayslipDocumentMeta = {
+  organizationName:
+    "Northwind Housing and Community Development Corporation Limited",
+  jobTitle: "Senior Community Housing Officer, Northern District",
+  departmentName: "Housing",
+  watermarkSrc: null,
+  payPeriodStart: "2026-07-01",
+  payPeriodEnd: "2026-07-31",
+  paymentDate: "2026-07-31",
+  payslipReference: "PS-1044",
+};
+
+function slip(node: ReactElement): string {
+  return render(node);
+}
+
+function assertDisplayedTotals(preview: PayslipPreview, html: string) {
+  const paye = preview.deductions.find((line) =>
+    line.label.toLowerCase().startsWith("paye"),
+  );
+  const nis = preview.deductions.find((line) =>
+    line.label.toLowerCase().startsWith("nis"),
+  );
+  expect(attr(html, "payslip-gross")).toBe(String(preview.grossPay));
+  expect(attr(html, "payslip-paye")).toBe(paye ? String(paye.amount) : "");
+  expect(attr(html, "payslip-nis")).toBe(nis ? String(nis.amount) : "");
+  expect(attr(html, "payslip-deductions")).toBe(
+    String(payslipDisplayedDeductionTotal(preview.deductions)),
+  );
+  expect(attr(html, "payslip-net")).toBe(
+    String(
+      payslipDisplayedNetPay({
+        grossPay: preview.grossPay,
+        deductions: preview.deductions,
+      }),
+    ),
+  );
+  expect(attr(html, "payslip-net")).toBe(String(preview.netPay));
+}
+
+function assembled(earnings: PayslipPreview["earnings"] extends never ? never : Parameters<typeof assemblePayslipPreview>[0]["earnings"]): PayslipPreview {
+  return assemblePayslipPreview({
+    employee: {
+      id: "emp-layout",
+      employeeNumber: "E-1044",
+      displayName: "Jordan Blake-Alexander of the Northern District",
+      dateOfBirth: "1990-01-15",
+      nisNumber: "NI-1044551",
+      birNumber: "0001044551",
+    },
+    currency: "TTD",
+    payFrequency: "MONTHLY",
+    paymentMethod: "BANK_TRANSFER",
+    asOf: new Date("2026-07-16T12:00:00.000Z"),
+    periodStart: new Date("2026-07-01T00:00:00.000Z"),
+    periodEnd: new Date("2026-07-31T00:00:00.000Z"),
+    earnings,
+    bankAccounts: [
+      {
+        bankName: "Coastal Bank Limited",
+        accountNumber: "1000000331",
+        amount: null,
+        isPrimary: true,
+      },
+    ],
+    readiness: { isReady: true, blockingIssues: [] },
+    nisClasses: TT_NIS_2026_CLASSES,
+    payeConfig: TT_PAYE_2026_CONFIG,
+    healthConfig: TT_HEALTH_SURCHARGE_2026,
+  });
+}
+
+describe("payslip document layout", () => {
+  it("shows the same money the payroll preview already calculated", () => {
+    const salary = assembled([
+      {
+        label: "Salary",
+        amount: 30_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+    ]);
+    const withAllowances = assembled([
+      {
+        label: "Salary",
+        amount: 22_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+      {
+        label: "Travelling",
+        amount: 2_500,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_ALLOWANCE",
+      },
+      {
+        label: "Telephone",
+        amount: 400,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_ALLOWANCE",
+      },
+      {
+        label: "Housing",
+        amount: 800,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_ALLOWANCE",
+      },
+    ]);
+    const nonTaxable = assembled([
+      {
+        label: "Salary",
+        amount: 20_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+      {
+        label: "Non-taxable allowance",
+        amount: 750,
+        frequency: "Monthly",
+        isTaxable: false,
+        source: "CONTRACT_ALLOWANCE",
+      },
+    ]);
+    const noAllowances = salary;
+
+    for (const preview of [salary, withAllowances, nonTaxable, noAllowances]) {
+      const html = slip(
+        createElement(PayslipDocument, { payslip: preview, meta, isOfficial: true }),
+      );
+      assertDisplayedTotals(preview, html);
+      if (preview.monthlyTaxableEarnings === preview.grossPay) {
+        expect(attr(html, "payslip-taxable")).toBeNull();
+      } else {
+        expect(attr(html, "payslip-taxable")).toBe(
+          String(preview.monthlyTaxableEarnings),
+        );
+      }
+    }
+
+    expect(nonTaxable.grossPay).toBeGreaterThan(nonTaxable.monthlyTaxableEarnings);
+  });
+
+  it("keeps a non-primary bank in deductions and the stored net on the right", () => {
+    const deductions = [
+      { label: "NIS (employee)", amount: 400, detail: "Class XVI" },
+      { label: "PAYE (income tax)", amount: 900 },
+      { label: "Health Surcharge", amount: 64.71, detail: "8.25 × 4 weeks" },
+      {
+        label: "Manual payment — Harbour Credit Union",
+        amount: 200,
+        detail: "Paid outside ACH",
+      },
+      {
+        label: "Bank transfer — Harbour Bank Limited",
+        amount: 3200,
+        detail: "••••8552",
+      },
+    ];
+    const grossPay = 14000;
+    const preview = assembled([
+      {
+        label: "Salary",
+        amount: 30_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+    ]);
+    preview.earnings = [{ label: "Salary", amount: grossPay }];
+    preview.grossPay = grossPay;
+    preview.monthlyTaxableEarnings = 13200;
+    preview.deductions = deductions;
+    preview.totalDeductions = payslipDisplayedDeductionTotal(deductions);
+    preview.netPay = payslipDisplayedNetPay({ grossPay, deductions });
+    preview.bankDistribution = [
+      {
+        bankName: "Harbour Bank Limited",
+        accountNumberMasked: "••••8552",
+        amount: 3200,
+        kind: "FIXED",
+      },
+      {
+        bankName: "Coastal Bank Limited",
+        accountNumberMasked: "••••0331",
+        amount: preview.netPay,
+        kind: "REMAINDER",
+      },
+    ];
+
+    const html = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta,
+        isOfficial: true,
+      }),
+    );
+    const deductionsHtml = html.slice(
+      html.indexOf('data-payslip-deductions="'),
+      html.indexOf("payslip-net-block"),
+    );
+    expect(deductionsHtml).toContain("Harbour Bank Limited");
+    expect(deductionsHtml).toContain("Harbour Credit Union");
+    expect(deductionsHtml).not.toContain("Bank transfer —");
+    expect(deductionsHtml).not.toContain("Manual payment —");
+    expect(html).toContain("Coastal Bank Limited");
+    expect(html).toContain("Account ending 0331");
+    expect(Number(attr(html, "payslip-net"))).toBeCloseTo(9235.29, 2);
+    expect(attr(html, "payslip-deductions")).toBe(
+      String(payslipDisplayedDeductionTotal(deductions)),
+    );
+    expect(attr(html, "payslip-taxable")).toBe("13200");
+    expect(html).toContain("Taxable earnings:");
+  });
+
+  it("prints a TD1 line only from stored disclosure, and hiding it leaves PAYE", () => {
+    const base = assembled([
+      {
+        label: "Salary",
+        amount: 30_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+    ]);
+    const without = slip(
+      createElement(PayslipDocument, { payslip: base, meta, isOfficial: true }),
+    );
+    expect(official(without)).not.toContain("Annual TD1");
+    expect(official(without)).not.toContain("TD1 not submitted");
+    expect(official(without)).not.toContain("Tax exempt");
+
+    const withTd1: PayslipPreview = {
+      ...base,
+      deductions: base.deductions.map((line) =>
+        line.label.toLowerCase().startsWith("paye")
+          ? { ...line, disclosure: "Annual TD1 deductions: TTD 90,000.00" }
+          : line,
+      ),
+    };
+    const shown = slip(
+      createElement(PayslipDocument, { payslip: withTd1, meta, isOfficial: true }),
+    );
+    expect(shown).toContain("Annual TD1 deductions: TTD 90,000.00");
+    expect(attr(shown, "payslip-paye")).toBe(attr(without, "payslip-paye"));
+    expect(attr(shown, "payslip-net")).toBe(attr(without, "payslip-net"));
+
+    const custom = slip(
+      createElement(PayslipDocument, {
+        payslip: {
+          ...withTd1,
+          deductions: withTd1.deductions.map((line) =>
+            line.disclosure
+              ? { ...line, disclosure: "Tax exempt — approved pension income" }
+              : line,
+          ),
+        },
+        meta,
+        isOfficial: true,
+      }),
+    );
+    expect(custom).toContain("Tax exempt — approved pension income");
+    expect(custom).not.toContain("Annual TD1 deductions: TTD 90,000.00");
+
+    const statutoryWithholding = slip(
+      createElement(PayslipDocument, {
+        payslip: {
+          ...withTd1,
+          deductions: withTd1.deductions.map((line) =>
+            line.disclosure
+              ? {
+                  ...line,
+                  disclosure: "TD1 not submitted · Statutory withholding",
+                }
+              : line,
+          ),
+        },
+        meta,
+        isOfficial: true,
+      }),
+    );
+    expect(statutoryWithholding).toContain(
+      "TD1 not submitted · Statutory withholding",
+    );
+    expect(attr(statutoryWithholding, "payslip-paye")).toBe(
+      attr(shown, "payslip-paye"),
+    );
+
+    const hidden = slip(
+      createElement(PayslipDocument, {
+        payslip: withTd1,
+        meta: { ...meta, showAnnualTd1Deductions: false },
+        isOfficial: true,
+      }),
+    );
+    expect(official(hidden)).not.toContain("Annual TD1");
+    expect(attr(hidden, "payslip-paye")).toBe(attr(shown, "payslip-paye"));
+    expect(attr(hidden, "payslip-deductions")).toBe(attr(shown, "payslip-deductions"));
+    expect(attr(hidden, "payslip-net")).toBe(attr(shown, "payslip-net"));
+  });
+
+  it("wraps long names, and shows logo and watermark only when configured", () => {
+    const preview = assembled([
+      {
+        label: "Salary",
+        amount: 30_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+    ]);
+    const longName =
+      "Jordan Blake-Alexander of the Northern District and Outer Islands";
+    preview.employee = { ...preview.employee, displayName: longName };
+    const longOrg =
+      "Northwind Housing and Community Development Corporation Limited";
+    const withMarks = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta: {
+          ...meta,
+          organizationName: longOrg,
+          logoSrc: "/brand-logo?v=4",
+          watermarkSrc: "/branding/payslip-watermark.png",
+        },
+        isOfficial: true,
+      }),
+    );
+    expect(withMarks).toContain(longName);
+    expect(withMarks).toContain(longOrg);
+    expect(withMarks).toContain('data-payslip-logo=""');
+    expect(withMarks).toContain('src="/brand-logo?v=4"');
+    const deductionsAt = withMarks.indexOf('data-payslip-deductions="');
+    const watermarkAt = withMarks.indexOf('data-payslip-watermark=""');
+    expect(watermarkAt).toBeGreaterThan(deductionsAt);
+    expect(withMarks.slice(0, deductionsAt)).not.toContain("data-payslip-watermark");
+
+    const plain = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta: { ...meta, organizationName: longOrg, logoSrc: null, watermarkSrc: null },
+        isOfficial: true,
+      }),
+    );
+    expect(plain).not.toContain("data-payslip-logo");
+    expect(plain).not.toContain("data-payslip-watermark");
+  });
+
+  it("keeps software attribution outside the payslip and omits a payment date unless asked", () => {
+    const preview = assembled([
+      {
+        label: "Salary",
+        amount: 30_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+    ]);
+    const html = slip(
+      createElement(PayslipDocument, { payslip: preview, meta, isOfficial: true }),
+    );
+    expect(official(html)).not.toContain("EdgeConnect");
+    expect(official(html)).not.toContain("Inverted Edge");
+    expect(html).toContain('data-payslip-attribution=""');
+    expect(html).toContain("Generated with EdgeConnect v");
+    expect(html).toContain("A product of Inverted Edge Solutions Limited");
+    expect(html.indexOf('data-payslip-attribution=""')).toBeGreaterThan(
+      html.indexOf('data-payslip-document=""'),
+    );
+    expect(html).not.toContain("Payment date");
+    expect(html).toContain("NIS NI-1044551 · BIR 0001044551");
+    expect(html).toContain("Confidential — prepared for the named employee.");
+    expect(html).toContain("Reference PS-1044");
+
+    const hidden = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta: { ...meta, showSoftwareAttribution: false },
+        isOfficial: true,
+      }),
+    );
+    expect(hidden).not.toContain("data-payslip-attribution");
+    expect(hidden).not.toContain("EdgeConnect");
+    expect(official(html).replace(/\s+/g, " ")).toBe(
+      official(hidden).replace(/\s+/g, " "),
+    );
+
+    const dated = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta: { ...meta, showPaymentDate: true },
+        isOfficial: true,
+      }),
+    );
+    expect(dated).toContain("Payment date 31 Jul 2026");
+  });
+
+  it("says when year-to-date history is incomplete and switches many earnings to a list", () => {
+    const preview = assembled([
+      {
+        label: "Salary",
+        amount: 18_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+      {
+        label: "Travelling",
+        amount: 500,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_ALLOWANCE",
+      },
+      {
+        label: "Telephone",
+        amount: 200,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_ALLOWANCE",
+      },
+      {
+        label: "Housing",
+        amount: 300,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_ALLOWANCE",
+      },
+      {
+        label: "Overtime",
+        amount: 450,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "VARIABLE_EARNING",
+      },
+      {
+        label: "Back pay",
+        amount: 125,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "VARIABLE_EARNING",
+      },
+    ]);
+    const ytd: PayslipYtdTotals = {
+      year: 2026,
+      periodCount: 2,
+      grossPay: preview.grossPay * 2,
+      totalDeductions: preview.totalDeductions * 2,
+      netPay: preview.netPay * 2,
+      paye: 0,
+      nisEmployee: 0,
+      healthSurcharge: 0,
+      taxableEarnings: preview.monthlyTaxableEarnings * 2,
+      historyComplete: false,
+    };
+    const html = slip(
+      createElement(PayslipDocument, {
+        payslip: preview,
+        meta,
+        ytd,
+        isOfficial: true,
+      }),
+    );
+    expect(html).toContain(
+      "Partial year · 2 periods on record · not a full calendar-year total",
+    );
+    expect(html).toContain("Overtime");
+    expect(html).toContain("Back pay");
+    expect(html).toContain("Earnings summary · TTD");
+    assertDisplayedTotals(preview, html);
+  });
+});

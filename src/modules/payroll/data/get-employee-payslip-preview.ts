@@ -9,7 +9,7 @@ import {
   getEmployeePayrollSetups,
   type EmployeePayrollSetup,
 } from "@/src/modules/payroll/data/get-employee-payroll-setup";
-import { getSessionPayslipWatermarkSrc } from "@/src/modules/payroll/data/get-payslip-appearance";
+import { getSessionPayslipPresentation } from "@/src/modules/payroll/data/get-payslip-appearance";
 import {
   getEmployeesStatutoryYtdBeforePeriod,
   type EmployeeStatutoryYtdBeforePeriod,
@@ -92,6 +92,28 @@ export type PayslipDocumentMeta = {
   payPeriodEnd?: string | null;
   paymentDate?: string | null;
   payslipReference?: string | null;
+  /** Organisation logo when one is configured. Omitted when there is none. */
+  logoSrc?: string | null;
+  /**
+   * Annual TD1 line under PAYE. Undefined keeps the line when the snapshot
+   * already carries a disclosure. False hides the text only.
+   */
+  showAnnualTd1Deductions?: boolean;
+  /**
+   * Software attribution outside the payslip. Undefined matches current
+   * printed payslips (shown). False removes only that sibling.
+   */
+  showSoftwareAttribution?: boolean;
+  /**
+   * Existing org choice to print a stored payment date. The date is shown
+   * only when this is true and `paymentDate` is already on the slip.
+   */
+  showPaymentDate?: boolean;
+  /**
+   * When true, taxable earnings are printed even if they equal gross.
+   * Absent or false hides the repeated figure.
+   */
+  showTaxableWhenEqual?: boolean;
 };
 
 export type EmployeePayslipPreviewResult = {
@@ -311,6 +333,9 @@ type SharedPayslipPreviewInputs = {
   statutoryBundle: Awaited<ReturnType<typeof resolveStatutoryConfigBundle>>;
   organization: Awaited<ReturnType<typeof getOrganizationProfile>> | null;
   watermarkSrc: string | null;
+  logoSrc: string | null;
+  showAnnualTd1Deductions: boolean;
+  showSoftwareAttribution: boolean;
 };
 
 async function loadPayslipPreviewInputs(
@@ -338,7 +363,7 @@ async function loadPayslipPreviewInputs(
     openingYtdByEmployee,
     statutoryOverrideByEmployee,
     treatmentOverridesByEmployee,
-    watermarkSrc,
+    presentation,
   ] = await Promise.all([
     getEmployeePayrollSetups(ids, {
       includeStatutoryPreview: false,
@@ -394,7 +419,7 @@ async function loadPayslipPreviewInputs(
       periodEnd,
     }),
     getApprovedEarningTreatmentOverridesForPeriodBatch(ids, periodEnd),
-    getSessionPayslipWatermarkSrc(),
+    getSessionPayslipPresentation(),
   ]);
 
   const employeeExtrasById = new Map(
@@ -427,7 +452,14 @@ async function loadPayslipPreviewInputs(
   }
 
   return {
-    shared: { statutoryBundle, organization, watermarkSrc },
+    shared: {
+      statutoryBundle,
+      organization,
+      watermarkSrc: presentation.watermarkSrc,
+      logoSrc: presentation.logoSrc,
+      showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
+      showSoftwareAttribution: presentation.showSoftwareAttribution,
+    },
     byEmployee,
   };
 }
@@ -452,7 +484,14 @@ function buildEmployeePayslipPreview(
     statutoryOverride,
     treatmentOverrides,
   } = inputs;
-  const { statutoryBundle, organization, watermarkSrc } = shared;
+  const {
+    statutoryBundle,
+    organization,
+    watermarkSrc,
+    logoSrc,
+    showAnnualTd1Deductions,
+    showSoftwareAttribution,
+  } = shared;
 
   // Opening YTD (same employer / go-live) folds into current-employer bucket —
   // never into prior-employer totals.
@@ -908,6 +947,9 @@ function buildEmployeePayslipPreview(
           : periodJobTitles[0] ?? setup.employee.jobTitle,
       departmentName: setup.employee.departmentName,
       watermarkSrc,
+      logoSrc,
+      showAnnualTd1Deductions,
+      showSoftwareAttribution,
     },
     statutory: {
       ...toPayslipStatutorySnapshot(statutoryBundle),

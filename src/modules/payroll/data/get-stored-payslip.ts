@@ -10,7 +10,7 @@ import {
   payslipPreviewToYtdContribution,
 } from "@/src/modules/payroll/data/get-payslip-ytd";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
-import { getSessionPayslipWatermarkSrc } from "@/src/modules/payroll/data/get-payslip-appearance";
+import { getSessionPayslipPresentation } from "@/src/modules/payroll/data/get-payslip-appearance";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { isPayslipIncludedInRun } from "@/src/modules/payroll/lib/pay-run-membership";
 import {
@@ -137,11 +137,17 @@ function payslipMetaForDisplay(
     paymentDate: string | null;
     payslipReference: string | null;
     watermarkSrc: string | null;
+    logoSrc: string | null;
+    showAnnualTd1Deductions: boolean;
+    showSoftwareAttribution: boolean;
   },
 ): PayslipDocumentMeta {
   return {
     ...meta,
     watermarkSrc: input.watermarkSrc,
+    logoSrc: input.logoSrc,
+    showAnnualTd1Deductions: input.showAnnualTd1Deductions,
+    showSoftwareAttribution: input.showSoftwareAttribution,
     legalName: input.legalName,
     shortName: input.shortName,
     organizationCode: input.organizationCode,
@@ -217,13 +223,13 @@ export async function getStoredPayslip(
         current,
       });
   const ytdBreakdown = await getPayslipYtdBreakdown(row.employeeId, ytd);
-  const [projectedTaxYearPosition, watermarkSrc, organization, paymentDates] =
+  const [projectedTaxYearPosition, presentation, organization, paymentDates] =
     await Promise.all([
       getApprovedProjectedTaxYearPosition(
         row.employeeId,
         row.payrollPeriod.year,
       ),
-      getSessionPayslipWatermarkSrc(),
+      getSessionPayslipPresentation(),
       getOrganizationProfile(),
       paymentDatesByPayslipId([row.id]),
     ]);
@@ -246,7 +252,10 @@ export async function getStoredPayslip(
       payPeriodEnd: isoDateOnly(row.payrollPeriod.periodEnd),
       paymentDate: paymentDates.get(row.id) ?? null,
       payslipReference: payslipReferenceFromSnapshot(row.snapshot),
-      watermarkSrc,
+      watermarkSrc: presentation.watermarkSrc,
+      logoSrc: presentation.logoSrc,
+      showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
+      showSoftwareAttribution: presentation.showSoftwareAttribution,
     }),
     ytd,
     ytdBreakdown,
@@ -331,8 +340,8 @@ export async function getPayRunBatchPrint(
       ),
   );
 
-  const [watermarkSrc, organization, paymentDates] = await Promise.all([
-    getSessionPayslipWatermarkSrc(),
+  const [presentation, organization, paymentDates] = await Promise.all([
+    getSessionPayslipPresentation(),
     getOrganizationProfile(),
     paymentDatesByPayslipId(printable.map((slip) => slip.id)),
   ]);
@@ -358,7 +367,10 @@ export async function getPayRunBatchPrint(
           payPeriodEnd: isoDateOnly(run.payrollPeriod.periodEnd),
           paymentDate: paymentDates.get(slip.id) ?? null,
           payslipReference: payslipReferenceFromSnapshot(slip.snapshot),
-          watermarkSrc,
+          watermarkSrc: presentation.watermarkSrc,
+          logoSrc: presentation.logoSrc,
+          showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
+          showSoftwareAttribution: presentation.showSoftwareAttribution,
         }),
         ytd: ytdByPayslipId.get(slip.id) ?? null,
         ytdBreakdown: breakdownByPayslipId.get(slip.id) ?? null,
@@ -542,13 +554,13 @@ export async function getMostRecentPostedPayslip(
     current: payslipPreviewToYtdContribution(snapshot.payslip),
   });
   const ytdBreakdown = await getPayslipYtdBreakdown(row.employeeId, ytd);
-  const [projectedTaxYearPosition, watermarkSrc, organization, paymentDates] =
+  const [projectedTaxYearPosition, presentation, organization, paymentDates] =
     await Promise.all([
       getApprovedProjectedTaxYearPosition(
         row.employeeId,
         row.payrollPeriod.year,
       ),
-      getSessionPayslipWatermarkSrc(),
+      getSessionPayslipPresentation(),
       getOrganizationProfile(),
       paymentDatesByPayslipId([row.id]),
     ]);
@@ -571,7 +583,10 @@ export async function getMostRecentPostedPayslip(
       payPeriodEnd: isoDateOnly(row.payrollPeriod.periodEnd),
       paymentDate: paymentDates.get(row.id) ?? null,
       payslipReference: payslipReferenceFromSnapshot(row.snapshot),
-      watermarkSrc,
+      watermarkSrc: presentation.watermarkSrc,
+      logoSrc: presentation.logoSrc,
+      showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
+      showSoftwareAttribution: presentation.showSoftwareAttribution,
     }),
     ytd,
     ytdBreakdown,

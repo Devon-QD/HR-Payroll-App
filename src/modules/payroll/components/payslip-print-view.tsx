@@ -1,6 +1,5 @@
 "use client";
 
-import { DocumentBrandFooter } from "@/src/components/brand/document-brand-footer";
 import { Download, Printer, X } from "lucide-react";
 import Link from "next/link";
 
@@ -101,7 +100,7 @@ export function PayslipPrintView({
   hideToolbar?: boolean;
 }) {
   return (
-    <div className="payslip-print-page payslip-print-letter w-full min-w-0 bg-muted/40 print:bg-white print:min-h-0">
+    <div className="payslip-print-page payslip-print-letter w-full min-w-0 bg-white print:min-h-0">
       <style>{PAYSLIP_PAGE_STYLE}</style>
       {hideToolbar ? null : (
         <div className="print:hidden sticky top-0 z-50 border-b border-border/70 bg-background px-3 py-3 sm:px-4">
@@ -137,7 +136,6 @@ export function PayslipPrintView({
             isOfficial={isOfficial}
           />
         </div>
-        <DocumentBrandFooter className="mt-4 print:mt-2" />
       </div>
     </div>
   );

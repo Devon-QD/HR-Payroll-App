@@ -11,6 +11,7 @@ import {
   removePayslipWatermark,
   restoreDefaultPayslipWatermark,
   setPayslipWatermarkMode,
+  updatePayslipDisplayPreferences,
   uploadPayslipWatermark,
   type PayslipAppearanceFormState,
 } from "@/src/modules/payroll/actions/manage-payslip-appearance";
@@ -58,15 +59,24 @@ export function PayslipAppearanceForm({
     restoreDefaultPayslipWatermark,
     idle,
   );
+  const [displayState, displayAction, displayPending] = useKeepValuesFormAction(
+    updatePayslipDisplayPreferences,
+    idle,
+  );
   const [fileLabel, setFileLabel] = useState<string | null>(null);
 
   useFormToast(uploadState);
   useFormToast(modeState);
   useFormToast(removeState);
   useFormToast(restoreState);
+  useFormToast(displayState);
 
   const pending =
-    uploadPending || modePending || removePending || restorePending;
+    uploadPending ||
+    modePending ||
+    removePending ||
+    restorePending ||
+    displayPending;
   const modeLabel =
     settings.watermarkMode === "none"
       ? "Off"
@@ -155,6 +165,52 @@ export function PayslipAppearanceForm({
               <Button type="submit" disabled={pending}>
                 <Upload />
                 {uploadPending ? "Uploading…" : "Save image"}
+              </Button>
+            </form>
+          </section>
+
+          <section className="space-y-3">
+            <SectionHeading>Payslip lines</SectionHeading>
+            <form onSubmit={displayAction} className="space-y-3">
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="displayAnnualTd1Deductions"
+                  defaultChecked={settings.displayAnnualTd1Deductions}
+                  disabled={pending}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="font-medium">
+                    Display annual TD1 deductions beneath PAYE
+                  </span>
+                  <span className="mt-0.5 block text-muted-foreground">
+                    Displays the annual tax deductions used to calculate PAYE
+                    on the employee&apos;s payslip. This amount is not deducted
+                    directly from the employee&apos;s salary.
+                  </span>
+                </span>
+              </label>
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="showSoftwareAttribution"
+                  defaultChecked={settings.showSoftwareAttribution}
+                  disabled={pending}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="font-medium">
+                    Show EdgeConnect attribution
+                  </span>
+                  <span className="mt-0.5 block text-muted-foreground">
+                    Printed outside the payslip. Turning it off leaves the
+                    payslip figures and layout unchanged.
+                  </span>
+                </span>
+              </label>
+              <Button type="submit" variant="outline" disabled={pending}>
+                {displayPending ? "Saving…" : "Save display preferences"}
               </Button>
             </form>
           </section>

@@ -3,21 +3,33 @@ import { CircleAlert } from "lucide-react";
 
 import { MoneyAmount } from "@/src/components/money-amount";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
+import { toCents } from "@/src/modules/payroll/lib/money";
 import {
-  findPayslipMetaAllowanceAmount,
-  isPayslipEarningsTableLine,
+  formatPayslipHeaderDate,
+  payslipAccountEndingLabel,
   payslipDeductionsForDisplay,
   payslipDisplayedDeductionTotal,
   payslipDisplayedNetPay,
   payslipEmployerNameForDisplay,
-  payslipLineDetailForDisplay,
+  payslipFrequencyLabel,
+  payslipLineSecondaryForDisplay,
   payslipNetPayBank,
-  payslipPayPeriodLabel,
+  payslipPaidDaysLabel,
+  type PayslipBankLine,
   type PayslipLineItem,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
-import type { PayslipYtdBreakdown, PayslipYtdTotals } from "@/src/modules/payroll/lib/payslip-ytd";
+import {
+  payslipYtdCoverageNote,
+  type PayslipYtdBreakdown,
+  type PayslipYtdTotals,
+} from "@/src/modules/payroll/lib/payslip-ytd";
 import type { ProjectedTaxYearPosition } from "@/src/modules/payroll/lib/projected-tax-year-position";
+
+import { PayslipSoftwareAttribution } from "./payslip-software-attribution";
+
+/** More than this, and earnings wrap to a list instead of a squeezed row. */
+const HORIZONTAL_EARNINGS_LIMIT = 4;
 
 function Amount({
   amount,
@@ -42,32 +54,174 @@ function Amount({
   );
 }
 
+function SectionHeading({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="text-[8.5pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
+      {children}
+    </h2>
+  );
+}
 
-function YtdMetricStrip({
+function paymentMethodLabel(method: string): string {
+  switch (method.trim().toUpperCase()) {
+    case "CHEQUE":
+      return "Cheque";
+    case "CASH":
+      return "Cash";
+    case "BANK_TRANSFER":
+      return "Bank transfer";
+    default:
+      return method.trim();
+  }
+}
+
+function LineRows({
+  lines,
   currency,
-  metrics,
+  showAnnualTd1,
 }: {
+  lines: PayslipLineItem[];
   currency: string;
-  metrics: Array<{ label: string; amount: number }>;
+  showAnnualTd1: boolean;
 }) {
   return (
-    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground print:gap-x-2 print:text-[9px]">
-      {metrics.map((metric) => (
-        <span key={metric.label} className="inline-flex items-baseline gap-1">
-          {metric.label}{" "}
-          <MoneyAmount
-            value={metric.amount}
+    <>
+      {lines.map((line, index) => {
+        const detail = payslipLineSecondaryForDisplay(line, {
+          showAnnualTd1,
+        });
+        return (
+          <div
+            key={`${line.label}-${line.amount}-${index}`}
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-[2px]"
+            data-payslip-line={line.label}
+            data-payslip-line-amount={line.amount}
+          >
+            <div className="min-w-0">
+              <p className="break-words text-[10.5pt] leading-snug text-neutral-900">
+                {line.label}
+              </p>
+              {detail ? (
+                <p className="mt-px break-words text-[8pt] leading-snug text-neutral-500">
+                  {detail}
+                </p>
+              ) : null}
+            </div>
+            <Amount
+              amount={line.amount}
+              currency={currency}
+              className="text-[10.5pt] font-medium text-neutral-900"
+            />
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function EarningsSummary({
+  lines,
+  currency,
+  grossPay,
+  taxableEarnings,
+  showTaxable,
+}: {
+  lines: PayslipLineItem[];
+  currency: string;
+  grossPay: number;
+  taxableEarnings: number;
+  showTaxable: boolean;
+}) {
+  const horizontal = lines.length > 0 && lines.length <= HORIZONTAL_EARNINGS_LIMIT;
+  const gross = (
+    <div className={horizontal ? "ml-auto min-w-[8.5rem] text-right" : "pt-1 text-right"}>
+      <p className="text-[8pt] text-neutral-500">Gross earnings</p>
+      <p data-payslip-gross={grossPay}>
+        <Amount
+          amount={grossPay}
+          currency={currency}
+          className="text-[13pt] font-semibold text-neutral-950"
+        />
+      </p>
+      {showTaxable ? (
+        <p
+          className="mt-0.5 text-[8pt] text-neutral-500"
+          data-payslip-taxable={taxableEarnings}
+        >
+          Taxable earnings:{" "}
+          <Amount
+            amount={taxableEarnings}
             currency={currency}
-            size="sm"
-            className="text-[11px] font-medium text-foreground print:text-[9px]"
+            className="inline text-[8pt] font-medium text-neutral-700"
           />
-        </span>
+        </p>
+      ) : null}
+    </div>
+  );
+
+  return (
+    <section
+      className="border-b-[0.5pt] border-neutral-200 bg-neutral-50 px-4 py-2"
+      data-payslip-earnings=""
+    >
+      <SectionHeading>Earnings summary · {currency}</SectionHeading>
+      {lines.length === 0 ? (
+        <div className="mt-1">{gross}</div>
+      ) : horizontal ? (
+        <div className="mt-1.5 flex flex-wrap items-end gap-x-5 gap-y-2">
+          {lines.map((line, index) => (
+            <div key={`${line.label}-${index}`} className="min-w-0 max-w-full">
+              <p className="break-words text-[7.5pt] leading-snug text-neutral-500">
+                {line.label}
+              </p>
+              <Amount
+                amount={line.amount}
+                currency={currency}
+                className="text-[10.5pt] font-medium text-neutral-900"
+              />
+            </div>
+          ))}
+          {gross}
+        </div>
+      ) : (
+        <div className="mt-1">
+          <LineRows lines={lines} currency={currency} showAnnualTd1={false} />
+          {gross}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ContractNote({
+  periods,
+  unpaidGapDays,
+}: {
+  periods: NonNullable<PayslipPreview["contractPeriods"]>;
+  unpaidGapDays: number;
+}) {
+  if (periods.length <= 1 && unpaidGapDays <= 0) {
+    return null;
+  }
+  return (
+    <div className="mt-1.5 space-y-0.5 text-[8pt] leading-snug text-neutral-600">
+      {unpaidGapDays > 0 ? (
+        <p>
+          {unpaidGapDays} unpaid calendar day{unpaidGapDays === 1 ? "" : "s"}{" "}
+          with no contract.
+        </p>
+      ) : null}
+      {periods.map((period) => (
+        <p key={`${period.contractId}-${period.startDate}`} className="break-words">
+          {period.jobTitle}: {period.startDate} – {period.endDate} · {period.days}/
+          {period.periodDays} days
+        </p>
       ))}
     </div>
   );
 }
 
-function YtdSection({
+function YtdStrip({
   currency,
   ytd,
   ytdBreakdown,
@@ -76,331 +230,91 @@ function YtdSection({
   ytd: PayslipYtdTotals;
   ytdBreakdown?: PayslipYtdBreakdown | null;
 }) {
-  const showPrior =
-    ytdBreakdown != null && ytdBreakdown.prior.recordCount > 0;
-
-  const metrics = showPrior && ytdBreakdown
-    ? [
-        { label: "Gross", amount: ytdBreakdown.combined.grossPay },
-        { label: "NIS", amount: ytdBreakdown.combined.nisEmployee },
-        {
-          label: "Health Surcharge",
-          amount: ytdBreakdown.combined.healthSurcharge,
-        },
-        { label: "PAYE", amount: ytdBreakdown.combined.paye },
-      ]
-    : [
-        { label: "Gross", amount: ytd.grossPay },
-        { label: "NIS", amount: ytd.nisEmployee },
-        { label: "Health Surcharge", amount: ytd.healthSurcharge },
-        { label: "PAYE", amount: ytd.paye },
-      ];
-
-  const periodLabel =
-    ytd.periodCount > 0
-      ? `(${ytd.periodCount} period${ytd.periodCount === 1 ? "" : "s"})`
-      : "(this slip)";
+  const showPrior = ytdBreakdown != null && ytdBreakdown.prior.recordCount > 0;
+  const source = showPrior && ytdBreakdown ? ytdBreakdown.combined : ytd;
+  const metrics = [
+    { label: "Gross", amount: source.grossPay },
+    { label: "Employee NIS", amount: source.nisEmployee },
+    { label: "Health surcharge", amount: source.healthSurcharge },
+    { label: "PAYE", amount: source.paye },
+  ];
+  const coverage = payslipYtdCoverageNote(ytd);
+  const periodLabel = `${ytd.periodCount} period${ytd.periodCount === 1 ? "" : "s"} on record`;
 
   return (
-    <section className="border-b border-border/70 px-3 py-2 sm:px-4 print:px-2.5 print:py-0.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 print:gap-y-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground print:text-[8px]">
-          Year to date · {ytd.year}
-          {showPrior ? (
-            <span className="ml-1.5 font-normal normal-case tracking-normal">
-              (includes prior employer)
-            </span>
-          ) : (
-            <span className="ml-1.5 font-normal normal-case tracking-normal">
-              {periodLabel}
-            </span>
-          )}
-        </p>
-        <YtdMetricStrip currency={currency} metrics={metrics} />
+    <section
+      className="border-b-[0.5pt] border-neutral-200 px-4 py-2"
+      data-payslip-ytd=""
+    >
+      <p className="text-[8.5pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
+        Year to date · {ytd.year}
+        {showPrior ? (
+          <span className="ml-2 font-normal normal-case tracking-normal">
+            Includes prior employer
+          </span>
+        ) : null}
+      </p>
+      <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+        {metrics.map((metric) => (
+          <span key={metric.label} className="inline-flex items-baseline gap-1.5">
+            <span className="text-[7.5pt] text-neutral-500">{metric.label}</span>
+            <Amount
+              amount={metric.amount}
+              currency={currency}
+              className="text-[10.5pt] font-medium text-neutral-900"
+            />
+          </span>
+        ))}
       </div>
+      <p className="mt-1 text-[7.5pt] text-neutral-500">
+        {coverage ?? periodLabel}
+      </p>
     </section>
   );
 }
 
-function LineRows({
+function DistributionLines({
   lines,
   currency,
+  primary,
 }: {
-  lines: PayslipLineItem[];
+  lines: PayslipBankLine[];
   currency: string;
+  primary: PayslipBankLine | null;
 }) {
-  return (
-    <>
-      {lines.map((line, index) => {
-        const detail = payslipLineDetailForDisplay(line.detail);
-        return (
-        <tr
-          key={`${line.label}-${line.amount}-${index}`}
-          className="border-b border-border/40 last:border-0"
-        >
-          <td className="px-3 py-1.5 align-top print:px-2.5 print:py-px sm:px-4">
-            <p className="text-sm font-medium leading-snug text-foreground print:text-[10px]">
-              {line.label}
-            </p>
-            {detail ? (
-              <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground print:mt-0 print:text-[8px]">
-                {detail}
-              </p>
-            ) : null}
-          </td>
-          <td className="px-3 py-1.5 text-right align-top text-sm print:px-2.5 print:py-px print:text-[10px] sm:px-4">
-            <Amount amount={line.amount} currency={currency} />
-          </td>
-        </tr>
-        );
-      })}
-    </>
+  const others = lines.filter(
+    (line) => line !== primary && line.amount > 0 && line.bankName.trim(),
   );
-}
-
-function SectionTitle({ children }: { children: ReactNode }) {
-  return (
-    <h2 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground print:text-[9px]">
-      {children}
-    </h2>
-  );
-}
-
-function DeductionGroupHeading({ children }: { children: ReactNode }) {
-  return (
-    <p className="px-3 pt-1.5 pb-0.5 text-[10px] font-medium text-muted-foreground sm:px-4 print:px-2.5 print:pt-px print:text-[8px]">
-      {children}
-    </p>
-  );
-}
-
-function LinesTable({
-  lines,
-  currency,
-  emptyLabel,
-}: {
-  lines: PayslipLineItem[];
-  currency: string;
-  emptyLabel: string;
-}) {
-  if (lines.length === 0) {
-    return (
-      <p className="px-3 py-2 text-xs text-muted-foreground sm:px-4 print:px-2.5 print:py-0.5">
-        {emptyLabel}
-      </p>
-    );
-  }
-
-  return (
-    <table className="w-full text-sm">
-      <tbody>
-        <LineRows lines={lines} currency={currency} />
-      </tbody>
-    </table>
-  );
-}
-
-function MetaItem({
-  label,
-  value,
-  truncate = true,
-}: {
-  label: string;
-  value: ReactNode;
-  truncate?: boolean;
-}) {
-  return (
-    <div className="min-w-0">
-      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground print:text-[8px]">
-        {label}
-      </p>
-      <div
-        className={
-          truncate
-            ? "mt-0.5 truncate text-sm font-medium leading-tight text-foreground print:mt-0 print:text-[10px]"
-            : "mt-0.5 text-sm font-medium leading-tight text-foreground print:mt-0 print:text-[10px]"
-        }
-      >
-        {value}
-      </div>
-    </div>
-  );
-}
-
-function TotalRow({
-  label,
-  amount,
-  currency,
-  emphasize = false,
-}: {
-  label: string;
-  amount: number;
-  currency: string;
-  emphasize?: boolean;
-}) {
-  return (
-    <div
-      className={
-        emphasize
-          ? "flex flex-nowrap items-baseline justify-between gap-3 border-t border-border/70 bg-muted/20 px-3 py-1.5 print:bg-transparent print:px-2.5 print:py-0.5 sm:px-4"
-          : "flex flex-nowrap items-baseline justify-between gap-3 border-t border-border/60 px-3 py-1.5 print:px-2.5 print:py-0.5 sm:px-4"
-      }
-    >
-      <p
-        className={
-          emphasize
-            ? "shrink-0 text-sm font-semibold text-foreground print:text-[10px]"
-            : "shrink-0 text-sm text-foreground print:text-[10px]"
-        }
-      >
-        {label}
-      </p>
-      <Amount
-        amount={amount}
-        currency={currency}
-        showCurrency
-        className={
-          emphasize
-            ? "w-auto shrink-0 text-sm font-semibold text-foreground print:text-[10px]"
-            : "w-auto shrink-0 text-sm font-medium text-foreground print:text-[10px]"
-        }
-      />
-    </div>
-  );
-}
-
-function ContractPeriodsBreakdown({
-  currency,
-  periods,
-  unpaidGapDays,
-  health,
-}: {
-  currency: string;
-  periods: NonNullable<PayslipPreview["contractPeriods"]>;
-  unpaidGapDays: number;
-  health: PayslipPreview["health"];
-}) {
-  if (periods.length === 0 && unpaidGapDays <= 0) {
+  if (others.length === 0) {
     return null;
   }
-
   return (
-    <div className="rounded-md border border-border/70 bg-background/80 px-2.5 py-2 print:px-1.5 print:py-1">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground print:text-[8px]">
-        Contract periods this month
-      </p>
-      {unpaidGapDays > 0 ? (
-        <p className="mt-1 text-[11px] text-muted-foreground print:text-[9px]">
-          {unpaidGapDays} unpaid calendar day{unpaidGapDays === 1 ? "" : "s"}{" "}
-          with no contract (not paid).
-        </p>
-      ) : null}
-      <div className="mt-2 space-y-2 print:mt-1 print:space-y-1">
-        {periods.map((period) => (
-          <div
-            key={`${period.contractId}-${period.startDate}`}
-            className="rounded border border-border/60 px-2 py-1.5 print:px-1 print:py-0.5"
+    <div className="mt-1 space-y-0.5" data-payslip-distribution="">
+      {others.map((line) => {
+        const ending = payslipAccountEndingLabel(line.accountNumberMasked);
+        return (
+          <p
+            key={`${line.bankName}-${line.accountNumberMasked}-${line.amount}`}
+            className="break-words text-[8pt] leading-snug text-neutral-500"
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <p className="text-xs font-medium text-foreground print:text-[9px]">
-                {period.jobTitle}
-              </p>
-              <p className="text-[11px] tabular-nums text-muted-foreground print:text-[8px]">
-                {period.startDate} → {period.endDate} · {period.days}/
-                {period.periodDays} days
-              </p>
-            </div>
-            <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] sm:grid-cols-4 print:mt-0.5 print:text-[8px]">
-              <span className="inline-flex flex-wrap items-baseline gap-1">
-                Rate
-                <MoneyAmount
-                  value={period.monthlyRate}
-                  currency={currency}
-                  size="sm"
-                  className="text-[11px] font-medium text-foreground print:text-[8px]"
-                />
-              </span>
-              <span className="inline-flex flex-wrap items-baseline gap-1">
-                Salary
-                <MoneyAmount
-                  value={period.baseSalary}
-                  currency={currency}
-                  size="sm"
-                  className="text-[11px] font-medium text-foreground print:text-[8px]"
-                />
-              </span>
-              <span className="inline-flex flex-wrap items-baseline gap-1">
-                Gross
-                <MoneyAmount
-                  value={period.grossPay}
-                  currency={currency}
-                  size="sm"
-                  className="text-[11px] font-medium text-foreground print:text-[8px]"
-                />
-              </span>
-              <span className="inline-flex flex-wrap items-baseline gap-1">
-                Taxable
-                <MoneyAmount
-                  value={period.taxableEarnings}
-                  currency={currency}
-                  size="sm"
-                  className="text-[11px] font-medium text-foreground print:text-[8px]"
-                />
-              </span>
-              <span className="inline-flex flex-wrap items-baseline gap-1">
-                PAYE
-                <MoneyAmount
-                  value={period.allocatedPaye}
-                  currency={currency}
-                  size="sm"
-                  className="text-[11px] font-medium text-foreground print:text-[8px]"
-                />
-              </span>
-              <span className="inline-flex flex-wrap items-baseline gap-1">
-                NIS
-                <MoneyAmount
-                  value={period.allocatedNisEmployee}
-                  currency={currency}
-                  size="sm"
-                  className="text-[11px] font-medium text-foreground print:text-[8px]"
-                />
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="mt-1.5 text-[10px] text-muted-foreground print:mt-0.5 print:text-[8px]">
-        PAYE and NIS above are this period’s amounts. Health Surcharge is the
-        standard weekly rate for weeks worked
-        {health && !health.exempt ? (
-          <>
-            {" "}
-            (
-            <MoneyAmount
-              value={health.weeklyAmount}
-              size="sm"
-              className="inline text-[10px] print:text-[8px]"
-            />
-            /wk × {health.weeksInPeriod} ={" "}
-            <MoneyAmount
-              value={health.periodAmount}
+            {line.bankName}
+            {ending ? ` · ${ending}` : ""}
+            {" · "}
+            <Amount
+              amount={line.amount}
               currency={currency}
-              size="sm"
-              className="inline text-[10px] print:text-[8px]"
+              className="inline text-[8pt] font-medium text-neutral-700"
             />
-            ).
-          </>
-        ) : (
-          "."
-        )}
-      </p>
+          </p>
+        );
+      })}
     </div>
   );
 }
 
 /**
- * Official / preview payslip surface shared by screen, print, and batch print.
- * Annual PAYE projection stays on its dedicated tax-year views — not here.
+ * Official payslip shared by screen, print, PDF, and batch.
+ * Amounts are the stored preview figures. This component does not calculate pay.
  */
 export function PayslipDocument({
   payslip,
@@ -413,27 +327,16 @@ export function PayslipDocument({
 }: {
   payslip: PayslipPreview;
   meta: PayslipDocumentMeta;
-  /** Year-to-date totals (prior posted + this slip/preview). */
   ytd?: PayslipYtdTotals | null;
-  /** Prior / this-employer / combined split when prior exists — shown as one YTD strip. */
   ytdBreakdown?: PayslipYtdBreakdown | null;
-  /**
-   * Kept for call-site compatibility. Not rendered on the payslip —
-   * use the annual PAYE projection worksheet instead.
-   */
   projectedTaxYearPosition?: ProjectedTaxYearPosition | null;
-  /** When false, suppresses the preview warnings block (e.g. on the main preview page). */
   showWarnings?: boolean;
-  /** Posted payslip — hide preview banner and show official footer. */
   isOfficial?: boolean;
 }) {
   const { currency } = payslip;
-  const position = meta.jobTitle?.trim() || "—";
-
+  const position = meta.jobTitle?.trim() || "";
   const deductionGroups = payslipDeductionsForDisplay(payslip.deductions);
-  const employeeDeductionTotal = payslipDisplayedDeductionTotal(
-    payslip.deductions,
-  );
+  const employeeDeductionTotal = payslipDisplayedDeductionTotal(payslip.deductions);
   const displayedNetPay = payslipDisplayedNetPay({
     grossPay: payslip.grossPay,
     deductions: payslip.deductions,
@@ -445,7 +348,7 @@ export function PayslipDocument({
     shortName: meta.shortName,
     organizationCode: meta.organizationCode,
   });
-  const payPeriodLabel = payslipPayPeriodLabel({
+  const paidDays = payslipPaidDaysLabel({
     periodStart: meta.payPeriodStart,
     periodEnd: meta.payPeriodEnd,
     asOf: payslip.period.asOf,
@@ -454,29 +357,46 @@ export function PayslipDocument({
       (period) => period.startDate,
     ),
   });
-  const payslipReference = meta.payslipReference?.trim() || null;
-  const headerFacts = [
-    payslipReference
-      ? { label: "Payslip reference", value: payslipReference }
+  const frequency = payslipFrequencyLabel(payslip.period.payFrequency);
+  const frequencyLine = [frequency, currency].filter(Boolean).join(" · ");
+  const showAnnualTd1 = meta.showAnnualTd1Deductions !== false;
+  const showAttribution = meta.showSoftwareAttribution !== false;
+  const paymentDate =
+    meta.showPaymentDate === true
+      ? formatPayslipHeaderDate(meta.paymentDate)
+      : null;
+  const identityLine = [
+    payslip.employee.nisNumber?.trim()
+      ? `NIS ${payslip.employee.nisNumber.trim()}`
       : null,
-  ].filter((fact): fact is { label: string; value: string } => fact != null);
-  const salaryAmount =
-    findPayslipMetaAllowanceAmount(payslip.earnings, "salary") ??
-    (payslip.baseSalary > 0 ? payslip.baseSalary : undefined);
-  const travellingAmount = findPayslipMetaAllowanceAmount(
-    payslip.earnings,
-    "travel",
-  );
-  const phoneAmount = findPayslipMetaAllowanceAmount(payslip.earnings, "phone");
-  const contractPeriods = payslip.contractPeriods ?? [];
-  const hasMultipleContractPeriods = contractPeriods.length > 1;
-  const earningsAboveGross = payslip.earnings.filter((line) =>
-    isPayslipEarningsTableLine(line, payslip.earnings),
-  );
+    payslip.employee.birNumber?.trim()
+      ? `BIR ${payslip.employee.birNumber.trim()}`
+      : null,
+  ]
+    .filter((part): part is string => part != null)
+    .join(" · ");
+  const showTaxable =
+    meta.showTaxableWhenEqual === true ||
+    toCents(payslip.monthlyTaxableEarnings) !== toCents(payslip.grossPay);
   const watermarkSrc =
     meta.watermarkSrc === undefined
       ? "/branding/payslip-watermark.png"
       : meta.watermarkSrc;
+  const accountEnding = payslipAccountEndingLabel(
+    netPayBank?.accountNumberMasked,
+  );
+  const reference = meta.payslipReference?.trim() || null;
+  const banks = payslip.bankDistribution ?? [];
+  const primaryBank =
+    banks.find((line) => line.kind === "REMAINDER" && line.amount > 0) ?? null;
+  const payeLine = payslip.deductions.find(
+    (line) =>
+      line.label.trim().toLowerCase() === "paye" ||
+      line.label.trim().toLowerCase() === "paye (income tax)",
+  );
+  const nisLine = payslip.deductions.find(
+    (line) => line.label.trim().toLowerCase() === "nis (employee)",
+  );
 
   return (
     <>
@@ -486,7 +406,7 @@ export function PayslipDocument({
           className="mb-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2.5 print:hidden"
         >
           <div className="flex items-start gap-2">
-            <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warning-foreground print:text-foreground" />
+            <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warning-foreground" />
             <div className="min-w-0">
               <p className="text-sm font-medium text-foreground">
                 Preview warnings
@@ -501,231 +421,196 @@ export function PayslipDocument({
         </section>
       ) : null}
 
-      <article className="relative min-w-0 overflow-x-auto overflow-y-visible rounded-xl border border-border/80 bg-background print:overflow-visible print:rounded-none print:border print:border-border">
-        {/* Soft org mark — behind slip content; stays subtle on screen and print. */}
-        {watermarkSrc ? (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden print:opacity-100"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- org watermark for print fidelity */}
-            <img
-              src={watermarkSrc}
-              alt=""
-              className="max-h-[72%] max-w-[78%] object-contain opacity-[0.07] print:opacity-[0.08]"
-            />
-          </div>
-        ) : null}
-        <div className="relative z-10">
-        <header className="border-b border-border/70 bg-muted/25 px-4 py-3 sm:px-5 print:bg-transparent print:px-2.5 print:py-1.5">
-          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 print:gap-y-0.5">
-            <div className="min-w-0">
-              <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground print:text-[8px]">
-                Employer
-              </p>
-              <p className="mt-0.5 text-base font-semibold tracking-tight text-foreground sm:text-lg print:mt-0 print:text-xs">
+      <article
+        data-payslip-document=""
+        className="relative min-w-0 bg-white text-neutral-950 print:overflow-visible"
+      >
+        <div className="border-b-[0.5pt] border-neutral-200 px-4 py-2.5">
+          <div className="flex items-start justify-between gap-6">
+            <div className="min-w-0 flex-1">
+              {meta.logoSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element -- org logo, print fidelity
+                <img
+                  src={meta.logoSrc}
+                  alt=""
+                  data-payslip-logo=""
+                  className="mb-1 max-h-10 max-w-[32mm] object-contain object-left"
+                />
+              ) : null}
+              <p className="break-words text-[12pt] font-semibold leading-snug">
                 {employerName}
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary print:text-[8px]">
+            <div className="shrink-0 text-right">
+              <p className="text-[8.5pt] font-medium uppercase tracking-[0.14em] text-neutral-500">
                 Payslip
               </p>
-              <p className="mt-0.5 text-sm font-semibold text-foreground sm:text-base print:mt-0 print:text-xs">
+              <p className="text-[12pt] font-semibold leading-snug">
                 {payslip.period.label}
               </p>
-              <p className="text-[11px] text-muted-foreground print:text-[9px]">
-                {payslip.period.payFrequency} · {currency}
+              {frequencyLine ? (
+                <p className="text-[8pt] text-neutral-500">{frequencyLine}</p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+        <section className="border-b-[0.5pt] border-neutral-200 px-4 py-2">
+          <div className="flex items-start justify-between gap-6">
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-[12pt] font-semibold leading-snug">
+                {payslip.employee.displayName}
               </p>
+              {position ? (
+                <p className="mt-0.5 break-words text-[8.5pt] leading-snug text-neutral-500">
+                  {position}
+                </p>
+              ) : null}
             </div>
-          </div>
-
-          <div className="mt-3 space-y-2.5 border-t border-border/60 pt-3 print:mt-1 print:space-y-1 print:pt-1">
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 print:grid-cols-4 print:gap-1">
-              <MetaItem label="Employee" value={payslip.employee.displayName} />
-              <MetaItem label="Position" value={position} />
-              <MetaItem
-                label="NIS NO."
-                value={payslip.employee.nisNumber ?? "—"}
-              />
-              <MetaItem
-                label="BIR NO."
-                value={payslip.employee.birNumber ?? "—"}
-              />
-            </div>
-            {payPeriodLabel ? (
-              <p className="flex flex-nowrap items-baseline gap-2 whitespace-nowrap text-sm font-medium leading-tight text-foreground print:text-[10px]">
-                <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide text-muted-foreground print:text-[8px]">
-                  Pay period
-                </span>
-                <span className="whitespace-nowrap">{payPeriodLabel}</span>
+            <div className="min-w-0 max-w-[48%] text-right">
+              <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
+                Pay period
               </p>
-            ) : null}
-            {headerFacts.length > 0 ? (
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 print:grid-cols-4 print:gap-1">
-                {headerFacts.map((fact) => (
-                  <MetaItem
-                    key={fact.label}
-                    label={fact.label}
-                    value={fact.value}
-                    truncate={false}
-                  />
-                ))}
-              </div>
-            ) : null}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 print:grid-cols-4 print:gap-1">
-              <MetaItem
-                label={hasMultipleContractPeriods ? "Salary (total)" : "Salary"}
-                value={
-                  salaryAmount != null ? (
-                    <MoneyAmount
-                      value={salaryAmount}
-                      currency={currency}
-                      size="sm"
-                    />
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-              <MetaItem
-                label="Travelling"
-                value={
-                  travellingAmount != null ? (
-                    <MoneyAmount
-                      value={travellingAmount}
-                      currency={currency}
-                      size="sm"
-                    />
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-              <MetaItem
-                label="Phone"
-                value={
-                  phoneAmount != null ? (
-                    <MoneyAmount
-                      value={phoneAmount}
-                      currency={currency}
-                      size="sm"
-                    />
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-              <MetaItem
-                label="Taxable earnings"
-                value={
-                  <MoneyAmount
-                    value={payslip.monthlyTaxableEarnings}
-                    currency={currency}
-                    size="sm"
-                  />
-                }
-              />
+              {paidDays ? (
+                <p className="break-words text-[10.5pt] font-medium leading-snug">
+                  {paidDays}
+                </p>
+              ) : null}
+              {identityLine ? (
+                <p className="mt-0.5 break-words text-[8pt] leading-snug text-neutral-500">
+                  {identityLine}
+                </p>
+              ) : null}
+              {paymentDate ? (
+                <p className="mt-0.5 text-[8pt] text-neutral-500">
+                  Payment date {paymentDate}
+                </p>
+              ) : null}
             </div>
-            {hasMultipleContractPeriods || (payslip.unpaidGapDays ?? 0) > 0 ? (
-              <ContractPeriodsBreakdown
-                currency={currency}
-                periods={contractPeriods}
-                unpaidGapDays={payslip.unpaidGapDays ?? 0}
-                health={payslip.health}
-              />
-            ) : null}
           </div>
-        </header>
-
-        {earningsAboveGross.length > 0 ? (
-          <section className="border-b border-border/70">
-            <LinesTable
-              lines={earningsAboveGross}
-              currency={currency}
-              emptyLabel=""
-            />
-          </section>
-        ) : null}
-
-        <section className="border-b border-border/70">
-          <div className="border-b border-border/60 px-3 py-1.5 sm:px-4 print:px-2.5 print:py-0.5">
-            <SectionTitle>Deductions</SectionTitle>
-          </div>
-          {deductionGroups.statutory.length > 0 ? (
-            <>
-              <DeductionGroupHeading>Statutory</DeductionGroupHeading>
-              <LinesTable
-                lines={deductionGroups.statutory}
-                currency={currency}
-                emptyLabel=""
-              />
-            </>
-          ) : null}
-          {deductionGroups.voluntary.length > 0 ? (
-            <>
-              <DeductionGroupHeading>
-                Voluntary / other authorised
-              </DeductionGroupHeading>
-              <LinesTable
-                lines={deductionGroups.voluntary}
-                currency={currency}
-                emptyLabel=""
-              />
-            </>
-          ) : null}
-          {deductionGroups.statutory.length === 0 &&
-          deductionGroups.voluntary.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-muted-foreground sm:px-4 print:px-2.5 print:py-0.5">
-              No employee deductions calculated.
-            </p>
-          ) : null}
-          <TotalRow
-            label="Total deductions"
-            amount={employeeDeductionTotal}
-            currency={currency}
-            emphasize
-          />
         </section>
 
-        <section className="border-b border-border/70">
-          <div className="border-t border-primary/20 bg-primary/5 px-3 py-2.5 print:border-border print:bg-transparent print:px-2.5 print:py-1 sm:px-4">
-            <div className="flex flex-nowrap items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground print:text-[10px]">
-                  Net pay
-                </p>
-                {netPayBank ? (
-                  <p className="mt-0.5 text-sm font-medium leading-snug text-foreground print:mt-0 print:text-[10px]">
-                    {netPayBank.bankName}
-                  </p>
-                ) : null}
-                {netPayBank?.accountNumberMasked ? (
-                  <p className="text-[11px] leading-snug text-muted-foreground print:text-[8px]">
-                    {netPayBank.accountNumberMasked}
-                  </p>
-                ) : null}
+        <EarningsSummary
+          lines={payslip.earnings}
+          currency={currency}
+          grossPay={payslip.grossPay}
+          taxableEarnings={payslip.monthlyTaxableEarnings}
+          showTaxable={showTaxable}
+        />
+        {(payslip.contractPeriods ?? []).length > 1 ||
+        (payslip.unpaidGapDays ?? 0) > 0 ? (
+          <div className="border-b-[0.5pt] border-neutral-200 px-4 py-1.5">
+            <ContractNote
+              periods={payslip.contractPeriods ?? []}
+              unpaidGapDays={payslip.unpaidGapDays ?? 0}
+            />
+          </div>
+        ) : null}
+
+        <section
+          className="relative border-b-[0.5pt] border-neutral-200 px-4 py-2"
+          data-payslip-deductions={employeeDeductionTotal}
+          data-payslip-paye={payeLine?.amount ?? ""}
+          data-payslip-nis={nisLine?.amount ?? ""}
+        >
+          {watermarkSrc ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-[18%] bottom-[8%] z-0 flex items-center justify-center overflow-hidden"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- org watermark for print fidelity */}
+              <img
+                src={watermarkSrc}
+                alt=""
+                data-payslip-watermark=""
+                className="max-h-[70%] max-w-[42%] object-contain opacity-[0.038] grayscale print:opacity-[0.04]"
+              />
+            </div>
+          ) : null}
+          <div className="relative z-10">
+            <SectionHeading>Statutory deductions</SectionHeading>
+            {deductionGroups.statutory.length > 0 ? (
+              <div className="mt-1">
+                <LineRows
+                  lines={deductionGroups.statutory}
+                  currency={currency}
+                  showAnnualTd1={showAnnualTd1}
+                />
               </div>
-              <MoneyAmount
-                value={displayedNetPay}
+            ) : (
+              <p className="mt-1 text-[8pt] text-neutral-500">None</p>
+            )}
+            <div className="mt-2">
+              <SectionHeading>Authorised and other deductions</SectionHeading>
+              {deductionGroups.voluntary.length > 0 ? (
+                <div className="mt-1">
+                  <LineRows
+                    lines={deductionGroups.voluntary}
+                    currency={currency}
+                    showAnnualTd1={false}
+                  />
+                </div>
+              ) : (
+                <p className="mt-1 text-[8pt] text-neutral-500">None</p>
+              )}
+            </div>
+            <div className="mt-2 flex items-baseline justify-between gap-4 border-t-[0.5pt] border-neutral-300 pt-1">
+              <p className="text-[10.5pt] font-semibold text-neutral-800">
+                Total deductions
+              </p>
+              <Amount
+                amount={employeeDeductionTotal}
                 currency={currency}
-                size="lg"
-                align="end"
-                className="w-auto shrink-0 font-semibold sm:text-3xl print:text-base"
+                className="text-[11pt] font-semibold text-neutral-900"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="payslip-net-block border-b-[0.5pt] border-neutral-200 px-4 py-2">
+          <div className="flex items-start justify-between gap-6">
+            <div className="min-w-0 flex-1">
+              <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
+                Payment destination
+              </p>
+              <p className="mt-0.5 break-words text-[10.5pt] font-medium leading-snug">
+                {netPayBank?.bankName ??
+                  paymentMethodLabel(payslip.period.paymentMethod)}
+              </p>
+              {accountEnding ? (
+                <p className="text-[8pt] text-neutral-500">{accountEnding}</p>
+              ) : null}
+              <DistributionLines
+                lines={banks}
+                currency={currency}
+                primary={primaryBank}
+              />
+            </div>
+            <div className="shrink-0 text-right" data-payslip-net={displayedNetPay}>
+              <p className="text-[8pt] font-medium uppercase tracking-[0.12em] text-neutral-500">
+                Net pay
+              </p>
+              <Amount
+                amount={displayedNetPay}
+                currency={currency}
+                showCurrency
+                className="text-[16pt] font-semibold leading-none text-neutral-950"
               />
             </div>
           </div>
         </section>
 
         {ytd ? (
-          <YtdSection
-            currency={currency}
-            ytd={ytd}
-            ytdBreakdown={ytdBreakdown}
-          />
+          <YtdStrip currency={currency} ytd={ytd} ytdBreakdown={ytdBreakdown} />
         ) : null}
+
+        <div className="px-4 py-2 text-[7.5pt] leading-snug text-neutral-500">
+          <p>Confidential — prepared for the named employee.</p>
+          {reference ? <p className="break-words">Reference {reference}</p> : null}
         </div>
       </article>
+
+      {showAttribution ? <PayslipSoftwareAttribution /> : null}
     </>
   );
 }

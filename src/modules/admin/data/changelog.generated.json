@@ -1,5 +1,52 @@
 [
   {
+    "version": "v0.94.7",
+    "title": "Payslip document layout",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip document"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The payslip is laid out as the employer's document. The employer name and logo sit with the period and the pay frequency. The employee's name, job, paid days, and NIS and BIR numbers sit with the pay period.",
+                "children": []
+              },
+              {
+                "text": "Earnings, statutory deductions, and authorised deductions are easier to read. A long earnings list wraps onto its own lines instead of being squeezed into one row.",
+                "children": []
+              },
+              {
+                "text": "Year to date is its own strip. When the posted history does not cover the year, the slip says it is a partial year and not a full calendar-year total. Those amounts stay as stored.",
+                "children": []
+              },
+              {
+                "text": "A stored TD1 note can appear under PAYE. Payroll can hide that line in payslip appearance. Hiding it does not change PAYE, deductions, or net pay.",
+                "children": []
+              },
+              {
+                "text": "EdgeConnect attribution sits outside the official document. It can be hidden. The payslip itself stays the same.",
+                "children": []
+              },
+              {
+                "text": "The watermark stays behind the deductions. A payment date is not shown unless one was already requested.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.6",
     "title": "Payslip period and deductions",
     "sections": [

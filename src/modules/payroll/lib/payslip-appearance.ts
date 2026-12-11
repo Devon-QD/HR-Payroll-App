@@ -28,6 +28,17 @@ export type PayslipAppearanceSettings = {
   customStorageKey: string | null;
   /** ISO timestamp — cache-bust for the serve route. */
   updatedAt: string | null;
+  /**
+   * Secondary line under PAYE. Hiding it does not change PAYE, deductions,
+   * or net pay.
+   */
+  displayAnnualTd1Deductions: boolean;
+  /**
+   * EdgeConnect attribution rendered outside the official payslip.
+   * Default on, matching printed payslips. Hiding it does not change the
+   * payslip itself.
+   */
+  showSoftwareAttribution: boolean;
 };
 
 export const DEFAULT_PAYSLIP_APPEARANCE: PayslipAppearanceSettings = {
@@ -36,6 +47,8 @@ export const DEFAULT_PAYSLIP_APPEARANCE: PayslipAppearanceSettings = {
   customMimeType: null,
   customStorageKey: null,
   updatedAt: null,
+  displayAnnualTd1Deductions: true,
+  showSoftwareAttribution: true,
 };
 
 export function parsePayslipAppearanceSettings(
@@ -46,6 +59,14 @@ export function parsePayslipAppearanceSettings(
   }
 
   const row = value as Record<string, unknown>;
+  const displayAnnualTd1Deductions =
+    typeof row.displayAnnualTd1Deductions === "boolean"
+      ? row.displayAnnualTd1Deductions
+      : true;
+  const showSoftwareAttribution =
+    typeof row.showSoftwareAttribution === "boolean"
+      ? row.showSoftwareAttribution
+      : true;
   const mode = row.watermarkMode;
   const watermarkMode: PayslipWatermarkMode =
     mode === "custom" || mode === "none" || mode === "default"
@@ -79,6 +100,8 @@ export function parsePayslipAppearanceSettings(
       customMimeType: null,
       customStorageKey: null,
       updatedAt,
+      displayAnnualTd1Deductions,
+      showSoftwareAttribution,
     };
   }
 
@@ -88,6 +111,8 @@ export function parsePayslipAppearanceSettings(
     customMimeType,
     customStorageKey,
     updatedAt,
+    displayAnnualTd1Deductions,
+    showSoftwareAttribution,
   };
 }
 

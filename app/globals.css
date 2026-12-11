@@ -1116,9 +1116,19 @@ html:has([data-print-document]) body {
 
 @media screen {
   .payslip-print-page .payslip-sheet {
-    border: 1px dashed var(--border);
-    background: var(--background);
+    border: 0.5pt solid #e5e5e5;
+    background: #fff;
   }
+}
+
+.payslip-net-block {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* The slip is paper-white even when the app theme is dark. */
+[data-payslip-document] .text-muted-foreground {
+  color: #737373;
 }
 
 @media print {
@@ -1137,11 +1147,8 @@ html:has([data-print-document]) body {
   .payslip-print-letter .payslip-sheet {
     width: 186mm;
     max-width: 100%;
-    max-height: 255mm;
     margin: 0 auto;
     overflow: visible;
-    break-inside: avoid;
-    page-break-inside: avoid;
   }
 
   .payslip-letter-sheet {

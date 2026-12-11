@@ -132,7 +132,7 @@ export function PayslipBatchPrintView({
 
   if (documents.length === 0) {
     return (
-      <div className="payslip-print-page w-full min-w-0 bg-muted/40 print:bg-white print:min-h-0">
+      <div className="payslip-print-page w-full min-w-0 bg-white print:min-h-0">
         <style>{PAYSLIP_PAGE_STYLE}</style>
         <div className="print:hidden sticky top-0 z-50 border-b border-border/70 bg-background px-3 py-3 sm:px-4">
           <div className="mx-auto flex w-full max-w-[210mm] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -161,7 +161,7 @@ export function PayslipBatchPrintView({
   }
 
   return (
-    <div className="payslip-print-page payslip-print-batch-letter w-full min-w-0 bg-muted/40 print:bg-white print:min-h-0">
+    <div className="payslip-print-page payslip-print-batch-letter w-full min-w-0 bg-white print:min-h-0">
       <style>{PAYSLIP_PAGE_STYLE}</style>
       <div className="print:hidden sticky top-0 z-50 border-b border-border/70 bg-background px-3 py-3 sm:px-4">
         <div className="mx-auto flex w-full max-w-[210mm] flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

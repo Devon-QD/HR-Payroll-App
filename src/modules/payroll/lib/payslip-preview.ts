@@ -64,6 +64,11 @@ export type PayslipLineItem = {
   amount: number;
   /** Optional detail shown under the label (e.g. class code, weekly rate). */
   detail?: string;
+  /**
+   * PAYE-only secondary line stored with the calculation. Omitted when the
+   * snapshot has no TD1 fact. Display only — not a deduction.
+   */
+  disclosure?: string;
 };
 
 /** Label hints for earning lines promoted into the identity meta rows. */
@@ -377,6 +382,30 @@ export function payslipLineDetailForDisplay(
   return trimmed;
 }
 
+function isPayslipPayeLabel(label: string): boolean {
+  const normalized = label.trim().toLowerCase();
+  return normalized === "paye" || normalized === "paye (income tax)";
+}
+
+/**
+ * Secondary line under a payslip row. PAYE shows only a TD1 disclosure that
+ * was already stored. The org toggle hides that text without changing PAYE.
+ * Historical slips with no disclosure omit the line.
+ */
+export function payslipLineSecondaryForDisplay(
+  line: PayslipLineItem,
+  options?: { showAnnualTd1?: boolean },
+): string | null {
+  if (isPayslipPayeLabel(line.label)) {
+    if (options?.showAnnualTd1 === false) {
+      return null;
+    }
+    const disclosure = line.disclosure?.trim();
+    return disclosure ? disclosure : null;
+  }
+  return payslipLineDetailForDisplay(line.detail);
+}
+
 /** Convert an allowance/salary amount at its source frequency to a monthly period amount. */
 export function toMonthlyPeriodAmount(
   amount: number,
@@ -607,6 +636,35 @@ export function payslipNetPayBank(
   };
 }
 
+/**
+ * "Account ending 0331" from a stored mask. Returns null when the mask has
+ * no four-digit ending — the caller must not invent an account.
+ */
+export function payslipAccountEndingLabel(
+  masked: string | null | undefined,
+): string | null {
+  const value = masked?.trim() ?? "";
+  if (!value) {
+    return null;
+  }
+  const digits = value.replace(/\D/g, "");
+  if (digits.length < 4) {
+    return null;
+  }
+  return `Account ending ${digits.slice(-4)}`;
+}
+
+/** Pay frequency for the header, once: "Monthly". */
+export function payslipFrequencyLabel(
+  value: string | null | undefined,
+): string {
+  const normalized = value?.trim().toLowerCase().replaceAll("_", " ") ?? "";
+  if (!normalized) {
+    return "";
+  }
+  return normalized.replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
 const PAYSLIP_HEADER_MONTHS = [
   "Jan",
   "Feb",
@@ -711,6 +769,28 @@ export function payslipPayPeriodLabel(input: {
     return null;
   }
   return `${start} – ${end}`;
+}
+
+/**
+ * Paid-days range for the employee block. Same dates as
+ * {@link payslipPayPeriodLabel}, with the start year omitted when both
+ * days fall in the same year: `07 Dec – 31 Dec 2026`.
+ */
+export function payslipPaidDaysLabel(
+  input: Parameters<typeof payslipPayPeriodLabel>[0],
+): string | null {
+  const full = payslipPayPeriodLabel(input);
+  if (!full) {
+    return null;
+  }
+  const match =
+    /^(\d{2} [A-Z][a-z]{2}) (\d{4}) – (\d{2} [A-Z][a-z]{2}) (\d{4})$/.exec(
+      full,
+    );
+  if (!match || match[2] !== match[4]) {
+    return full;
+  }
+  return `${match[1]} – ${match[3]} ${match[4]}`;
 }
 
 function snapshotRecord(value: unknown): Record<string, unknown> | null {

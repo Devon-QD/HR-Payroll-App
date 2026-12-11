@@ -24,6 +24,9 @@ import {
   payslipDisplayedNetPay,
   payslipEmployerNameForDisplay,
   payslipNetPayBank,
+  payslipAccountEndingLabel,
+  payslipLineSecondaryForDisplay,
+  payslipPaidDaysLabel,
   payslipPayPeriodLabel,
   payslipReferenceFromSnapshot,
   payslipDisplayedDeductionTotal,
@@ -1142,5 +1145,52 @@ describe("payslip header facts", () => {
         meta: { organizationName: "TURHC" },
       }),
     ).toBeNull();
+  });
+
+  it("compacts a same-year paid range and reads an account ending from the mask", () => {
+    expect(
+      payslipPaidDaysLabel({
+        periodStart: "2026-12-01",
+        periodEnd: "2026-12-31",
+        coverageStarts: ["2026-12-07"],
+      }),
+    ).toBe("07 Dec – 31 Dec 2026");
+    expect(payslipAccountEndingLabel("••••0331")).toBe("Account ending 0331");
+    expect(payslipAccountEndingLabel("")).toBeNull();
+    expect(payslipAccountEndingLabel("••")).toBeNull();
+  });
+
+  it("shows a stored PAYE disclosure and omits the line when the snapshot has none", () => {
+    expect(
+      payslipLineSecondaryForDisplay({
+        label: "PAYE (income tax)",
+        amount: 2100,
+        disclosure: "Annual TD1 deductions: TTD 90,000.00",
+      }),
+    ).toBe("Annual TD1 deductions: TTD 90,000.00");
+    expect(
+      payslipLineSecondaryForDisplay(
+        {
+          label: "PAYE (income tax)",
+          amount: 2100,
+          disclosure: "Annual TD1 deductions: TTD 90,000.00",
+        },
+        { showAnnualTd1: false },
+      ),
+    ).toBeNull();
+    expect(
+      payslipLineSecondaryForDisplay({
+        label: "PAYE (income tax)",
+        amount: 2100,
+        detail: "Annual tax 12000.00",
+      }),
+    ).toBeNull();
+    expect(
+      payslipLineSecondaryForDisplay({
+        label: "NIS (employee)",
+        amount: 400,
+        detail: "Class XVI",
+      }),
+    ).toBe("Class XVI");
   });
 });

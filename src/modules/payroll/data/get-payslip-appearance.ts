@@ -3,6 +3,7 @@ import { cache } from "react";
 import { ConfigurationStatus, SettingDataType } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { ORG_LOGO_SETTING_CODE } from "@/src/modules/appearance/lib/org-logo";
 import {
   DEFAULT_PAYSLIP_APPEARANCE,
   parsePayslipAppearanceSettings,
@@ -10,6 +11,13 @@ import {
   resolvePayslipWatermarkSrc,
   type PayslipAppearanceSettings,
 } from "@/src/modules/payroll/lib/payslip-appearance";
+
+export type PayslipPresentation = {
+  watermarkSrc: string | null;
+  logoSrc: string | null;
+  showAnnualTd1Deductions: boolean;
+  showSoftwareAttribution: boolean;
+};
 
 export async function loadPayslipAppearanceSettings(
   organizationId: string,
@@ -81,20 +89,56 @@ export async function getPayslipAppearancePageData(
   };
 }
 
-/** Session-scoped watermark URL for payslip rendering (null = hidden). */
-export const getSessionPayslipWatermarkSrc = cache(
-  async (): Promise<string | null> => {
+async function loadOrgLogoSrc(organizationId: string): Promise<string | null> {
+  const rows = await prisma.$queryRaw<Array<{ version: number | null }>>`
+    SELECT CASE WHEN (value ? 'data') THEN (value->>'version')::int ELSE NULL END AS version
+    FROM "core"."domain_settings"
+    WHERE "organizationId" = ${organizationId} AND "settingCode" = ${ORG_LOGO_SETTING_CODE}
+    LIMIT 1
+  `;
+  const version = rows[0]?.version;
+  if (version == null || !Number.isFinite(version)) {
+    return null;
+  }
+  return `/brand-logo?v=${version}`;
+}
+
+function presentationFrom(
+  settings: PayslipAppearanceSettings,
+  logoSrc: string | null,
+): PayslipPresentation {
+  return {
+    watermarkSrc: resolvePayslipWatermarkSrc(settings),
+    logoSrc,
+    showAnnualTd1Deductions: settings.displayAnnualTd1Deductions,
+    showSoftwareAttribution: settings.showSoftwareAttribution,
+  };
+}
+
+/** Watermark, logo, and display toggles for the shared payslip. */
+export const getSessionPayslipPresentation = cache(
+  async (): Promise<PayslipPresentation> => {
     try {
       const organizationId = await getSessionOrganizationId();
       if (!organizationId) {
-        return resolvePayslipWatermarkSrc(DEFAULT_PAYSLIP_APPEARANCE);
+        return presentationFrom(DEFAULT_PAYSLIP_APPEARANCE, null);
       }
-      const settings = await loadPayslipAppearanceSettings(organizationId);
-      return resolvePayslipWatermarkSrc(settings);
+      const [settings, logoSrc] = await Promise.all([
+        loadPayslipAppearanceSettings(organizationId),
+        loadOrgLogoSrc(organizationId),
+      ]);
+      return presentationFrom(settings, logoSrc);
     } catch {
-      // Scripts / non-request contexts have no session cookies.
-      return resolvePayslipWatermarkSrc(DEFAULT_PAYSLIP_APPEARANCE);
+      return presentationFrom(DEFAULT_PAYSLIP_APPEARANCE, null);
     }
+  },
+);
+
+/** Session-scoped watermark URL for payslip rendering (null = hidden). */
+export const getSessionPayslipWatermarkSrc = cache(
+  async (): Promise<string | null> => {
+    const presentation = await getSessionPayslipPresentation();
+    return presentation.watermarkSrc;
   },
 );
 

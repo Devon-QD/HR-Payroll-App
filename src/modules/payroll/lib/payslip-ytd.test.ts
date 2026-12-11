@@ -4,6 +4,7 @@ import {
   assemblePayslipYtd,
   assemblePayslipYtdBreakdown,
   emptyPayslipYtd,
+  payslipYtdCoverageNote,
   type PayslipYtdContribution,
   periodKeyFromAsOf,
   yearFromPeriodKey,
@@ -26,6 +27,20 @@ function contribution(
     healthSurcharge,
   };
 }
+
+describe("payslipYtdCoverageNote", () => {
+  it("marks an explicitly incomplete year without changing the totals", () => {
+    const ytd = assemblePayslipYtd({
+      year: 2026,
+      priorPosted: [contribution(10_000, 1_000, 9_000)],
+    });
+    expect(payslipYtdCoverageNote(ytd)).toBeNull();
+    expect(payslipYtdCoverageNote({ ...ytd, historyComplete: false })).toBe(
+      "Partial year · 1 period on record · not a full calendar-year total",
+    );
+    expect(ytd.grossPay).toBe(10_000);
+  });
+});
 
 describe("yearFromPeriodKey", () => {
   it("parses a monthly period key", () => {

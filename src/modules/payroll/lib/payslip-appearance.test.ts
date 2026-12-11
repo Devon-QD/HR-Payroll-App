@@ -10,9 +10,27 @@ describe("payslip appearance", () => {
   it("defaults to the packaged watermark", () => {
     const settings = parsePayslipAppearanceSettings(null);
     expect(settings.watermarkMode).toBe("default");
+    expect(settings.displayAnnualTd1Deductions).toBe(true);
+    expect(settings.showSoftwareAttribution).toBe(true);
     expect(resolvePayslipWatermarkSrc(settings)).toBe(
       DEFAULT_PAYSLIP_WATERMARK_SRC,
     );
+  });
+
+  it("keeps display toggles when older watermark JSON omits them", () => {
+    const settings = parsePayslipAppearanceSettings({ watermarkMode: "none" });
+    expect(settings.displayAnnualTd1Deductions).toBe(true);
+    expect(settings.showSoftwareAttribution).toBe(true);
+  });
+
+  it("stores an explicit choice to hide the TD1 line and the attribution", () => {
+    const settings = parsePayslipAppearanceSettings({
+      watermarkMode: "default",
+      displayAnnualTd1Deductions: false,
+      showSoftwareAttribution: false,
+    });
+    expect(settings.displayAnnualTd1Deductions).toBe(false);
+    expect(settings.showSoftwareAttribution).toBe(false);
   });
 
   it("returns null when watermark is turned off", () => {

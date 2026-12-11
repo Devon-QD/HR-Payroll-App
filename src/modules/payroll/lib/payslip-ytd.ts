@@ -38,6 +38,12 @@ export type PayslipYtdTotals = {
   nisEmployee: number;
   healthSurcharge: number;
   taxableEarnings: number;
+  /**
+   * Display only. False when the caller knows posted history does not cover
+   * the year. Absent means the slip states the period count and does not
+   * claim a full calendar year.
+   */
+  historyComplete?: boolean;
 };
 
 /** Phase 9: prior / current-employer / combined YTD labels. */
@@ -152,6 +158,20 @@ export function assemblePayslipYtdBreakdown(input: {
       periodCount: input.currentEmployer.periodCount + prior.recordCount,
     },
   };
+}
+
+/**
+ * Unobtrusive note when year-to-date history is known to be incomplete.
+ * Does not change the amounts. A mid-year start is not inferred from
+ * period count alone.
+ */
+export function payslipYtdCoverageNote(ytd: PayslipYtdTotals): string | null {
+  if (ytd.historyComplete !== false) {
+    return null;
+  }
+  const periods = ytd.periodCount;
+  const periodWord = periods === 1 ? "period" : "periods";
+  return `Partial year · ${periods} ${periodWord} on record · not a full calendar-year total`;
 }
 
 /** Extract calendar year from a monthly period key (`YYYY-MM`). */

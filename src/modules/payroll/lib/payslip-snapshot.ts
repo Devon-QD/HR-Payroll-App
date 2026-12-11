@@ -79,7 +79,8 @@ function isPayslipLineItem(value: unknown): boolean {
   return (
     typeof value.label === "string" &&
     typeof value.amount === "number" &&
-    (value.detail === undefined || typeof value.detail === "string")
+    (value.detail === undefined || typeof value.detail === "string") &&
+    (value.disclosure === undefined || typeof value.disclosure === "string")
   );
 }
 
