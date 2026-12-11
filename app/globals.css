@@ -1110,23 +1110,27 @@ html:has([data-print-document]) body {
 }
 
 .payslip-sheet {
-  break-inside: avoid;
-  page-break-inside: avoid;
+  /* A long deduction list may continue on the next A4 page. Net pay stays
+     with its bank line via .payslip-net-block. */
+  break-inside: auto;
+  page-break-inside: auto;
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
-@media screen {
-  /* The bordered card is the payslip article. A sheet that also holds the
-     software credit must not paint a box around that credit. */
-  .payslip-print-page .payslip-sheet:not(:has([data-payslip-document])) {
-    border: 0.5pt solid #e5e5e5;
-    background: #fff;
-  }
+/* The bordered card is the payslip article, on screen and on paper. A sheet
+   that also holds the software credit must not paint a box around that credit. */
+.payslip-print-page .payslip-sheet:not(:has([data-payslip-document])) {
+  border: 0.5pt solid #e5e5e5;
+  background: #fff;
+}
 
-  .payslip-print-page [data-payslip-document] {
-    border: 0.5pt solid #e5e5e5;
-    background: #fff;
-    box-shadow: none;
-  }
+.payslip-print-page [data-payslip-document] {
+  border: 0.5pt solid #e5e5e5;
+  background: #fff;
+  box-shadow: none;
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 /* Credit sits under the slip: 5 mm of clear space, no shared frame. */
@@ -1286,13 +1290,15 @@ html:has([data-print-document]) body {
     overflow: visible;
   }
 
-  /* One payslip fills the box shared by A4 and Letter (186 × 255 mm at
-     12 mm margins, see payslip-print-page-css.ts). */
-  .payslip-print-letter .payslip-sheet {
-    width: 186mm;
+  /* Fill the A4 content box (12 mm margins → 186 mm). A fixed width wider
+     than that box clips earnings, deductions, and year to date. */
+  .payslip-print-letter .payslip-sheet,
+  .payslip-print-batch-letter .payslip-letter-slot {
+    width: 100%;
     max-width: 100%;
     margin: 0 auto;
     overflow: visible;
+    box-sizing: border-box;
   }
 
   .payslip-letter-sheet {
@@ -1300,11 +1306,12 @@ html:has([data-print-document]) body {
     display: flex;
     flex-direction: column;
     width: 100%;
+    max-width: 100%;
     overflow: visible;
     break-after: page;
     page-break-after: always;
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: auto;
+    page-break-inside: auto;
   }
 
   .payslip-letter-sheet:last-child {
@@ -1316,9 +1323,30 @@ html:has([data-print-document]) body {
     box-sizing: border-box;
     flex: 0 0 auto;
     width: 100%;
+    max-width: 100%;
     overflow: visible;
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  /* Year to date stays one row. Slightly smaller only on paper so that row
+     fits the 186 mm A4 content width. Screen sizes are unchanged. */
+  .payslip-ytd-row {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .payslip-ytd-title {
+    font-size: 7pt;
+  }
+
+  .payslip-ytd-label,
+  .payslip-ytd-periods {
+    font-size: 6.5pt;
+  }
+
+  .payslip-ytd-amount {
+    font-size: 8pt;
   }
 
   .payslip-cut-guide {

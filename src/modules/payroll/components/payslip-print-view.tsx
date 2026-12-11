@@ -71,9 +71,8 @@ function PrintToolbarActions({
 }
 
 /**
- * Single-payslip print surface. Always uses the A4 layout (which also fits
- * Letter) so browser print and PDF / ZIP export match (same PayslipDocument
- * + @page).
+ * Single-payslip print surface. Browser print and PDF / ZIP export use the
+ * same document and the same A4 page (one slip per page).
  */
 export function PayslipPrintView({
   payslip,
@@ -113,10 +112,10 @@ export function PayslipPrintView({
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {pdfHref
-                  ? `${PAYSLIP_PDF_DOWNLOAD_LABEL} uses the branded A4 layout. Or `
+                  ? `${PAYSLIP_PDF_DOWNLOAD_LABEL} uses this A4 page. Or `
                   : ""}
-                {PAYSLIP_PRINT_ACTION_LABEL}: paper A4 (Letter also fits), scale
-                100%, and headers/footers off for the cleanest output.
+                {PAYSLIP_PRINT_ACTION_LABEL}: paper size A4, scale 100%, and
+                headers/footers off for the cleanest output.
               </p>
             </div>
             <PrintToolbarActions closeHref={closeHref} pdfHref={pdfHref} />

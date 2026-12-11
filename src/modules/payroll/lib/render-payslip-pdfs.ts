@@ -5,6 +5,7 @@ import {
   buildPayslipPdfDocumentTitle,
   buildPayslipPdfFileName,
 } from "@/src/modules/payroll/lib/payslip-pdf-filename";
+import { PAYSLIP_PDF_OPTIONS } from "@/src/modules/payroll/lib/payslip-print-page-css";
 
 export type PayslipPdfSource = {
   payslipId: string;
@@ -130,9 +131,9 @@ export function resolvePayslipPdfOrigin(_request?: Request): string {
 }
 
 /**
- * Render each payslip with the same A4 print layout (Letter-safe) as browser
- * Print / Save PDF (one slip per A4 page). Org watermark / branding
- * come from the authenticated print page (`?pdf=1`).
+ * Render each payslip with the same A4 print layout as browser Print
+ * (one slip per A4 page). Org watermark / branding come from the
+ * authenticated print page (`?pdf=1`).
  */
 export async function renderPayslipPdfs(input: {
   origin: string;
@@ -172,7 +173,7 @@ export async function renderPayslipPdfs(input: {
           `/payroll/runs/${input.payRunId}/payslips/${doc.payslipId}/print`,
           input.origin,
         );
-        // Hide on-screen toolbar only — print CSS / A4 layout unchanged.
+        // Hide on-screen toolbar only — print CSS / A4 page size unchanged.
         url.searchParams.set("pdf", "1");
         await page.goto(url.toString(), {
           waitUntil: "networkidle",
@@ -193,13 +194,7 @@ export async function renderPayslipPdfs(input: {
         }, title);
 
         await page.emulateMedia({ media: "print" });
-        // Prefer CSS @page (inline A4 + 12 mm). Zero Playwright margins so
-        // we don't stack engine margins on top of CSS and force a blank page 2.
-        const bytes = await page.pdf({
-          printBackground: true,
-          preferCSSPageSize: true,
-          margin: { top: "0", right: "0", bottom: "0", left: "0" },
-        });
+        const bytes = await page.pdf(PAYSLIP_PDF_OPTIONS);
         return {
           fileName: buildPayslipPdfFileName({
             employeeName: doc.employeeName,

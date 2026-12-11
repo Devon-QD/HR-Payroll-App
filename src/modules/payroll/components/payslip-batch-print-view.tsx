@@ -8,17 +8,9 @@ import { Button } from "@/components/ui/button";
 import { closePrintView } from "@/src/lib/close-print-view";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { PayslipDocument } from "@/src/modules/payroll/components/payslip-document";
-import {
-  estimatePayslipPrintUnits,
-  packPayslipPrintUnits,
-  summarizePayslipPacking,
-} from "@/src/modules/payroll/lib/pack-payslip-sheets";
 import { PAYSLIP_PAGE_STYLE } from "@/src/modules/payroll/lib/payslip-print-page-css";
 import { PAYSLIP_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
-import {
-  isPayslipMetaAllowanceLine,
-  type PayslipPreview,
-} from "@/src/modules/payroll/lib/payslip-preview";
+import type { PayslipPreview } from "@/src/modules/payroll/lib/payslip-preview";
 import type {
   PayslipYtdBreakdown,
   PayslipYtdTotals,
@@ -35,26 +27,11 @@ export type PayslipBatchPrintDocument = {
   isOfficial?: boolean;
 };
 
-function printUnitsForDocument(doc: PayslipBatchPrintDocument): number {
-  const extraEarningLines = doc.payslip.earnings.filter(
-    (line) => !isPayslipMetaAllowanceLine(line),
-  ).length;
-  return estimatePayslipPrintUnits({
-    extraEarningLines,
-    deductionLines: doc.payslip.deductions.length,
-    hasYtd: doc.ytd != null,
-  });
-}
-
+/** One official slip per A4 page. A long deduction list may use a second page. */
 function packDocuments(
   documents: PayslipBatchPrintDocument[],
 ): PayslipBatchPrintDocument[][] {
-  const units = documents.map(printUnitsForDocument);
-  return packPayslipPrintUnits(units).map((indexes) =>
-    indexes
-      .map((index) => documents[index])
-      .filter((doc): doc is PayslipBatchPrintDocument => doc != null),
-  );
+  return documents.map((doc) => [doc]);
 }
 
 function PayslipSlot({ doc }: { doc: PayslipBatchPrintDocument }) {
@@ -108,9 +85,8 @@ function BatchToolbarActions({ closeHref }: { closeHref: string }) {
 }
 
 /**
- * Batch print: packs up to 3 existing payslips per A4 sheet (budgeted to
- * Letter height so sheets also fit Letter) using
- * print-compact height estimates (not on-screen measurements).
+ * Batch print: one existing payslip per A4 page, same document and page
+ * size as the single-slip print view.
  */
 export function PayslipBatchPrintView({
   title,
@@ -127,8 +103,9 @@ export function PayslipBatchPrintView({
   closeHref?: string;
 }) {
   const sheets = useMemo(() => packDocuments(documents), [documents]);
-  const packing = useMemo(() => summarizePayslipPacking(sheets), [sheets]);
-  const packingHint = `A4 · ${packing.packingLabel}`;
+  const packingHint = `A4 · ${documents.length} payslip${
+    documents.length === 1 ? "" : "s"
+  } · one per page`;
 
   if (documents.length === 0) {
     return (
@@ -174,9 +151,9 @@ export function PayslipBatchPrintView({
               {packingHint}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {PAYSLIP_PRINT_ACTION_LABEL}. Paper A4 (Letter also fits), scale 100%.
-              Disable headers and footers for the cleanest output. Compact slips
-              may pack two (or three) per sheet.
+              {PAYSLIP_PRINT_ACTION_LABEL}. Paper size A4, scale 100%.
+              Disable headers and footers for the cleanest output. One payslip
+              per page.
             </p>
           </div>
           <BatchToolbarActions closeHref={closeHref} />
