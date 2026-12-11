@@ -17,7 +17,6 @@ import { PAYSLIP_PAGE_STYLE } from "@/src/modules/payroll/lib/payslip-print-page
 import { PAYSLIP_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
 import {
   isPayslipMetaAllowanceLine,
-  payslipSalaryAllocationLines,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
 import type {
@@ -36,22 +35,13 @@ export type PayslipBatchPrintDocument = {
   isOfficial?: boolean;
 };
 
-function isBankDeductionLabel(label: string): boolean {
-  return label.startsWith("Bank transfer");
-}
-
 function printUnitsForDocument(doc: PayslipBatchPrintDocument): number {
   const extraEarningLines = doc.payslip.earnings.filter(
     (line) => !isPayslipMetaAllowanceLine(line),
   ).length;
-  const deductionLines = doc.payslip.deductions.filter(
-    (line) => !isBankDeductionLabel(line.label),
-  ).length;
   return estimatePayslipPrintUnits({
     extraEarningLines,
-    deductionLines,
-    allocationLines: payslipSalaryAllocationLines(doc.payslip.bankDistribution)
-      .length,
+    deductionLines: doc.payslip.deductions.length,
     hasYtd: doc.ytd != null,
   });
 }

@@ -520,11 +520,6 @@ export function isPayslipStatutoryDeductionLabel(label: string): boolean {
   );
 }
 
-/** Bank-transfer split stored as a deduction label. Not a manual payment. */
-export function isPayslipBankTransferDeductionLabel(label: string): boolean {
-  return /^Bank transfer\s+[—–-]\s+/i.test(label.trim());
-}
-
 export type PayslipDeductionDisplayGroups = {
   statutory: PayslipLineItem[];
   voluntary: PayslipLineItem[];
@@ -532,8 +527,10 @@ export type PayslipDeductionDisplayGroups = {
 
 /**
  * Deductions for the payslip document.
- * Bank-transfer lines are salary allocation, not deductions, so they are omitted.
- * Labels are display names; stored snapshot labels are unchanged.
+ * Non-primary bank transfers stay in the voluntary group (name only; the
+ * stored account mask stays in `detail`). The primary remainder is not a
+ * deduction line and is not added here. Labels are display names; stored
+ * snapshot labels are unchanged.
  */
 export function payslipDeductionsForDisplay(
   lines: PayslipLineItem[],
@@ -541,9 +538,6 @@ export function payslipDeductionsForDisplay(
   const statutory: PayslipLineItem[] = [];
   const voluntary: PayslipLineItem[] = [];
   for (const line of lines) {
-    if (isPayslipBankTransferDeductionLabel(line.label)) {
-      continue;
-    }
     const display = {
       ...line,
       label: payslipDeductionLabelForDisplay(line.label),
@@ -557,7 +551,11 @@ export function payslipDeductionsForDisplay(
   return { statutory, voluntary };
 }
 
-/** Statutory + voluntary/manual amounts. Bank-transfer splits are excluded. */
+/**
+ * Sum of the lines shown under deductions, including non-primary bank
+ * transfers and other voluntary amounts. The primary remainder is absent
+ * from `lines`, so it is not included.
+ */
 export function payslipDisplayedDeductionTotal(lines: PayslipLineItem[]): number {
   const { statutory, voluntary } = payslipDeductionsForDisplay(lines);
   return sumMoney(
@@ -567,8 +565,9 @@ export function payslipDisplayedDeductionTotal(lines: PayslipLineItem[]): number
 }
 
 /**
- * Net shown on the document: gross minus statutory and voluntary/manual
- * deductions. A bank-transfer split does not reduce this figure.
+ * Net shown on the document: gross minus every stored employee deduction,
+ * including non-primary bank transfers. That is the stored net, which is
+ * what was paid to the primary bank.
  */
 export function payslipDisplayedNetPay(input: {
   grossPay: number;
@@ -582,37 +581,30 @@ export function payslipDisplayedNetPay(input: {
   );
 }
 
-export type PayslipSalaryAllocationLine = {
+export type PayslipNetPayBank = {
   bankName: string;
-  /** Stored mask only. Empty when the distribution line has none. */
   accountNumberMasked: string | null;
-  amount: number;
 };
 
 /**
- * Bank splits of pay, including the remainder account.
- * Manual (outside-ACH) destinations stay in voluntary deductions.
+ * Primary bank that receives the stored net (remainder). Not a deduction.
+ * Cheque, cash, and a zero remainder stay unlabeled.
  */
-export function payslipSalaryAllocationLines(
+export function payslipNetPayBank(
   lines: PayslipBankLine[] | null | undefined,
-): PayslipSalaryAllocationLine[] {
-  const allocation: PayslipSalaryAllocationLine[] = [];
-  for (const line of lines ?? []) {
-    if (line.settlementMethod === "MANUAL" || line.amount <= 0) {
-      continue;
-    }
-    const bankName = line.bankName.trim();
-    if (!bankName) {
-      continue;
-    }
-    const masked = line.accountNumberMasked.trim();
-    allocation.push({
-      bankName,
-      accountNumberMasked: masked || null,
-      amount: line.amount,
-    });
+): PayslipNetPayBank | null {
+  const remainder = (lines ?? []).find(
+    (line) => line.kind === "REMAINDER" && line.amount > 0,
+  );
+  const bankName = remainder?.bankName.trim();
+  if (!bankName) {
+    return null;
   }
-  return allocation;
+  const masked = remainder?.accountNumberMasked.trim() ?? "";
+  return {
+    bankName,
+    accountNumberMasked: masked || null,
+  };
 }
 
 const PAYSLIP_HEADER_MONTHS = [
@@ -658,41 +650,67 @@ export function formatPayslipHeaderDate(
   return `${day} ${PAYSLIP_HEADER_MONTHS[parts.month - 1]} ${parts.year}`;
 }
 
+function payslipHeaderIso(
+  value: string | null | undefined,
+): string | null {
+  const parts = payslipHeaderDateParts(value);
+  if (!parts) {
+    return null;
+  }
+  const month = String(parts.month).padStart(2, "0");
+  const day = String(parts.day).padStart(2, "0");
+  return `${parts.year}-${month}-${day}`;
+}
+
 /**
- * Pay period for the header. Uses stored start and end when both are present.
- * Otherwise a monthly slip uses the calendar month of its period date.
+ * Pay period for the header: the days actually paid, on one line.
+ * Calendar bounds come from the payroll period, or from the month of a
+ * monthly slip when those bounds are absent. A hire or contract start that
+ * falls inside the period moves the first day forward. The last day stays
+ * the period end. Someone paid for the whole month still sees the 1st.
  */
 export function payslipPayPeriodLabel(input: {
   periodStart?: string | null;
   periodEnd?: string | null;
   asOf?: string | null;
   payFrequency?: string | null;
+  /** Hire dates and contract starts. Only a date inside the period is used. */
+  coverageStarts?: Array<string | null | undefined> | null;
 }): string | null {
-  const start = formatPayslipHeaderDate(input.periodStart);
-  const end = formatPayslipHeaderDate(input.periodEnd);
-  if (start && end) {
-    return `${start} – ${end}`;
+  let startIso = payslipHeaderIso(input.periodStart);
+  let endIso = payslipHeaderIso(input.periodEnd);
+
+  if (!startIso || !endIso) {
+    const frequency = input.payFrequency?.trim().toLowerCase() ?? "";
+    if (frequency !== "monthly") {
+      return null;
+    }
+    const asOf = payslipHeaderDateParts(input.asOf);
+    if (!asOf) {
+      return null;
+    }
+    const lastDay = new Date(Date.UTC(asOf.year, asOf.month, 0)).getUTCDate();
+    startIso = `${asOf.year}-${String(asOf.month).padStart(2, "0")}-01`;
+    endIso = `${asOf.year}-${String(asOf.month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
   }
 
-  const frequency = input.payFrequency?.trim().toLowerCase() ?? "";
-  if (frequency !== "monthly") {
+  let paidStartIso = startIso;
+  for (const candidate of input.coverageStarts ?? []) {
+    const iso = payslipHeaderIso(candidate);
+    if (!iso || iso <= startIso || iso > endIso) {
+      continue;
+    }
+    if (paidStartIso === startIso || iso < paidStartIso) {
+      paidStartIso = iso;
+    }
+  }
+
+  const start = formatPayslipHeaderDate(paidStartIso);
+  const end = formatPayslipHeaderDate(endIso);
+  if (!start || !end) {
     return null;
   }
-  const asOf = payslipHeaderDateParts(input.asOf);
-  if (!asOf) {
-    return null;
-  }
-  const lastDay = new Date(Date.UTC(asOf.year, asOf.month, 0)).getUTCDate();
-  const monthStart = formatPayslipHeaderDate(
-    `${asOf.year}-${String(asOf.month).padStart(2, "0")}-01`,
-  );
-  const monthEnd = formatPayslipHeaderDate(
-    `${asOf.year}-${String(asOf.month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`,
-  );
-  if (!monthStart || !monthEnd) {
-    return null;
-  }
-  return `${monthStart} – ${monthEnd}`;
+  return `${start} – ${end}`;
 }
 
 function snapshotRecord(value: unknown): Record<string, unknown> | null {

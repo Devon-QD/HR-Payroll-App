@@ -23,9 +23,10 @@ import {
   payslipDeductionsForDisplay,
   payslipDisplayedNetPay,
   payslipEmployerNameForDisplay,
+  payslipNetPayBank,
   payslipPayPeriodLabel,
   payslipReferenceFromSnapshot,
-  payslipSalaryAllocationLines,
+  payslipDisplayedDeductionTotal,
   TURHC_REGISTERED_NAME,
 } from "./payslip-preview";
 
@@ -1004,7 +1005,7 @@ describe("payslip deduction groups and displayed net", () => {
     },
   ];
 
-  it("splits statutory and voluntary lines and leaves bank transfers out", () => {
+  it("keeps a non-primary bank transfer in the voluntary group", () => {
     expect(payslipDeductionsForDisplay(deductions)).toEqual({
       statutory: [
         { label: "NIS (employee)", amount: 400 },
@@ -1017,27 +1018,36 @@ describe("payslip deduction groups and displayed net", () => {
           amount: 200,
           detail: "Paid outside ACH",
         },
+        {
+          label: "First Citizens Bank Limited",
+          amount: 3200,
+          detail: "••••8552",
+        },
       ],
     });
   });
 
-  it("adds the bank split back into displayed net pay", () => {
+  it("includes the bank transfer in the deduction total and returns the stored net", () => {
     const remainder = 9235.29;
     const bankSplit = 3200;
     const statutoryAndVoluntary = 400 + 900 + 64.71 + 200;
     const grossPay = remainder + bankSplit + statutoryAndVoluntary;
 
-    expect(
-      payslipDisplayedNetPay({ grossPay, deductions }),
-    ).toBeCloseTo(remainder + bankSplit, 2);
-    expect(remainder + bankSplit).toBe(12435.29);
+    expect(payslipDisplayedDeductionTotal(deductions)).toBeCloseTo(
+      statutoryAndVoluntary + bankSplit,
+      2,
+    );
+    expect(payslipDisplayedNetPay({ grossPay, deductions })).toBeCloseTo(
+      remainder,
+      2,
+    );
   });
 });
 
-describe("payslip salary allocation", () => {
-  it("lists bank splits and the remainder, using stored masks only", () => {
+describe("payslip net pay bank", () => {
+  it("names the remainder bank and its stored mask, not a zero remainder", () => {
     expect(
-      payslipSalaryAllocationLines([
+      payslipNetPayBank([
         {
           bankName: "First Citizens Bank Limited",
           accountNumberMasked: "••••8552",
@@ -1045,13 +1055,6 @@ describe("payslip salary allocation", () => {
           kind: "FIXED",
           accountType: null,
           settlementMethod: "ACH",
-        },
-        {
-          bankName: "Mt. Pleasant Credit Union",
-          accountNumberMasked: "",
-          amount: 200,
-          kind: "FIXED",
-          settlementMethod: "MANUAL",
         },
         {
           bankName: "Republic Bank Limited",
@@ -1062,39 +1065,23 @@ describe("payslip salary allocation", () => {
           settlementMethod: "ACH",
         },
       ]),
-    ).toEqual([
-      {
-        bankName: "First Citizens Bank Limited",
-        accountNumberMasked: "••••8552",
-        amount: 3200,
-      },
-      {
-        bankName: "Republic Bank Limited",
-        accountNumberMasked: "••••0331",
-        amount: 9235.29,
-      },
-    ]);
-  });
-
-  it("does not invent a mask when the distribution line has none", () => {
+    ).toEqual({
+      bankName: "Republic Bank Limited",
+      accountNumberMasked: "••••0331",
+    });
     expect(
-      payslipSalaryAllocationLines([
+      payslipNetPayBank([
         {
           bankName: "Republic Bank Limited",
-          accountNumberMasked: "",
-          amount: 100,
+          accountNumberMasked: "••••0331",
+          amount: 0,
           kind: "REMAINDER",
+          accountType: null,
           settlementMethod: "ACH",
         },
       ]),
-    ).toEqual([
-      {
-        bankName: "Republic Bank Limited",
-        accountNumberMasked: null,
-        amount: 100,
-      },
-    ]);
-    expect(payslipSalaryAllocationLines(null)).toEqual([]);
+    ).toBeNull();
+    expect(payslipNetPayBank(null)).toBeNull();
   });
 });
 
@@ -1114,6 +1101,30 @@ describe("payslip header facts", () => {
     ).toBe("01 Dec 2026 – 31 Dec 2026");
     expect(formatPayslipHeaderDate(null)).toBeNull();
     expect(formatPayslipHeaderDate("")).toBeNull();
+  });
+
+  it("starts the period on a hire or contract date inside the month and still runs to period end", () => {
+    expect(
+      payslipPayPeriodLabel({
+        periodStart: "2026-12-01",
+        periodEnd: "2026-12-31",
+        coverageStarts: ["2026-12-07"],
+      }),
+    ).toBe("07 Dec 2026 – 31 Dec 2026");
+    expect(
+      payslipPayPeriodLabel({
+        periodStart: "2026-12-01",
+        periodEnd: "2026-12-31",
+        coverageStarts: ["2026-11-01", "2026-12-01"],
+      }),
+    ).toBe("01 Dec 2026 – 31 Dec 2026");
+    expect(
+      payslipPayPeriodLabel({
+        periodStart: "2026-12-01",
+        periodEnd: "2026-12-31",
+        coverageStarts: ["2026-12-15", "2026-12-07"],
+      }),
+    ).toBe("07 Dec 2026 – 31 Dec 2026");
   });
 
   it("reads a payslip number only when the snapshot already has one", () => {

@@ -5,15 +5,14 @@ import { MoneyAmount } from "@/src/components/money-amount";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import {
   findPayslipMetaAllowanceAmount,
-  formatPayslipHeaderDate,
   isPayslipEarningsTableLine,
   payslipDeductionsForDisplay,
   payslipDisplayedDeductionTotal,
   payslipDisplayedNetPay,
   payslipEmployerNameForDisplay,
   payslipLineDetailForDisplay,
+  payslipNetPayBank,
   payslipPayPeriodLabel,
-  payslipSalaryAllocationLines,
   type PayslipLineItem,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
@@ -439,9 +438,7 @@ export function PayslipDocument({
     grossPay: payslip.grossPay,
     deductions: payslip.deductions,
   });
-  const salaryAllocation = payslipSalaryAllocationLines(
-    payslip.bankDistribution,
-  );
+  const netPayBank = payslipNetPayBank(payslip.bankDistribution);
   const employerName = payslipEmployerNameForDisplay({
     organizationName: meta.organizationName,
     legalName: meta.legalName,
@@ -453,12 +450,12 @@ export function PayslipDocument({
     periodEnd: meta.payPeriodEnd,
     asOf: payslip.period.asOf,
     payFrequency: payslip.period.payFrequency,
+    coverageStarts: (payslip.contractPeriods ?? []).map(
+      (period) => period.startDate,
+    ),
   });
-  const paymentDateLabel = formatPayslipHeaderDate(meta.paymentDate);
   const payslipReference = meta.payslipReference?.trim() || null;
   const headerFacts = [
-    payPeriodLabel ? { label: "Pay period", value: payPeriodLabel } : null,
-    paymentDateLabel ? { label: "Payment date", value: paymentDateLabel } : null,
     payslipReference
       ? { label: "Payslip reference", value: payslipReference }
       : null,
@@ -556,6 +553,14 @@ export function PayslipDocument({
                 value={payslip.employee.birNumber ?? "—"}
               />
             </div>
+            {payPeriodLabel ? (
+              <p className="flex flex-nowrap items-baseline gap-2 whitespace-nowrap text-sm font-medium leading-tight text-foreground print:text-[10px]">
+                <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide text-muted-foreground print:text-[8px]">
+                  Pay period
+                </span>
+                <span className="whitespace-nowrap">{payPeriodLabel}</span>
+              </p>
+            ) : null}
             {headerFacts.length > 0 ? (
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 print:grid-cols-4 print:gap-1">
                 {headerFacts.map((fact) => (
@@ -633,21 +638,15 @@ export function PayslipDocument({
           </div>
         </header>
 
-        <section className="border-b border-border/70">
-          {earningsAboveGross.length > 0 ? (
+        {earningsAboveGross.length > 0 ? (
+          <section className="border-b border-border/70">
             <LinesTable
               lines={earningsAboveGross}
               currency={currency}
               emptyLabel=""
             />
-          ) : null}
-          <TotalRow
-            label="Gross pay"
-            amount={payslip.grossPay}
-            currency={currency}
-            emphasize
-          />
-        </section>
+          </section>
+        ) : null}
 
         <section className="border-b border-border/70">
           <div className="border-b border-border/60 px-3 py-1.5 sm:px-4 print:px-2.5 print:py-0.5">
@@ -690,48 +689,29 @@ export function PayslipDocument({
         </section>
 
         <section className="border-b border-border/70">
-          {salaryAllocation.length > 0 ? (
-            <>
-              <div className="border-b border-border/60 px-3 py-1.5 sm:px-4 print:px-2.5 print:py-0.5">
-                <SectionTitle>Salary allocation</SectionTitle>
-              </div>
-              <table className="w-full text-sm">
-                <tbody>
-                  {salaryAllocation.map((line) => (
-                    <tr
-                      key={`${line.bankName}-${line.accountNumberMasked ?? ""}-${line.amount}`}
-                      className="border-b border-border/40 last:border-0"
-                    >
-                      <td className="px-3 py-1.5 align-top print:px-2.5 print:py-px sm:px-4">
-                        <p className="text-sm font-medium leading-snug text-foreground print:text-[10px]">
-                          {line.bankName}
-                        </p>
-                        {line.accountNumberMasked ? (
-                          <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground print:mt-0 print:text-[8px]">
-                            {line.accountNumberMasked}
-                          </p>
-                        ) : null}
-                      </td>
-                      <td className="px-3 py-1.5 text-right align-top text-sm print:px-2.5 print:py-px print:text-[10px] sm:px-4">
-                        <Amount amount={line.amount} currency={currency} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </>
-          ) : null}
           <div className="border-t border-primary/20 bg-primary/5 px-3 py-2.5 print:border-border print:bg-transparent print:px-2.5 print:py-1 sm:px-4">
             <div className="flex flex-nowrap items-center justify-between gap-4">
-              <p className="shrink-0 text-sm font-semibold text-foreground print:text-[10px]">
-                Net pay
-              </p>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground print:text-[10px]">
+                  Net pay
+                </p>
+                {netPayBank ? (
+                  <p className="mt-0.5 text-sm font-medium leading-snug text-foreground print:mt-0 print:text-[10px]">
+                    {netPayBank.bankName}
+                  </p>
+                ) : null}
+                {netPayBank?.accountNumberMasked ? (
+                  <p className="text-[11px] leading-snug text-muted-foreground print:text-[8px]">
+                    {netPayBank.accountNumberMasked}
+                  </p>
+                ) : null}
+              </div>
               <MoneyAmount
                 value={displayedNetPay}
                 currency={currency}
                 size="lg"
                 align="end"
-                className="w-auto shrink-0 sm:text-3xl print:text-base"
+                className="w-auto shrink-0 font-semibold sm:text-3xl print:text-base"
               />
             </div>
           </div>

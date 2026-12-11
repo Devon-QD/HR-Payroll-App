@@ -1,5 +1,52 @@
 [
   {
+    "version": "v0.94.6",
+    "title": "Payslip period and deductions",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip period and deductions"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The payment date is no longer shown.",
+                "children": []
+              },
+              {
+                "text": "The pay period is one line, and it is the days actually paid. When a hire or contract start falls inside the payroll period, the line runs from that day through the period end. A full month still reads 01 to the last day.",
+                "children": []
+              },
+              {
+                "text": "A bank transfer that is not the primary account is a deduction again, in Voluntary / other authorised, with the bank name and the account ending under it. The primary bank is not a deduction. The salary-allocation section is gone.",
+                "children": []
+              },
+              {
+                "text": "Net pay is the stored net, which is what was paid to the primary bank. That bank's name and account ending can sit with the net-pay label on the left. The amount stays large on the right.",
+                "children": []
+              },
+              {
+                "text": "The gross-pay total row is gone. Salary, travelling, phone, and taxable earnings stay in the header.",
+                "children": []
+              },
+              {
+                "text": "Total deductions stays one row. Its label and amount use the same weight as net pay, and the total includes those non-primary bank transfers again.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.5",
     "title": "Payslip deductions and salary allocation",
     "sections": [
