@@ -31,6 +31,8 @@ export type PayeTaxConfigAvgAggregateOutputType = {
   personalAllowanceAnnual: runtime.Decimal | null
   nisDeductiblePortion: runtime.Decimal | null
   approvedDeductionCapAnnual: runtime.Decimal | null
+  tertiaryEducationCapAnnual: runtime.Decimal | null
+  firstHomeAllowanceAnnual: runtime.Decimal | null
 }
 
 export type PayeTaxConfigSumAggregateOutputType = {
@@ -38,6 +40,8 @@ export type PayeTaxConfigSumAggregateOutputType = {
   personalAllowanceAnnual: runtime.Decimal | null
   nisDeductiblePortion: runtime.Decimal | null
   approvedDeductionCapAnnual: runtime.Decimal | null
+  tertiaryEducationCapAnnual: runtime.Decimal | null
+  firstHomeAllowanceAnnual: runtime.Decimal | null
 }
 
 export type PayeTaxConfigMinAggregateOutputType = {
@@ -49,6 +53,8 @@ export type PayeTaxConfigMinAggregateOutputType = {
   personalAllowanceAnnual: runtime.Decimal | null
   nisDeductiblePortion: runtime.Decimal | null
   approvedDeductionCapAnnual: runtime.Decimal | null
+  tertiaryEducationCapAnnual: runtime.Decimal | null
+  firstHomeAllowanceAnnual: runtime.Decimal | null
   effectiveFrom: Date | null
   effectiveTo: Date | null
   versionLabel: string | null
@@ -69,6 +75,8 @@ export type PayeTaxConfigMaxAggregateOutputType = {
   personalAllowanceAnnual: runtime.Decimal | null
   nisDeductiblePortion: runtime.Decimal | null
   approvedDeductionCapAnnual: runtime.Decimal | null
+  tertiaryEducationCapAnnual: runtime.Decimal | null
+  firstHomeAllowanceAnnual: runtime.Decimal | null
   effectiveFrom: Date | null
   effectiveTo: Date | null
   versionLabel: string | null
@@ -89,6 +97,8 @@ export type PayeTaxConfigCountAggregateOutputType = {
   personalAllowanceAnnual: number
   nisDeductiblePortion: number
   approvedDeductionCapAnnual: number
+  tertiaryEducationCapAnnual: number
+  firstHomeAllowanceAnnual: number
   effectiveFrom: number
   effectiveTo: number
   versionLabel: number
@@ -107,6 +117,8 @@ export type PayeTaxConfigAvgAggregateInputType = {
   personalAllowanceAnnual?: true
   nisDeductiblePortion?: true
   approvedDeductionCapAnnual?: true
+  tertiaryEducationCapAnnual?: true
+  firstHomeAllowanceAnnual?: true
 }
 
 export type PayeTaxConfigSumAggregateInputType = {
@@ -114,6 +126,8 @@ export type PayeTaxConfigSumAggregateInputType = {
   personalAllowanceAnnual?: true
   nisDeductiblePortion?: true
   approvedDeductionCapAnnual?: true
+  tertiaryEducationCapAnnual?: true
+  firstHomeAllowanceAnnual?: true
 }
 
 export type PayeTaxConfigMinAggregateInputType = {
@@ -125,6 +139,8 @@ export type PayeTaxConfigMinAggregateInputType = {
   personalAllowanceAnnual?: true
   nisDeductiblePortion?: true
   approvedDeductionCapAnnual?: true
+  tertiaryEducationCapAnnual?: true
+  firstHomeAllowanceAnnual?: true
   effectiveFrom?: true
   effectiveTo?: true
   versionLabel?: true
@@ -145,6 +161,8 @@ export type PayeTaxConfigMaxAggregateInputType = {
   personalAllowanceAnnual?: true
   nisDeductiblePortion?: true
   approvedDeductionCapAnnual?: true
+  tertiaryEducationCapAnnual?: true
+  firstHomeAllowanceAnnual?: true
   effectiveFrom?: true
   effectiveTo?: true
   versionLabel?: true
@@ -165,6 +183,8 @@ export type PayeTaxConfigCountAggregateInputType = {
   personalAllowanceAnnual?: true
   nisDeductiblePortion?: true
   approvedDeductionCapAnnual?: true
+  tertiaryEducationCapAnnual?: true
+  firstHomeAllowanceAnnual?: true
   effectiveFrom?: true
   effectiveTo?: true
   versionLabel?: true
@@ -272,6 +292,8 @@ export type PayeTaxConfigGroupByOutputType = {
   personalAllowanceAnnual: runtime.Decimal
   nisDeductiblePortion: runtime.Decimal
   approvedDeductionCapAnnual: runtime.Decimal
+  tertiaryEducationCapAnnual: runtime.Decimal | null
+  firstHomeAllowanceAnnual: runtime.Decimal | null
   effectiveFrom: Date
   effectiveTo: Date | null
   versionLabel: string | null
@@ -315,6 +337,8 @@ export type PayeTaxConfigWhereInput = {
   personalAllowanceAnnual?: Prisma.DecimalFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.DecimalNullableFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.DecimalNullableFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFilter<"PayeTaxConfig"> | Date | string
   effectiveTo?: Prisma.DateTimeNullableFilter<"PayeTaxConfig"> | Date | string | null
   versionLabel?: Prisma.StringNullableFilter<"PayeTaxConfig"> | string | null
@@ -338,6 +362,8 @@ export type PayeTaxConfigOrderByWithRelationInput = {
   personalAllowanceAnnual?: Prisma.SortOrder
   nisDeductiblePortion?: Prisma.SortOrder
   approvedDeductionCapAnnual?: Prisma.SortOrder
+  tertiaryEducationCapAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  firstHomeAllowanceAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveTo?: Prisma.SortOrderInput | Prisma.SortOrder
   versionLabel?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -365,6 +391,8 @@ export type PayeTaxConfigWhereUniqueInput = Prisma.AtLeast<{
   personalAllowanceAnnual?: Prisma.DecimalFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.DecimalNullableFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.DecimalNullableFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFilter<"PayeTaxConfig"> | Date | string
   effectiveTo?: Prisma.DateTimeNullableFilter<"PayeTaxConfig"> | Date | string | null
   versionLabel?: Prisma.StringNullableFilter<"PayeTaxConfig"> | string | null
@@ -388,6 +416,8 @@ export type PayeTaxConfigOrderByWithAggregationInput = {
   personalAllowanceAnnual?: Prisma.SortOrder
   nisDeductiblePortion?: Prisma.SortOrder
   approvedDeductionCapAnnual?: Prisma.SortOrder
+  tertiaryEducationCapAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  firstHomeAllowanceAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveTo?: Prisma.SortOrderInput | Prisma.SortOrder
   versionLabel?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -416,6 +446,8 @@ export type PayeTaxConfigScalarWhereWithAggregatesInput = {
   personalAllowanceAnnual?: Prisma.DecimalWithAggregatesFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalWithAggregatesFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalWithAggregatesFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeWithAggregatesFilter<"PayeTaxConfig"> | Date | string
   effectiveTo?: Prisma.DateTimeNullableWithAggregatesFilter<"PayeTaxConfig"> | Date | string | null
   versionLabel?: Prisma.StringNullableWithAggregatesFilter<"PayeTaxConfig"> | string | null
@@ -435,6 +467,8 @@ export type PayeTaxConfigCreateInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -457,6 +491,8 @@ export type PayeTaxConfigUncheckedCreateInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -477,6 +513,8 @@ export type PayeTaxConfigUpdateInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -499,6 +537,8 @@ export type PayeTaxConfigUncheckedUpdateInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -520,6 +560,8 @@ export type PayeTaxConfigCreateManyInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -539,6 +581,8 @@ export type PayeTaxConfigUpdateManyMutationInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -558,6 +602,8 @@ export type PayeTaxConfigUncheckedUpdateManyInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -593,6 +639,8 @@ export type PayeTaxConfigCountOrderByAggregateInput = {
   personalAllowanceAnnual?: Prisma.SortOrder
   nisDeductiblePortion?: Prisma.SortOrder
   approvedDeductionCapAnnual?: Prisma.SortOrder
+  tertiaryEducationCapAnnual?: Prisma.SortOrder
+  firstHomeAllowanceAnnual?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveTo?: Prisma.SortOrder
   versionLabel?: Prisma.SortOrder
@@ -609,6 +657,8 @@ export type PayeTaxConfigAvgOrderByAggregateInput = {
   personalAllowanceAnnual?: Prisma.SortOrder
   nisDeductiblePortion?: Prisma.SortOrder
   approvedDeductionCapAnnual?: Prisma.SortOrder
+  tertiaryEducationCapAnnual?: Prisma.SortOrder
+  firstHomeAllowanceAnnual?: Prisma.SortOrder
 }
 
 export type PayeTaxConfigMaxOrderByAggregateInput = {
@@ -620,6 +670,8 @@ export type PayeTaxConfigMaxOrderByAggregateInput = {
   personalAllowanceAnnual?: Prisma.SortOrder
   nisDeductiblePortion?: Prisma.SortOrder
   approvedDeductionCapAnnual?: Prisma.SortOrder
+  tertiaryEducationCapAnnual?: Prisma.SortOrder
+  firstHomeAllowanceAnnual?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveTo?: Prisma.SortOrder
   versionLabel?: Prisma.SortOrder
@@ -640,6 +692,8 @@ export type PayeTaxConfigMinOrderByAggregateInput = {
   personalAllowanceAnnual?: Prisma.SortOrder
   nisDeductiblePortion?: Prisma.SortOrder
   approvedDeductionCapAnnual?: Prisma.SortOrder
+  tertiaryEducationCapAnnual?: Prisma.SortOrder
+  firstHomeAllowanceAnnual?: Prisma.SortOrder
   effectiveFrom?: Prisma.SortOrder
   effectiveTo?: Prisma.SortOrder
   versionLabel?: Prisma.SortOrder
@@ -656,6 +710,8 @@ export type PayeTaxConfigSumOrderByAggregateInput = {
   personalAllowanceAnnual?: Prisma.SortOrder
   nisDeductiblePortion?: Prisma.SortOrder
   approvedDeductionCapAnnual?: Prisma.SortOrder
+  tertiaryEducationCapAnnual?: Prisma.SortOrder
+  firstHomeAllowanceAnnual?: Prisma.SortOrder
 }
 
 export type PayeTaxConfigScalarRelationFilter = {
@@ -769,6 +825,8 @@ export type PayeTaxConfigCreateWithoutOrganizationInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -789,6 +847,8 @@ export type PayeTaxConfigUncheckedCreateWithoutOrganizationInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -839,6 +899,8 @@ export type PayeTaxConfigScalarWhereInput = {
   personalAllowanceAnnual?: Prisma.DecimalFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.DecimalNullableFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.DecimalNullableFilter<"PayeTaxConfig"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFilter<"PayeTaxConfig"> | Date | string
   effectiveTo?: Prisma.DateTimeNullableFilter<"PayeTaxConfig"> | Date | string | null
   versionLabel?: Prisma.StringNullableFilter<"PayeTaxConfig"> | string | null
@@ -858,6 +920,8 @@ export type PayeTaxConfigCreateWithoutApprovedByUserInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -879,6 +943,8 @@ export type PayeTaxConfigUncheckedCreateWithoutApprovedByUserInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -924,6 +990,8 @@ export type PayeTaxConfigCreateWithoutBracketsInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -945,6 +1013,8 @@ export type PayeTaxConfigUncheckedCreateWithoutBracketsInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -980,6 +1050,8 @@ export type PayeTaxConfigUpdateWithoutBracketsInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1001,6 +1073,8 @@ export type PayeTaxConfigUncheckedUpdateWithoutBracketsInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1020,6 +1094,8 @@ export type PayeTaxConfigCreateManyOrganizationInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -1039,6 +1115,8 @@ export type PayeTaxConfigUpdateWithoutOrganizationInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1059,6 +1137,8 @@ export type PayeTaxConfigUncheckedUpdateWithoutOrganizationInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1079,6 +1159,8 @@ export type PayeTaxConfigUncheckedUpdateManyWithoutOrganizationInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1099,6 +1181,8 @@ export type PayeTaxConfigCreateManyApprovedByUserInput = {
   personalAllowanceAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion: runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual: runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom: Date | string
   effectiveTo?: Date | string | null
   versionLabel?: string | null
@@ -1117,6 +1201,8 @@ export type PayeTaxConfigUpdateWithoutApprovedByUserInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1138,6 +1224,8 @@ export type PayeTaxConfigUncheckedUpdateWithoutApprovedByUserInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1158,6 +1246,8 @@ export type PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserInput = {
   personalAllowanceAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   nisDeductiblePortion?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   approvedDeductionCapAnnual?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  tertiaryEducationCapAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  firstHomeAllowanceAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   versionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1208,6 +1298,8 @@ export type PayeTaxConfigSelect<ExtArgs extends runtime.Types.Extensions.Interna
   personalAllowanceAnnual?: boolean
   nisDeductiblePortion?: boolean
   approvedDeductionCapAnnual?: boolean
+  tertiaryEducationCapAnnual?: boolean
+  firstHomeAllowanceAnnual?: boolean
   effectiveFrom?: boolean
   effectiveTo?: boolean
   versionLabel?: boolean
@@ -1232,6 +1324,8 @@ export type PayeTaxConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   personalAllowanceAnnual?: boolean
   nisDeductiblePortion?: boolean
   approvedDeductionCapAnnual?: boolean
+  tertiaryEducationCapAnnual?: boolean
+  firstHomeAllowanceAnnual?: boolean
   effectiveFrom?: boolean
   effectiveTo?: boolean
   versionLabel?: boolean
@@ -1254,6 +1348,8 @@ export type PayeTaxConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   personalAllowanceAnnual?: boolean
   nisDeductiblePortion?: boolean
   approvedDeductionCapAnnual?: boolean
+  tertiaryEducationCapAnnual?: boolean
+  firstHomeAllowanceAnnual?: boolean
   effectiveFrom?: boolean
   effectiveTo?: boolean
   versionLabel?: boolean
@@ -1276,6 +1372,8 @@ export type PayeTaxConfigSelectScalar = {
   personalAllowanceAnnual?: boolean
   nisDeductiblePortion?: boolean
   approvedDeductionCapAnnual?: boolean
+  tertiaryEducationCapAnnual?: boolean
+  firstHomeAllowanceAnnual?: boolean
   effectiveFrom?: boolean
   effectiveTo?: boolean
   versionLabel?: boolean
@@ -1287,7 +1385,7 @@ export type PayeTaxConfigSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PayeTaxConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "countryCode" | "taxYear" | "currencyCode" | "personalAllowanceAnnual" | "nisDeductiblePortion" | "approvedDeductionCapAnnual" | "effectiveFrom" | "effectiveTo" | "versionLabel" | "sourceReference" | "approvedByUserId" | "approvedAt" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["payeTaxConfig"]>
+export type PayeTaxConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "countryCode" | "taxYear" | "currencyCode" | "personalAllowanceAnnual" | "nisDeductiblePortion" | "approvedDeductionCapAnnual" | "tertiaryEducationCapAnnual" | "firstHomeAllowanceAnnual" | "effectiveFrom" | "effectiveTo" | "versionLabel" | "sourceReference" | "approvedByUserId" | "approvedAt" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["payeTaxConfig"]>
 export type PayeTaxConfigInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   brackets?: boolean | Prisma.PayeTaxConfig$bracketsArgs<ExtArgs>
@@ -1334,6 +1432,11 @@ export type $PayeTaxConfigPayload<ExtArgs extends runtime.Types.Extensions.Inter
      * Cap on pension/annuity/tax-savings + allowable NIS portion (annual), e.g. 60,000.
      */
     approvedDeductionCapAnnual: runtime.Decimal
+    /**
+     * Separate from the contribution cap. Null until the organisation records the limit.
+     */
+    tertiaryEducationCapAnnual: runtime.Decimal | null
+    firstHomeAllowanceAnnual: runtime.Decimal | null
     effectiveFrom: Date
     effectiveTo: Date | null
     versionLabel: string | null
@@ -1780,6 +1883,8 @@ export interface PayeTaxConfigFieldRefs {
   readonly personalAllowanceAnnual: Prisma.FieldRef<"PayeTaxConfig", 'Decimal'>
   readonly nisDeductiblePortion: Prisma.FieldRef<"PayeTaxConfig", 'Decimal'>
   readonly approvedDeductionCapAnnual: Prisma.FieldRef<"PayeTaxConfig", 'Decimal'>
+  readonly tertiaryEducationCapAnnual: Prisma.FieldRef<"PayeTaxConfig", 'Decimal'>
+  readonly firstHomeAllowanceAnnual: Prisma.FieldRef<"PayeTaxConfig", 'Decimal'>
   readonly effectiveFrom: Prisma.FieldRef<"PayeTaxConfig", 'DateTime'>
   readonly effectiveTo: Prisma.FieldRef<"PayeTaxConfig", 'DateTime'>
   readonly versionLabel: Prisma.FieldRef<"PayeTaxConfig", 'String'>

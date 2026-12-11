@@ -32,6 +32,25 @@ export type PayslipStatutorySnapshot = {
   /** Class Z schedule used (optional: absent on payslips calculated before it was recorded). */
   nisClassZVersionLabel?: string | null;
   nisClassZEffectiveFrom?: string | null;
+  /**
+   * TD1 actually used for this payslip. Absent on slips posted before it
+   * was recorded — do not reconstruct it from current rates.
+   */
+  td1?: {
+    incomeYear: number;
+    taxMode: string;
+    td1Status: string;
+    personalAllowance: number;
+    annualAllowableNis: number;
+    otherEligibleDeductions: number;
+    totalAnnualTd1Applied: number;
+    taxCredits: number;
+    taxableEarnings: number;
+    chargeableIncome: number;
+    payeDeducted: number;
+    methodology: string;
+    disclosure: string | null;
+  } | null;
   /** Prior-employer YTD pin (Phase 3; applied in Phase 4 cumulative). */
   priorEmployment?: {
     taxableIncomeYtd: number;

@@ -15,6 +15,7 @@ import {
 } from "@/src/modules/payroll/lib/health-surcharge";
 import {
   countMondaysInMonth,
+  projectEmployeeNisAnnual,
 } from "@/src/modules/payroll/lib/contribution-weeks";
 import {
   computeEmployeeNisStatutory,
@@ -36,11 +37,16 @@ import type {
   StatutoryPreview,
 } from "@/src/modules/payroll/lib/payroll-setup-types";
 import {
-  applyPersonalAllowanceOverride,
   resolveEmployeeTaxPayeInputs,
   type EmployeeTaxProfilePayeFields,
 } from "@/src/modules/payroll/lib/resolve-employee-tax-paye-inputs";
 import { resolvePayrollSetupTaxYear } from "@/src/modules/payroll/lib/resolve-payroll-setup-tax-year";
+import {
+  limitsFromPayeConfig,
+  resolveAnnualTd1,
+  td1ClaimFromProfile,
+  type Td1ProfileSource,
+} from "@/src/modules/payroll/lib/td1-resolution";
 import {
   getEmployeeOpeningYtdBatch,
   type EmployeeOpeningYtdRecord,
@@ -57,6 +63,51 @@ import {
 } from "@/src/modules/payroll/lib/workforce-statutory-defaults";
 
 type EmployeeTaxProfileRow = Prisma.EmployeeTaxProfileGetPayload<object>;
+
+function decimalOrNull(
+  value: { toString(): string } | null | undefined,
+): number | null {
+  if (value == null) {
+    return null;
+  }
+  const amount = Number(value.toString());
+  return Number.isFinite(amount) ? amount : null;
+}
+
+function td1SourceFromRow(
+  row: EmployeeTaxProfileRow | null,
+  payeExempt: boolean,
+): Td1ProfileSource {
+  if (row == null) {
+    return { payeExempt };
+  }
+  return {
+    td1TaxMode: row.td1TaxMode,
+    td1DeclarationStatus: row.td1DeclarationStatus,
+    td1Submitted: row.td1Submitted,
+    td1ApprovedByIrd: row.td1ApprovedByIrd,
+    personalAllowance: decimalOrNull(row.personalAllowance),
+    personalAllowanceEligible: row.personalAllowanceEligible,
+    td1PersonalAllowanceClaimed: row.td1PersonalAllowanceClaimed,
+    td1NisClaimed: row.td1NisClaimed,
+    td1GroupPensionAnnual: decimalOrNull(row.td1GroupPensionAnnual),
+    td1UseDeclaredTotal: row.td1UseDeclaredTotal,
+    td1DeclaredTotalAnnual: decimalOrNull(row.td1DeclaredTotalAnnual),
+    td1AllowableNisAnnual: decimalOrNull(row.td1AllowableNisAnnual),
+    td1PensionAnnual: decimalOrNull(row.td1PensionAnnual),
+    td1AnnuityAnnual: decimalOrNull(row.td1AnnuityAnnual),
+    td1HomeAcquisitionAnnual: decimalOrNull(row.td1HomeAcquisitionAnnual),
+    td1TertiaryEducationAnnual: decimalOrNull(row.td1TertiaryEducationAnnual),
+    td1AlimonyAnnual: decimalOrNull(row.td1AlimonyAnnual),
+    td1OtherQualifyingAnnual: decimalOrNull(row.td1OtherQualifyingAnnual),
+    td1OtherSeparateAnnual: decimalOrNull(row.td1OtherSeparateAnnual),
+    td1TaxCreditsAnnual: decimalOrNull(row.td1TaxCreditsAnnual),
+    td1OtherApprovedAnnual: decimalOrNull(row.td1OtherApprovedAnnual),
+    otherEmolumentIncomeStatus: row.otherEmolumentIncomeStatus,
+    birDirectionPresent: row.birDirectionPresent,
+    payeExempt,
+  };
+}
 
 export type {
   EmployeePayrollSetup,
@@ -619,16 +670,42 @@ async function buildEmployeePayrollSetup(
           })
         : null;
 
+    const payeConfigInput =
+      payeConfig != null ? toPayeConfigInput(payeConfig) : null;
+    const projectedNis = projectEmployeeNisAnnual({
+      taxYear: previewYear,
+      periodEnd,
+      employmentStart: employee.hireDate,
+      employmentEnd: employee.terminationDate,
+      periodNisEmployee:
+        nis && nis.category === "NORMAL" && !nis.belowMinimum
+          ? nis.employeeMonthly
+          : 0,
+      employeeWeeklyRemaining:
+        nis && nis.category === "NORMAL" && !nis.belowMinimum
+          ? nis.employeeWeekly
+          : 0,
+    });
+    const td1 =
+      payeConfigInput != null
+        ? resolveAnnualTd1({
+            claim: {
+              ...td1ClaimFromProfile(
+                td1SourceFromRow(taxProfileRow, exemptFromPaye),
+              ),
+              payeExempt: exemptFromPaye,
+              projectedEmployeeNisAnnual: projectedNis.annualEmployeeNis,
+            },
+            limits: limitsFromPayeConfig(payeConfigInput),
+          })
+        : undefined;
     const paye =
-      !exemptFromPaye && payeConfig != null
+      !exemptFromPaye && payeConfigInput != null
         ? computePayeContribution({
             monthlyTaxableEarnings,
-            config: applyPersonalAllowanceOverride(
-              toPayeConfigInput(payeConfig),
-              resolvedTax.personalAllowanceOverride,
-            ),
+            config: payeConfigInput,
             employeeNisWeekly: nis?.employeeWeekly ?? 0,
-            otherApprovedDeductionsAnnual: resolvedTax.td1OtherApprovedAnnual,
+            td1,
           })
         : null;
 
@@ -801,6 +878,16 @@ async function buildEmployeePayrollSetup(
         resolvedTax.birDirectionReference,
       notes: taxProfileRow?.notes ?? null,
       source: resolvedTax.source,
+      td1Source: td1SourceFromRow(
+        taxProfileRow,
+        profile?.exemptFromPaye ?? false,
+      ),
+      td1DeclarationDate: taxProfileRow?.td1DeclarationDate
+        ? taxProfileRow.td1DeclarationDate.toISOString().slice(0, 10)
+        : null,
+      td1ReviewDueDate: taxProfileRow?.td1ReviewDueDate
+        ? taxProfileRow.td1ReviewDueDate.toISOString().slice(0, 10)
+        : null,
     },
     priorEmployment: {
       taxYear: priorEmploymentBundle.taxYear,

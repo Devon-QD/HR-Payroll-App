@@ -15,7 +15,15 @@ import {
 import {
   countMondaysCoveredByRanges,
   countMondaysInRange,
+  projectEmployeeNisAnnual,
 } from "@/src/modules/payroll/lib/contribution-weeks";
+import {
+  limitsFromPayeConfig,
+  resolveAnnualTd1,
+  TD1_TAX_EXEMPT_LINE,
+  type Td1ClaimInput,
+  type Td1Resolution,
+} from "@/src/modules/payroll/lib/td1-resolution";
 import type { NisContributionResult } from "@/src/modules/payroll/lib/nis-contribution";
 import {
   computeEmployeeNisStatutory,
@@ -222,6 +230,11 @@ export type AssemblePayslipPreviewInput = {
   postNetSplitEnabled?: boolean;
   readiness: PayrollReadinessResult;
   td1OtherApprovedAnnual?: number;
+  /**
+   * Employee TD1 for this income year. When omitted, PAYE keeps the legacy
+   * allowance path and the payslip does not invent a TD1 line.
+   */
+  td1Claim?: Td1ClaimInput;
   pensionOnlyIncome?: boolean;
   exemptFromNis?: boolean;
   exemptFromHealthSurcharge?: boolean;
@@ -1054,6 +1067,51 @@ export function distributeNetToBanks(input: {
   return { lines, warnings };
 }
 
+function resolvePayslipTd1(input: {
+  claim: Td1ClaimInput | undefined;
+  payeConfig: PayeTaxConfigInput | null;
+  exemptFromPaye: boolean;
+  periodEnd: Date;
+  nis: NisContributionResult | null;
+  cumulative: AssemblePayslipPreviewInput["cumulativePaye"];
+}): Td1Resolution | undefined {
+  if (!input.claim || input.payeConfig == null) {
+    return undefined;
+  }
+
+  if (input.exemptFromPaye) {
+    return resolveAnnualTd1({
+      claim: { ...input.claim, payeExempt: true },
+      limits: limitsFromPayeConfig(input.payeConfig),
+    });
+  }
+
+  const eligible =
+    input.nis != null &&
+    input.nis.category === "NORMAL" &&
+    !input.nis.belowMinimum;
+  const projected = projectEmployeeNisAnnual({
+    taxYear: input.cumulative?.taxYear ?? input.periodEnd.getUTCFullYear(),
+    periodEnd: input.periodEnd,
+    employmentStart: input.cumulative?.employmentStartDate ?? null,
+    employmentEnd: input.cumulative?.employmentEndDate ?? null,
+    nisPaidBeforePeriod:
+      (input.cumulative?.currentEmployerNisPaidYtd ?? 0) +
+      (input.cumulative?.priorNisEmployeeYtd ?? 0),
+    periodNisEmployee: eligible ? input.nis!.employeeMonthly : 0,
+    employeeWeeklyRemaining: eligible ? input.nis!.employeeWeekly : 0,
+  });
+
+  return resolveAnnualTd1({
+    claim: {
+      ...input.claim,
+      payeExempt: false,
+      projectedEmployeeNisAnnual: projected.annualEmployeeNis,
+    },
+    limits: limitsFromPayeConfig(input.payeConfig),
+  });
+}
+
 export function assemblePayslipPreview(
   input: AssemblePayslipPreviewInput,
 ): PayslipPreview {
@@ -1129,6 +1187,7 @@ export function assemblePayslipPreview(
   let nisSegmentContributions: NisCoverageSegmentResult[] = [];
   let paye: PayeContributionResult | null = null;
   let health: HealthSurchargeResult | null = null;
+  let td1Resolution: Td1Resolution | undefined;
 
   const exemptFromNis = input.exemptFromNis ?? false;
   const exemptFromPaye = input.exemptFromPaye ?? false;
@@ -1251,8 +1310,20 @@ export function assemblePayslipPreview(
       warnings.push("No active NIS earnings classes configured.");
     }
 
+    td1Resolution = resolvePayslipTd1({
+      claim: input.td1Claim,
+      payeConfig: input.payeConfig,
+      exemptFromPaye,
+      periodEnd,
+      nis,
+      cumulative: input.cumulativePaye,
+    });
+
     if (exemptFromPaye) {
       notes.push("PAYE exempt (employee opt-out) — no income tax deducted.");
+      if (td1Resolution) {
+        notes.push(...td1Resolution.warnings);
+      }
     } else if (input.payeConfig != null) {
       const cumulative = input.cumulativePaye;
       const taxYear =
@@ -1297,6 +1368,7 @@ export function assemblePayslipPreview(
           priorOtherApprovedYtd: cumulative.priorOtherApprovedYtd,
           td1Submitted: cumulative.td1Submitted,
           birDirectionPresent: cumulative.birDirectionPresent,
+          td1: td1Resolution,
         });
         paye = taxYearPaye;
         notes.push(
@@ -1329,6 +1401,7 @@ export function assemblePayslipPreview(
           periodNisEmployee: nis && !nis.belowMinimum ? nis.employeeMonthly : 0,
           otherApprovedDeductionsAnnual: input.td1OtherApprovedAnnual ?? 0,
           priorOtherApprovedYtd: cumulative.priorOtherApprovedYtd,
+          td1: td1Resolution,
         });
         paye = cumulativePaye;
         notes.push(
@@ -1340,6 +1413,7 @@ export function assemblePayslipPreview(
           config: input.payeConfig,
           employeeNisWeekly: nis?.employeeWeekly ?? 0,
           otherApprovedDeductionsAnnual: input.td1OtherApprovedAnnual ?? 0,
+          td1: td1Resolution,
         });
       }
     } else {
@@ -1414,6 +1488,15 @@ export function assemblePayslipPreview(
         : cumulativeEnabled
           ? `Cumulative period tax ${paye.monthlyPaye.toFixed(2)}`
           : `Annual tax ${paye.annualTax.toFixed(2)} ÷ 12`,
+      ...(paye.td1?.disclosure
+        ? { disclosure: paye.td1.disclosure }
+        : {}),
+    });
+  } else if (exemptFromPaye && td1Resolution?.disclosure === TD1_TAX_EXEMPT_LINE) {
+    deductions.push({
+      label: "PAYE (income tax)",
+      amount: 0,
+      disclosure: TD1_TAX_EXEMPT_LINE,
     });
   }
 

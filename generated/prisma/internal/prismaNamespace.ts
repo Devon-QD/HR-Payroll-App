@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.10.1
- * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
+ * Prisma Client JS version: 7.8.0
+ * Query Engine version: 3c6e192761c0362d496ed980de936e2f3cebcd3a
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.10.1",
-  engine: "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8"
+  client: "7.8.0",
+  engine: "3c6e192761c0362d496ed980de936e2f3cebcd3a"
 }
 
 /**
@@ -156,19 +156,6 @@ export type Subset<T, U> = {
 };
 
 /**
- * Resolved type of the argument passed to the `PrismaClient` constructor.
- *
- * When called without a narrower options type (the common case), this resolves
- * to `PrismaClientOptions` directly, which produces a clear TypeScript error
- * message (`not assignable to parameter of type 'PrismaClientOptions'`) when
- * the argument is missing or incomplete. When the user supplies a narrower
- * options type (e.g. via a literal), it falls back to `Subset` to keep
- * filtering out unknown properties.
- */
-export type PrismaClientConstructorArgs<Options extends PrismaClientOptions> =
-  [PrismaClientOptions] extends [Options] ? PrismaClientOptions : Subset<Options, PrismaClientOptions>;
-
-/**
  * SelectSubset
  * @desc From `T` pick properties that exist in `U`. Simple version of Intersection.
  * Additionally, it validates, if both select and include are present. If the case, it errors.
@@ -200,7 +187,7 @@ type Without<T, U> = { [P in Exclude<keyof T, keyof U>]?: never };
 export type XOR<T, U> =
   T extends object ?
   U extends object ?
-    ((Without<T, U> & U) | (Without<U, T> & T)) & object
+    (Without<T, U> & U) | (Without<U, T> & T)
   : U : T
 
 
@@ -465,6 +452,7 @@ export const ModelName = {
   EmployeeOffboardingCase: 'EmployeeOffboardingCase',
   EmployeeOffboardingTask: 'EmployeeOffboardingTask',
   EmployeeTaxProfile: 'EmployeeTaxProfile',
+  EmployeeTd1Revision: 'EmployeeTd1Revision',
   EmployeePriorEmploymentYtd: 'EmployeePriorEmploymentYtd',
   EmployeeOpeningYtdBalance: 'EmployeeOpeningYtdBalance',
   EmployeePriorEmploymentDocument: 'EmployeePriorEmploymentDocument',
@@ -611,7 +599,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -5644,6 +5632,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EmployeeTaxProfileCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EmployeeTaxProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmployeeTd1Revision: {
+      payload: Prisma.$EmployeeTd1RevisionPayload<ExtArgs>
+      fields: Prisma.EmployeeTd1RevisionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmployeeTd1RevisionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmployeeTd1RevisionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload>
+        }
+        findFirst: {
+          args: Prisma.EmployeeTd1RevisionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmployeeTd1RevisionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload>
+        }
+        findMany: {
+          args: Prisma.EmployeeTd1RevisionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload>[]
+        }
+        create: {
+          args: Prisma.EmployeeTd1RevisionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload>
+        }
+        createMany: {
+          args: Prisma.EmployeeTd1RevisionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmployeeTd1RevisionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload>[]
+        }
+        delete: {
+          args: Prisma.EmployeeTd1RevisionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload>
+        }
+        update: {
+          args: Prisma.EmployeeTd1RevisionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmployeeTd1RevisionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmployeeTd1RevisionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmployeeTd1RevisionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmployeeTd1RevisionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmployeeTd1RevisionPayload>
+        }
+        aggregate: {
+          args: Prisma.EmployeeTd1RevisionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmployeeTd1Revision>
+        }
+        groupBy: {
+          args: Prisma.EmployeeTd1RevisionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmployeeTd1RevisionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmployeeTd1RevisionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmployeeTd1RevisionCountAggregateOutputType> | number
         }
       }
     }
@@ -16788,6 +16850,25 @@ export const EmployeeTaxProfileScalarFieldEnum = {
   td1ApprovalReference: 'td1ApprovalReference',
   td1OtherApprovedAnnual: 'td1OtherApprovedAnnual',
   td1StoredFileId: 'td1StoredFileId',
+  td1TaxMode: 'td1TaxMode',
+  td1DeclarationStatus: 'td1DeclarationStatus',
+  td1DeclarationDate: 'td1DeclarationDate',
+  personalAllowanceEligible: 'personalAllowanceEligible',
+  td1PersonalAllowanceClaimed: 'td1PersonalAllowanceClaimed',
+  td1NisClaimed: 'td1NisClaimed',
+  td1GroupPensionAnnual: 'td1GroupPensionAnnual',
+  td1UseDeclaredTotal: 'td1UseDeclaredTotal',
+  td1DeclaredTotalAnnual: 'td1DeclaredTotalAnnual',
+  td1AllowableNisAnnual: 'td1AllowableNisAnnual',
+  td1PensionAnnual: 'td1PensionAnnual',
+  td1AnnuityAnnual: 'td1AnnuityAnnual',
+  td1HomeAcquisitionAnnual: 'td1HomeAcquisitionAnnual',
+  td1TertiaryEducationAnnual: 'td1TertiaryEducationAnnual',
+  td1AlimonyAnnual: 'td1AlimonyAnnual',
+  td1OtherQualifyingAnnual: 'td1OtherQualifyingAnnual',
+  td1OtherSeparateAnnual: 'td1OtherSeparateAnnual',
+  td1TaxCreditsAnnual: 'td1TaxCreditsAnnual',
+  td1ReviewDueDate: 'td1ReviewDueDate',
   cumulativeCalculationEnabled: 'cumulativeCalculationEnabled',
   previousEmploymentStatus: 'previousEmploymentStatus',
   previousEmploymentDeclared: 'previousEmploymentDeclared',
@@ -16806,6 +16887,30 @@ export const EmployeeTaxProfileScalarFieldEnum = {
 } as const
 
 export type EmployeeTaxProfileScalarFieldEnum = (typeof EmployeeTaxProfileScalarFieldEnum)[keyof typeof EmployeeTaxProfileScalarFieldEnum]
+
+
+export const EmployeeTd1RevisionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  taxProfileId: 'taxProfileId',
+  taxYear: 'taxYear',
+  version: 'version',
+  taxMode: 'taxMode',
+  declarationStatus: 'declarationStatus',
+  effectiveFrom: 'effectiveFrom',
+  declarationDate: 'declarationDate',
+  birApprovalReference: 'birApprovalReference',
+  annualDeductionsSnapshot: 'annualDeductionsSnapshot',
+  taxCreditsSnapshot: 'taxCreditsSnapshot',
+  configuration: 'configuration',
+  reason: 'reason',
+  storedFileId: 'storedFileId',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type EmployeeTd1RevisionScalarFieldEnum = (typeof EmployeeTd1RevisionScalarFieldEnum)[keyof typeof EmployeeTd1RevisionScalarFieldEnum]
 
 
 export const EmployeePriorEmploymentYtdScalarFieldEnum = {
@@ -17360,6 +17465,8 @@ export const PayeTaxConfigScalarFieldEnum = {
   personalAllowanceAnnual: 'personalAllowanceAnnual',
   nisDeductiblePortion: 'nisDeductiblePortion',
   approvedDeductionCapAnnual: 'approvedDeductionCapAnnual',
+  tertiaryEducationCapAnnual: 'tertiaryEducationCapAnnual',
+  firstHomeAllowanceAnnual: 'firstHomeAllowanceAnnual',
   effectiveFrom: 'effectiveFrom',
   effectiveTo: 'effectiveTo',
   versionLabel: 'versionLabel',
@@ -20432,6 +20539,34 @@ export type ListEnumPersonalAllowanceSourceFieldRefInput<$PrismaModel> = FieldRe
 
 
 /**
+ * Reference to a field of type 'Td1TaxMode'
+ */
+export type EnumTd1TaxModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Td1TaxMode'>
+    
+
+
+/**
+ * Reference to a field of type 'Td1TaxMode[]'
+ */
+export type ListEnumTd1TaxModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Td1TaxMode[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Td1DeclarationStatus'
+ */
+export type EnumTd1DeclarationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Td1DeclarationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'Td1DeclarationStatus[]'
+ */
+export type ListEnumTd1DeclarationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Td1DeclarationStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'PreviousEmploymentStatus'
  */
 export type EnumPreviousEmploymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PreviousEmploymentStatus'>
@@ -21728,10 +21863,19 @@ export type BatchPayload = {
 export const defineExtension = runtime.Extensions.defineExtension as unknown as runtime.Types.Extensions.ExtendsHook<"define", TypeMapCb, runtime.Types.Extensions.DefaultArgs>
 export type DefaultPrismaClient = PrismaClient
 export type ErrorFormat = 'pretty' | 'colorless' | 'minimal'
-/**
- * Options common to all variants of `PrismaClientOptions`, regardless of whether you connect to your database through a driver adapter or through Prisma Accelerate.
- */
-export interface PrismaClientBaseOptions {
+export type PrismaClientOptions = ({
+  /**
+   * Instance of a Driver Adapter, e.g., like one provided by `@prisma/adapter-pg`.
+   */
+  adapter: runtime.SqlDriverAdapterFactory
+  accelerateUrl?: never
+} | {
+  /**
+   * Prisma Accelerate URL allowing the client to connect through Accelerate instead of a direct database.
+   */
+  accelerateUrl: string
+  adapter?: never
+}) & {
   /**
    * @default "colorless"
    */
@@ -21818,56 +21962,6 @@ export interface PrismaClientBaseOptions {
    */
   queryPlanCacheMaxSize?: number
 }
-
-/**
- * `PrismaClient` options for connecting to your database through Prisma Accelerate instead of a driver adapter.
- * 
- * Learn more: https://pris.ly/d/accelerate
- */
-export interface PrismaClientOptionsWithAccelerateUrl extends PrismaClientBaseOptions {
-  /**
-   * The Prisma Accelerate connection URL. Use this option to connect to your database through Prisma Accelerate instead of using a driver adapter to connect directly.
-   * 
-   * Learn more: https://pris.ly/d/accelerate
-   */
-  accelerateUrl: string
-  adapter?: never
-}
-
-/**
- * `PrismaClient` options for connecting to your database through a driver adapter. This is the common case in Prisma 7.
- * 
- * Learn more: https://pris.ly/d/driver-adapters
- */
-export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions {
-  /**
-   * A driver adapter that PrismaClient uses to connect to your database, such as the ones provided by `@prisma/adapter-pg`, `@prisma/adapter-libsql`, `@prisma/adapter-planetscale`, etc.
-   * 
-   * A driver adapter is **required** unless you connect to your database through Prisma Accelerate (in which case use `accelerateUrl` instead).
-   * 
-   * Learn more: https://pris.ly/d/driver-adapters
-   * 
-   * @example
-   * ```ts
-   * import { PrismaPg } from '@prisma/adapter-pg'
-   * import { PrismaClient } from './generated/prisma/client'
-   * 
-   * const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
-   * const prisma = new PrismaClient({ adapter })
-   * ```
-   */
-  adapter: runtime.SqlDriverAdapterFactory
-  accelerateUrl?: never
-}
-
-/**
- * Options passed to the `PrismaClient` constructor.
- * 
- * A driver adapter (or, alternatively, a Prisma Accelerate URL) is **required**. See {@link PrismaClientOptionsWithAdapter} and {@link PrismaClientOptionsWithAccelerateUrl} for the two variants. All other properties live in {@link PrismaClientBaseOptions} and are optional.
- * 
- * Learn more about driver adapters: https://pris.ly/d/driver-adapters
- */
-export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   organization?: Prisma.OrganizationOmit
   organizationHoliday?: Prisma.OrganizationHolidayOmit
@@ -21937,6 +22031,7 @@ export type GlobalOmitConfig = {
   employeeOffboardingCase?: Prisma.EmployeeOffboardingCaseOmit
   employeeOffboardingTask?: Prisma.EmployeeOffboardingTaskOmit
   employeeTaxProfile?: Prisma.EmployeeTaxProfileOmit
+  employeeTd1Revision?: Prisma.EmployeeTd1RevisionOmit
   employeePriorEmploymentYtd?: Prisma.EmployeePriorEmploymentYtdOmit
   employeeOpeningYtdBalance?: Prisma.EmployeeOpeningYtdBalanceOmit
   employeePriorEmploymentDocument?: Prisma.EmployeePriorEmploymentDocumentOmit

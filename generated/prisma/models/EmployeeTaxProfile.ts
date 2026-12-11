@@ -31,12 +31,34 @@ export type EmployeeTaxProfileAvgAggregateOutputType = {
   taxYear: number | null
   personalAllowance: runtime.Decimal | null
   td1OtherApprovedAnnual: runtime.Decimal | null
+  td1GroupPensionAnnual: runtime.Decimal | null
+  td1DeclaredTotalAnnual: runtime.Decimal | null
+  td1AllowableNisAnnual: runtime.Decimal | null
+  td1PensionAnnual: runtime.Decimal | null
+  td1AnnuityAnnual: runtime.Decimal | null
+  td1HomeAcquisitionAnnual: runtime.Decimal | null
+  td1TertiaryEducationAnnual: runtime.Decimal | null
+  td1AlimonyAnnual: runtime.Decimal | null
+  td1OtherQualifyingAnnual: runtime.Decimal | null
+  td1OtherSeparateAnnual: runtime.Decimal | null
+  td1TaxCreditsAnnual: runtime.Decimal | null
 }
 
 export type EmployeeTaxProfileSumAggregateOutputType = {
   taxYear: number | null
   personalAllowance: runtime.Decimal | null
   td1OtherApprovedAnnual: runtime.Decimal | null
+  td1GroupPensionAnnual: runtime.Decimal | null
+  td1DeclaredTotalAnnual: runtime.Decimal | null
+  td1AllowableNisAnnual: runtime.Decimal | null
+  td1PensionAnnual: runtime.Decimal | null
+  td1AnnuityAnnual: runtime.Decimal | null
+  td1HomeAcquisitionAnnual: runtime.Decimal | null
+  td1TertiaryEducationAnnual: runtime.Decimal | null
+  td1AlimonyAnnual: runtime.Decimal | null
+  td1OtherQualifyingAnnual: runtime.Decimal | null
+  td1OtherSeparateAnnual: runtime.Decimal | null
+  td1TaxCreditsAnnual: runtime.Decimal | null
 }
 
 export type EmployeeTaxProfileMinAggregateOutputType = {
@@ -54,6 +76,25 @@ export type EmployeeTaxProfileMinAggregateOutputType = {
   td1ApprovalReference: string | null
   td1OtherApprovedAnnual: runtime.Decimal | null
   td1StoredFileId: string | null
+  td1TaxMode: $Enums.Td1TaxMode | null
+  td1DeclarationStatus: $Enums.Td1DeclarationStatus | null
+  td1DeclarationDate: Date | null
+  personalAllowanceEligible: boolean | null
+  td1PersonalAllowanceClaimed: boolean | null
+  td1NisClaimed: boolean | null
+  td1GroupPensionAnnual: runtime.Decimal | null
+  td1UseDeclaredTotal: boolean | null
+  td1DeclaredTotalAnnual: runtime.Decimal | null
+  td1AllowableNisAnnual: runtime.Decimal | null
+  td1PensionAnnual: runtime.Decimal | null
+  td1AnnuityAnnual: runtime.Decimal | null
+  td1HomeAcquisitionAnnual: runtime.Decimal | null
+  td1TertiaryEducationAnnual: runtime.Decimal | null
+  td1AlimonyAnnual: runtime.Decimal | null
+  td1OtherQualifyingAnnual: runtime.Decimal | null
+  td1OtherSeparateAnnual: runtime.Decimal | null
+  td1TaxCreditsAnnual: runtime.Decimal | null
+  td1ReviewDueDate: Date | null
   cumulativeCalculationEnabled: boolean | null
   previousEmploymentStatus: $Enums.PreviousEmploymentStatus | null
   previousEmploymentDeclared: boolean | null
@@ -86,6 +127,25 @@ export type EmployeeTaxProfileMaxAggregateOutputType = {
   td1ApprovalReference: string | null
   td1OtherApprovedAnnual: runtime.Decimal | null
   td1StoredFileId: string | null
+  td1TaxMode: $Enums.Td1TaxMode | null
+  td1DeclarationStatus: $Enums.Td1DeclarationStatus | null
+  td1DeclarationDate: Date | null
+  personalAllowanceEligible: boolean | null
+  td1PersonalAllowanceClaimed: boolean | null
+  td1NisClaimed: boolean | null
+  td1GroupPensionAnnual: runtime.Decimal | null
+  td1UseDeclaredTotal: boolean | null
+  td1DeclaredTotalAnnual: runtime.Decimal | null
+  td1AllowableNisAnnual: runtime.Decimal | null
+  td1PensionAnnual: runtime.Decimal | null
+  td1AnnuityAnnual: runtime.Decimal | null
+  td1HomeAcquisitionAnnual: runtime.Decimal | null
+  td1TertiaryEducationAnnual: runtime.Decimal | null
+  td1AlimonyAnnual: runtime.Decimal | null
+  td1OtherQualifyingAnnual: runtime.Decimal | null
+  td1OtherSeparateAnnual: runtime.Decimal | null
+  td1TaxCreditsAnnual: runtime.Decimal | null
+  td1ReviewDueDate: Date | null
   cumulativeCalculationEnabled: boolean | null
   previousEmploymentStatus: $Enums.PreviousEmploymentStatus | null
   previousEmploymentDeclared: boolean | null
@@ -118,6 +178,25 @@ export type EmployeeTaxProfileCountAggregateOutputType = {
   td1ApprovalReference: number
   td1OtherApprovedAnnual: number
   td1StoredFileId: number
+  td1TaxMode: number
+  td1DeclarationStatus: number
+  td1DeclarationDate: number
+  personalAllowanceEligible: number
+  td1PersonalAllowanceClaimed: number
+  td1NisClaimed: number
+  td1GroupPensionAnnual: number
+  td1UseDeclaredTotal: number
+  td1DeclaredTotalAnnual: number
+  td1AllowableNisAnnual: number
+  td1PensionAnnual: number
+  td1AnnuityAnnual: number
+  td1HomeAcquisitionAnnual: number
+  td1TertiaryEducationAnnual: number
+  td1AlimonyAnnual: number
+  td1OtherQualifyingAnnual: number
+  td1OtherSeparateAnnual: number
+  td1TaxCreditsAnnual: number
+  td1ReviewDueDate: number
   cumulativeCalculationEnabled: number
   previousEmploymentStatus: number
   previousEmploymentDeclared: number
@@ -141,12 +220,34 @@ export type EmployeeTaxProfileAvgAggregateInputType = {
   taxYear?: true
   personalAllowance?: true
   td1OtherApprovedAnnual?: true
+  td1GroupPensionAnnual?: true
+  td1DeclaredTotalAnnual?: true
+  td1AllowableNisAnnual?: true
+  td1PensionAnnual?: true
+  td1AnnuityAnnual?: true
+  td1HomeAcquisitionAnnual?: true
+  td1TertiaryEducationAnnual?: true
+  td1AlimonyAnnual?: true
+  td1OtherQualifyingAnnual?: true
+  td1OtherSeparateAnnual?: true
+  td1TaxCreditsAnnual?: true
 }
 
 export type EmployeeTaxProfileSumAggregateInputType = {
   taxYear?: true
   personalAllowance?: true
   td1OtherApprovedAnnual?: true
+  td1GroupPensionAnnual?: true
+  td1DeclaredTotalAnnual?: true
+  td1AllowableNisAnnual?: true
+  td1PensionAnnual?: true
+  td1AnnuityAnnual?: true
+  td1HomeAcquisitionAnnual?: true
+  td1TertiaryEducationAnnual?: true
+  td1AlimonyAnnual?: true
+  td1OtherQualifyingAnnual?: true
+  td1OtherSeparateAnnual?: true
+  td1TaxCreditsAnnual?: true
 }
 
 export type EmployeeTaxProfileMinAggregateInputType = {
@@ -164,6 +265,25 @@ export type EmployeeTaxProfileMinAggregateInputType = {
   td1ApprovalReference?: true
   td1OtherApprovedAnnual?: true
   td1StoredFileId?: true
+  td1TaxMode?: true
+  td1DeclarationStatus?: true
+  td1DeclarationDate?: true
+  personalAllowanceEligible?: true
+  td1PersonalAllowanceClaimed?: true
+  td1NisClaimed?: true
+  td1GroupPensionAnnual?: true
+  td1UseDeclaredTotal?: true
+  td1DeclaredTotalAnnual?: true
+  td1AllowableNisAnnual?: true
+  td1PensionAnnual?: true
+  td1AnnuityAnnual?: true
+  td1HomeAcquisitionAnnual?: true
+  td1TertiaryEducationAnnual?: true
+  td1AlimonyAnnual?: true
+  td1OtherQualifyingAnnual?: true
+  td1OtherSeparateAnnual?: true
+  td1TaxCreditsAnnual?: true
+  td1ReviewDueDate?: true
   cumulativeCalculationEnabled?: true
   previousEmploymentStatus?: true
   previousEmploymentDeclared?: true
@@ -196,6 +316,25 @@ export type EmployeeTaxProfileMaxAggregateInputType = {
   td1ApprovalReference?: true
   td1OtherApprovedAnnual?: true
   td1StoredFileId?: true
+  td1TaxMode?: true
+  td1DeclarationStatus?: true
+  td1DeclarationDate?: true
+  personalAllowanceEligible?: true
+  td1PersonalAllowanceClaimed?: true
+  td1NisClaimed?: true
+  td1GroupPensionAnnual?: true
+  td1UseDeclaredTotal?: true
+  td1DeclaredTotalAnnual?: true
+  td1AllowableNisAnnual?: true
+  td1PensionAnnual?: true
+  td1AnnuityAnnual?: true
+  td1HomeAcquisitionAnnual?: true
+  td1TertiaryEducationAnnual?: true
+  td1AlimonyAnnual?: true
+  td1OtherQualifyingAnnual?: true
+  td1OtherSeparateAnnual?: true
+  td1TaxCreditsAnnual?: true
+  td1ReviewDueDate?: true
   cumulativeCalculationEnabled?: true
   previousEmploymentStatus?: true
   previousEmploymentDeclared?: true
@@ -228,6 +367,25 @@ export type EmployeeTaxProfileCountAggregateInputType = {
   td1ApprovalReference?: true
   td1OtherApprovedAnnual?: true
   td1StoredFileId?: true
+  td1TaxMode?: true
+  td1DeclarationStatus?: true
+  td1DeclarationDate?: true
+  personalAllowanceEligible?: true
+  td1PersonalAllowanceClaimed?: true
+  td1NisClaimed?: true
+  td1GroupPensionAnnual?: true
+  td1UseDeclaredTotal?: true
+  td1DeclaredTotalAnnual?: true
+  td1AllowableNisAnnual?: true
+  td1PensionAnnual?: true
+  td1AnnuityAnnual?: true
+  td1HomeAcquisitionAnnual?: true
+  td1TertiaryEducationAnnual?: true
+  td1AlimonyAnnual?: true
+  td1OtherQualifyingAnnual?: true
+  td1OtherSeparateAnnual?: true
+  td1TaxCreditsAnnual?: true
+  td1ReviewDueDate?: true
   cumulativeCalculationEnabled?: true
   previousEmploymentStatus?: true
   previousEmploymentDeclared?: true
@@ -347,6 +505,25 @@ export type EmployeeTaxProfileGroupByOutputType = {
   td1ApprovalReference: string | null
   td1OtherApprovedAnnual: runtime.Decimal | null
   td1StoredFileId: string | null
+  td1TaxMode: $Enums.Td1TaxMode
+  td1DeclarationStatus: $Enums.Td1DeclarationStatus
+  td1DeclarationDate: Date | null
+  personalAllowanceEligible: boolean | null
+  td1PersonalAllowanceClaimed: boolean
+  td1NisClaimed: boolean
+  td1GroupPensionAnnual: runtime.Decimal | null
+  td1UseDeclaredTotal: boolean
+  td1DeclaredTotalAnnual: runtime.Decimal | null
+  td1AllowableNisAnnual: runtime.Decimal | null
+  td1PensionAnnual: runtime.Decimal | null
+  td1AnnuityAnnual: runtime.Decimal | null
+  td1HomeAcquisitionAnnual: runtime.Decimal | null
+  td1TertiaryEducationAnnual: runtime.Decimal | null
+  td1AlimonyAnnual: runtime.Decimal | null
+  td1OtherQualifyingAnnual: runtime.Decimal | null
+  td1OtherSeparateAnnual: runtime.Decimal | null
+  td1TaxCreditsAnnual: runtime.Decimal | null
+  td1ReviewDueDate: Date | null
   cumulativeCalculationEnabled: boolean
   previousEmploymentStatus: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared: boolean
@@ -402,6 +579,25 @@ export type EmployeeTaxProfileWhereInput = {
   td1ApprovalReference?: Prisma.StringNullableFilter<"EmployeeTaxProfile"> | string | null
   td1OtherApprovedAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.StringNullableFilter<"EmployeeTaxProfile"> | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFilter<"EmployeeTaxProfile"> | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFilter<"EmployeeTaxProfile"> | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.DateTimeNullableFilter<"EmployeeTaxProfile"> | Date | string | null
+  personalAllowanceEligible?: Prisma.BoolNullableFilter<"EmployeeTaxProfile"> | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
+  td1NisClaimed?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
+  td1GroupPensionAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
+  td1DeclaredTotalAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.DateTimeNullableFilter<"EmployeeTaxProfile"> | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFilter<"EmployeeTaxProfile"> | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
@@ -422,6 +618,7 @@ export type EmployeeTaxProfileWhereInput = {
   td1StoredFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdListRelationFilter
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceListRelationFilter
+  td1Revisions?: Prisma.EmployeeTd1RevisionListRelationFilter
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   updatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
@@ -441,6 +638,25 @@ export type EmployeeTaxProfileOrderByWithRelationInput = {
   td1ApprovalReference?: Prisma.SortOrderInput | Prisma.SortOrder
   td1OtherApprovedAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
   td1StoredFileId?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1TaxMode?: Prisma.SortOrder
+  td1DeclarationStatus?: Prisma.SortOrder
+  td1DeclarationDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  personalAllowanceEligible?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1PersonalAllowanceClaimed?: Prisma.SortOrder
+  td1NisClaimed?: Prisma.SortOrder
+  td1GroupPensionAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1UseDeclaredTotal?: Prisma.SortOrder
+  td1DeclaredTotalAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1AllowableNisAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1PensionAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1AnnuityAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1HomeAcquisitionAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1TertiaryEducationAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1AlimonyAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1OtherQualifyingAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1OtherSeparateAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1TaxCreditsAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1ReviewDueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   cumulativeCalculationEnabled?: Prisma.SortOrder
   previousEmploymentStatus?: Prisma.SortOrder
   previousEmploymentDeclared?: Prisma.SortOrder
@@ -461,6 +677,7 @@ export type EmployeeTaxProfileOrderByWithRelationInput = {
   td1StoredFile?: Prisma.StoredFileOrderByWithRelationInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdOrderByRelationAggregateInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceOrderByRelationAggregateInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionOrderByRelationAggregateInput
   createdByUser?: Prisma.UserOrderByWithRelationInput
   updatedByUser?: Prisma.UserOrderByWithRelationInput
 }
@@ -484,6 +701,25 @@ export type EmployeeTaxProfileWhereUniqueInput = Prisma.AtLeast<{
   td1ApprovalReference?: Prisma.StringNullableFilter<"EmployeeTaxProfile"> | string | null
   td1OtherApprovedAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.StringNullableFilter<"EmployeeTaxProfile"> | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFilter<"EmployeeTaxProfile"> | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFilter<"EmployeeTaxProfile"> | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.DateTimeNullableFilter<"EmployeeTaxProfile"> | Date | string | null
+  personalAllowanceEligible?: Prisma.BoolNullableFilter<"EmployeeTaxProfile"> | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
+  td1NisClaimed?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
+  td1GroupPensionAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
+  td1DeclaredTotalAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.DateTimeNullableFilter<"EmployeeTaxProfile"> | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFilter<"EmployeeTaxProfile"> | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
@@ -504,6 +740,7 @@ export type EmployeeTaxProfileWhereUniqueInput = Prisma.AtLeast<{
   td1StoredFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdListRelationFilter
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceListRelationFilter
+  td1Revisions?: Prisma.EmployeeTd1RevisionListRelationFilter
   createdByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   updatedByUser?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "employeeId_taxYear">
@@ -523,6 +760,25 @@ export type EmployeeTaxProfileOrderByWithAggregationInput = {
   td1ApprovalReference?: Prisma.SortOrderInput | Prisma.SortOrder
   td1OtherApprovedAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
   td1StoredFileId?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1TaxMode?: Prisma.SortOrder
+  td1DeclarationStatus?: Prisma.SortOrder
+  td1DeclarationDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  personalAllowanceEligible?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1PersonalAllowanceClaimed?: Prisma.SortOrder
+  td1NisClaimed?: Prisma.SortOrder
+  td1GroupPensionAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1UseDeclaredTotal?: Prisma.SortOrder
+  td1DeclaredTotalAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1AllowableNisAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1PensionAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1AnnuityAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1HomeAcquisitionAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1TertiaryEducationAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1AlimonyAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1OtherQualifyingAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1OtherSeparateAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1TaxCreditsAnnual?: Prisma.SortOrderInput | Prisma.SortOrder
+  td1ReviewDueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   cumulativeCalculationEnabled?: Prisma.SortOrder
   previousEmploymentStatus?: Prisma.SortOrder
   previousEmploymentDeclared?: Prisma.SortOrder
@@ -563,6 +819,25 @@ export type EmployeeTaxProfileScalarWhereWithAggregatesInput = {
   td1ApprovalReference?: Prisma.StringNullableWithAggregatesFilter<"EmployeeTaxProfile"> | string | null
   td1OtherApprovedAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeTaxProfile"> | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeWithAggregatesFilter<"EmployeeTaxProfile"> | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusWithAggregatesFilter<"EmployeeTaxProfile"> | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeTaxProfile"> | Date | string | null
+  personalAllowanceEligible?: Prisma.BoolNullableWithAggregatesFilter<"EmployeeTaxProfile"> | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolWithAggregatesFilter<"EmployeeTaxProfile"> | boolean
+  td1NisClaimed?: Prisma.BoolWithAggregatesFilter<"EmployeeTaxProfile"> | boolean
+  td1GroupPensionAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolWithAggregatesFilter<"EmployeeTaxProfile"> | boolean
+  td1DeclaredTotalAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.DecimalNullableWithAggregatesFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeTaxProfile"> | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolWithAggregatesFilter<"EmployeeTaxProfile"> | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusWithAggregatesFilter<"EmployeeTaxProfile"> | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolWithAggregatesFilter<"EmployeeTaxProfile"> | boolean
@@ -592,6 +867,25 @@ export type EmployeeTaxProfileCreateInput = {
   td1ApprovedByIrd?: boolean
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -610,6 +904,7 @@ export type EmployeeTaxProfileCreateInput = {
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutTaxProfileInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
   updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
@@ -629,6 +924,25 @@ export type EmployeeTaxProfileUncheckedCreateInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -646,6 +960,7 @@ export type EmployeeTaxProfileUncheckedCreateInput = {
   updatedAt?: Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutTaxProfileInput
 }
 
 export type EmployeeTaxProfileUpdateInput = {
@@ -660,6 +975,25 @@ export type EmployeeTaxProfileUpdateInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -678,6 +1012,7 @@ export type EmployeeTaxProfileUpdateInput = {
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutTaxProfileNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
   updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
@@ -697,6 +1032,25 @@ export type EmployeeTaxProfileUncheckedUpdateInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -714,6 +1068,7 @@ export type EmployeeTaxProfileUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutTaxProfileNestedInput
 }
 
 export type EmployeeTaxProfileCreateManyInput = {
@@ -731,6 +1086,25 @@ export type EmployeeTaxProfileCreateManyInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -760,6 +1134,25 @@ export type EmployeeTaxProfileUpdateManyMutationInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -790,6 +1183,25 @@ export type EmployeeTaxProfileUncheckedUpdateManyInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -837,6 +1249,25 @@ export type EmployeeTaxProfileCountOrderByAggregateInput = {
   td1ApprovalReference?: Prisma.SortOrder
   td1OtherApprovedAnnual?: Prisma.SortOrder
   td1StoredFileId?: Prisma.SortOrder
+  td1TaxMode?: Prisma.SortOrder
+  td1DeclarationStatus?: Prisma.SortOrder
+  td1DeclarationDate?: Prisma.SortOrder
+  personalAllowanceEligible?: Prisma.SortOrder
+  td1PersonalAllowanceClaimed?: Prisma.SortOrder
+  td1NisClaimed?: Prisma.SortOrder
+  td1GroupPensionAnnual?: Prisma.SortOrder
+  td1UseDeclaredTotal?: Prisma.SortOrder
+  td1DeclaredTotalAnnual?: Prisma.SortOrder
+  td1AllowableNisAnnual?: Prisma.SortOrder
+  td1PensionAnnual?: Prisma.SortOrder
+  td1AnnuityAnnual?: Prisma.SortOrder
+  td1HomeAcquisitionAnnual?: Prisma.SortOrder
+  td1TertiaryEducationAnnual?: Prisma.SortOrder
+  td1AlimonyAnnual?: Prisma.SortOrder
+  td1OtherQualifyingAnnual?: Prisma.SortOrder
+  td1OtherSeparateAnnual?: Prisma.SortOrder
+  td1TaxCreditsAnnual?: Prisma.SortOrder
+  td1ReviewDueDate?: Prisma.SortOrder
   cumulativeCalculationEnabled?: Prisma.SortOrder
   previousEmploymentStatus?: Prisma.SortOrder
   previousEmploymentDeclared?: Prisma.SortOrder
@@ -858,6 +1289,17 @@ export type EmployeeTaxProfileAvgOrderByAggregateInput = {
   taxYear?: Prisma.SortOrder
   personalAllowance?: Prisma.SortOrder
   td1OtherApprovedAnnual?: Prisma.SortOrder
+  td1GroupPensionAnnual?: Prisma.SortOrder
+  td1DeclaredTotalAnnual?: Prisma.SortOrder
+  td1AllowableNisAnnual?: Prisma.SortOrder
+  td1PensionAnnual?: Prisma.SortOrder
+  td1AnnuityAnnual?: Prisma.SortOrder
+  td1HomeAcquisitionAnnual?: Prisma.SortOrder
+  td1TertiaryEducationAnnual?: Prisma.SortOrder
+  td1AlimonyAnnual?: Prisma.SortOrder
+  td1OtherQualifyingAnnual?: Prisma.SortOrder
+  td1OtherSeparateAnnual?: Prisma.SortOrder
+  td1TaxCreditsAnnual?: Prisma.SortOrder
 }
 
 export type EmployeeTaxProfileMaxOrderByAggregateInput = {
@@ -875,6 +1317,25 @@ export type EmployeeTaxProfileMaxOrderByAggregateInput = {
   td1ApprovalReference?: Prisma.SortOrder
   td1OtherApprovedAnnual?: Prisma.SortOrder
   td1StoredFileId?: Prisma.SortOrder
+  td1TaxMode?: Prisma.SortOrder
+  td1DeclarationStatus?: Prisma.SortOrder
+  td1DeclarationDate?: Prisma.SortOrder
+  personalAllowanceEligible?: Prisma.SortOrder
+  td1PersonalAllowanceClaimed?: Prisma.SortOrder
+  td1NisClaimed?: Prisma.SortOrder
+  td1GroupPensionAnnual?: Prisma.SortOrder
+  td1UseDeclaredTotal?: Prisma.SortOrder
+  td1DeclaredTotalAnnual?: Prisma.SortOrder
+  td1AllowableNisAnnual?: Prisma.SortOrder
+  td1PensionAnnual?: Prisma.SortOrder
+  td1AnnuityAnnual?: Prisma.SortOrder
+  td1HomeAcquisitionAnnual?: Prisma.SortOrder
+  td1TertiaryEducationAnnual?: Prisma.SortOrder
+  td1AlimonyAnnual?: Prisma.SortOrder
+  td1OtherQualifyingAnnual?: Prisma.SortOrder
+  td1OtherSeparateAnnual?: Prisma.SortOrder
+  td1TaxCreditsAnnual?: Prisma.SortOrder
+  td1ReviewDueDate?: Prisma.SortOrder
   cumulativeCalculationEnabled?: Prisma.SortOrder
   previousEmploymentStatus?: Prisma.SortOrder
   previousEmploymentDeclared?: Prisma.SortOrder
@@ -907,6 +1368,25 @@ export type EmployeeTaxProfileMinOrderByAggregateInput = {
   td1ApprovalReference?: Prisma.SortOrder
   td1OtherApprovedAnnual?: Prisma.SortOrder
   td1StoredFileId?: Prisma.SortOrder
+  td1TaxMode?: Prisma.SortOrder
+  td1DeclarationStatus?: Prisma.SortOrder
+  td1DeclarationDate?: Prisma.SortOrder
+  personalAllowanceEligible?: Prisma.SortOrder
+  td1PersonalAllowanceClaimed?: Prisma.SortOrder
+  td1NisClaimed?: Prisma.SortOrder
+  td1GroupPensionAnnual?: Prisma.SortOrder
+  td1UseDeclaredTotal?: Prisma.SortOrder
+  td1DeclaredTotalAnnual?: Prisma.SortOrder
+  td1AllowableNisAnnual?: Prisma.SortOrder
+  td1PensionAnnual?: Prisma.SortOrder
+  td1AnnuityAnnual?: Prisma.SortOrder
+  td1HomeAcquisitionAnnual?: Prisma.SortOrder
+  td1TertiaryEducationAnnual?: Prisma.SortOrder
+  td1AlimonyAnnual?: Prisma.SortOrder
+  td1OtherQualifyingAnnual?: Prisma.SortOrder
+  td1OtherSeparateAnnual?: Prisma.SortOrder
+  td1TaxCreditsAnnual?: Prisma.SortOrder
+  td1ReviewDueDate?: Prisma.SortOrder
   cumulativeCalculationEnabled?: Prisma.SortOrder
   previousEmploymentStatus?: Prisma.SortOrder
   previousEmploymentDeclared?: Prisma.SortOrder
@@ -928,6 +1408,22 @@ export type EmployeeTaxProfileSumOrderByAggregateInput = {
   taxYear?: Prisma.SortOrder
   personalAllowance?: Prisma.SortOrder
   td1OtherApprovedAnnual?: Prisma.SortOrder
+  td1GroupPensionAnnual?: Prisma.SortOrder
+  td1DeclaredTotalAnnual?: Prisma.SortOrder
+  td1AllowableNisAnnual?: Prisma.SortOrder
+  td1PensionAnnual?: Prisma.SortOrder
+  td1AnnuityAnnual?: Prisma.SortOrder
+  td1HomeAcquisitionAnnual?: Prisma.SortOrder
+  td1TertiaryEducationAnnual?: Prisma.SortOrder
+  td1AlimonyAnnual?: Prisma.SortOrder
+  td1OtherQualifyingAnnual?: Prisma.SortOrder
+  td1OtherSeparateAnnual?: Prisma.SortOrder
+  td1TaxCreditsAnnual?: Prisma.SortOrder
+}
+
+export type EmployeeTaxProfileScalarRelationFilter = {
+  is?: Prisma.EmployeeTaxProfileWhereInput
+  isNot?: Prisma.EmployeeTaxProfileWhereInput
 }
 
 export type EmployeeTaxProfileNullableScalarRelationFilter = {
@@ -1157,12 +1653,38 @@ export type EnumPersonalAllowanceSourceFieldUpdateOperationsInput = {
   set?: $Enums.PersonalAllowanceSource
 }
 
+export type EnumTd1TaxModeFieldUpdateOperationsInput = {
+  set?: $Enums.Td1TaxMode
+}
+
+export type EnumTd1DeclarationStatusFieldUpdateOperationsInput = {
+  set?: $Enums.Td1DeclarationStatus
+}
+
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
+}
+
 export type EnumPreviousEmploymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.PreviousEmploymentStatus
 }
 
 export type EnumOtherEmolumentIncomeStatusFieldUpdateOperationsInput = {
   set?: $Enums.OtherEmolumentIncomeStatus
+}
+
+export type EmployeeTaxProfileCreateNestedOneWithoutTd1RevisionsInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutTd1RevisionsInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutTd1RevisionsInput>
+  connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutTd1RevisionsInput
+  connect?: Prisma.EmployeeTaxProfileWhereUniqueInput
+}
+
+export type EmployeeTaxProfileUpdateOneRequiredWithoutTd1RevisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutTd1RevisionsInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutTd1RevisionsInput>
+  connectOrCreate?: Prisma.EmployeeTaxProfileCreateOrConnectWithoutTd1RevisionsInput
+  upsert?: Prisma.EmployeeTaxProfileUpsertWithoutTd1RevisionsInput
+  connect?: Prisma.EmployeeTaxProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeTaxProfileUpdateToOneWithWhereWithoutTd1RevisionsInput, Prisma.EmployeeTaxProfileUpdateWithoutTd1RevisionsInput>, Prisma.EmployeeTaxProfileUncheckedUpdateWithoutTd1RevisionsInput>
 }
 
 export type EmployeeTaxProfileCreateNestedOneWithoutPriorEmploymentYtdsInput = {
@@ -1209,6 +1731,25 @@ export type EmployeeTaxProfileCreateWithoutOrganizationInput = {
   td1ApprovedByIrd?: boolean
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1226,6 +1767,7 @@ export type EmployeeTaxProfileCreateWithoutOrganizationInput = {
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutTaxProfileInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
   updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
@@ -1244,6 +1786,25 @@ export type EmployeeTaxProfileUncheckedCreateWithoutOrganizationInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1261,6 +1822,7 @@ export type EmployeeTaxProfileUncheckedCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutTaxProfileInput
 }
 
 export type EmployeeTaxProfileCreateOrConnectWithoutOrganizationInput = {
@@ -1307,6 +1869,25 @@ export type EmployeeTaxProfileScalarWhereInput = {
   td1ApprovalReference?: Prisma.StringNullableFilter<"EmployeeTaxProfile"> | string | null
   td1OtherApprovedAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.StringNullableFilter<"EmployeeTaxProfile"> | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFilter<"EmployeeTaxProfile"> | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFilter<"EmployeeTaxProfile"> | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.DateTimeNullableFilter<"EmployeeTaxProfile"> | Date | string | null
+  personalAllowanceEligible?: Prisma.BoolNullableFilter<"EmployeeTaxProfile"> | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
+  td1NisClaimed?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
+  td1GroupPensionAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
+  td1DeclaredTotalAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.DecimalNullableFilter<"EmployeeTaxProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.DateTimeNullableFilter<"EmployeeTaxProfile"> | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFilter<"EmployeeTaxProfile"> | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFilter<"EmployeeTaxProfile"> | boolean
@@ -1336,6 +1917,25 @@ export type EmployeeTaxProfileCreateWithoutCreatedByUserInput = {
   td1ApprovedByIrd?: boolean
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1354,6 +1954,7 @@ export type EmployeeTaxProfileCreateWithoutCreatedByUserInput = {
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutTaxProfileInput
   updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
 
@@ -1372,6 +1973,25 @@ export type EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1388,6 +2008,7 @@ export type EmployeeTaxProfileUncheckedCreateWithoutCreatedByUserInput = {
   updatedAt?: Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutTaxProfileInput
 }
 
 export type EmployeeTaxProfileCreateOrConnectWithoutCreatedByUserInput = {
@@ -1412,6 +2033,25 @@ export type EmployeeTaxProfileCreateWithoutUpdatedByUserInput = {
   td1ApprovedByIrd?: boolean
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1430,6 +2070,7 @@ export type EmployeeTaxProfileCreateWithoutUpdatedByUserInput = {
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutTaxProfileInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
 }
 
@@ -1448,6 +2089,25 @@ export type EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1464,6 +2124,7 @@ export type EmployeeTaxProfileUncheckedCreateWithoutUpdatedByUserInput = {
   updatedAt?: Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutTaxProfileInput
 }
 
 export type EmployeeTaxProfileCreateOrConnectWithoutUpdatedByUserInput = {
@@ -1520,6 +2181,25 @@ export type EmployeeTaxProfileCreateWithoutEmployeeInput = {
   td1ApprovedByIrd?: boolean
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1537,6 +2217,7 @@ export type EmployeeTaxProfileCreateWithoutEmployeeInput = {
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutTaxProfileInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
   updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
@@ -1555,6 +2236,25 @@ export type EmployeeTaxProfileUncheckedCreateWithoutEmployeeInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1572,6 +2272,7 @@ export type EmployeeTaxProfileUncheckedCreateWithoutEmployeeInput = {
   updatedAt?: Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutTaxProfileInput
 }
 
 export type EmployeeTaxProfileCreateOrConnectWithoutEmployeeInput = {
@@ -1612,6 +2313,25 @@ export type EmployeeTaxProfileCreateWithoutTd1StoredFileInput = {
   td1ApprovedByIrd?: boolean
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1629,6 +2349,7 @@ export type EmployeeTaxProfileCreateWithoutTd1StoredFileInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutTaxProfileInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
   updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
@@ -1647,6 +2368,25 @@ export type EmployeeTaxProfileUncheckedCreateWithoutTd1StoredFileInput = {
   td1ApprovedByIrd?: boolean
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1664,6 +2404,7 @@ export type EmployeeTaxProfileUncheckedCreateWithoutTd1StoredFileInput = {
   updatedAt?: Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutTaxProfileInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutTaxProfileInput
 }
 
 export type EmployeeTaxProfileCreateOrConnectWithoutTd1StoredFileInput = {
@@ -1692,6 +2433,234 @@ export type EmployeeTaxProfileUpdateManyWithWhereWithoutTd1StoredFileInput = {
   data: Prisma.XOR<Prisma.EmployeeTaxProfileUpdateManyMutationInput, Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileInput>
 }
 
+export type EmployeeTaxProfileCreateWithoutTd1RevisionsInput = {
+  id?: string
+  taxYear: number
+  taxCalculationMethod?: $Enums.TaxCalculationMethod
+  taxProfileStatus?: $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: $Enums.PersonalAllowanceSource
+  td1Submitted?: boolean
+  td1EffectiveDate?: Date | string | null
+  td1ApprovedByIrd?: boolean
+  td1ApprovalReference?: string | null
+  td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
+  cumulativeCalculationEnabled?: boolean
+  previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: boolean
+  previousEmploymentVerified?: boolean
+  previousEmploymentSource?: string | null
+  otherEmolumentIncomeStatus?: $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: boolean
+  birDirectionReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeTaxProfilesInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutTaxProfilesInput
+  td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
+  updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
+}
+
+export type EmployeeTaxProfileUncheckedCreateWithoutTd1RevisionsInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  taxYear: number
+  taxCalculationMethod?: $Enums.TaxCalculationMethod
+  taxProfileStatus?: $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: $Enums.PersonalAllowanceSource
+  td1Submitted?: boolean
+  td1EffectiveDate?: Date | string | null
+  td1ApprovedByIrd?: boolean
+  td1ApprovalReference?: string | null
+  td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
+  cumulativeCalculationEnabled?: boolean
+  previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: boolean
+  previousEmploymentVerified?: boolean
+  previousEmploymentSource?: string | null
+  otherEmolumentIncomeStatus?: $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: boolean
+  birDirectionReference?: string | null
+  effectiveFrom: Date | string
+  effectiveTo?: Date | string | null
+  notes?: string | null
+  createdByUserId?: string | null
+  updatedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutTaxProfileInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutTaxProfileInput
+}
+
+export type EmployeeTaxProfileCreateOrConnectWithoutTd1RevisionsInput = {
+  where: Prisma.EmployeeTaxProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutTd1RevisionsInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutTd1RevisionsInput>
+}
+
+export type EmployeeTaxProfileUpsertWithoutTd1RevisionsInput = {
+  update: Prisma.XOR<Prisma.EmployeeTaxProfileUpdateWithoutTd1RevisionsInput, Prisma.EmployeeTaxProfileUncheckedUpdateWithoutTd1RevisionsInput>
+  create: Prisma.XOR<Prisma.EmployeeTaxProfileCreateWithoutTd1RevisionsInput, Prisma.EmployeeTaxProfileUncheckedCreateWithoutTd1RevisionsInput>
+  where?: Prisma.EmployeeTaxProfileWhereInput
+}
+
+export type EmployeeTaxProfileUpdateToOneWithWhereWithoutTd1RevisionsInput = {
+  where?: Prisma.EmployeeTaxProfileWhereInput
+  data: Prisma.XOR<Prisma.EmployeeTaxProfileUpdateWithoutTd1RevisionsInput, Prisma.EmployeeTaxProfileUncheckedUpdateWithoutTd1RevisionsInput>
+}
+
+export type EmployeeTaxProfileUpdateWithoutTd1RevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxCalculationMethod?: Prisma.EnumTaxCalculationMethodFieldUpdateOperationsInput | $Enums.TaxCalculationMethod
+  taxProfileStatus?: Prisma.EnumEmployeeTaxProfileStatusFieldUpdateOperationsInput | $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: Prisma.EnumPersonalAllowanceSourceFieldUpdateOperationsInput | $Enums.PersonalAllowanceSource
+  td1Submitted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1EffectiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherEmolumentIncomeStatus?: Prisma.EnumOtherEmolumentIncomeStatusFieldUpdateOperationsInput | $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  birDirectionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeTaxProfilesNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxProfilesNestedInput
+  td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
+  updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
+}
+
+export type EmployeeTaxProfileUncheckedUpdateWithoutTd1RevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  taxYear?: Prisma.IntFieldUpdateOperationsInput | number
+  taxCalculationMethod?: Prisma.EnumTaxCalculationMethodFieldUpdateOperationsInput | $Enums.TaxCalculationMethod
+  taxProfileStatus?: Prisma.EnumEmployeeTaxProfileStatusFieldUpdateOperationsInput | $Enums.EmployeeTaxProfileStatus
+  personalAllowance?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  personalAllowanceSource?: Prisma.EnumPersonalAllowanceSourceFieldUpdateOperationsInput | $Enums.PersonalAllowanceSource
+  td1Submitted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1EffectiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
+  previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  previousEmploymentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  otherEmolumentIncomeStatus?: Prisma.EnumOtherEmolumentIncomeStatusFieldUpdateOperationsInput | $Enums.OtherEmolumentIncomeStatus
+  birDirectionPresent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  birDirectionReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveFrom?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updatedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutTaxProfileNestedInput
+  openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutTaxProfileNestedInput
+}
+
 export type EmployeeTaxProfileCreateWithoutPriorEmploymentYtdsInput = {
   id?: string
   taxYear: number
@@ -1704,6 +2673,25 @@ export type EmployeeTaxProfileCreateWithoutPriorEmploymentYtdsInput = {
   td1ApprovedByIrd?: boolean
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1721,6 +2709,7 @@ export type EmployeeTaxProfileCreateWithoutPriorEmploymentYtdsInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutTaxProfilesInput
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutTaxProfileInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
   updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
@@ -1740,6 +2729,25 @@ export type EmployeeTaxProfileUncheckedCreateWithoutPriorEmploymentYtdsInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1756,6 +2764,7 @@ export type EmployeeTaxProfileUncheckedCreateWithoutPriorEmploymentYtdsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutTaxProfileInput
 }
 
 export type EmployeeTaxProfileCreateOrConnectWithoutPriorEmploymentYtdsInput = {
@@ -1786,6 +2795,25 @@ export type EmployeeTaxProfileUpdateWithoutPriorEmploymentYtdsInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1803,6 +2831,7 @@ export type EmployeeTaxProfileUpdateWithoutPriorEmploymentYtdsInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxProfilesNestedInput
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutTaxProfileNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
   updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
@@ -1822,6 +2851,25 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1838,6 +2886,7 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutPriorEmploymentYtdsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutTaxProfileNestedInput
 }
 
 export type EmployeeTaxProfileCreateWithoutOpeningYtdBalancesInput = {
@@ -1852,6 +2901,25 @@ export type EmployeeTaxProfileCreateWithoutOpeningYtdBalancesInput = {
   td1ApprovedByIrd?: boolean
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1869,6 +2937,7 @@ export type EmployeeTaxProfileCreateWithoutOpeningYtdBalancesInput = {
   employee: Prisma.EmployeeCreateNestedOneWithoutTaxProfilesInput
   td1StoredFile?: Prisma.StoredFileCreateNestedOneWithoutEmployeeTaxProfilesInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutTaxProfileInput
   createdByUser?: Prisma.UserCreateNestedOneWithoutCreatedByUserEmployeeTaxProfilesInput
   updatedByUser?: Prisma.UserCreateNestedOneWithoutUpdatedByUserEmployeeTaxProfilesInput
 }
@@ -1888,6 +2957,25 @@ export type EmployeeTaxProfileUncheckedCreateWithoutOpeningYtdBalancesInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -1904,6 +2992,7 @@ export type EmployeeTaxProfileUncheckedCreateWithoutOpeningYtdBalancesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutTaxProfileInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutTaxProfileInput
 }
 
 export type EmployeeTaxProfileCreateOrConnectWithoutOpeningYtdBalancesInput = {
@@ -1934,6 +3023,25 @@ export type EmployeeTaxProfileUpdateWithoutOpeningYtdBalancesInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1951,6 +3059,7 @@ export type EmployeeTaxProfileUpdateWithoutOpeningYtdBalancesInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxProfilesNestedInput
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutTaxProfileNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
   updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
@@ -1970,6 +3079,25 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutOpeningYtdBalancesInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1986,6 +3114,7 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutOpeningYtdBalancesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutTaxProfileNestedInput
 }
 
 export type EmployeeTaxProfileCreateManyOrganizationInput = {
@@ -2002,6 +3131,25 @@ export type EmployeeTaxProfileCreateManyOrganizationInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -2031,6 +3179,25 @@ export type EmployeeTaxProfileUpdateWithoutOrganizationInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2048,6 +3215,7 @@ export type EmployeeTaxProfileUpdateWithoutOrganizationInput = {
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutTaxProfileNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
   updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
@@ -2066,6 +3234,25 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutOrganizationInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2083,6 +3270,7 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutTaxProfileNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2099,6 +3287,25 @@ export type EmployeeTaxProfileUncheckedUpdateManyWithoutOrganizationInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2131,6 +3338,25 @@ export type EmployeeTaxProfileCreateManyCreatedByUserInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -2162,6 +3388,25 @@ export type EmployeeTaxProfileCreateManyUpdatedByUserInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -2190,6 +3435,25 @@ export type EmployeeTaxProfileUpdateWithoutCreatedByUserInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2208,6 +3472,7 @@ export type EmployeeTaxProfileUpdateWithoutCreatedByUserInput = {
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutTaxProfileNestedInput
   updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
 
@@ -2226,6 +3491,25 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutCreatedByUserInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2242,6 +3526,7 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutCreatedByUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutTaxProfileNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
@@ -2259,6 +3544,25 @@ export type EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2287,6 +3591,25 @@ export type EmployeeTaxProfileUpdateWithoutUpdatedByUserInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2305,6 +3628,7 @@ export type EmployeeTaxProfileUpdateWithoutUpdatedByUserInput = {
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutTaxProfileNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
 }
 
@@ -2323,6 +3647,25 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutUpdatedByUserInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2339,6 +3682,7 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutUpdatedByUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutTaxProfileNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserInput = {
@@ -2356,6 +3700,25 @@ export type EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2386,6 +3749,25 @@ export type EmployeeTaxProfileCreateManyEmployeeInput = {
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -2415,6 +3797,25 @@ export type EmployeeTaxProfileUpdateWithoutEmployeeInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2432,6 +3833,7 @@ export type EmployeeTaxProfileUpdateWithoutEmployeeInput = {
   td1StoredFile?: Prisma.StoredFileUpdateOneWithoutEmployeeTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutTaxProfileNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
   updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
@@ -2450,6 +3852,25 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutEmployeeInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2467,6 +3888,7 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutEmployeeInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutTaxProfileNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeInput = {
@@ -2483,6 +3905,25 @@ export type EmployeeTaxProfileUncheckedUpdateManyWithoutEmployeeInput = {
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   td1StoredFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2514,6 +3955,25 @@ export type EmployeeTaxProfileCreateManyTd1StoredFileInput = {
   td1ApprovedByIrd?: boolean
   td1ApprovalReference?: string | null
   td1OtherApprovedAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: $Enums.Td1TaxMode
+  td1DeclarationStatus?: $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Date | string | null
+  personalAllowanceEligible?: boolean | null
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Date | string | null
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: boolean
@@ -2543,6 +4003,25 @@ export type EmployeeTaxProfileUpdateWithoutTd1StoredFileInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2560,6 +4039,7 @@ export type EmployeeTaxProfileUpdateWithoutTd1StoredFileInput = {
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutTaxProfilesNestedInput
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutTaxProfileNestedInput
   createdByUser?: Prisma.UserUpdateOneWithoutCreatedByUserEmployeeTaxProfilesNestedInput
   updatedByUser?: Prisma.UserUpdateOneWithoutUpdatedByUserEmployeeTaxProfilesNestedInput
 }
@@ -2578,6 +4058,25 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutTd1StoredFileInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2595,6 +4094,7 @@ export type EmployeeTaxProfileUncheckedUpdateWithoutTd1StoredFileInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   priorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutTaxProfileNestedInput
   openingYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutTaxProfileNestedInput
+  td1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutTaxProfileNestedInput
 }
 
 export type EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileInput = {
@@ -2611,6 +4111,25 @@ export type EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileInput = {
   td1ApprovedByIrd?: Prisma.BoolFieldUpdateOperationsInput | boolean
   td1ApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   td1OtherApprovedAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxMode?: Prisma.EnumTd1TaxModeFieldUpdateOperationsInput | $Enums.Td1TaxMode
+  td1DeclarationStatus?: Prisma.EnumTd1DeclarationStatusFieldUpdateOperationsInput | $Enums.Td1DeclarationStatus
+  td1DeclarationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  personalAllowanceEligible?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  td1PersonalAllowanceClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1NisClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1GroupPensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1UseDeclaredTotal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1DeclaredTotalAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AllowableNisAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1PensionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AnnuityAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1HomeAcquisitionAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TertiaryEducationAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1AlimonyAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherQualifyingAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1OtherSeparateAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1TaxCreditsAnnual?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  td1ReviewDueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cumulativeCalculationEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   previousEmploymentStatus?: Prisma.EnumPreviousEmploymentStatusFieldUpdateOperationsInput | $Enums.PreviousEmploymentStatus
   previousEmploymentDeclared?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2636,11 +4155,13 @@ export type EmployeeTaxProfileUncheckedUpdateManyWithoutTd1StoredFileInput = {
 export type EmployeeTaxProfileCountOutputType = {
   priorEmploymentYtds: number
   openingYtdBalances: number
+  td1Revisions: number
 }
 
 export type EmployeeTaxProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   priorEmploymentYtds?: boolean | EmployeeTaxProfileCountOutputTypeCountPriorEmploymentYtdsArgs
   openingYtdBalances?: boolean | EmployeeTaxProfileCountOutputTypeCountOpeningYtdBalancesArgs
+  td1Revisions?: boolean | EmployeeTaxProfileCountOutputTypeCountTd1RevisionsArgs
 }
 
 /**
@@ -2667,6 +4188,13 @@ export type EmployeeTaxProfileCountOutputTypeCountOpeningYtdBalancesArgs<ExtArgs
   where?: Prisma.EmployeeOpeningYtdBalanceWhereInput
 }
 
+/**
+ * EmployeeTaxProfileCountOutputType without action
+ */
+export type EmployeeTaxProfileCountOutputTypeCountTd1RevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeeTd1RevisionWhereInput
+}
+
 
 export type EmployeeTaxProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2683,6 +4211,25 @@ export type EmployeeTaxProfileSelect<ExtArgs extends runtime.Types.Extensions.In
   td1ApprovalReference?: boolean
   td1OtherApprovedAnnual?: boolean
   td1StoredFileId?: boolean
+  td1TaxMode?: boolean
+  td1DeclarationStatus?: boolean
+  td1DeclarationDate?: boolean
+  personalAllowanceEligible?: boolean
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: boolean
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: boolean
+  td1AllowableNisAnnual?: boolean
+  td1PensionAnnual?: boolean
+  td1AnnuityAnnual?: boolean
+  td1HomeAcquisitionAnnual?: boolean
+  td1TertiaryEducationAnnual?: boolean
+  td1AlimonyAnnual?: boolean
+  td1OtherQualifyingAnnual?: boolean
+  td1OtherSeparateAnnual?: boolean
+  td1TaxCreditsAnnual?: boolean
+  td1ReviewDueDate?: boolean
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: boolean
   previousEmploymentDeclared?: boolean
@@ -2703,6 +4250,7 @@ export type EmployeeTaxProfileSelect<ExtArgs extends runtime.Types.Extensions.In
   td1StoredFile?: boolean | Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs>
   priorEmploymentYtds?: boolean | Prisma.EmployeeTaxProfile$priorEmploymentYtdsArgs<ExtArgs>
   openingYtdBalances?: boolean | Prisma.EmployeeTaxProfile$openingYtdBalancesArgs<ExtArgs>
+  td1Revisions?: boolean | Prisma.EmployeeTaxProfile$td1RevisionsArgs<ExtArgs>
   createdByUser?: boolean | Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs>
   updatedByUser?: boolean | Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeTaxProfileCountOutputTypeDefaultArgs<ExtArgs>
@@ -2723,6 +4271,25 @@ export type EmployeeTaxProfileSelectCreateManyAndReturn<ExtArgs extends runtime.
   td1ApprovalReference?: boolean
   td1OtherApprovedAnnual?: boolean
   td1StoredFileId?: boolean
+  td1TaxMode?: boolean
+  td1DeclarationStatus?: boolean
+  td1DeclarationDate?: boolean
+  personalAllowanceEligible?: boolean
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: boolean
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: boolean
+  td1AllowableNisAnnual?: boolean
+  td1PensionAnnual?: boolean
+  td1AnnuityAnnual?: boolean
+  td1HomeAcquisitionAnnual?: boolean
+  td1TertiaryEducationAnnual?: boolean
+  td1AlimonyAnnual?: boolean
+  td1OtherQualifyingAnnual?: boolean
+  td1OtherSeparateAnnual?: boolean
+  td1TaxCreditsAnnual?: boolean
+  td1ReviewDueDate?: boolean
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: boolean
   previousEmploymentDeclared?: boolean
@@ -2760,6 +4327,25 @@ export type EmployeeTaxProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.
   td1ApprovalReference?: boolean
   td1OtherApprovedAnnual?: boolean
   td1StoredFileId?: boolean
+  td1TaxMode?: boolean
+  td1DeclarationStatus?: boolean
+  td1DeclarationDate?: boolean
+  personalAllowanceEligible?: boolean
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: boolean
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: boolean
+  td1AllowableNisAnnual?: boolean
+  td1PensionAnnual?: boolean
+  td1AnnuityAnnual?: boolean
+  td1HomeAcquisitionAnnual?: boolean
+  td1TertiaryEducationAnnual?: boolean
+  td1AlimonyAnnual?: boolean
+  td1OtherQualifyingAnnual?: boolean
+  td1OtherSeparateAnnual?: boolean
+  td1TaxCreditsAnnual?: boolean
+  td1ReviewDueDate?: boolean
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: boolean
   previousEmploymentDeclared?: boolean
@@ -2797,6 +4383,25 @@ export type EmployeeTaxProfileSelectScalar = {
   td1ApprovalReference?: boolean
   td1OtherApprovedAnnual?: boolean
   td1StoredFileId?: boolean
+  td1TaxMode?: boolean
+  td1DeclarationStatus?: boolean
+  td1DeclarationDate?: boolean
+  personalAllowanceEligible?: boolean
+  td1PersonalAllowanceClaimed?: boolean
+  td1NisClaimed?: boolean
+  td1GroupPensionAnnual?: boolean
+  td1UseDeclaredTotal?: boolean
+  td1DeclaredTotalAnnual?: boolean
+  td1AllowableNisAnnual?: boolean
+  td1PensionAnnual?: boolean
+  td1AnnuityAnnual?: boolean
+  td1HomeAcquisitionAnnual?: boolean
+  td1TertiaryEducationAnnual?: boolean
+  td1AlimonyAnnual?: boolean
+  td1OtherQualifyingAnnual?: boolean
+  td1OtherSeparateAnnual?: boolean
+  td1TaxCreditsAnnual?: boolean
+  td1ReviewDueDate?: boolean
   cumulativeCalculationEnabled?: boolean
   previousEmploymentStatus?: boolean
   previousEmploymentDeclared?: boolean
@@ -2814,13 +4419,14 @@ export type EmployeeTaxProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EmployeeTaxProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "taxYear" | "taxCalculationMethod" | "taxProfileStatus" | "personalAllowance" | "personalAllowanceSource" | "td1Submitted" | "td1EffectiveDate" | "td1ApprovedByIrd" | "td1ApprovalReference" | "td1OtherApprovedAnnual" | "td1StoredFileId" | "cumulativeCalculationEnabled" | "previousEmploymentStatus" | "previousEmploymentDeclared" | "previousEmploymentVerified" | "previousEmploymentSource" | "otherEmolumentIncomeStatus" | "birDirectionPresent" | "birDirectionReference" | "effectiveFrom" | "effectiveTo" | "notes" | "createdByUserId" | "updatedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeTaxProfile"]>
+export type EmployeeTaxProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "taxYear" | "taxCalculationMethod" | "taxProfileStatus" | "personalAllowance" | "personalAllowanceSource" | "td1Submitted" | "td1EffectiveDate" | "td1ApprovedByIrd" | "td1ApprovalReference" | "td1OtherApprovedAnnual" | "td1StoredFileId" | "td1TaxMode" | "td1DeclarationStatus" | "td1DeclarationDate" | "personalAllowanceEligible" | "td1PersonalAllowanceClaimed" | "td1NisClaimed" | "td1GroupPensionAnnual" | "td1UseDeclaredTotal" | "td1DeclaredTotalAnnual" | "td1AllowableNisAnnual" | "td1PensionAnnual" | "td1AnnuityAnnual" | "td1HomeAcquisitionAnnual" | "td1TertiaryEducationAnnual" | "td1AlimonyAnnual" | "td1OtherQualifyingAnnual" | "td1OtherSeparateAnnual" | "td1TaxCreditsAnnual" | "td1ReviewDueDate" | "cumulativeCalculationEnabled" | "previousEmploymentStatus" | "previousEmploymentDeclared" | "previousEmploymentVerified" | "previousEmploymentSource" | "otherEmolumentIncomeStatus" | "birDirectionPresent" | "birDirectionReference" | "effectiveFrom" | "effectiveTo" | "notes" | "createdByUserId" | "updatedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeTaxProfile"]>
 export type EmployeeTaxProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   td1StoredFile?: boolean | Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs>
   priorEmploymentYtds?: boolean | Prisma.EmployeeTaxProfile$priorEmploymentYtdsArgs<ExtArgs>
   openingYtdBalances?: boolean | Prisma.EmployeeTaxProfile$openingYtdBalancesArgs<ExtArgs>
+  td1Revisions?: boolean | Prisma.EmployeeTaxProfile$td1RevisionsArgs<ExtArgs>
   createdByUser?: boolean | Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs>
   updatedByUser?: boolean | Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeTaxProfileCountOutputTypeDefaultArgs<ExtArgs>
@@ -2848,6 +4454,7 @@ export type $EmployeeTaxProfilePayload<ExtArgs extends runtime.Types.Extensions.
     td1StoredFile: Prisma.$StoredFilePayload<ExtArgs> | null
     priorEmploymentYtds: Prisma.$EmployeePriorEmploymentYtdPayload<ExtArgs>[]
     openingYtdBalances: Prisma.$EmployeeOpeningYtdBalancePayload<ExtArgs>[]
+    td1Revisions: Prisma.$EmployeeTd1RevisionPayload<ExtArgs>[]
     createdByUser: Prisma.$UserPayload<ExtArgs> | null
     updatedByUser: Prisma.$UserPayload<ExtArgs> | null
   }
@@ -2872,6 +4479,28 @@ export type $EmployeeTaxProfilePayload<ExtArgs extends runtime.Types.Extensions.
      */
     td1OtherApprovedAnnual: runtime.Decimal | null
     td1StoredFileId: string | null
+    td1TaxMode: $Enums.Td1TaxMode
+    td1DeclarationStatus: $Enums.Td1DeclarationStatus
+    td1DeclarationDate: Date | null
+    /**
+     * Null: eligibility for the personal allowance is not recorded.
+     */
+    personalAllowanceEligible: boolean | null
+    td1PersonalAllowanceClaimed: boolean
+    td1NisClaimed: boolean
+    td1GroupPensionAnnual: runtime.Decimal | null
+    td1UseDeclaredTotal: boolean
+    td1DeclaredTotalAnnual: runtime.Decimal | null
+    td1AllowableNisAnnual: runtime.Decimal | null
+    td1PensionAnnual: runtime.Decimal | null
+    td1AnnuityAnnual: runtime.Decimal | null
+    td1HomeAcquisitionAnnual: runtime.Decimal | null
+    td1TertiaryEducationAnnual: runtime.Decimal | null
+    td1AlimonyAnnual: runtime.Decimal | null
+    td1OtherQualifyingAnnual: runtime.Decimal | null
+    td1OtherSeparateAnnual: runtime.Decimal | null
+    td1TaxCreditsAnnual: runtime.Decimal | null
+    td1ReviewDueDate: Date | null
     cumulativeCalculationEnabled: boolean
     /**
      * Canonical Yes / No / Unknown for prior employment this tax year.
@@ -3292,6 +4921,7 @@ export interface Prisma__EmployeeTaxProfileClient<T, Null = never, ExtArgs exten
   td1StoredFile<T extends Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$td1StoredFileArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   priorEmploymentYtds<T extends Prisma.EmployeeTaxProfile$priorEmploymentYtdsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$priorEmploymentYtdsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeePriorEmploymentYtdPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   openingYtdBalances<T extends Prisma.EmployeeTaxProfile$openingYtdBalancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$openingYtdBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeOpeningYtdBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  td1Revisions<T extends Prisma.EmployeeTaxProfile$td1RevisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$td1RevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeTd1RevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdByUser<T extends Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$createdByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   updatedByUser<T extends Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeTaxProfile$updatedByUserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -3337,6 +4967,25 @@ export interface EmployeeTaxProfileFieldRefs {
   readonly td1ApprovalReference: Prisma.FieldRef<"EmployeeTaxProfile", 'String'>
   readonly td1OtherApprovedAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
   readonly td1StoredFileId: Prisma.FieldRef<"EmployeeTaxProfile", 'String'>
+  readonly td1TaxMode: Prisma.FieldRef<"EmployeeTaxProfile", 'Td1TaxMode'>
+  readonly td1DeclarationStatus: Prisma.FieldRef<"EmployeeTaxProfile", 'Td1DeclarationStatus'>
+  readonly td1DeclarationDate: Prisma.FieldRef<"EmployeeTaxProfile", 'DateTime'>
+  readonly personalAllowanceEligible: Prisma.FieldRef<"EmployeeTaxProfile", 'Boolean'>
+  readonly td1PersonalAllowanceClaimed: Prisma.FieldRef<"EmployeeTaxProfile", 'Boolean'>
+  readonly td1NisClaimed: Prisma.FieldRef<"EmployeeTaxProfile", 'Boolean'>
+  readonly td1GroupPensionAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1UseDeclaredTotal: Prisma.FieldRef<"EmployeeTaxProfile", 'Boolean'>
+  readonly td1DeclaredTotalAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1AllowableNisAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1PensionAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1AnnuityAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1HomeAcquisitionAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1TertiaryEducationAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1AlimonyAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1OtherQualifyingAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1OtherSeparateAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1TaxCreditsAnnual: Prisma.FieldRef<"EmployeeTaxProfile", 'Decimal'>
+  readonly td1ReviewDueDate: Prisma.FieldRef<"EmployeeTaxProfile", 'DateTime'>
   readonly cumulativeCalculationEnabled: Prisma.FieldRef<"EmployeeTaxProfile", 'Boolean'>
   readonly previousEmploymentStatus: Prisma.FieldRef<"EmployeeTaxProfile", 'PreviousEmploymentStatus'>
   readonly previousEmploymentDeclared: Prisma.FieldRef<"EmployeeTaxProfile", 'Boolean'>
@@ -3817,6 +5466,30 @@ export type EmployeeTaxProfile$openingYtdBalancesArgs<ExtArgs extends runtime.Ty
   take?: number
   skip?: number
   distinct?: Prisma.EmployeeOpeningYtdBalanceScalarFieldEnum | Prisma.EmployeeOpeningYtdBalanceScalarFieldEnum[]
+}
+
+/**
+ * EmployeeTaxProfile.td1Revisions
+ */
+export type EmployeeTaxProfile$td1RevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeTd1Revision
+   */
+  select?: Prisma.EmployeeTd1RevisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeTd1Revision
+   */
+  omit?: Prisma.EmployeeTd1RevisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeTd1RevisionInclude<ExtArgs> | null
+  where?: Prisma.EmployeeTd1RevisionWhereInput
+  orderBy?: Prisma.EmployeeTd1RevisionOrderByWithRelationInput | Prisma.EmployeeTd1RevisionOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeeTd1RevisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeeTd1RevisionScalarFieldEnum | Prisma.EmployeeTd1RevisionScalarFieldEnum[]
 }
 
 /**

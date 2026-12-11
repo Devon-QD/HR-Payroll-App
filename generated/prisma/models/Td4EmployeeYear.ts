@@ -566,10 +566,6 @@ export type Td4EmployeeYearUncheckedUpdateManyWithoutEmployeeNestedInput = {
   deleteMany?: Prisma.Td4EmployeeYearScalarWhereInput | Prisma.Td4EmployeeYearScalarWhereInput[]
 }
 
-export type NullableBoolFieldUpdateOperationsInput = {
-  set?: boolean | null
-}
-
 export type Td4EmployeeYearCreateWithoutOrganizationInput = {
   id?: string
   incomeYear: number

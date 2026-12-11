@@ -405,6 +405,11 @@ export type EmployeeOffboardingTask = Prisma.EmployeeOffboardingTaskModel
  */
 export type EmployeeTaxProfile = Prisma.EmployeeTaxProfileModel
 /**
+ * Model EmployeeTd1Revision
+ * Append-only TD1 history. Finalised payroll does not read this table.
+ */
+export type EmployeeTd1Revision = Prisma.EmployeeTd1RevisionModel
+/**
  * Model EmployeePriorEmploymentYtd
  * Prior-employer calendar-year YTD amounts for mid-year joiners (Phase 3).
  * Applied to cumulative PAYE in Phase 4; stored and resolved here.

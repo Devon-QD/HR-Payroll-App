@@ -748,6 +748,7 @@ model Organization {
   gratuitySettlements      EmployeeGratuitySettlement[]
   gratuityAccrualEntries   GratuityAccrualEntry[]
   employeeTaxProfiles      EmployeeTaxProfile[]
+  employeeTd1Revisions     EmployeeTd1Revision[]
   employeePriorEmploymentYtds EmployeePriorEmploymentYtd[]
   employeeOpeningYtdBalances  EmployeeOpeningYtdBalance[]
   td4EmployeeYears            Td4EmployeeYear[]
@@ -885,6 +886,7 @@ model User {
 
   createdByUserEmployeeTaxProfiles                 EmployeeTaxProfile[]               @relation("EmployeeTaxProfileCreatedByUser")
   updatedByUserEmployeeTaxProfiles                 EmployeeTaxProfile[]               @relation("EmployeeTaxProfileUpdatedByUser")
+  createdEmployeeTd1Revisions                      EmployeeTd1Revision[]              @relation("EmployeeTd1RevisionCreatedByUser")
   verifiedByUserEmployeePriorEmploymentYtds        EmployeePriorEmploymentYtd[]       @relation("EmployeePriorEmploymentYtdVerifiedByUser")
   createdByUserEmployeePriorEmploymentYtds         EmployeePriorEmploymentYtd[]       @relation("EmployeePriorEmploymentYtdCreatedByUser")
   updatedByUserEmployeePriorEmploymentYtds         EmployeePriorEmploymentYtd[]       @relation("EmployeePriorEmploymentYtdUpdatedByUser")
@@ -1615,6 +1617,7 @@ model Employee {
   appraisals     PerformanceAppraisal[]
   payrollProfile PayrollProfile?
   taxProfiles    EmployeeTaxProfile[]
+  td1Revisions   EmployeeTd1Revision[]
   priorEmploymentYtds EmployeePriorEmploymentYtd[]
   openingYtdBalances  EmployeeOpeningYtdBalance[]
   td4EmployeeYears    Td4EmployeeYear[]
@@ -2804,6 +2807,7 @@ model StoredFile {
   employeeQualificationDocuments EmployeeQualificationDocument[]
   employeeFileChecklistItems EmployeeFileChecklistItem[]
   employeeTaxProfiles EmployeeTaxProfile[]
+  employeeTd1Revisions EmployeeTd1Revision[]
   priorEmploymentDocuments EmployeePriorEmploymentDocument[]
   assetDocuments AssetDocument[]
   employeeProfilePhotos EmployeeProfilePhoto[]
@@ -3103,6 +3107,26 @@ enum EmployeeTaxProfileStatus {
   @@schema("payroll")
 }
 
+/// How this income year's TD1 enters PAYE. Statutory default grants no undeclared relief.
+enum Td1TaxMode {
+  STANDARD_TD1
+  CUSTOM_TD1
+  STATUTORY_DEFAULT
+
+  @@schema("payroll")
+}
+
+enum Td1DeclarationStatus {
+  NOT_SUBMITTED
+  INCOMPLETE
+  SUBMITTED
+  APPROVED
+  EXPIRED
+  SUPERSEDED
+
+  @@schema("payroll")
+}
+
 /// Mid-year joiner prior-employment declaration (TT PAYE / TD1).
 /// UNKNOWN must never be treated as zero prior income.
 enum PreviousEmploymentStatus {
@@ -3143,6 +3167,27 @@ model EmployeeTaxProfile {
   td1OtherApprovedAnnual     Decimal?  @db.Decimal(14, 2)
   td1StoredFileId            String?
 
+  td1TaxMode                   Td1TaxMode            @default(STATUTORY_DEFAULT)
+  td1DeclarationStatus         Td1DeclarationStatus  @default(NOT_SUBMITTED)
+  td1DeclarationDate           DateTime?             @db.Date
+  /// Null: eligibility for the personal allowance is not recorded.
+  personalAllowanceEligible    Boolean?
+  td1PersonalAllowanceClaimed  Boolean               @default(false)
+  td1NisClaimed                Boolean               @default(false)
+  td1GroupPensionAnnual        Decimal?              @db.Decimal(14, 2)
+  td1UseDeclaredTotal          Boolean               @default(false)
+  td1DeclaredTotalAnnual       Decimal?              @db.Decimal(14, 2)
+  td1AllowableNisAnnual        Decimal?              @db.Decimal(14, 2)
+  td1PensionAnnual             Decimal?              @db.Decimal(14, 2)
+  td1AnnuityAnnual             Decimal?              @db.Decimal(14, 2)
+  td1HomeAcquisitionAnnual     Decimal?              @db.Decimal(14, 2)
+  td1TertiaryEducationAnnual   Decimal?              @db.Decimal(14, 2)
+  td1AlimonyAnnual             Decimal?              @db.Decimal(14, 2)
+  td1OtherQualifyingAnnual     Decimal?              @db.Decimal(14, 2)
+  td1OtherSeparateAnnual       Decimal?              @db.Decimal(14, 2)
+  td1TaxCreditsAnnual          Decimal?              @db.Decimal(14, 2)
+  td1ReviewDueDate             DateTime?             @db.Date
+
   cumulativeCalculationEnabled Boolean @default(false)
   /// Canonical Yes / No / Unknown for prior employment this tax year.
   previousEmploymentStatus     PreviousEmploymentStatus @default(UNKNOWN_PREVIOUS_INCOME)
@@ -3168,6 +3213,7 @@ model EmployeeTaxProfile {
   td1StoredFile StoredFile? @relation(fields: [td1StoredFileId], references: [id], onDelete: SetNull)
   priorEmploymentYtds EmployeePriorEmploymentYtd[]
   openingYtdBalances  EmployeeOpeningYtdBalance[]
+  td1Revisions        EmployeeTd1Revision[]
 
   createdByUser User? @relation("EmployeeTaxProfileCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
   updatedByUser User? @relation("EmployeeTaxProfileUpdatedByUser", fields: [updatedByUserId], references: [id], onDelete: SetNull)
@@ -3175,10 +3221,47 @@ model EmployeeTaxProfile {
   @@unique([employeeId, taxYear])
   @@index([organizationId, taxYear])
   @@index([organizationId, taxProfileStatus])
+  @@index([organizationId, td1DeclarationStatus])
   @@index([td1StoredFileId])
   @@index([createdByUserId])
   @@index([updatedByUserId])
   @@map("employee_tax_profiles")
+  @@schema("payroll")
+}
+
+/// Append-only TD1 history. Finalised payroll does not read this table.
+model EmployeeTd1Revision {
+  id                    String               @id @default(cuid())
+  organizationId        String
+  employeeId            String
+  taxProfileId          String
+  taxYear               Int
+  version               Int
+  taxMode               Td1TaxMode
+  declarationStatus     Td1DeclarationStatus
+  effectiveFrom         DateTime             @db.Date
+  declarationDate       DateTime?            @db.Date
+  birApprovalReference  String?
+  annualDeductionsSnapshot Decimal?          @db.Decimal(14, 2)
+  taxCreditsSnapshot    Decimal?             @db.Decimal(14, 2)
+  configuration         Json
+  reason                String
+  storedFileId          String?
+  createdByUserId       String?
+  createdAt             DateTime             @default(now())
+
+  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee      Employee           @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  taxProfile    EmployeeTaxProfile @relation(fields: [taxProfileId], references: [id], onDelete: Restrict)
+  storedFile    StoredFile?        @relation(fields: [storedFileId], references: [id], onDelete: SetNull)
+  createdByUser User?              @relation("EmployeeTd1RevisionCreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([taxProfileId, version])
+  @@index([employeeId, taxYear])
+  @@index([organizationId, taxYear])
+  @@index([storedFileId])
+  @@index([createdByUserId])
+  @@map("employee_td1_revisions")
   @@schema("payroll")
 }
 
@@ -4267,6 +4350,9 @@ model PayeTaxConfig {
   nisDeductiblePortion       Decimal   @db.Decimal(5, 4)
   /// Cap on pension/annuity/tax-savings + allowable NIS portion (annual), e.g. 60,000.
   approvedDeductionCapAnnual Decimal   @db.Decimal(14, 2)
+  /// Separate from the contribution cap. Null until the organisation records the limit.
+  tertiaryEducationCapAnnual Decimal?  @db.Decimal(14, 2)
+  firstHomeAllowanceAnnual   Decimal?  @db.Decimal(14, 2)
   effectiveFrom              DateTime  @db.Date
   effectiveTo                DateTime? @db.Date
   versionLabel               String?

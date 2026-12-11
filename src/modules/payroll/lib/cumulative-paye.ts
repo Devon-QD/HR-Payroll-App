@@ -16,6 +16,7 @@ import {
   type PayeTaxConfigInput,
 } from "@/src/modules/payroll/lib/paye-contribution";
 import { roundToCents } from "@/src/modules/payroll/lib/money";
+import type { Td1Resolution } from "@/src/modules/payroll/lib/td1-resolution";
 
 export type CumulativePayeInput = {
   /** Taxable employment earnings this period. */
@@ -44,6 +45,8 @@ export type CumulativePayeInput = {
   otherApprovedDeductionsAnnual?: number;
   /** Prior-employer other approved deductions YTD (added into annual other base). */
   priorOtherApprovedYtd?: number;
+  /** When set, this TD1 is the only deduction/credit applied to the projection. */
+  td1?: Td1Resolution;
 };
 
 export type CumulativePayeResult = PayeContributionResult & {
@@ -117,7 +120,7 @@ export function computeCumulativePayeContribution(
     employeeNisAnnual * input.config.nisDeductiblePortion,
   );
 
-  const otherApprovedDeductions = roundToCents(
+  let otherApprovedDeductions = roundToCents(
     Math.max(0, input.otherApprovedDeductionsAnnual ?? 0) +
       Math.max(0, input.priorOtherApprovedYtd ?? 0),
   );
@@ -125,25 +128,47 @@ export function computeCumulativePayeContribution(
   const combinedBeforeCap = roundToCents(
     nisDeductibleGross + otherApprovedDeductions,
   );
-  const approvedDeductionsApplied = roundToCents(
+  let approvedDeductionsApplied = roundToCents(
     Math.min(combinedBeforeCap, input.config.approvedDeductionCapAnnual),
   );
-  const nisDeductible = roundToCents(
+  let nisDeductible = roundToCents(
     Math.min(nisDeductibleGross, approvedDeductionsApplied),
   );
 
-  const personalAllowance = input.config.personalAllowanceAnnual;
-  const chargeableIncome = roundToCents(
+  let personalAllowance = input.config.personalAllowanceAnnual;
+  let chargeableIncome = roundToCents(
     Math.max(
       0,
       projectedAnnualTaxable - personalAllowance - approvedDeductionsApplied,
     ),
   );
-
-  const annualTax = computeTaxOnChargeableIncome(
+  let annualTax = computeTaxOnChargeableIncome(
     chargeableIncome,
     input.config.brackets,
   );
+  let appliedTd1: Td1Resolution | undefined;
+
+  if (input.td1) {
+    appliedTd1 = input.td1;
+    personalAllowance = input.td1.personalAllowance;
+    employeeNisAnnual = input.td1.projectedEmployeeNisAnnual;
+    nisDeductible = input.td1.allowableNis;
+    otherApprovedDeductions = input.td1.otherEligibleDeductions;
+    approvedDeductionsApplied = roundToCents(
+      input.td1.qualifyingContributionsApplied +
+        input.td1.separateDeductionsApplied,
+    );
+    chargeableIncome = roundToCents(
+      Math.max(0, projectedAnnualTaxable - input.td1.annualDeductionsApplied),
+    );
+    annualTax = roundToCents(
+      Math.max(
+        0,
+        computeTaxOnChargeableIncome(chargeableIncome, input.config.brackets) -
+          input.td1.taxCreditsApplied,
+      ),
+    );
+  }
   const taxToDate = roundToCents((annualTax * monthsElapsed) / 12);
   const payePaidYtdBefore = roundToCents(priorPaye + currentPaye);
   const periodPaye = roundToCents(Math.max(0, taxToDate - payePaidYtdBefore));
@@ -167,6 +192,7 @@ export function computeCumulativePayeContribution(
     chargeableIncome,
     annualTax,
     monthlyPaye: periodPaye,
+    ...(appliedTd1 ? { td1: appliedTd1 } : {}),
   };
 }
 

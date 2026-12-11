@@ -74,6 +74,7 @@ export async function uploadPayslipWatermark(
         customMimeType: stored.mimeType,
         customStorageKey: stored.storageKey,
         updatedAt: null,
+        displayAnnualTd1Deductions: existing.displayAnnualTd1Deductions,
       },
     });
 
@@ -151,6 +152,7 @@ export async function setPayslipWatermarkMode(
       customMimeType: null,
       customStorageKey: null,
       updatedAt: existing.updatedAt,
+      displayAnnualTd1Deductions: existing.displayAnnualTd1Deductions,
     };
   }
 
@@ -181,6 +183,55 @@ export async function setPayslipWatermarkMode(
         : saved.watermarkMode === "default"
           ? "Restored the default payslip background."
           : "Using the custom payslip background.",
+  };
+}
+
+export async function setPayslipTd1Disclosure(
+  _previous: PayslipAppearanceFormState,
+  formData: FormData,
+): Promise<PayslipAppearanceFormState> {
+  const actor = await requireActor("payroll.manage", "payroll.setup");
+  if (!actor.ok) {
+    return { status: "error", message: actor.message };
+  }
+  const currentUser = await getCurrentUser();
+  const organizationId = currentUser?.organizationId;
+  if (!organizationId) {
+    return { status: "error", message: "Organization is required." };
+  }
+
+  const existing = await loadPayslipAppearanceSettings(organizationId);
+  const enabled = formData.get("displayAnnualTd1Deductions") === "on";
+  const saved = await savePayslipAppearanceSettings({
+    organizationId,
+    settings: { ...existing, displayAnnualTd1Deductions: enabled },
+  });
+  const metadata = await getAuditRequestMetadata(formData);
+  await recordAuditEvent(prisma, {
+    userId: actor.actor.userId,
+    organizationId,
+    moduleKey: "payroll",
+    action: "UPDATE_PAYSLIP_APPEARANCE",
+    entityType: "DomainSetting",
+    entityId: PAYSLIP_APPEARANCE_SETTING_CODE,
+    description: enabled
+      ? "Enabled annual TD1 disclosure on payslips."
+      : "Hid annual TD1 disclosure on payslips.",
+    oldValues: {
+      displayAnnualTd1Deductions: existing.displayAnnualTd1Deductions,
+    },
+    newValues: {
+      displayAnnualTd1Deductions: saved.displayAnnualTd1Deductions,
+    },
+    ...metadata,
+  });
+  revalidatePayslipAppearancePaths();
+  revalidatePath("/payroll/employees", "layout");
+  return {
+    status: "success",
+    message: enabled
+      ? "Payslips will show the annual TD1 line under PAYE."
+      : "Payslips will hide the annual TD1 line. PAYE amounts are unchanged.",
   };
 }
 

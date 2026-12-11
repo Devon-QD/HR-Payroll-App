@@ -752,6 +752,27 @@ export const EmployeeTaxProfileStatus = {
 export type EmployeeTaxProfileStatus = (typeof EmployeeTaxProfileStatus)[keyof typeof EmployeeTaxProfileStatus]
 
 
+export const Td1TaxMode = {
+  STANDARD_TD1: 'STANDARD_TD1',
+  CUSTOM_TD1: 'CUSTOM_TD1',
+  STATUTORY_DEFAULT: 'STATUTORY_DEFAULT'
+} as const
+
+export type Td1TaxMode = (typeof Td1TaxMode)[keyof typeof Td1TaxMode]
+
+
+export const Td1DeclarationStatus = {
+  NOT_SUBMITTED: 'NOT_SUBMITTED',
+  INCOMPLETE: 'INCOMPLETE',
+  SUBMITTED: 'SUBMITTED',
+  APPROVED: 'APPROVED',
+  EXPIRED: 'EXPIRED',
+  SUPERSEDED: 'SUPERSEDED'
+} as const
+
+export type Td1DeclarationStatus = (typeof Td1DeclarationStatus)[keyof typeof Td1DeclarationStatus]
+
+
 export const PreviousEmploymentStatus = {
   NO_PREVIOUS_EMPLOYMENT: 'NO_PREVIOUS_EMPLOYMENT',
   PREVIOUS_EMPLOYMENT: 'PREVIOUS_EMPLOYMENT',

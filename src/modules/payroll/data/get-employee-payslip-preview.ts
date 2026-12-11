@@ -22,10 +22,8 @@ import { toHealthConfigInput } from "@/src/modules/payroll/lib/health-surcharge"
 import { toNisClassInputs } from "@/src/modules/payroll/lib/nis-contribution";
 import { toNisClassZRateInputs } from "@/src/modules/payroll/data/get-nis-class-z-rates";
 import { toPayeConfigInput } from "@/src/modules/payroll/lib/paye-contribution";
-import {
-  applyPersonalAllowanceOverride,
-  resolveEmployeeTaxPayeInputs,
-} from "@/src/modules/payroll/lib/resolve-employee-tax-paye-inputs";
+import { resolveEmployeeTaxPayeInputs } from "@/src/modules/payroll/lib/resolve-employee-tax-paye-inputs";
+import { td1ClaimFromProfile } from "@/src/modules/payroll/lib/td1-resolution";
 import {
   monthsElapsedFromPeriodEnd,
   shouldUseCumulativePaye,
@@ -555,12 +553,7 @@ function buildEmployeePayslipPreview(
   });
 
   const payeConfig =
-    payeConfigRecord != null
-      ? applyPersonalAllowanceOverride(
-          toPayeConfigInput(payeConfigRecord),
-          resolvedTax.personalAllowanceOverride,
-        )
-      : null;
+    payeConfigRecord != null ? toPayeConfigInput(payeConfigRecord) : null;
 
   const recurringLines = applyRecurringItemsForPeriod(
     recurringItems,
@@ -808,6 +801,10 @@ function buildEmployeePayslipPreview(
     postNetSplitEnabled: setup.bankingFlags.postNetSplitEnabled,
     readiness,
     td1OtherApprovedAnnual: resolvedTax.td1OtherApprovedAnnual,
+    td1Claim: td1ClaimFromProfile({
+      ...setup.taxProfile.td1Source,
+      payeExempt: setup.profile?.exemptFromPaye ?? false,
+    }),
     pensionOnlyIncome: setup.profile?.pensionOnlyIncome ?? false,
     exemptFromNis: setup.profile?.exemptFromNis ?? false,
     exemptFromHealthSurcharge:
@@ -953,6 +950,23 @@ function buildEmployeePayslipPreview(
     },
     statutory: {
       ...toPayslipStatutorySnapshot(statutoryBundle),
+      td1: payslip.paye?.td1
+        ? {
+            incomeYear: taxYear,
+            taxMode: payslip.paye.td1.mode,
+            td1Status: payslip.paye.td1.status,
+            personalAllowance: payslip.paye.td1.personalAllowance,
+            annualAllowableNis: payslip.paye.td1.allowableNis,
+            otherEligibleDeductions: payslip.paye.td1.otherEligibleDeductions,
+            totalAnnualTd1Applied: payslip.paye.td1.annualDeductionsApplied,
+            taxCredits: payslip.paye.td1.taxCreditsApplied,
+            taxableEarnings: payslip.paye.annualTaxableIncome,
+            chargeableIncome: payslip.paye.chargeableIncome,
+            payeDeducted: payslip.paye.monthlyPaye,
+            methodology: payslip.paye.td1.methodology,
+            disclosure: payslip.paye.td1.disclosure,
+          }
+        : null,
       priorEmployment:
         resolvedTax.priorEmployment.recordCount > 0
           ? {

@@ -1,5 +1,62 @@
 [
   {
+    "version": "v0.94.8",
+    "title": "PAYE when no TD1 is in force",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "PAYE without a TD1 on file"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When no TD1 declaration is in force, PAYE uses statutory withholding: no personal allowance and no other relief that was not declared. The next calculation for that employee withholds more PAYE than 0.94.6 did. That is intended.",
+                "children": []
+              },
+              {
+                "text": "A declaration that is in force is used as stored. This release does not invent a TD1 amount for a past payslip.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Payslip"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The v0.94.7 layout stays: the employer's document, earnings summary, statutory and authorised sections, payment destination, white background, quieter watermark, and EdgeConnect attribution outside the official slip.",
+                "children": []
+              },
+              {
+                "text": "Under PAYE, the slip can show the annual figure stored on that payroll: `Annual TD1 deductions: TTD {amount}`, `TD1 not submitted · Statutory withholding`, or `Tax exempt`. If that payroll has no stored disclosure, the line is omitted.",
+                "children": []
+              },
+              {
+                "text": "Payroll → Settings → Payslip appearance: “Display annual TD1 deductions beneath PAYE” hides or shows that line only. It does not change PAYE, total deductions, or net pay.",
+                "children": []
+              },
+              {
+                "text": "Only the primary bank is left out of deductions. Other bank transfers stay deductions. Net pay is not recomputed.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-11",
+    "live": false
+  },
+  {
     "version": "v0.94.7",
     "title": "Payslip document layout",
     "sections": [
@@ -44,7 +101,7 @@
       }
     ],
     "deployedOn": "2026-12-11",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.94.6",

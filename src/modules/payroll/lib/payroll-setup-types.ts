@@ -9,6 +9,7 @@ import type {
   PreviousEmploymentStatusCode,
   TaxCalculationMethodCode,
 } from "@/src/modules/payroll/lib/resolve-employee-tax-paye-inputs";
+import type { Td1ProfileSource } from "@/src/modules/payroll/lib/td1-resolution";
 
 export type EmployeeTaxProfileSetup = {
   id: string | null;
@@ -33,6 +34,10 @@ export type EmployeeTaxProfileSetup = {
   notes: string | null;
   /** Where resolved TD1 / method came from for calc preview. */
   source: "tax_profile" | "none";
+  /** Stored declaration used by PAYE. Same object the payslip assembler reads. */
+  td1Source: Td1ProfileSource;
+  td1DeclarationDate: string | null;
+  td1ReviewDueDate: string | null;
 };
 
 /** Current-employer opening YTD (system go-live migration — not prior employer). */

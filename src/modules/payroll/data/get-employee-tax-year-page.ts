@@ -17,10 +17,10 @@ import {
 import type { PayFrequencyCode } from "@/src/modules/payroll/lib/remaining-payroll-periods";
 import { resolveContinuousEmploymentEnd } from "@/src/modules/payroll/lib/continuous-employment";
 import {
-  applyPersonalAllowanceOverride,
   resolveEmployeeTaxPayeInputs,
   type ResolvedEmployeeTaxPayeInputs,
 } from "@/src/modules/payroll/lib/resolve-employee-tax-paye-inputs";
+import { td1ClaimFromProfile } from "@/src/modules/payroll/lib/td1-resolution";
 import {
   taxYearFromAsOfKey,
   toStatutoryAsOfKey,
@@ -418,10 +418,18 @@ export async function getEmployeeTaxYearPage(
   let annualProjection: AnnualPayeProjectionResult | null = null;
 
   if (payeConfig) {
-    const config = applyPersonalAllowanceOverride(
-      toPayeConfigInput(payeConfig),
-      personalAllowanceOverride,
-    );
+    const statutoryConfig = toPayeConfigInput(payeConfig);
+    // An authorised allowance cannot raise the statutory ceiling.
+    const config =
+      personalAllowanceOverride == null
+        ? statutoryConfig
+        : {
+            ...statutoryConfig,
+            personalAllowanceAnnual: Math.min(
+              statutoryConfig.personalAllowanceAnnual,
+              Math.max(0, personalAllowanceOverride),
+            ),
+          };
 
     const verified = priorEmployment.verifiedTotals;
     annualProjection = computeAnnualPayeProjection({
@@ -454,6 +462,74 @@ export async function getEmployeeTaxYearPage(
           ? currentEmployerActual.employeeNis / postedPayslips.length
           : 0,
       td1OtherApprovedAnnual: taxProfileSummary.td1OtherApprovedAnnual,
+      td1Claim: td1ClaimFromProfile(
+        taxProfile
+          ? {
+              td1TaxMode: taxProfile.td1TaxMode,
+              td1DeclarationStatus: taxProfile.td1DeclarationStatus,
+              td1Submitted: taxProfile.td1Submitted,
+              td1ApprovedByIrd: taxProfile.td1ApprovedByIrd,
+              personalAllowance:
+                taxProfile.personalAllowance != null
+                  ? Number(taxProfile.personalAllowance)
+                  : null,
+              personalAllowanceEligible: taxProfile.personalAllowanceEligible,
+              td1PersonalAllowanceClaimed: taxProfile.td1PersonalAllowanceClaimed,
+              td1NisClaimed: taxProfile.td1NisClaimed,
+              td1GroupPensionAnnual:
+                taxProfile.td1GroupPensionAnnual != null
+                  ? Number(taxProfile.td1GroupPensionAnnual)
+                  : null,
+              td1UseDeclaredTotal: taxProfile.td1UseDeclaredTotal,
+              td1DeclaredTotalAnnual:
+                taxProfile.td1DeclaredTotalAnnual != null
+                  ? Number(taxProfile.td1DeclaredTotalAnnual)
+                  : null,
+              td1AllowableNisAnnual:
+                taxProfile.td1AllowableNisAnnual != null
+                  ? Number(taxProfile.td1AllowableNisAnnual)
+                  : null,
+              td1PensionAnnual:
+                taxProfile.td1PensionAnnual != null
+                  ? Number(taxProfile.td1PensionAnnual)
+                  : null,
+              td1AnnuityAnnual:
+                taxProfile.td1AnnuityAnnual != null
+                  ? Number(taxProfile.td1AnnuityAnnual)
+                  : null,
+              td1HomeAcquisitionAnnual:
+                taxProfile.td1HomeAcquisitionAnnual != null
+                  ? Number(taxProfile.td1HomeAcquisitionAnnual)
+                  : null,
+              td1TertiaryEducationAnnual:
+                taxProfile.td1TertiaryEducationAnnual != null
+                  ? Number(taxProfile.td1TertiaryEducationAnnual)
+                  : null,
+              td1AlimonyAnnual:
+                taxProfile.td1AlimonyAnnual != null
+                  ? Number(taxProfile.td1AlimonyAnnual)
+                  : null,
+              td1OtherQualifyingAnnual:
+                taxProfile.td1OtherQualifyingAnnual != null
+                  ? Number(taxProfile.td1OtherQualifyingAnnual)
+                  : null,
+              td1OtherSeparateAnnual:
+                taxProfile.td1OtherSeparateAnnual != null
+                  ? Number(taxProfile.td1OtherSeparateAnnual)
+                  : null,
+              td1TaxCreditsAnnual:
+                taxProfile.td1TaxCreditsAnnual != null
+                  ? Number(taxProfile.td1TaxCreditsAnnual)
+                  : null,
+              td1OtherApprovedAnnual:
+                taxProfile.td1OtherApprovedAnnual != null
+                  ? Number(taxProfile.td1OtherApprovedAnnual)
+                  : null,
+              otherEmolumentIncomeStatus: taxProfile.otherEmolumentIncomeStatus,
+              birDirectionPresent: taxProfile.birDirectionPresent,
+            }
+          : null,
+      ),
       manualTaxAdjustment,
       formulaOverrides: {
         remainingPeriods: remainingPeriodsOverride,

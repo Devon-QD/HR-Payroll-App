@@ -14,6 +14,7 @@ import {
   type EmployeeTaxProfileFormState,
 } from "@/src/modules/payroll/actions/save-employee-tax-profile";
 import type { EmployeePayrollSetup } from "@/src/modules/payroll/lib/payroll-setup-types";
+import { td1MonthlyEquivalent } from "@/src/modules/payroll/lib/td1-resolution";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const initialState: EmployeeTaxProfileFormState = {
@@ -118,6 +119,199 @@ export function EmployeeTaxProfileForm({ setup }: EmployeeTaxProfileFormProps) {
         {state.status === "error" && state.message ? (
           <p className="text-sm text-destructive">{state.message}</p>
         ) : null}
+
+        <Td1Summary setup={setup} />
+
+        <div className="grid min-w-0 gap-4 md:grid-cols-2">
+          <div className="min-w-0 space-y-2">
+            <label className="text-sm font-medium" htmlFor="td1TaxMode">
+              TD1 method
+            </label>
+            <select
+              id="td1TaxMode"
+              name="td1TaxMode"
+              defaultValue={tax.td1Source.td1TaxMode ?? "STATUTORY_DEFAULT"}
+              className="border-input bg-background flex h-9 w-full min-w-0 rounded-md border px-3 text-sm"
+            >
+              <option value="STANDARD_TD1">Standard TD1 (calculated)</option>
+              <option value="CUSTOM_TD1">Custom TD1 (entered)</option>
+              <option value="STATUTORY_DEFAULT">Statutory default (no TD1)</option>
+            </select>
+          </div>
+          <div className="min-w-0 space-y-2">
+            <label className="text-sm font-medium" htmlFor="td1DeclarationStatus">
+              TD1 status
+            </label>
+            <select
+              id="td1DeclarationStatus"
+              name="td1DeclarationStatus"
+              defaultValue={tax.td1Source.td1DeclarationStatus ?? "NOT_SUBMITTED"}
+              className="border-input bg-background flex h-9 w-full min-w-0 rounded-md border px-3 text-sm"
+            >
+              <option value="NOT_SUBMITTED">Not submitted</option>
+              <option value="INCOMPLETE">Incomplete</option>
+              <option value="SUBMITTED">Submitted</option>
+              <option value="APPROVED">BIR approved</option>
+              <option value="EXPIRED">Expired</option>
+              <option value="SUPERSEDED">Superseded</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="td1DeclarationDate">
+              Declaration date
+            </label>
+            <Input
+              id="td1DeclarationDate"
+              name="td1DeclarationDate"
+              type="date"
+              defaultValue={tax.td1DeclarationDate ?? ""}
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="td1ReviewDueDate">
+              Review due
+            </label>
+            <Input
+              id="td1ReviewDueDate"
+              name="td1ReviewDueDate"
+              type="date"
+              defaultValue={tax.td1ReviewDueDate ?? ""}
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="personalAllowanceEligible">
+              Personal allowance eligibility
+            </label>
+            <select
+              id="personalAllowanceEligible"
+              name="personalAllowanceEligible"
+              defaultValue={
+                tax.td1Source.personalAllowanceEligible === true
+                  ? "yes"
+                  : tax.td1Source.personalAllowanceEligible === false
+                    ? "no"
+                    : ""
+              }
+              className="border-input bg-background flex h-9 w-full min-w-0 rounded-md border px-3 text-sm"
+            >
+              <option value="">Not recorded</option>
+              <option value="yes">Eligible (resident or pension)</option>
+              <option value="no">Not eligible</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="td1ChangeReason">
+              Reason for this change
+            </label>
+            <Input
+              id="td1ChangeReason"
+              name="td1ChangeReason"
+              required
+              placeholder="Declaration received, BIR approval, correction"
+            />
+            {state.fieldErrors?.td1ChangeReason ? (
+              <p className="text-xs text-destructive">
+                {state.fieldErrors.td1ChangeReason}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="td1PersonalAllowanceClaimed"
+              defaultChecked={tax.td1Source.td1PersonalAllowanceClaimed === true}
+            />
+            Personal allowance claimed
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="td1NisClaimed"
+              defaultChecked={tax.td1Source.td1NisClaimed === true}
+            />
+            Allowable NIS claimed
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="td1UseDeclaredTotal"
+              defaultChecked={tax.td1Source.td1UseDeclaredTotal === true}
+            />
+            Custom total already includes standard deductions
+          </label>
+        </div>
+
+        <details className="rounded-md border border-border/70 px-3 py-2">
+          <summary className="cursor-pointer text-sm font-medium">
+            Advanced TD1 amounts
+          </summary>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            <AmountField
+              id="td1DeclaredTotalAnnual"
+              label="Declared annual total"
+              defaultValue={tax.td1Source.td1DeclaredTotalAnnual}
+              error={state.fieldErrors?.td1DeclaredTotalAnnual}
+            />
+            <AmountField
+              id="td1GroupPensionAnnual"
+              label="Company group pension"
+              defaultValue={tax.td1Source.td1GroupPensionAnnual}
+            />
+            <AmountField
+              id="td1PensionAnnual"
+              label="Approved pension"
+              defaultValue={tax.td1Source.td1PensionAnnual}
+            />
+            <AmountField
+              id="td1AnnuityAnnual"
+              label="Approved deferred annuity"
+              defaultValue={tax.td1Source.td1AnnuityAnnual}
+            />
+            <AmountField
+              id="td1AllowableNisAnnual"
+              label="Allowable NIS (leave blank to calculate)"
+              defaultValue={tax.td1Source.td1AllowableNisAnnual}
+            />
+            <AmountField
+              id="td1HomeAcquisitionAnnual"
+              label="First-time home acquisition"
+              defaultValue={tax.td1Source.td1HomeAcquisitionAnnual}
+            />
+            <AmountField
+              id="td1TertiaryEducationAnnual"
+              label="Tertiary education"
+              defaultValue={tax.td1Source.td1TertiaryEducationAnnual}
+            />
+            <AmountField
+              id="td1AlimonyAnnual"
+              label="Alimony or maintenance"
+              defaultValue={tax.td1Source.td1AlimonyAnnual}
+            />
+            <AmountField
+              id="td1OtherQualifyingAnnual"
+              label="Other qualifying contributions"
+              defaultValue={tax.td1Source.td1OtherQualifyingAnnual}
+            />
+            <AmountField
+              id="td1OtherSeparateAnnual"
+              label="Other separate deductions"
+              defaultValue={tax.td1Source.td1OtherSeparateAnnual}
+            />
+            <AmountField
+              id="td1TaxCreditsAnnual"
+              label="Tax credits (reduce tax, not income)"
+              defaultValue={tax.td1Source.td1TaxCreditsAnnual}
+            />
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Annuity, home acquisition, tertiary education, alimony, other
+            separate deductions, and tax credits apply only when status is BIR
+            approved. A declared total is not added to the standard allowance.
+          </p>
+        </details>
 
         <div className="grid min-w-0 gap-4 md:grid-cols-2">
           <div className="min-w-0 space-y-2">
@@ -400,5 +594,111 @@ export function EmployeeTaxProfileForm({ setup }: EmployeeTaxProfileFormProps) {
         </div>
       </form>
     </PageShell>
+  );
+}
+
+function AmountField({
+  id,
+  label,
+  defaultValue,
+  error,
+}: {
+  id: string;
+  label: string;
+  defaultValue: number | null | undefined;
+  error?: string;
+}) {
+  return (
+    <div className="space-y-1">
+      <label className="text-sm font-medium" htmlFor={id}>
+        {label}
+      </label>
+      <Input
+        id={id}
+        name={id}
+        type="number"
+        min={0}
+        step={0.01}
+        defaultValue={defaultValue ?? ""}
+      />
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+    </div>
+  );
+}
+
+function moneyText(amount: number): string {
+  return amount.toLocaleString("en-TT", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function Td1Summary({ setup }: { setup: EmployeePayrollSetup }) {
+  const td1 = setup.statutoryPreview?.paye?.td1;
+  const nisClass = setup.statutoryPreview?.nis?.classCode ?? null;
+  const review = setup.taxProfile.td1ReviewDueDate;
+  const status = setup.taxProfile.td1Source.td1DeclarationStatus ?? "NOT_SUBMITTED";
+  const needsReview =
+    status === "NOT_SUBMITTED" ||
+    status === "INCOMPLETE" ||
+    status === "EXPIRED" ||
+    (review != null && review <= new Date().toISOString().slice(0, 10));
+
+  return (
+    <div className="space-y-2 border-y border-border/70 py-3 text-sm">
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        Annual summary · income year {setup.taxProfile.taxYear}
+        {nisClass ? ` · NIS class ${nisClass}` : ""}
+      </p>
+      {needsReview ? (
+        <p className="text-xs text-amber-700 dark:text-amber-400">
+          This declaration needs review before relief is relied on.
+        </p>
+      ) : null}
+      {td1 ? (
+        <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+          <SummaryItem label="Personal allowance" amount={td1.personalAllowance} />
+          <SummaryItem
+            label="Projected annual employee NIS"
+            amount={td1.projectedEmployeeNisAnnual}
+          />
+          <SummaryItem label="Allowable NIS deduction" amount={td1.allowableNis} />
+          <SummaryItem
+            label="Other eligible deductions"
+            amount={td1.otherEligibleDeductions}
+          />
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-muted-foreground">Annual TD1</dt>
+            <dd className="text-lg font-semibold tabular-nums">
+              TTD {moneyText(td1.annualDeductionsApplied)}
+            </dd>
+          </div>
+          <SummaryItem
+            label="Monthly equivalent (not deducted)"
+            amount={td1MonthlyEquivalent(td1.annualDeductionsApplied)}
+          />
+          <SummaryItem label="Annual tax credits" amount={td1.taxCreditsApplied} />
+        </dl>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          The annual TD1 is calculated when earnings and a PAYE schedule are
+          available. It is not deducted from net pay.
+        </p>
+      )}
+      {td1?.warnings.map((warning) => (
+        <p key={warning} className="text-xs text-muted-foreground">
+          {warning}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function SummaryItem({ label, amount }: { label: string; amount: number }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="tabular-nums">TTD {moneyText(amount)}</dd>
+    </div>
   );
 }

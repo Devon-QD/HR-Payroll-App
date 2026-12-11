@@ -119,6 +119,7 @@ export const ModelName = {
   EmployeeOffboardingCase: 'EmployeeOffboardingCase',
   EmployeeOffboardingTask: 'EmployeeOffboardingTask',
   EmployeeTaxProfile: 'EmployeeTaxProfile',
+  EmployeeTd1Revision: 'EmployeeTd1Revision',
   EmployeePriorEmploymentYtd: 'EmployeePriorEmploymentYtd',
   EmployeeOpeningYtdBalance: 'EmployeeOpeningYtdBalance',
   EmployeePriorEmploymentDocument: 'EmployeePriorEmploymentDocument',
@@ -1676,6 +1677,25 @@ export const EmployeeTaxProfileScalarFieldEnum = {
   td1ApprovalReference: 'td1ApprovalReference',
   td1OtherApprovedAnnual: 'td1OtherApprovedAnnual',
   td1StoredFileId: 'td1StoredFileId',
+  td1TaxMode: 'td1TaxMode',
+  td1DeclarationStatus: 'td1DeclarationStatus',
+  td1DeclarationDate: 'td1DeclarationDate',
+  personalAllowanceEligible: 'personalAllowanceEligible',
+  td1PersonalAllowanceClaimed: 'td1PersonalAllowanceClaimed',
+  td1NisClaimed: 'td1NisClaimed',
+  td1GroupPensionAnnual: 'td1GroupPensionAnnual',
+  td1UseDeclaredTotal: 'td1UseDeclaredTotal',
+  td1DeclaredTotalAnnual: 'td1DeclaredTotalAnnual',
+  td1AllowableNisAnnual: 'td1AllowableNisAnnual',
+  td1PensionAnnual: 'td1PensionAnnual',
+  td1AnnuityAnnual: 'td1AnnuityAnnual',
+  td1HomeAcquisitionAnnual: 'td1HomeAcquisitionAnnual',
+  td1TertiaryEducationAnnual: 'td1TertiaryEducationAnnual',
+  td1AlimonyAnnual: 'td1AlimonyAnnual',
+  td1OtherQualifyingAnnual: 'td1OtherQualifyingAnnual',
+  td1OtherSeparateAnnual: 'td1OtherSeparateAnnual',
+  td1TaxCreditsAnnual: 'td1TaxCreditsAnnual',
+  td1ReviewDueDate: 'td1ReviewDueDate',
   cumulativeCalculationEnabled: 'cumulativeCalculationEnabled',
   previousEmploymentStatus: 'previousEmploymentStatus',
   previousEmploymentDeclared: 'previousEmploymentDeclared',
@@ -1694,6 +1714,30 @@ export const EmployeeTaxProfileScalarFieldEnum = {
 } as const
 
 export type EmployeeTaxProfileScalarFieldEnum = (typeof EmployeeTaxProfileScalarFieldEnum)[keyof typeof EmployeeTaxProfileScalarFieldEnum]
+
+
+export const EmployeeTd1RevisionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  taxProfileId: 'taxProfileId',
+  taxYear: 'taxYear',
+  version: 'version',
+  taxMode: 'taxMode',
+  declarationStatus: 'declarationStatus',
+  effectiveFrom: 'effectiveFrom',
+  declarationDate: 'declarationDate',
+  birApprovalReference: 'birApprovalReference',
+  annualDeductionsSnapshot: 'annualDeductionsSnapshot',
+  taxCreditsSnapshot: 'taxCreditsSnapshot',
+  configuration: 'configuration',
+  reason: 'reason',
+  storedFileId: 'storedFileId',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type EmployeeTd1RevisionScalarFieldEnum = (typeof EmployeeTd1RevisionScalarFieldEnum)[keyof typeof EmployeeTd1RevisionScalarFieldEnum]
 
 
 export const EmployeePriorEmploymentYtdScalarFieldEnum = {
@@ -2248,6 +2292,8 @@ export const PayeTaxConfigScalarFieldEnum = {
   personalAllowanceAnnual: 'personalAllowanceAnnual',
   nisDeductiblePortion: 'nisDeductiblePortion',
   approvedDeductionCapAnnual: 'approvedDeductionCapAnnual',
+  tertiaryEducationCapAnnual: 'tertiaryEducationCapAnnual',
+  firstHomeAllowanceAnnual: 'firstHomeAllowanceAnnual',
   effectiveFrom: 'effectiveFrom',
   effectiveTo: 'effectiveTo',
   versionLabel: 'versionLabel',

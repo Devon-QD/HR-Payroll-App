@@ -1,6 +1,7 @@
 /** Trinidad & Tobago PAYE (income tax) calculation helpers (client-safe). */
 
 import { roundToCents } from "@/src/modules/payroll/lib/money";
+import type { Td1Resolution } from "@/src/modules/payroll/lib/td1-resolution";
 
 export type PayeTaxBracketRecord = {
   id: string;
@@ -18,6 +19,8 @@ export type PayeTaxConfigRecord = {
   personalAllowanceAnnual: string;
   nisDeductiblePortion: string;
   approvedDeductionCapAnnual: string;
+  tertiaryEducationCapAnnual?: string | null;
+  firstHomeAllowanceAnnual?: string | null;
   effectiveFrom: string;
   effectiveTo: string | null;
   versionLabel: string | null;
@@ -41,6 +44,9 @@ export type PayeTaxConfigInput = {
   /** Fraction of employee NIS that is deductible (e.g. 0.70). */
   nisDeductiblePortion: number;
   approvedDeductionCapAnnual: number;
+  /** Optional. Null means no configured cap beyond the BIR-approved claim. */
+  tertiaryEducationCapAnnual?: number | null;
+  firstHomeAllowanceAnnual?: number | null;
   brackets: PayeTaxBracketInput[];
 };
 
@@ -51,6 +57,14 @@ export function toPayeConfigInput(
     personalAllowanceAnnual: Number(record.personalAllowanceAnnual),
     nisDeductiblePortion: Number(record.nisDeductiblePortion),
     approvedDeductionCapAnnual: Number(record.approvedDeductionCapAnnual),
+    tertiaryEducationCapAnnual:
+      record.tertiaryEducationCapAnnual != null
+        ? Number(record.tertiaryEducationCapAnnual)
+        : null,
+    firstHomeAllowanceAnnual:
+      record.firstHomeAllowanceAnnual != null
+        ? Number(record.firstHomeAllowanceAnnual)
+        : null,
     brackets: record.brackets.map((bracket) => ({
       upToAmount:
         bracket.upToAmount != null ? Number(bracket.upToAmount) : null,
@@ -70,6 +84,8 @@ export type PayeContributionResult = {
   chargeableIncome: number;
   annualTax: number;
   monthlyPaye: number;
+  /** Present when this result used resolveAnnualTd1. Absent on the legacy path. */
+  td1?: Td1Resolution;
 };
 
 function sortBrackets(brackets: PayeTaxBracketInput[]): PayeTaxBracketInput[] {
@@ -138,7 +154,47 @@ export function computePayeContribution(input: {
   employeeNisWeekly?: number;
   /** Other TD1 approved deductions (annual), e.g. pension/annuity. */
   otherApprovedDeductionsAnnual?: number;
+  /**
+   * When set, this is the only TD1 applied. Personal allowance and other
+   * deductions are not taken from the config on top of it.
+   */
+  td1?: Td1Resolution;
+  /** Overrides monthly × 12 when the caller already projected the year. */
+  annualTaxableEarnings?: number;
 }): PayeContributionResult {
+  if (input.td1) {
+    const annualTaxableIncome =
+      input.annualTaxableEarnings != null
+        ? roundToCents(Math.max(0, input.annualTaxableEarnings))
+        : roundToCents(Math.max(0, input.monthlyTaxableEarnings) * 12);
+    const chargeableIncome = roundToCents(
+      Math.max(0, annualTaxableIncome - input.td1.annualDeductionsApplied),
+    );
+    const taxBeforeCredits = computeTaxOnChargeableIncome(
+      chargeableIncome,
+      input.config.brackets,
+    );
+    const annualTax = roundToCents(
+      Math.max(0, taxBeforeCredits - input.td1.taxCreditsApplied),
+    );
+    const monthlyPaye = roundToCents(annualTax / 12);
+    return {
+      annualTaxableIncome,
+      personalAllowance: input.td1.personalAllowance,
+      employeeNisAnnual: input.td1.projectedEmployeeNisAnnual,
+      nisDeductible: input.td1.allowableNis,
+      otherApprovedDeductions: input.td1.otherEligibleDeductions,
+      approvedDeductionsApplied: roundToCents(
+        input.td1.qualifyingContributionsApplied +
+          input.td1.separateDeductionsApplied,
+      ),
+      chargeableIncome,
+      annualTax,
+      monthlyPaye,
+      td1: input.td1,
+    };
+  }
+
   const annualTaxableIncome = roundToCents(input.monthlyTaxableEarnings * 12);
   const personalAllowance = input.config.personalAllowanceAnnual;
   const employeeNisWeekly = input.employeeNisWeekly ?? 0;

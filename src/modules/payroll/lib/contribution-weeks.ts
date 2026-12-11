@@ -3,6 +3,8 @@
  * Uses date-only UTC midday (matches payroll period bounds elsewhere).
  */
 
+import { roundToCents } from "@/src/modules/payroll/lib/money";
+
 function toUtcNoon(date: Date): Date {
   return new Date(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12),
@@ -97,4 +99,103 @@ export function countMondaysInMonth(year: number, month: number): number {
   const periodStart = new Date(Date.UTC(year, month - 1, 1, 12));
   const periodEnd = new Date(Date.UTC(year, month, 0, 12));
   return countMondaysInRange(periodStart, periodEnd);
+}
+
+/** Mondays in a calendar tax year, including years that contain 53 Mondays. */
+export function countMondaysInTaxYear(taxYear: number): number {
+  return countMondaysInRange(
+    new Date(Date.UTC(taxYear, 0, 1, 12)),
+    new Date(Date.UTC(taxYear, 11, 31, 12)),
+  );
+}
+
+export type ProjectedEmployeeNisInput = {
+  taxYear: number;
+  /** Period end already included in `periodNisEmployee`. */
+  periodEnd: Date | string;
+  employmentStart?: Date | string | null;
+  employmentEnd?: Date | string | null;
+  /** Employee NIS paid before this period (this employer and prior employers). */
+  nisPaidBeforePeriod?: number;
+  /** Employee NIS for this period (already calculated from its own weeks). */
+  periodNisEmployee?: number;
+  /**
+   * Employee weekly amount for Mondays after this period.
+   * Zero when the employee is not eligible (exempt, Class Z, below the floor).
+   */
+  employeeWeeklyRemaining?: number;
+};
+
+export type ProjectedEmployeeNis = {
+  weeksInTaxYear: number;
+  weeksInEmployment: number;
+  remainingWeeksAfterPeriod: number;
+  annualEmployeeNis: number;
+};
+
+function asDate(value: Date | string): Date {
+  return typeof value === "string"
+    ? new Date(`${value.slice(0, 10)}T12:00:00.000Z`)
+    : new Date(
+        Date.UTC(
+          value.getUTCFullYear(),
+          value.getUTCMonth(),
+          value.getUTCDate(),
+          12,
+        ),
+      );
+}
+
+function addDays(value: Date, days: number): Date {
+  const next = new Date(value.getTime());
+  next.setUTCDate(next.getUTCDate() + days);
+  return next;
+}
+
+/**
+ * Project annual employee NIS from contributions already paid plus Mondays
+ * still to be worked at the current weekly rate. Past rate changes stay in
+ * the paid amounts; they are not rebuilt from today's class.
+ */
+export function projectEmployeeNisAnnual(
+  input: ProjectedEmployeeNisInput,
+): ProjectedEmployeeNis {
+  const yearStart = new Date(Date.UTC(input.taxYear, 0, 1, 12));
+  const yearEnd = new Date(Date.UTC(input.taxYear, 11, 31, 12));
+  const hired = input.employmentStart
+    ? asDate(input.employmentStart)
+    : yearStart;
+  const ended = input.employmentEnd ? asDate(input.employmentEnd) : yearEnd;
+  const employedStart = hired.getTime() > yearStart.getTime() ? hired : yearStart;
+  const employedEnd = ended.getTime() < yearEnd.getTime() ? ended : yearEnd;
+
+  const weeksInTaxYear = countMondaysInTaxYear(input.taxYear);
+  const weeksInEmployment =
+    employedEnd.getTime() < employedStart.getTime()
+      ? 0
+      : countMondaysInRange(employedStart, employedEnd);
+
+  const periodEnd = asDate(input.periodEnd);
+  const remainingStart = addDays(periodEnd, 1);
+  const windowStart =
+    remainingStart.getTime() > employedStart.getTime()
+      ? remainingStart
+      : employedStart;
+  const remainingWeeksAfterPeriod =
+    employedEnd.getTime() < windowStart.getTime()
+      ? 0
+      : countMondaysInRange(windowStart, employedEnd);
+
+  const paidBefore = Math.max(0, input.nisPaidBeforePeriod ?? 0);
+  const periodNis = Math.max(0, input.periodNisEmployee ?? 0);
+  const weekly = Math.max(0, input.employeeWeeklyRemaining ?? 0);
+
+  return {
+    weeksInTaxYear,
+    weeksInEmployment,
+    remainingWeeksAfterPeriod,
+    annualEmployeeNis: roundToCents(
+      paidBefore + periodNis + weekly * remainingWeeksAfterPeriod,
+    ),
+  };
 }

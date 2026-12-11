@@ -33,7 +33,7 @@ export function taxYearProfileWarnings(input: {
   if (!taxProfileApplies(input)) return [];
   if (!input.profile?.hasProfile) {
     return [
-      `No ${input.taxYear} tax profile / TD1 on file — PAYE for ${input.taxYear} uses the statutory personal allowance until one is added.`,
+      `No ${input.taxYear} tax profile / TD1 on file — PAYE for ${input.taxYear} uses statutory withholding until a declaration is recorded.`,
     ];
   }
   if (!input.profile.td1Submitted) {

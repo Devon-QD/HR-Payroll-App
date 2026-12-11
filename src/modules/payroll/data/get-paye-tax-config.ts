@@ -28,6 +28,8 @@ function mapPayeConfig(
     personalAllowanceAnnual: { toString(): string };
     nisDeductiblePortion: { toString(): string };
     approvedDeductionCapAnnual: { toString(): string };
+    tertiaryEducationCapAnnual?: { toString(): string } | null;
+    firstHomeAllowanceAnnual?: { toString(): string } | null;
     effectiveFrom: Date;
     effectiveTo: Date | null;
     versionLabel: string | null;
@@ -53,6 +55,9 @@ function mapPayeConfig(
     personalAllowanceAnnual: config.personalAllowanceAnnual.toString(),
     nisDeductiblePortion: config.nisDeductiblePortion.toString(),
     approvedDeductionCapAnnual: config.approvedDeductionCapAnnual.toString(),
+    tertiaryEducationCapAnnual:
+      config.tertiaryEducationCapAnnual?.toString() ?? null,
+    firstHomeAllowanceAnnual: config.firstHomeAllowanceAnnual?.toString() ?? null,
     effectiveFrom,
     effectiveTo: config.effectiveTo ? toDateString(config.effectiveTo) : null,
     versionLabel: config.versionLabel,

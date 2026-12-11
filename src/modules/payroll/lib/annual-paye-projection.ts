@@ -20,6 +20,10 @@ import {
 } from "@/src/modules/payroll/lib/paye-contribution";
 import { roundToCents } from "@/src/modules/payroll/lib/money";
 import {
+  limitsFromPayeConfig,
+  resolveAnnualTd1,
+} from "@/src/modules/payroll/lib/td1-resolution";
+import {
   computeQualifyingDeductionBreakdown,
   type QualifyingDeductionBreakdown,
 } from "@/src/modules/payroll/lib/qualifying-deductions";
@@ -62,6 +66,8 @@ export type AnnualPayeProjectionInput = {
   projectedPensionPerRemainingPeriod?: number;
   /** TD1 / other approved annual (current employer entitlement). */
   td1OtherApprovedAnnual?: number;
+  /** When set, this declaration is the only TD1 applied to chargeable income. */
+  td1Claim?: import("@/src/modules/payroll/lib/td1-resolution").Td1ClaimInput;
   /** Manual tax adjustment (+ increases remaining liability). */
   manualTaxAdjustment?: number;
   /**
@@ -269,7 +275,7 @@ export function computeAnnualPayeProjection(
     warnings.push("No remaining payroll periods in the projection window.");
   }
 
-  const personalAllowance = roundToCents(
+  let personalAllowance = roundToCents(
     input.personalAllowanceOverride != null &&
       Number.isFinite(input.personalAllowanceOverride)
       ? Math.max(0, input.personalAllowanceOverride)
@@ -327,7 +333,7 @@ export function computeAnnualPayeProjection(
     );
   }
 
-  const projectedChargeableIncome = roundToCents(
+  let projectedChargeableIncome = roundToCents(
     Math.max(
       0,
       projectedAnnual.taxableEarnings -
@@ -336,13 +342,42 @@ export function computeAnnualPayeProjection(
     ),
   );
 
+  let td1TaxCredits = 0;
+  if (input.td1Claim) {
+    const applied = resolveAnnualTd1({
+      claim: {
+        ...input.td1Claim,
+        projectedEmployeeNisAnnual: projectedAnnual.employeeNis,
+      },
+      limits: limitsFromPayeConfig({
+        ...input.config,
+        nisDeductiblePortion,
+        approvedDeductionCapAnnual,
+      }),
+    });
+    personalAllowance = applied.personalAllowance;
+    projectedChargeableIncome = roundToCents(
+      Math.max(
+        0,
+        projectedAnnual.taxableEarnings - applied.annualDeductionsApplied,
+      ),
+    );
+    td1TaxCredits = applied.taxCreditsApplied;
+    warnings.push(...applied.warnings);
+  }
+
   const taxByBand = taxBandsBreakdown(
     projectedChargeableIncome,
     input.config,
   );
-  const projectedAnnualTaxLiability = computeTaxOnChargeableIncome(
-    projectedChargeableIncome,
-    input.config.brackets,
+  const projectedAnnualTaxLiability = roundToCents(
+    Math.max(
+      0,
+      computeTaxOnChargeableIncome(
+        projectedChargeableIncome,
+        input.config.brackets,
+      ) - td1TaxCredits,
+    ),
   );
 
   const previousEmployerPaye = roundToCents(previousEmployer.paye);
