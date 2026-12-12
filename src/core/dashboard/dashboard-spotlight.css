@@ -109,24 +109,24 @@
 
 /* In the band's corner; the greeting wraps before it reaches the button. */
 .nx-spot-band-inner:has(> .nx-home-customize) h1 {
-  padding-right: 7.5rem;
+  padding-right: 3rem;
 }
 
 .nx-home-customize {
   position: absolute;
   top: 0;
   right: 0;
-  background: var(--card);
-  color: var(--primary);
+  color: var(--spot-ink);
 }
 
-.nx-home-customize:hover {
-  background: var(--tint);
-  color: var(--primary);
+.nx-home-customize:hover,
+.nx-home-customize[aria-expanded="true"] {
+  background: color-mix(in oklab, var(--spot-ink) 16%, transparent);
+  color: var(--spot-ink);
 }
 
 .nx-home-customize:focus-visible {
-  outline: 2px solid var(--primary-foreground);
+  outline: 2px solid var(--spot-ink);
   outline-offset: 2px;
 }
 

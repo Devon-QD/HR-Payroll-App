@@ -1,7 +1,7 @@
 "use client";
 
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
-import { LayoutDashboard } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -80,14 +80,16 @@ export function HomeBoard({ intro, backdrop, metrics, cards, hiddenCards }: Home
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="icon"
               className="nx-home-customize"
+              aria-label="Customise Home"
+              title="Customise Home"
               aria-haspopup="dialog"
+              aria-expanded={open}
               data-testid="customize-home"
               onClick={() => setOpen(true)}
             >
-              <LayoutDashboard aria-hidden />
-              Customise
+              <EllipsisVertical aria-hidden />
             </Button>
           ) : null
         }

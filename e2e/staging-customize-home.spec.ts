@@ -34,7 +34,7 @@ async function signIn(page: Page, email = ADMIN) {
 }
 
 async function open(page: Page) {
-  await page.getByTestId("customize-home").click();
+  await page.getByRole("button", { name: "Customise Home" }).click();
   await expect(sheet(page)).toBeVisible();
 }
 
