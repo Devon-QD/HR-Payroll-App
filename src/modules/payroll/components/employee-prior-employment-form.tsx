@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 import { useRouter } from "next/navigation";
 import { Pencil, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";

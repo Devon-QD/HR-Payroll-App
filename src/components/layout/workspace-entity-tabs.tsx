@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 import { ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";

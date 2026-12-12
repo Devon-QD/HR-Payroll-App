@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 import { useRouter } from "next/navigation";
 import { ClipboardList } from "lucide-react";
 import { toast } from "sonner";

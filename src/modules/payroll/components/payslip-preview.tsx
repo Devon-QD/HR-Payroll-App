@@ -1,5 +1,5 @@
 import { CircleCheck, Download, Printer } from "lucide-react";
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 import { useRouter, unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
 import { CircleCheck, Download, FileText, Send } from "lucide-react";

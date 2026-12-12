@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 import type { Metadata } from "next";
 import { ChevronDown, Download, Package, Plus, ScanLine } from "lucide-react";
 

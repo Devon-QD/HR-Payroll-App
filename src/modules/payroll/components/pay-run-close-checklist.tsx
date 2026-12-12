@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 import {
   AlertTriangle,
   ArrowRight,

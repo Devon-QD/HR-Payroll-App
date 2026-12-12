@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 
 import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
 import { cn } from "@/lib/utils";

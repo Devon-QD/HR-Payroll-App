@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, Printer, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 
 import { Button } from "@/components/ui/button";
 import { closePrintView } from "@/src/lib/close-print-view";

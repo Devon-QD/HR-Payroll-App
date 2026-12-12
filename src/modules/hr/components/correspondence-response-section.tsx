@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 import { useEffect } from "react";
 import { Download } from "lucide-react";
 import { toast } from "sonner";

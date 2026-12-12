@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 import { FileText, ImageIcon, Pin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";

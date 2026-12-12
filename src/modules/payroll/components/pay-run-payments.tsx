@@ -4,7 +4,7 @@ import { humanizeEnum } from "@/src/lib/format";
 import { HelpHint } from "@/src/components/ui/help-hint";
 import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
 import { useActionState, useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "@/src/components/app/link";
 import {
   CheckCircle2,
   Download,
