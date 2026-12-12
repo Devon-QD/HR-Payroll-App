@@ -260,14 +260,15 @@ case "${E2E_SPECS:-staging-home-focus}" in *staging-home-focus*|*staging-probati
       order by c.\"startDate\" desc, c.id limit greatest(0, 3 - (select n from ready)))" >/dev/null
   echo "home-focus: three probations end in 3 days" ;;
 esac
-# Gratuity for early leavers: plan one last day in 10 days on a contract with
-# gratuity that has longer to run, for someone no other spec signs in as.
+# Gratuity for early leavers: plan one last day 400 days ahead on a contract with
+# gratuity that has longer to run, for someone no other spec signs in as. Far
+# ahead because a pay run is refused while anyone active has no contract for it.
 case "${E2E_SPECS:-staging-gratuity-early-exit}" in *staging-gratuity-early-exit*)
   early_exit_contract="$(staging_sql "
     select c.id from hr.employment_contracts c
     join hr.employees e on e.id = c.\"employeeId\" and not e.\"isArchived\" and e.\"workforceCategory\" <> 'BOARD'
     where c.\"isCurrent\" and c.status = 'ACTIVE' and c.\"gratuityEligible\" and c.\"terminationDate\" is null
-      and c.\"startDate\" < now() and c.\"endDate\" > now() + interval '60 days'
+      and c.\"startDate\" < now() and c.\"endDate\" > now() + interval '460 days'
       and not exists (select 1 from payroll.employee_gratuity_settlements g where g.\"contractId\" = c.id)
       and not exists (
         select 1 from core.users u where u.\"employeeId\" = e.id and
@@ -276,14 +277,14 @@ case "${E2E_SPECS:-staging-gratuity-early-exit}" in *staging-gratuity-early-exit
                       '$appraisal_outsider', '$mfa_user', '$board_email'))
     order by exists (select 1 from core.users u where u.\"employeeId\" = e.id and u.\"isActive\") desc, c.id limit 1")"
   [ -n "$early_exit_contract" ] || { echo "gratuity-early-exit: no suitable contract"; exit 1; }
-  staging_sql "update hr.employment_contracts set \"terminationDate\" = (now() at time zone 'America/Port_of_Spain')::date + 10
+  staging_sql "update hr.employment_contracts set \"terminationDate\" = (now() at time zone 'America/Port_of_Spain')::date + 400
     where id = '$early_exit_contract'" >/dev/null
   early_exit_email="$(staging_sql "
     select u.email from core.users u join hr.employment_contracts c on c.\"employeeId\" = u.\"employeeId\"
     where c.id = '$early_exit_contract' and u.\"isActive\" and not exists (
       select 1 from core.user_roles ur join core.roles r on r.id = ur.\"roleId\"
       where ur.\"userId\" = u.id and ur.status = 'ACTIVE' and r.code <> 'EMPLOYEE') limit 1")"
-  echo "gratuity-early-exit: one contract ends early in 10 days (employee view: $([ -n "$early_exit_email" ] && echo yes || echo no))" ;;
+  echo "gratuity-early-exit: one contract ends early in 400 days (employee view: $([ -n "$early_exit_email" ] && echo yes || echo no))" ;;
 esac
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
