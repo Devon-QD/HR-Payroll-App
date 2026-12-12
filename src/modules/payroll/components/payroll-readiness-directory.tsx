@@ -39,6 +39,10 @@ import type {
   PayrollReadinessData,
   PayrollReadinessRow,
 } from "@/src/modules/payroll/lib/payroll-readiness-types";
+import {
+  fixableTaxProfileYear,
+  taxProfileHref,
+} from "@/src/modules/payroll/lib/tax-profile-year";
 import { PAYSLIP_BATCH_PRINT_ACTION_LABEL } from "@/src/modules/payroll/lib/payslip-print";
 import { PayrollHubHeaderActions } from "./payroll-section-chrome";
 
@@ -279,11 +283,14 @@ function IssueChips({
   issues,
   tone,
   fixHref,
+  taxProfileEmployeeId,
 }: {
   issues: string[];
   tone: "blocking" | "soft";
   /** When set, blocking chips deep-link to the person's payroll setup. */
   fixHref?: string | null;
+  /** When set, missing-TD1 chips open this person's form for that year. */
+  taxProfileEmployeeId?: string | null;
 }) {
   if (issues.length === 0) {
     return null;
@@ -306,6 +313,22 @@ function IssueChips({
               href={fixHref}
               className={cn(className, "hover:underline")}
               title="Open payroll setup"
+            >
+              {issue}
+            </Link>
+          );
+        }
+
+        const taxProfileYear = taxProfileEmployeeId
+          ? fixableTaxProfileYear(issue)
+          : null;
+        if (taxProfileEmployeeId && taxProfileYear != null) {
+          return (
+            <Link
+              key={issue}
+              href={taxProfileHref(taxProfileEmployeeId, taxProfileYear)}
+              className={cn(className, "hover:underline")}
+              title={`Open the ${taxProfileYear} tax profile`}
             >
               {issue}
             </Link>
@@ -714,6 +737,9 @@ export function PayrollReadinessDirectory({
                               <IssueChips
                                 issues={row.softWarnings}
                                 tone="soft"
+                                taxProfileEmployeeId={
+                                  canManage ? row.employeeId : null
+                                }
                               />
                             ) : (
                               <span className="text-muted-foreground">—</span>

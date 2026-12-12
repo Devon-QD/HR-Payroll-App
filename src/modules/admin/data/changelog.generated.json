@@ -1,5 +1,54 @@
 [
   {
+    "version": "v0.95.1",
+    "title": "Record next year's TD1 early",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payroll"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The Tax profile section on Payroll Setup has a choice of this year or next year, so 2027 TD1s can be recorded before January. Saving one year does not change the other.",
+                "children": []
+              },
+              {
+                "text": "On the Readiness list, the notice that someone has no tax profile or TD1 opens their form for that year.",
+                "children": []
+              },
+              {
+                "text": "In a pay run that can still be changed, the payslip menu has **Record 2027 TD1** for anyone without one. Recalculate the run after recording it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Fixes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When a submitted TD1 is refused because the method is still \"Statutory default\", the form now says so.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.95.0",
     "title": "A simpler Settings menu",
     "sections": [

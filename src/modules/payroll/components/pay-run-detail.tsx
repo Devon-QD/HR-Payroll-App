@@ -83,6 +83,10 @@ import {
   PAYSLIP_PRINT_ACTION_LABEL,
 } from "@/src/modules/payroll/lib/payslip-print";
 import {
+  fixableTaxProfileYear,
+  taxProfileHref,
+} from "@/src/modules/payroll/lib/tax-profile-year";
+import {
   canRetryPayslipEmailDelivery,
   payslipEmailDeliveryStatusLabel,
 } from "@/src/modules/payroll/lib/payslip-release";
@@ -1410,6 +1414,13 @@ export function PayRunPayslipRow({
       emailDeliveryStatus: slip.emailDeliveryStatus,
     });
 
+  const taxProfileYear =
+    canEdit && !slip.isExcluded
+      ? (slip.payrollWarnings
+          .map((warning) => fixableTaxProfileYear(warning))
+          .find((year) => year != null) ?? null)
+      : null;
+
   const overflowItems: OverflowMenuItem[] = [
     { key: "view", label: "View payslip", href: slip.viewHref },
     {
@@ -1422,6 +1433,15 @@ export function PayRunPayslipRow({
       label: PAYSLIP_PRINT_ACTION_LABEL,
       href: slip.printHref,
     },
+    ...(taxProfileYear != null
+      ? [
+          {
+            key: "tax-profile",
+            label: `Record ${taxProfileYear} TD1`,
+            href: taxProfileHref(slip.employeeId, taxProfileYear),
+          },
+        ]
+      : []),
   ];
 
   return (

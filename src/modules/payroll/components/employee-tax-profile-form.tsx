@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -75,14 +77,20 @@ const OTHER_EMOLUMENT_OPTIONS = [
 
 type EmployeeTaxProfileFormProps = {
   setup: EmployeePayrollSetup;
+  /** This year and next year. */
+  yearChoices: [current: number, next: number];
 };
 
-export function EmployeeTaxProfileForm({ setup }: EmployeeTaxProfileFormProps) {
+export function EmployeeTaxProfileForm({
+  setup,
+  yearChoices,
+}: EmployeeTaxProfileFormProps) {
   const [state, formAction, pending] = useKeepValuesFormAction(
     saveEmployeeTaxProfile,
     initialState,
   );
   const tax = setup.taxProfile;
+  const isUpcomingYear = tax.taxYear > yearChoices[0];
 
   useEffect(() => {
     if (state.status === "success" && state.message) {
@@ -108,7 +116,31 @@ export function EmployeeTaxProfileForm({ setup }: EmployeeTaxProfileFormProps) {
             </SectionHeading>
             <p className="text-sm text-muted-foreground">
               Per-tax-year PAYE / TD1 treatment for {tax.taxYear}.
+              {isUpcomingYear
+                ? ` Saving here does not change ${yearChoices[0]}.`
+                : null}
             </p>
+            <nav
+              aria-label="Tax profile year"
+              className="inline-flex gap-1 rounded-lg border border-border/70 bg-muted/30 p-1"
+            >
+              {yearChoices.map((year) => (
+                <Link
+                  key={year}
+                  // Relative: the form is also the People record's Payroll tab.
+                  href={`?year=${year}#tax`}
+                  aria-current={year === tax.taxYear ? "true" : undefined}
+                  className={cn(
+                    "rounded-md px-3 py-1.5 text-sm tabular-nums transition-colors",
+                    year === tax.taxYear
+                      ? "bg-background font-medium text-foreground shadow-xs"
+                      : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
+                  )}
+                >
+                  {year}
+                </Link>
+              ))}
+            </nav>
           </div>
           <Button type="submit" disabled={pending} size="sm">
             <Save className="size-4" />
@@ -120,7 +152,7 @@ export function EmployeeTaxProfileForm({ setup }: EmployeeTaxProfileFormProps) {
           <p className="text-sm text-destructive">{state.message}</p>
         ) : null}
 
-        <Td1Summary setup={setup} />
+        <Td1Summary setup={setup} isUpcomingYear={isUpcomingYear} />
 
         <div className="grid min-w-0 gap-4 md:grid-cols-2">
           <div className="min-w-0 space-y-2">
@@ -137,6 +169,11 @@ export function EmployeeTaxProfileForm({ setup }: EmployeeTaxProfileFormProps) {
               <option value="CUSTOM_TD1">Custom TD1 (entered)</option>
               <option value="STATUTORY_DEFAULT">Statutory default (no TD1)</option>
             </select>
+            {state.fieldErrors?.td1TaxMode ? (
+              <p className="text-xs text-destructive">
+                {state.fieldErrors.td1TaxMode}
+              </p>
+            ) : null}
           </div>
           <div className="min-w-0 space-y-2">
             <label className="text-sm font-medium" htmlFor="td1DeclarationStatus">
@@ -633,7 +670,13 @@ function moneyText(amount: number): string {
   });
 }
 
-function Td1Summary({ setup }: { setup: EmployeePayrollSetup }) {
+function Td1Summary({
+  setup,
+  isUpcomingYear,
+}: {
+  setup: EmployeePayrollSetup;
+  isUpcomingYear: boolean;
+}) {
   const td1 = setup.statutoryPreview?.paye?.td1;
   const nisClass = setup.statutoryPreview?.nis?.classCode ?? null;
   const review = setup.taxProfile.td1ReviewDueDate;
@@ -681,8 +724,9 @@ function Td1Summary({ setup }: { setup: EmployeePayrollSetup }) {
         </dl>
       ) : (
         <p className="text-xs text-muted-foreground">
-          The annual TD1 is calculated when earnings and a PAYE schedule are
-          available. It is not deducted from net pay.
+          {isUpcomingYear
+            ? `The annual TD1 preview is available once ${setup.taxProfile.taxYear} starts.`
+            : "The annual TD1 is calculated when earnings and a PAYE schedule are available. It is not deducted from net pay."}
         </p>
       )}
       {td1?.warnings.map((warning) => (

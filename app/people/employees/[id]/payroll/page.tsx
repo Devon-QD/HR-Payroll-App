@@ -13,6 +13,7 @@ type EmployeeRecordPayrollProps = {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<{ year?: string | string[] }>;
 };
 
 /**
@@ -22,8 +23,14 @@ type EmployeeRecordPayrollProps = {
  */
 export default async function EmployeeRecordPayroll({
   params,
+  searchParams,
 }: EmployeeRecordPayrollProps) {
   const { id } = await params;
   await redirectBoardMemberRecord(id);
-  return <EmployeePayrollPage params={Promise.resolve({ id })} />;
+  return (
+    <EmployeePayrollPage
+      params={Promise.resolve({ id })}
+      searchParams={searchParams}
+    />
+  );
 }

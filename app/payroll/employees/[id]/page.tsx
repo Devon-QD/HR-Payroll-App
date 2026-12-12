@@ -21,6 +21,10 @@ import {
   getActivePayrollComponentDefinitions,
   getEmployeeRecurringItems,
 } from "@/src/modules/payroll/data/get-payroll-recurring-components";
+import {
+  parseTaxProfileYear,
+  taxProfileYearChoices,
+} from "@/src/modules/payroll/lib/tax-profile-year";
 import { requirePayrollSetupAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import { BoardMemberRecordFrame } from "@/src/modules/payroll/components/board-member-record";
 import { getBoardMemberRecord } from "@/src/modules/payroll/data/get-board-members";
@@ -35,19 +39,39 @@ type EmployeePayrollPageProps = {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<{ year?: string | string[] }>;
 };
 
 export default async function EmployeePayrollPage({
   params,
+  searchParams,
 }: EmployeePayrollPageProps) {
-  const [{ id }, capabilities] = await Promise.all([
+  const [{ id }, { year }, capabilities] = await Promise.all([
     params,
+    searchParams,
     requirePayrollSetupAccess(),
   ]);
 
   const setup = await getEmployeePayrollSetup(id);
 
   if (!setup) {
+    notFound();
+  }
+
+  // `?year=` only switches the tax profile form. Everything else on the page
+  // stays on the current setup, so the pay preview never mixes years.
+  const taxProfileYear = parseTaxProfileYear(year);
+  const taxProfileSetup =
+    taxProfileYear === setup.taxProfile.taxYear
+      ? setup
+      : await getEmployeePayrollSetup(id, {
+          taxYear: taxProfileYear,
+          includeStatutoryPreview: false,
+          includeFinancialInstitutions: false,
+          includePriorDocuments: false,
+        });
+
+  if (!taxProfileSetup) {
     notFound();
   }
 
@@ -130,7 +154,12 @@ export default async function EmployeePayrollPage({
         canVerifyInstructions={canVerifyInstructions}
         canDeactivateInstructions={canDeactivateInstructions}
       />
-      <EmployeeTaxProfileForm setup={setup} />
+      {/* Keyed by year: the fields are uncontrolled and must reload. */}
+      <EmployeeTaxProfileForm
+        key={taxProfileYear}
+        setup={taxProfileSetup}
+        yearChoices={taxProfileYearChoices()}
+      />
       <EmployeeOpeningYtdForm setup={setup} />
       <EmployeePriorEmploymentForm setup={setup} />
       <PageShell
