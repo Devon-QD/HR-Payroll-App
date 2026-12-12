@@ -164,7 +164,7 @@ export function NeedsYouStream({
                 )}
                 onClick={clearAllVisible}
               >
-                Clear all
+                Hide on this screen
               </button>
             ) : null}
             {showingCleared && cleared.length > 0 ? (
@@ -254,8 +254,8 @@ export function NeedsYouStream({
                       "nx-dashboard-stream-dismiss mt-0.5 shrink-0",
                       UI_MOTION.interactive,
                     )}
-                    aria-label={`Clear ${action.title}`}
-                    title="Clear from attention list"
+                    aria-label={`Hide ${action.title} on this screen`}
+                    title="Hides it here. The decision stays open."
                     onClick={() => dismissOne(action.id)}
                   >
                     <X aria-hidden />

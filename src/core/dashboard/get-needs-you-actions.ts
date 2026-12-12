@@ -50,7 +50,7 @@ export type NeedsYouCategory = {
 export type NeedsYouResult = {
   actions: NeedsYouAction[];
   categories: NeedsYouCategory[];
-  /** Sum of category counts — single attention figure for the hero pulse. */
+  /** Rows in the Needs you list, including items with no category chip. */
   attentionTotal: number;
 };
 
@@ -328,7 +328,7 @@ export async function getNeedsYouActions(
     });
   }
 
-  const attentionTotal = categories.reduce((sum, c) => sum + c.count, 0);
+  const attentionTotal = sorted.length;
 
   return { actions: sorted, categories, attentionTotal };
 }

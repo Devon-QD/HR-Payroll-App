@@ -72,7 +72,6 @@ describe("coming up", () => {
   const base = {
     today: "2026-12-10",
     end: "2027-01-09",
-    probations: [],
     contracts: [],
     starters: [],
     tasks: [],
@@ -99,15 +98,15 @@ describe("coming up", () => {
     expect(items[0]!.href).toBe("/people/employees/e1");
   });
 
-  it("leaves out dates outside the window", () => {
+  it("leaves out contract ends outside the window", () => {
     const items = buildComingUp({
       ...base,
       holidays: [],
-      probations: [
-        { id: "c1", employeeId: "e1", employeeName: "A B", probationEndDate: "2026-12-15", positionTitle: "Officer" },
-        { id: "c2", employeeId: "e2", employeeName: "C D", probationEndDate: "2027-03-01", positionTitle: "Officer" },
+      contracts: [
+        { id: "c1", employeeId: "e1", employeeName: "A B", endDate: "2026-12-15", positionTitle: "Officer" },
+        { id: "c2", employeeId: "e2", employeeName: "C D", endDate: "2027-03-01", positionTitle: "Officer" },
       ],
     });
-    expect(items.map((item) => item.id)).toEqual(["probation-c1"]);
+    expect(items.map((item) => item.id)).toEqual(["contract-c1"]);
   });
 });

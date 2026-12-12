@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.94.20",
+    "title": "Home dashboard",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The coloured band is the greeting and the attention chips. The key numbers stay on the tiles underneath.",
+                "children": []
+              },
+              {
+                "text": "Probation endings stay in Needs you. Coming up keeps holidays, starters, and contract ends that are not already in that list.",
+                "children": []
+              },
+              {
+                "text": "The greeting count matches the Needs you list, and no longer says \"today\".",
+                "children": []
+              },
+              {
+                "text": "Leave waiting for approval and who is out today are separate tiles.",
+                "children": []
+              },
+              {
+                "text": "Hide on this screen replaces Clear all. Hiding a row does not close the decision.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": true
+  },
+  {
     "version": "v0.94.19",
     "title": "Sign-in page",
     "sections": [

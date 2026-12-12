@@ -166,8 +166,8 @@ export async function DashboardPage() {
               {" · "}
               <span className="font-semibold text-primary-foreground">
                 {needsYou.attentionTotal === 1
-                  ? "1 thing needs you today"
-                  : `${needsYou.attentionTotal} things need you today`}
+                  ? "1 thing needs you"
+                  : `${needsYou.attentionTotal} things need you`}
               </span>
             </>
           ) : null}

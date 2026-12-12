@@ -6,7 +6,7 @@
 export type SpotlightTone = "default" | "success" | "warning" | "danger";
 
 export type SpotlightMetric = {
-  key: "people" | "payroll" | "leave" | "probation" | "contracts";
+  key: "people" | "payroll" | "leave" | "on-leave" | "probation" | "contracts";
   /** Tile label. */
   title: string;
   /** Tile figure. */
@@ -166,7 +166,10 @@ export function buildComingUp(input: {
   today: string;
   end: string;
   holidays: { id: string; name: string; date: string; isRecurring: boolean }[];
-  probations: { id: string; employeeId: string; employeeName: string; probationEndDate: string; positionTitle: string }[];
+  /**
+   * Contract ends that are not already in Needs you. Probation endings are
+   * omitted: they are listed there.
+   */
   contracts: { id: string; employeeId: string; employeeName: string; endDate: string; positionTitle: string }[];
   starters: { id: string; name: string; date: string }[];
   tasks: { id: string; label: string; employeeId: string; employeeName: string; dueAt: string | null; kind: "onboarding" | "offboarding" }[];
@@ -184,18 +187,6 @@ export function buildComingUp(input: {
     if (!inWindow(date) || seenHolidays.has(key)) continue;
     seenHolidays.add(key);
     items.push({ id: `holiday-${holiday.id}`, date, kind: "holiday", title: holiday.name, detail: "Public holiday", href: null });
-  }
-  for (const probation of input.probations) {
-    const date = probation.probationEndDate.slice(0, 10);
-    if (!inWindow(date)) continue;
-    items.push({
-      id: `probation-${probation.id}`,
-      date,
-      kind: "probation",
-      title: `${probation.employeeName}'s probation ends`,
-      detail: probation.positionTitle,
-      href: `/people/employees/${probation.employeeId}/contracts/${probation.id}`,
-    });
   }
   for (const contract of input.contracts) {
     const date = contract.endDate.slice(0, 10);

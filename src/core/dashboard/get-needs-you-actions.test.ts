@@ -45,6 +45,29 @@ describe("Needs you: hire / exit tasks", () => {
     expect(result.categories.find((category) => category.id === "lifecycle")?.count).toBe(2);
   });
 
+  it("counts every row, including the access review", async () => {
+    const result = await getNeedsYouActions(
+      dashboard({
+        canViewContracts: true,
+        probationsEndingSoonCount: 1,
+        probationsEnding: [
+          {
+            id: "p1",
+            employeeId: "e1",
+            employeeName: "Ana R",
+            positionTitle: "Officer",
+            probationEndDate: "2026-12-20",
+            daysUntilEnd: 8,
+          },
+        ],
+        accessReviewDue: true,
+      }),
+    );
+    expect(result.actions.map((action) => action.id)).toEqual(["probation-p1", "access-review-due"]);
+    expect(result.attentionTotal).toBe(2);
+    expect(result.categories.find((category) => category.id === "probation")?.count).toBe(1);
+  });
+
   it("tells HR about tasks nobody owns", async () => {
     const result = await getNeedsYouActions(dashboard({ unassignedLifecycleTaskCount: 3 }));
     expect(result.actions.find((action) => action.id === "lifecycle-unassigned")?.reason).toBe("3 open tasks need an owner");

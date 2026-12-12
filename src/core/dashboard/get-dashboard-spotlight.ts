@@ -231,15 +231,32 @@ export async function getDashboardSpotlight(
       key: "leave",
       title: "Leave awaiting you",
       value: String(pending),
-      hint: onLeave > 0 ? `${onLeave} on leave today` : "Nobody on leave today",
-      tone: pending > 0 ? "warning" : "success",
+      hint: pending === 0 ? "Nothing to approve" : pending === 1 ? "1 to approve" : `${pending} to approve`,
+      tone: pending > 0 ? "warning" : "default",
       href: "/people/leave",
       eyebrow: "Leave",
       headline: pending === 0 ? "Nothing to approve" : `${pending} to approve`,
+      summary:
+        pending === 0
+          ? "No leave is waiting for you."
+          : `${pending} ${pending === 1 ? "request is" : "requests are"} waiting for approval.`,
+      linkLabel: "Open leave",
+      trend,
+      trendLabel: "People on approved leave each weekday this week",
+    });
+    metrics.push({
+      key: "on-leave",
+      title: "On leave today",
+      value: String(onLeave),
+      hint: onLeave === 0 ? "Everyone is in" : onLeave === 1 ? "1 person out" : `${onLeave} people out`,
+      tone: "default",
+      href: "/people/leave?view=on-leave",
+      eyebrow: "Leave",
+      headline: onLeave === 0 ? "Everyone is in" : onLeave === 1 ? "1 person is out" : `${onLeave} people are out`,
       summary: `${onLeave === 0 ? "Nobody is" : onLeave === 1 ? "1 person is" : `${onLeave} people are`} on leave today, and ${
         booked === 1 ? "1 person has" : `${booked} people have`
       } approved leave this week.`,
-      linkLabel: "Open leave",
+      linkLabel: "See who is out",
       trend,
       trendLabel: "People on approved leave each weekday this week",
     });
@@ -339,8 +356,9 @@ export async function getDashboardSpotlight(
       date: iso(holiday.holidayDate),
       isRecurring: holiday.isRecurring,
     })),
-    probations: dashboard.canViewContracts ? dashboard.probationsEnding : [],
-    contracts: dashboard.canViewContracts ? dashboard.contractsExpiring : [],
+    // Probation endings, and contract ends already listed under Needs you,
+    // stay in that list. Coming up keeps holidays, starters and the rest.
+    contracts: [],
     starters,
     tasks: dashboard.myLifecycleTasks ?? [],
     payPeriod:

@@ -8,8 +8,9 @@ import type { ComingUpItem } from "@/src/core/dashboard/spotlight-model";
 const SCROLL_FROM = 5;
 
 /**
- * Dashboard card: the next 30 days (holidays, probation and contract ends,
- * starters, my hire / exit tasks, the open pay period). Longer lists scroll
+ * Dashboard card: the next 30 days (holidays, contract ends that are not
+ * already in Needs you, starters, my hire / exit tasks, the open pay period).
+ * Probation endings stay in Needs you. Longer lists scroll
  * slowly upward and loop; hovering or tabbing into the card pauses it, and
  * Reduce motion shows a plain scrollable list.
  */
