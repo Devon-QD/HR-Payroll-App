@@ -11,6 +11,7 @@ import {
 } from "@/src/modules/payroll/data/get-payslip-ytd";
 import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employee-payslip-preview";
 import { getSessionPayslipPresentation } from "@/src/modules/payroll/data/get-payslip-appearance";
+import type { PayslipLineDetailVisibility } from "@/src/modules/payroll/lib/payslip-appearance";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { isPayslipIncludedInRun } from "@/src/modules/payroll/lib/pay-run-membership";
 import {
@@ -139,6 +140,7 @@ function payslipMetaForDisplay(
     watermarkSrc: string | null;
     logoSrc: string | null;
     showAnnualTd1Deductions: boolean;
+    lineDetails: PayslipLineDetailVisibility;
     showSoftwareAttribution: boolean;
     printFormat: "standard" | "compact";
   },
@@ -148,6 +150,7 @@ function payslipMetaForDisplay(
     watermarkSrc: input.watermarkSrc,
     logoSrc: input.logoSrc,
     showAnnualTd1Deductions: input.showAnnualTd1Deductions,
+    lineDetails: input.lineDetails,
     showSoftwareAttribution: input.showSoftwareAttribution,
     printFormat: input.printFormat,
     legalName: input.legalName,
@@ -257,6 +260,7 @@ export async function getStoredPayslip(
       watermarkSrc: presentation.watermarkSrc,
       logoSrc: presentation.logoSrc,
       showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
+      lineDetails: presentation.lineDetails,
       showSoftwareAttribution: presentation.showSoftwareAttribution,
       printFormat: presentation.printFormat,
     }),
@@ -373,6 +377,7 @@ export async function getPayRunBatchPrint(
           watermarkSrc: presentation.watermarkSrc,
           logoSrc: presentation.logoSrc,
           showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
+          lineDetails: presentation.lineDetails,
           showSoftwareAttribution: presentation.showSoftwareAttribution,
           printFormat: presentation.printFormat,
         }),
@@ -590,6 +595,7 @@ export async function getMostRecentPostedPayslip(
       watermarkSrc: presentation.watermarkSrc,
       logoSrc: presentation.logoSrc,
       showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
+      lineDetails: presentation.lineDetails,
       showSoftwareAttribution: presentation.showSoftwareAttribution,
       printFormat: presentation.printFormat,
     }),

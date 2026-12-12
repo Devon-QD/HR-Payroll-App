@@ -6,6 +6,7 @@ import type { PayslipDocumentMeta } from "@/src/modules/payroll/data/get-employe
 import { toCents } from "@/src/modules/payroll/lib/money";
 import {
   formatPayslipHeaderDate,
+  hidePayslipLineDetails,
   payslipDeductionsForDisplay,
   payslipDisplayedDeductionTotal,
   payslipDisplayedNetPay,
@@ -310,7 +311,9 @@ export function PayslipDocument({
   const position = meta.jobTitle?.trim() || "";
   const unit = meta.departmentName?.trim() || "";
   const roleLine = [position, unit].filter(Boolean).join(" · ");
-  const deductionGroups = payslipDeductionsForDisplay(payslip.deductions);
+  const deductionGroups = payslipDeductionsForDisplay(
+    hidePayslipLineDetails(payslip.deductions, meta.lineDetails),
+  );
   const employeeDeductionTotal = payslipDisplayedDeductionTotal(payslip.deductions);
   const displayedNetPay = payslipDisplayedNetPay({
     grossPay: payslip.grossPay,
@@ -358,9 +361,10 @@ export function PayslipDocument({
     meta.watermarkSrc === undefined
       ? "/branding/payslip-watermark.png"
       : meta.watermarkSrc;
-  const remainderMask = payslipRemainderAccountMask(
-    netPayBank?.accountNumberMasked,
-  );
+  const remainderMask =
+    meta.lineDetails?.netPayAccount === false
+      ? null
+      : payslipRemainderAccountMask(netPayBank?.accountNumberMasked);
   const reference = meta.payslipReference?.trim() || null;
   const payeLine = payslip.deductions.find(
     (line) =>

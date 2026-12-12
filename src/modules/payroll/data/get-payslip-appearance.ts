@@ -16,6 +16,7 @@ export type PayslipPresentation = {
   watermarkSrc: string | null;
   logoSrc: string | null;
   showAnnualTd1Deductions: boolean;
+  lineDetails: PayslipAppearanceSettings["lineDetails"];
   showSoftwareAttribution: boolean;
   printFormat: PayslipAppearanceSettings["printFormat"];
 };
@@ -112,6 +113,7 @@ function presentationFrom(
     watermarkSrc: resolvePayslipWatermarkSrc(settings),
     logoSrc,
     showAnnualTd1Deductions: settings.displayAnnualTd1Deductions,
+    lineDetails: settings.lineDetails,
     showSoftwareAttribution: settings.showSoftwareAttribution,
     printFormat: settings.printFormat,
   };

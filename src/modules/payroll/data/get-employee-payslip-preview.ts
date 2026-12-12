@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import type { PayslipLineDetailVisibility } from "@/src/modules/payroll/lib/payslip-appearance";
 import { getOrganizationProfile } from "@/src/modules/admin/data/get-organization-profile";
 import { prisma } from "@/lib/prisma";
 import {
@@ -102,6 +103,11 @@ export type PayslipDocumentMeta = {
    * already carries a disclosure. False hides the text only.
    */
   showAnnualTd1Deductions?: boolean;
+  /**
+   * Small print under the other lines. Undefined shows all of it. Read at
+   * render time, not frozen.
+   */
+  lineDetails?: PayslipLineDetailVisibility;
   /**
    * Software attribution outside the payslip. Undefined matches current
    * printed payslips (shown). False removes only that sibling.
@@ -364,6 +370,7 @@ type SharedPayslipPreviewInputs = {
   watermarkSrc: string | null;
   logoSrc: string | null;
   showAnnualTd1Deductions: boolean;
+  lineDetails: PayslipLineDetailVisibility;
   showSoftwareAttribution: boolean;
   printFormat: "standard" | "compact";
 };
@@ -488,6 +495,7 @@ async function loadPayslipPreviewInputs(
       watermarkSrc: presentation.watermarkSrc,
       logoSrc: presentation.logoSrc,
       showAnnualTd1Deductions: presentation.showAnnualTd1Deductions,
+      lineDetails: presentation.lineDetails,
       showSoftwareAttribution: presentation.showSoftwareAttribution,
       printFormat: presentation.printFormat,
     },
@@ -521,6 +529,7 @@ function buildEmployeePayslipPreview(
     watermarkSrc,
     logoSrc,
     showAnnualTd1Deductions,
+    lineDetails,
     showSoftwareAttribution,
     printFormat,
   } = shared;
@@ -987,6 +996,7 @@ function buildEmployeePayslipPreview(
       watermarkSrc,
       logoSrc,
       showAnnualTd1Deductions,
+      lineDetails,
       showSoftwareAttribution,
       printFormat,
     },

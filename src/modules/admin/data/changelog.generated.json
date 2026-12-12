@@ -1,5 +1,57 @@
 [
   {
+    "version": "v0.105.0",
+    "title": "Choose the small print on payslips",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payslip appearance"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Payroll settings → Payslip appearance now has a switch for each piece of small print on a payslip, next to the one for annual TD1 deductions:",
+                "children": [
+                  {
+                    "text": "the NIS class and weekly rate beneath NIS",
+                    "children": []
+                  },
+                  {
+                    "text": "the weekly rate beneath Health Surcharge",
+                    "children": []
+                  },
+                  {
+                    "text": "the account ending beneath bank transfers",
+                    "children": []
+                  },
+                  {
+                    "text": "**Paid outside ACH** beneath manual payments",
+                    "children": []
+                  },
+                  {
+                    "text": "notes beneath other deductions",
+                    "children": []
+                  },
+                  {
+                    "text": "the account ending beneath the net pay bank",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": true
+  },
+  {
     "version": "v0.104.0",
     "title": "See who did each step",
     "sections": [

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   DEFAULT_PAYSLIP_WATERMARK_SRC,
+  DEFAULT_PAYSLIP_LINE_DETAILS,
   parsePayslipAppearanceSettings,
   resolvePayslipWatermarkSrc,
 } from "./payslip-appearance";
@@ -45,6 +46,25 @@ describe("payslip appearance", () => {
     });
     expect(settings.displayAnnualTd1Deductions).toBe(false);
     expect(settings.showSoftwareAttribution).toBe(false);
+  });
+
+  it("keeps line details on unless a switch was saved off", () => {
+    expect(parsePayslipAppearanceSettings(null).lineDetails).toEqual(
+      DEFAULT_PAYSLIP_LINE_DETAILS,
+    );
+    // Custom mode with no file takes the early return; it must keep choices.
+    for (const watermarkMode of ["default", "custom"]) {
+      expect(
+        parsePayslipAppearanceSettings({
+          watermarkMode,
+          lineDetails: { nis: false, outsideAch: false, netPayAccount: "no" },
+        }).lineDetails,
+      ).toEqual({
+        ...DEFAULT_PAYSLIP_LINE_DETAILS,
+        nis: false,
+        outsideAch: false,
+      });
+    }
   });
 
   it("returns null when watermark is turned off", () => {

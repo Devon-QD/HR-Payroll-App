@@ -17,6 +17,11 @@ import {
 import { TT_PAYE_2026_CONFIG } from "@/src/modules/payroll/lib/statutory-test-values.fixture";
 import type { PayslipYtdTotals } from "@/src/modules/payroll/lib/payslip-ytd";
 
+import {
+  DEFAULT_PAYSLIP_LINE_DETAILS,
+  PAYSLIP_LINE_DETAIL_KEYS,
+} from "@/src/modules/payroll/lib/payslip-appearance";
+
 import { PayslipDocument } from "./payslip-document";
 
 function render(node: ReactElement): string {
@@ -349,6 +354,63 @@ describe("payslip document layout", () => {
     expect(attr(hidden, "payslip-paye")).toBe(attr(shown, "payslip-paye"));
     expect(attr(hidden, "payslip-deductions")).toBe(attr(shown, "payslip-deductions"));
     expect(attr(hidden, "payslip-net")).toBe(attr(shown, "payslip-net"));
+  });
+
+  it("hides only the small print each line switch covers", () => {
+    const base = assembled([
+      {
+        label: "Salary",
+        amount: 30_000,
+        frequency: "Monthly",
+        isTaxable: true,
+        source: "CONTRACT_SALARY",
+      },
+    ]);
+    const preview: PayslipPreview = {
+      ...base,
+      deductions: [
+        ...base.deductions,
+        { label: "Bank transfer — Harbour Bank", amount: 50, detail: "••••9431" },
+        {
+          label: "Manual payment — Hillside Credit Union",
+          amount: 20,
+          detail: "Paid outside ACH",
+        },
+        { label: "Staff loan", amount: 10, detail: "balance 400.00" },
+      ],
+    };
+    const text = {
+      nis: "Class ",
+      healthSurcharge: "Standard ",
+      bankTransferAccount: "••••9431",
+      outsideAch: "Paid outside ACH",
+      otherDeductions: "balance 400.00",
+      netPayAccount: "....0331",
+    };
+    const draw = (lineDetails?: typeof DEFAULT_PAYSLIP_LINE_DETAILS) =>
+      official(
+        slip(
+          createElement(PayslipDocument, {
+            payslip: preview,
+            meta: { ...meta, lineDetails },
+            isOfficial: true,
+          }),
+        ),
+      );
+    const all = draw();
+    expect(draw(DEFAULT_PAYSLIP_LINE_DETAILS)).toBe(all);
+    for (const off of PAYSLIP_LINE_DETAIL_KEYS) {
+      const html = draw({ ...DEFAULT_PAYSLIP_LINE_DETAILS, [off]: false });
+      for (const key of PAYSLIP_LINE_DETAIL_KEYS) {
+        expect(all).toContain(text[key]);
+        expect(html.includes(text[key])).toBe(key !== off);
+      }
+      for (const name of ["payslip-nis", "payslip-deductions", "payslip-net"]) {
+        expect(attr(html, name)).toBe(attr(all, name));
+      }
+      expect(html).toContain("Hillside Credit Union");
+      expect(html).toContain("Harbour Bank");
+    }
   });
 
   it("wraps long names, and shows logo and watermark only when configured", () => {
