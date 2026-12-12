@@ -24,6 +24,7 @@ import {
   formatWorkstationLabel,
   humanizeAuditDescription,
 } from "@/src/lib/audit-display";
+import { isUncertainBankExport, UNCERTAIN_EXPORT_LABEL, UNCERTAIN_EXPORT_NOTE } from "@/src/lib/uncertain-export";
 import type { AuditTrailData } from "@/src/modules/admin/data/get-audit-events";
 
 type AuditEvent = AuditTrailData["events"][number];
@@ -87,6 +88,9 @@ function AuditEventDetailModal({
           <DialogDescription className="text-sm text-foreground">
             {headline}
           </DialogDescription>
+          {isUncertainBankExport(event) ? (
+            <p className="text-sm text-muted-foreground">{UNCERTAIN_EXPORT_NOTE}</p>
+          ) : null}
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
@@ -300,7 +304,19 @@ export function AuditEventsTable({
             id: "description",
             header: "Description",
             cellClassName: "max-w-md truncate",
-            cell: (row) => <span title={row.headline}>{row.headline}</span>,
+            cell: (row) =>
+              isUncertainBankExport(row.event) ? (
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <Badge variant="warning" className="shrink-0" title={UNCERTAIN_EXPORT_NOTE}>
+                    {UNCERTAIN_EXPORT_LABEL}
+                  </Badge>
+                  <span className="min-w-0 truncate" title={row.headline}>
+                    {row.headline}
+                  </span>
+                </div>
+              ) : (
+                <span title={row.headline}>{row.headline}</span>
+              ),
           },
           {
             id: "ip",

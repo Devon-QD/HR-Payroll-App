@@ -1,3 +1,4 @@
+import { countsAsBankWorksheet, isUncertainBankExport } from "@/src/lib/uncertain-export";
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/src/lib/format";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -244,7 +245,7 @@ export async function getPayRunPaymentsPage(
       },
       orderBy: { createdAt: "desc" },
       take: 8,
-      select: { newValues: true },
+      select: { newValues: true, createdAt: true },
     }),
   ]);
 
@@ -269,7 +270,13 @@ export async function getPayRunPaymentsPage(
     ) {
       return false;
     }
-    return (event.newValues as Record<string, unknown>).exportKind === "BANK";
+    return (
+      (event.newValues as Record<string, unknown>).exportKind === "BANK" &&
+      countsAsBankWorksheet(
+        isUncertainBankExport({ ...event, action: "EXPORT", entityType: "PayRun" }),
+        run.status,
+      )
+    );
   });
   const hasWorksheetFromBatch = run.achPaymentBatches.some((batch) =>
     batchStatusCountsAsBankWorksheet(batch.status),

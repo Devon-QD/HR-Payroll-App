@@ -111,26 +111,26 @@ test("the approver approves; it waits for payroll", async ({ browser }) => {
 });
 
 test("payroll adds it to a draft pay run as a tax-free line", async ({ browser }) => {
+  test.setTimeout(240_000);
   const page = await signIn(browser, ADMIN);
+  // Staging is a copy of production, so the next months may already have runs,
+  // posted or still being prepared. Use the first month without one: the test
+  // never adds to, or later deletes, a run that HR started.
   const now = new Date();
-  const periodKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
-  await page.goto("/payroll/runs/new");
-  await page.locator("#periodKey").fill(periodKey);
-  await page.locator('input[name="payeeGroup"][value="EMPLOYEE"]').check({ force: true });
-  await page.getByRole("button", { name: "Create draft run" }).first().click();
-  // Staging is a copy of production: this month may already have a run
-  // (for example one HR started there). Then open that one instead.
-  const exists = page.getByText(/regular run already exists for .* \((PAY-\d+)\)/).first();
-  const opened = await Promise.race([
-    page.waitForURL((url) => /^\/payroll\/runs\/(?!new$)[^/]+/.test(url.pathname), { timeout: 60_000 }).then(() => true),
-    exists.waitFor({ timeout: 60_000 }).then(() => false),
-  ]);
-  if (!opened) {
-    const runNumber = ((await exists.textContent()) ?? "").match(/\((PAY-\d+)\)/)?.[1] ?? "";
-    await page.goto("/payroll/runs");
-    await page.getByRole("link", { name: new RegExp(runNumber) }).first().click();
-    await page.waitForURL((url) => /^\/payroll\/runs\/(?!new$)[^/]+/.test(url.pathname), { timeout: SETTLE });
+  let opened = false;
+  for (let ahead = 0; ahead < 12 && !opened; ahead += 1) {
+    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + ahead, 1));
+    await page.goto("/payroll/runs/new");
+    await page.locator("#periodKey").fill(month.toISOString().slice(0, 7));
+    await page.locator('input[name="payeeGroup"][value="EMPLOYEE"]').check({ force: true });
+    await page.getByRole("button", { name: "Create draft run" }).first().click();
+    const exists = page.getByText(/regular run already exists for .* \(PAY-\d+\)/).first();
+    opened = await Promise.race([
+      page.waitForURL((url) => /^\/payroll\/runs\/(?!new$)[^/]+/.test(url.pathname), { timeout: 60_000 }).then(() => true),
+      exists.waitFor({ timeout: 60_000 }).then(() => false),
+    ]);
   }
+  expect(opened, "a month without a pay run").toBe(true);
   runPath = new URL(page.url()).pathname;
   const add = page.getByTestId("add-expenses-to-pay-run");
   await expect(add).toBeVisible({ timeout: SETTLE });

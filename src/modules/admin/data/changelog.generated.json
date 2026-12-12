@@ -1,5 +1,50 @@
 [
   {
+    "version": "v0.99.2",
+    "title": "Old bank export entries are labelled",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Audit trail"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Bank export entries from before v0.98.1 now say **May be automatic**, because opening a page could log one without a download. The label is also in the audit trail download and print.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Pay runs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Export history shows the same label.",
+                "children": []
+              },
+              {
+                "text": "On an open pay run, one of those old entries no longer ticks the **Bank worksheet** step. Closed pay runs look the same as before.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.99.1",
     "title": "Choose which alerts rotate on Home",
     "sections": [

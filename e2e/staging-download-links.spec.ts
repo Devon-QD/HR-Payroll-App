@@ -97,3 +97,12 @@ test("the Assets export still downloads, once", async ({ page }) => {
   expect(requests).toBe(1);
   await expect(page).toHaveURL(/\/assets$/);
 });
+
+test("old bank export entries say they may be automatic; a new one does not", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/administration/audit?action=EXPORT&entityType=PayRun&query=disbursement&dateTo=2026-12-11");
+  await expect(page.getByText("May be automatic", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await page.goto("/administration/audit?action=EXPORT&entityType=PayRun&dateFrom=2026-12-13");
+  await expect(page.getByText(/^Events$/).first()).toBeVisible();
+  await expect(page.getByText("May be automatic", { exact: true })).toHaveCount(0);
+});

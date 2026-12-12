@@ -6,6 +6,7 @@ import {
   type AuditFilters,
   type AuditTrailData,
 } from "@/src/modules/admin/data/get-audit-events";
+import { isUncertainBankExport, UNCERTAIN_EXPORT_NOTE } from "@/src/lib/uncertain-export";
 import { resolveAuditLabels } from "@/src/modules/admin/data/resolve-audit-labels";
 import {
   formatAuditAction,
@@ -108,6 +109,7 @@ export async function getAuditEventsForExport(
       entityType: true,
       entityId: true,
       description: true,
+      newValues: true,
       ipAddress: true,
       correlationId: true,
       createdAt: true,
@@ -162,7 +164,9 @@ export async function getAuditEventsForExport(
       formatAuditAction(event.action),
       formatAuditEntityType(event.entityType),
       entityLabel,
-      event.description ?? "",
+      [event.description, isUncertainBankExport(event) ? UNCERTAIN_EXPORT_NOTE : null]
+        .filter(Boolean)
+        .join(" "),
       event.ipAddress ?? "",
       event.correlationId ?? "",
     ];

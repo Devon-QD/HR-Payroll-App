@@ -2,8 +2,8 @@ import { expect, test } from "playwright/test";
 
 /**
  * Organisation themes on STAGING (read-only): the nine themes are offered
- * and the organisation's saved theme (Warm Terracotta, copied from
- * production) is still selected and applied.
+ * and the organisation's saved theme (copied from production, whichever it
+ * is now) is the one selected and applied.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
@@ -41,6 +41,8 @@ test("nine organisation themes; the saved one stays applied", async ({ page }) =
     await expect(page.getByText(retired, { exact: true })).toHaveCount(0);
   }
   expect(await radios.count()).toBeGreaterThanOrEqual(9);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "terracotta");
+  const saved = page.locator('input[type="radio"][name="palette"]:checked');
+  await expect(saved).toHaveCount(1);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", (await saved.getAttribute("value"))!);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/org-themes.png`, fullPage: true });
 });

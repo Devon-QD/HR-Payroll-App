@@ -2,6 +2,7 @@
 
 import { AddExpensesToPayRunButton } from "@/src/modules/expenses/components/add-expenses-to-pay-run";
 import { humanizeEnum } from "@/src/lib/format";
+import { countsAsBankWorksheet, UNCERTAIN_EXPORT_LABEL, UNCERTAIN_EXPORT_NOTE } from "@/src/lib/uncertain-export";
 import {
   useActionState,
   useEffect,
@@ -1643,6 +1644,7 @@ function paymentProgressClass(
 
 /** Close-checklist “Bank worksheet” signal — Excel/CSV export or batch file. */
 function hasBankFileSignal(input: {
+  status: string;
   exports: PayRunDetail["exports"];
   paymentSummary: {
     prepared: boolean;
@@ -1650,7 +1652,11 @@ function hasBankFileSignal(input: {
     latestBatchStatus: string | null;
   } | null;
 }): boolean {
-  if (input.exports.some((entry) => entry.kind === "BANK")) {
+  if (
+    input.exports.some(
+      (entry) => entry.kind === "BANK" && countsAsBankWorksheet(entry.uncertain, input.status),
+    )
+  ) {
     return true;
   }
   const status = input.paymentSummary?.latestBatchStatus;
@@ -1733,6 +1739,7 @@ export function PayRunDetailView({
     exceptionCount: unexplainedVarianceCount,
     paymentPrepared: Boolean(paymentSummary?.prepared),
     hasBankFile: hasBankFileSignal({
+      status: run.status,
       exports: run.exports,
       paymentSummary,
     }),
@@ -2111,9 +2118,13 @@ export function PayRunDetailView({
                     </span>{" "}
                     · {formatDateTime(entry.at)}
                     {entry.byName ? ` · ${entry.byName}` : ""}
+                    {entry.uncertain ? ` · ${UNCERTAIN_EXPORT_LABEL.toLowerCase()}` : ""}
                   </li>
                 ))}
               </ul>
+              {run.exports.some((entry) => entry.uncertain) ? (
+                <p className="mt-1 text-xs text-muted-foreground">{UNCERTAIN_EXPORT_NOTE}</p>
+              ) : null}
             </div>
           ) : null}
         </section>

@@ -1,3 +1,4 @@
+import { isUncertainBankExport } from "@/src/lib/uncertain-export";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isPayRunPosted } from "@/src/modules/payroll/lib/pay-run-lifecycle";
@@ -157,6 +158,8 @@ export type PayRunDetail = {
     label: string;
     byName: string | null;
     at: string;
+    /** Logged when opening a page could record an export nobody made. */
+    uncertain: boolean;
   }>;
   period: {
     id: string;
@@ -587,6 +590,7 @@ export async function getPayRunDetail(
       label,
       byName: userDisplay(event.user),
       at: event.createdAt.toISOString(),
+      uncertain: isUncertainBankExport({ ...event, action: "EXPORT", entityType: "PayRun" }),
     };
   });
 
