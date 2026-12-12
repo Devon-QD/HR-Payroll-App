@@ -1,5 +1,70 @@
 [
   {
+    "version": "v0.102.0",
+    "title": "Settle probations, and a calmer Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Probation decisions"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Settle a probation from its alert. Select **Decide**, then confirm the appointment, extend the probation or choose not to continue.",
+                "children": []
+              },
+              {
+                "text": "Add the Note, Board decision or letter that approves it, or leave it blank and add it later.",
+                "children": []
+              },
+              {
+                "text": "Every decision is kept on the contract with who recorded it. A decision made in error can be withdrawn, with a reason.",
+                "children": []
+              },
+              {
+                "text": "Probations that have passed their end date stay on Home until someone decides.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Three dots at the top of Home replace the **Customise** button.",
+                "children": []
+              },
+              {
+                "text": "**Needs you** changes every few seconds with a soft fade.",
+                "children": []
+              },
+              {
+                "text": "**Needs you** and **Up next** can now be shown or hidden separately.",
+                "children": []
+              },
+              {
+                "text": "The month on **Latest pay run** no longer splits in the middle of the word.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.101.0",
     "title": "Payroll Calculator: tax for a full year",
     "sections": [
