@@ -41,6 +41,17 @@ async function expectYear(page: Page, year: number) {
   });
 }
 
+test("says no personal allowance is given while there is no TD1", async ({ page }) => {
+  await signIn(page);
+  await page.goto(`/payroll/employees/${EMPLOYEE}/tax-year?year=${NEXT_YEAR}`);
+  await expect(page.getByText("None (no TD1)")).toBeVisible({ timeout: SETTLE });
+  await page.goto("/payroll");
+  await expect(
+    page.getByText(/PAYE is higher because no personal allowance is given/).first(),
+  ).toBeVisible({ timeout: SETTLE });
+  await page.screenshot({ path: "/out/td1-wording.png" });
+});
+
 test("records next year's TD1 and leaves this year alone", async ({ page }) => {
   await signIn(page);
   await page.goto(`/payroll/employees/${EMPLOYEE}`);

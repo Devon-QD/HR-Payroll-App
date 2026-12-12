@@ -78,8 +78,8 @@ export function TaxYearChecklistCard({
             {checklist.complete ? `Ready for ${taxYear}` : `Get ready for ${taxYear}`}
           </h2>
           <p className="text-xs text-muted-foreground">
-            {done} of 4 done. Until each is in place, January payroll carries the
-            previous year forward.
+            {done} of 4 done. Until new rates are added, January payroll uses the
+            previous year&apos;s. TD1s do not carry over.
           </p>
         </div>
         <div
