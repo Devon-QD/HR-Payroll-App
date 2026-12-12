@@ -200,6 +200,10 @@ export type ContractPaySegmentInput = {
     amount: number;
     frequency: string;
     isTaxable: boolean;
+    treatment?: Omit<
+      import("@/src/modules/payroll/lib/allowance-classification").AllowancePeriodInput,
+      "amount"
+    >;
   }>;
 };
 

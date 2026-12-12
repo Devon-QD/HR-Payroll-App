@@ -19,34 +19,66 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function AllowanceCategoriesPage() {
-  const categories = await getAllowanceCategoryList();
+export default async function AllowanceCategoriesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; tax?: string }>;
+}) {
+  const { q, tax } = await searchParams;
+  const query = (q ?? "").trim().toLowerCase();
+  const allCategories = await getAllowanceCategoryList();
+  const categories = allCategories.filter((category) => {
+    const matchesQuery =
+      query.length === 0 ||
+      category.name.toLowerCase().includes(query) ||
+      (category.code ?? "").toLowerCase().includes(query);
+    const matchesTax = !tax || tax === "ALL" || category.taxClassification === tax;
+    return matchesQuery && matchesTax;
+  });
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <SettingsSectionChrome
         title="Allowance Categories"
-        description="Manage the allowance categories available during employment contract entry."
+        description="Allowance types, tax classification and BIR dispensations. A name does not make an allowance exempt."
         actions={<CreateAllowanceCategoryButton />}
     >
       <HubMetricGrid columns={3}>
         <HubMetricTile
           label="Categories"
-          value={categories.length}
+          value={allCategories.length}
           icon={WalletCards}
         />
         <HubMetricTile
           label="Active"
-          value={categories.filter((category) => category.isActive).length}
+          value={allCategories.filter((category) => category.isActive).length}
           icon={WalletCards}
         />
         <HubMetricTile
           label="Taxable defaults"
           value={
-            categories.filter((category) => category.isTaxableDefault).length
+            allCategories.filter((category) => category.taxClassification === "TAXABLE").length
           }
           icon={WalletCards}
         />
       </HubMetricGrid>
+
+      <form className="flex flex-wrap items-end gap-3" method="get">
+        <div>
+          <label htmlFor="q" className="text-sm font-medium">Search</label>
+          <input id="q" name="q" defaultValue={q ?? ""} placeholder="Name or code" className="mt-2 flex h-9 rounded-lg border border-input bg-card px-3 text-sm" />
+        </div>
+        <div>
+          <label htmlFor="tax" className="text-sm font-medium">Classification</label>
+          <select id="tax" name="tax" defaultValue={tax ?? "ALL"} className="mt-2 flex h-9 rounded-lg border border-input bg-card px-3 text-sm">
+            <option value="ALL">All</option>
+            <option value="TAXABLE">Taxable</option>
+            <option value="NON_TAXABLE">Non-taxable</option>
+            <option value="PARTIALLY_TAXABLE">Partially taxable</option>
+          </select>
+        </div>
+        <button type="submit" className="h-9 rounded-lg border border-input px-3 text-sm">Filter</button>
+      </form>
 
       <p className="text-xs text-muted-foreground">
         Contract gratuity is based on base salary only. Allowances never enter
@@ -79,9 +111,19 @@ export default async function AllowanceCategoriesPage() {
                       <Badge variant="outline">{category.code}</Badge>
                     )}
 
+                    <Badge variant="outline">
+                      {category.taxClassification === "TAXABLE"
+                        ? "Taxable"
+                        : category.taxClassification === "PARTIALLY_TAXABLE"
+                          ? "Partially taxable"
+                          : "Non-taxable"}
+                    </Badge>
                     <Badge variant={activeStateBadgeVariant(category.isActive)}>
                       {category.isActive ? "Active" : "Inactive"}
                     </Badge>
+                    {category.effectiveTo && category.effectiveTo < today ? (
+                      <Badge variant="destructive">Dispensation expired</Badge>
+                    ) : null}
                   </div>
 
                   <p className="mt-2 text-xs text-muted-foreground">
@@ -97,9 +139,11 @@ export default async function AllowanceCategoriesPage() {
                 </div>
 
                 <div>
-                  <p className="text-xs text-muted-foreground">Taxable</p>
+                  <p className="text-xs text-muted-foreground">PAYE / NIS</p>
                   <p className="mt-1 text-sm font-medium">
-                    {category.isTaxableDefault ? "Yes" : "No"}
+                    {category.payeApplicable ? "PAYE" : "No PAYE"}
+                    {" · "}
+                    {category.nisApplicable ? "NIS" : "No NIS"}
                   </p>
                 </div>
               </Link>

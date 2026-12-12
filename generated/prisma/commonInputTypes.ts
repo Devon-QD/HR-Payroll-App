@@ -1160,6 +1160,91 @@ export type EnumContractApprovalStatusWithAggregatesFilter<$PrismaModel = never>
   _max?: Prisma.NestedEnumContractApprovalStatusFilter<$PrismaModel>
 }
 
+export type EnumAllowanceTaxClassificationFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTaxClassification | Prisma.EnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTaxClassification[] | Prisma.ListEnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTaxClassification[] | Prisma.ListEnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTaxClassificationFilter<$PrismaModel> | $Enums.AllowanceTaxClassification
+}
+
+export type EnumAllowanceAmountBasisFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceAmountBasis | Prisma.EnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceAmountBasis[] | Prisma.ListEnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceAmountBasis[] | Prisma.ListEnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceAmountBasisFilter<$PrismaModel> | $Enums.AllowanceAmountBasis
+}
+
+export type EnumAllowancePaymentPatternFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowancePaymentPattern | Prisma.EnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowancePaymentPattern[] | Prisma.ListEnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowancePaymentPattern[] | Prisma.ListEnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowancePaymentPatternFilter<$PrismaModel> | $Enums.AllowancePaymentPattern
+}
+
+export type EnumAllowanceTd1TreatmentFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTd1Treatment | Prisma.EnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTd1Treatment[] | Prisma.ListEnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTd1Treatment[] | Prisma.ListEnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTd1TreatmentFilter<$PrismaModel> | $Enums.AllowanceTd1Treatment
+}
+
+export type EnumAllowanceTd4CategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTd4Category | Prisma.EnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTd4Category[] | Prisma.ListEnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTd4Category[] | Prisma.ListEnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTd4CategoryFilter<$PrismaModel> | $Enums.AllowanceTd4Category
+}
+
+export type EnumAllowanceTaxClassificationWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTaxClassification | Prisma.EnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTaxClassification[] | Prisma.ListEnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTaxClassification[] | Prisma.ListEnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTaxClassificationWithAggregatesFilter<$PrismaModel> | $Enums.AllowanceTaxClassification
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAllowanceTaxClassificationFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAllowanceTaxClassificationFilter<$PrismaModel>
+}
+
+export type EnumAllowanceAmountBasisWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceAmountBasis | Prisma.EnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceAmountBasis[] | Prisma.ListEnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceAmountBasis[] | Prisma.ListEnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceAmountBasisWithAggregatesFilter<$PrismaModel> | $Enums.AllowanceAmountBasis
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAllowanceAmountBasisFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAllowanceAmountBasisFilter<$PrismaModel>
+}
+
+export type EnumAllowancePaymentPatternWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowancePaymentPattern | Prisma.EnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowancePaymentPattern[] | Prisma.ListEnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowancePaymentPattern[] | Prisma.ListEnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowancePaymentPatternWithAggregatesFilter<$PrismaModel> | $Enums.AllowancePaymentPattern
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAllowancePaymentPatternFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAllowancePaymentPatternFilter<$PrismaModel>
+}
+
+export type EnumAllowanceTd1TreatmentWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTd1Treatment | Prisma.EnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTd1Treatment[] | Prisma.ListEnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTd1Treatment[] | Prisma.ListEnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTd1TreatmentWithAggregatesFilter<$PrismaModel> | $Enums.AllowanceTd1Treatment
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAllowanceTd1TreatmentFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAllowanceTd1TreatmentFilter<$PrismaModel>
+}
+
+export type EnumAllowanceTd4CategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTd4Category | Prisma.EnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTd4Category[] | Prisma.ListEnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTd4Category[] | Prisma.ListEnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTd4CategoryWithAggregatesFilter<$PrismaModel> | $Enums.AllowanceTd4Category
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAllowanceTd4CategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAllowanceTd4CategoryFilter<$PrismaModel>
+}
+
 export type EnumAllowanceFrequencyFilter<$PrismaModel = never> = {
   equals?: $Enums.AllowanceFrequency | Prisma.EnumAllowanceFrequencyFieldRefInput<$PrismaModel>
   in?: $Enums.AllowanceFrequency[] | Prisma.ListEnumAllowanceFrequencyFieldRefInput<$PrismaModel>
@@ -4163,6 +4248,91 @@ export type NestedEnumContractApprovalStatusWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumContractApprovalStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumContractApprovalStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumAllowanceTaxClassificationFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTaxClassification | Prisma.EnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTaxClassification[] | Prisma.ListEnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTaxClassification[] | Prisma.ListEnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTaxClassificationFilter<$PrismaModel> | $Enums.AllowanceTaxClassification
+}
+
+export type NestedEnumAllowanceAmountBasisFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceAmountBasis | Prisma.EnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceAmountBasis[] | Prisma.ListEnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceAmountBasis[] | Prisma.ListEnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceAmountBasisFilter<$PrismaModel> | $Enums.AllowanceAmountBasis
+}
+
+export type NestedEnumAllowancePaymentPatternFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowancePaymentPattern | Prisma.EnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowancePaymentPattern[] | Prisma.ListEnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowancePaymentPattern[] | Prisma.ListEnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowancePaymentPatternFilter<$PrismaModel> | $Enums.AllowancePaymentPattern
+}
+
+export type NestedEnumAllowanceTd1TreatmentFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTd1Treatment | Prisma.EnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTd1Treatment[] | Prisma.ListEnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTd1Treatment[] | Prisma.ListEnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTd1TreatmentFilter<$PrismaModel> | $Enums.AllowanceTd1Treatment
+}
+
+export type NestedEnumAllowanceTd4CategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTd4Category | Prisma.EnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTd4Category[] | Prisma.ListEnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTd4Category[] | Prisma.ListEnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTd4CategoryFilter<$PrismaModel> | $Enums.AllowanceTd4Category
+}
+
+export type NestedEnumAllowanceTaxClassificationWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTaxClassification | Prisma.EnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTaxClassification[] | Prisma.ListEnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTaxClassification[] | Prisma.ListEnumAllowanceTaxClassificationFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTaxClassificationWithAggregatesFilter<$PrismaModel> | $Enums.AllowanceTaxClassification
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAllowanceTaxClassificationFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAllowanceTaxClassificationFilter<$PrismaModel>
+}
+
+export type NestedEnumAllowanceAmountBasisWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceAmountBasis | Prisma.EnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceAmountBasis[] | Prisma.ListEnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceAmountBasis[] | Prisma.ListEnumAllowanceAmountBasisFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceAmountBasisWithAggregatesFilter<$PrismaModel> | $Enums.AllowanceAmountBasis
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAllowanceAmountBasisFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAllowanceAmountBasisFilter<$PrismaModel>
+}
+
+export type NestedEnumAllowancePaymentPatternWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowancePaymentPattern | Prisma.EnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowancePaymentPattern[] | Prisma.ListEnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowancePaymentPattern[] | Prisma.ListEnumAllowancePaymentPatternFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowancePaymentPatternWithAggregatesFilter<$PrismaModel> | $Enums.AllowancePaymentPattern
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAllowancePaymentPatternFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAllowancePaymentPatternFilter<$PrismaModel>
+}
+
+export type NestedEnumAllowanceTd1TreatmentWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTd1Treatment | Prisma.EnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTd1Treatment[] | Prisma.ListEnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTd1Treatment[] | Prisma.ListEnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTd1TreatmentWithAggregatesFilter<$PrismaModel> | $Enums.AllowanceTd1Treatment
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAllowanceTd1TreatmentFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAllowanceTd1TreatmentFilter<$PrismaModel>
+}
+
+export type NestedEnumAllowanceTd4CategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AllowanceTd4Category | Prisma.EnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.AllowanceTd4Category[] | Prisma.ListEnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AllowanceTd4Category[] | Prisma.ListEnumAllowanceTd4CategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAllowanceTd4CategoryWithAggregatesFilter<$PrismaModel> | $Enums.AllowanceTd4Category
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAllowanceTd4CategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAllowanceTd4CategoryFilter<$PrismaModel>
 }
 
 export type NestedEnumAllowanceFrequencyFilter<$PrismaModel = never> = {

@@ -30,7 +30,7 @@ function newAllowance(): ContractAllowanceInput {
     customCategoryName: "",
     amount: "",
     frequency: "MONTHLY",
-    isTaxable: false,
+    isTaxable: true,
     includedInGratuity: false,
     notes: "",
   };
@@ -255,9 +255,10 @@ export function ContractAllowanceEditor({
                     Taxable allowance
                   </span>
                   <span className="mt-1 block text-xs text-muted-foreground">
-                    Off by default. Check only if this amount should enter
-                    PAYE / NIS / Health taxable pay. Gratuity uses base salary
-                    only and never includes allowances.
+                    New lines start taxable. The allowance category can apply
+                    an approved exemption, including a partial limit. PAYE and
+                    NIS are not assumed to be the same. Gratuity uses base
+                    salary only.
                   </span>
                 </span>
               </label>

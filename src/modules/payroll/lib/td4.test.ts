@@ -152,6 +152,36 @@ describe("TD4 sums", () => {
     expect(totals.healthWeeksHigher).toBe(4);
     expect(totals.healthWeeksLower).toBe(5);
     expect(totals.healthCents).toBe(5700);
+    expect(totals.travelDispensationCents).toBe(0);
+  });
+
+  it("reports a travelling dispensation only from an approved exempt travel line", () => {
+    const totals = sumTd4Payslips(
+      [
+        {
+          grossPay: 21500,
+          allowancesTotal: 5500,
+          paye: 2875,
+          nisEmployee: 0,
+          earnings: [
+            { label: "Base salary", amount: 16000 },
+            { label: "Housing allowance", amount: 2000 },
+            { label: "Travelling allowance", amount: 2500, approvedExempt: 1500 },
+            { label: "Phone allowance", amount: 1000, approvedExempt: 1000 },
+          ],
+          health: null,
+        },
+      ],
+      (label) => {
+        if (label.startsWith("Base")) return "remuneration";
+        if (label.startsWith("Housing")) return "otherAllowance";
+        if (label.startsWith("Travelling")) return "travelAllowance";
+        return "otherAllowance";
+      },
+    );
+    expect(totals.travelCents).toBe(250000);
+    expect(totals.travelDispensationCents).toBe(150000);
+    expect(totals.otherAllowanceCents).toBe(300000);
   });
 
   it("counts weeks employed as Mondays while employed, at most 52", () => {

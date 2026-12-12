@@ -20,8 +20,18 @@ export type AllowanceCategoryModel = runtime.Types.Result.DefaultSelection<Prism
 
 export type AggregateAllowanceCategory = {
   _count: AllowanceCategoryCountAggregateOutputType | null
+  _avg: AllowanceCategoryAvgAggregateOutputType | null
+  _sum: AllowanceCategorySumAggregateOutputType | null
   _min: AllowanceCategoryMinAggregateOutputType | null
   _max: AllowanceCategoryMaxAggregateOutputType | null
+}
+
+export type AllowanceCategoryAvgAggregateOutputType = {
+  approvedExemptLimitMonthly: runtime.Decimal | null
+}
+
+export type AllowanceCategorySumAggregateOutputType = {
+  approvedExemptLimitMonthly: runtime.Decimal | null
 }
 
 export type AllowanceCategoryMinAggregateOutputType = {
@@ -33,6 +43,21 @@ export type AllowanceCategoryMinAggregateOutputType = {
   isTaxableDefault: boolean | null
   includedInGratuityDefault: boolean | null
   isActive: boolean | null
+  taxClassification: $Enums.AllowanceTaxClassification | null
+  amountBasis: $Enums.AllowanceAmountBasis | null
+  paymentPattern: $Enums.AllowancePaymentPattern | null
+  payeApplicable: boolean | null
+  nisApplicable: boolean | null
+  healthApplicable: boolean | null
+  td1Treatment: $Enums.AllowanceTd1Treatment | null
+  td4Category: $Enums.AllowanceTd4Category | null
+  effectiveFrom: Date | null
+  effectiveTo: Date | null
+  approvedExemptLimitMonthly: runtime.Decimal | null
+  birApprovalReference: string | null
+  exemptionRequiresApproval: boolean | null
+  subjectToTravellingDispensationCeiling: boolean | null
+  supportingDocumentId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -46,6 +71,21 @@ export type AllowanceCategoryMaxAggregateOutputType = {
   isTaxableDefault: boolean | null
   includedInGratuityDefault: boolean | null
   isActive: boolean | null
+  taxClassification: $Enums.AllowanceTaxClassification | null
+  amountBasis: $Enums.AllowanceAmountBasis | null
+  paymentPattern: $Enums.AllowancePaymentPattern | null
+  payeApplicable: boolean | null
+  nisApplicable: boolean | null
+  healthApplicable: boolean | null
+  td1Treatment: $Enums.AllowanceTd1Treatment | null
+  td4Category: $Enums.AllowanceTd4Category | null
+  effectiveFrom: Date | null
+  effectiveTo: Date | null
+  approvedExemptLimitMonthly: runtime.Decimal | null
+  birApprovalReference: string | null
+  exemptionRequiresApproval: boolean | null
+  subjectToTravellingDispensationCeiling: boolean | null
+  supportingDocumentId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -59,11 +99,34 @@ export type AllowanceCategoryCountAggregateOutputType = {
   isTaxableDefault: number
   includedInGratuityDefault: number
   isActive: number
+  taxClassification: number
+  amountBasis: number
+  paymentPattern: number
+  payeApplicable: number
+  nisApplicable: number
+  healthApplicable: number
+  td1Treatment: number
+  td4Category: number
+  effectiveFrom: number
+  effectiveTo: number
+  approvedExemptLimitMonthly: number
+  birApprovalReference: number
+  exemptionRequiresApproval: number
+  subjectToTravellingDispensationCeiling: number
+  supportingDocumentId: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type AllowanceCategoryAvgAggregateInputType = {
+  approvedExemptLimitMonthly?: true
+}
+
+export type AllowanceCategorySumAggregateInputType = {
+  approvedExemptLimitMonthly?: true
+}
 
 export type AllowanceCategoryMinAggregateInputType = {
   id?: true
@@ -74,6 +137,21 @@ export type AllowanceCategoryMinAggregateInputType = {
   isTaxableDefault?: true
   includedInGratuityDefault?: true
   isActive?: true
+  taxClassification?: true
+  amountBasis?: true
+  paymentPattern?: true
+  payeApplicable?: true
+  nisApplicable?: true
+  healthApplicable?: true
+  td1Treatment?: true
+  td4Category?: true
+  effectiveFrom?: true
+  effectiveTo?: true
+  approvedExemptLimitMonthly?: true
+  birApprovalReference?: true
+  exemptionRequiresApproval?: true
+  subjectToTravellingDispensationCeiling?: true
+  supportingDocumentId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -87,6 +165,21 @@ export type AllowanceCategoryMaxAggregateInputType = {
   isTaxableDefault?: true
   includedInGratuityDefault?: true
   isActive?: true
+  taxClassification?: true
+  amountBasis?: true
+  paymentPattern?: true
+  payeApplicable?: true
+  nisApplicable?: true
+  healthApplicable?: true
+  td1Treatment?: true
+  td4Category?: true
+  effectiveFrom?: true
+  effectiveTo?: true
+  approvedExemptLimitMonthly?: true
+  birApprovalReference?: true
+  exemptionRequiresApproval?: true
+  subjectToTravellingDispensationCeiling?: true
+  supportingDocumentId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +193,21 @@ export type AllowanceCategoryCountAggregateInputType = {
   isTaxableDefault?: true
   includedInGratuityDefault?: true
   isActive?: true
+  taxClassification?: true
+  amountBasis?: true
+  paymentPattern?: true
+  payeApplicable?: true
+  nisApplicable?: true
+  healthApplicable?: true
+  td1Treatment?: true
+  td4Category?: true
+  effectiveFrom?: true
+  effectiveTo?: true
+  approvedExemptLimitMonthly?: true
+  birApprovalReference?: true
+  exemptionRequiresApproval?: true
+  subjectToTravellingDispensationCeiling?: true
+  supportingDocumentId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -143,6 +251,18 @@ export type AllowanceCategoryAggregateArgs<ExtArgs extends runtime.Types.Extensi
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: AllowanceCategoryAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: AllowanceCategorySumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: AllowanceCategoryMinAggregateInputType
@@ -173,6 +293,8 @@ export type AllowanceCategoryGroupByArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   _count?: AllowanceCategoryCountAggregateInputType | true
+  _avg?: AllowanceCategoryAvgAggregateInputType
+  _sum?: AllowanceCategorySumAggregateInputType
   _min?: AllowanceCategoryMinAggregateInputType
   _max?: AllowanceCategoryMaxAggregateInputType
 }
@@ -186,9 +308,26 @@ export type AllowanceCategoryGroupByOutputType = {
   isTaxableDefault: boolean
   includedInGratuityDefault: boolean
   isActive: boolean
+  taxClassification: $Enums.AllowanceTaxClassification
+  amountBasis: $Enums.AllowanceAmountBasis
+  paymentPattern: $Enums.AllowancePaymentPattern
+  payeApplicable: boolean
+  nisApplicable: boolean
+  healthApplicable: boolean
+  td1Treatment: $Enums.AllowanceTd1Treatment
+  td4Category: $Enums.AllowanceTd4Category
+  effectiveFrom: Date | null
+  effectiveTo: Date | null
+  approvedExemptLimitMonthly: runtime.Decimal | null
+  birApprovalReference: string | null
+  exemptionRequiresApproval: boolean
+  subjectToTravellingDispensationCeiling: boolean
+  supportingDocumentId: string | null
   createdAt: Date
   updatedAt: Date
   _count: AllowanceCategoryCountAggregateOutputType | null
+  _avg: AllowanceCategoryAvgAggregateOutputType | null
+  _sum: AllowanceCategorySumAggregateOutputType | null
   _min: AllowanceCategoryMinAggregateOutputType | null
   _max: AllowanceCategoryMaxAggregateOutputType | null
 }
@@ -220,10 +359,27 @@ export type AllowanceCategoryWhereInput = {
   isTaxableDefault?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
   includedInGratuityDefault?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
   isActive?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFilter<"AllowanceCategory"> | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFilter<"AllowanceCategory"> | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFilter<"AllowanceCategory"> | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  nisApplicable?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  healthApplicable?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFilter<"AllowanceCategory"> | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFilter<"AllowanceCategory"> | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.DateTimeNullableFilter<"AllowanceCategory"> | Date | string | null
+  effectiveTo?: Prisma.DateTimeNullableFilter<"AllowanceCategory"> | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.DecimalNullableFilter<"AllowanceCategory"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.StringNullableFilter<"AllowanceCategory"> | string | null
+  exemptionRequiresApproval?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  supportingDocumentId?: Prisma.StringNullableFilter<"AllowanceCategory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AllowanceCategory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AllowanceCategory"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  supportingDocument?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   contractAllowances?: Prisma.EmploymentContractAllowanceListRelationFilter
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionListRelationFilter
 }
 
 export type AllowanceCategoryOrderByWithRelationInput = {
@@ -235,10 +391,27 @@ export type AllowanceCategoryOrderByWithRelationInput = {
   isTaxableDefault?: Prisma.SortOrder
   includedInGratuityDefault?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  taxClassification?: Prisma.SortOrder
+  amountBasis?: Prisma.SortOrder
+  paymentPattern?: Prisma.SortOrder
+  payeApplicable?: Prisma.SortOrder
+  nisApplicable?: Prisma.SortOrder
+  healthApplicable?: Prisma.SortOrder
+  td1Treatment?: Prisma.SortOrder
+  td4Category?: Prisma.SortOrder
+  effectiveFrom?: Prisma.SortOrderInput | Prisma.SortOrder
+  effectiveTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedExemptLimitMonthly?: Prisma.SortOrderInput | Prisma.SortOrder
+  birApprovalReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  exemptionRequiresApproval?: Prisma.SortOrder
+  subjectToTravellingDispensationCeiling?: Prisma.SortOrder
+  supportingDocumentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  supportingDocument?: Prisma.StoredFileOrderByWithRelationInput
   contractAllowances?: Prisma.EmploymentContractAllowanceOrderByRelationAggregateInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionOrderByRelationAggregateInput
 }
 
 export type AllowanceCategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -255,10 +428,27 @@ export type AllowanceCategoryWhereUniqueInput = Prisma.AtLeast<{
   isTaxableDefault?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
   includedInGratuityDefault?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
   isActive?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFilter<"AllowanceCategory"> | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFilter<"AllowanceCategory"> | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFilter<"AllowanceCategory"> | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  nisApplicable?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  healthApplicable?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFilter<"AllowanceCategory"> | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFilter<"AllowanceCategory"> | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.DateTimeNullableFilter<"AllowanceCategory"> | Date | string | null
+  effectiveTo?: Prisma.DateTimeNullableFilter<"AllowanceCategory"> | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.DecimalNullableFilter<"AllowanceCategory"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.StringNullableFilter<"AllowanceCategory"> | string | null
+  exemptionRequiresApproval?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  supportingDocumentId?: Prisma.StringNullableFilter<"AllowanceCategory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AllowanceCategory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AllowanceCategory"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  supportingDocument?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   contractAllowances?: Prisma.EmploymentContractAllowanceListRelationFilter
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionListRelationFilter
 }, "id" | "organizationId_name" | "organizationId_code">
 
 export type AllowanceCategoryOrderByWithAggregationInput = {
@@ -270,11 +460,28 @@ export type AllowanceCategoryOrderByWithAggregationInput = {
   isTaxableDefault?: Prisma.SortOrder
   includedInGratuityDefault?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  taxClassification?: Prisma.SortOrder
+  amountBasis?: Prisma.SortOrder
+  paymentPattern?: Prisma.SortOrder
+  payeApplicable?: Prisma.SortOrder
+  nisApplicable?: Prisma.SortOrder
+  healthApplicable?: Prisma.SortOrder
+  td1Treatment?: Prisma.SortOrder
+  td4Category?: Prisma.SortOrder
+  effectiveFrom?: Prisma.SortOrderInput | Prisma.SortOrder
+  effectiveTo?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedExemptLimitMonthly?: Prisma.SortOrderInput | Prisma.SortOrder
+  birApprovalReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  exemptionRequiresApproval?: Prisma.SortOrder
+  subjectToTravellingDispensationCeiling?: Prisma.SortOrder
+  supportingDocumentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AllowanceCategoryCountOrderByAggregateInput
+  _avg?: Prisma.AllowanceCategoryAvgOrderByAggregateInput
   _max?: Prisma.AllowanceCategoryMaxOrderByAggregateInput
   _min?: Prisma.AllowanceCategoryMinOrderByAggregateInput
+  _sum?: Prisma.AllowanceCategorySumOrderByAggregateInput
 }
 
 export type AllowanceCategoryScalarWhereWithAggregatesInput = {
@@ -289,6 +496,21 @@ export type AllowanceCategoryScalarWhereWithAggregatesInput = {
   isTaxableDefault?: Prisma.BoolWithAggregatesFilter<"AllowanceCategory"> | boolean
   includedInGratuityDefault?: Prisma.BoolWithAggregatesFilter<"AllowanceCategory"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"AllowanceCategory"> | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationWithAggregatesFilter<"AllowanceCategory"> | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisWithAggregatesFilter<"AllowanceCategory"> | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternWithAggregatesFilter<"AllowanceCategory"> | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolWithAggregatesFilter<"AllowanceCategory"> | boolean
+  nisApplicable?: Prisma.BoolWithAggregatesFilter<"AllowanceCategory"> | boolean
+  healthApplicable?: Prisma.BoolWithAggregatesFilter<"AllowanceCategory"> | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentWithAggregatesFilter<"AllowanceCategory"> | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryWithAggregatesFilter<"AllowanceCategory"> | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.DateTimeNullableWithAggregatesFilter<"AllowanceCategory"> | Date | string | null
+  effectiveTo?: Prisma.DateTimeNullableWithAggregatesFilter<"AllowanceCategory"> | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.DecimalNullableWithAggregatesFilter<"AllowanceCategory"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.StringNullableWithAggregatesFilter<"AllowanceCategory"> | string | null
+  exemptionRequiresApproval?: Prisma.BoolWithAggregatesFilter<"AllowanceCategory"> | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolWithAggregatesFilter<"AllowanceCategory"> | boolean
+  supportingDocumentId?: Prisma.StringNullableWithAggregatesFilter<"AllowanceCategory"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AllowanceCategory"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AllowanceCategory"> | Date | string
 }
@@ -301,10 +523,26 @@ export type AllowanceCategoryCreateInput = {
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutAllowanceCategoriesInput
+  supportingDocument?: Prisma.StoredFileCreateNestedOneWithoutAllowanceCategoryDocumentsInput
   contractAllowances?: Prisma.EmploymentContractAllowanceCreateNestedManyWithoutCategoryInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionCreateNestedManyWithoutCategoryInput
 }
 
 export type AllowanceCategoryUncheckedCreateInput = {
@@ -316,9 +554,25 @@ export type AllowanceCategoryUncheckedCreateInput = {
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  supportingDocumentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   contractAllowances?: Prisma.EmploymentContractAllowanceUncheckedCreateNestedManyWithoutCategoryInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type AllowanceCategoryUpdateInput = {
@@ -329,10 +583,26 @@ export type AllowanceCategoryUpdateInput = {
   isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAllowanceCategoriesNestedInput
+  supportingDocument?: Prisma.StoredFileUpdateOneWithoutAllowanceCategoryDocumentsNestedInput
   contractAllowances?: Prisma.EmploymentContractAllowanceUpdateManyWithoutCategoryNestedInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUpdateManyWithoutCategoryNestedInput
 }
 
 export type AllowanceCategoryUncheckedUpdateInput = {
@@ -344,9 +614,25 @@ export type AllowanceCategoryUncheckedUpdateInput = {
   isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportingDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contractAllowances?: Prisma.EmploymentContractAllowanceUncheckedUpdateManyWithoutCategoryNestedInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type AllowanceCategoryCreateManyInput = {
@@ -358,6 +644,21 @@ export type AllowanceCategoryCreateManyInput = {
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  supportingDocumentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -370,6 +671,20 @@ export type AllowanceCategoryUpdateManyMutationInput = {
   isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -383,6 +698,21 @@ export type AllowanceCategoryUncheckedUpdateManyInput = {
   isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportingDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -416,8 +746,27 @@ export type AllowanceCategoryCountOrderByAggregateInput = {
   isTaxableDefault?: Prisma.SortOrder
   includedInGratuityDefault?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  taxClassification?: Prisma.SortOrder
+  amountBasis?: Prisma.SortOrder
+  paymentPattern?: Prisma.SortOrder
+  payeApplicable?: Prisma.SortOrder
+  nisApplicable?: Prisma.SortOrder
+  healthApplicable?: Prisma.SortOrder
+  td1Treatment?: Prisma.SortOrder
+  td4Category?: Prisma.SortOrder
+  effectiveFrom?: Prisma.SortOrder
+  effectiveTo?: Prisma.SortOrder
+  approvedExemptLimitMonthly?: Prisma.SortOrder
+  birApprovalReference?: Prisma.SortOrder
+  exemptionRequiresApproval?: Prisma.SortOrder
+  subjectToTravellingDispensationCeiling?: Prisma.SortOrder
+  supportingDocumentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type AllowanceCategoryAvgOrderByAggregateInput = {
+  approvedExemptLimitMonthly?: Prisma.SortOrder
 }
 
 export type AllowanceCategoryMaxOrderByAggregateInput = {
@@ -429,6 +778,21 @@ export type AllowanceCategoryMaxOrderByAggregateInput = {
   isTaxableDefault?: Prisma.SortOrder
   includedInGratuityDefault?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  taxClassification?: Prisma.SortOrder
+  amountBasis?: Prisma.SortOrder
+  paymentPattern?: Prisma.SortOrder
+  payeApplicable?: Prisma.SortOrder
+  nisApplicable?: Prisma.SortOrder
+  healthApplicable?: Prisma.SortOrder
+  td1Treatment?: Prisma.SortOrder
+  td4Category?: Prisma.SortOrder
+  effectiveFrom?: Prisma.SortOrder
+  effectiveTo?: Prisma.SortOrder
+  approvedExemptLimitMonthly?: Prisma.SortOrder
+  birApprovalReference?: Prisma.SortOrder
+  exemptionRequiresApproval?: Prisma.SortOrder
+  subjectToTravellingDispensationCeiling?: Prisma.SortOrder
+  supportingDocumentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -442,8 +806,27 @@ export type AllowanceCategoryMinOrderByAggregateInput = {
   isTaxableDefault?: Prisma.SortOrder
   includedInGratuityDefault?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  taxClassification?: Prisma.SortOrder
+  amountBasis?: Prisma.SortOrder
+  paymentPattern?: Prisma.SortOrder
+  payeApplicable?: Prisma.SortOrder
+  nisApplicable?: Prisma.SortOrder
+  healthApplicable?: Prisma.SortOrder
+  td1Treatment?: Prisma.SortOrder
+  td4Category?: Prisma.SortOrder
+  effectiveFrom?: Prisma.SortOrder
+  effectiveTo?: Prisma.SortOrder
+  approvedExemptLimitMonthly?: Prisma.SortOrder
+  birApprovalReference?: Prisma.SortOrder
+  exemptionRequiresApproval?: Prisma.SortOrder
+  subjectToTravellingDispensationCeiling?: Prisma.SortOrder
+  supportingDocumentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type AllowanceCategorySumOrderByAggregateInput = {
+  approvedExemptLimitMonthly?: Prisma.SortOrder
 }
 
 export type AllowanceCategoryScalarRelationFilter = {
@@ -493,6 +876,40 @@ export type AllowanceCategoryUncheckedUpdateManyWithoutOrganizationNestedInput =
   deleteMany?: Prisma.AllowanceCategoryScalarWhereInput | Prisma.AllowanceCategoryScalarWhereInput[]
 }
 
+export type EnumAllowanceTaxClassificationFieldUpdateOperationsInput = {
+  set?: $Enums.AllowanceTaxClassification
+}
+
+export type EnumAllowanceAmountBasisFieldUpdateOperationsInput = {
+  set?: $Enums.AllowanceAmountBasis
+}
+
+export type EnumAllowancePaymentPatternFieldUpdateOperationsInput = {
+  set?: $Enums.AllowancePaymentPattern
+}
+
+export type EnumAllowanceTd1TreatmentFieldUpdateOperationsInput = {
+  set?: $Enums.AllowanceTd1Treatment
+}
+
+export type EnumAllowanceTd4CategoryFieldUpdateOperationsInput = {
+  set?: $Enums.AllowanceTd4Category
+}
+
+export type AllowanceCategoryCreateNestedOneWithoutTaxRevisionsInput = {
+  create?: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutTaxRevisionsInput, Prisma.AllowanceCategoryUncheckedCreateWithoutTaxRevisionsInput>
+  connectOrCreate?: Prisma.AllowanceCategoryCreateOrConnectWithoutTaxRevisionsInput
+  connect?: Prisma.AllowanceCategoryWhereUniqueInput
+}
+
+export type AllowanceCategoryUpdateOneRequiredWithoutTaxRevisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutTaxRevisionsInput, Prisma.AllowanceCategoryUncheckedCreateWithoutTaxRevisionsInput>
+  connectOrCreate?: Prisma.AllowanceCategoryCreateOrConnectWithoutTaxRevisionsInput
+  upsert?: Prisma.AllowanceCategoryUpsertWithoutTaxRevisionsInput
+  connect?: Prisma.AllowanceCategoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AllowanceCategoryUpdateToOneWithWhereWithoutTaxRevisionsInput, Prisma.AllowanceCategoryUpdateWithoutTaxRevisionsInput>, Prisma.AllowanceCategoryUncheckedUpdateWithoutTaxRevisionsInput>
+}
+
 export type AllowanceCategoryCreateNestedOneWithoutContractAllowancesInput = {
   create?: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutContractAllowancesInput, Prisma.AllowanceCategoryUncheckedCreateWithoutContractAllowancesInput>
   connectOrCreate?: Prisma.AllowanceCategoryCreateOrConnectWithoutContractAllowancesInput
@@ -507,6 +924,48 @@ export type AllowanceCategoryUpdateOneRequiredWithoutContractAllowancesNestedInp
   update?: Prisma.XOR<Prisma.XOR<Prisma.AllowanceCategoryUpdateToOneWithWhereWithoutContractAllowancesInput, Prisma.AllowanceCategoryUpdateWithoutContractAllowancesInput>, Prisma.AllowanceCategoryUncheckedUpdateWithoutContractAllowancesInput>
 }
 
+export type AllowanceCategoryCreateNestedManyWithoutSupportingDocumentInput = {
+  create?: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutSupportingDocumentInput, Prisma.AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput> | Prisma.AllowanceCategoryCreateWithoutSupportingDocumentInput[] | Prisma.AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput[]
+  connectOrCreate?: Prisma.AllowanceCategoryCreateOrConnectWithoutSupportingDocumentInput | Prisma.AllowanceCategoryCreateOrConnectWithoutSupportingDocumentInput[]
+  createMany?: Prisma.AllowanceCategoryCreateManySupportingDocumentInputEnvelope
+  connect?: Prisma.AllowanceCategoryWhereUniqueInput | Prisma.AllowanceCategoryWhereUniqueInput[]
+}
+
+export type AllowanceCategoryUncheckedCreateNestedManyWithoutSupportingDocumentInput = {
+  create?: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutSupportingDocumentInput, Prisma.AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput> | Prisma.AllowanceCategoryCreateWithoutSupportingDocumentInput[] | Prisma.AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput[]
+  connectOrCreate?: Prisma.AllowanceCategoryCreateOrConnectWithoutSupportingDocumentInput | Prisma.AllowanceCategoryCreateOrConnectWithoutSupportingDocumentInput[]
+  createMany?: Prisma.AllowanceCategoryCreateManySupportingDocumentInputEnvelope
+  connect?: Prisma.AllowanceCategoryWhereUniqueInput | Prisma.AllowanceCategoryWhereUniqueInput[]
+}
+
+export type AllowanceCategoryUpdateManyWithoutSupportingDocumentNestedInput = {
+  create?: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutSupportingDocumentInput, Prisma.AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput> | Prisma.AllowanceCategoryCreateWithoutSupportingDocumentInput[] | Prisma.AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput[]
+  connectOrCreate?: Prisma.AllowanceCategoryCreateOrConnectWithoutSupportingDocumentInput | Prisma.AllowanceCategoryCreateOrConnectWithoutSupportingDocumentInput[]
+  upsert?: Prisma.AllowanceCategoryUpsertWithWhereUniqueWithoutSupportingDocumentInput | Prisma.AllowanceCategoryUpsertWithWhereUniqueWithoutSupportingDocumentInput[]
+  createMany?: Prisma.AllowanceCategoryCreateManySupportingDocumentInputEnvelope
+  set?: Prisma.AllowanceCategoryWhereUniqueInput | Prisma.AllowanceCategoryWhereUniqueInput[]
+  disconnect?: Prisma.AllowanceCategoryWhereUniqueInput | Prisma.AllowanceCategoryWhereUniqueInput[]
+  delete?: Prisma.AllowanceCategoryWhereUniqueInput | Prisma.AllowanceCategoryWhereUniqueInput[]
+  connect?: Prisma.AllowanceCategoryWhereUniqueInput | Prisma.AllowanceCategoryWhereUniqueInput[]
+  update?: Prisma.AllowanceCategoryUpdateWithWhereUniqueWithoutSupportingDocumentInput | Prisma.AllowanceCategoryUpdateWithWhereUniqueWithoutSupportingDocumentInput[]
+  updateMany?: Prisma.AllowanceCategoryUpdateManyWithWhereWithoutSupportingDocumentInput | Prisma.AllowanceCategoryUpdateManyWithWhereWithoutSupportingDocumentInput[]
+  deleteMany?: Prisma.AllowanceCategoryScalarWhereInput | Prisma.AllowanceCategoryScalarWhereInput[]
+}
+
+export type AllowanceCategoryUncheckedUpdateManyWithoutSupportingDocumentNestedInput = {
+  create?: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutSupportingDocumentInput, Prisma.AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput> | Prisma.AllowanceCategoryCreateWithoutSupportingDocumentInput[] | Prisma.AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput[]
+  connectOrCreate?: Prisma.AllowanceCategoryCreateOrConnectWithoutSupportingDocumentInput | Prisma.AllowanceCategoryCreateOrConnectWithoutSupportingDocumentInput[]
+  upsert?: Prisma.AllowanceCategoryUpsertWithWhereUniqueWithoutSupportingDocumentInput | Prisma.AllowanceCategoryUpsertWithWhereUniqueWithoutSupportingDocumentInput[]
+  createMany?: Prisma.AllowanceCategoryCreateManySupportingDocumentInputEnvelope
+  set?: Prisma.AllowanceCategoryWhereUniqueInput | Prisma.AllowanceCategoryWhereUniqueInput[]
+  disconnect?: Prisma.AllowanceCategoryWhereUniqueInput | Prisma.AllowanceCategoryWhereUniqueInput[]
+  delete?: Prisma.AllowanceCategoryWhereUniqueInput | Prisma.AllowanceCategoryWhereUniqueInput[]
+  connect?: Prisma.AllowanceCategoryWhereUniqueInput | Prisma.AllowanceCategoryWhereUniqueInput[]
+  update?: Prisma.AllowanceCategoryUpdateWithWhereUniqueWithoutSupportingDocumentInput | Prisma.AllowanceCategoryUpdateWithWhereUniqueWithoutSupportingDocumentInput[]
+  updateMany?: Prisma.AllowanceCategoryUpdateManyWithWhereWithoutSupportingDocumentInput | Prisma.AllowanceCategoryUpdateManyWithWhereWithoutSupportingDocumentInput[]
+  deleteMany?: Prisma.AllowanceCategoryScalarWhereInput | Prisma.AllowanceCategoryScalarWhereInput[]
+}
+
 export type AllowanceCategoryCreateWithoutOrganizationInput = {
   id?: string
   code?: string | null
@@ -515,9 +974,25 @@ export type AllowanceCategoryCreateWithoutOrganizationInput = {
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  supportingDocument?: Prisma.StoredFileCreateNestedOneWithoutAllowanceCategoryDocumentsInput
   contractAllowances?: Prisma.EmploymentContractAllowanceCreateNestedManyWithoutCategoryInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionCreateNestedManyWithoutCategoryInput
 }
 
 export type AllowanceCategoryUncheckedCreateWithoutOrganizationInput = {
@@ -528,9 +1003,25 @@ export type AllowanceCategoryUncheckedCreateWithoutOrganizationInput = {
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  supportingDocumentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   contractAllowances?: Prisma.EmploymentContractAllowanceUncheckedCreateNestedManyWithoutCategoryInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type AllowanceCategoryCreateOrConnectWithoutOrganizationInput = {
@@ -571,8 +1062,155 @@ export type AllowanceCategoryScalarWhereInput = {
   isTaxableDefault?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
   includedInGratuityDefault?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
   isActive?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFilter<"AllowanceCategory"> | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFilter<"AllowanceCategory"> | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFilter<"AllowanceCategory"> | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  nisApplicable?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  healthApplicable?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFilter<"AllowanceCategory"> | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFilter<"AllowanceCategory"> | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.DateTimeNullableFilter<"AllowanceCategory"> | Date | string | null
+  effectiveTo?: Prisma.DateTimeNullableFilter<"AllowanceCategory"> | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.DecimalNullableFilter<"AllowanceCategory"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.StringNullableFilter<"AllowanceCategory"> | string | null
+  exemptionRequiresApproval?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFilter<"AllowanceCategory"> | boolean
+  supportingDocumentId?: Prisma.StringNullableFilter<"AllowanceCategory"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AllowanceCategory"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AllowanceCategory"> | Date | string
+}
+
+export type AllowanceCategoryCreateWithoutTaxRevisionsInput = {
+  id?: string
+  code?: string | null
+  name: string
+  description?: string | null
+  isTaxableDefault?: boolean
+  includedInGratuityDefault?: boolean
+  isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAllowanceCategoriesInput
+  supportingDocument?: Prisma.StoredFileCreateNestedOneWithoutAllowanceCategoryDocumentsInput
+  contractAllowances?: Prisma.EmploymentContractAllowanceCreateNestedManyWithoutCategoryInput
+}
+
+export type AllowanceCategoryUncheckedCreateWithoutTaxRevisionsInput = {
+  id?: string
+  organizationId: string
+  code?: string | null
+  name: string
+  description?: string | null
+  isTaxableDefault?: boolean
+  includedInGratuityDefault?: boolean
+  isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  supportingDocumentId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contractAllowances?: Prisma.EmploymentContractAllowanceUncheckedCreateNestedManyWithoutCategoryInput
+}
+
+export type AllowanceCategoryCreateOrConnectWithoutTaxRevisionsInput = {
+  where: Prisma.AllowanceCategoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutTaxRevisionsInput, Prisma.AllowanceCategoryUncheckedCreateWithoutTaxRevisionsInput>
+}
+
+export type AllowanceCategoryUpsertWithoutTaxRevisionsInput = {
+  update: Prisma.XOR<Prisma.AllowanceCategoryUpdateWithoutTaxRevisionsInput, Prisma.AllowanceCategoryUncheckedUpdateWithoutTaxRevisionsInput>
+  create: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutTaxRevisionsInput, Prisma.AllowanceCategoryUncheckedCreateWithoutTaxRevisionsInput>
+  where?: Prisma.AllowanceCategoryWhereInput
+}
+
+export type AllowanceCategoryUpdateToOneWithWhereWithoutTaxRevisionsInput = {
+  where?: Prisma.AllowanceCategoryWhereInput
+  data: Prisma.XOR<Prisma.AllowanceCategoryUpdateWithoutTaxRevisionsInput, Prisma.AllowanceCategoryUncheckedUpdateWithoutTaxRevisionsInput>
+}
+
+export type AllowanceCategoryUpdateWithoutTaxRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAllowanceCategoriesNestedInput
+  supportingDocument?: Prisma.StoredFileUpdateOneWithoutAllowanceCategoryDocumentsNestedInput
+  contractAllowances?: Prisma.EmploymentContractAllowanceUpdateManyWithoutCategoryNestedInput
+}
+
+export type AllowanceCategoryUncheckedUpdateWithoutTaxRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportingDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contractAllowances?: Prisma.EmploymentContractAllowanceUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type AllowanceCategoryCreateWithoutContractAllowancesInput = {
@@ -583,9 +1221,25 @@ export type AllowanceCategoryCreateWithoutContractAllowancesInput = {
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutAllowanceCategoriesInput
+  supportingDocument?: Prisma.StoredFileCreateNestedOneWithoutAllowanceCategoryDocumentsInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionCreateNestedManyWithoutCategoryInput
 }
 
 export type AllowanceCategoryUncheckedCreateWithoutContractAllowancesInput = {
@@ -597,8 +1251,24 @@ export type AllowanceCategoryUncheckedCreateWithoutContractAllowancesInput = {
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  supportingDocumentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type AllowanceCategoryCreateOrConnectWithoutContractAllowancesInput = {
@@ -625,9 +1295,25 @@ export type AllowanceCategoryUpdateWithoutContractAllowancesInput = {
   isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutAllowanceCategoriesNestedInput
+  supportingDocument?: Prisma.StoredFileUpdateOneWithoutAllowanceCategoryDocumentsNestedInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUpdateManyWithoutCategoryNestedInput
 }
 
 export type AllowanceCategoryUncheckedUpdateWithoutContractAllowancesInput = {
@@ -639,8 +1325,108 @@ export type AllowanceCategoryUncheckedUpdateWithoutContractAllowancesInput = {
   isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportingDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
+export type AllowanceCategoryCreateWithoutSupportingDocumentInput = {
+  id?: string
+  code?: string | null
+  name: string
+  description?: string | null
+  isTaxableDefault?: boolean
+  includedInGratuityDefault?: boolean
+  isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutAllowanceCategoriesInput
+  contractAllowances?: Prisma.EmploymentContractAllowanceCreateNestedManyWithoutCategoryInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionCreateNestedManyWithoutCategoryInput
+}
+
+export type AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput = {
+  id?: string
+  organizationId: string
+  code?: string | null
+  name: string
+  description?: string | null
+  isTaxableDefault?: boolean
+  includedInGratuityDefault?: boolean
+  isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  contractAllowances?: Prisma.EmploymentContractAllowanceUncheckedCreateNestedManyWithoutCategoryInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedCreateNestedManyWithoutCategoryInput
+}
+
+export type AllowanceCategoryCreateOrConnectWithoutSupportingDocumentInput = {
+  where: Prisma.AllowanceCategoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutSupportingDocumentInput, Prisma.AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput>
+}
+
+export type AllowanceCategoryCreateManySupportingDocumentInputEnvelope = {
+  data: Prisma.AllowanceCategoryCreateManySupportingDocumentInput | Prisma.AllowanceCategoryCreateManySupportingDocumentInput[]
+  skipDuplicates?: boolean
+}
+
+export type AllowanceCategoryUpsertWithWhereUniqueWithoutSupportingDocumentInput = {
+  where: Prisma.AllowanceCategoryWhereUniqueInput
+  update: Prisma.XOR<Prisma.AllowanceCategoryUpdateWithoutSupportingDocumentInput, Prisma.AllowanceCategoryUncheckedUpdateWithoutSupportingDocumentInput>
+  create: Prisma.XOR<Prisma.AllowanceCategoryCreateWithoutSupportingDocumentInput, Prisma.AllowanceCategoryUncheckedCreateWithoutSupportingDocumentInput>
+}
+
+export type AllowanceCategoryUpdateWithWhereUniqueWithoutSupportingDocumentInput = {
+  where: Prisma.AllowanceCategoryWhereUniqueInput
+  data: Prisma.XOR<Prisma.AllowanceCategoryUpdateWithoutSupportingDocumentInput, Prisma.AllowanceCategoryUncheckedUpdateWithoutSupportingDocumentInput>
+}
+
+export type AllowanceCategoryUpdateManyWithWhereWithoutSupportingDocumentInput = {
+  where: Prisma.AllowanceCategoryScalarWhereInput
+  data: Prisma.XOR<Prisma.AllowanceCategoryUpdateManyMutationInput, Prisma.AllowanceCategoryUncheckedUpdateManyWithoutSupportingDocumentInput>
 }
 
 export type AllowanceCategoryCreateManyOrganizationInput = {
@@ -651,6 +1437,21 @@ export type AllowanceCategoryCreateManyOrganizationInput = {
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  supportingDocumentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -663,9 +1464,25 @@ export type AllowanceCategoryUpdateWithoutOrganizationInput = {
   isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supportingDocument?: Prisma.StoredFileUpdateOneWithoutAllowanceCategoryDocumentsNestedInput
   contractAllowances?: Prisma.EmploymentContractAllowanceUpdateManyWithoutCategoryNestedInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUpdateManyWithoutCategoryNestedInput
 }
 
 export type AllowanceCategoryUncheckedUpdateWithoutOrganizationInput = {
@@ -676,9 +1493,25 @@ export type AllowanceCategoryUncheckedUpdateWithoutOrganizationInput = {
   isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportingDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contractAllowances?: Prisma.EmploymentContractAllowanceUncheckedUpdateManyWithoutCategoryNestedInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type AllowanceCategoryUncheckedUpdateManyWithoutOrganizationInput = {
@@ -689,6 +1522,133 @@ export type AllowanceCategoryUncheckedUpdateManyWithoutOrganizationInput = {
   isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportingDocumentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AllowanceCategoryCreateManySupportingDocumentInput = {
+  id?: string
+  organizationId: string
+  code?: string | null
+  name: string
+  description?: string | null
+  isTaxableDefault?: boolean
+  includedInGratuityDefault?: boolean
+  isActive?: boolean
+  taxClassification?: $Enums.AllowanceTaxClassification
+  amountBasis?: $Enums.AllowanceAmountBasis
+  paymentPattern?: $Enums.AllowancePaymentPattern
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: $Enums.AllowanceTd1Treatment
+  td4Category?: $Enums.AllowanceTd4Category
+  effectiveFrom?: Date | string | null
+  effectiveTo?: Date | string | null
+  approvedExemptLimitMonthly?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: string | null
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AllowanceCategoryUpdateWithoutSupportingDocumentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutAllowanceCategoriesNestedInput
+  contractAllowances?: Prisma.EmploymentContractAllowanceUpdateManyWithoutCategoryNestedInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUpdateManyWithoutCategoryNestedInput
+}
+
+export type AllowanceCategoryUncheckedUpdateWithoutSupportingDocumentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contractAllowances?: Prisma.EmploymentContractAllowanceUncheckedUpdateManyWithoutCategoryNestedInput
+  taxRevisions?: Prisma.AllowanceCategoryTaxRevisionUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
+export type AllowanceCategoryUncheckedUpdateManyWithoutSupportingDocumentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isTaxableDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  includedInGratuityDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  taxClassification?: Prisma.EnumAllowanceTaxClassificationFieldUpdateOperationsInput | $Enums.AllowanceTaxClassification
+  amountBasis?: Prisma.EnumAllowanceAmountBasisFieldUpdateOperationsInput | $Enums.AllowanceAmountBasis
+  paymentPattern?: Prisma.EnumAllowancePaymentPatternFieldUpdateOperationsInput | $Enums.AllowancePaymentPattern
+  payeApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  nisApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  healthApplicable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  td1Treatment?: Prisma.EnumAllowanceTd1TreatmentFieldUpdateOperationsInput | $Enums.AllowanceTd1Treatment
+  td4Category?: Prisma.EnumAllowanceTd4CategoryFieldUpdateOperationsInput | $Enums.AllowanceTd4Category
+  effectiveFrom?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  effectiveTo?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedExemptLimitMonthly?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  birApprovalReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exemptionRequiresApproval?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  subjectToTravellingDispensationCeiling?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -700,10 +1660,12 @@ export type AllowanceCategoryUncheckedUpdateManyWithoutOrganizationInput = {
 
 export type AllowanceCategoryCountOutputType = {
   contractAllowances: number
+  taxRevisions: number
 }
 
 export type AllowanceCategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   contractAllowances?: boolean | AllowanceCategoryCountOutputTypeCountContractAllowancesArgs
+  taxRevisions?: boolean | AllowanceCategoryCountOutputTypeCountTaxRevisionsArgs
 }
 
 /**
@@ -723,6 +1685,13 @@ export type AllowanceCategoryCountOutputTypeCountContractAllowancesArgs<ExtArgs 
   where?: Prisma.EmploymentContractAllowanceWhereInput
 }
 
+/**
+ * AllowanceCategoryCountOutputType without action
+ */
+export type AllowanceCategoryCountOutputTypeCountTaxRevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AllowanceCategoryTaxRevisionWhereInput
+}
+
 
 export type AllowanceCategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -733,10 +1702,27 @@ export type AllowanceCategorySelect<ExtArgs extends runtime.Types.Extensions.Int
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: boolean
+  amountBasis?: boolean
+  paymentPattern?: boolean
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: boolean
+  td4Category?: boolean
+  effectiveFrom?: boolean
+  effectiveTo?: boolean
+  approvedExemptLimitMonthly?: boolean
+  birApprovalReference?: boolean
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  supportingDocumentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supportingDocument?: boolean | Prisma.AllowanceCategory$supportingDocumentArgs<ExtArgs>
   contractAllowances?: boolean | Prisma.AllowanceCategory$contractAllowancesArgs<ExtArgs>
+  taxRevisions?: boolean | Prisma.AllowanceCategory$taxRevisionsArgs<ExtArgs>
   _count?: boolean | Prisma.AllowanceCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["allowanceCategory"]>
 
@@ -749,9 +1735,25 @@ export type AllowanceCategorySelectCreateManyAndReturn<ExtArgs extends runtime.T
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: boolean
+  amountBasis?: boolean
+  paymentPattern?: boolean
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: boolean
+  td4Category?: boolean
+  effectiveFrom?: boolean
+  effectiveTo?: boolean
+  approvedExemptLimitMonthly?: boolean
+  birApprovalReference?: boolean
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  supportingDocumentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supportingDocument?: boolean | Prisma.AllowanceCategory$supportingDocumentArgs<ExtArgs>
 }, ExtArgs["result"]["allowanceCategory"]>
 
 export type AllowanceCategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -763,9 +1765,25 @@ export type AllowanceCategorySelectUpdateManyAndReturn<ExtArgs extends runtime.T
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: boolean
+  amountBasis?: boolean
+  paymentPattern?: boolean
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: boolean
+  td4Category?: boolean
+  effectiveFrom?: boolean
+  effectiveTo?: boolean
+  approvedExemptLimitMonthly?: boolean
+  birApprovalReference?: boolean
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  supportingDocumentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supportingDocument?: boolean | Prisma.AllowanceCategory$supportingDocumentArgs<ExtArgs>
 }, ExtArgs["result"]["allowanceCategory"]>
 
 export type AllowanceCategorySelectScalar = {
@@ -777,28 +1795,49 @@ export type AllowanceCategorySelectScalar = {
   isTaxableDefault?: boolean
   includedInGratuityDefault?: boolean
   isActive?: boolean
+  taxClassification?: boolean
+  amountBasis?: boolean
+  paymentPattern?: boolean
+  payeApplicable?: boolean
+  nisApplicable?: boolean
+  healthApplicable?: boolean
+  td1Treatment?: boolean
+  td4Category?: boolean
+  effectiveFrom?: boolean
+  effectiveTo?: boolean
+  approvedExemptLimitMonthly?: boolean
+  birApprovalReference?: boolean
+  exemptionRequiresApproval?: boolean
+  subjectToTravellingDispensationCeiling?: boolean
+  supportingDocumentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AllowanceCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "isTaxableDefault" | "includedInGratuityDefault" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["allowanceCategory"]>
+export type AllowanceCategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "isTaxableDefault" | "includedInGratuityDefault" | "isActive" | "taxClassification" | "amountBasis" | "paymentPattern" | "payeApplicable" | "nisApplicable" | "healthApplicable" | "td1Treatment" | "td4Category" | "effectiveFrom" | "effectiveTo" | "approvedExemptLimitMonthly" | "birApprovalReference" | "exemptionRequiresApproval" | "subjectToTravellingDispensationCeiling" | "supportingDocumentId" | "createdAt" | "updatedAt", ExtArgs["result"]["allowanceCategory"]>
 export type AllowanceCategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supportingDocument?: boolean | Prisma.AllowanceCategory$supportingDocumentArgs<ExtArgs>
   contractAllowances?: boolean | Prisma.AllowanceCategory$contractAllowancesArgs<ExtArgs>
+  taxRevisions?: boolean | Prisma.AllowanceCategory$taxRevisionsArgs<ExtArgs>
   _count?: boolean | Prisma.AllowanceCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AllowanceCategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supportingDocument?: boolean | Prisma.AllowanceCategory$supportingDocumentArgs<ExtArgs>
 }
 export type AllowanceCategoryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supportingDocument?: boolean | Prisma.AllowanceCategory$supportingDocumentArgs<ExtArgs>
 }
 
 export type $AllowanceCategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AllowanceCategory"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    supportingDocument: Prisma.$StoredFilePayload<ExtArgs> | null
     contractAllowances: Prisma.$EmploymentContractAllowancePayload<ExtArgs>[]
+    taxRevisions: Prisma.$AllowanceCategoryTaxRevisionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -806,9 +1845,42 @@ export type $AllowanceCategoryPayload<ExtArgs extends runtime.Types.Extensions.I
     code: string | null
     name: string
     description: string | null
+    /**
+     * Legacy contract default. Kept in step with taxClassification.
+     */
     isTaxableDefault: boolean
     includedInGratuityDefault: boolean
     isActive: boolean
+    taxClassification: $Enums.AllowanceTaxClassification
+    amountBasis: $Enums.AllowanceAmountBasis
+    paymentPattern: $Enums.AllowancePaymentPattern
+    /**
+     * PAYE on a fully taxable allowance. An approved exempt portion is excluded even when this is true; any excess stays in PAYE.
+     */
+    payeApplicable: boolean
+    /**
+     * Independent of PAYE. A PAYE exemption does not remove NIS.
+     */
+    nisApplicable: boolean
+    healthApplicable: boolean
+    td1Treatment: $Enums.AllowanceTd1Treatment
+    td4Category: $Enums.AllowanceTd4Category
+    effectiveFrom: Date | null
+    effectiveTo: Date | null
+    /**
+     * Monthly amount that may be left out of PAYE when the approval is in force.
+     */
+    approvedExemptLimitMonthly: runtime.Decimal | null
+    birApprovalReference: string | null
+    /**
+     * When true, non-taxable and partial treatment needs a BIR reference and an effective date. Existing rows stay false so posted treatment is unchanged.
+     */
+    exemptionRequiresApproval: boolean
+    /**
+     * Inland Revenue travelling dispensation ceiling ($1,500 per month) applies to the exempt portion.
+     */
+    subjectToTravellingDispensationCeiling: boolean
+    supportingDocumentId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["allowanceCategory"]>
@@ -1206,7 +2278,9 @@ readonly fields: AllowanceCategoryFieldRefs;
 export interface Prisma__AllowanceCategoryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  supportingDocument<T extends Prisma.AllowanceCategory$supportingDocumentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AllowanceCategory$supportingDocumentArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   contractAllowances<T extends Prisma.AllowanceCategory$contractAllowancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AllowanceCategory$contractAllowancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentContractAllowancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  taxRevisions<T extends Prisma.AllowanceCategory$taxRevisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AllowanceCategory$taxRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AllowanceCategoryTaxRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1244,6 +2318,21 @@ export interface AllowanceCategoryFieldRefs {
   readonly isTaxableDefault: Prisma.FieldRef<"AllowanceCategory", 'Boolean'>
   readonly includedInGratuityDefault: Prisma.FieldRef<"AllowanceCategory", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"AllowanceCategory", 'Boolean'>
+  readonly taxClassification: Prisma.FieldRef<"AllowanceCategory", 'AllowanceTaxClassification'>
+  readonly amountBasis: Prisma.FieldRef<"AllowanceCategory", 'AllowanceAmountBasis'>
+  readonly paymentPattern: Prisma.FieldRef<"AllowanceCategory", 'AllowancePaymentPattern'>
+  readonly payeApplicable: Prisma.FieldRef<"AllowanceCategory", 'Boolean'>
+  readonly nisApplicable: Prisma.FieldRef<"AllowanceCategory", 'Boolean'>
+  readonly healthApplicable: Prisma.FieldRef<"AllowanceCategory", 'Boolean'>
+  readonly td1Treatment: Prisma.FieldRef<"AllowanceCategory", 'AllowanceTd1Treatment'>
+  readonly td4Category: Prisma.FieldRef<"AllowanceCategory", 'AllowanceTd4Category'>
+  readonly effectiveFrom: Prisma.FieldRef<"AllowanceCategory", 'DateTime'>
+  readonly effectiveTo: Prisma.FieldRef<"AllowanceCategory", 'DateTime'>
+  readonly approvedExemptLimitMonthly: Prisma.FieldRef<"AllowanceCategory", 'Decimal'>
+  readonly birApprovalReference: Prisma.FieldRef<"AllowanceCategory", 'String'>
+  readonly exemptionRequiresApproval: Prisma.FieldRef<"AllowanceCategory", 'Boolean'>
+  readonly subjectToTravellingDispensationCeiling: Prisma.FieldRef<"AllowanceCategory", 'Boolean'>
+  readonly supportingDocumentId: Prisma.FieldRef<"AllowanceCategory", 'String'>
   readonly createdAt: Prisma.FieldRef<"AllowanceCategory", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AllowanceCategory", 'DateTime'>
 }
@@ -1647,6 +2736,25 @@ export type AllowanceCategoryDeleteManyArgs<ExtArgs extends runtime.Types.Extens
 }
 
 /**
+ * AllowanceCategory.supportingDocument
+ */
+export type AllowanceCategory$supportingDocumentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
+}
+
+/**
  * AllowanceCategory.contractAllowances
  */
 export type AllowanceCategory$contractAllowancesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1668,6 +2776,30 @@ export type AllowanceCategory$contractAllowancesArgs<ExtArgs extends runtime.Typ
   take?: number
   skip?: number
   distinct?: Prisma.EmploymentContractAllowanceScalarFieldEnum | Prisma.EmploymentContractAllowanceScalarFieldEnum[]
+}
+
+/**
+ * AllowanceCategory.taxRevisions
+ */
+export type AllowanceCategory$taxRevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AllowanceCategoryTaxRevision
+   */
+  select?: Prisma.AllowanceCategoryTaxRevisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AllowanceCategoryTaxRevision
+   */
+  omit?: Prisma.AllowanceCategoryTaxRevisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AllowanceCategoryTaxRevisionInclude<ExtArgs> | null
+  where?: Prisma.AllowanceCategoryTaxRevisionWhereInput
+  orderBy?: Prisma.AllowanceCategoryTaxRevisionOrderByWithRelationInput | Prisma.AllowanceCategoryTaxRevisionOrderByWithRelationInput[]
+  cursor?: Prisma.AllowanceCategoryTaxRevisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AllowanceCategoryTaxRevisionScalarFieldEnum | Prisma.AllowanceCategoryTaxRevisionScalarFieldEnum[]
 }
 
 /**

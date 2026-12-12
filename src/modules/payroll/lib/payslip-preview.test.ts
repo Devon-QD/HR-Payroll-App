@@ -1198,3 +1198,91 @@ describe("payslip header facts", () => {
     ).toBe("Class XVI");
   });
 });
+
+describe("allowance treatment on a payslip", () => {
+  it("pays the approved travelling allowance without adding it to PAYE", () => {
+    const asOf = "2026-07-31";
+    const taxable = {
+      classification: "TAXABLE" as const,
+      payeApplicable: true,
+      nisApplicable: true,
+      healthApplicable: true,
+      earningKind: "EMOLUMENT" as const,
+      approvedExemptLimit: null,
+      approvalReference: null,
+      approvalEffectiveOn: null,
+      approvalExpiresOn: null,
+      exemptionRequiresApproval: false,
+      subjectToTravellingDispensationCeiling: false,
+      asOf,
+      td4Category: "OTHER_ALLOWANCE" as const,
+    };
+    const preview = assemblePayslipPreview({
+      employee: {
+        id: "emp-1",
+        employeeNumber: "E-100",
+        displayName: "Alex Example",
+        dateOfBirth: "1990-01-15",
+      },
+      currency: "TTD",
+      payFrequency: "MONTHLY",
+      paymentMethod: "BANK_TRANSFER",
+      asOf: new Date("2026-07-16T12:00:00.000Z"),
+      earnings: [
+        {
+          label: "Base salary — Engineer",
+          amount: 16_000,
+          frequency: "Monthly",
+          isTaxable: true,
+          source: "CONTRACT_SALARY",
+        },
+        {
+          label: "Housing allowance",
+          amount: 2_000,
+          frequency: "Monthly",
+          isTaxable: true,
+          source: "CONTRACT_ALLOWANCE",
+          treatment: taxable,
+        },
+        {
+          label: "Transport allowance",
+          amount: 1_000,
+          frequency: "Monthly",
+          isTaxable: true,
+          source: "CONTRACT_ALLOWANCE",
+          treatment: taxable,
+        },
+        {
+          label: "Travelling allowance",
+          amount: 2_500,
+          frequency: "Monthly",
+          isTaxable: false,
+          source: "CONTRACT_ALLOWANCE",
+          treatment: {
+            ...taxable,
+            classification: "NON_TAXABLE",
+            payeApplicable: false,
+            healthApplicable: false,
+            approvedExemptLimit: 2_500,
+            approvalReference: "BIR-TRAVEL-2026",
+            approvalEffectiveOn: "2026-01-01",
+            exemptionRequiresApproval: true,
+            td4Category: "TRAVEL_ALLOWANCE",
+          },
+        },
+      ],
+      bankAccounts: [],
+      readiness: { isReady: true, blockingIssues: [] },
+      nisClasses: TT_NIS_2026_CLASSES,
+      payeConfig: TT_PAYE_2026_CONFIG,
+      healthConfig: TT_HEALTH_SURCHARGE_2026,
+    });
+
+    expect(preview.grossPay).toBe(21_500);
+    expect(preview.monthlyTaxableEarnings).toBe(19_000);
+    expect(preview.monthlyNonTaxableEarnings).toBe(2_500);
+    expect(preview.monthlyNisAssessableEarnings).toBe(21_500);
+    expect(preview.paye?.annualTaxableIncome).toBe(228_000);
+    expect(preview.earnings.find((line) => line.label === "Travelling allowance")?.approvedExempt).toBe(2_500);
+  });
+});

@@ -11,49 +11,89 @@ const prisma = new PrismaClient({
   adapter,
 })
 
+/**
+ * New categories are taxable until an administrator records a BIR dispensation.
+ * The name does not create an exemption. Re-seeding does not change the tax
+ * treatment of a category that already exists.
+ */
 const categories = [
+  {
+    code: "HOUSING",
+    name: "Housing Allowance",
+    description: "Cash allowance for accommodation. Taxable unless a recorded approval says otherwise.",
+    td4Category: "OTHER_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: false,
+  },
+  {
+    code: "TRANSPORT",
+    name: "Transport Allowance",
+    description: "Cash transport allowance. Taxable unless a recorded approval says otherwise.",
+    td4Category: "OTHER_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: false,
+  },
   {
     code: "TRAVEL",
     name: "Travelling Allowance",
-    description: "Allowance for work-related travel.",
-    isTaxableDefault: false,
-    includedInGratuityDefault: false,
+    description:
+      "Work travel allowance. Taxable unless the Board of Inland Revenue has granted a travelling dispensation. The published dispensation ceiling is $1,500 per month.",
+    td4Category: "TRAVEL_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: true,
+  },
+  {
+    code: "ACTING",
+    name: "Acting Allowance",
+    description: "Allowance for acting in another post. Taxable unless a recorded approval says otherwise.",
+    td4Category: "OTHER_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: false,
+  },
+  {
+    code: "ENT",
+    name: "Entertainment Allowance",
+    description: "Allowance for approved business entertainment. Taxable unless a recorded approval says otherwise.",
+    td4Category: "OTHER_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: false,
+  },
+  {
+    code: "RESP",
+    name: "Responsibility Allowance",
+    description: "Allowance for additional responsibility. Taxable unless a recorded approval says otherwise.",
+    td4Category: "OTHER_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: false,
   },
   {
     code: "PHONE",
     name: "Phone Allowance",
-    description: "Allowance for mobile or telephone expenses.",
-    isTaxableDefault: false,
-    includedInGratuityDefault: false,
+    description: "Telephone or mobile allowance. Taxable unless a recorded approval says otherwise.",
+    td4Category: "OTHER_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: false,
+  },
+  {
+    code: "MEAL",
+    name: "Meal Allowance",
+    description: "Meal allowance. Taxable unless a recorded approval says otherwise.",
+    td4Category: "OTHER_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: false,
+  },
+  {
+    code: "SUBSIST",
+    name: "Subsistence Allowance",
+    description: "Subsistence allowance. Taxable unless a recorded approval says otherwise.",
+    td4Category: "OTHER_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: false,
   },
   {
     code: "PROF",
     name: "Professional Allowance",
-    description:
-      "Allowance for professional duties, membership or development.",
-    isTaxableDefault: false,
-    includedInGratuityDefault: false,
-  },
-  {
-    code: "HOUSING",
-    name: "Housing Allowance",
-    description: "Allowance for accommodation or housing costs.",
-    isTaxableDefault: false,
-    includedInGratuityDefault: false,
+    description: "Allowance for professional duties, membership or development.",
+    td4Category: "OTHER_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: false,
   },
   {
     code: "DUTY",
     name: "Duty Allowance",
     description: "Allowance for additional or special duties.",
-    isTaxableDefault: false,
-    includedInGratuityDefault: false,
-  },
-  {
-    code: "ENT",
-    name: "Entertainment Allowance",
-    description: "Allowance for approved business entertainment.",
-    isTaxableDefault: false,
-    includedInGratuityDefault: false,
+    td4Category: "OTHER_ALLOWANCE" as const,
+    subjectToTravellingDispensationCeiling: false,
   },
 ]
 
@@ -81,15 +121,24 @@ async function main() {
       },
       update: {
         code: category.code,
-        description: category.description,
-        isTaxableDefault: category.isTaxableDefault,
-        includedInGratuityDefault:
-          category.includedInGratuityDefault,
-        isActive: true,
       },
       create: {
         organizationId: organization.id,
-        ...category,
+        code: category.code,
+        name: category.name,
+        description: category.description,
+        isTaxableDefault: true,
+        includedInGratuityDefault: false,
+        isActive: true,
+        taxClassification: "TAXABLE",
+        payeApplicable: true,
+        nisApplicable: true,
+        healthApplicable: true,
+        td1Treatment: "INCLUDE_IN_TAXABLE_EMOLUMENTS",
+        td4Category: category.td4Category,
+        exemptionRequiresApproval: true,
+        subjectToTravellingDispensationCeiling:
+          category.subjectToTravellingDispensationCeiling,
       },
     })
   }

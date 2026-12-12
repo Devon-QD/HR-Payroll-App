@@ -3,10 +3,17 @@
  * statutory configs, and bank split rules (client-safe).
  *
  * Period = one calendar month. Contract base salary is treated as monthly;
- * allowances are normalised to monthly equivalents. Taxable pay includes
- * base salary plus any contract allowance / variable earning with isTaxable.
+ * allowances are normalised to monthly equivalents. Without an allowance
+ * treatment, taxable pay is base salary plus any line with isTaxable, and
+ * that same figure is used for PAYE, NIS and Health. A treatment splits
+ * those three bases.
  */
 
+import {
+  classifyAllowancePeriod,
+  type AllowancePeriodInput,
+} from "@/src/modules/payroll/lib/allowance-classification";
+import type { Td4EarningField } from "@/src/modules/payroll/lib/td4-mapping";
 import type { HealthSurchargeResult } from "@/src/modules/payroll/lib/health-surcharge";
 import {
   computeHealthSurcharge,
@@ -77,6 +84,9 @@ export type PayslipLineItem = {
    * snapshot has no TD1 fact. Display only — not a deduction.
    */
   disclosure?: string;
+  /** Approved exempt portion of this line. Used for the TD4 travel dispensation when the line is travel. */
+  approvedExempt?: number;
+  td4Category?: Td4EarningField;
 };
 
 /** Label hints for earning lines promoted into the identity meta rows. */
@@ -162,6 +172,11 @@ export type PayslipEarningInput = {
   isTaxable: boolean;
   source: "CONTRACT_SALARY" | "CONTRACT_ALLOWANCE" | "VARIABLE_EARNING";
   detail?: string;
+  /**
+   * When set, PAYE, NIS and Health use this treatment instead of `isTaxable`.
+   * `amount` on the treatment is ignored; the period amount is used.
+   */
+  treatment?: Omit<AllowancePeriodInput, "amount">;
 };
 
 export type PayslipDeductionInput = {
@@ -303,7 +318,14 @@ export type PayslipPreview = {
   baseSalary: number;
   allowancesTotal: number;
   grossPay: number;
+  /** PAYE taxable emoluments for the period. Not the NIS or Health base. */
   monthlyTaxableEarnings: number;
+  /** NIS assessable cash. Equals monthlyTaxableEarnings when no treatment is set. */
+  monthlyNisAssessableEarnings?: number;
+  /** Approved non-taxable cash still included in gross pay. */
+  monthlyNonTaxableEarnings?: number;
+  /** Expense reimbursements, excluded from gross employment cash. */
+  monthlyReimbursements?: number;
   deductions: PayslipLineItem[];
   totalDeductions: number;
   netPay: number;
@@ -335,7 +357,7 @@ const PAYSLIP_PERIOD_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 /** Caveats that apply only to live / draft previews — never show on posted slips. */
 export const PAYSLIP_PREVIEW_CAVEAT_NOTES = [
   "Preview only — not a posted pay run.",
-  "Non-taxable allowances remain in gross pay only; taxable allowances and taxable run line items enter NIS/PAYE/Health taxable pay.",
+  "Non-taxable allowances remain in gross pay. PAYE, NIS and Health each follow the allowance treatment; a PAYE exemption does not by itself remove NIS or Health.",
   "Base salary and recurring allowances are pro-rated by calendar days worked when hire, termination, or contract dates fall inside the period.",
   "Health Surcharge uses contribution weeks (Mondays) in the pay period, not a 52/12 monthly average.",
 ] as const;
@@ -1163,6 +1185,10 @@ export function assemblePayslipPreview(
   let allowancesTotalCents = 0;
   let grossPayCents = 0;
   let monthlyTaxableEarningsCents = 0;
+  let monthlyNisAssessableCents = 0;
+  let monthlyHealthEarningsCents = 0;
+  let monthlyNonTaxableCents = 0;
+  let monthlyReimbursementCents = 0;
 
   for (const element of input.earnings) {
     const periodAmount = toMonthlyPeriodAmount(
@@ -1174,6 +1200,46 @@ export function assemblePayslipPreview(
       continue;
     }
 
+    const split = element.treatment
+      ? classifyAllowancePeriod({
+          ...element.treatment,
+          amount: periodAmount,
+        })
+      : null;
+    if (split) {
+      for (const warning of split.warnings) warnings.push(warning);
+    }
+
+    const payeCents = split
+      ? toCents(split.payeTaxable)
+      : element.isTaxable || element.source === "CONTRACT_SALARY"
+        ? toCents(periodAmount)
+        : 0;
+    const nisCents = split
+      ? toCents(split.nisAssessable)
+      : element.isTaxable || element.source === "CONTRACT_SALARY"
+        ? toCents(periodAmount)
+        : 0;
+    const healthCents = split
+      ? toCents(split.healthEarnings)
+      : element.isTaxable || element.source === "CONTRACT_SALARY"
+        ? toCents(periodAmount)
+        : 0;
+    const reimbursementCents = split ? toCents(split.reimbursement) : 0;
+    const exemptCents = split ? toCents(split.approvedExempt) : 0;
+
+    const classificationDetail = split
+      ? split.reimbursement > 0
+        ? "Expense reimbursement"
+        : split.payeTaxable > 0 && split.nonTaxable > 0
+          ? `Approved exempt ${split.nonTaxable.toFixed(2)}; taxable excess ${split.payeTaxable.toFixed(2)}`
+          : split.nonTaxable > 0
+            ? "Non-taxable"
+            : undefined
+      : element.isTaxable
+        ? undefined
+        : "Non-taxable";
+
     earnings.push({
       label: element.label,
       amount: periodAmount,
@@ -1182,32 +1248,34 @@ export function assemblePayslipPreview(
         : element.source === "CONTRACT_ALLOWANCE" &&
             element.frequency.toUpperCase() !== "MONTHLY"
           ? `${frequencyLabel(element.frequency)} → monthly equivalent`
-          : element.isTaxable
-            ? undefined
-            : "Non-taxable",
+          : classificationDetail,
+      ...(exemptCents > 0 ? { approvedExempt: fromCents(exemptCents) } : {}),
+      ...(split ? { td4Category: split.td4Category } : {}),
     });
 
     const periodAmountCents = toCents(periodAmount);
-    grossPayCents = addCents(grossPayCents, periodAmountCents);
+    if (reimbursementCents > 0) {
+      monthlyReimbursementCents = addCents(
+        monthlyReimbursementCents,
+        reimbursementCents,
+      );
+    } else {
+      grossPayCents = addCents(grossPayCents, periodAmountCents);
+    }
+    monthlyTaxableEarningsCents = addCents(
+      monthlyTaxableEarningsCents,
+      payeCents,
+    );
+    monthlyNisAssessableCents = addCents(monthlyNisAssessableCents, nisCents);
+    monthlyHealthEarningsCents = addCents(
+      monthlyHealthEarningsCents,
+      healthCents,
+    );
+    monthlyNonTaxableCents = addCents(monthlyNonTaxableCents, exemptCents);
     if (element.source === "CONTRACT_SALARY") {
       baseSalaryCents = addCents(baseSalaryCents, periodAmountCents);
-      monthlyTaxableEarningsCents = addCents(
-        monthlyTaxableEarningsCents,
-        periodAmountCents,
-      );
-    } else if (element.source === "CONTRACT_ALLOWANCE") {
+    } else if (element.source === "CONTRACT_ALLOWANCE" && reimbursementCents === 0) {
       allowancesTotalCents = addCents(allowancesTotalCents, periodAmountCents);
-      if (element.isTaxable) {
-        monthlyTaxableEarningsCents = addCents(
-          monthlyTaxableEarningsCents,
-          periodAmountCents,
-        );
-      }
-    } else if (element.isTaxable) {
-      monthlyTaxableEarningsCents = addCents(
-        monthlyTaxableEarningsCents,
-        periodAmountCents,
-      );
     }
   }
 
@@ -1215,6 +1283,10 @@ export function assemblePayslipPreview(
   const allowancesTotal = fromCents(allowancesTotalCents);
   const grossPay = fromCents(grossPayCents);
   const monthlyTaxableEarnings = fromCents(monthlyTaxableEarningsCents);
+  const monthlyNisAssessableEarnings = fromCents(monthlyNisAssessableCents);
+  const monthlyHealthEarnings = fromCents(monthlyHealthEarningsCents);
+  const monthlyNonTaxableEarnings = fromCents(monthlyNonTaxableCents);
+  const monthlyReimbursements = fromCents(monthlyReimbursementCents);
 
   let nis: NisContributionResult | null = null;
   let nisSegmentContributions: NisCoverageSegmentResult[] = [];
@@ -1226,7 +1298,11 @@ export function assemblePayslipPreview(
   const exemptFromPaye = input.exemptFromPaye ?? false;
   const exemptFromHealthSurcharge = input.exemptFromHealthSurcharge ?? false;
 
-  if (monthlyTaxableEarnings > 0) {
+  if (
+    monthlyTaxableEarnings > 0 ||
+    monthlyNisAssessableEarnings > 0 ||
+    monthlyHealthEarnings > 0
+  ) {
     const calendarContributionWeeks = countMondaysInRange(
       periodStart,
       periodEnd,
@@ -1261,7 +1337,7 @@ export function assemblePayslipPreview(
           ),
         );
         const extraTaxable = roundToCents(
-          Math.max(0, monthlyTaxableEarnings - segmentTaxableTotal),
+          Math.max(0, monthlyNisAssessableEarnings - segmentTaxableTotal),
         );
         const bySegment = computeNisByCoverageSegments({
           periodStart,
@@ -1293,7 +1369,7 @@ export function assemblePayslipPreview(
         }
       } else {
         nis = computeEmployeeNisStatutory({
-          monthlySalary: monthlyTaxableEarnings,
+          monthlySalary: monthlyNisAssessableEarnings,
           classes: input.nisClasses,
           classZRates: input.classZRates ?? [],
           weeksInPeriod: contributionWeeks,
@@ -1456,7 +1532,7 @@ export function assemblePayslipPreview(
     if (input.healthConfig != null) {
       health = computeHealthSurcharge({
         config: input.healthConfig,
-        monthlyEarnings: monthlyTaxableEarnings,
+        monthlyEarnings: monthlyHealthEarnings,
         dateOfBirth: input.employee.dateOfBirth,
         pensionOnlyIncome: input.pensionOnlyIncome ?? false,
         exemptFromHealthSurcharge,
@@ -1711,7 +1787,15 @@ export function assemblePayslipPreview(
   }
 
   const totalDeductions = sumMoney(...deductions.map((line) => line.amount));
-  const netPay = fromCents(subCents(toCents(grossPay), toCents(totalDeductions)));
+  const netSalary = fromCents(subCents(toCents(grossPay), toCents(totalDeductions)));
+  const netPay = fromCents(
+    addCents(toCents(netSalary), toCents(monthlyReimbursements)),
+  );
+  if (monthlyReimbursements > 0) {
+    notes.push(
+      `Expense reimbursements of ${monthlyReimbursements.toFixed(2)} are included in the payment and are not employment income.`,
+    );
+  }
 
   const employerContributions: PayslipLineItem[] = [];
   if (nis?.category === "CLASS_Z" && nis.classZEmployerMonthly > 0) {
@@ -1770,6 +1854,9 @@ export function assemblePayslipPreview(
     allowancesTotal,
     grossPay,
     monthlyTaxableEarnings,
+    monthlyNisAssessableEarnings,
+    monthlyNonTaxableEarnings,
+    monthlyReimbursements,
     deductions,
     totalDeductions,
     netPay,

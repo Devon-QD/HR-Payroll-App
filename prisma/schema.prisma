@@ -692,6 +692,7 @@ model Organization {
   domainSettings      DomainSetting[]
   numberingSequences  NumberingSequence[]
   allowanceCategories AllowanceCategory[]
+  allowanceCategoryTaxRevisions AllowanceCategoryTaxRevision[]
   employmentModels           EmploymentModel[]
   employmentFieldDefinitions EmploymentFieldDefinition[]
   employmentRecords          EmploymentRecord[]
@@ -2758,25 +2759,112 @@ model EmploymentContractApprovalStep {
   @@schema("hr")
 }
 
+enum AllowanceTaxClassification {
+  TAXABLE
+  NON_TAXABLE
+  PARTIALLY_TAXABLE
+
+  @@schema("hr")
+}
+
+enum AllowanceAmountBasis {
+  FIXED
+  VARIABLE
+
+  @@schema("hr")
+}
+
+enum AllowancePaymentPattern {
+  RECURRING
+  ONE_TIME
+
+  @@schema("hr")
+}
+
+enum AllowanceTd1Treatment {
+  INCLUDE_IN_TAXABLE_EMOLUMENTS
+  EXCLUDE_FROM_TAXABLE_INCOME
+  NOT_EMPLOYMENT_INCOME
+
+  @@schema("hr")
+}
+
+enum AllowanceTd4Category {
+  REMUNERATION
+  COMMISSION
+  ALLOWANCE_IT76
+  TRAVEL_ALLOWANCE
+  OTHER_ALLOWANCE
+  NOT_REPORTED
+
+  @@schema("hr")
+}
+
 model AllowanceCategory {
   id                        String   @id @default(cuid())
   organizationId            String
   code                      String?
   name                      String
   description               String?
-  isTaxableDefault          Boolean  @default(false)
+  /// Legacy contract default. Kept in step with taxClassification.
+  isTaxableDefault          Boolean  @default(true)
   includedInGratuityDefault Boolean  @default(false)
   isActive                  Boolean  @default(true)
+  taxClassification         AllowanceTaxClassification @default(TAXABLE)
+  amountBasis               AllowanceAmountBasis       @default(FIXED)
+  paymentPattern            AllowancePaymentPattern    @default(RECURRING)
+  /// PAYE on a fully taxable allowance. An approved exempt portion is excluded even when this is true; any excess stays in PAYE.
+  payeApplicable            Boolean                    @default(true)
+  /// Independent of PAYE. A PAYE exemption does not remove NIS.
+  nisApplicable             Boolean                    @default(true)
+  healthApplicable          Boolean                    @default(true)
+  td1Treatment              AllowanceTd1Treatment      @default(INCLUDE_IN_TAXABLE_EMOLUMENTS)
+  td4Category               AllowanceTd4Category       @default(OTHER_ALLOWANCE)
+  effectiveFrom             DateTime?                  @db.Date
+  effectiveTo               DateTime?                  @db.Date
+  /// Monthly amount that may be left out of PAYE when the approval is in force.
+  approvedExemptLimitMonthly Decimal?                  @db.Decimal(14, 2)
+  birApprovalReference      String?
+  /// When true, non-taxable and partial treatment needs a BIR reference and an effective date. Existing rows stay false so posted treatment is unchanged.
+  exemptionRequiresApproval Boolean                    @default(true)
+  /// Inland Revenue travelling dispensation ceiling ($1,500 per month) applies to the exempt portion.
+  subjectToTravellingDispensationCeiling Boolean       @default(false)
+  supportingDocumentId      String?
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt
 
   organization       Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  supportingDocument StoredFile?                   @relation(fields: [supportingDocumentId], references: [id], onDelete: SetNull)
   contractAllowances EmploymentContractAllowance[]
+  taxRevisions       AllowanceCategoryTaxRevision[]
 
   @@unique([organizationId, name])
   @@unique([organizationId, code])
   @@index([organizationId, isActive])
+  @@index([organizationId, taxClassification])
+  @@index([organizationId, effectiveTo])
+  @@index([supportingDocumentId])
   @@map("allowance_categories")
+  @@schema("hr")
+}
+
+/// Who changed an allowance's tax treatment, and what it was before.
+model AllowanceCategoryTaxRevision {
+  id               String   @id @default(cuid())
+  organizationId   String
+  categoryId       String
+  previousValues   Json
+  newValues        Json
+  reason           String
+  changedByUserId  String?
+  createdAt        DateTime @default(now())
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  category     AllowanceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("allowance_category_tax_revisions")
   @@schema("hr")
 }
 
@@ -2837,6 +2925,7 @@ model StoredFile {
   employeeProfilePhotos EmployeeProfilePhoto[]
   positionJobDescriptionFiles PositionJobDescriptionFile[]
   registryRecordAttachments RegistryRecordAttachment[]
+  allowanceCategoryDocuments AllowanceCategory[]
 
   @@unique([organizationId, storageKey])
   @@index([uploadedByUserId])

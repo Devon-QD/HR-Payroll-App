@@ -237,7 +237,10 @@ export async function getTd4AnnualReturn(year: number): Promise<Td4AnnualReturn>
         savingsPlan: null,
         grossEarnings: centsToAmount(totals.grossEarningsCents),
         employerContributions: null,
-        travelDispensation: null,
+        travelDispensation:
+          totals.travelDispensationCents > 0
+            ? centsToAmount(totals.travelDispensationCents)
+            : null,
         employeeContributions: null,
         nisDeducted: centsToAmount(totals.nisCents),
         incomeTax: centsToAmount(totals.payeCents),

@@ -6,9 +6,17 @@ import { getEmployeeTaxProfile } from "@/src/modules/payroll/data/get-employee-t
 import { getPayeTaxConfigAsOf } from "@/src/modules/payroll/data/get-paye-tax-config";
 import { listEmployeeStatutoryOverrides } from "@/src/modules/payroll/data/get-statutory-overrides";
 import {
+  annualiseMonthly,
+  classifyAllowancePeriod,
+  resolveContractAllowanceTreatment,
+  storedTreatmentFromFields,
+} from "@/src/modules/payroll/lib/allowance-classification";
+import {
   computeAnnualPayeProjection,
   type AnnualPayeProjectionResult,
+  type ContractPayRunRate,
 } from "@/src/modules/payroll/lib/annual-paye-projection";
+import { roundToCents } from "@/src/modules/payroll/lib/money";
 import { isTaxableFromTreatment } from "@/src/modules/payroll/lib/earning-treatment";
 import { toPayeConfigInput } from "@/src/modules/payroll/lib/paye-contribution";
 import {
@@ -165,6 +173,22 @@ export async function getEmployeeTaxYearPage(
               amount: true,
               frequency: true,
               isTaxable: true,
+              category: {
+                select: {
+                  isTaxableDefault: true,
+                  taxClassification: true,
+                  payeApplicable: true,
+                  nisApplicable: true,
+                  healthApplicable: true,
+                  approvedExemptLimitMonthly: true,
+                  birApprovalReference: true,
+                  effectiveFrom: true,
+                  effectiveTo: true,
+                  exemptionRequiresApproval: true,
+                  subjectToTravellingDispensationCeiling: true,
+                  td4Category: true,
+                },
+              },
             },
           },
         },
@@ -321,10 +345,38 @@ export async function getEmployeeTaxYearPage(
     currentContract != null
       ? Number(currentContract.baseSalary.toString())
       : null;
-  const monthlyTaxableAllowances =
-    currentContract?.allowances
-      .filter((row) => row.isTaxable && row.frequency === "MONTHLY")
-      .reduce((sum, row) => sum + Number(row.amount.toString()), 0) ?? 0;
+  const allowanceAsOf = asOfDate.toISOString().slice(0, 10);
+  let monthlyTaxableAllowances = 0;
+  let monthlyNonTaxableAllowances = 0;
+  for (const row of currentContract?.allowances ?? []) {
+    if (row.frequency !== "MONTHLY") continue;
+    const split = classifyAllowancePeriod({
+      ...resolveContractAllowanceTreatment({
+        contractIsTaxable: row.isTaxable,
+        asOf: allowanceAsOf,
+        category: storedTreatmentFromFields(row.category),
+      }),
+      amount: Number(row.amount.toString()),
+    });
+    monthlyTaxableAllowances = roundToCents(
+      monthlyTaxableAllowances + split.payeTaxable,
+    );
+    monthlyNonTaxableAllowances = roundToCents(
+      monthlyNonTaxableAllowances + split.nonTaxable,
+    );
+  }
+  const monthlyBasic = monthlyBasicSalary ?? 0;
+  const contractRunRate: ContractPayRunRate = {
+    monthlyBasic,
+    monthlyTaxableAllowances,
+    monthlyNonTaxableAllowances,
+    annualBasic: annualiseMonthly(monthlyBasic),
+    annualTaxableAllowances: annualiseMonthly(monthlyTaxableAllowances),
+    annualNonTaxableAllowances: annualiseMonthly(monthlyNonTaxableAllowances),
+    annualPayeEmoluments: annualiseMonthly(
+      roundToCents(monthlyBasic + monthlyTaxableAllowances),
+    ),
+  };
   const contractEndDate = currentContract?.endDate
     ? currentContract.endDate.toISOString().slice(0, 10)
     : null;
@@ -457,6 +509,7 @@ export async function getEmployeeTaxYearPage(
       },
       currentEmployerActual,
       projectedTaxablePerRemainingPeriod,
+      contractRunRate,
       projectedNisPerRemainingPeriod:
         postedPayslips.length > 0
           ? currentEmployerActual.employeeNis / postedPayslips.length

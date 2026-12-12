@@ -341,6 +341,11 @@ export type EmploymentContractApprovalStep = Prisma.EmploymentContractApprovalSt
  */
 export type AllowanceCategory = Prisma.AllowanceCategoryModel
 /**
+ * Model AllowanceCategoryTaxRevision
+ * Who changed an allowance's tax treatment, and what it was before.
+ */
+export type AllowanceCategoryTaxRevision = Prisma.AllowanceCategoryTaxRevisionModel
+/**
  * Model EmploymentContractAllowance
  * 
  */

@@ -321,6 +321,20 @@ export function AnnualPayeProjectionWorksheet({
               </dd>
             </div>
           ))}
+          {projection.taxCreditsApplied > 0 ? (
+            <div className="flex justify-between gap-4 text-muted-foreground">
+              <dt>Less tax credits (reduces tax, not income)</dt>
+              <dd className="inline-flex items-baseline gap-0.5">
+                (
+                <MoneyAmount
+                  value={projection.taxCreditsApplied}
+                  currency={currency}
+                  size="sm"
+                />
+                )
+              </dd>
+            </div>
+          ) : null}
           <div className="flex justify-between gap-4 border-t border-border/60 pt-2 font-medium">
             <dt>Projected annual tax liability</dt>
             <dd>
@@ -388,6 +402,39 @@ export function AnnualPayeProjectionWorksheet({
           </div>
         </dl>
       </div>
+
+      {projection.contractRunRate ? (
+        <details className="rounded-md border border-border/70 px-4 py-3 text-sm">
+          <summary className="cursor-pointer font-medium">
+            Current contract run-rate
+          </summary>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Projected from the current contract. These figures are not actual
+            year-to-date earnings, and a non-taxable allowance is not a TD1
+            deduction.
+          </p>
+          <dl className="mt-3 space-y-1.5">
+            {(
+              [
+                ["Monthly basic salary", projection.contractRunRate.monthlyBasic],
+                ["Monthly taxable allowances", projection.contractRunRate.monthlyTaxableAllowances],
+                ["Monthly non-taxable allowances", projection.contractRunRate.monthlyNonTaxableAllowances],
+                ["Projected annual basic salary", projection.contractRunRate.annualBasic],
+                ["Projected annual taxable allowances", projection.contractRunRate.annualTaxableAllowances],
+                ["Projected annual non-taxable allowances", projection.contractRunRate.annualNonTaxableAllowances],
+                ["Projected annual taxable emoluments", projection.contractRunRate.annualPayeEmoluments],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4">
+                <dt>{label}</dt>
+                <dd>
+                  <MoneyAmount value={value} currency={currency} size="sm" align="end" />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      ) : null}
     </section>
   );
 }

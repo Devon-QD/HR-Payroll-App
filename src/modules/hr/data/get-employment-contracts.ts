@@ -1,6 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
+  annualiseMonthly,
+  classifyAllowancePeriod,
+  resolveContractAllowanceTreatment,
+  storedTreatmentFromFields,
+  type StoredAllowanceCategoryTreatment,
+} from "@/src/modules/payroll/lib/allowance-classification";
+import {
   calculateContractGratuity,
   monthlyEligibleEarnings,
   roundMoney,
@@ -390,6 +397,7 @@ export type EmploymentContractProfile = EmploymentContractListRecord & {
     isTaxable: boolean;
     includedInGratuity: boolean;
     notes: string | null;
+    categoryTreatment: StoredAllowanceCategoryTreatment | null;
   }[];
 };
 
@@ -509,6 +517,18 @@ export async function getEmploymentContractProfile(
           category: {
             select: {
               name: true,
+              isTaxableDefault: true,
+              taxClassification: true,
+              payeApplicable: true,
+              nisApplicable: true,
+              healthApplicable: true,
+              approvedExemptLimitMonthly: true,
+              birApprovalReference: true,
+              effectiveFrom: true,
+              effectiveTo: true,
+              exemptionRequiresApproval: true,
+              subjectToTravellingDispensationCeiling: true,
+              td4Category: true,
             },
           },
         },
@@ -649,6 +669,7 @@ export async function getEmploymentContractProfile(
       isTaxable: allowance.isTaxable,
       includedInGratuity: allowance.includedInGratuity,
       notes: allowance.notes,
+      categoryTreatment: storedTreatmentFromFields(allowance.category),
     })),
     sourceContract: contract.sourceContract
       ? {
@@ -1140,6 +1161,7 @@ export async function calculateContractCompensation(contract: {
     frequency: string;
     isTaxable: boolean;
     includedInGratuity: boolean;
+    categoryTreatment?: StoredAllowanceCategoryTreatment | null;
   }[];
 }): Promise<ContractCompensationSummary> {
   const monthlyBaseSalary = Number(contract.baseSalary);
@@ -1161,7 +1183,18 @@ export async function calculateContractCompensation(contract: {
 
     annualRecurringAllowances += annualValue;
 
-    if (allowance.isTaxable) {
+    if (allowance.categoryTreatment && allowance.frequency === "MONTHLY") {
+      const split = classifyAllowancePeriod({
+        ...resolveContractAllowanceTreatment({
+          contractIsTaxable: allowance.isTaxable,
+          asOf: new Date().toISOString().slice(0, 10),
+          category: allowance.categoryTreatment,
+        }),
+        amount,
+      });
+      taxableAllowanceAnnualTotal += annualiseMonthly(split.payeTaxable);
+      nonTaxableAllowanceAnnualTotal += annualiseMonthly(split.nonTaxable);
+    } else if (allowance.isTaxable) {
       taxableAllowanceAnnualTotal += annualValue;
     } else {
       nonTaxableAllowanceAnnualTotal += annualValue;

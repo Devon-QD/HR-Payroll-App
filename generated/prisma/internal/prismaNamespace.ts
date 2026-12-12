@@ -440,6 +440,7 @@ export const ModelName = {
   EmploymentContractLeaveYear: 'EmploymentContractLeaveYear',
   EmploymentContractApprovalStep: 'EmploymentContractApprovalStep',
   AllowanceCategory: 'AllowanceCategory',
+  AllowanceCategoryTaxRevision: 'AllowanceCategoryTaxRevision',
   EmploymentContractAllowance: 'EmploymentContractAllowance',
   StoredFile: 'StoredFile',
   EmployeeProfilePhoto: 'EmployeeProfilePhoto',
@@ -599,7 +600,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateTask" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4744,6 +4745,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AllowanceCategoryCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AllowanceCategoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    AllowanceCategoryTaxRevision: {
+      payload: Prisma.$AllowanceCategoryTaxRevisionPayload<ExtArgs>
+      fields: Prisma.AllowanceCategoryTaxRevisionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AllowanceCategoryTaxRevisionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AllowanceCategoryTaxRevisionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload>
+        }
+        findFirst: {
+          args: Prisma.AllowanceCategoryTaxRevisionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AllowanceCategoryTaxRevisionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload>
+        }
+        findMany: {
+          args: Prisma.AllowanceCategoryTaxRevisionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload>[]
+        }
+        create: {
+          args: Prisma.AllowanceCategoryTaxRevisionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload>
+        }
+        createMany: {
+          args: Prisma.AllowanceCategoryTaxRevisionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AllowanceCategoryTaxRevisionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload>[]
+        }
+        delete: {
+          args: Prisma.AllowanceCategoryTaxRevisionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload>
+        }
+        update: {
+          args: Prisma.AllowanceCategoryTaxRevisionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AllowanceCategoryTaxRevisionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AllowanceCategoryTaxRevisionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AllowanceCategoryTaxRevisionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload>[]
+        }
+        upsert: {
+          args: Prisma.AllowanceCategoryTaxRevisionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AllowanceCategoryTaxRevisionPayload>
+        }
+        aggregate: {
+          args: Prisma.AllowanceCategoryTaxRevisionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAllowanceCategoryTaxRevision>
+        }
+        groupBy: {
+          args: Prisma.AllowanceCategoryTaxRevisionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AllowanceCategoryTaxRevisionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AllowanceCategoryTaxRevisionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AllowanceCategoryTaxRevisionCountAggregateOutputType> | number
         }
       }
     }
@@ -16631,11 +16706,40 @@ export const AllowanceCategoryScalarFieldEnum = {
   isTaxableDefault: 'isTaxableDefault',
   includedInGratuityDefault: 'includedInGratuityDefault',
   isActive: 'isActive',
+  taxClassification: 'taxClassification',
+  amountBasis: 'amountBasis',
+  paymentPattern: 'paymentPattern',
+  payeApplicable: 'payeApplicable',
+  nisApplicable: 'nisApplicable',
+  healthApplicable: 'healthApplicable',
+  td1Treatment: 'td1Treatment',
+  td4Category: 'td4Category',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  approvedExemptLimitMonthly: 'approvedExemptLimitMonthly',
+  birApprovalReference: 'birApprovalReference',
+  exemptionRequiresApproval: 'exemptionRequiresApproval',
+  subjectToTravellingDispensationCeiling: 'subjectToTravellingDispensationCeiling',
+  supportingDocumentId: 'supportingDocumentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type AllowanceCategoryScalarFieldEnum = (typeof AllowanceCategoryScalarFieldEnum)[keyof typeof AllowanceCategoryScalarFieldEnum]
+
+
+export const AllowanceCategoryTaxRevisionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  categoryId: 'categoryId',
+  previousValues: 'previousValues',
+  newValues: 'newValues',
+  reason: 'reason',
+  changedByUserId: 'changedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type AllowanceCategoryTaxRevisionScalarFieldEnum = (typeof AllowanceCategoryTaxRevisionScalarFieldEnum)[keyof typeof AllowanceCategoryTaxRevisionScalarFieldEnum]
 
 
 export const EmploymentContractAllowanceScalarFieldEnum = {
@@ -20405,6 +20509,76 @@ export type ListEnumContractApprovalStatusFieldRefInput<$PrismaModel> = FieldRef
 
 
 /**
+ * Reference to a field of type 'AllowanceTaxClassification'
+ */
+export type EnumAllowanceTaxClassificationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowanceTaxClassification'>
+    
+
+
+/**
+ * Reference to a field of type 'AllowanceTaxClassification[]'
+ */
+export type ListEnumAllowanceTaxClassificationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowanceTaxClassification[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AllowanceAmountBasis'
+ */
+export type EnumAllowanceAmountBasisFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowanceAmountBasis'>
+    
+
+
+/**
+ * Reference to a field of type 'AllowanceAmountBasis[]'
+ */
+export type ListEnumAllowanceAmountBasisFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowanceAmountBasis[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AllowancePaymentPattern'
+ */
+export type EnumAllowancePaymentPatternFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowancePaymentPattern'>
+    
+
+
+/**
+ * Reference to a field of type 'AllowancePaymentPattern[]'
+ */
+export type ListEnumAllowancePaymentPatternFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowancePaymentPattern[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AllowanceTd1Treatment'
+ */
+export type EnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowanceTd1Treatment'>
+    
+
+
+/**
+ * Reference to a field of type 'AllowanceTd1Treatment[]'
+ */
+export type ListEnumAllowanceTd1TreatmentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowanceTd1Treatment[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AllowanceTd4Category'
+ */
+export type EnumAllowanceTd4CategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowanceTd4Category'>
+    
+
+
+/**
+ * Reference to a field of type 'AllowanceTd4Category[]'
+ */
+export type ListEnumAllowanceTd4CategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowanceTd4Category[]'>
+    
+
+
+/**
  * Reference to a field of type 'AllowanceFrequency'
  */
 export type EnumAllowanceFrequencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllowanceFrequency'>
@@ -22039,6 +22213,7 @@ export type GlobalOmitConfig = {
   employmentContractLeaveYear?: Prisma.EmploymentContractLeaveYearOmit
   employmentContractApprovalStep?: Prisma.EmploymentContractApprovalStepOmit
   allowanceCategory?: Prisma.AllowanceCategoryOmit
+  allowanceCategoryTaxRevision?: Prisma.AllowanceCategoryTaxRevisionOmit
   employmentContractAllowance?: Prisma.EmploymentContractAllowanceOmit
   storedFile?: Prisma.StoredFileOmit
   employeeProfilePhoto?: Prisma.EmployeeProfilePhotoOmit

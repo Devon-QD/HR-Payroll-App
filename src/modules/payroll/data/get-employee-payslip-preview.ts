@@ -38,6 +38,10 @@ import {
   type PayslipEarningInput,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
+import {
+  resolveContractAllowanceTreatment,
+  storedTreatmentFromFields,
+} from "@/src/modules/payroll/lib/allowance-classification";
 import { roundToCents } from "@/src/modules/payroll/lib/money";
 import type { PayslipStatutorySnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 import {
@@ -45,6 +49,7 @@ import {
   formatContractPeriodSalaryDetail,
   formatContractPeriodSalaryLabel,
   prorateContractSegment,
+  nisAssessableEarningsForContractSegment,
   taxableEarningsForContractSegment,
 } from "@/src/modules/payroll/lib/payslip-contract-periods";
 import {
@@ -308,7 +313,23 @@ const previewContractSelect = {
       amount: true,
       frequency: true,
       isTaxable: true,
-      category: { select: { name: true } },
+      category: {
+        select: {
+          name: true,
+          isTaxableDefault: true,
+          taxClassification: true,
+          payeApplicable: true,
+          nisApplicable: true,
+          healthApplicable: true,
+          approvedExemptLimitMonthly: true,
+          birApprovalReference: true,
+          effectiveFrom: true,
+          effectiveTo: true,
+          exemptionRequiresApproval: true,
+          subjectToTravellingDispensationCeiling: true,
+          td4Category: true,
+        },
+      },
     },
   },
 } satisfies Prisma.EmploymentContractSelect;
@@ -615,6 +636,11 @@ function buildEmployeePayslipPreview(
           amount: Number(allowance.amount.toString()),
           frequency: allowanceFrequencyLabel(allowance.frequency),
           isTaxable: allowance.isTaxable,
+          treatment: resolveContractAllowanceTreatment({
+            contractIsTaxable: allowance.isTaxable,
+            asOf: periodEnd.toISOString().slice(0, 10),
+            category: storedTreatmentFromFields(allowance.category),
+          }),
         })),
       };
     }),
@@ -649,6 +675,7 @@ function buildEmployeePayslipPreview(
         amount: allowance.proratedAmount,
         frequency: "Monthly",
         isTaxable: allowance.isTaxable,
+        treatment: allowance.treatment,
         source: "CONTRACT_ALLOWANCE",
         detail: formatContractPeriodSalaryDetail({
           startDate: segment.startDate,
@@ -765,7 +792,7 @@ function buildEmployeePayslipPreview(
     nisCoverageSegments: coverage.segments.map((segment) => ({
       startDate: segment.startDate,
       endDate: segment.endDate,
-      taxableEarnings: taxableEarningsForContractSegment(segment),
+      taxableEarnings: nisAssessableEarningsForContractSegment(segment),
     })),
     earnings: earnings.concat(
       recurringEarnings.map((line) => ({

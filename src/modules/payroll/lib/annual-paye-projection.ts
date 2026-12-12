@@ -41,6 +41,16 @@ export type AnnualPayeProjectionBucket = {
   otherQualifyingContribution: number;
 };
 
+export type ContractPayRunRate = {
+  monthlyBasic: number;
+  monthlyTaxableAllowances: number;
+  monthlyNonTaxableAllowances: number;
+  annualBasic: number;
+  annualTaxableAllowances: number;
+  annualNonTaxableAllowances: number;
+  annualPayeEmoluments: number;
+};
+
 export type AnnualPayeProjectionInput = {
   taxYear: number;
   asOfDate: Date;
@@ -75,6 +85,11 @@ export type AnnualPayeProjectionInput = {
    * Use when statutory schedule is correct org-wide but this employee needs a
    * different portion, cap, or remaining-period count.
    */
+  /**
+   * Current-contract monthly run-rate. Projected, not actual year-to-date pay.
+   * Non-taxable allowances are cash earnings and are not TD1 deductions.
+   */
+  contractRunRate?: ContractPayRunRate;
   formulaOverrides?: {
     /** Absolute remaining payroll periods (replaces computed count). */
     remainingPeriods?: number | null;
@@ -103,6 +118,10 @@ export type AnnualPayeProjectionResult = {
   manualTaxAdjustment: number;
   remainingTaxLiability: number;
   recommendedPayePerPeriod: number | null;
+  /** Tax credits reduce the tax liability. They are not income deductions. */
+  taxCreditsApplied: number;
+  /** Current contract run-rate. Null when the page did not supply one. */
+  contractRunRate: ContractPayRunRate | null;
   warnings: string[];
   /** True when previous unverified figures were excluded from the math. */
   previousEmployerExcludedUnverified: boolean;
@@ -430,6 +449,8 @@ export function computeAnnualPayeProjection(
     manualTaxAdjustment,
     remainingTaxLiability,
     recommendedPayePerPeriod,
+    taxCreditsApplied: td1TaxCredits,
+    contractRunRate: input.contractRunRate ?? null,
     warnings,
     previousEmployerExcludedUnverified,
   };

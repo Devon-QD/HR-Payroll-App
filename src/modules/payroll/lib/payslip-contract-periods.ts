@@ -1,3 +1,4 @@
+import { taxableSplitAmount } from "@/src/modules/payroll/lib/allowance-classification";
 import { roundToCents, sumMoney } from "@/src/modules/payroll/lib/money";
 import { prorateSegmentPay } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 import type { ContractPaySegment } from "@/src/modules/payroll/lib/payroll-period-adjustments";
@@ -139,6 +140,8 @@ export type ProratedContractSegment = {
   allowancesTotal: number;
   grossPay: number;
   taxableEarnings: number;
+  /** NIS base for the segment. Matches taxableEarnings when allowances have no treatment. */
+  nisAssessableEarnings: number;
 };
 
 /**
@@ -165,9 +168,10 @@ export function prorateContractSegment(
     ...allowances.map((allowance) => allowance.proratedAmount),
   );
   const taxableAllowances = sumMoney(
-    ...allowances
-      .filter((allowance) => allowance.isTaxable)
-      .map((allowance) => allowance.proratedAmount),
+    ...allowances.map((allowance) => taxableSplitAmount(allowance, "paye")),
+  );
+  const nisAllowances = sumMoney(
+    ...allowances.map((allowance) => taxableSplitAmount(allowance, "nis")),
   );
   return {
     baseSalary: pay.baseSalary,
@@ -175,6 +179,7 @@ export function prorateContractSegment(
     allowancesTotal,
     grossPay: pay.total,
     taxableEarnings: sumMoney(pay.baseSalary, taxableAllowances),
+    nisAssessableEarnings: sumMoney(pay.baseSalary, nisAllowances),
   };
 }
 
@@ -183,6 +188,12 @@ export function taxableEarningsForContractSegment(
   segment: ContractPaySegment,
 ): number {
   return prorateContractSegment(segment).taxableEarnings;
+}
+
+export function nisAssessableEarningsForContractSegment(
+  segment: ContractPaySegment,
+): number {
+  return prorateContractSegment(segment).nisAssessableEarnings;
 }
 
 /**

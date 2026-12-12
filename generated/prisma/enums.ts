@@ -712,6 +712,52 @@ export const UserMfaFactorStatus = {
 export type UserMfaFactorStatus = (typeof UserMfaFactorStatus)[keyof typeof UserMfaFactorStatus]
 
 
+export const AllowanceTaxClassification = {
+  TAXABLE: 'TAXABLE',
+  NON_TAXABLE: 'NON_TAXABLE',
+  PARTIALLY_TAXABLE: 'PARTIALLY_TAXABLE'
+} as const
+
+export type AllowanceTaxClassification = (typeof AllowanceTaxClassification)[keyof typeof AllowanceTaxClassification]
+
+
+export const AllowanceAmountBasis = {
+  FIXED: 'FIXED',
+  VARIABLE: 'VARIABLE'
+} as const
+
+export type AllowanceAmountBasis = (typeof AllowanceAmountBasis)[keyof typeof AllowanceAmountBasis]
+
+
+export const AllowancePaymentPattern = {
+  RECURRING: 'RECURRING',
+  ONE_TIME: 'ONE_TIME'
+} as const
+
+export type AllowancePaymentPattern = (typeof AllowancePaymentPattern)[keyof typeof AllowancePaymentPattern]
+
+
+export const AllowanceTd1Treatment = {
+  INCLUDE_IN_TAXABLE_EMOLUMENTS: 'INCLUDE_IN_TAXABLE_EMOLUMENTS',
+  EXCLUDE_FROM_TAXABLE_INCOME: 'EXCLUDE_FROM_TAXABLE_INCOME',
+  NOT_EMPLOYMENT_INCOME: 'NOT_EMPLOYMENT_INCOME'
+} as const
+
+export type AllowanceTd1Treatment = (typeof AllowanceTd1Treatment)[keyof typeof AllowanceTd1Treatment]
+
+
+export const AllowanceTd4Category = {
+  REMUNERATION: 'REMUNERATION',
+  COMMISSION: 'COMMISSION',
+  ALLOWANCE_IT76: 'ALLOWANCE_IT76',
+  TRAVEL_ALLOWANCE: 'TRAVEL_ALLOWANCE',
+  OTHER_ALLOWANCE: 'OTHER_ALLOWANCE',
+  NOT_REPORTED: 'NOT_REPORTED'
+} as const
+
+export type AllowanceTd4Category = (typeof AllowanceTd4Category)[keyof typeof AllowanceTd4Category]
+
+
 export const PayFrequency = {
   MONTHLY: 'MONTHLY',
   FORTNIGHTLY: 'FORTNIGHTLY',

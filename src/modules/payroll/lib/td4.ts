@@ -111,7 +111,7 @@ export type Td4PayslipInput = {
   allowancesTotal: number;
   paye: number;
   nisEmployee: number;
-  earnings: Array<{ label: string; amount: number }>;
+  earnings: Array<{ label: string; amount: number; approvedExempt?: number }>;
   health: { tier: "HIGHER" | "LOWER" | "EXEMPT"; weeksInPeriod: number; periodAmount: number } | null;
 };
 
@@ -156,6 +156,8 @@ export type Td4Totals = {
   healthCents: number;
   healthWeeksHigher: number;
   healthWeeksLower: number;
+  /** Approved travelling dispensation. Not filled from other non-taxable lines. */
+  travelDispensationCents: number;
 };
 
 export function emptyTd4Totals(): Td4Totals {
@@ -172,6 +174,7 @@ export function emptyTd4Totals(): Td4Totals {
     healthCents: 0,
     healthWeeksHigher: 0,
     healthWeeksLower: 0,
+    travelDispensationCents: 0,
   };
 }
 
@@ -202,6 +205,10 @@ export function sumTd4Payslips(slips: Td4PayslipInput[], fieldFor?: (label: stri
         const cents = toCents(line.amount);
         totals[FIELD_TOTAL[field]] = addCents(totals[FIELD_TOTAL[field]], cents);
         totals.grossEarningsCents = addCents(totals.grossEarningsCents, cents);
+        if (field === "travelAllowance") {
+          const exempt = Math.min(cents, Math.max(0, toCents(line.approvedExempt ?? 0)));
+          totals.travelDispensationCents = addCents(totals.travelDispensationCents, exempt);
+        }
       }
     } else {
       const lineCents = (field: Td4LineField) =>

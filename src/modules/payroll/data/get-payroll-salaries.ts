@@ -10,6 +10,11 @@ import {
 } from "@/src/modules/hr/lib/workforce-category";
 import { resolveBankAccountsForReadiness } from "@/src/modules/payroll/lib/employee-bank-account-adapter";
 import { evaluatePayrollReadiness } from "@/src/modules/payroll/lib/payroll-readiness";
+import {
+  resolveContractAllowanceTreatment,
+  storedTreatmentFromFields,
+  taxableSplitAmount,
+} from "@/src/modules/payroll/lib/allowance-classification";
 import { addCents, fromCents, toCents } from "@/src/modules/payroll/lib/money";
 import { resolveContractPaySegments } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 import { prorateContractSegment } from "@/src/modules/payroll/lib/payslip-contract-periods";
@@ -246,7 +251,23 @@ export async function getPayrollSalaries(
                 amount: true,
                 frequency: true,
                 isTaxable: true,
-                category: { select: { name: true } },
+                category: {
+                  select: {
+                    name: true,
+                    isTaxableDefault: true,
+                    taxClassification: true,
+                    payeApplicable: true,
+                    nisApplicable: true,
+                    healthApplicable: true,
+                    approvedExemptLimitMonthly: true,
+                    birApprovalReference: true,
+                    effectiveFrom: true,
+                    effectiveTo: true,
+                    exemptionRequiresApproval: true,
+                    subjectToTravellingDispensationCeiling: true,
+                    td4Category: true,
+                  },
+                },
               },
             },
           },
@@ -286,6 +307,11 @@ export async function getPayrollSalaries(
           amount: Number(allowance.amount.toString()),
           frequency: allowance.frequency,
           isTaxable: allowance.isTaxable,
+          treatment: resolveContractAllowanceTreatment({
+            contractIsTaxable: allowance.isTaxable,
+            asOf: periodEnd.toISOString().slice(0, 10),
+            category: storedTreatmentFromFields(allowance.category),
+          }),
         })),
       })),
     });
@@ -330,12 +356,10 @@ export async function getPayrollSalaries(
         for (const allowance of prorated.allowances) {
           const proratedCents = toCents(allowance.proratedAmount);
           allowancesCents = addCents(allowancesCents, proratedCents);
-          if (allowance.isTaxable) {
-            taxableAllowancesCents = addCents(
-              taxableAllowancesCents,
-              proratedCents,
-            );
-          }
+          taxableAllowancesCents = addCents(
+            taxableAllowancesCents,
+            toCents(taxableSplitAmount(allowance, "paye")),
+          );
         }
       }
       monthlyAllowances = fromCents(allowancesCents);

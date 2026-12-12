@@ -107,6 +107,7 @@ export const ModelName = {
   EmploymentContractLeaveYear: 'EmploymentContractLeaveYear',
   EmploymentContractApprovalStep: 'EmploymentContractApprovalStep',
   AllowanceCategory: 'AllowanceCategory',
+  AllowanceCategoryTaxRevision: 'AllowanceCategoryTaxRevision',
   EmploymentContractAllowance: 'EmploymentContractAllowance',
   StoredFile: 'StoredFile',
   EmployeeProfilePhoto: 'EmployeeProfilePhoto',
@@ -1458,11 +1459,40 @@ export const AllowanceCategoryScalarFieldEnum = {
   isTaxableDefault: 'isTaxableDefault',
   includedInGratuityDefault: 'includedInGratuityDefault',
   isActive: 'isActive',
+  taxClassification: 'taxClassification',
+  amountBasis: 'amountBasis',
+  paymentPattern: 'paymentPattern',
+  payeApplicable: 'payeApplicable',
+  nisApplicable: 'nisApplicable',
+  healthApplicable: 'healthApplicable',
+  td1Treatment: 'td1Treatment',
+  td4Category: 'td4Category',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  approvedExemptLimitMonthly: 'approvedExemptLimitMonthly',
+  birApprovalReference: 'birApprovalReference',
+  exemptionRequiresApproval: 'exemptionRequiresApproval',
+  subjectToTravellingDispensationCeiling: 'subjectToTravellingDispensationCeiling',
+  supportingDocumentId: 'supportingDocumentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type AllowanceCategoryScalarFieldEnum = (typeof AllowanceCategoryScalarFieldEnum)[keyof typeof AllowanceCategoryScalarFieldEnum]
+
+
+export const AllowanceCategoryTaxRevisionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  categoryId: 'categoryId',
+  previousValues: 'previousValues',
+  newValues: 'newValues',
+  reason: 'reason',
+  changedByUserId: 'changedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type AllowanceCategoryTaxRevisionScalarFieldEnum = (typeof AllowanceCategoryTaxRevisionScalarFieldEnum)[keyof typeof AllowanceCategoryTaxRevisionScalarFieldEnum]
 
 
 export const EmploymentContractAllowanceScalarFieldEnum = {
