@@ -176,6 +176,12 @@ paid_employee_id="$(docker exec hr-staging-postgres psql -U turhc_staging -d tur
   order by e.\"employeeNumber\" limit 1")"
 employee_name="$(display_name "$employee")"
 approver_name="$(display_name "$approver")"
+# The staging copy blanks audit details. Put back the export kind on bank export
+# entries (their description names it), so the "May be automatic" label shows.
+docker exec hr-staging-postgres psql -q -U turhc_staging -d turhc_staging -v ON_ERROR_STOP=1 -c "
+  update audit.audit_events set \"newValues\" = '{\"exportKind\":\"BANK\"}'
+  where action = 'EXPORT' and \"entityType\" = 'PayRun' and \"newValues\" is null
+    and (description like 'Exported bank payment CSV%' or description like 'Exported payroll disbursement Excel%')"
 OUT="$HOME/hr-baselines/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$OUT"
 chmod 700 "$HOME/hr-baselines"
