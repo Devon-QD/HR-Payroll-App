@@ -109,9 +109,9 @@ export function ReportsHub({
             </p>
           ) : null}
           <p>
-            Browse reports by payroll, people, assets, or administration. Each
-            report supports CSV and styled XLSX download; audit export lives on
-            the administration audit trail.
+            Browse reports by payroll, people, assets, or administration. Open
+            a report and choose Download Excel for a branded copy. Print and CSV
+            are in the menu beside it.
           </p>
         </HubPanel>
       }

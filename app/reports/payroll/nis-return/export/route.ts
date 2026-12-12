@@ -31,8 +31,20 @@ export async function GET(request: Request) {
     request,
     fileNameBase: `nis-ni184-${data.periodKey}`,
     table: {
-      title: `NIS contributions (NI 184) · ${data.monthLabel}`,
+      title: "NIS monthly return (NI 184)",
+      sheetName: "NI 184",
+      groups: {
+        frequency: "Pay period",
+        nisNumber: "Employee information",
+        salaryForPeriod: "Earnings",
+        weeklyContribution: "Contributions",
+      },
+      sumColumns: ["salaryForPeriod", "totalContribution", "employeeShare", "employerShare"],
+      summary: ["totalContribution", "employeeShare", "employerShare"],
+      emphasis: "totalContribution",
+      emptyMessage: "No posted payslips for this month.",
       metadata: [
+        { label: "Period", value: data.monthLabel },
         { label: "Employer", value: data.employer.tradeName },
         { label: "Registration number", value: data.employer.nisRegistrationNumber || "—" },
       ],

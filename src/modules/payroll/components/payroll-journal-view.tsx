@@ -6,6 +6,7 @@ import { MoneyAmount } from "@/src/components/money-amount";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { PayrollJournalReport } from "@/src/modules/payroll/data/get-payroll-journal";
 import { JOURNAL_FILE_FORMAT_LABEL, JOURNAL_FILE_FORMATS } from "@/src/modules/payroll/lib/accounting-export";
+import { ReportDownloadButton } from "@/src/modules/reports/components/report-download-button";
 import { ReportEmptyState, ReportGenerateButton, ReportLayout } from "@/src/modules/reports/components/report-layout";
 
 export function PayrollJournalView({ data }: { data: PayrollJournalReport }) {
@@ -16,6 +17,11 @@ export function PayrollJournalView({ data }: { data: PayrollJournalReport }) {
     <ReportLayout
       title="Payroll journal"
       description={`Double-entry journal for ${data.title}, from posted payslips, using your account mapping. Import it into your accounting system instead of keying payroll in by hand.`}
+      actions={
+        data.journals.length > 0 && balanced ? (
+          <ReportDownloadButton href={`/reports/payroll/journal/export?${query}&format=xlsx`} />
+        ) : undefined
+      }
       filters={
         <form method="get" action="/reports/payroll/journal" className="flex flex-wrap items-end gap-3 print:hidden">
           <label className="grid gap-1.5 text-sm">

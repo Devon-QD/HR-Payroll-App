@@ -108,6 +108,5 @@ export async function GET(request: Request, context: RouteContext) {
     request,
     table: buildPayRunPaysheetExportTable(data),
     fileNameBase: `payroll-register-${data.runNumber}-${data.periodKey}`,
-    organizationName: data.organizationName,
   });
 }

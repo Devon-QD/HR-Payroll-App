@@ -200,11 +200,6 @@ export function MonthlyPayrollReport({
               {scopeLabel(data)} · Report generated for this session.
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <ReportOverflowActions
-                printHref={printHref}
-                exportHref={exportHref}
-                printLabel="View / print"
-              />
               <Button
                 nativeButton={false}
                 size="sm"

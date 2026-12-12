@@ -3,7 +3,7 @@ import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-pay
 
 export const dynamic = "force-dynamic";
 
-/** Payroll journal file: `?period=YYYY-MM` or `?run=<id>`, `&format=generic|quickbooks|xero`. */
+/** Payroll journal file: `?period=YYYY-MM` or `?run=<id>`, `&format=generic|quickbooks|xero|xlsx`. */
 export async function GET(request: Request) {
   const capabilities = await requirePayrollViewAccess();
   const params = new URL(request.url).searchParams;

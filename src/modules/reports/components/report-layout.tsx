@@ -64,7 +64,7 @@ export function ReportCsvLink({
 
 export function ReportXlsxLink({
   href,
-  label = "Download XLSX",
+  label = "Download Excel",
 }: {
   href: string;
   label?: string;
