@@ -200,7 +200,12 @@ function EmployerCostTable({
                 strong && "font-semibold text-heading",
               )}
             >
-              <th scope="row" className="py-1.5 text-left font-[inherit]">{label}</th>
+              <th
+                scope="row"
+                className={cn("py-1.5 text-left", strong ? "font-semibold" : "font-normal")}
+              >
+                {label}
+              </th>
               <td className="py-1.5 pl-3 text-right tabular-nums">{formatMoney(month[key])}</td>
               <td className="py-1.5 pl-3 text-right tabular-nums">{formatMoney(year[key])}</td>
             </tr>

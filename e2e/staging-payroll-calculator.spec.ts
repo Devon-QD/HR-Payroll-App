@@ -49,7 +49,7 @@ test("calculates net pay, the salary for a net amount, and employer cost", async
   await page.getByRole("button", { name: "Net to gross" }).click();
   await page.getByLabel("Take-home pay wanted (monthly)").fill("14691.07");
   await expect(results(page)).toContainText("Basic salary needed");
-  await expect(results(page)).toContainText(/17,999\.9\d|18,000\.00/);
+  await expect(results(page)).toContainText("18,000.00");
   await shot(page, "net");
 
   await page.getByRole("button", { name: "Employer cost" }).click();

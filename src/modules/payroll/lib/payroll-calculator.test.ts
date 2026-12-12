@@ -172,12 +172,18 @@ describe("net to gross", () => {
       const found = solved.result.basicSalary;
       for (let salary = Math.max(0, found - 400); salary < found; salary += 0.37) {
         const basicSalary = Math.round(salary * 100) / 100;
-        if (basicSalary < found) {
+        // A few cents below can round to the same net pay.
+        if (basicSalary < found - 0.05) {
           expect(pay({ basicSalary }).netPay, String(basicSalary)).toBeLessThan(target);
         }
       }
     },
   );
+
+  it("prefers the whole-dollar salary when cents give the same net pay", () => {
+    const solved = solveNetToGross(options, 14_691.07, RATES, "2027-01")!;
+    expect(solved.result.basicSalary).toBe(18_000);
+  });
 
   it("finds the lower salary, and names the higher one, where the NIS class changes", () => {
     const target = pay({ basicSalary: 13_610 }).netPay;

@@ -336,7 +336,7 @@ export function calculatePay(
 }
 
 export type NetToGrossResult = {
-  /** Lowest basic salary whose net pay reaches the target. */
+  /** Lowest basic salary whose net pay reaches the target (whole dollars when cents tie). */
   result: CalculatorResult;
   /** Net pay minus target. Zero unless allowances alone exceed the target. */
   difference: number;
@@ -399,8 +399,14 @@ export function solveNetToGross(
       if (netAt(middle) >= target) high = middle;
       else low = middle + 1;
     }
-    if (lowest == null) lowest = low;
-    else if (netAt(low) === target) others.push(fromCents(low));
+    // Rounding gives a few neighbouring cents the same net pay. Prefer the
+    // whole-dollar salary among them: 18,000.00 rather than 17,999.99.
+    const net = netAt(low);
+    const wholeDollar = Math.ceil(low / 100) * 100;
+    const salary =
+      wholeDollar <= end && netAt(wholeDollar) === net ? wholeDollar : low;
+    if (lowest == null) lowest = salary;
+    else if (net === target) others.push(fromCents(salary));
   });
 
   if (lowest == null) return null;
