@@ -6,6 +6,8 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
+import { findOpenPersonDrafts, findPersonOnFile } from "@/src/modules/admin/data/find-person-duplicates";
 import {
   DRAFT_HOME,
   DRAFT_PERMISSIONS,
@@ -109,6 +111,27 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
   const metadata = await getAuditRequestMetadata(formData);
 
   const draft = await prisma.$transaction(async (tx) => {
+    if (kind === "EMPLOYEE") {
+      // One entry per person. The lock stops two sent at the same moment.
+      await lockAdvisoryXact(tx, "person-draft", organizationId);
+      const onFile = await findPersonOnFile(organizationId, payload, tx);
+      if (onFile) {
+        throw new Error(
+          session.actor.can("people.manage")
+            ? `${onFile.name} (${onFile.employeeNumber}) is already on file. Open their record to change their details.`
+            : "This person is already on file. Ask HR to change their details.",
+        );
+      }
+      const [waiting] = await findOpenPersonDrafts(organizationId, payload, draftId || null, tx);
+      if (waiting) {
+        const mine = waiting.createdByUserId === session.actor.userId;
+        throw new Error(
+          waiting.status === "RETURNED" && mine
+            ? `${waiting.title} was already entered and returned to you. Use "Fix and resubmit" on New people to review.`
+            : `${waiting.title} has already been entered and is not decided yet.${mine ? " To change it, discard that entry on New people to review first." : ""}`,
+        );
+      }
+    }
     let saved;
     if (draftId) {
       const updated = await tx.recordDraft.updateMany({
@@ -151,6 +174,54 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
   redirect(`${DRAFT_HOME[kind]}?submitted=1`);
 }
 
+/** Close a repeat entry, pointing it at the person's record. Nothing is erased. */
+async function closeDuplicateDraft(
+  tx: Prisma.TransactionClient,
+  draft: { id: string; title: string; organizationId: string },
+  personId: string,
+  userId: string,
+  metadata: Awaited<ReturnType<typeof getAuditRequestMetadata>>,
+): Promise<boolean> {
+  const closed = await tx.recordDraft.updateMany({
+    where: { id: draft.id, status: { in: ["SUBMITTED", "RETURNED"] } },
+    data: { status: "DISCARDED", reviewedByUserId: userId, decidedAt: new Date(), resultId: personId },
+  });
+  if (closed.count !== 1) return false;
+  await recordAuditEvent(tx, {
+    userId,
+    organizationId: draft.organizationId,
+    moduleKey: "hr",
+    action: "CLOSE_DUPLICATE_DRAFT",
+    entityType: "RecordDraft",
+    entityId: draft.id,
+    description: `Closed a repeat entry for "${draft.title}": the person is already on file.`,
+    newValues: { resultId: personId },
+    ...metadata,
+  });
+  return true;
+}
+
+/** An approver removes an entry for someone who is already on file. */
+export async function removeDuplicateDraft(_previous: DraftFormState, formData: FormData): Promise<DraftFormState> {
+  const session = await requireActor(DRAFT_PERMISSIONS.EMPLOYEE.approve);
+  if (!session.ok) return { status: "error", message: session.message };
+  const organizationId = await getSessionOrganizationId();
+  const id = String(formData.get("draftId") ?? "");
+  const draft = await prisma.recordDraft.findFirst({
+    where: { id, organizationId: organizationId ?? "", kind: "EMPLOYEE" },
+  });
+  if (!draft) return { status: "error", message: "This draft could not be found." };
+  const onFile = await findPersonOnFile(draft.organizationId, draft.payload as DraftPayload);
+  if (!onFile) return { status: "error", message: "This person is not on file, so the entry still needs a review." };
+  const metadata = await getAuditRequestMetadata(formData);
+  const closed = await prisma.$transaction((tx) =>
+    closeDuplicateDraft(tx, draft, onFile.id, session.actor.userId, metadata),
+  );
+  if (!closed) return { status: "error", message: "This draft has already been decided." };
+  revalidatePath(DRAFT_HOME.EMPLOYEE);
+  return { status: "success", message: "Repeat entry removed." };
+}
+
 /** Approve: creates the record through the usual create path, as the reviewer. */
 export async function approveRecordDraft(_previous: DraftFormState, formData: FormData): Promise<DraftFormState> {
   const capabilities = await getUserCapabilities();
@@ -161,6 +232,15 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
   if (!draft) return { status: "error", message: "This draft could not be found." };
   const blocker = draftReviewBlocker(draft, { userId: capabilities.userId, can: (code) => capabilities.can(code) });
   if (blocker) return { status: "error", message: blocker };
+  if (draft.kind === "EMPLOYEE") {
+    const onFile = await findPersonOnFile(draft.organizationId, draft.payload as DraftPayload);
+    if (onFile) {
+      return {
+        status: "error",
+        message: `${onFile.name} (${onFile.employeeNumber}) is already on file. Remove this entry instead.`,
+      };
+    }
+  }
 
   // Claim it so a second approver can't create the record twice.
   const claimed = await prisma.recordDraft.updateMany({
@@ -212,6 +292,13 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
         newValues: { resultId },
         ...metadata,
       });
+      if (draft.kind !== "EMPLOYEE" || !resultId) return;
+      // Any other entry for this person is finished too.
+      await lockAdvisoryXact(tx, "person-draft", draft.organizationId);
+      const repeats = await findOpenPersonDrafts(draft.organizationId, draft.payload as DraftPayload, draft.id, tx);
+      for (const repeat of repeats) {
+        await closeDuplicateDraft(tx, { ...repeat, organizationId: draft.organizationId }, resultId, capabilities.userId, metadata);
+      }
     });
     await notifyWithPreferences({
       type: draft.kind === "EMPLOYEE" ? "profile_changes" : "reminders",

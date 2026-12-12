@@ -14,6 +14,7 @@ import {
   approveRecordDraft,
   discardRecordDraft,
   type DraftFormState,
+  removeDuplicateDraft,
   returnRecordDraft,
 } from "@/src/modules/admin/actions/record-drafts";
 import type { DraftRow } from "@/src/modules/admin/data/get-record-drafts";
@@ -52,11 +53,28 @@ function DiscardButton({ id }: { id: string }) {
   );
 }
 
+/** Entered twice: the person has a record, so the only step left is to remove this. */
+function OnFileActions({ id, canRemove, isAuthor }: { id: string; canRemove: boolean; isAuthor: boolean }) {
+  const [remove, pending] = useToastAction(removeDuplicateDraft, idle);
+  if (!canRemove) return isAuthor ? <DiscardButton id={id} /> : null;
+  return (
+    <form action={remove}>
+      <input type="hidden" name="draftId" value={id} />
+      <Button type="submit" variant="outline" size="sm" disabled={pending}>
+        Remove repeat entry
+      </Button>
+    </form>
+  );
+}
+
 function ReviewActions({ row, canApprove, viewerUserId }: { row: DraftRow; canApprove: boolean; viewerUserId: string }) {
   const [approveState, approve, approving] = useActionState(approveRecordDraft, idle);
   const [sendBack, returning] = useToastAction(returnRecordDraft, idle);
   const [showReturn, setShowReturn] = useState(false);
   useToast(approveState);
+  if (row.onFile) {
+    return <OnFileActions id={row.id} canRemove={canApprove} isAuthor={row.createdByUserId === viewerUserId} />;
+  }
   if (row.createdByUserId === viewerUserId) {
     return (
       <div className="flex flex-col items-end gap-1">
@@ -157,6 +175,15 @@ export function RecordDraftQueue({
                   <p className="text-xs text-muted-foreground">
                     Entered by {row.createdByName} · {formatDisplayDate(row.submittedAt)}
                   </p>
+                  {row.onFile ? (
+                    <p className="text-sm" data-testid="draft-on-file">
+                      Already on file as{" "}
+                      <Link href={row.onFile.href} className="font-medium underline">
+                        {row.onFile.employeeNumber}
+                      </Link>
+                      . Nothing to approve.
+                    </p>
+                  ) : null}
                   <Details row={row} />
                 </div>
                 <ReviewActions row={row} canApprove={canApprove} viewerUserId={viewerUserId} />

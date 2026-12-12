@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { draftIdentity, getPeopleOnFile } from "@/src/modules/admin/data/find-person-duplicates";
 import {
   bulkReceiveCount,
   type DraftKind,
@@ -8,6 +9,7 @@ import {
   draftValue,
   isBulkReceiveDraft,
 } from "@/src/modules/admin/lib/record-drafts";
+import { isSamePerson } from "@/src/modules/hr/lib/person-duplicates";
 
 export type DraftDetail = { label: string; value: string };
 
@@ -23,6 +25,8 @@ export type DraftRow = {
   decidedAt: string | null;
   returnNote: string | null;
   resultHref: string | null;
+  /** New people: this person already has a record, so there is nothing to approve. */
+  onFile: { employeeNumber: string; href: string } | null;
   /** Where the author fixes a returned draft (single or bulk form). */
   editHref: string;
   details: DraftDetail[];
@@ -83,16 +87,19 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
       orderBy: { submittedAt: "asc" },
     }),
     prisma.recordDraft.findMany({
-      where: { organizationId, kind, status: { in: ["APPROVED", "DISCARDED"] } },
+      // A repeat entry is closed with the person it repeats: the approved
+      // entry already shows here, so the repeat does not.
+      where: { organizationId, kind, OR: [{ status: "APPROVED" }, { status: "DISCARDED", resultId: null }] },
       orderBy: { decidedAt: "desc" },
       take: 20,
     }),
   ]);
   const all = [...open, ...decided];
   const userIds = [...new Set(all.flatMap((row) => [row.createdByUserId, row.reviewedByUserId]).filter((id): id is string => Boolean(id)))];
-  const [users, names] = await Promise.all([
+  const [users, names, people] = await Promise.all([
     prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, firstName: true, lastName: true } }),
     lookups(kind, all.map((row) => row.payload as DraftPayload)),
+    kind === "EMPLOYEE" && open.length > 0 ? getPeopleOnFile(organizationId) : [],
   ]);
   const userName = new Map(users.map((user) => [user.id, `${user.firstName} ${user.lastName}`.trim()]));
 
@@ -115,6 +122,8 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
       const value = draftValue(payload, key);
       if (value) details.push({ label, value: pretty(value) });
     }
+    const undecided = row.status === "SUBMITTED" || row.status === "RETURNED";
+    const person = undecided ? people.find((entry) => isSamePerson(draftIdentity(payload), entry.identity)) : undefined;
     return {
       id: row.id,
       kind,
@@ -133,6 +142,7 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
             ? `/assets/receive?draft=${row.id}`
             : `/assets/new?draft=${row.id}`,
       resultHref: row.resultId ? (kind === "EMPLOYEE" ? `/people/employees/${row.resultId}` : `/assets/${row.resultId}`) : null,
+      onFile: person ? { employeeNumber: person.employeeNumber, href: `/people/employees/${person.id}` } : null,
       details,
     };
   };

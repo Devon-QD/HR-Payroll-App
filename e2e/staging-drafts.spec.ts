@@ -41,6 +41,20 @@ test("a new person goes to review instead of being created", async ({ page }) =>
   await expect(row).toContainText("Waiting for someone else to approve.");
 });
 
+test("the same person can't be entered a second time", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.goto("/people/employees/new");
+  const form = page.getByTestId("employee-form");
+  await form.locator('input[name="firstName"]').fill("E2E");
+  await form.locator('input[name="lastName"]').fill(LAST);
+  await form.locator('input[name="personalEmail"]').fill(`${LAST.toUpperCase()}@example.invalid`);
+  await form.locator('input[name="hireDate"]').fill("2027-01-04");
+  await form.getByRole("button", { name: "Submit for review" }).first().click();
+  await expect(form.getByRole("alert").first()).toContainText("has already been entered");
+  await page.goto("/people/drafts");
+  await expect(page.getByTestId("draft-row").filter({ hasText: LAST, visible: true })).toHaveCount(1);
+});
+
 test("bulk receive also goes to review, and a returned batch reopens with its tick-boxes", async ({ page, browser }) => {
   test.skip(!ASSET_APPROVER, "Needs a second assets approver on staging");
   await signIn(page, ADMIN);
