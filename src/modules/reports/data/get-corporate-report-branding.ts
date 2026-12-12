@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { prisma } from "@/lib/prisma";
 import { getThemePalette } from "@/src/lib/theme/palettes";
 import type {
@@ -9,8 +12,30 @@ import {
   ORG_LOGO_SETTING_CODE,
   parseOrgLogoSetting,
 } from "@/src/modules/appearance/lib/org-logo";
+import { loadPayslipAppearanceSettings } from "@/src/modules/payroll/data/get-payslip-appearance";
+import {
+  DEFAULT_PAYSLIP_WATERMARK_SRC,
+  type PayslipAppearanceSettings,
+} from "@/src/modules/payroll/lib/payslip-appearance";
+import { resolvePayslipWatermarkAbsolutePath } from "@/src/modules/payroll/lib/store-payslip-watermark";
 import { prepareReportLogo } from "@/src/modules/reports/lib/prepare-report-logo";
 
+/** The image payslips show behind their figures, in full colour. */
+async function readPayslipImage(
+  settings: PayslipAppearanceSettings,
+): Promise<Buffer | null> {
+  if (settings.watermarkMode === "none") return null;
+  return readFile(
+    settings.watermarkMode === "custom" && settings.customStorageKey
+      ? resolvePayslipWatermarkAbsolutePath(settings.customStorageKey)
+      : path.join(process.cwd(), "public", DEFAULT_PAYSLIP_WATERMARK_SRC),
+  );
+}
+
+/**
+ * The logo payslips carry: the one in Settings → Appearance when there is
+ * one, otherwise the payslip image.
+ */
 async function loadLogo(organizationId: string): Promise<CorporateReportLogo | null> {
   try {
     const row = await prisma.domainSetting.findUnique({
@@ -23,7 +48,10 @@ async function loadLogo(organizationId: string): Promise<CorporateReportLogo | n
       select: { value: true },
     });
     const logo = parseOrgLogoSetting(row?.value);
-    return logo ? await prepareReportLogo(Buffer.from(logo.data, "base64")) : null;
+    const bytes = logo
+      ? Buffer.from(logo.data, "base64")
+      : await readPayslipImage(await loadPayslipAppearanceSettings(organizationId));
+    return bytes ? await prepareReportLogo(bytes) : null;
   } catch (error) {
     // A bad logo must not block a payroll download.
     console.error("Unable to prepare the report logo:", error);

@@ -25,6 +25,14 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
+async function userName(userId: string): Promise<string | null> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { firstName: true, lastName: true },
+  });
+  return user ? `${user.firstName} ${user.lastName}`.trim() || null : null;
+}
+
 /** Who downloaded which register. Counts only, never names or amounts. */
 async function recordExport(
   userId: string,
@@ -72,6 +80,7 @@ export async function GET(request: Request, context: RouteContext) {
     const buffer = await buildPayRunPaysheetXlsx(
       workbookData,
       await getCorporateReportBranding(workbookData.organizationId),
+      { generatedBy: await userName(capabilities.userId) },
     );
     await recordExport(capabilities.userId, workbookData, "xlsx");
     const fileName = payRunPaysheetXlsxFileName(workbookData);

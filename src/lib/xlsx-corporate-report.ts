@@ -181,10 +181,11 @@ export function writeCorporateHeader(
   const bandTop = row;
   let nameCol = 1;
   let nameIndent = 0;
-  const bandHeight = 48;
+  // Taller with a logo, so wording inside it stays readable in print.
+  const [bandFirst, bandSecond] = branding.logo ? [44, 30] : [28, 20];
   if (branding.logo) {
-    const maxHeight = pointsToPixels(bandHeight) - 8;
-    const maxWidth = 200;
+    const maxHeight = pointsToPixels(bandFirst + bandSecond) - 8;
+    const maxWidth = 220;
     const scale = Math.min(
       maxHeight / branding.logo.height,
       maxWidth / branding.logo.width,
@@ -212,8 +213,8 @@ export function writeCorporateHeader(
     }
     nameIndent = Math.max(0, Math.ceil((clear - left) / 9));
   }
-  sheet.getRow(row).height = 28;
-  sheet.getRow(row + 1).height = 20;
+  sheet.getRow(row).height = bandFirst;
+  sheet.getRow(row + 1).height = bandSecond;
   sheet.mergeCells(row, nameCol, row + 1, leftTo);
   const nameCell = sheet.getRow(row).getCell(nameCol);
   nameCell.value = branding.organizationName;
@@ -241,6 +242,7 @@ export function writeCorporateHeader(
       size: 10,
       color: palette.muted,
       align: "right",
+      vertical: "top",
     });
   }
   row += 2;
@@ -305,8 +307,11 @@ export function writeCorporateHeader(
 
 export type CorporateColumn<Row> = {
   header: string;
-  kind: "text" | "money";
+  kind: "text" | "money" | "integer";
+  /** The cell's value, or the stored result when there is a formula. */
   value: (row: Row) => string | number;
+  /** Live formula for the cell, given its sheet row number. */
+  formula?: (rowNumber: number) => string;
   minWidth: number;
   maxWidth: number;
   /** Subtle emphasis, for the report's main result. */
@@ -337,7 +342,8 @@ export function applyCorporateColumnWidths<Row>(
   columns.forEach((column, index) => {
     const lengths = rows.map((row) => {
       const value = column.value(row);
-      return typeof value === "number" ? formatAmount(value).length : value.length;
+      if (typeof value !== "number") return value.length;
+      return column.kind === "integer" ? String(value).length : formatAmount(value).length;
     });
     let needed = Math.max(0, ...lengths);
     if (column.total != null) {
@@ -348,7 +354,7 @@ export function applyCorporateColumnWidths<Row>(
     const floor = Math.max(column.minWidth, needed);
     sheet.getColumn(index + 1).width =
       // Text wraps at its limit; amounts are never cut.
-      column.kind === "money" ? floor : Math.min(floor, column.maxWidth);
+      column.kind === "text" ? Math.min(floor, column.maxWidth) : floor;
   });
 }
 
@@ -378,7 +384,8 @@ export function writeCorporateTable<Row>(
     groups: CorporateColumnGroup<Row>[];
     rows: Row[];
     palette: CorporateReportPalette;
-    totalLabelCol: number;
+    /** Column for the TOTAL label; null leaves the totals row out. */
+    totalLabelCol: number | null;
     emptyMessage: string;
   },
 ) {
@@ -390,7 +397,11 @@ export function writeCorporateTable<Row>(
 
   sheet.getRow(groupRow).height = 20;
   // Room under the labels for Excel's filter arrows.
-  sheet.getRow(headerRow).height = 42;
+  const twoLines = columns.some((column) => {
+    const width = sheet.getColumn(columns.indexOf(column) + 1).width ?? 10;
+    return column.header.includes("\n") || wrappedLineCount(column.header, width) > 1;
+  });
+  sheet.getRow(headerRow).height = twoLines ? 42 : 32;
   const groupStarts = new Set<number>();
   let col = 1;
   for (const group of groups) {
@@ -411,6 +422,10 @@ export function writeCorporateTable<Row>(
       ? { left: { style: "thin" as const, color: { argb: palette.hairline } } }
       : {};
 
+  // Keeps text off the divider at the start of a group.
+  const textIndent = (column: CorporateColumn<Row>, index: number) =>
+    column.kind === "text" && index > 0 && groupStarts.has(index + 1) ? 1 : 0;
+
   columns.forEach((column, index) => {
     const cell = sheet.getRow(headerRow).getCell(index + 1);
     cell.value = column.header;
@@ -418,8 +433,9 @@ export function writeCorporateTable<Row>(
     cell.fill = solid(palette.soft);
     cell.alignment = {
       vertical: "top",
-      horizontal: column.kind === "money" ? "right" : "left",
+      horizontal: column.kind === "text" ? "left" : "right",
       wrapText: true,
+      indent: textIndent(column, index),
     };
     cell.border = {
       ...leftRule(index + 1),
@@ -434,14 +450,19 @@ export function writeCorporateTable<Row>(
     columns.forEach((column, index) => {
       const value = column.value(row);
       const cell = excelRow.getCell(index + 1);
-      cell.value = value;
+      cell.value =
+        column.formula && typeof value === "number"
+          ? { formula: column.formula(firstRow + offset), result: value }
+          : value;
       cell.font = font({ bold: column.emphasis, color: palette.ink });
       cell.alignment = {
         vertical: "middle",
-        horizontal: column.kind === "money" ? "right" : "left",
+        horizontal: column.kind === "text" ? "left" : "right",
         wrapText: column.kind === "text",
+        indent: textIndent(column, index),
       };
       if (column.kind === "money") cell.numFmt = CORPORATE_MONEY_FORMAT;
+      else if (column.kind === "integer") cell.numFmt = "#,##0_)";
       // Keeps leading zeros in numbers such as employee codes.
       else cell.numFmt = "@";
       if (column.emphasis) cell.fill = solid(palette.faint);
@@ -468,35 +489,39 @@ export function writeCorporateTable<Row>(
   }
 
   const lastRow = firstRow + rows.length - 1;
+  // Without totals, printing ends at the last row (or the empty message).
   const totalsRow = firstRow + Math.max(rows.length, 1);
-  sheet.getRow(totalsRow).height = 28;
-  columns.forEach((column, index) => {
-    const cell = sheet.getRow(totalsRow).getCell(index + 1);
-    cell.fill = solid(palette.totals);
-    cell.font = font({ bold: true, color: palette.ink });
-    cell.alignment = {
-      vertical: "middle",
-      horizontal: column.kind === "money" ? "right" : "left",
-    };
-    cell.border = {
-      ...leftRule(index + 1),
-      top: { style: "medium", color: { argb: palette.strong } },
-    };
-    if (column.total != null) {
-      const letter = xlsxColumnLetter(index + 1);
-      cell.numFmt = CORPORATE_MONEY_FORMAT;
-      cell.value =
-        rows.length > 0
-          ? {
-              formula: `SUM(${letter}${firstRow}:${letter}${lastRow})`,
-              // Stored so previewers that do not calculate still show it.
-              result: column.total,
-            }
-          : column.total;
-    } else if (index + 1 === input.totalLabelCol) {
-      cell.value = "TOTAL";
-    }
-  });
+  const hasTotals = input.totalLabelCol != null;
+  if (hasTotals) {
+    sheet.getRow(totalsRow).height = 28;
+    columns.forEach((column, index) => {
+      const cell = sheet.getRow(totalsRow).getCell(index + 1);
+      cell.fill = solid(palette.totals);
+      cell.font = font({ bold: true, color: palette.ink });
+      cell.alignment = {
+        vertical: "middle",
+        horizontal: column.kind === "text" ? "left" : "right",
+      };
+      cell.border = {
+        ...leftRule(index + 1),
+        top: { style: "medium", color: { argb: palette.strong } },
+      };
+      if (column.total != null) {
+        const letter = xlsxColumnLetter(index + 1);
+        cell.numFmt = CORPORATE_MONEY_FORMAT;
+        cell.value =
+          rows.length > 0
+            ? {
+                formula: `SUM(${letter}${firstRow}:${letter}${lastRow})`,
+                // Stored so previewers that do not calculate still show it.
+                result: column.total,
+              }
+            : column.total;
+      } else if (index + 1 === input.totalLabelCol) {
+        cell.value = "TOTAL";
+      }
+    });
+  }
 
   if (rows.length > 0) {
     sheet.autoFilter = {
@@ -505,7 +530,13 @@ export function writeCorporateTable<Row>(
     };
   }
 
-  return { groupRow, headerRow, firstRow, lastRow, totalsRow };
+  return {
+    groupRow,
+    headerRow,
+    firstRow,
+    lastRow,
+    lastPrintedRow: hasTotals ? totalsRow : totalsRow - 1,
+  };
 }
 
 /** Where the totals row will land, for figures written above the table. */
@@ -522,7 +553,7 @@ export function applyCorporatePageSetup(
     columnCount: number;
     groupRow: number;
     headerRow: number;
-    totalsRow: number;
+    lastPrintedRow: number;
     frozenColumns: number;
     /** Short identifier for pages after the first. */
     continuation: { left: string; right: string };
@@ -539,7 +570,7 @@ export function applyCorporatePageSetup(
     horizontalCentered: true,
     // Only the headings repeat; the full header prints once.
     printTitlesRow: `${input.groupRow}:${input.headerRow}`,
-    printArea: `A1:${xlsxColumnLetter(input.columnCount)}${input.totalsRow}`,
+    printArea: `A1:${xlsxColumnLetter(input.columnCount)}${input.lastPrintedRow}`,
     margins: {
       left: 0.35,
       right: 0.35,
