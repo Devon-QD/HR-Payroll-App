@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.94.23",
+    "title": "Greeting follows Trinidad time",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The greeting and the date follow Trinidad time (America/Port_of_Spain), so the server's UTC clock no longer says good morning in the evening.",
+                "children": []
+              },
+              {
+                "text": "Includes the v0.94.22 home changes: a photograph on rows about a person, the organisation picture behind the greeting, and the next holiday or starter on a quiet morning.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": true
+  },
+  {
     "version": "v0.94.22",
     "title": "Home, people and place",
     "sections": [

@@ -22,6 +22,7 @@ import { getDashboardSummary } from "@/src/core/dashboard/get-dashboard-summary"
 import { getDashboardSpotlight } from "@/src/core/dashboard/get-dashboard-spotlight";
 import { DashboardSpotlight } from "@/src/core/dashboard/dashboard-spotlight";
 import { ComingUpCard } from "@/src/core/dashboard/coming-up-card";
+import { localDateLabel, localGreeting } from "@/src/core/dashboard/greeting";
 import { quietMorningLine } from "@/src/core/dashboard/spotlight-model";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
@@ -38,12 +39,6 @@ import {
   NOTIFICATION_INBOX_PATH,
   notificationInboxFilterHref,
 } from "@/src/modules/notifications/lib/notification-inbox-filters";
-
-function greetingForHour(hour: number): string {
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-}
 
 export async function DashboardPage() {
   const [dashboard, chrome, cookieStore, unreadAlertCount] = await Promise.all([
@@ -74,13 +69,9 @@ export async function DashboardPage() {
     );
   }
 
-  const hour = new Date().getHours();
-  const greeting = greetingForHour(hour);
-  const todayLabel = new Intl.DateTimeFormat("en-TT", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date());
+  const now = new Date();
+  const greeting = localGreeting(now);
+  const todayLabel = localDateLabel(now);
 
   const canSeeOps =
     dashboard.canApproveLeave ||

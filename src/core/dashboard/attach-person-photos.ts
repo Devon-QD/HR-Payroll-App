@@ -19,7 +19,10 @@ export async function attachPersonPhotos<T extends PersonRow>(
     ...new Set(
       rows
         .map((row) => row.employeeId)
-        .filter((id): id is string => Boolean(id) && canViewProfilePhoto(capabilities, id)),
+        .filter((id): id is string => {
+          if (!id) return false;
+          return canViewProfilePhoto(capabilities, id);
+        }),
     ),
   ];
   if (ids.length === 0) return rows;
