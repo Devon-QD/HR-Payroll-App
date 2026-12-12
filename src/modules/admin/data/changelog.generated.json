@@ -1,5 +1,70 @@
 [
   {
+    "version": "v0.98.0",
+    "title": "A calmer, livelier Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Needs you** is now a compact card that shows one decision at a time, with the person's photo, the time left and one main button. The next five wait beside it.",
+                "children": []
+              },
+              {
+                "text": "Overdue items come first, then the nearest date.",
+                "children": []
+              },
+              {
+                "text": "**Later** moves an item to the back of the queue. It stays open.",
+                "children": []
+              },
+              {
+                "text": "Once something is dealt with, the card shows how many are done today.",
+                "children": []
+              },
+              {
+                "text": "**Coming up** sits beside Needs you, lists everything in the next 30 days, and has an **Open calendar** link.",
+                "children": []
+              },
+              {
+                "text": "The number tiles share one row on a computer, and Quick actions is a slim row of buttons.",
+                "children": []
+              },
+              {
+                "text": "Initials show when a photo cannot be loaded.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Needs you list in Notifications"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Opening an item no longer hides it from the list. It stays until it is dealt with or you hide it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.97.1",
     "title": "No more repeat entries for new people",
     "sections": [
