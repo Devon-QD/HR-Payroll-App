@@ -1,5 +1,70 @@
 [
   {
+    "version": "v0.104.0",
+    "title": "See who did each step",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Pay runs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every tab of a pay run shows who created, approved and posted it, with the date and time. Steps still to come show as **Not approved yet** or **Not posted yet**.",
+                "children": []
+              },
+              {
+                "text": "Payment batches show who prepared them, marked them sent and reconciled them.",
+                "children": []
+              },
+              {
+                "text": "The pay run approval report also shows who created each run.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Everywhere else two people are involved"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "TD4 certificates, tax overrides and adjustments, and PAYE projections show who entered and who approved or rejected them.",
+                "children": []
+              },
+              {
+                "text": "Bank accounts show who entered and who verified them.",
+                "children": []
+              },
+              {
+                "text": "Change requests, leave requests and expense claims show who asked and who decided.",
+                "children": []
+              },
+              {
+                "text": "Contracts show who entered, approved, signed and activated them.",
+                "children": []
+              },
+              {
+                "text": "Employees and assets that went through review show who entered and who approved them.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.103.0",
     "title": "Choose the gratuity when a contract ends early",
     "sections": [
