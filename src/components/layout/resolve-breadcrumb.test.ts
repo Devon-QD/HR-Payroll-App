@@ -144,6 +144,7 @@ describe("payroll list hub breadcrumbs", () => {
       "/payroll/runs",
       "/payroll/salaries",
       "/payroll/gratuity",
+      "/payroll/calculator",
     ]) {
       expect(shouldShowAppBreadcrumbs(resolveBreadcrumb(path))).toBe(false);
     }

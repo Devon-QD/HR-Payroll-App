@@ -57,6 +57,11 @@ const HUB_META: Record<string, { section: string; description: string }> = {
     description:
       "Employees asking to be paid to a new account. Each can be approved 3 working days after it was asked for, with your authenticator code.",
   },
+  "/payroll/calculator": {
+    section: "Calculator",
+    description:
+      "Work out take-home pay, the salary needed for a take-home amount, or what a person costs to employ. Uses the same calculation as payslips; nothing is saved.",
+  },
   "/payroll/gratuity": {
     section: "Gratuity",
     description:

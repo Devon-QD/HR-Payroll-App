@@ -247,6 +247,7 @@ const PAYROLL_LIST_HUBS = new Set([
   "/payroll/salaries",
   "/payroll/board",
   "/payroll/gratuity",
+  "/payroll/calculator",
 ]);
 
 const ID_PATTERN =

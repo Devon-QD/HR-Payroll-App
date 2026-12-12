@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Banknote,
+  Calculator,
   BookMarked,
   BookOpen,
   Boxes,
@@ -613,6 +614,13 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         id: "finance-more",
         label: "Statutory & reports",
         items: [
+          {
+            id: "finance-calculator",
+            label: "Payroll Calculator",
+            href: "/payroll/calculator",
+            icon: Calculator,
+            anyOf: PAYROLL_VIEW,
+          },
           {
             id: "finance-settings",
             label: "Statutory rates",
