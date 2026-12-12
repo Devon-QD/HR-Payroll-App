@@ -167,7 +167,7 @@ export function EmployeeTaxProfileForm({
             >
               <option value="STANDARD_TD1">Standard TD1 (calculated)</option>
               <option value="CUSTOM_TD1">Custom TD1 (entered)</option>
-              <option value="STATUTORY_DEFAULT">Statutory default (no TD1)</option>
+              <option value="STATUTORY_DEFAULT">No TD1 (no personal allowance)</option>
             </select>
             {state.fieldErrors?.td1TaxMode ? (
               <p className="text-xs text-destructive">

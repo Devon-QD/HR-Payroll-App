@@ -105,7 +105,7 @@ When an employee joins this organization mid tax year from another employer, **A
 3. **Projected remaining** = remaining payroll periods × expected taxable per period  
    (basic + taxable allowances + recurring taxable earnings)
 4. **Projected annual taxable** = prior + this-employer YTD + projected remaining
-5. **Chargeable income** = annual taxable − personal allowance ($90,000 statutory, or profile override) − qualifying deductions (70% NIS + TD1 other / pension, capped at $60,000)
+5. **Chargeable income** = annual taxable − personal allowance ($90,000 statutory, or profile override; none without a TD1 in force) − qualifying deductions (70% NIS + TD1 other / pension, capped at $60,000)
 6. **Annual tax** = progressive bands on chargeable (25% / 30%)
 7. **Remaining tax** = annual tax − prior PAYE − this-employer PAYE already paid
 8. **Recommended PAYE per period** = remaining tax ÷ remaining periods

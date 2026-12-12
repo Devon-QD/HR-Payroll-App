@@ -160,7 +160,7 @@ export function TaxYearChecklistCard({
         <Item
           done={profiles.withTd1 >= profiles.needing}
           title={`${taxYear} tax profiles and TD1s`}
-          detail={`${profiles.withProfile} of ${profiles.needing} have a ${taxYear} profile · ${profiles.withTd1} with a TD1 recorded. Without one, PAYE uses the statutory personal allowance.`}
+          detail={`${profiles.withProfile} of ${profiles.needing} have a ${taxYear} profile · ${profiles.withTd1} with a TD1 recorded. Without one, PAYE is higher because no personal allowance is given.`}
           action={
             canManage && missingProfiles > 0 ? (
               <StartTaxYearProfilesButton taxYear={taxYear} count={missingProfiles} />

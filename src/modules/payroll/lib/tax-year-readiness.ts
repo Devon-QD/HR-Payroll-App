@@ -33,11 +33,11 @@ export function taxYearProfileWarnings(input: {
   if (!taxProfileApplies(input)) return [];
   if (!input.profile?.hasProfile) {
     return [
-      `No ${input.taxYear} tax profile / TD1 on file — PAYE for ${input.taxYear} uses statutory withholding until a declaration is recorded.`,
+      `No ${input.taxYear} tax profile / TD1 on file. ${input.taxYear} PAYE is higher until a TD1 is recorded, because no personal allowance is given.`,
     ];
   }
   if (!input.profile.td1Submitted) {
-    return [`${input.taxYear} tax profile has no TD1 recorded.`];
+    return [`${input.taxYear} tax profile has no TD1 recorded. PAYE is higher because no personal allowance is given.`];
   }
   return [];
 }

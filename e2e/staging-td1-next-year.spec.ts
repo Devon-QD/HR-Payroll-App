@@ -59,7 +59,7 @@ test("records next year's TD1 and leaves this year alone", async ({ page }) => {
   await form.locator("#td1DeclarationStatus").selectOption("SUBMITTED");
   await form.locator("#td1ChangeReason").fill("E2E declaration received");
   await form.getByRole("button", { name: "Save tax profile" }).click();
-  await expect(form.getByText(/cannot use statutory withholding/)).toBeVisible({ timeout: SETTLE });
+  await expect(form.getByText(/but the method is No TD1/)).toBeVisible({ timeout: SETTLE });
 
   await form.locator("#td1TaxMode").selectOption("STANDARD_TD1");
   await form.locator("#personalAllowanceEligible").selectOption("yes");

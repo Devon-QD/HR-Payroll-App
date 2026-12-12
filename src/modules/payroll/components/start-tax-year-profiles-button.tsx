@@ -54,10 +54,10 @@ export function StartTaxYearProfilesButton({
         }
       >
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-          <li>Each draft starts on the standard settings PAYE already uses for anyone without a profile.</li>
+          <li>Each draft starts with no TD1, the same as having no profile.</li>
           <li>TD1 details and allowances start empty, ready for HR to record.</li>
           <li>Existing profiles, for any year, are not changed.</li>
-          <li>Pay is unchanged until a {taxYear} TD1 is recorded.</li>
+          <li>Until a {taxYear} TD1 is recorded, {taxYear} PAYE is worked out without the personal allowance, so it is higher.</li>
         </ul>
         {state.status === "error" ? (
           <p className="text-sm text-destructive" role="alert">

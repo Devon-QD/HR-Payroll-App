@@ -303,7 +303,9 @@ export default async function EmployeeTaxYearPage({
               <MetaBlock
                 label="Personal allowance"
                 value={
-                  summary.personalAllowanceOverride != null ? (
+                  !tax?.td1Submitted ? (
+                    "None (no TD1)"
+                  ) : summary.personalAllowanceOverride != null ? (
                     <MoneyAmount
                       value={summary.personalAllowanceOverride}
                       currency={currency}

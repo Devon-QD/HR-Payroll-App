@@ -269,7 +269,7 @@ export async function saveEmployeeTaxProfile(
     td1TaxMode === "STATUTORY_DEFAULT"
   ) {
     fieldErrors.td1TaxMode =
-      "A submitted declaration cannot use statutory withholding. Choose Standard or Custom TD1.";
+      "The status says a TD1 was submitted, but the method is No TD1. Choose Standard or Custom TD1.";
   }
   const cumulativeCalculationEnabled =
     formData.get("cumulativeCalculationEnabled") === "on" ||

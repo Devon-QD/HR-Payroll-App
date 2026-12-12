@@ -20,8 +20,8 @@ export type StartTaxYearProfilesState = {
  * Start next year's tax profiles: one DRAFT profile for every payee who has
  * no profile for the year yet. Additive only: existing profiles (any year,
  * any status) are never changed. The draft starts on the same defaults PAYE
- * uses when there is no profile (standard non-cumulative, statutory personal
- * allowance, no TD1), so pay is unchanged until HR records the TD1.
+ * uses when there is no profile (standard non-cumulative, no TD1). Without a
+ * TD1 no personal allowance is given, so PAYE is higher until HR records it.
  */
 export async function startTaxYearProfiles(
   _previous: StartTaxYearProfilesState,

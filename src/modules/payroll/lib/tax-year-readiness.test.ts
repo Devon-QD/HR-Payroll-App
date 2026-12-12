@@ -47,7 +47,9 @@ describe("taxYearProfileWarnings", () => {
         exemptFromPaye: false,
         profile: { hasProfile: true, td1Submitted: false },
       }),
-    ).toEqual(["2027 tax profile has no TD1 recorded."]);
+    ).toEqual([
+      "2027 tax profile has no TD1 recorded. PAYE is higher because no personal allowance is given.",
+    ]);
     expect(
       taxYearProfileWarnings({
         taxYear: 2027,
