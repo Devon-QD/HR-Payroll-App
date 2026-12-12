@@ -202,8 +202,8 @@ function UnpaidTable({
           <SectionHeading>Unpaid settlements ending in {year}</SectionHeading>
         </div>
         <p className="text-sm text-muted-foreground">
-          Estimates appear for the calendar year of each contract period&apos;s
-          end date.
+          Estimates appear for the calendar year each contract ends. If one ends
+          early, choose what the person gets.
         </p>
       </div>
 
@@ -260,11 +260,21 @@ function UnpaidTable({
                     {row.contractEndDate
                       ? formatDisplayDate(row.contractEndDate)
                       : "—"}
+                    {row.earlyExit ? (
+                      <p className="text-xs text-muted-foreground">
+                        Ends early. Was{" "}
+                        {formatDisplayDate(row.earlyExit.originalEndDate)}
+                      </p>
+                    ) : null}
                   </td>
                   <td className="px-3 py-3">
-                    <Badge variant={statusBadgeVariant(row.status)}>
-                      {statusLabel(row.status)}
-                    </Badge>
+                    {row.earlyExit?.choice === "NONE" ? (
+                      <Badge variant="secondary">NO GRATUITY</Badge>
+                    ) : (
+                      <Badge variant={statusBadgeVariant(row.status)}>
+                        {statusLabel(row.status)}
+                      </Badge>
+                    )}
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
                     <Money value={row.grossAmount} currency={row.currency} />
@@ -282,6 +292,7 @@ function UnpaidTable({
                           contractId: row.contractId,
                           settlementId: row.settlementId,
                           status: row.status,
+                          earlyExit: row.earlyExit,
                         }}
                         draftPayRuns={draftPayRuns}
                       />

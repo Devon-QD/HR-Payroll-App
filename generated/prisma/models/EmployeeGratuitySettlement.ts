@@ -85,6 +85,7 @@ export type EmployeeGratuitySettlementMinAggregateOutputType = {
   taxRemittedByUserId: string | null
   taxRemittanceReference: string | null
   notes: string | null
+  earlyExitGratuity: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -124,6 +125,7 @@ export type EmployeeGratuitySettlementMaxAggregateOutputType = {
   taxRemittedByUserId: string | null
   taxRemittanceReference: string | null
   notes: string | null
+  earlyExitGratuity: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -163,6 +165,7 @@ export type EmployeeGratuitySettlementCountAggregateOutputType = {
   taxRemittedByUserId: number
   taxRemittanceReference: number
   notes: number
+  earlyExitGratuity: number
   calculationSnapshot: number
   createdAt: number
   updatedAt: number
@@ -229,6 +232,7 @@ export type EmployeeGratuitySettlementMinAggregateInputType = {
   taxRemittedByUserId?: true
   taxRemittanceReference?: true
   notes?: true
+  earlyExitGratuity?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -268,6 +272,7 @@ export type EmployeeGratuitySettlementMaxAggregateInputType = {
   taxRemittedByUserId?: true
   taxRemittanceReference?: true
   notes?: true
+  earlyExitGratuity?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -307,6 +312,7 @@ export type EmployeeGratuitySettlementCountAggregateInputType = {
   taxRemittedByUserId?: true
   taxRemittanceReference?: true
   notes?: true
+  earlyExitGratuity?: true
   calculationSnapshot?: true
   createdAt?: true
   updatedAt?: true
@@ -434,6 +440,7 @@ export type EmployeeGratuitySettlementGroupByOutputType = {
   taxRemittedByUserId: string | null
   taxRemittanceReference: string | null
   notes: string | null
+  earlyExitGratuity: string | null
   calculationSnapshot: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
@@ -497,6 +504,7 @@ export type EmployeeGratuitySettlementWhereInput = {
   taxRemittedByUserId?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
   taxRemittanceReference?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
   notes?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
+  earlyExitGratuity?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
   calculationSnapshot?: Prisma.JsonNullableFilter<"EmployeeGratuitySettlement">
   createdAt?: Prisma.DateTimeFilter<"EmployeeGratuitySettlement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeGratuitySettlement"> | Date | string
@@ -547,6 +555,7 @@ export type EmployeeGratuitySettlementOrderByWithRelationInput = {
   taxRemittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   taxRemittanceReference?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  earlyExitGratuity?: Prisma.SortOrderInput | Prisma.SortOrder
   calculationSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -600,6 +609,7 @@ export type EmployeeGratuitySettlementWhereUniqueInput = Prisma.AtLeast<{
   taxRemittedByUserId?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
   taxRemittanceReference?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
   notes?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
+  earlyExitGratuity?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
   calculationSnapshot?: Prisma.JsonNullableFilter<"EmployeeGratuitySettlement">
   createdAt?: Prisma.DateTimeFilter<"EmployeeGratuitySettlement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeGratuitySettlement"> | Date | string
@@ -650,6 +660,7 @@ export type EmployeeGratuitySettlementOrderByWithAggregationInput = {
   taxRemittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   taxRemittanceReference?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  earlyExitGratuity?: Prisma.SortOrderInput | Prisma.SortOrder
   calculationSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -698,6 +709,7 @@ export type EmployeeGratuitySettlementScalarWhereWithAggregatesInput = {
   taxRemittedByUserId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeGratuitySettlement"> | string | null
   taxRemittanceReference?: Prisma.StringNullableWithAggregatesFilter<"EmployeeGratuitySettlement"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"EmployeeGratuitySettlement"> | string | null
+  earlyExitGratuity?: Prisma.StringNullableWithAggregatesFilter<"EmployeeGratuitySettlement"> | string | null
   calculationSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"EmployeeGratuitySettlement">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeGratuitySettlement"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeGratuitySettlement"> | Date | string
@@ -729,6 +741,7 @@ export type EmployeeGratuitySettlementCreateInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -779,6 +792,7 @@ export type EmployeeGratuitySettlementUncheckedCreateInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -811,6 +825,7 @@ export type EmployeeGratuitySettlementUpdateInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -861,6 +876,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -902,6 +918,7 @@ export type EmployeeGratuitySettlementCreateManyInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -933,6 +950,7 @@ export type EmployeeGratuitySettlementUpdateManyMutationInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -973,6 +991,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateManyInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1028,6 +1047,7 @@ export type EmployeeGratuitySettlementCountOrderByAggregateInput = {
   taxRemittedByUserId?: Prisma.SortOrder
   taxRemittanceReference?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  earlyExitGratuity?: Prisma.SortOrder
   calculationSnapshot?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1080,6 +1100,7 @@ export type EmployeeGratuitySettlementMaxOrderByAggregateInput = {
   taxRemittedByUserId?: Prisma.SortOrder
   taxRemittanceReference?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  earlyExitGratuity?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1119,6 +1140,7 @@ export type EmployeeGratuitySettlementMinOrderByAggregateInput = {
   taxRemittedByUserId?: Prisma.SortOrder
   taxRemittanceReference?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  earlyExitGratuity?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1553,6 +1575,7 @@ export type EmployeeGratuitySettlementCreateWithoutOrganizationInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1601,6 +1624,7 @@ export type EmployeeGratuitySettlementUncheckedCreateWithoutOrganizationInput = 
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1671,6 +1695,7 @@ export type EmployeeGratuitySettlementScalarWhereInput = {
   taxRemittedByUserId?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
   taxRemittanceReference?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
   notes?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
+  earlyExitGratuity?: Prisma.StringNullableFilter<"EmployeeGratuitySettlement"> | string | null
   calculationSnapshot?: Prisma.JsonNullableFilter<"EmployeeGratuitySettlement">
   createdAt?: Prisma.DateTimeFilter<"EmployeeGratuitySettlement"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeGratuitySettlement"> | Date | string
@@ -1702,6 +1727,7 @@ export type EmployeeGratuitySettlementCreateWithoutApprovedByInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1750,6 +1776,7 @@ export type EmployeeGratuitySettlementUncheckedCreateWithoutApprovedByInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1792,6 +1819,7 @@ export type EmployeeGratuitySettlementCreateWithoutVoidedByInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1840,6 +1868,7 @@ export type EmployeeGratuitySettlementUncheckedCreateWithoutVoidedByInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1882,6 +1911,7 @@ export type EmployeeGratuitySettlementCreateWithoutTaxRemittedByInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1930,6 +1960,7 @@ export type EmployeeGratuitySettlementUncheckedCreateWithoutTaxRemittedByInput =
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2020,6 +2051,7 @@ export type EmployeeGratuitySettlementCreateWithoutEmployeeInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2068,6 +2100,7 @@ export type EmployeeGratuitySettlementUncheckedCreateWithoutEmployeeInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2126,6 +2159,7 @@ export type EmployeeGratuitySettlementCreateWithoutContractInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2174,6 +2208,7 @@ export type EmployeeGratuitySettlementUncheckedCreateWithoutContractInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2222,6 +2257,7 @@ export type EmployeeGratuitySettlementUpdateWithoutContractInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2270,6 +2306,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateWithoutContractInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2302,6 +2339,7 @@ export type EmployeeGratuitySettlementCreateWithoutPolicyInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2350,6 +2388,7 @@ export type EmployeeGratuitySettlementUncheckedCreateWithoutPolicyInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2408,6 +2447,7 @@ export type EmployeeGratuitySettlementCreateWithoutAccrualEntriesInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2457,6 +2497,7 @@ export type EmployeeGratuitySettlementUncheckedCreateWithoutAccrualEntriesInput 
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2504,6 +2545,7 @@ export type EmployeeGratuitySettlementUpdateWithoutAccrualEntriesInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2553,6 +2595,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateWithoutAccrualEntriesInput 
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2584,6 +2627,7 @@ export type EmployeeGratuitySettlementCreateWithoutPayRunInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2632,6 +2676,7 @@ export type EmployeeGratuitySettlementUncheckedCreateWithoutPayRunInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2690,6 +2735,7 @@ export type EmployeeGratuitySettlementCreateWithoutPayslipInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2738,6 +2784,7 @@ export type EmployeeGratuitySettlementUncheckedCreateWithoutPayslipInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2804,6 +2851,7 @@ export type EmployeeGratuitySettlementCreateManyOrganizationInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2835,6 +2883,7 @@ export type EmployeeGratuitySettlementUpdateWithoutOrganizationInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2883,6 +2932,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateWithoutOrganizationInput = 
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2923,6 +2973,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateManyWithoutOrganizationInpu
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2962,6 +3013,7 @@ export type EmployeeGratuitySettlementCreateManyApprovedByInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3001,6 +3053,7 @@ export type EmployeeGratuitySettlementCreateManyVoidedByInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3040,6 +3093,7 @@ export type EmployeeGratuitySettlementCreateManyTaxRemittedByInput = {
   taxRemittedAt?: Date | string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3071,6 +3125,7 @@ export type EmployeeGratuitySettlementUpdateWithoutApprovedByInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3119,6 +3174,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateWithoutApprovedByInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3159,6 +3215,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByInput 
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3190,6 +3247,7 @@ export type EmployeeGratuitySettlementUpdateWithoutVoidedByInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3238,6 +3296,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateWithoutVoidedByInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3278,6 +3337,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByInput = 
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3309,6 +3369,7 @@ export type EmployeeGratuitySettlementUpdateWithoutTaxRemittedByInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3357,6 +3418,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateWithoutTaxRemittedByInput =
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3397,6 +3459,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByInp
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3436,6 +3499,7 @@ export type EmployeeGratuitySettlementCreateManyEmployeeInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3467,6 +3531,7 @@ export type EmployeeGratuitySettlementUpdateWithoutEmployeeInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3515,6 +3580,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateWithoutEmployeeInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3555,6 +3621,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateManyWithoutEmployeeInput = 
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3594,6 +3661,7 @@ export type EmployeeGratuitySettlementCreateManyPolicyInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3625,6 +3693,7 @@ export type EmployeeGratuitySettlementUpdateWithoutPolicyInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3673,6 +3742,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateWithoutPolicyInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3713,6 +3783,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateManyWithoutPolicyInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3752,6 +3823,7 @@ export type EmployeeGratuitySettlementCreateManyPayRunInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3783,6 +3855,7 @@ export type EmployeeGratuitySettlementUpdateWithoutPayRunInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3831,6 +3904,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateWithoutPayRunInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3871,6 +3945,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateManyWithoutPayRunInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3910,6 +3985,7 @@ export type EmployeeGratuitySettlementCreateManyPayslipInput = {
   taxRemittedByUserId?: string | null
   taxRemittanceReference?: string | null
   notes?: string | null
+  earlyExitGratuity?: string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3941,6 +4017,7 @@ export type EmployeeGratuitySettlementUpdateWithoutPayslipInput = {
   taxRemittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3989,6 +4066,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateWithoutPayslipInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4029,6 +4107,7 @@ export type EmployeeGratuitySettlementUncheckedUpdateManyWithoutPayslipInput = {
   taxRemittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxRemittanceReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  earlyExitGratuity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   calculationSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4100,6 +4179,7 @@ export type EmployeeGratuitySettlementSelect<ExtArgs extends runtime.Types.Exten
   taxRemittedByUserId?: boolean
   taxRemittanceReference?: boolean
   notes?: boolean
+  earlyExitGratuity?: boolean
   calculationSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4151,6 +4231,7 @@ export type EmployeeGratuitySettlementSelectCreateManyAndReturn<ExtArgs extends 
   taxRemittedByUserId?: boolean
   taxRemittanceReference?: boolean
   notes?: boolean
+  earlyExitGratuity?: boolean
   calculationSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4200,6 +4281,7 @@ export type EmployeeGratuitySettlementSelectUpdateManyAndReturn<ExtArgs extends 
   taxRemittedByUserId?: boolean
   taxRemittanceReference?: boolean
   notes?: boolean
+  earlyExitGratuity?: boolean
   calculationSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4249,12 +4331,13 @@ export type EmployeeGratuitySettlementSelectScalar = {
   taxRemittedByUserId?: boolean
   taxRemittanceReference?: boolean
   notes?: boolean
+  earlyExitGratuity?: boolean
   calculationSnapshot?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeGratuitySettlementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "policyId" | "status" | "currency" | "formulaKind" | "ratePercent" | "contractMonths" | "serviceYears" | "monthlyEligibleEarnings" | "eligibleGrossEarnings" | "grossAmount" | "taxAmount" | "netAmount" | "accruedAmount" | "accrualThroughDate" | "estimatedAt" | "calculatedAt" | "approvedAt" | "approvedByUserId" | "scheduledAt" | "paidAt" | "voidedAt" | "voidedByUserId" | "voidReason" | "payRunId" | "payslipId" | "taxRemittanceStatus" | "taxRemittedAt" | "taxRemittedByUserId" | "taxRemittanceReference" | "notes" | "calculationSnapshot" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeGratuitySettlement"]>
+export type EmployeeGratuitySettlementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "contractId" | "policyId" | "status" | "currency" | "formulaKind" | "ratePercent" | "contractMonths" | "serviceYears" | "monthlyEligibleEarnings" | "eligibleGrossEarnings" | "grossAmount" | "taxAmount" | "netAmount" | "accruedAmount" | "accrualThroughDate" | "estimatedAt" | "calculatedAt" | "approvedAt" | "approvedByUserId" | "scheduledAt" | "paidAt" | "voidedAt" | "voidedByUserId" | "voidReason" | "payRunId" | "payslipId" | "taxRemittanceStatus" | "taxRemittedAt" | "taxRemittedByUserId" | "taxRemittanceReference" | "notes" | "earlyExitGratuity" | "calculationSnapshot" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeGratuitySettlement"]>
 export type EmployeeGratuitySettlementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -4343,6 +4426,10 @@ export type $EmployeeGratuitySettlementPayload<ExtArgs extends runtime.Types.Ext
     taxRemittedByUserId: string | null
     taxRemittanceReference: string | null
     notes: string | null
+    /**
+     * Chosen when the contract ends early: TIME_WORKED or NONE. Null otherwise.
+     */
+    earlyExitGratuity: string | null
     /**
      * Frozen inputs + policy bands used for audit / variance.
      */
@@ -4816,6 +4903,7 @@ export interface EmployeeGratuitySettlementFieldRefs {
   readonly taxRemittedByUserId: Prisma.FieldRef<"EmployeeGratuitySettlement", 'String'>
   readonly taxRemittanceReference: Prisma.FieldRef<"EmployeeGratuitySettlement", 'String'>
   readonly notes: Prisma.FieldRef<"EmployeeGratuitySettlement", 'String'>
+  readonly earlyExitGratuity: Prisma.FieldRef<"EmployeeGratuitySettlement", 'String'>
   readonly calculationSnapshot: Prisma.FieldRef<"EmployeeGratuitySettlement", 'Json'>
   readonly createdAt: Prisma.FieldRef<"EmployeeGratuitySettlement", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeGratuitySettlement", 'DateTime'>

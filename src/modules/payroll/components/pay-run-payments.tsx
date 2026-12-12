@@ -1,5 +1,6 @@
 "use client";
 
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { humanizeEnum } from "@/src/lib/format";
 import { HelpHint } from "@/src/components/ui/help-hint";
 import { PayRunWorkspaceHeaderActions } from "@/src/modules/payroll/components/pay-run-workspace-shell";
@@ -419,6 +420,7 @@ export function PayRunPaymentsView({
                   <tr key={batch.id} className="border-b border-border/60">
                     <td className="py-2.5 pr-4 font-medium">
                       {batch.batchNumber}
+                      <WhoDidWhat stacked className="mt-1 font-normal" steps={batch.people} />
                     </td>
                     <td className="py-2.5 pr-4">
                       <Badge variant={statusBadgeVariant(batch.status)}>
@@ -807,6 +809,8 @@ export function AchPaymentBatchDetailView({
           </p>
         </div>
       ) : null}
+
+      <WhoDidWhat className="mb-4" steps={batch.people} />
 
       <HubMetricGrid columns={4} className="mb-8">
         <HubPanel>

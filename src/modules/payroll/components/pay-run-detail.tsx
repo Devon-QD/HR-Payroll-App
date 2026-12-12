@@ -104,7 +104,6 @@ import {
 import { MoneyAmount } from "@/src/components/money-amount";
 import { PageAlert } from "@/src/components/ui/page-alert";
 import {
-  formatDisplayDate,
   formatDisplayDateTime,
 } from "@/src/lib/format";
 import {
@@ -122,10 +121,6 @@ const initialState: PayRunFormState = {
   status: "idle",
   message: "",
 };
-
-function formatDate(iso: string | null) {
-  return formatDisplayDate(iso, { fallback: "—" });
-}
 
 function formatDateTime(iso: string | null) {
   return formatDisplayDateTime(iso, { fallback: "—" });
@@ -2075,18 +2070,6 @@ export function PayRunDetailView({
             </div>
           </div>
         </HubPanel>
-      ) : null}
-
-      {/* Period, created and posted dates live in the record summary rail;
-          who did it stays here. */}
-      {run.createdByName || run.postedByName ? (
-        <p className="mt-6 text-sm text-muted-foreground">
-          {run.createdByName ? `Created by ${run.createdByName}` : null}
-          {run.createdByName && run.postedByName ? " · " : null}
-          {run.postedByName
-            ? `Posted ${formatDate(run.postedAt)} by ${run.postedByName}`
-            : null}
-        </p>
       ) : null}
 
       {run.lastRecalc || run.exports.length > 0 ? (

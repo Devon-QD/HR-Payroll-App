@@ -1,3 +1,5 @@
+import { userNames } from "@/src/lib/user-names";
+import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { countsAsBankWorksheet, isUncertainBankExport } from "@/src/lib/uncertain-export";
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/src/lib/format";
@@ -42,6 +44,7 @@ export type PayRunPaymentBatchListItem = {
   preparedAt: string | null;
   approvedAt: string | null;
   generatedAt: string | null;
+  people: DidStep[];
   viewHref: string;
   downloadHref: string | null;
   fcbWorksheetHref: string;
@@ -108,6 +111,7 @@ export type AchPaymentBatchDetailData = {
   validationSummary: unknown;
   preparedByUserId: string | null;
   approvedByUserId: string | null;
+  people: DidStep[];
   preparedAt: string | null;
   approvedAt: string | null;
   generatedAt: string | null;
@@ -183,6 +187,30 @@ export async function getPayRunPaymentFlags() {
   };
 }
 
+type BatchActors = {
+  preparedByUserId: string | null;
+  preparedAt: Date | null;
+  approvedByUserId: string | null;
+  approvedAt: Date | null;
+  releasedByUserId: string | null;
+  releasedAt: Date | null;
+  reconciledByUserId: string | null;
+  reconciledAt: Date | null;
+};
+
+function batchUserIds(batch: BatchActors) {
+  return [batch.preparedByUserId, batch.approvedByUserId, batch.releasedByUserId, batch.reconciledByUserId];
+}
+
+function batchPeople(batch: BatchActors, names: ReadonlyMap<string, string>): DidStep[] {
+  return didSteps(names, [
+    { action: "Prepared", userId: batch.preparedByUserId, at: batch.preparedAt },
+    { action: "Approved", userId: batch.approvedByUserId, at: batch.approvedAt },
+    { action: "Marked sent", userId: batch.releasedByUserId, at: batch.releasedAt },
+    { action: "Reconciled", userId: batch.reconciledByUserId, at: batch.reconciledAt },
+  ]);
+}
+
 export async function getPayRunPaymentsPage(
   payRunId: string,
 ): Promise<PayRunPaymentsPageData | null> {
@@ -248,6 +276,8 @@ export async function getPayRunPaymentsPage(
       select: { newValues: true, createdAt: true },
     }),
   ]);
+
+  const batchNames = await userNames(run.achPaymentBatches.flatMap(batchUserIds));
 
   const statusCounts = new Map<string, number>();
   for (const payment of run.payrollPayments) {
@@ -341,6 +371,7 @@ export async function getPayRunPaymentsPage(
       preparedAt: batch.preparedAt?.toISOString() ?? null,
       approvedAt: batch.approvedAt?.toISOString() ?? null,
       generatedAt: batch.generatedAt?.toISOString() ?? null,
+      people: batchPeople(batch, batchNames),
       viewHref: `/payroll/runs/${run.id}/payments/${batch.id}`,
       downloadHref: batch.fileStorageKey
         ? `/payroll/runs/${run.id}/payments/${batch.id}/download`
@@ -465,6 +496,7 @@ export async function getAchPaymentBatchDetail(
     validationSummary: batch.validationSummaryJson,
     preparedByUserId: batch.preparedByUserId,
     approvedByUserId: batch.approvedByUserId,
+    people: batchPeople(batch, await userNames(batchUserIds(batch))),
     preparedAt: batch.preparedAt?.toISOString() ?? null,
     approvedAt: batch.approvedAt?.toISOString() ?? null,
     generatedAt: batch.generatedAt?.toISOString() ?? null,

@@ -4744,6 +4744,8 @@ model EmployeeGratuitySettlement {
   taxRemittedByUserId     String?
   taxRemittanceReference  String?
   notes                   String?
+  /// Chosen when the contract ends early: TIME_WORKED or NONE. Null otherwise.
+  earlyExitGratuity       String?
   /// Frozen inputs + policy bands used for audit / variance.
   calculationSnapshot     Json?
   createdAt               DateTime                    @default(now())

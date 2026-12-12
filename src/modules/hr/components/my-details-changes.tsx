@@ -1,5 +1,6 @@
 "use client";
 
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { useEffect, useState, type ReactNode } from "react";
 import { Landmark, Paperclip, PencilLine, Plus, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -469,6 +470,7 @@ export function MyDetailsChanges({ data }: { data: MyChangeRequests }) {
                         : ""}
                     </span>
                   </div>
+                  <WhoDidWhat steps={row.people} />
                   <ChangeLines row={row} />
                   {row.decisionNote ? <p className="text-sm text-muted-foreground">&ldquo;{row.decisionNote}&rdquo;</p> : null}
                 </div>

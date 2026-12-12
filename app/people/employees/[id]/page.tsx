@@ -1,3 +1,4 @@
+import { RecordDraftTrail } from "@/src/modules/admin/components/record-draft-trail";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -315,6 +316,9 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
           ]}
         />
       </div>
+      {access.canManage && organizationId ? (
+        <RecordDraftTrail organizationId={organizationId} kind="EMPLOYEE" recordId={employee.id} />
+      ) : null}
       {comments ? <RecordComments data={comments} /> : null}
       {access.canManage && organizationId ? (
         <PersonDeleteSection

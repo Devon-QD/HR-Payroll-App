@@ -1,3 +1,5 @@
+import { userNames } from "@/src/lib/user-names";
+import { decidedAction, didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { prisma } from "@/lib/prisma";
 import { listSavedAnnualProjections } from "@/src/modules/payroll/data/get-annual-paye-projections";
 import { listEarningTreatmentOverrides } from "@/src/modules/payroll/data/get-earning-treatment-overrides";
@@ -60,6 +62,7 @@ export type TaxYearAdjustmentListRow = {
   effectiveFrom: string;
   enteredByUserId: string;
   approvedByUserId: string | null;
+  people: DidStep[];
   rejectedReason: string | null;
   updatedAt: string;
 };
@@ -603,6 +606,7 @@ export async function getEmployeeTaxYearPage(
     }
   }
 
+  const adjustmentNames = await userNames(adjustmentRows.flatMap((row) => [row.enteredByUserId, row.approvedByUserId]));
   const taxYearAdjustments: TaxYearAdjustmentListRow[] = adjustmentRows.map(
     (row) => ({
       id: row.id,
@@ -613,6 +617,10 @@ export async function getEmployeeTaxYearPage(
       effectiveFrom: row.effectiveFrom.toISOString().slice(0, 10),
       enteredByUserId: row.enteredByUserId,
       approvedByUserId: row.approvedByUserId,
+      people: didSteps(adjustmentNames, [
+        { action: "Entered", userId: row.enteredByUserId, at: row.createdAt },
+        { action: decidedAction(row.status), userId: row.approvedByUserId, at: row.approvedAt },
+      ]),
       rejectedReason: row.rejectedReason,
       updatedAt: row.updatedAt.toISOString(),
     }),

@@ -1,3 +1,5 @@
+import { userNames } from "@/src/lib/user-names";
+import { decidedAction, didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { prisma } from "@/lib/prisma";
 import {
   isTaxableFromTreatment,
@@ -18,6 +20,7 @@ export type EarningTreatmentOverrideRow = {
   effectiveTo: string | null;
   enteredByUserId: string;
   approvedByUserId: string | null;
+  people: DidStep[];
   updatedAt: string;
 };
 
@@ -33,6 +36,8 @@ export async function listEarningTreatmentOverrides(
       },
     },
   });
+
+  const names = await userNames(rows.flatMap((row) => [row.enteredByUserId, row.approvedByUserId]));
 
   return rows.map((row) => ({
     id: row.id,
@@ -51,6 +56,10 @@ export async function listEarningTreatmentOverrides(
       : null,
     enteredByUserId: row.enteredByUserId,
     approvedByUserId: row.approvedByUserId,
+    people: didSteps(names, [
+      { action: "Entered", userId: row.enteredByUserId, at: row.createdAt },
+      { action: decidedAction(row.status), userId: row.approvedByUserId, at: row.approvedAt },
+    ]),
     updatedAt: row.updatedAt.toISOString(),
   }));
 }

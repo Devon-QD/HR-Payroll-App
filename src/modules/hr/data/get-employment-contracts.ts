@@ -18,6 +18,7 @@ import {
   getGratuityPolicyAsOf,
   toGratuityPolicyInput,
 } from "@/src/modules/payroll/data/get-gratuity-policy";
+import { gratuityEnd, monthsWorked } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import {
   attachedJobDescriptionTitle,
   currentActiveJobDescriptionTitleSelect,
@@ -867,6 +868,8 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
       status: true,
       startDate: true,
       endDate: true,
+      terminationDate: true,
+      gratuitySettlement: { select: { earlyExitGratuity: true } },
       probationEndDate: true,
           probationDecisions: confirmedProbationSelect,
       jobTitle: true,
@@ -970,14 +973,18 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
     let estimatedTax: number | null = null;
     let estimatedNetGratuity: number | null = null;
 
-    if (contract.gratuityEligible && contract.endDate) {
-      const policyRecord = await policyAsOfCached(contract.endDate);
+    const gratuityTo = gratuityEnd(contract);
+    const noGratuity =
+      gratuityTo.early && contract.gratuitySettlement?.earlyExitGratuity === "NONE";
+    if (contract.gratuityEligible && contract.endDate && gratuityTo.end && !noGratuity) {
+      const policyRecord = await policyAsOfCached(gratuityTo.end);
       const policy = policyRecord
         ? toGratuityPolicyInput(policyRecord)
         : (await getGratuityFallbackPolicyInput());
       const estimate = calculateContractGratuity({
         startDate: contract.startDate,
-        endDate: contract.endDate,
+        endDate: gratuityTo.end,
+        serviceMonths: gratuityTo.early ? monthsWorked(contract.startDate, gratuityTo.end) : null,
         baseSalary: contract.baseSalary.toString(),
         allowances: contract.allowances.map((allowance) => ({
           amount: allowance.amount.toString(),
@@ -1175,6 +1182,8 @@ export async function calculateContractCompensation(contract: {
   baseSalary: string;
   startDate: string;
   endDate: string | null;
+  /** Null while a planned last day is still private to HR. */
+  terminationDate?: string | null;
   gratuityEligible: boolean;
   gratuityRate: string | null;
   gratuityTaxRate: string | null;
@@ -1250,14 +1259,23 @@ export async function calculateContractCompensation(contract: {
   let estimatedNetGratuity: string | null = null;
 
   if (contract.endDate) {
-    const asOf = new Date(`${contract.endDate}T00:00:00.000Z`);
+    const startDate = new Date(`${contract.startDate}T00:00:00.000Z`);
+    const fullTerm = new Date(`${contract.endDate}T00:00:00.000Z`);
+    const { end, early } = gratuityEnd({
+      endDate: fullTerm,
+      terminationDate: contract.terminationDate
+        ? new Date(`${contract.terminationDate}T00:00:00.000Z`)
+        : null,
+    });
+    const asOf = end ?? fullTerm;
     const policyRecord = await getGratuityPolicyAsOf(asOf);
     const policy = policyRecord
       ? toGratuityPolicyInput(policyRecord)
       : (await getGratuityFallbackPolicyInput());
     const estimate = calculateContractGratuity({
-      startDate: new Date(`${contract.startDate}T00:00:00.000Z`),
+      startDate,
       endDate: asOf,
+      serviceMonths: early ? monthsWorked(startDate, asOf) : null,
       baseSalary: contract.baseSalary,
       allowances: contract.allowances,
       ratePercent: contract.gratuityRate,

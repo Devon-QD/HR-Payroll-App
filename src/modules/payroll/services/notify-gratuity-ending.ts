@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import { gratuityEnd } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 function startOfUtcDay(value = new Date()): Date {
@@ -36,10 +37,14 @@ export async function notifyGratuityEndingReminders(): Promise<GratuityEndingRem
       gratuityEligible: true,
       // Lifecycle reminder: staff only (Board members are payroll-only).
       employee: staffOnlyEmployeeWhere(),
-      endDate: {
-        not: null,
-        lte: windowEnd,
-      },
+      AND: [
+        {
+          OR: [
+            { endDate: { not: null, lte: windowEnd } },
+            { terminationDate: { not: null, lte: windowEnd } },
+          ],
+        },
+      ],
       status: {
         in: ["ACTIVE", "EXPIRED", "TERMINATED", "APPROVED", "AWAITING_SIGNATURE"],
       },
@@ -57,6 +62,7 @@ export async function notifyGratuityEndingReminders(): Promise<GratuityEndingRem
     select: {
       id: true,
       endDate: true,
+      terminationDate: true,
       contractNumber: true,
       jobTitle: true,
       gratuityRate: true,
@@ -76,7 +82,7 @@ export async function notifyGratuityEndingReminders(): Promise<GratuityEndingRem
         },
       },
       gratuitySettlement: {
-        select: { status: true, netAmount: true, currency: true },
+        select: { status: true, netAmount: true, currency: true, earlyExitGratuity: true },
       },
     },
   });
@@ -105,13 +111,14 @@ export async function notifyGratuityEndingReminders(): Promise<GratuityEndingRem
   const dedupeSince = addUtcDays(today, -14);
 
   for (const contract of contracts) {
-    if (!contract.endDate) {
+    const { end, early } = gratuityEnd(contract);
+    if (!end) {
       skipped += 1;
       continue;
     }
 
     const daysUntil = Math.ceil(
-      (contract.endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+      (end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
     );
 
     let windowLabel: string;
@@ -156,9 +163,11 @@ export async function notifyGratuityEndingReminders(): Promise<GratuityEndingRem
     });
 
     const employeeName = `${contract.employee.firstName} ${contract.employee.lastName}`;
-    const endIso = contract.endDate.toISOString().slice(0, 10);
-    const year = contract.endDate.getUTCFullYear();
-    const settlementNote = contract.gratuitySettlement
+    const endIso = end.toISOString().slice(0, 10);
+    const year = end.getUTCFullYear();
+    const settlementNote = early && !contract.gratuitySettlement?.earlyExitGratuity
+      ? "The contract ends early: choose gratuity for time worked or no gratuity."
+      : contract.gratuitySettlement
       ? `Settlement status: ${contract.gratuitySettlement.status}.`
       : "No settlement saved yet.";
 

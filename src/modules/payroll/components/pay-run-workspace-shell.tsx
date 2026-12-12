@@ -1,5 +1,6 @@
 "use client";
 
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import {
   createContext,
   useContext,
@@ -210,6 +211,14 @@ export function PayRunWorkspaceShell({
           rail={current === "overview" ? <PayRunSummaryRail chrome={chrome} /> : undefined}
         >
         <PayRunHeaderActionsSlotContext.Provider value={actionsSlotId}>
+          <WhoDidWhat
+            className="mb-4"
+            steps={chrome.people}
+            waiting={[
+              ...(chrome.approvedAt || chrome.postedAt ? [] : ["Not approved yet"]),
+              ...(chrome.postedAt ? [] : ["Not posted yet"]),
+            ]}
+          />
           {children}
         </PayRunHeaderActionsSlotContext.Provider>
         </RecordShell>

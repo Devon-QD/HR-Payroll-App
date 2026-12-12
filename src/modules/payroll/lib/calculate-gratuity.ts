@@ -182,6 +182,7 @@ export function calculateContractGratuity({
   flatAmount,
   manualGross,
   eligibleGrossEarningsOverride,
+  serviceMonths,
 }: {
   startDate: Date;
   endDate: Date;
@@ -197,6 +198,8 @@ export function calculateContractGratuity({
    * monthly × months as the eligible gross earnings base.
    */
   eligibleGrossEarningsOverride?: number | string | null;
+  /** Exact months worked, part months included, when the contract ends early. */
+  serviceMonths?: number | null;
 }): ContractGratuityEstimate {
   const salary = Number(baseSalary);
   const rate = Number(
@@ -214,7 +217,8 @@ export function calculateContractGratuity({
   }
 
   const contractMonths = inclusiveContractMonths(startDate, endDate);
-  const serviceYears = roundMoney(contractMonths / 12);
+  const countedMonths = serviceMonths ?? contractMonths;
+  const serviceYears = roundMoney(countedMonths / 12);
   const monthly = monthlyEligibleEarnings(salary, allowances);
   const overrideGross =
     eligibleGrossEarningsOverride != null &&
@@ -224,15 +228,15 @@ export function calculateContractGratuity({
   const estimatedGrossEarnings = roundMoney(
     overrideGross != null && Number.isFinite(overrideGross) && overrideGross >= 0
       ? overrideGross
-      : monthly * contractMonths,
+      : monthly * countedMonths,
   );
 
   let ineligibleReason: string | null = null;
   if (
     policy.minServiceMonths != null &&
-    contractMonths < policy.minServiceMonths
+    countedMonths < policy.minServiceMonths
   ) {
-    ineligibleReason = `Minimum service of ${policy.minServiceMonths} months not met (${contractMonths} months).`;
+    ineligibleReason = `Minimum service of ${policy.minServiceMonths} months not met (${Math.floor(countedMonths)} months).`;
   }
 
   let estimatedGrossGratuity = 0;

@@ -1,3 +1,5 @@
+import { userNames } from "@/src/lib/user-names";
+import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { prisma } from "@/lib/prisma";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
 import type { Td4Record } from "@/src/modules/payroll/lib/td4";
@@ -123,14 +125,22 @@ const VERSION_SELECT = {
 } as const;
 
 /** Every version of one employee's certificate for the year, newest first (payroll view). */
-export async function getTd4CertificateVersions(year: number, employeeId: string): Promise<Td4CertificateVersion[]> {
+export async function getTd4CertificateVersions(year: number, employeeId: string): Promise<Array<Td4CertificateVersion & { people: DidStep[] }>> {
   const organization = await resolvePayrollOrganization();
   const rows = await prisma.td4Certificate.findMany({
     where: { organizationId: organization.id, employeeId, incomeYear: year },
     orderBy: { version: "desc" },
-    select: VERSION_SELECT,
+    select: { ...VERSION_SELECT, preparedByUserId: true, approvedByUserId: true, issuedByUserId: true },
   });
-  return rows.map(toVersion);
+  const names = await userNames(rows.flatMap((row) => [row.preparedByUserId, row.approvedByUserId, row.issuedByUserId]));
+  return rows.map((row) => ({
+    ...toVersion(row),
+    people: didSteps(names, [
+      { action: "Prepared", userId: row.preparedByUserId, at: row.preparedAt },
+      { action: "Approved", userId: row.approvedByUserId, at: row.approvedAt },
+      { action: "Issued", userId: row.issuedByUserId, at: row.issuedAt },
+    ]),
+  }));
 }
 
 /** One certificate by id, for printing (payroll view). */

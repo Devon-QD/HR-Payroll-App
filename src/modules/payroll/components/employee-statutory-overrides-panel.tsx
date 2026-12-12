@@ -1,5 +1,7 @@
 "use client";
 
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
+import type { DidStep } from "@/src/lib/who-did-what";
 import { useActionState, useEffect } from "react";
 import { Check, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -40,6 +42,7 @@ type OverrideRow = {
   applyScope?: string;
   status: string;
   rejectedReason: string | null;
+  people: DidStep[];
   updatedAt: string;
 };
 
@@ -555,6 +558,7 @@ export function EmployeeStatutoryOverridesPanel({
                         canDecide={canDecide}
                       />
                     ) : null}
+                    <WhoDidWhat stacked className="mt-1.5" steps={row.people} />
                     {row.rejectedReason ? (
                       <p className="mt-1 text-xs text-muted-foreground">
                         {row.rejectedReason}

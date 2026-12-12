@@ -1,3 +1,5 @@
+import { userNames } from "@/src/lib/user-names";
+import { decidedAction, didSteps, type DidStep } from "@/src/lib/who-did-what";
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
@@ -35,6 +37,7 @@ export type ChangeRequestRow = {
   documentName: string | null;
   employee: { id: string; name: string; number: string };
   requestedByUserId: string;
+  people: DidStep[];
 };
 
 function displayValue(field: PersonalField, value: string | null, reveal: boolean): string | null {
@@ -98,6 +101,7 @@ async function toRows(requests: RequestRecord[], reveal: boolean): Promise<Chang
     select: { id: true, firstName: true, lastName: true, preferredName: true, employeeNumber: true },
   });
   const byId = new Map(employees.map((row) => [row.id, row]));
+  const names = await userNames(requests.flatMap((row) => [row.requestedByUserId, row.decidedByUserId]));
   return requests.map((row) => {
     const employee = byId.get(row.employeeId);
     return {
@@ -117,6 +121,10 @@ async function toRows(requests: RequestRecord[], reveal: boolean): Promise<Chang
         number: employee?.employeeNumber ?? "",
       },
       requestedByUserId: row.requestedByUserId,
+      people: didSteps(names, [
+        { action: "Asked", userId: row.requestedByUserId, at: row.createdAt },
+        { action: row.status === "WITHDRAWN" ? "Withdrawn" : decidedAction(row.status), userId: row.decidedByUserId, at: row.decidedAt },
+      ]),
     };
   });
 }

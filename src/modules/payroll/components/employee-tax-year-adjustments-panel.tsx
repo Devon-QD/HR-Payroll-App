@@ -1,5 +1,6 @@
 "use client";
 
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { useActionState, useEffect } from "react";
 import { Check, Save, X } from "lucide-react";
 import { toast } from "sonner";
@@ -216,6 +217,7 @@ export function EmployeeTaxYearAdjustmentsPanel({
                     <Badge variant={statusVariant(row.status)}>
                       {row.status.replaceAll("_", " ")}
                     </Badge>
+                    <WhoDidWhat stacked className="mt-1.5" steps={row.people} />
                   </td>
                   <td className="px-3 py-2.5 text-xs text-muted-foreground">
                     {row.reason}

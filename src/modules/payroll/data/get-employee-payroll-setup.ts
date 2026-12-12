@@ -1,3 +1,5 @@
+import { userNames } from "@/src/lib/user-names";
+import { didSteps } from "@/src/lib/who-did-what";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
@@ -315,6 +317,9 @@ const employeePayrollSetupSelect = {
       verificationStatus: true,
       isVerified: true,
       verifiedAt: true,
+      verifiedByUserId: true,
+      createdByUserId: true,
+      createdAt: true,
       dataSource: true,
       routingNumber: true,
       settlementMethod: true,
@@ -498,6 +503,7 @@ async function buildEmployeePayrollSetup(
         .filter((row) => row.isActive)
         .map((row) => [row.employeeBankAccountId, row]),
     );
+    const bankNames = await userNames(employeeBanks.flatMap((row) => [row.createdByUserId, row.verifiedByUserId]));
     bankAccounts = records.map((account) => {
       const alloc = allocByAccountId.get(account.id);
       const source = employeeBanks.find((row) => row.id === account.id);
@@ -510,6 +516,10 @@ async function buildEmployeePayrollSetup(
         verificationStatus: source?.verificationStatus ?? null,
         isVerified: source?.isVerified ?? false,
         verifiedAt: source?.verifiedAt?.toISOString() ?? null,
+        people: didSteps(bankNames, [
+          { action: "Entered", userId: source?.createdByUserId, at: source?.createdAt },
+          { action: "Verified", userId: source?.verifiedByUserId, at: source?.verifiedAt },
+        ]),
         dataSource: source?.dataSource ?? null,
         routingNumber: source?.routingNumber ?? null,
         settlementMethod: source?.settlementMethod ?? "ACH",

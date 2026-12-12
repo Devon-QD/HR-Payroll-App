@@ -117,6 +117,9 @@ test("Settings shows a live preview of every layout", async () => {
     await form.getByTestId(`login-layout-option-${layout}`).locator('input[type="radio"]').check();
     await expect(form.getByTestId("login-layout-preview")).toHaveAttribute("data-layout", layout);
   }
+  // Staging copies the live choice, so pick one that is not the saved one.
+  const unsaved = LAYOUTS.find((layout) => layout !== original)!;
+  await form.getByTestId(`login-layout-option-${unsaved}`).locator('input[type="radio"]').check();
   await expect(form.getByTestId("login-layout-preview")).toContainText("not saved yet");
   if (SHOTS) await form.screenshot({ path: `${SHOTS}/login-settings-preview.png` });
   // Leave the form as it was (nothing saved yet).

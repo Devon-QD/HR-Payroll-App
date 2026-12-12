@@ -1,5 +1,117 @@
 [
   {
+    "version": "v0.104.0",
+    "title": "See who did each step",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Pay runs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every tab of a pay run shows who created, approved and posted it, with the date and time. Steps still to come show as **Not approved yet** or **Not posted yet**.",
+                "children": []
+              },
+              {
+                "text": "Payment batches show who prepared them, marked them sent and reconciled them.",
+                "children": []
+              },
+              {
+                "text": "The pay run approval report also shows who created each run.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Everywhere else two people are involved"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "TD4 certificates, tax overrides and adjustments, and PAYE projections show who entered and who approved or rejected them.",
+                "children": []
+              },
+              {
+                "text": "Bank accounts show who entered and who verified them.",
+                "children": []
+              },
+              {
+                "text": "Change requests, leave requests and expense claims show who asked and who decided.",
+                "children": []
+              },
+              {
+                "text": "Contracts show who entered, approved, signed and activated them.",
+                "children": []
+              },
+              {
+                "text": "Employees and assets that went through review show who entered and who approved them.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": true
+  },
+  {
+    "version": "v0.103.0",
+    "title": "Choose the gratuity when a contract ends early",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Gratuity for people who leave early"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When a contract ends before its end date, choose the gratuity for that person: **For time worked** or **No gratuity**. The amounts are shown before you save.",
+                "children": []
+              },
+              {
+                "text": "The choice is on the contract page and on the Gratuity page. Someone who manages payroll makes it.",
+                "children": []
+              },
+              {
+                "text": "A settlement cannot be approved or scheduled until someone chooses, or if the last day changes after the choice was saved.",
+                "children": []
+              },
+              {
+                "text": "The Gratuity page uses the date the contract really ends, not the original end date.",
+                "children": []
+              },
+              {
+                "text": "Reminders use the real last day and ask for the choice.",
+                "children": []
+              },
+              {
+                "text": "Employees do not see a planned early end on their own contract page.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": true
+  },
+  {
     "version": "v0.102.0",
     "title": "Settle probations, and a calmer Home",
     "sections": [

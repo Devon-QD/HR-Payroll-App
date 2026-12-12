@@ -437,6 +437,7 @@ export function LeaveRequestDetailView({
           label="Submitted"
           value={request.submittedAt ? formatDateTime(request.submittedAt) : "—"}
         />
+        {request.submittedByName ? <QuickFact label="Submitted by" value={request.submittedByName} /> : null}
       </QuickFactsGroup>
       <QuickFactsGroup title="Employee">
         <QuickFactPerson

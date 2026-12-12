@@ -1,5 +1,6 @@
 "use client";
 
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -1557,6 +1558,7 @@ export function PayrollProfileForm({
                       {account.verificationStatus ?? "UNVERIFIED"}
                       {account.dataSource ? ` · ${account.dataSource}` : ""}
                     </p>
+                    <WhoDidWhat stacked className="mt-1" steps={account.people ?? []} />
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {canVerifyInstructions &&

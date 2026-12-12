@@ -1,3 +1,5 @@
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
+import type { DidStep } from "@/src/lib/who-did-what";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +21,7 @@ export function Td4CertificateHistory({
 }: {
   year: number;
   record: Td4Record;
-  versions: Td4CertificateVersion[];
+  versions: Array<Td4CertificateVersion & { people: DidStep[] }>;
   canChange: boolean;
 }) {
   const head = versions[0];
@@ -47,7 +49,7 @@ export function Td4CertificateHistory({
             <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
               <th className="py-2 pr-3 font-medium">Version</th>
               <th className="py-2 pr-3 font-medium">Status</th>
-              <th className="py-2 pr-3 font-medium">Dates</th>
+              <th className="py-2 pr-3 font-medium">Who and when</th>
               <th className="py-2 pr-3 font-medium">Reason</th>
               <th className="py-2 font-medium" />
             </tr>
@@ -62,10 +64,8 @@ export function Td4CertificateHistory({
                   <Badge variant={version.status === "ISSUED" ? "success" : version.status === "APPROVED" ? "info" : "secondary"}>{TD4_CERTIFICATE_STATUS_LABEL[version.status]}</Badge>
                 </td>
                 <td className="py-2 pr-3 text-xs text-muted-foreground">
-                  Prepared {when(version.preparedAt)}
-                  {version.approvedAt ? ` · approved ${when(version.approvedAt)}` : ""}
-                  {version.issuedAt ? ` · issued ${when(version.issuedAt)}` : ""}
-                  {version.supersededAt ? ` · replaced ${when(version.supersededAt)}` : ""}
+                  <WhoDidWhat stacked steps={version.people} />
+                  {version.supersededAt ? `Replaced ${when(version.supersededAt)}` : ""}
                 </td>
                 <td className="py-2 pr-3 text-xs text-muted-foreground">
                   {version.amendmentReason ?? "—"}
