@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.97.1",
+    "title": "No more repeat entries for new people",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**New people to review** (People)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The same person can't be entered twice. If they are already on file or waiting for review, the form says so.",
+                "children": []
+              },
+              {
+                "text": "Approving someone closes any other open entries for the same person, so old attempts no longer stay on the list.",
+                "children": []
+              },
+              {
+                "text": "An older repeat that is still waiting shows \"Already on file\" with a link to the person's record and a \"Remove repeat entry\" button.",
+                "children": []
+              },
+              {
+                "text": "People are matched by personal email, NIS, BIR or ID number, or by name and date of birth. Two entries with no email or date of birth match on the same name and start date.",
+                "children": []
+              },
+              {
+                "text": "Someone who has left can still be entered again, and a Board member can also be entered as staff.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.97.0",
     "title": "Payroll Calculator",
     "sections": [
