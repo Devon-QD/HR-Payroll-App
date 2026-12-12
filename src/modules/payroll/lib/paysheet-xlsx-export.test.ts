@@ -8,6 +8,7 @@ import { buildPayRunPaysheetXlsx } from "./paysheet-xlsx-export";
 import type { PayRunPaysheetWorkbookData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
 
 const sampleWorkbook: PayRunPaysheetWorkbookData = {
+  organizationId: "org-1",
   payRunId: "run-1",
   runNumber: "PAY-000002",
   status: "POSTED",
@@ -99,7 +100,7 @@ describe("buildPayRunPaysheetXlsx", () => {
     ]);
 
     const paysheet = workbook.getWorksheet("Paysheet");
-    expect(paysheet?.pageSetup.printTitlesRow).toMatch(/^1:\d+$/);
+    expect(paysheet?.pageSetup.printTitlesRow).toMatch(/^\d+:\d+$/);
     expect(
       (paysheet as unknown as { sheetProtection?: unknown } | undefined)
         ?.sheetProtection,

@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 
+import { prisma } from "@/lib/prisma";
+import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
   getPayRunPaysheet,
   getPayRunPaysheetWorkbookData,
+  type PayRunPaysheetData,
 } from "@/src/modules/payroll/data/get-pay-run-paysheet";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 import {
@@ -13,6 +16,7 @@ import {
   parseExportFormat,
   respondWithReportExport,
 } from "@/src/modules/reports/lib/export-response";
+import { getCorporateReportBranding } from "@/src/modules/reports/data/get-corporate-report-branding";
 import { buildPayRunPaysheetExportTable } from "@/src/modules/reports/lib/report-export-builders";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +24,36 @@ export const dynamic = "force-dynamic";
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
+
+/** Who downloaded which register. Counts only, never names or amounts. */
+async function recordExport(
+  userId: string,
+  data: PayRunPaysheetData,
+  format: "csv" | "xlsx",
+) {
+  const metadata = await getAuditRequestMetadata();
+  await prisma.auditEvent.create({
+    data: {
+      userId,
+      organizationId: data.organizationId,
+      moduleKey: "payroll",
+      action: "EXPORT",
+      entityType: "PayRun",
+      entityId: data.payRunId,
+      description: `Exported payroll register ${format === "xlsx" ? "Excel" : "CSV"} for pay run ${data.runNumber} (${data.includedCount} employee${data.includedCount === 1 ? "" : "s"}).`,
+      newValues: {
+        exportKind: "PAYROLL_REGISTER",
+        format,
+        schemaVersion: 1,
+        includedCount: data.includedCount,
+        excludedCount: data.excludedCount,
+      },
+      ipAddress: metadata.ipAddress,
+      userAgent: metadata.userAgent,
+      clientHostName: metadata.clientHostName,
+    },
+  });
+}
 
 export async function GET(request: Request, context: RouteContext) {
   const capabilities = await requirePayrollViewAccess();
@@ -35,7 +69,11 @@ export async function GET(request: Request, context: RouteContext) {
       notFound();
     }
 
-    const buffer = await buildPayRunPaysheetXlsx(workbookData);
+    const buffer = await buildPayRunPaysheetXlsx(
+      workbookData,
+      await getCorporateReportBranding(workbookData.organizationId),
+    );
+    await recordExport(capabilities.userId, workbookData, "xlsx");
     const fileName = payRunPaysheetXlsxFileName(workbookData);
 
     return new Response(new Uint8Array(buffer), {
@@ -56,6 +94,7 @@ export async function GET(request: Request, context: RouteContext) {
     notFound();
   }
 
+  await recordExport(capabilities.userId, data, "csv");
   return respondWithReportExport({
     request,
     table: buildPayRunPaysheetExportTable(data),

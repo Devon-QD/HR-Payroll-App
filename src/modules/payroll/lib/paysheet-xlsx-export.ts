@@ -1,5 +1,20 @@
 import { formatReportGeneratedAt } from "@/src/modules/reports/lib/report-print";
-import type { PayRunPaysheetWorkbookData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
+import type {
+  PayRunPaysheetRow,
+  PayRunPaysheetWorkbookData,
+} from "@/src/modules/payroll/data/get-pay-run-paysheet";
+import { roundToCents } from "@/src/modules/payroll/lib/money";
+import {
+  applyCorporateColumnWidths,
+  applyCorporatePageSetup,
+  corporatePalette,
+  corporateTotalsRow,
+  writeCorporateHeader,
+  writeCorporateTable,
+  xlsxColumnLetter,
+  type CorporateColumnGroup,
+  type CorporateReportBranding,
+} from "@/src/lib/xlsx-corporate-report";
 import {
   applyXlsxTableColumnFonts,
   estimateScaledXlsxColumnWidth,
@@ -31,10 +46,6 @@ const COLORS = {
 
 /** Column header row — one accent per worksheet tab (soft modern palette). */
 const SHEET_THEMES = {
-  paysheet: {
-    tab: "FF6B9FD4",
-    header: "FF6B9FD4",
-  },
   nis: {
     tab: "FFD47171",
     header: "FFD47171",
@@ -228,11 +239,15 @@ async function protectFormulaSheet(sheet: Worksheet) {
     insertRows: false,
     deleteColumns: false,
     deleteRows: false,
+    // Data cells are unlocked, so these work while formulas stay protected.
+    sort: true,
+    autoFilter: true,
   });
 }
 
-function setFormula(cell: Cell, formula: string) {
-  cell.value = { formula };
+/** The result is stored too, for previewers that do not calculate formulas. */
+function setFormula(cell: Cell, formula: string, result: number) {
+  cell.value = { formula, result: roundToCents(result) };
 }
 
 function styleHeaderCell(cell: Cell, label: string, fill: string) {
@@ -420,156 +435,157 @@ function workbookMetadata(data: PayRunPaysheetWorkbookData): MetadataBlock {
   };
 }
 
+const PREVIEW_LABEL = "DRAFT / PREVIEW — NOT POSTED";
+
+const REGISTER_GROUPS = (
+  totals: PayRunPaysheetWorkbookData["totals"],
+): CorporateColumnGroup<PayRunPaysheetRow>[] => {
+  const text = (
+    header: string,
+    value: (row: PayRunPaysheetRow) => string,
+    minWidth: number,
+    maxWidth: number,
+  ) => ({ header, kind: "text" as const, value, minWidth, maxWidth });
+  const money = (
+    header: string,
+    key: keyof typeof totals & keyof PayRunPaysheetRow,
+    emphasis = false,
+  ) => ({
+    header,
+    kind: "money" as const,
+    value: (row: PayRunPaysheetRow) => row[key] as number,
+    minWidth: 12,
+    maxWidth: 24,
+    total: totals[key],
+    emphasis,
+  });
+
+  return [
+    {
+      label: "Employee information",
+      columns: [
+        text("Emp. no.", (row) => row.employeeNumber, 9, 16),
+        text("Employee", (row) => row.employeeName, 20, 28),
+        text("Department", (row) => row.departmentName ?? "", 14, 22),
+        text("Job title", (row) => row.jobTitle ?? "", 14, 24),
+      ],
+    },
+    {
+      label: "Earnings",
+      columns: [
+        money("Basic salary", "baseSalary"),
+        money("Allowances", "allowancesTotal"),
+        money("Gross earnings", "grossPay"),
+      ],
+    },
+    {
+      label: "Deductions",
+      columns: [
+        money("PAYE", "paye"),
+        money("Employee\nNIS", "nisEmployee"),
+        money("Health surcharge", "healthSurcharge"),
+        money("Other deductions", "otherDeductions"),
+        money("Total deductions", "totalDeductions"),
+      ],
+    },
+    { label: "Net pay", columns: [money("Net salary", "netPay", true)] },
+  ];
+};
+
 function buildRegisterSheet(
   workbook: import("exceljs").Workbook,
   data: PayRunPaysheetWorkbookData,
+  branding: CorporateReportBranding,
 ) {
   const sheet = workbook.addWorksheet("Paysheet");
-  applySheetTabColor(sheet, SHEET_THEMES.paysheet.tab);
+  const palette = corporatePalette(branding.primaryColor);
+  sheet.properties.tabColor = { argb: palette.strong };
 
-  const headers = [
-    "Emp #",
-    "Employee",
-    "Department",
-    "Job title",
-    "Basic",
-    "Allowances",
-    "Gross",
-    "PAYE",
-    "NIS (ee)",
-    "Health",
-    "Other ded.",
-    "Total ded.",
-    "Net",
-  ];
+  const groups = REGISTER_GROUPS(data.totals);
+  const columns = groups.flatMap((group) => group.columns);
+  applyCorporateColumnWidths(sheet, columns, data.rows);
 
-  const headerRowIndex = writeMetadataBlock(sheet, 1, {
-    ...workbookMetadata(data),
-    columnSpan: headers.length,
+  const previewLabel = data.isPreview ? PREVIEW_LABEL : null;
+  const generated = `Generated ${formatReportGeneratedAt(new Date())}`;
+  const summaryFormula = (column: number, tableStart: number) =>
+    `${xlsxColumnLetter(column)}${corporateTotalsRow(tableStart, data.rows.length)}`;
+  // Header rows: optional preview bar, 2 name, rule, 3 title, spacer.
+  const tableStart = (previewLabel ? 1 : 0) + 8;
+
+  const nextRow = writeCorporateHeader(workbook, sheet, {
+    branding,
+    palette,
+    columnCount: columns.length,
+    rightFromCol: 8,
+    title: "Payroll Register",
+    reference: data.runNumber,
+    confidentiality: "Confidential",
+    subtitle: [
+      data.periodName,
+      data.statusLabel,
+      RUN_KIND_LABEL[data.runKind] ?? data.runKind,
+      `Currency: ${data.currency}`,
+    ].join(" · "),
+    details: [
+      `Pay period ${formatPeriodDate(data.periodStart)} to ${formatPeriodDate(data.periodEnd)}`,
+      `${data.includedCount} ${data.includedCount === 1 ? "employee" : "employees"} included`,
+      `${data.excludedCount} excluded`,
+      generated,
+    ].join(" · "),
+    previewLabel,
+    // Read from the totals row, so they can never disagree with it.
+    summary: [
+      {
+        label: "Gross payroll",
+        formula: summaryFormula(7, tableStart),
+        result: data.totals.grossPay,
+      },
+      {
+        label: "Total deductions",
+        formula: summaryFormula(12, tableStart),
+        result: data.totals.totalDeductions,
+      },
+      {
+        label: "Net payroll",
+        formula: summaryFormula(13, tableStart),
+        result: data.totals.netPay,
+      },
+    ],
   });
-
-  styleTableHeaderRow(sheet, headerRowIndex, headers, SHEET_THEMES.paysheet.header);
-
-  const dataStartRow = headerRowIndex + 1;
-  let rowIndex = dataStartRow;
-
-  data.rows.forEach((row) => {
-    const excelRow = sheet.getRow(rowIndex++);
-    excelRow.height = LAYOUT.dataRowHeight;
-    excelRow.getCell(1).value = row.employeeNumber;
-    excelRow.getCell(2).value = row.employeeName;
-    excelRow.getCell(3).value = row.departmentName ?? "";
-    excelRow.getCell(4).value = row.jobTitle ?? "";
-    excelRow.getCell(5).value = row.baseSalary;
-    excelRow.getCell(6).value = row.allowancesTotal;
-    excelRow.getCell(7).value = row.grossPay;
-    excelRow.getCell(8).value = row.paye;
-    excelRow.getCell(9).value = row.nisEmployee;
-    excelRow.getCell(10).value = row.healthSurcharge;
-    excelRow.getCell(11).value = row.otherDeductions;
-    excelRow.getCell(12).value = row.totalDeductions;
-    excelRow.getCell(13).value = row.netPay;
-  });
-
-  const dataEndRow = rowIndex - 1;
-  const totalsRowIndex = rowIndex;
-  const totalsRow = sheet.getRow(totalsRowIndex);
-  totalsRow.height = LAYOUT.totalsRowHeight;
-
-  for (let column = 1; column <= headers.length; column += 1) {
-    const cell = totalsRow.getCell(column);
-    if (column === 1) {
-      cell.value = "";
-    } else if (column === 2) {
-      cell.value = "TOTAL";
-    } else if (column >= 5) {
-      const letter = columnLetter(column);
-      setFormula(cell, `SUM(${letter}${dataStartRow}:${letter}${dataEndRow})`);
-      styleTotalsCell(cell, {
-        currency: data.currency,
-        fill: COLORS.totals,
-      });
-    } else {
-      cell.value = "";
-      cell.font = sheetFont({ bold: true });
-      cell.fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: COLORS.totals },
-      };
-    }
+  if (nextRow !== tableStart) {
+    throw new Error("Payroll register header layout is out of step.");
   }
 
-  formatTextColumns(sheet, [1, 2, 3, 4]);
-  formatCurrencyColumns(sheet, [5, 6, 7, 8, 9, 10, 11, 12, 13], data.currency);
-  applyTableFonts(sheet, headers.length);
-
-  applyColumnWidths(sheet, [
-    {
-      header: headers[0]!,
-      values: data.rows.map((row) => row.employeeNumber),
-      kind: "text",
-      min: 10,
-    },
-    {
-      header: headers[1]!,
-      values: data.rows.map((row) => row.employeeName),
-      kind: "text",
-      min: 28,
-      max: 40,
-    },
-    {
-      header: headers[2]!,
-      values: data.rows.map((row) => row.departmentName ?? ""),
-      kind: "text",
-      min: 20,
-      max: 36,
-    },
-    {
-      header: headers[3]!,
-      values: data.rows.map((row) => row.jobTitle ?? ""),
-      kind: "text",
-      min: 20,
-      max: 36,
-    },
-    ...headers.slice(4).map((header, offset) => ({
-      header,
-      values: data.rows.map((row) => {
-        const keys = [
-          "baseSalary",
-          "allowancesTotal",
-          "grossPay",
-          "paye",
-          "nisEmployee",
-          "healthSurcharge",
-          "otherDeductions",
-          "totalDeductions",
-          "netPay",
-        ] as const;
-        return row[keys[offset]!];
-      }),
-      kind: "currency" as const,
-      currency: data.currency,
-      min: 16,
-    })),
-  ]);
-
-  if (dataEndRow >= dataStartRow) {
-    unlockCellRange(sheet, {
-      fromRow: dataStartRow,
-      toRow: dataEndRow,
-      fromCol: 1,
-      toCol: headers.length,
-    });
-  }
-
-  configureSheetPresentation(sheet, {
-    dataStartRow,
-    printTitlesEndRow: headerRowIndex,
-    isPreview: data.isPreview,
+  const table = writeCorporateTable(sheet, {
+    startRow: tableStart,
+    groups,
+    rows: data.rows,
+    palette,
+    totalLabelCol: 2,
+    emptyMessage: "No employees are included in this pay run.",
   });
 
-  reinforceMetadataBlock(sheet, 1, headerRowIndex - 1);
+  applyCorporatePageSetup(sheet, {
+    columnCount: columns.length,
+    ...table,
+    frozenColumns: 2,
+    continuation: {
+      left: branding.organizationName,
+      right: `Payroll Register · ${data.runNumber} · ${data.periodName}`,
+    },
+    footerLeft: `Confidential · ${data.runNumber} · ${generated}`,
+    previewLabel,
+  });
+}
+
+/** "2026-12-01" → "1 Dec 2026". */
+function formatPeriodDate(iso: string): string {
+  return new Date(`${iso}T12:00:00.000Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 function buildNisSheet(
@@ -638,9 +654,13 @@ function buildNisSheet(
   const dataStartRow = headerRowIndex + 1;
   let rowIndex = dataStartRow;
 
+  let employeeTotal = 0;
+  let employerTotal = 0;
   data.nisRows.forEach((row) => {
     const excelRow = sheet.getRow(rowIndex);
     excelRow.height = LAYOUT.dataRowHeight;
+    let employeePeriod = 0;
+    let employerPeriod = 0;
 
     excelRow.getCell(1).value = row.employeeNumber;
     excelRow.getCell(2).value = row.employeeName;
@@ -662,6 +682,8 @@ function buildNisSheet(
       if (slotActive) {
         excelRow.getCell(eeCol).value = row.employeeWeekly;
         excelRow.getCell(erCol).value = row.employerWeekly;
+        employeePeriod += row.employeeWeekly;
+        employerPeriod += row.employerWeekly;
       } else {
         excelRow.getCell(eeCol).value = 0;
         excelRow.getCell(erCol).value = 0;
@@ -675,15 +697,20 @@ function buildNisSheet(
     setFormula(
       excelRow.getCell(eeTotalCol),
       `SUM(${eeStart}${rowIndex}:${eeEnd}${rowIndex})`,
+      employeePeriod,
     );
     setFormula(
       excelRow.getCell(erTotalCol),
       `SUM(${erStart}${rowIndex}:${erEnd}${rowIndex})`,
+      employerPeriod,
     );
     setFormula(
       excelRow.getCell(nisPaymentCol),
       `${columnLetter(eeTotalCol)}${rowIndex}+${columnLetter(erTotalCol)}${rowIndex}`,
+      employeePeriod + employerPeriod,
     );
+    employeeTotal += employeePeriod;
+    employerTotal += employerPeriod;
 
     rowIndex += 1;
   });
@@ -696,7 +723,19 @@ function buildNisSheet(
   for (const col of [eeTotalCol, erTotalCol, nisPaymentCol]) {
     const cell = totalsRow.getCell(col);
     const letter = columnLetter(col);
-    setFormula(cell, `SUM(${letter}${dataStartRow}:${letter}${dataEndRow})`);
+    if (data.nisRows.length > 0) {
+      setFormula(
+        cell,
+        `SUM(${letter}${dataStartRow}:${letter}${dataEndRow})`,
+        col === eeTotalCol
+          ? employeeTotal
+          : col === erTotalCol
+            ? employerTotal
+            : employeeTotal + employerTotal,
+      );
+    } else {
+      cell.value = 0;
+    }
     const isEmployerCol = col !== eeTotalCol;
     styleTotalsCell(cell, {
       currency: data.currency,
@@ -932,7 +971,11 @@ function buildBankSheet(
   totalsRow.getCell(2).value = "TOTAL";
   const amountCell = totalsRow.getCell(7);
   if (data.bankRows.length > 0) {
-    setFormula(amountCell, `SUM(G${dataStartRow}:G${dataEndRow})`);
+    setFormula(
+      amountCell,
+      `SUM(G${dataStartRow}:G${dataEndRow})`,
+      data.bankRows.reduce((sum, row) => sum + row.amount, 0),
+    );
   } else {
     amountCell.value = 0;
   }
@@ -1135,13 +1178,18 @@ function buildExcludedSheet(
 /** Build the four-sheet paysheet workbook (register, NIS, banks, excluded) with live formulas. */
 export async function buildPayRunPaysheetXlsx(
   data: PayRunPaysheetWorkbookData,
+  branding: CorporateReportBranding = {
+    organizationName: data.organizationName,
+    logo: null,
+    primaryColor: null,
+  },
 ): Promise<Buffer> {
   const ExcelJS = await loadExcelJS();
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Q-NXUS";
+  workbook.creator = branding.organizationName;
   workbook.created = new Date();
 
-  buildRegisterSheet(workbook, data);
+  buildRegisterSheet(workbook, data, branding);
   buildNisSheet(workbook, data);
   buildBankSheet(workbook, data);
   buildExcludedSheet(workbook, data);

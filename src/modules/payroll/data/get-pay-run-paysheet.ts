@@ -67,6 +67,7 @@ export type PayRunPaysheetRow = {
 };
 
 export type PayRunPaysheetData = {
+  organizationId: string;
   payRunId: string;
   runNumber: string;
   status: string;
@@ -131,9 +132,8 @@ function mapPayslipRows(payslips: PayslipSelectRow[]): PayRunPaysheetRow[] {
     const healthSurcharge = money(slip.healthSurchargeAmount);
     const totalDeductions = money(slip.totalDeductions);
     const statutoryTotal = roundToCents(paye + nisEmployee + healthSurcharge);
-    const otherDeductions = roundToCents(
-      Math.max(0, totalDeductions - statutoryTotal),
-    );
+    // A refund can make this negative; showing it keeps the row adding up.
+    const otherDeductions = roundToCents(totalDeductions - statutoryTotal);
 
     const nisEmployer = extractEmployerNisFromSnapshot(slip.snapshot);
 
@@ -177,7 +177,7 @@ function buildPaysheetDataFromRun(
       periodEnd: Date;
     };
   },
-  organizationName: string,
+  organization: { id: string; name: string },
   payslips: PayslipSelectRow[],
 ): PayRunPaysheetData {
   const mapped = mapPayslipRows(payslips);
@@ -227,7 +227,8 @@ function buildPaysheetDataFromRun(
     statusLabel: payRunStatusLabel(run.status),
     runKind: run.runKind,
     currency: run.currency,
-    organizationName,
+    organizationId: organization.id,
+    organizationName: organization.name,
     periodName: run.payrollPeriod.name,
     periodKey: run.payrollPeriod.periodKey,
     periodStart: run.payrollPeriod.periodStart.toISOString().slice(0, 10),
@@ -297,7 +298,7 @@ export async function getPayRunPaysheet(
     return null;
   }
 
-  return buildPaysheetDataFromRun(run, organization.name, run.payslips);
+  return buildPaysheetDataFromRun(run, organization, run.payslips);
 }
 
 /** Paysheet + NIS weekly + bank rows for the multi-sheet XLSX export. */
@@ -353,7 +354,7 @@ export async function getPayRunPaysheetWorkbookData(
     return null;
   }
 
-  const paysheet = buildPaysheetDataFromRun(run, organization.name, run.payslips);
+  const paysheet = buildPaysheetDataFromRun(run, organization, run.payslips);
 
   return buildPaysheetWorkbookData({
     paysheet,
