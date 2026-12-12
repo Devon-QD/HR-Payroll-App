@@ -23,7 +23,9 @@ async function withdraw(page: Page) {
   await panel.getByRole("button", { name: "Withdraw" }).click();
   await page.getByRole("dialog").getByLabel("Reason").fill("Staging test");
   await page.getByRole("button", { name: "Withdraw decision" }).click();
-  await expect(page.getByText("Decision withdrawn.").first()).toBeVisible();
+  // Not the toast: an earlier withdrawal's toast may still be showing.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "Withdraw" })).toHaveCount(0);
 }
 
 test("a probation is decided once, with its authority, and can be withdrawn", async ({ page }) => {
@@ -40,6 +42,7 @@ test("a probation is decided once, with its authority, and can be withdrawn", as
   const decisionUrl = (await link.getAttribute("href"))!;
   const contractUrl = decisionUrl.replace(/\/probation$/, "");
   const form = page.getByTestId("probation-decision-form");
+  // Newest decision first; earlier runs may have left withdrawn ones below it.
   const panel = page.getByTestId("probation-decisions");
 
   await page.goto(decisionUrl);
@@ -49,8 +52,8 @@ test("a probation is decided once, with its authority, and can be withdrawn", as
   await shot(page, "confirm");
   await form.getByRole("button", { name: "Confirm appointment" }).click();
   await page.waitForURL(`**${contractUrl}`);
-  await expect(panel.getByText("Appointment confirmed")).toBeVisible();
-  await expect(panel.getByText("Board decision BD 14/2026")).toBeVisible();
+  await expect(panel.getByText("Appointment confirmed").first()).toBeVisible();
+  await expect(panel.getByText("Board decision BD 14/2026").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Record decision" })).toHaveCount(0);
   await shot(page, "confirmed");
   await page.goto("/");
@@ -65,7 +68,7 @@ test("a probation is decided once, with its authority, and can be withdrawn", as
   await shot(page, "extend");
   await form.getByRole("button", { name: "Extend probation" }).click();
   await page.waitForURL(`**${contractUrl}`);
-  await expect(panel.getByText(/Probation extended from/)).toBeVisible();
+  await expect(panel.getByText(/Probation extended from/).first()).toBeVisible();
   await withdraw(page);
 
   await page.goto(decisionUrl);
