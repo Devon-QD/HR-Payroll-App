@@ -136,8 +136,8 @@ for (const layout of LAYOUTS) {
     await expect(backdrop).toBeVisible();
     const kind = await backdrop.getAttribute("data-kind");
     if (kind === "illustration") await expect(page.getByTestId("login-illustration").filter({ visible: true }).first()).toBeVisible();
-    // The brand sits centred above the fields; "Sign in" is a screen-reader heading only.
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeAttached();
+    // The brand sits centred above the fields. The heading is visible and names the organisation when one is set.
+    await expect(page.getByRole("heading", { name: /^Sign in/ })).toBeVisible();
     await expect(page.getByText("Use your email or user name.")).toHaveCount(0);
     const brand = page.getByTestId("sign-in-brand").filter({ visible: true }).first();
     await expect(brand).toBeVisible();

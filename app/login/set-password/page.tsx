@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { UserAuthTokenPurpose } from "@/generated/prisma/client";
 import { SetPasswordForm } from "@/src/modules/auth/components/password-link-forms";
+import { SignInLoading } from "@/src/modules/auth/components/sign-in-loading";
 import { peekAuthToken } from "@/src/modules/auth/services/auth-tokens";
 import { SignInShell } from "@/src/modules/auth/components/sign-in-shell";
 
@@ -14,7 +16,19 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function SetPasswordPage({
+export default function SetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string }>;
+}) {
+  return (
+    <Suspense fallback={<SignInLoading />}>
+      <SetPasswordContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function SetPasswordContent({
   searchParams,
 }: {
   searchParams: Promise<{ token?: string }>;

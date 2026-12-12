@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   backdropOverlayOpacity,
   backdropPosition,
+  overlayOnFullBleed,
   DEFAULT_BACKDROP_STYLE,
   detectBackdropType,
   parseLoginBackdropSetting,
@@ -38,5 +39,8 @@ describe("login backdrop setting", () => {
     expect(backdropPosition("left")).toBe("left center");
     expect(backdropOverlayOpacity("none")).toBe(0);
     expect(backdropOverlayOpacity("strong")).toBeGreaterThan(backdropOverlayOpacity("light"));
+    expect(overlayOnFullBleed("strong")).toBe("light");
+    expect(overlayOnFullBleed("light")).toBe("light");
+    expect(overlayOnFullBleed("none")).toBe("none");
   });
 });

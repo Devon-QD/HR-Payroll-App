@@ -55,10 +55,15 @@ export type LoginFormState = {
   message: string;
   /** Email from the failed attempt so the field can be restored. Never a password. */
   email?: string;
+  /**
+   * Set only when that field is actually empty. A wrong password uses the
+   * same message as an unknown email, so neither field is marked invalid.
+   */
+  field?: "email" | "password";
 };
 
-function loginError(message: string, email: string): LoginFormState {
-  return { status: "error", message, email };
+function loginError(message: string, email: string, field?: "email" | "password"): LoginFormState {
+  return { status: "error", message, email, field };
 }
 
 function textValue(formData: FormData, key: string): string {
@@ -118,7 +123,11 @@ export async function login(
       email: email || null,
       outcome: "missing_credentials",
     });
-    return loginError("Enter your email or user name and password.", email);
+    return loginError(
+      "Enter your email or user name and password.",
+      email,
+      email ? "password" : "email",
+    );
   }
 
   const metadata = await getAuditRequestMetadata(formData);

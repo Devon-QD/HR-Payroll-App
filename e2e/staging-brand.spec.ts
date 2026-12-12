@@ -44,8 +44,8 @@ for (const mode of ["light", "dark"] as const) {
       await expect(page.getByTestId("edgeconnect-lockup").filter({ visible: true })).toHaveCount(1);
       await expect(page.getByTestId("edgeconnect-lockup").filter({ visible: true })).toContainText("EdgeConnect");
       await expect(page.locator('img[src^="/brand-logo"]')).toHaveCount(0);
-      // App screens: no organisation name; staging has its own badge.
-      await expect(page.locator("body")).not.toContainText("TURHC");
+      // The sign-in heading names the organisation. The product lockup stays EdgeConnect.
+      await expect(page.getByRole("heading", { name: "Sign in to TURHC" })).toBeVisible();
       await expect(page.getByTestId("environment-badge").filter({ visible: true })).toHaveText(/staging/i);
       await expect(page).toHaveTitle(/EdgeConnect \(Staging\)/);
       const attribution = page.getByTestId("product-attribution");

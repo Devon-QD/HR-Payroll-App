@@ -62,9 +62,18 @@ export function backdropPosition(focus: BackdropFocus): string {
   return focus === "left" ? "left center" : focus === "right" ? "right center" : "center";
 }
 
-/** Overlay opacity so "Welcome back" stays readable on busy photos. */
+/** Overlay opacity so type that sits on the photo stays readable. */
 export function backdropOverlayOpacity(overlay: BackdropOverlay): number {
   return overlay === "none" ? 0 : overlay === "light" ? 0.35 : 0.6;
+}
+
+/**
+ * Full-background layout puts the heading on the card, so a strong wash
+ * only flattens the photo. Cap that layout at the light overlay. Split
+ * still uses the saved strength, because its greeting sits on the image.
+ */
+export function overlayOnFullBleed(overlay: BackdropOverlay): BackdropOverlay {
+  return overlay === "strong" ? "light" : overlay;
 }
 
 /** What the sign-in page needs (no image bytes). */

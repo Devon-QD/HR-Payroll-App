@@ -10,7 +10,7 @@ import { CalmCard } from "@/src/components/record/detail";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 import type { AppArea } from "@/src/lib/theme/area-colours";
 import { saveLoginLayout, type LoginLayoutState } from "@/src/modules/appearance/actions/login-layout";
-import type { LoginBackdrop } from "@/src/modules/appearance/lib/login-backdrop";
+import { overlayOnFullBleed, type LoginBackdrop } from "@/src/modules/appearance/lib/login-backdrop";
 import { LOGIN_LAYOUT_LABELS, LOGIN_LAYOUTS, type LoginLayout } from "@/src/modules/appearance/lib/login-layout";
 import { backdropWash, gradientWash, SignInBackdropArt } from "@/src/modules/auth/components/sign-in-backdrop-art";
 
@@ -51,10 +51,10 @@ export function LoginLayoutPreview({
   className?: string;
 }) {
   const phone = device === "phone";
-  const art = (illustrationClassName: string) => (
+  const art = (illustrationClassName: string, overlay = look.backdrop.overlay) => (
     <SignInBackdropArt
       imageVersion={look.backdrop.imageVersion}
-      overlay={look.backdrop.overlay}
+      overlay={overlay}
       tone={look.backdrop.tone}
       focus={look.backdrop.focus}
       brandHex={look.brandHex}
@@ -104,12 +104,11 @@ export function LoginLayoutPreview({
   if (layout === "backdrop") {
     return (
       <div className={frame} style={{ background: backdropWash(look.brandDeepHex) }} aria-hidden>
-        {art("absolute inset-0 -z-10 m-auto h-full w-full p-[5%] opacity-70")}
-        <div className="absolute inset-x-0 top-0 -z-10 h-1/3 bg-gradient-to-b from-black/45 to-transparent" />
-        <p className={cn("absolute font-semibold text-white", phone ? "top-1.5 left-1.5 text-[8px]" : "top-2 left-2.5 text-[10px]")}>
-          Welcome back
-        </p>
-        <div className="flex h-full items-center justify-center pt-[6%]">{card}</div>
+        {art(
+          "absolute inset-0 -z-10 m-auto h-full w-full p-[5%] opacity-70",
+          overlayOnFullBleed(look.backdrop.overlay),
+        )}
+        <div className="flex h-full items-center justify-center">{card}</div>
       </div>
     );
   }
@@ -117,10 +116,7 @@ export function LoginLayoutPreview({
   return (
     <div className={frame} aria-hidden>
       <div className="absolute inset-0 -z-10" style={{ background: gradientWash(look.brandHex, look.areaHexes) }} />
-      <div className="flex h-full flex-col items-center justify-center gap-1.5">
-        <p className={cn("font-semibold text-heading", phone ? "text-[8px]" : "text-[10px]")}>Welcome back</p>
-        {card}
-      </div>
+      <div className="flex h-full flex-col items-center justify-center">{card}</div>
     </div>
   );
 }

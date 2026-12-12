@@ -1,10 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, LogIn } from "lucide-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,13 +34,10 @@ export function LoginForm({
   const nextPath = searchParams.get("next") ?? "/";
   const [state, action, pending] = useActionState(login, initialState);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
   const preservedEmail = state.status === "error" ? (state.email ?? "") : undefined;
-
-  useEffect(() => {
-    if (state.status === "error") {
-      toast.error(state.message);
-    }
-  }, [state]);
+  const emailInvalid = state.status === "error" && state.field === "email";
+  const passwordInvalid = state.status === "error" && state.field === "password";
 
   return (
     <form
@@ -56,10 +52,9 @@ export function LoginForm({
           !plain && "flex flex-col gap-5 bg-card px-6 py-7 text-foreground sm:px-8 sm:py-8",
         )}
       >
-        {/* The split sign-in page shows its own visible heading. */}
-        {plain ? null : <h1 className="sr-only">Sign in</h1>}
         {state.status === "error" && state.message ? (
           <div
+            id="sign-in-error"
             role="alert"
             className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-center text-sm font-medium text-destructive"
           >
@@ -81,10 +76,11 @@ export function LoginForm({
               autoComplete="username"
               autoFocus
               required
-              placeholder="name@organization.org"
+              placeholder="Work email"
               className={cn("mt-2", fieldClassName)}
               defaultValue={preservedEmail}
-              aria-invalid={state.status === "error" || undefined}
+              aria-invalid={emailInvalid || undefined}
+              aria-describedby={emailInvalid ? "sign-in-error" : undefined}
             />
           </div>
 
@@ -107,9 +103,17 @@ export function LoginForm({
                 type={passwordVisible ? "text" : "password"}
                 autoComplete="current-password"
                 required
-                placeholder="Enter your password"
+                placeholder="Password"
                 className={cn(fieldClassName, "pr-10")}
-                aria-invalid={state.status === "error" || undefined}
+                aria-invalid={passwordInvalid || undefined}
+                aria-describedby={
+                  [passwordInvalid ? "sign-in-error" : null, capsLock ? "password-caps" : null]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+                }
+                onKeyDown={(event) => setCapsLock(event.getModifierState("CapsLock"))}
+                onKeyUp={(event) => setCapsLock(event.getModifierState("CapsLock"))}
+                onBlur={() => setCapsLock(false)}
               />
               <button
                 type="button"
@@ -124,6 +128,11 @@ export function LoginForm({
                 )}
               </button>
             </div>
+            {capsLock ? (
+              <p id="password-caps" className="mt-1.5 text-xs text-muted-foreground">
+                Caps Lock is on
+              </p>
+            ) : null}
           </div>
         </div>
 
