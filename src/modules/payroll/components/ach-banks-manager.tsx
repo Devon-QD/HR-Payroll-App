@@ -45,10 +45,10 @@ export function AchBanksManager({
   return (
     <div className="space-y-8">
       <p className="text-sm text-muted-foreground">
-        These banks are accepted on FCB Business Online ACH salary files.
-        Enable <strong>ACH credits</strong> and set a valid 9-digit routing
-        number (NACHA 3-7-1 check digit) when a new bank joins TT ACH. Optional
-        account min/max lengths produce export warnings only.
+        <strong>Selectable</strong> banks can be chosen on an employee&apos;s bank
+        details. Banks with <strong>ACH credits</strong> and a valid 9-digit
+        routing number can also go on ACH salary files. Account lengths only
+        give warnings when a file is made.
       </p>
 
       {canManage ? <AddAchBankForm /> : null}

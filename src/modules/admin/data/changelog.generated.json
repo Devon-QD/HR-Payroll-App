@@ -1,5 +1,78 @@
 [
   {
+    "version": "v0.95.0",
+    "title": "A simpler Settings menu",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Settings"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The menu has 34 links in 10 groups, down from 50 in 11. Nothing was removed: related pages now share one link, with tabs between them.",
+                "children": []
+              },
+              {
+                "text": "**Statutory rates** holds the overview, NIS classes, NIS Class Z, PAYE, Health Surcharge and the What-if calculator.",
+                "children": []
+              },
+              {
+                "text": "**Employer & TD4 filing**, **Salary payment files**, **Email**, **Leave year & holidays** and **Leave approval options** work the same way.",
+                "children": []
+              },
+              {
+                "text": "**Security switches** puts two-step verification and deleting records on one page.",
+                "children": []
+              },
+              {
+                "text": "**Banks & routing** is now the only bank list. Saving a bank no longer clears its account lengths or ACH participant code.",
+                "children": []
+              },
+              {
+                "text": "Allowance types moved to Payroll & Tax, and the audit trail to Users & Security.",
+                "children": []
+              },
+              {
+                "text": "Several pages have clearer names, and the menu and page titles now match. For example, Approval policies is now Approval routes, and Who's Out visibility is now Who sees whose leave.",
+                "children": []
+              },
+              {
+                "text": "What's new is one page. Old addresses and bookmarks still work.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Fixes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The Organization link on approval warnings opens the Organisation page instead of a missing page.",
+                "children": []
+              },
+              {
+                "text": "The retired Job description library link is gone.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.94.23",
     "title": "Greeting follows Trinidad time",
     "sections": [
