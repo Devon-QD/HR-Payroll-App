@@ -1,0 +1,250 @@
+/*
+ * Home's Needs you card: one decision in focus, the next few beside it.
+ * The lead row keeps one height however many items are waiting.
+ */
+
+.nx-home-lead {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .nx-home-lead {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .nx-home-lead:not(:has(> :nth-child(2))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nx-home-lead > * {
+    height: 20.5rem;
+  }
+}
+
+.nx-home-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .nx-home-more {
+    gap: 1.25rem;
+  }
+}
+
+.nx-focus {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  scroll-margin-top: 1.5rem;
+}
+
+.nx-focus-head {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.nx-focus-progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+}
+
+.nx-focus-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--success);
+  transform-origin: left;
+  transition: transform 500ms var(--motion-ease);
+}
+
+.nx-focus-body {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+
+.nx-focus-stage {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary) 11%, var(--card)),
+    var(--card) 75%
+  );
+}
+
+.nx-focus-live {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+.nx-focus-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 1.125rem;
+  animation: nx-focus-in 320ms var(--motion-ease) both;
+}
+
+@keyframes nx-focus-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.25rem);
+  }
+}
+
+.nx-focus-title {
+  display: -webkit-box;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--heading);
+  overflow-wrap: anywhere;
+}
+
+.nx-focus-reason {
+  display: -webkit-box;
+  margin-top: 0.375rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.nx-focus-due {
+  display: inline-block;
+  flex: none;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nx-focus-due[data-tone="danger"] {
+  background: var(--destructive-bg);
+  color: var(--destructive);
+}
+
+.nx-focus-due[data-tone="warning"] {
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+}
+
+.nx-focus-queue {
+  min-width: 0;
+  padding: 0.875rem 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.nx-focus-queue ul {
+  margin-top: 0.25rem;
+}
+
+.nx-focus-next {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-control);
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background-color var(--motion-hover) var(--motion-ease);
+}
+
+.nx-focus-next:hover {
+  background: var(--tint);
+}
+
+.nx-focus-next:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+@media (min-width: 768px) {
+  .nx-focus-body:not([data-single]) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  .nx-focus-queue {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+}
+
+.nx-focus-clear {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.nx-focus-clear-mark {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.5rem;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 12%, var(--card));
+  color: var(--success);
+  animation: nx-focus-clear-in 420ms var(--motion-ease) both;
+}
+
+@keyframes nx-focus-clear-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+:root[data-reduce-motion] :is(.nx-focus-item, .nx-focus-clear-mark, .nx-focus-progress > span) {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-focus-item,
+  .nx-focus-clear-mark,
+  .nx-focus-progress > span {
+    animation: none;
+    transition: none;
+  }
+}

@@ -25,11 +25,6 @@ type NeedsYouStreamProps = {
   canSeeOps: boolean;
   /** Real operational attention still open (queues / source records). */
   hasOperationalAttention: boolean;
-  /**
-   * Optional link to the Action inbox (`/notifications`).
-   * Dashboard uses this so Needs you and alerts stop competing as two homes.
-   */
-  inboxHref?: string;
   /** Override visible heading (default “Needs you”). */
   heading?: string;
   /** Extra class on the root stream wrapper. */
@@ -42,7 +37,6 @@ export function NeedsYouStream({
   initialDismissedIds,
   canSeeOps,
   hasOperationalAttention,
-  inboxHref,
   heading = "Needs you",
   className,
 }: NeedsYouStreamProps) {
@@ -114,8 +108,7 @@ export function NeedsYouStream({
   const showToolbar =
     visible.length > 0 ||
     cleared.length > 0 ||
-    showingCleared ||
-    Boolean(inboxHref);
+    showingCleared;
 
   return (
     <div
@@ -131,17 +124,6 @@ export function NeedsYouStream({
             {heading}
           </h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {inboxHref ? (
-              <Link
-                href={inboxHref}
-                className={cn(
-                  "inline-flex min-h-10 items-center text-sm font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
-                  UI_MOTION.interactive,
-                )}
-              >
-                Open inbox
-              </Link>
-            ) : null}
             {cleared.length > 0 ? (
               <button
                 type="button"
@@ -221,7 +203,6 @@ export function NeedsYouStream({
                       "flex min-w-0 flex-1 items-start gap-3 outline-none",
                       UI_MOTION.interactive,
                     )}
-                    onClick={() => dismissOne(action.id)}
                   >
                     {action.dueInDays !== undefined ? (
                       <DaysBadge days={action.dueInDays} urgency={action.urgency} />

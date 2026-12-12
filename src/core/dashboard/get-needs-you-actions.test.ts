@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/src/core/dashboard/get-operational-home", () => ({}));
 
+import type { HomeSignals } from "@/src/core/dashboard/get-home-signals";
 import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { getNeedsYouActions } from "@/src/core/dashboard/get-needs-you-actions";
 
-function dashboard(overrides: Partial<OperationalHomeDashboard>): OperationalHomeDashboard {
+function dashboard(overrides: Partial<OperationalHomeDashboard & HomeSignals>): OperationalHomeDashboard {
   return {
     pendingLeaveForMe: [],
     contractsExpiring: [],

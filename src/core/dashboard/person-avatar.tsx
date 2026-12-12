@@ -4,9 +4,11 @@ import { profilePhotoSizedSrc } from "@/src/modules/hr/lib/profile-photo-shared"
 export function PersonAvatar({
   name,
   photoUrl,
+  size,
 }: {
   name: string;
   photoUrl?: string | null;
+  size?: "small" | "large";
 }) {
   const initials = name
     .split(/\s+/)
@@ -16,11 +18,11 @@ export function PersonAvatar({
     .join("");
 
   return (
-    <span className="nx-person-avatar" aria-hidden>
+    <span className="nx-person-avatar" data-size={size} aria-hidden>
       {photoUrl ? (
-        // The photo route checks who may see it. Size 64 is the avatar variant.
+        // The photo route checks who may see it. Size 64 is the avatar variant, 256 the large one.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={profilePhotoSizedSrc(photoUrl, 64)} alt="" />
+        <img src={profilePhotoSizedSrc(photoUrl, size === "large" ? 256 : 64)} alt="" />
       ) : (
         <span>{initials}</span>
       )}

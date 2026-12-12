@@ -66,6 +66,31 @@
   object-fit: cover;
 }
 
+.nx-person-avatar svg {
+  width: 45%;
+  height: 45%;
+}
+
+.nx-person-avatar[data-size="small"] {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
+.nx-person-avatar[data-size="large"] {
+  width: 5.5rem;
+  height: 5.5rem;
+  font-size: 1.625rem;
+  box-shadow: 0 0 0 4px var(--card), 0 6px 20px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+@media (max-width: 639px) {
+  .nx-person-avatar[data-size="large"] {
+    width: 4rem;
+    height: 4rem;
+    font-size: 1.25rem;
+  }
+}
+
 .nx-spot-band-inner {
   position: relative;
   z-index: 1;

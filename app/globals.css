@@ -2274,25 +2274,6 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
   }
 }
 
-@media (min-width: 2560px) {
-  .nx-dashboard-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  /* Side cards flow into two columns (no row gaps under short cards). */
-  .nx-dashboard-aside {
-    grid-column: span 2;
-    display: block;
-    columns: 2;
-    column-gap: 1.25rem;
-  }
-
-  .nx-dashboard-aside > * {
-    break-inside: avoid;
-    margin-bottom: 1.25rem;
-  }
-}
-
 /*
  * Floating surfaces (owner request, Dec 2026): every resting card and the
  * nav panel sit on a soft shadow. In the components layer, so a card that

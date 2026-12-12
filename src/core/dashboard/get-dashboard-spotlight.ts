@@ -412,6 +412,8 @@ export async function getDashboardSpotlight(
   });
 
   const comingUp = buildComingUp({
+    // The card scrolls, so show the whole window instead of stopping at 12.
+    limit: 100,
     today,
     end: comingUpEnd,
     holidays: holidays.map((holiday) => ({

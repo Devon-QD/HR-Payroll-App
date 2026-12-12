@@ -10,23 +10,39 @@ import type { ComingUpItem } from "@/src/core/dashboard/spotlight-model";
  * the open pay period). Probation endings stay in Needs you. A long list
  * scrolls inside the card.
  */
-export function ComingUpCard({ items }: { items: ComingUpItem[] }) {
+export function ComingUpCard({
+  items,
+  calendarHref,
+}: {
+  items: ComingUpItem[];
+  /** Set when the viewer may open the calendar. */
+  calendarHref?: string;
+}) {
   if (items.length === 0) return null;
 
   return (
     <section
-      className="rounded-xl border bg-card pt-4 pb-2 shadow-card sm:pt-6"
+      className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-card"
       aria-labelledby="dashboard-coming-up"
       data-testid="dashboard-coming-up"
     >
-      <div className="flex items-center justify-between gap-2 px-4 sm:px-6">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3.5 sm:px-5">
         <h2 id="dashboard-coming-up" className="inline-flex items-center gap-2 text-base font-semibold text-heading">
           <CalendarClock className="size-4 text-primary" aria-hidden />
           Coming up
         </h2>
-        <span className="text-xs text-muted-foreground">Next 30 days</span>
+        {calendarHref ? (
+          <Link
+            href={calendarHref}
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Open calendar
+          </Link>
+        ) : (
+          <span className="text-xs text-muted-foreground">Next 30 days</span>
+        )}
       </div>
-      <div className="mt-2 max-h-80 overflow-y-auto">
+      <div className="max-h-80 min-h-0 flex-1 overflow-y-auto py-1 lg:max-h-none">
         <ComingUpList items={items} />
       </div>
     </section>
@@ -60,12 +76,12 @@ function ComingUpList({ items }: { items: ComingUpItem[] }) {
             {item.href ? (
               <Link
                 href={item.href}
-                className="flex items-center gap-3 px-4 py-2.5 transition-colors duration-hover hover:bg-tint/60 sm:px-6"
+                className="flex items-center gap-3 px-4 py-2 transition-colors duration-hover hover:bg-tint/60 sm:px-5"
               >
                 {body}
               </Link>
             ) : (
-              <div className="flex items-center gap-3 px-4 py-2.5 sm:px-6">{body}</div>
+              <div className="flex items-center gap-3 px-4 py-2 sm:px-5">{body}</div>
             )}
           </li>
         );

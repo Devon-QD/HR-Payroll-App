@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 
 import {
   BarChart3,
@@ -11,10 +10,6 @@ import {
 
 import { cn } from "@/lib/utils";
 import { PageShell } from "@/src/components/layout/page-shell";
-import {
-  DASHBOARD_DISMISS_COOKIE,
-  parseDashboardDismissals,
-} from "@/src/core/dashboard/dashboard-dismissals";
 import { attachPersonPhotos } from "@/src/core/dashboard/attach-person-photos";
 import { getHomeSignals } from "@/src/core/dashboard/get-home-signals";
 import { getNeedsYouActions } from "@/src/core/dashboard/get-needs-you-actions";
@@ -28,23 +23,19 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { AnnouncementsDashboardPanel } from "@/src/modules/communication/announcements/components/announcements-dashboard-panel";
 import { ContactHelpCard } from "@/src/modules/communication/helpdesk/components/contact-help-card";
-import { NeedsYouStream } from "@/src/core/dashboard/needs-you-stream";
+import { NeedsYouFocus } from "@/src/core/dashboard/needs-you-focus";
 import { UI_MOTION } from "@/src/config/ui-typography";
 import { todayIsoDate } from "@/src/lib/today";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { loadLoginBackdropSetting } from "@/src/modules/appearance/data/get-login-backdrop";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getUnreadNotificationCount } from "@/src/modules/notifications/data/get-user-notifications";
-import {
-  NOTIFICATION_INBOX_PATH,
-  notificationInboxFilterHref,
-} from "@/src/modules/notifications/lib/notification-inbox-filters";
+import { notificationInboxFilterHref } from "@/src/modules/notifications/lib/notification-inbox-filters";
 
 export async function DashboardPage() {
-  const [dashboard, chrome, cookieStore, unreadAlertCount] = await Promise.all([
+  const [dashboard, chrome, unreadAlertCount] = await Promise.all([
     getOperationalHomeDashboard(),
     getApplicationChrome(),
-    cookies(),
     getUnreadNotificationCount(),
   ]);
   const signals = dashboard ? await getHomeSignals() : null;
@@ -80,19 +71,6 @@ export async function DashboardPage() {
     dashboard.canViewAssets;
 
   const hasAttention = needsYou.attentionTotal > 0;
-  const dismissCookieRaw = cookieStore.get(DASHBOARD_DISMISS_COOKIE)?.value;
-  let dismissCookieValue: string | null = null;
-  if (dismissCookieRaw) {
-    try {
-      dismissCookieValue = decodeURIComponent(dismissCookieRaw);
-    } catch {
-      dismissCookieValue = dismissCookieRaw;
-    }
-  }
-  const initialDismissedIds = parseDashboardDismissals(
-    dismissCookieValue,
-    dashboard.userId,
-  );
 
   const capabilities = await getUserCapabilities();
   const summary = await getDashboardSummary({
@@ -112,6 +90,16 @@ export async function DashboardPage() {
   const backdrop = backdropSetting?.image
     ? { imageVersion: backdropSetting.version, focus: backdropSetting.focus }
     : null;
+
+  // Same rule as the calendar page itself.
+  const canOpenCalendar =
+    capabilities?.canAny(
+      "leave.manage",
+      "people.manage",
+      "leave.approve",
+      "people.directory.view",
+      "leave.request",
+    ) ?? false;
 
   const quickActions = [
     capabilities?.can("people.manage")
@@ -211,72 +199,67 @@ export async function DashboardPage() {
           spotlight.metrics.length > 0 ? "pt-5" : "-mt-16",
         )}
       >
-      <div className="nx-dashboard-grid grid gap-4 lg:grid-cols-3 lg:gap-5">
-        <section
-          aria-labelledby="dashboard-org"
-          className="min-w-0 rounded-xl border bg-card p-4 shadow-card sm:p-6 lg:col-span-2"
-        >
-          <NeedsYouStream
-            actions={actions}
-            userId={dashboard.userId}
-            initialDismissedIds={initialDismissedIds}
-            canSeeOps={canSeeOps}
-            hasOperationalAttention={hasAttention}
-            inboxHref={NOTIFICATION_INBOX_PATH}
-            className="mt-0 sm:mt-0"
-          />
-        </section>
+      <div className="nx-home-lead">
+        <NeedsYouFocus
+          actions={actions}
+          userId={dashboard.userId}
+          today={todayIsoDate()}
+          canSeeOps={canSeeOps}
+          allHref={notificationInboxFilterHref({ kind: "needs-you" })}
+        />
+        <ComingUpCard
+          items={comingUp}
+          calendarHref={canOpenCalendar ? "/people/leave/calendar" : undefined}
+        />
+      </div>
 
-        <aside className="nx-dashboard-aside flex min-w-0 flex-col gap-4 lg:gap-5">
-          <ComingUpCard items={comingUp} />
-          {signals && signals.forYou.length > 0 ? (
-            <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="for-you">
-              <h2 id="for-you" className="text-base font-semibold text-heading">
-                For you
-              </h2>
-              <ul className="mt-2 flex flex-col">
-                {signals.forYou.map((item) => (
-                  <li key={item.id}>
-                    <Link
-                      href={item.href}
-                      className="flex flex-col rounded-lg px-2 py-2 transition-colors duration-hover hover:bg-tint"
-                    >
-                      <span className="text-sm font-medium text-heading">{item.title}</span>
-                      <span className="text-xs text-muted-foreground">{item.detail}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-          <AnnouncementsDashboardPanel />
-          <ContactHelpCard />
-          <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="quick-actions">
-            <h2 id="quick-actions" className="text-base font-semibold text-heading">
-              Quick actions
+      <div className="nx-home-more">
+        {signals && signals.forYou.length > 0 ? (
+          <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="for-you">
+            <h2 id="for-you" className="text-base font-semibold text-heading">
+              For you
             </h2>
-            <ul className="mt-3 flex flex-col gap-1">
-              {quickActions.map((action) => {
-                const Icon = action.icon;
-                return (
-                  <li key={action.href}>
-                    <Link
-                      href={action.href}
-                      className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-hover hover:bg-tint hover:text-primary"
-                    >
-                      <span className="nx-icon-badge size-8" data-tone="default">
-                        <Icon className="size-4" aria-hidden />
-                      </span>
-                      {action.label}
-                    </Link>
-                  </li>
-                );
-              })}
+            <ul className="mt-2 flex flex-col">
+              {signals.forYou.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={item.href}
+                    className="flex flex-col rounded-lg px-2 py-2 transition-colors duration-hover hover:bg-tint"
+                  >
+                    <span className="text-sm font-medium text-heading">{item.title}</span>
+                    <span className="text-xs text-muted-foreground">{item.detail}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </section>
-
-        </aside>
-        </div>
+        ) : null}
+        <AnnouncementsDashboardPanel />
+        <ContactHelpCard />
+        <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="quick-actions">
+          <h2 id="quick-actions" className="text-base font-semibold text-heading">
+            Quick actions
+          </h2>
+          <ul className="mt-3 flex flex-col gap-1">
+            {quickActions.map((action) => {
+              const Icon = action.icon;
+              return (
+                <li key={action.href}>
+                  <Link
+                    href={action.href}
+                    className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-hover hover:bg-tint hover:text-primary"
+                  >
+                    <span className="nx-icon-badge size-8" data-tone="default">
+                      <Icon className="size-4" aria-hidden />
+                    </span>
+                    {action.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
       </div>
     </PageShell>
   );

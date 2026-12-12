@@ -1,6 +1,7 @@
 import { todayIsoDate } from "@/src/lib/today";
 import type { HomeSignals } from "@/src/core/dashboard/get-home-signals";
 import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
+import { orderByDeadline } from "@/src/core/dashboard/needs-you-queue";
 import { formatDisplayDate } from "@/src/lib/format";
 
 /** "today", "tomorrow", "in 12 days", "3 days ago". */
@@ -14,6 +15,8 @@ function inDays(days: number): string {
 export type NeedsYouAction = {
   id: string;
   title: string;
+  /** The title without the countdown, for places that show the days beside it. */
+  shortTitle?: string;
   reason: string;
   href: string;
   urgency: "high" | "medium" | "low";
@@ -89,6 +92,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: `contract-${contract.id}`,
       title: `${contract.employeeName}'s contract ends ${inDays(contract.daysUntilExpiry)}`,
+      shortTitle: `${contract.employeeName}'s contract ${contract.daysUntilExpiry < 0 ? "ended" : "ends"}`,
       reason:
         contract.daysUntilExpiry < 0
           ? `Ended ${formatDisplayDate(contract.endDate)} — review renewal or close (does not auto-terminate employment)`
@@ -110,6 +114,7 @@ export async function getNeedsYouActions(
     actions.push({
       id: `probation-${probation.id}`,
       title: `${probation.employeeName}'s probation ends ${inDays(probation.daysUntilEnd)}`,
+      shortTitle: `${probation.employeeName}'s probation ${probation.daysUntilEnd < 0 ? "ended" : "ends"}`,
       reason: `${probation.positionTitle} · ends ${formatDisplayDate(probation.probationEndDate)} — confirm or extend`,
       href: `/people/employees/${probation.employeeId}/contracts/${probation.id}`,
       urgency: probation.daysUntilEnd <= 7 ? "high" : "medium",
@@ -129,7 +134,7 @@ export async function getNeedsYouActions(
       actions.push({
         id: "assets-overdue-loans",
         title: "Overdue asset loans",
-        reason: `${overdueLoanCount} open assignment${overdueLoanCount === 1 ? "" : "s"} past expectedReturnAt`,
+        reason: `${overdueLoanCount} open assignment${overdueLoanCount === 1 ? "" : "s"} past the return date`,
         href: "/assets?loan=overdue",
         urgency: "high",
         category: "assets",
@@ -360,10 +365,7 @@ export async function getNeedsYouActions(
     });
   }
 
-  const rank = { high: 0, medium: 1, low: 2 } as const;
-  const sorted = actions
-    .sort((a, b) => rank[a.urgency] - rank[b.urgency])
-    .slice(0, 20);
+  const sorted = orderByDeadline(actions).slice(0, 20);
 
   const categories: NeedsYouCategory[] = [];
 
