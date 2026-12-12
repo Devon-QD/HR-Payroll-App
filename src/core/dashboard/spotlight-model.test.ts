@@ -109,4 +109,14 @@ describe("coming up", () => {
     });
     expect(items.map((item) => item.id)).toEqual(["contract-c1"]);
   });
+
+  it("includes a birthday and a last day inside the window", () => {
+    const items = buildComingUp({
+      ...base,
+      holidays: [],
+      leavers: [{ id: "e2", name: "C D", date: "2026-12-20" }],
+      birthdays: [{ id: "e3", name: "E F", date: "2026-12-18" }],
+    });
+    expect(items.map((item) => item.title)).toEqual(["E F's birthday", "C D's last day"]);
+  });
 });

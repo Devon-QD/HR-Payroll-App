@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.94.21",
+    "title": "Home, only what needs you",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Needs you gains a row only when there is something to do: an open pay period, payslips not delivered, payments that did not go through, people who cannot be paid yet, NIS and PAYE close to the 15th, TD4 close to 28 February, incomplete employee files, appraisals waiting on you, and open cases.",
+                "children": []
+              },
+              {
+                "text": "Coming up is a still list for the next 30 days: holidays, who is away, starters, last days, birthdays, and work anniversaries.",
+                "children": []
+              },
+              {
+                "text": "For you shows your leave balance, your latest payslip, policies waiting for your signature, and your appraisal. The block is absent when there is nothing there.",
+                "children": []
+              },
+              {
+                "text": "At a glance is folded away. Who is out today stays on its tile.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": true
+  },
+  {
     "version": "v0.94.20",
     "title": "Home dashboard",
     "sections": [

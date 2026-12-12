@@ -15,6 +15,7 @@ import {
   DASHBOARD_DISMISS_COOKIE,
   parseDashboardDismissals,
 } from "@/src/core/dashboard/dashboard-dismissals";
+import { getHomeSignals } from "@/src/core/dashboard/get-home-signals";
 import { getNeedsYouActions } from "@/src/core/dashboard/get-needs-you-actions";
 import { getDashboardSummary } from "@/src/core/dashboard/get-dashboard-summary";
 import { getDashboardSpotlight } from "@/src/core/dashboard/get-dashboard-spotlight";
@@ -39,13 +40,6 @@ function greetingForHour(hour: number): string {
   return "Good evening";
 }
 
-type MonitorFact = {
-  key: string;
-  label: string;
-  value: number;
-  href: string;
-};
-
 export async function DashboardPage() {
   const [dashboard, chrome, cookieStore, unreadAlertCount] = await Promise.all([
     getOperationalHomeDashboard(),
@@ -53,9 +47,11 @@ export async function DashboardPage() {
     cookies(),
     getUnreadNotificationCount(),
   ]);
-  const needsYou = dashboard
-    ? await getNeedsYouActions(dashboard)
-    : { actions: [], categories: [], attentionTotal: 0 };
+  const signals = dashboard ? await getHomeSignals() : null;
+  const needsYou =
+    dashboard && signals
+      ? await getNeedsYouActions({ ...dashboard, ...signals })
+      : { actions: [], categories: [], attentionTotal: 0 };
 
   if (!dashboard) {
     return (
@@ -86,25 +82,6 @@ export async function DashboardPage() {
     dashboard.canViewLeave ||
     dashboard.canViewContracts ||
     dashboard.canViewAssets;
-
-  /** Informational facts that are not already in the Needs you stream. */
-  const monitor: MonitorFact[] = [];
-  if (dashboard.canViewLeave && dashboard.currentlyOnLeaveCount > 0) {
-    monitor.push({
-      key: "on-leave",
-      label: "On leave today",
-      value: dashboard.currentlyOnLeaveCount,
-      href: "/people/leave?view=on-leave",
-    });
-  }
-  if (dashboard.canViewAssets && dashboard.assetAttention.availableCount > 0) {
-    monitor.push({
-      key: "assets-available",
-      label: "Assets available",
-      value: dashboard.assetAttention.availableCount,
-      href: "/assets?status=AVAILABLE",
-    });
-  }
 
   const hasAttention = needsYou.attentionTotal > 0;
   const dismissCookieRaw = cookieStore.get(DASHBOARD_DISMISS_COOKIE)?.value;
@@ -240,6 +217,26 @@ export async function DashboardPage() {
 
         <aside className="nx-dashboard-aside flex min-w-0 flex-col gap-4 lg:gap-5">
           <ComingUpCard items={spotlight.comingUp} />
+          {signals && signals.forYou.length > 0 ? (
+            <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="for-you">
+              <h2 id="for-you" className="text-base font-semibold text-heading">
+                For you
+              </h2>
+              <ul className="mt-2 flex flex-col">
+                {signals.forYou.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={item.href}
+                      className="flex flex-col rounded-lg px-2 py-2 transition-colors duration-hover hover:bg-tint"
+                    >
+                      <span className="text-sm font-medium text-heading">{item.title}</span>
+                      <span className="text-xs text-muted-foreground">{item.detail}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           <AnnouncementsDashboardPanel />
           <ContactHelpCard />
           <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="quick-actions">
@@ -266,26 +263,6 @@ export async function DashboardPage() {
             </ul>
           </section>
 
-          {monitor.length > 0 ? (
-            <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="glance">
-              <h2 id="glance" className="text-[0.9375rem] font-semibold text-heading">
-                At a glance
-              </h2>
-              <ul className="mt-3 flex flex-col divide-y">
-                {monitor.map((fact) => (
-                  <li key={fact.key}>
-                    <Link
-                      href={fact.href}
-                      className="flex items-center justify-between gap-3 py-2 text-sm hover:text-foreground"
-                    >
-                      <span className="text-muted-foreground">{fact.label}</span>
-                      <span className="font-semibold tabular-nums">{fact.value}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
         </aside>
         </div>
       </div>

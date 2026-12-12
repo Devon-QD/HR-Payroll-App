@@ -68,6 +68,26 @@ describe("Needs you: hire / exit tasks", () => {
     expect(result.categories.find((category) => category.id === "probation")?.count).toBe(1);
   });
 
+  it("adds a follow-up only when there is something to do", async () => {
+    const quiet = await getNeedsYouActions(dashboard({}));
+    expect(quiet.actions.map((action) => action.id)).not.toContain("open-pay-run");
+
+    const result = await getNeedsYouActions(
+      dashboard({
+        openPayRunCount: 1,
+        openPayRunHref: "/payroll/runs/r1",
+        openPayRunDetail: "PAY-000052",
+        missingDocumentCount: 0,
+      }),
+    );
+    expect(result.actions.find((action) => action.id === "open-pay-run")).toMatchObject({
+      title: "A pay period is still open",
+      reason: "PAY-000052",
+      href: "/payroll/runs/r1",
+    });
+    expect(result.attentionTotal).toBe(1);
+  });
+
   it("tells HR about tasks nobody owns", async () => {
     const result = await getNeedsYouActions(dashboard({ unassignedLifecycleTaskCount: 3 }));
     expect(result.actions.find((action) => action.id === "lifecycle-unassigned")?.reason).toBe("3 open tasks need an owner");

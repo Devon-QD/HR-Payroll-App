@@ -26,7 +26,17 @@ export type SpotlightMetric = {
   trendLabel: string;
 };
 
-export type ComingUpKind = "holiday" | "probation" | "contract" | "starter" | "task" | "payroll";
+export type ComingUpKind =
+  | "holiday"
+  | "probation"
+  | "contract"
+  | "starter"
+  | "leaver"
+  | "away"
+  | "birthday"
+  | "anniversary"
+  | "task"
+  | "payroll";
 
 export type ComingUpItem = {
   id: string;
@@ -155,11 +165,16 @@ export function describePayroll(input: {
   return parts.join(" ");
 }
 
+/** This year's (or next year's) date for a month-and-day that comes around yearly. */
+export function annualOccurrence(date: string, today: string): string {
+  const thisYear = `${today.slice(0, 4)}${date.slice(4, 10)}`;
+  return thisYear >= today ? thisYear : `${Number(today.slice(0, 4)) + 1}${date.slice(4, 10)}`;
+}
+
 /** This year's (or next year's) date for a recurring holiday. */
 function holidayOccurrence(date: string, isRecurring: boolean, today: string): string {
   if (!isRecurring) return date;
-  const thisYear = `${today.slice(0, 4)}${date.slice(4)}`;
-  return thisYear >= today ? thisYear : `${Number(today.slice(0, 4)) + 1}${date.slice(4)}`;
+  return annualOccurrence(date, today);
 }
 
 export function buildComingUp(input: {
@@ -172,6 +187,11 @@ export function buildComingUp(input: {
    */
   contracts: { id: string; employeeId: string; employeeName: string; endDate: string; positionTitle: string }[];
   starters: { id: string; name: string; date: string }[];
+  leavers?: { id: string; name: string; date: string }[];
+  /** Approved leave overlapping the window. `date` is the start, or today if they are already away. */
+  away?: { id: string; name: string; date: string; detail: string; href: string }[];
+  birthdays?: { id: string; name: string; date: string }[];
+  anniversaries?: { id: string; name: string; date: string; years: number }[];
   tasks: { id: string; label: string; employeeId: string; employeeName: string; dueAt: string | null; kind: "onboarding" | "offboarding" }[];
   payPeriod: { id: string; name: string; date: string } | null;
   limit?: number;
@@ -209,6 +229,50 @@ export function buildComingUp(input: {
       title: `${starter.name} starts`,
       detail: "First day",
       href: `/people/employees/${starter.id}`,
+    });
+  }
+  for (const leaver of input.leavers ?? []) {
+    if (!inWindow(leaver.date)) continue;
+    items.push({
+      id: `leaver-${leaver.id}`,
+      date: leaver.date,
+      kind: "leaver",
+      title: `${leaver.name}'s last day`,
+      detail: "Leaving",
+      href: `/people/employees/${leaver.id}`,
+    });
+  }
+  for (const person of input.away ?? []) {
+    if (!inWindow(person.date)) continue;
+    items.push({
+      id: `away-${person.id}`,
+      date: person.date,
+      kind: "away",
+      title: `${person.name} is away`,
+      detail: person.detail,
+      href: person.href,
+    });
+  }
+  for (const person of input.birthdays ?? []) {
+    if (!inWindow(person.date)) continue;
+    items.push({
+      id: `birthday-${person.id}`,
+      date: person.date,
+      kind: "birthday",
+      title: `${person.name}'s birthday`,
+      detail: "Birthday",
+      href: `/people/employees/${person.id}`,
+    });
+  }
+  for (const person of input.anniversaries ?? []) {
+    if (!inWindow(person.date)) continue;
+    items.push({
+      id: `anniversary-${person.id}`,
+      date: person.date,
+      kind: "anniversary",
+      title: `${person.name}'s work anniversary`,
+      detail: person.years === 1 ? "1 year" : `${person.years} years`,
+      href: `/people/employees/${person.id}`,
     });
   }
   for (const task of input.tasks) {

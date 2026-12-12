@@ -7,6 +7,7 @@ import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { todayIsoDate } from "@/src/lib/today";
 import {
   addDaysIso,
+  annualOccurrence,
   buildComingUp,
   describeHeadcount,
   describePayroll,
@@ -63,6 +64,7 @@ export async function getDashboardSpotlight(
             select: {
               hireDate: true,
               terminationDate: true,
+              dateOfBirth: true,
               isArchived: true,
               employmentStatus: true,
               firstName: true,
@@ -102,10 +104,17 @@ export async function getDashboardSpotlight(
               organizationId,
               employee: staffWhere,
               status: "APPROVED",
-              startDate: { lte: new Date(`${weekEnd}T23:59:59.999Z`) },
+              startDate: { lte: new Date(`${comingUpEnd}T23:59:59.999Z`) },
               endDate: { gte: new Date(`${weekStart}T00:00:00.000Z`) },
             },
-            select: { employeeId: true, startDate: true, endDate: true },
+            select: {
+              id: true,
+              employeeId: true,
+              startDate: true,
+              endDate: true,
+              leaveType: { select: { name: true } },
+              employee: { select: { firstName: true, lastName: true, preferredName: true } },
+            },
           })
         : Promise.resolve(null),
       dashboard.canViewContracts
@@ -336,6 +345,18 @@ export async function getDashboardSpotlight(
     });
   }
 
+  const personName = (employee: {
+    firstName: string;
+    lastName: string;
+    preferredName: string | null;
+  }) => `${employee.preferredName?.trim() || employee.firstName} ${employee.lastName}`.trim();
+
+  const activeForOccasions = (employees ?? []).filter(
+    (employee) =>
+      !employee.isArchived &&
+      (employee.employmentStatus === "ACTIVE" || employee.employmentStatus === "ON_LEAVE"),
+  );
+
   const starters = (employees ?? [])
     .filter((employee) => {
       const hire = iso(employee.hireDate);
@@ -343,9 +364,51 @@ export async function getDashboardSpotlight(
     })
     .map((employee) => ({
       id: employee.id,
-      name: `${employee.preferredName || employee.firstName} ${employee.lastName}`,
+      name: personName(employee),
       date: iso(employee.hireDate),
     }));
+
+  const leavers = (employees ?? [])
+    .filter((employee) => {
+      if (!employee.terminationDate) return false;
+      const last = iso(employee.terminationDate);
+      return last >= today && last <= comingUpEnd;
+    })
+    .map((employee) => ({
+      id: employee.id,
+      name: personName(employee),
+      date: iso(employee.terminationDate!),
+    }));
+
+  const birthdays = activeForOccasions.flatMap((employee) => {
+    if (!employee.dateOfBirth) return [];
+    const date = annualOccurrence(iso(employee.dateOfBirth), today);
+    if (date < today || date > comingUpEnd) return [];
+    return [{ id: employee.id, name: personName(employee), date }];
+  });
+
+  const anniversaries = activeForOccasions.flatMap((employee) => {
+    const hire = iso(employee.hireDate);
+    const date = annualOccurrence(hire, today);
+    const years = Number(date.slice(0, 4)) - Number(hire.slice(0, 4));
+    if (years < 1 || date < today || date > comingUpEnd) return [];
+    return [{ id: employee.id, name: personName(employee), date, years }];
+  });
+
+  const away = (weekLeave ?? []).flatMap((leave) => {
+    const start = iso(leave.startDate);
+    const end = iso(leave.endDate);
+    if (end < today || start > comingUpEnd) return [];
+    return [
+      {
+        id: leave.id,
+        name: personName(leave.employee),
+        date: start < today ? today : start,
+        detail: leave.leaveType.name,
+        href: `/people/leave/${leave.id}`,
+      },
+    ];
+  });
 
   const comingUp = buildComingUp({
     today,
@@ -360,6 +423,10 @@ export async function getDashboardSpotlight(
     // stay in that list. Coming up keeps holidays, starters and the rest.
     contracts: [],
     starters,
+    leavers,
+    away,
+    birthdays,
+    anniversaries,
     tasks: dashboard.myLifecycleTasks ?? [],
     payPeriod:
       summary.latestPayRun &&

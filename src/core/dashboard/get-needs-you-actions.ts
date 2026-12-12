@@ -1,4 +1,5 @@
 import { todayIsoDate } from "@/src/lib/today";
+import type { HomeSignals } from "@/src/core/dashboard/get-home-signals";
 import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { formatDisplayDate } from "@/src/lib/format";
 
@@ -38,7 +39,8 @@ export type NeedsYouCategoryId =
   | "assets"
   | "changes"
   | "lifecycle"
-  | "personal";
+  | "personal"
+  | "follow-up";
 
 export type NeedsYouCategory = {
   id: NeedsYouCategoryId;
@@ -60,7 +62,7 @@ export type NeedsYouResult = {
  * Each operational fact appears once here (not also as KPI tiles / queue cards).
  */
 export async function getNeedsYouActions(
-  dashboard: OperationalHomeDashboard,
+  dashboard: OperationalHomeDashboard & Partial<HomeSignals>,
 ): Promise<NeedsYouResult> {
   const actions: NeedsYouAction[] = [];
 
@@ -228,6 +230,110 @@ export async function getNeedsYouActions(
       urgency: "medium",
       category: "changes",
       actionLabel: "Start",
+    });
+  }
+
+  const followUp = (input: {
+    id: string;
+    title: string;
+    reason: string;
+    href: string;
+    dueInDays?: number;
+    high?: boolean;
+  }) => {
+    actions.push({
+      id: input.id,
+      title: input.title,
+      reason: input.reason,
+      href: input.href,
+      urgency: input.high ? "high" : "medium",
+      category: "follow-up",
+      ...(input.dueInDays !== undefined ? { dueInDays: input.dueInDays } : {}),
+      actionLabel: "Open",
+    });
+  };
+
+  if ((dashboard.openPayRunCount ?? 0) > 0) {
+    const count = dashboard.openPayRunCount ?? 0;
+    followUp({
+      id: "open-pay-run",
+      title: count === 1 ? "A pay period is still open" : `${count} pay periods are still open`,
+      reason: dashboard.openPayRunDetail || "Calculate, approve and post",
+      href: dashboard.openPayRunHref || "/payroll",
+    });
+  }
+  if ((dashboard.undeliveredPayslipCount ?? 0) > 0) {
+    const count = dashboard.undeliveredPayslipCount ?? 0;
+    followUp({
+      id: "payslips-undelivered",
+      title: "Payslips not delivered",
+      reason: `${count} posted ${count === 1 ? "slip is" : "slips are"} unreleased, or the email did not send`,
+      href: "/reports/payroll/payslip-delivery",
+    });
+  }
+  if ((dashboard.paymentExceptionCount ?? 0) > 0) {
+    const count = dashboard.paymentExceptionCount ?? 0;
+    followUp({
+      id: "payment-exceptions",
+      title: "Payments that did not go through",
+      reason: `${count} returned, failed, or not yet matched`,
+      href: "/reports/payroll/payment-exceptions",
+    });
+  }
+  if ((dashboard.payrollNotReadyCount ?? 0) > 0) {
+    const count = dashboard.payrollNotReadyCount ?? 0;
+    followUp({
+      id: "payroll-not-ready",
+      title: "People who cannot be paid yet",
+      reason: `${count} ${count === 1 ? "is" : "are"} missing pay details`,
+      href: "/reports/payroll/readiness",
+    });
+  }
+  if (dashboard.filing) {
+    followUp({
+      id: "statutory-filing",
+      title: "NIS and PAYE are due",
+      reason: dashboard.filing.reason,
+      href: "/reports/payroll/remittance",
+      dueInDays: dashboard.filing.dueInDays,
+      high: dashboard.filing.dueInDays <= 3,
+    });
+  }
+  if (dashboard.td4) {
+    followUp({
+      id: "td4-due",
+      title: "TD4 returns are due",
+      reason: dashboard.td4.reason,
+      href: "/reports/payroll/td4",
+      dueInDays: dashboard.td4.dueInDays,
+      high: dashboard.td4.dueInDays <= 7,
+    });
+  }
+  if ((dashboard.missingDocumentCount ?? 0) > 0) {
+    const count = dashboard.missingDocumentCount ?? 0;
+    followUp({
+      id: "missing-documents",
+      title: "Employee files are incomplete",
+      reason: `${count} ${count === 1 ? "person is" : "people are"} missing a required document`,
+      href: "/reports/people/missing-documents",
+    });
+  }
+  if ((dashboard.appraisalsWaitingCount ?? 0) > 0) {
+    const count = dashboard.appraisalsWaitingCount ?? 0;
+    followUp({
+      id: "appraisals-waiting",
+      title: count === 1 ? "An appraisal is waiting on you" : `${count} appraisals are waiting on you`,
+      reason: "Yours to rate, finalise, or approve",
+      href: "/appraisals",
+    });
+  }
+  if ((dashboard.openCaseCount ?? 0) > 0) {
+    const count = dashboard.openCaseCount ?? 0;
+    followUp({
+      id: "open-cases",
+      title: count === 1 ? "1 open case" : `${count} open cases`,
+      reason: "Disciplinary and grievance cases still in progress",
+      href: "/cases",
     });
   }
 

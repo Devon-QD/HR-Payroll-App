@@ -1,22 +1,16 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { CalendarClock } from "lucide-react";
 
 import type { ComingUpItem } from "@/src/core/dashboard/spotlight-model";
 
-/** Lists this many items before the card starts its slow loop. */
-const SCROLL_FROM = 5;
-
 /**
- * Dashboard card: the next 30 days (holidays, contract ends that are not
- * already in Needs you, starters, my hire / exit tasks, the open pay period).
- * Probation endings stay in Needs you. Longer lists scroll
- * slowly upward and loop; hovering or tabbing into the card pauses it, and
- * Reduce motion shows a plain scrollable list.
+ * Dashboard card: the next 30 days as a still list (holidays, who is away,
+ * starters and leavers, birthdays and work anniversaries, hire / exit tasks,
+ * the open pay period). Probation endings stay in Needs you. A long list
+ * scrolls inside the card.
  */
 export function ComingUpCard({ items }: { items: ComingUpItem[] }) {
   if (items.length === 0) return null;
-  const scroll = items.length >= SCROLL_FROM;
 
   return (
     <section
@@ -31,23 +25,16 @@ export function ComingUpCard({ items }: { items: ComingUpItem[] }) {
         </h2>
         <span className="text-xs text-muted-foreground">Next 30 days</span>
       </div>
-      <div className={scroll ? "nx-coming-up-window mt-2" : "mt-2"}>
-        <div
-          className="nx-coming-up-track"
-          data-scroll={scroll ? "" : undefined}
-          style={scroll ? ({ "--coming-up-duration": `${items.length * 4}s` } as CSSProperties) : undefined}
-        >
-          <ComingUpList items={items} />
-          {scroll ? <ComingUpList items={items} copy /> : null}
-        </div>
+      <div className="mt-2 max-h-80 overflow-y-auto">
+        <ComingUpList items={items} />
       </div>
     </section>
   );
 }
 
-function ComingUpList({ items, copy = false }: { items: ComingUpItem[]; copy?: boolean }) {
+function ComingUpList({ items }: { items: ComingUpItem[] }) {
   return (
-    <ul className={copy ? "nx-coming-up-copy" : undefined} aria-hidden={copy || undefined}>
+    <ul>
       {items.map((item) => {
         const date = new Date(`${item.date}T12:00:00Z`);
         const month = new Intl.DateTimeFormat("en-TT", { month: "short", timeZone: "UTC" }).format(date);
@@ -69,7 +56,6 @@ function ComingUpList({ items, copy = false }: { items: ComingUpItem[]; copy?: b
             {item.href ? (
               <Link
                 href={item.href}
-                tabIndex={copy ? -1 : undefined}
                 className="flex items-center gap-3 px-4 py-2.5 transition-colors duration-hover hover:bg-tint/60 sm:px-6"
               >
                 {body}
