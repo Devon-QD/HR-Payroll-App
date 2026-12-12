@@ -91,6 +91,13 @@ test("works out a year with a previous employer, and keeps the other calculation
   const breakdown = page.getByRole("region", { name: "Annual breakdown" });
   await expect(breakdown).toContainText("Jan to Jun");
   await expect(breakdown.locator("tbody tr")).toHaveCount(7);
+  const hidden = await breakdown
+    .getByRole("group", { name: /Breakdown table/ })
+    .evaluate((element) => {
+      const table = element.querySelector("table")!;
+      return table.getBoundingClientRect().right - element.getBoundingClientRect().right;
+    });
+  expect(hidden, "Net pay is in view at desktop width").toBeLessThanOrEqual(1);
   await shot(page, "year");
   await breakdown.getByLabel("Show all columns").check();
   await expect(breakdown).toContainText("169,800.00");
@@ -99,7 +106,7 @@ test("works out a year with a previous employer, and keeps the other calculation
   await page.getByRole("button", { name: "Duplicate period 2" }).click();
   await expect(results(page)).toContainText("counted twice");
   await page.getByRole("button", { name: "Remove period 3" }).click();
-  await page.getByLabel("Situation").selectOption({ label: "Joined with no earlier pay this year" });
+  await page.getByLabel("Situation").selectOption({ label: "Joined, no earlier pay" });
   await expect(second).toHaveCount(0);
   await expect(results(page)).toContainText("3,586.36");
 

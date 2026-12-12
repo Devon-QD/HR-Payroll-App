@@ -72,7 +72,7 @@ const SCENARIOS: Array<{
 }> = [
   {
     value: "PREVIOUS_JOB",
-    label: "Joined from another employer",
+    label: "Joined from another job",
     periods: [
       ["OTHER", "01-01", "06-30"],
       ["EXPECTED", "07-01", "12-31"],
@@ -80,12 +80,12 @@ const SCENARIOS: Array<{
   },
   {
     value: "NO_PREVIOUS_JOB",
-    label: "Joined with no earlier pay this year",
+    label: "Joined, no earlier pay",
     periods: [["EXPECTED", "07-01", "12-31"]],
   },
   {
     value: "PAY_CHANGE",
-    label: "Pay changed during the year",
+    label: "Pay changed mid-year",
     periods: [
       ["PAID", "01-01", "06-30"],
       ["EXPECTED", "07-01", "12-31"],
@@ -96,7 +96,7 @@ const SCENARIOS: Array<{
     label: "Fixed-term contract",
     periods: [["EXPECTED", "01-01", "06-30"]],
   },
-  { value: "CUSTOM", label: "Build my own timeline", periods: [] },
+  { value: "CUSTOM", label: "My own timeline", periods: [] },
 ];
 
 const TYPE_LABELS: Record<YearPeriodType, string> = {
@@ -106,7 +106,7 @@ const TYPE_LABELS: Record<YearPeriodType, string> = {
 };
 
 const SOURCE_LABELS: Record<YearFigureSource, string> = {
-  CONFIRMED: "Confirmed (TD4 or payslip)",
+  CONFIRMED: "On a TD4 or payslip",
   DECLARED: "Told by the employee",
   ESTIMATED: "Estimated",
 };
@@ -314,10 +314,10 @@ function AnnualBreakdown({ result, year }: { result: YearResult; year: number })
         <table className="w-full whitespace-nowrap text-sm">
           <thead className="text-xs text-muted-foreground">
             <tr className="border-b border-border">
-              <th scope="col" className="py-2 pr-4 text-left font-medium">Period</th>
-              <th scope="col" className="py-2 pr-4 text-left font-medium">Status</th>
+              <th scope="col" className="py-2 pr-4 text-left align-bottom font-medium">Period</th>
+              <th scope="col" className="py-2 pr-4 text-left align-bottom font-medium">Status</th>
               {shown.map((column) => (
-                <th key={column.label} scope="col" className="py-2 pl-4 text-right font-medium">
+                <th key={column.label} scope="col" className="whitespace-normal py-2 pl-3 text-right align-bottom font-medium">
                   {column.label}
                 </th>
               ))}
@@ -338,7 +338,7 @@ function AnnualBreakdown({ result, year }: { result: YearResult; year: number })
                 {shown.map((column) => {
                   const value = column.value?.(row);
                   return (
-                    <td key={column.label} className="py-2 pl-4 text-right tabular-nums">
+                    <td key={column.label} className="py-2 pl-3 text-right tabular-nums">
                       {row.kind === "NO_PAY"
                         ? ""
                         : column.text
@@ -355,7 +355,7 @@ function AnnualBreakdown({ result, year }: { result: YearResult; year: number })
               <th scope="row" className="py-2 pr-4 text-left">Year</th>
               <td />
               {shown.map((column) => (
-                <td key={column.label} className="py-2 pl-4 text-right tabular-nums">
+                <td key={column.label} className="py-2 pl-3 text-right tabular-nums">
                   {total(column)}
                 </td>
               ))}
@@ -723,16 +723,18 @@ export function PayrollYearCalculator({
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          {select(
-            key("type"),
-            "Paid by",
-            period.type,
-            (Object.keys(TYPE_LABELS) as YearPeriodType[]).map((value) => ({
-              value,
-              label: TYPE_LABELS[value],
-            })),
-            (type) => set({ type }),
-          )}
+          <div className={period.type === "OTHER" ? undefined : "sm:col-span-2"}>
+            {select(
+              key("type"),
+              "Paid by",
+              period.type,
+              (Object.keys(TYPE_LABELS) as YearPeriodType[]).map((value) => ({
+                value,
+                label: TYPE_LABELS[value],
+              })),
+              (type) => set({ type }),
+            )}
+          </div>
           {period.type === "OTHER" ? (
             <div>
               <FieldLabel htmlFor={`${id}-${key("employer")}`}>Employer name (optional)</FieldLabel>
@@ -745,9 +747,7 @@ export function PayrollYearCalculator({
                 onChange={(event) => set({ employer: event.target.value })}
               />
             </div>
-          ) : (
-            <div className="hidden sm:block" />
-          )}
+          ) : null}
           {date("start", "From")}
           {date("end", "To")}
         </div>
