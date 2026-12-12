@@ -8,6 +8,7 @@ import {
 } from "@/src/modules/payroll/lib/pay-period";
 import { formatPayslipPeriodLabel } from "@/src/modules/payroll/lib/payslip-preview";
 import { parsePayslipSnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
+import { extractEmployerNisFromSnapshot } from "@/src/modules/payroll/lib/statutory-remittance";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
 
 export type EmployeeNisDetailRow = {
@@ -50,20 +51,6 @@ async function listPostedPeriodKeys(organizationId: string): Promise<string[]> {
         .filter((key) => parseMonthlyPeriodKey(key) != null),
     ),
   ];
-}
-
-function employerNisFromSnapshot(snapshot: unknown): number {
-  const parsed = parsePayslipSnapshot(snapshot);
-  const fromLines =
-    parsed?.payslip.employerContributions
-      .filter((line) => line.label === "NIS (employer)")
-      .map((line) => line.amount) ?? [];
-
-  if (fromLines.length > 0) {
-    return fromLines.reduce((sum, amount) => sum + amount, 0);
-  }
-
-  return parsed?.payslip.nis?.employerMonthly ?? 0;
 }
 
 /** Per-employee NIS breakdown from POSTED payslip snapshots for one month. */
@@ -125,7 +112,7 @@ export async function getEmployeeNisDetailReport(input?: {
       nisClass: parsed?.payslip.nis?.classCode ?? null,
       contributionWeeks: parsed?.payslip.nis?.weeksInPeriod ?? null,
       nisEmployee: Number(slip.nisEmployeeAmount.toString()),
-      nisEmployer: employerNisFromSnapshot(slip.snapshot),
+      nisEmployer: extractEmployerNisFromSnapshot(slip.snapshot),
       currency: slip.currency || "TTD",
       runNumber: slip.payRun.runNumber,
     };
