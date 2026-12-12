@@ -176,6 +176,7 @@ function nearingEndBubbleVariant(contract: {
   status: string;
   daysUntilExpiry: number | null;
   daysUntilProbationEnd: number | null;
+  probationCategory: string;
 }): "warning" | "destructive" | "success" {
   const contractExpired =
     contract.expiryCategory === "EXPIRED" ||
@@ -188,6 +189,7 @@ function nearingEndBubbleVariant(contract: {
   }
 
   const inProbation =
+    contract.probationCategory !== "CONFIRMED" &&
     contract.daysUntilProbationEnd != null &&
     contract.daysUntilProbationEnd >= 0;
 
@@ -199,7 +201,7 @@ function nearingEndBubbleVariant(contract: {
 }
 
 function isProbationNearing(
-  category: "ENDED" | "WITHIN_30_DAYS" | "LATER" | "NO_PROBATION",
+  category: "ENDED" | "WITHIN_30_DAYS" | "LATER" | "CONFIRMED" | "NO_PROBATION",
 ): boolean {
   return category === "ENDED" || category === "WITHIN_30_DAYS";
 }
@@ -389,6 +391,7 @@ function NearingEndBadges({
     contract.isCurrent && isProbationNearing(contract.probationCategory);
   const bubbleVariant = nearingEndBubbleVariant(contract);
   const inProbation =
+    contract.probationCategory !== "CONFIRMED" &&
     contract.daysUntilProbationEnd != null &&
     contract.daysUntilProbationEnd >= 0;
 
@@ -408,7 +411,7 @@ function NearingEndBadges({
         <Badge variant={bubbleVariant}>
           {inProbation
             ? `Probation · ${formatProbationDays(contract.daysUntilProbationEnd)}`
-            : contract.probationCategory === "ENDED"
+            : contract.probationCategory === "ENDED" || contract.probationCategory === "CONFIRMED"
               ? `After probation · ${formatExpiryDays(contract.daysUntilExpiry)}`
               : contract.daysUntilExpiry != null
                 ? `Contract · ${formatExpiryDays(contract.daysUntilExpiry)}`

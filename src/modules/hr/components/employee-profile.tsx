@@ -112,7 +112,11 @@ function EmploymentCard({
 }) {
   const contract = employee.currentContract;
   const fullEmployee = isFullEmployee(employee.workforceCategory);
-  const probation = resolveProbationStatus(contract?.probationEndDate ?? null);
+  const probation = resolveProbationStatus(
+    contract?.probationEndDate ?? null,
+    undefined,
+    Boolean(contract?.probationConfirmedOn),
+  );
   const category = workforceCategoryBadgeLabel(employee.workforceCategory);
   const length = contract
     ? contractLengthLabel(contract.startDate, contract.endDate)
@@ -125,6 +129,8 @@ function EmploymentCard({
 
   const probationValue = !contract?.probationEndDate ? (
     "None"
+  ) : contract.probationConfirmedOn ? (
+    `Confirmed ${formatDisplayDate(contract.probationConfirmedOn)}`
   ) : probation.phase === "ended" ? (
     `Ended ${formatDisplayDate(contract.probationEndDate)}`
   ) : (

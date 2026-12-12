@@ -244,6 +244,11 @@ export async function getEmployeePayslipPreviewsForBundles(
 }
 
 export type EmployeePayslipPreviewOptions = {
+  /**
+   * The employee's own view: a planned last day on a contract still running
+   * is known to HR only, so it must not shorten the preview.
+   */
+  hidePlannedLastDay?: boolean;
   asOf?: Date;
   periodStart?: Date;
   periodEnd?: Date;
@@ -496,7 +501,7 @@ function buildEmployeePayslipPreview(
   period: PayslipPreviewPeriod,
   options?: Pick<
     EmployeePayslipPreviewOptions,
-    "organizationName" | "variableEarnings" | "variableDeductions"
+    "organizationName" | "variableEarnings" | "variableDeductions" | "hidePlannedLastDay"
   >,
 ): EmployeePayslipPreviewResult {
   const { asOf, periodStart, periodEnd, taxYear } = period;
@@ -627,7 +632,8 @@ function buildEmployeePayslipPreview(
         status: contract.status,
         startDate: contract.startDate,
         endDate: contract.endDate,
-        terminationDate: contract.terminationDate,
+        terminationDate:
+          options?.hidePlannedLastDay && contract.status === "ACTIVE" ? null : contract.terminationDate,
         baseSalary: Number(contract.baseSalary.toString()),
         jobTitle: displayTitle,
         currency: contract.currency,

@@ -162,6 +162,11 @@ export const reconcileEmploymentContractsForEmployee = cache(
       return;
     }
 
+    // Before expiry, so a "do not continue" decision closes as terminated.
+    const { closeEndedProbationContracts } = await import(
+      "@/src/modules/hr/services/probation-decisions"
+    );
+    await closeEndedProbationContracts(employeeId);
     await expireEndedEmploymentContractsForEmployee(employeeId);
 
     const { healMisflaggedCurrentEmploymentContractsForEmployee } = await import(

@@ -12,6 +12,7 @@ import { commenceScheduledEmploymentContracts } from "@/src/modules/hr/services/
 import { notifyContractExpiryReminders } from "@/src/modules/hr/services/notify-contract-expiry";
 import { notifyCorrespondenceAcknowledgementReminders } from "@/src/modules/hr/services/notify-correspondence-acknowledgement";
 import { notifyLifecycleTaskReminders } from "@/src/modules/hr/services/notify-lifecycle-task-reminders";
+import { closeEndedProbationContracts } from "@/src/modules/hr/services/probation-decisions";
 import { notifyProbationEndingReminders } from "@/src/modules/hr/services/notify-probation-ending";
 import { notifyVacationForfeitureReminders } from "@/src/modules/hr/services/notify-vacation-forfeiture";
 import { postLeaveAccruals } from "@/src/modules/hr/services/post-leave-accruals";
@@ -81,6 +82,12 @@ const jobs: ScheduledJob[] = [
   {
     name: "registry-reply-reminders",
     run: () => notifyRepliesDue(),
+  },
+  {
+    // "Do not continue" decisions: closes the contract after the last working
+    // day. Before expiry, so it closes as terminated rather than expired.
+    name: "close-ended-probation-contracts",
+    run: () => closeEndedProbationContracts(),
   },
   {
     name: "expire-ended-employment-contracts",

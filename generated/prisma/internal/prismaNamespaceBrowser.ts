@@ -104,6 +104,7 @@ export const ModelName = {
   PerformanceAppraisal: 'PerformanceAppraisal',
   PerformanceAppraisalCriterion: 'PerformanceAppraisalCriterion',
   EmploymentContract: 'EmploymentContract',
+  EmploymentProbationDecision: 'EmploymentProbationDecision',
   EmploymentContractLeaveYear: 'EmploymentContractLeaveYear',
   EmploymentContractApprovalStep: 'EmploymentContractApprovalStep',
   AllowanceCategory: 'AllowanceCategory',
@@ -1414,6 +1415,31 @@ export const EmploymentContractScalarFieldEnum = {
 } as const
 
 export type EmploymentContractScalarFieldEnum = (typeof EmploymentContractScalarFieldEnum)[keyof typeof EmploymentContractScalarFieldEnum]
+
+
+export const EmploymentProbationDecisionScalarFieldEnum = {
+  id: 'id',
+  contractId: 'contractId',
+  outcome: 'outcome',
+  decidedOn: 'decidedOn',
+  previousProbationEndDate: 'previousProbationEndDate',
+  newProbationEndDate: 'newProbationEndDate',
+  lastWorkingDay: 'lastWorkingDay',
+  reason: 'reason',
+  authorityType: 'authorityType',
+  authorityNumber: 'authorityNumber',
+  authorityDate: 'authorityDate',
+  registryRecordId: 'registryRecordId',
+  decidedByUserId: 'decidedByUserId',
+  appliedAt: 'appliedAt',
+  voidedAt: 'voidedAt',
+  voidedByUserId: 'voidedByUserId',
+  voidReason: 'voidReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmploymentProbationDecisionScalarFieldEnum = (typeof EmploymentProbationDecisionScalarFieldEnum)[keyof typeof EmploymentProbationDecisionScalarFieldEnum]
 
 
 export const EmploymentContractLeaveYearScalarFieldEnum = {

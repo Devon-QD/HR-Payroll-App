@@ -23,6 +23,7 @@ function contract(
     startDate: "2025-01-01",
     endDate: "2026-12-31",
     probationEndDate: null,
+    probationConfirmedOn: null,
     baseSalary: "5000",
     currency: "TTD",
     isCurrent: true,

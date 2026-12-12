@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
+import { probationDecisionHref } from "@/src/modules/hr/lib/probation-decision";
+import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 function startOfUtcDay(value = new Date()): Date {
@@ -25,7 +27,7 @@ export type ProbationEndingReminderResult = {
 
 /**
  * Remind HR/contract managers and the linked employee when probation ends
- * within 30 days (or is overdue). Deduplicates per contract + title within 14 days.
+ * within 30 days (or is overdue) and no decision is recorded. Deduplicates per contract + title within 14 days.
  */
 export async function notifyProbationEndingReminders(): Promise<ProbationEndingReminderResult> {
   const today = startOfUtcDay();
@@ -36,9 +38,10 @@ export async function notifyProbationEndingReminders(): Promise<ProbationEndingR
       isCurrent: true,
       status: "ACTIVE",
       probationEndDate: {
-        not: null,
+        gte: probationDecisionsFromDate,
         lte: windowEnd,
       },
+      ...probationUndecidedWhere,
       // Board members have no probation.
       employee: staffOnlyEmployeeWhere(),
     },
@@ -157,11 +160,11 @@ export async function notifyProbationEndingReminders(): Promise<ProbationEndingR
           title,
           message:
             daysUntil < 0
-              ? `${contract.employee.employeeNumber} · ${positionLabel} probation ended ${endIso}${contractRef}. Employment continues unless you close the contract.`
-              : `${contract.employee.employeeNumber} · ${positionLabel} probation ends ${endIso}${contractRef}. Close the contract if service should not continue.`,
+              ? `${contract.employee.employeeNumber} · ${positionLabel} probation ended ${endIso}${contractRef}. Record whether to confirm, extend or end.`
+              : `${contract.employee.employeeNumber} · ${positionLabel} probation ends ${endIso}${contractRef}. Record whether to confirm, extend or end.`,
           severity,
           moduleKey: "hr",
-          actionUrl: `/people/employees/${contract.employee.id}/contracts/${contract.id}`,
+          actionUrl: probationDecisionHref(contract.employee.id, contract.id),
           relatedType: "EmploymentContract",
           relatedId: contract.id,
           recipients: managers,

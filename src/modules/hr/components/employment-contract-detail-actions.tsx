@@ -37,6 +37,8 @@ type EmploymentContractDetailActionsProps = {
   editHref: string | null;
   amendHref: string | null;
   renewHref: string | null;
+  /** Set while a probation still needs a decision. */
+  probationHref: string | null;
   closeHref: string | null;
   cleanupEligible: boolean;
 };
@@ -52,6 +54,7 @@ export function EmploymentContractDetailActions({
   editHref,
   amendHref,
   renewHref,
+  probationHref,
   closeHref,
   cleanupEligible,
 }: EmploymentContractDetailActionsProps) {
@@ -107,7 +110,7 @@ export function EmploymentContractDetailActions({
   }
 
   const hasLeadingItems = Boolean(
-    showMarkCollected || editHref || amendHref || renewHref,
+    showMarkCollected || editHref || amendHref || renewHref || probationHref,
   );
 
   // Built as one literal (no push calls) so React can see the ref-reading
@@ -131,6 +134,9 @@ export function EmploymentContractDetailActions({
       : []),
     ...(renewHref
       ? [{ key: "renew", label: "Renew", href: renewHref, disabled: pending }]
+      : []),
+    ...(probationHref
+      ? [{ key: "probation", label: "Probation decision", href: probationHref, disabled: pending }]
       : []),
     {
       key: "hire-exit",

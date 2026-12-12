@@ -100,6 +100,7 @@ export default async function MyPayslipPrintPage({
   const asOf = payslipPeriodToAsOfDate(periodKey) ?? undefined;
   const result = await getEmployeePayslipPreview(capabilities.employeeId, {
     asOf,
+    hidePlannedLastDay: true,
   });
 
   if (!result) {

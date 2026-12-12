@@ -187,6 +187,7 @@ export async function getContractDisplay(input: {
       endDate: contract.endDate,
       terminationDate: contract.terminationDate,
       probationEndDate: contract.probationEndDate,
+      probationConfirmed: contract.probationConfirmedOn !== null,
       hasContinuation,
       nextIncrementDate: values.get("next_increment_date")?.valueDate ?? null,
       retirementDate: values.get("scheduled_retirement_date")?.valueDate ?? null,
@@ -276,7 +277,7 @@ export async function getContractDisplay(input: {
   }
 
   // Header chips, in configured order.
-  const probation = resolveProbationStatus(contract.probationEndDate);
+  const probation = resolveProbationStatus(contract.probationEndDate, undefined, contract.probationConfirmedOn !== null);
   const chips: HeaderChip[] = [];
   for (const key of layout.header.chips) {
     switch (key) {
@@ -296,7 +297,7 @@ export async function getContractDisplay(input: {
         if (contract.amendedAfterCollection) chips.push({ key, label: "Amended after collection", tone: "danger" });
         break;
       case "probation":
-        if (probation.label) chips.push({ key, label: probation.label, tone: probation.phase === "ended" ? "neutral" : "warning" });
+        if (probation.label) chips.push({ key, label: probation.label, tone: probation.phase === "confirmed" ? "success" : probation.phase === "ended" ? "neutral" : "warning" });
         break;
       case "milestone":
         if (next && next.kind !== "PROBATION_END") {

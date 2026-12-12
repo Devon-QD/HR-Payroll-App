@@ -16,6 +16,8 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import type { VacationForfeitureWarning } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
 import { PROBATION_WARNING_DAYS } from "@/src/modules/hr/lib/contract-probation";
+import { probationDecisionsFromDate, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
+import { todayIsoDate } from "@/src/lib/today";
 import { resolveEmployeePositionTitle } from "@/src/modules/hr/lib/employee-position";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
@@ -64,9 +66,20 @@ export type OperationalHomeDashboard = {
     daysUntilEnd: number;
     positionTitle: string;
   }[];
-  /** Active current contracts whose probation ends today or later. */
+  /** People not continuing after probation: the last day is near, or the exit is unfinished. */
+  probationLeavers: {
+    contractId: string;
+    employeeId: string;
+    employeeName: string;
+    lastWorkingDay: string;
+    daysUntilLast: number;
+    closed: boolean;
+  }[];
+  /** May record a probation decision (the same people who may close a contract). */
+  canDecideProbation: boolean;
+  /** Active current contracts whose probation still needs a decision, now or later. */
   probationsEndingCount: number;
-  /** Subset ending within PROBATION_WARNING_DAYS. */
+  /** Subset already ended or ending within PROBATION_WARNING_DAYS. */
   probationsEndingSoonCount: number;
   currentlyOnLeaveCount: number;
   canApproveLeave: boolean;
@@ -188,6 +201,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     "contracts.manage",
     "people.manage",
   );
+  const canDecideProbation = capabilities.canAny("contracts.manage", "people.manage");
   const canViewPeople = capabilities.canAny(
     "people.directory.view",
     "people.manage",
@@ -256,7 +270,9 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   const probationEndingWhere: Prisma.EmploymentContractWhereInput = {
     isCurrent: true,
     status: "ACTIVE",
-    probationEndDate: { gte: today },
+    // Stays until someone decides, even after the date has passed.
+    probationEndDate: { gte: probationDecisionsFromDate },
+    ...probationUndecidedWhere,
     employee: {
       ...staffOnlyEmployeeWhere(),
       ...(organizationId ? { organizationId } : {}),
@@ -269,6 +285,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
   let contractsExpiringCount = 0;
   let contractsExpiringUrgentCount = 0;
   let probationsEnding: ProbationEndingRow[] = [];
+  let probationLeavers: OperationalHomeDashboard["probationLeavers"] = [];
   let probationsEndingCount = 0;
   let probationsEndingSoonCount = 0;
   let currentlyOnLeaveCount = 0;
@@ -380,7 +397,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
         prisma.employmentContract.count({
           where: {
             ...probationEndingWhere,
-            probationEndDate: { gte: today, lte: probationWarningEnd },
+            probationEndDate: { gte: probationDecisionsFromDate, lte: probationWarningEnd },
           },
         }),
       ]);
@@ -388,6 +405,55 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       probationsEnding = rows;
       probationsEndingCount = count;
       probationsEndingSoonCount = soonCount;
+    })(),
+    (async () => {
+      if (!canDecideProbation) return;
+      const todayIso = todayIsoDate();
+      const rows = await prisma.employmentProbationDecision.findMany({
+        where: {
+          outcome: "END",
+          voidedAt: null,
+          contract: {
+            employee: {
+              ...staffOnlyEmployeeWhere(),
+              ...(organizationId ? { organizationId } : {}),
+              isArchived: false,
+              employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },
+            },
+          },
+          OR: [
+            {
+              appliedAt: null,
+              lastWorkingDay: { lte: probationWarningEnd },
+              contract: { isCurrent: true, status: "ACTIVE" },
+            },
+            // Closed, and not taken on again since: the exit is unfinished.
+            {
+              appliedAt: { not: null },
+              contract: { employee: { contracts: { none: { isCurrent: true, status: "ACTIVE" } } } },
+            },
+          ],
+        },
+        orderBy: { lastWorkingDay: "asc" },
+        take: 8,
+        select: {
+          contractId: true,
+          lastWorkingDay: true,
+          appliedAt: true,
+          contract: { select: { employeeId: true, employee: { select: { firstName: true, lastName: true } } } },
+        },
+      });
+      probationLeavers = rows.map((row) => {
+        const lastWorkingDay = row.lastWorkingDay!.toISOString().slice(0, 10);
+        return {
+          contractId: row.contractId,
+          employeeId: row.contract.employeeId,
+          employeeName: `${row.contract.employee.firstName} ${row.contract.employee.lastName}`,
+          lastWorkingDay,
+          daysUntilLast: Math.round((Date.parse(lastWorkingDay) - Date.parse(todayIso)) / 86_400_000),
+          closed: row.appliedAt !== null,
+        };
+      });
     })(),
     (async () => {
       if (!canCountOnLeave || !organizationId) {
@@ -531,6 +597,8 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
           positionTitle: contractPositionTitle(contract),
         };
       }),
+    probationLeavers,
+    canDecideProbation,
     probationsEndingCount,
     probationsEndingSoonCount,
     probationsEnding: probationsEnding

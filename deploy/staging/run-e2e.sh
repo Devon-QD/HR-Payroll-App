@@ -246,7 +246,7 @@ esac
 
 # Home's Needs you card takes turns through similar items: the spec needs three
 # probations ending in 3 days. Top them up on people whose contract has none.
-case "${E2E_SPECS:-staging-home-focus}" in *staging-home-focus*)
+case "${E2E_SPECS:-staging-home-focus}" in *staging-home-focus*|*staging-probation-decision*)
   staging_sql "
     with ready as (
       select count(*)::int as n from hr.employment_contracts c

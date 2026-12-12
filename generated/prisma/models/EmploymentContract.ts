@@ -594,6 +594,7 @@ export type EmploymentContractWhereInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryListRelationFilter
   signatures?: Prisma.EmploymentContractSignatureListRelationFilter
   employmentRecord?: Prisma.XOR<Prisma.EmploymentRecordNullableScalarRelationFilter, Prisma.EmploymentRecordWhereInput> | null
+  probationDecisions?: Prisma.EmploymentProbationDecisionListRelationFilter
 }
 
 export type EmploymentContractOrderByWithRelationInput = {
@@ -660,6 +661,7 @@ export type EmploymentContractOrderByWithRelationInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryOrderByRelationAggregateInput
   signatures?: Prisma.EmploymentContractSignatureOrderByRelationAggregateInput
   employmentRecord?: Prisma.EmploymentRecordOrderByWithRelationInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionOrderByRelationAggregateInput
 }
 
 export type EmploymentContractWhereUniqueInput = Prisma.AtLeast<{
@@ -729,6 +731,7 @@ export type EmploymentContractWhereUniqueInput = Prisma.AtLeast<{
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryListRelationFilter
   signatures?: Prisma.EmploymentContractSignatureListRelationFilter
   employmentRecord?: Prisma.XOR<Prisma.EmploymentRecordNullableScalarRelationFilter, Prisma.EmploymentRecordWhereInput> | null
+  probationDecisions?: Prisma.EmploymentProbationDecisionListRelationFilter
 }, "id">
 
 export type EmploymentContractOrderByWithAggregationInput = {
@@ -892,6 +895,7 @@ export type EmploymentContractCreateInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateInput = {
@@ -951,6 +955,7 @@ export type EmploymentContractUncheckedCreateInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUpdateInput = {
@@ -1010,6 +1015,7 @@ export type EmploymentContractUpdateInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateInput = {
@@ -1069,6 +1075,7 @@ export type EmploymentContractUncheckedUpdateInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateManyInput = {
@@ -1722,6 +1729,20 @@ export type EmploymentContractUncheckedUpdateManyWithoutSourceContractNestedInpu
   deleteMany?: Prisma.EmploymentContractScalarWhereInput | Prisma.EmploymentContractScalarWhereInput[]
 }
 
+export type EmploymentContractCreateNestedOneWithoutProbationDecisionsInput = {
+  create?: Prisma.XOR<Prisma.EmploymentContractCreateWithoutProbationDecisionsInput, Prisma.EmploymentContractUncheckedCreateWithoutProbationDecisionsInput>
+  connectOrCreate?: Prisma.EmploymentContractCreateOrConnectWithoutProbationDecisionsInput
+  connect?: Prisma.EmploymentContractWhereUniqueInput
+}
+
+export type EmploymentContractUpdateOneRequiredWithoutProbationDecisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.EmploymentContractCreateWithoutProbationDecisionsInput, Prisma.EmploymentContractUncheckedCreateWithoutProbationDecisionsInput>
+  connectOrCreate?: Prisma.EmploymentContractCreateOrConnectWithoutProbationDecisionsInput
+  upsert?: Prisma.EmploymentContractUpsertWithoutProbationDecisionsInput
+  connect?: Prisma.EmploymentContractWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmploymentContractUpdateToOneWithWhereWithoutProbationDecisionsInput, Prisma.EmploymentContractUpdateWithoutProbationDecisionsInput>, Prisma.EmploymentContractUncheckedUpdateWithoutProbationDecisionsInput>
+}
+
 export type EmploymentContractCreateNestedOneWithoutLeaveYearsInput = {
   create?: Prisma.XOR<Prisma.EmploymentContractCreateWithoutLeaveYearsInput, Prisma.EmploymentContractUncheckedCreateWithoutLeaveYearsInput>
   connectOrCreate?: Prisma.EmploymentContractCreateOrConnectWithoutLeaveYearsInput
@@ -1920,6 +1941,7 @@ export type EmploymentContractCreateWithoutApprovedByInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutApprovedByInput = {
@@ -1978,6 +2000,7 @@ export type EmploymentContractUncheckedCreateWithoutApprovedByInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutApprovedByInput = {
@@ -2113,6 +2136,7 @@ export type EmploymentContractCreateWithoutDepartmentInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutDepartmentInput = {
@@ -2171,6 +2195,7 @@ export type EmploymentContractUncheckedCreateWithoutDepartmentInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutDepartmentInput = {
@@ -2255,6 +2280,7 @@ export type EmploymentContractCreateWithoutPositionInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutPositionInput = {
@@ -2313,6 +2339,7 @@ export type EmploymentContractUncheckedCreateWithoutPositionInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutPositionInput = {
@@ -2397,6 +2424,7 @@ export type EmploymentContractCreateWithoutEmployeeInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutEmployeeInput = {
@@ -2455,6 +2483,7 @@ export type EmploymentContractUncheckedCreateWithoutEmployeeInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutEmployeeInput = {
@@ -2539,6 +2568,7 @@ export type EmploymentContractCreateWithoutJobDescriptionInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutJobDescriptionInput = {
@@ -2597,6 +2627,7 @@ export type EmploymentContractUncheckedCreateWithoutJobDescriptionInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutJobDescriptionInput = {
@@ -2681,6 +2712,7 @@ export type EmploymentContractCreateWithoutLeaveBalancesInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutLeaveBalancesInput = {
@@ -2739,6 +2771,7 @@ export type EmploymentContractUncheckedCreateWithoutLeaveBalancesInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutLeaveBalancesInput = {
@@ -2813,6 +2846,7 @@ export type EmploymentContractUpdateWithoutLeaveBalancesInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -2871,6 +2905,7 @@ export type EmploymentContractUncheckedUpdateWithoutLeaveBalancesInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateWithoutLeaveTransactionsInput = {
@@ -2929,6 +2964,7 @@ export type EmploymentContractCreateWithoutLeaveTransactionsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutLeaveTransactionsInput = {
@@ -2987,6 +3023,7 @@ export type EmploymentContractUncheckedCreateWithoutLeaveTransactionsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutLeaveTransactionsInput = {
@@ -3061,6 +3098,7 @@ export type EmploymentContractUpdateWithoutLeaveTransactionsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutLeaveTransactionsInput = {
@@ -3119,6 +3157,7 @@ export type EmploymentContractUncheckedUpdateWithoutLeaveTransactionsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateWithoutLeaveRequestsInput = {
@@ -3177,6 +3216,7 @@ export type EmploymentContractCreateWithoutLeaveRequestsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutLeaveRequestsInput = {
@@ -3235,6 +3275,7 @@ export type EmploymentContractUncheckedCreateWithoutLeaveRequestsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutLeaveRequestsInput = {
@@ -3309,6 +3350,7 @@ export type EmploymentContractUpdateWithoutLeaveRequestsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -3367,6 +3409,7 @@ export type EmploymentContractUncheckedUpdateWithoutLeaveRequestsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateWithoutAmendmentsInput = {
@@ -3425,6 +3468,7 @@ export type EmploymentContractCreateWithoutAmendmentsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutAmendmentsInput = {
@@ -3483,6 +3527,7 @@ export type EmploymentContractUncheckedCreateWithoutAmendmentsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutAmendmentsInput = {
@@ -3546,6 +3591,7 @@ export type EmploymentContractCreateWithoutSourceContractInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutSourceContractInput = {
@@ -3604,6 +3650,7 @@ export type EmploymentContractUncheckedCreateWithoutSourceContractInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutSourceContractInput = {
@@ -3683,6 +3730,7 @@ export type EmploymentContractUpdateWithoutAmendmentsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutAmendmentsInput = {
@@ -3741,6 +3789,7 @@ export type EmploymentContractUncheckedUpdateWithoutAmendmentsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUpsertWithWhereUniqueWithoutSourceContractInput = {
@@ -3757,6 +3806,258 @@ export type EmploymentContractUpdateWithWhereUniqueWithoutSourceContractInput = 
 export type EmploymentContractUpdateManyWithWhereWithoutSourceContractInput = {
   where: Prisma.EmploymentContractScalarWhereInput
   data: Prisma.XOR<Prisma.EmploymentContractUpdateManyMutationInput, Prisma.EmploymentContractUncheckedUpdateManyWithoutSourceContractInput>
+}
+
+export type EmploymentContractCreateWithoutProbationDecisionsInput = {
+  id?: string
+  contractNumber?: string | null
+  contractType: $Enums.EmploymentContractType
+  changeType?: $Enums.ContractChangeType
+  status?: $Enums.EmploymentContractStatus
+  startDate: Date | string
+  endDate?: Date | string | null
+  jobTitle: string
+  baseSalary: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  gratuityEligible?: boolean
+  gratuityRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  probationEndDate?: Date | string | null
+  noticePeriodDays?: number | null
+  approvedAt?: Date | string | null
+  employeeSignedAt?: Date | string | null
+  orgSignedAt?: Date | string | null
+  activatedAt?: Date | string | null
+  isCurrent?: boolean
+  signedDate?: Date | string | null
+  collectedAt?: Date | string | null
+  terminationDate?: Date | string | null
+  terminationReason?: string | null
+  documentReference?: string | null
+  documentStorageKey?: string | null
+  documentFileName?: string | null
+  documentMimeType?: string | null
+  documentSize?: number | null
+  notes?: string | null
+  vacationLeaveDaysOverride?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sickLeaveDaysOverride?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  leaveMilestoneCompletedYears?: number | null
+  leaveMilestoneAdditionalDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  employee: Prisma.EmployeeCreateNestedOneWithoutContractsInput
+  sourceContract?: Prisma.EmploymentContractCreateNestedOneWithoutAmendmentsInput
+  amendments?: Prisma.EmploymentContractCreateNestedManyWithoutSourceContractInput
+  allowances?: Prisma.EmploymentContractAllowanceCreateNestedManyWithoutContractInput
+  approvalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutContractInput
+  position?: Prisma.PositionCreateNestedOneWithoutEmploymentContractsInput
+  department?: Prisma.DepartmentCreateNestedOneWithoutEmploymentContractsInput
+  jobDescription?: Prisma.PositionJobDescriptionCreateNestedOneWithoutEmploymentContractsInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedEmploymentContractsInput
+  storedFile?: Prisma.StoredFileCreateNestedOneWithoutEmploymentContractsInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceCreateNestedManyWithoutContractInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutContractInput
+  leaveYears?: Prisma.EmploymentContractLeaveYearCreateNestedManyWithoutContractInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutContractInput
+  gratuitySettlement?: Prisma.EmployeeGratuitySettlementCreateNestedOneWithoutContractInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
+  signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
+  employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+}
+
+export type EmploymentContractUncheckedCreateWithoutProbationDecisionsInput = {
+  id?: string
+  employeeId: string
+  sourceContractId?: string | null
+  contractNumber?: string | null
+  contractType: $Enums.EmploymentContractType
+  changeType?: $Enums.ContractChangeType
+  status?: $Enums.EmploymentContractStatus
+  startDate: Date | string
+  endDate?: Date | string | null
+  jobTitle: string
+  baseSalary: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: string
+  gratuityEligible?: boolean
+  gratuityRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  gratuityTaxRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  positionId?: string | null
+  departmentId?: string | null
+  jobDescriptionId?: string | null
+  fte?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  standardHoursPerWeek?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  probationEndDate?: Date | string | null
+  noticePeriodDays?: number | null
+  approvedAt?: Date | string | null
+  approvedByUserId?: string | null
+  employeeSignedAt?: Date | string | null
+  orgSignedAt?: Date | string | null
+  activatedAt?: Date | string | null
+  isCurrent?: boolean
+  signedDate?: Date | string | null
+  collectedAt?: Date | string | null
+  terminationDate?: Date | string | null
+  terminationReason?: string | null
+  documentReference?: string | null
+  documentStorageKey?: string | null
+  documentFileName?: string | null
+  documentMimeType?: string | null
+  documentSize?: number | null
+  storedFileId?: string | null
+  notes?: string | null
+  vacationLeaveDaysOverride?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sickLeaveDaysOverride?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  leaveMilestoneCompletedYears?: number | null
+  leaveMilestoneAdditionalDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  amendments?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutSourceContractInput
+  allowances?: Prisma.EmploymentContractAllowanceUncheckedCreateNestedManyWithoutContractInput
+  approvalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutContractInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedCreateNestedManyWithoutContractInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutContractInput
+  leaveYears?: Prisma.EmploymentContractLeaveYearUncheckedCreateNestedManyWithoutContractInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutContractInput
+  gratuitySettlement?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedOneWithoutContractInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
+  signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
+  employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+}
+
+export type EmploymentContractCreateOrConnectWithoutProbationDecisionsInput = {
+  where: Prisma.EmploymentContractWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmploymentContractCreateWithoutProbationDecisionsInput, Prisma.EmploymentContractUncheckedCreateWithoutProbationDecisionsInput>
+}
+
+export type EmploymentContractUpsertWithoutProbationDecisionsInput = {
+  update: Prisma.XOR<Prisma.EmploymentContractUpdateWithoutProbationDecisionsInput, Prisma.EmploymentContractUncheckedUpdateWithoutProbationDecisionsInput>
+  create: Prisma.XOR<Prisma.EmploymentContractCreateWithoutProbationDecisionsInput, Prisma.EmploymentContractUncheckedCreateWithoutProbationDecisionsInput>
+  where?: Prisma.EmploymentContractWhereInput
+}
+
+export type EmploymentContractUpdateToOneWithWhereWithoutProbationDecisionsInput = {
+  where?: Prisma.EmploymentContractWhereInput
+  data: Prisma.XOR<Prisma.EmploymentContractUpdateWithoutProbationDecisionsInput, Prisma.EmploymentContractUncheckedUpdateWithoutProbationDecisionsInput>
+}
+
+export type EmploymentContractUpdateWithoutProbationDecisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  contractNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contractType?: Prisma.EnumEmploymentContractTypeFieldUpdateOperationsInput | $Enums.EmploymentContractType
+  changeType?: Prisma.EnumContractChangeTypeFieldUpdateOperationsInput | $Enums.ContractChangeType
+  status?: Prisma.EnumEmploymentContractStatusFieldUpdateOperationsInput | $Enums.EmploymentContractStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  baseSalary?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  gratuityEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gratuityRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  signedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  collectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  terminationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vacationLeaveDaysOverride?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sickLeaveDaysOverride?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  leaveMilestoneCompletedYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  leaveMilestoneAdditionalDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutContractsNestedInput
+  sourceContract?: Prisma.EmploymentContractUpdateOneWithoutAmendmentsNestedInput
+  amendments?: Prisma.EmploymentContractUpdateManyWithoutSourceContractNestedInput
+  allowances?: Prisma.EmploymentContractAllowanceUpdateManyWithoutContractNestedInput
+  approvalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutContractNestedInput
+  position?: Prisma.PositionUpdateOneWithoutEmploymentContractsNestedInput
+  department?: Prisma.DepartmentUpdateOneWithoutEmploymentContractsNestedInput
+  jobDescription?: Prisma.PositionJobDescriptionUpdateOneWithoutEmploymentContractsNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedEmploymentContractsNestedInput
+  storedFile?: Prisma.StoredFileUpdateOneWithoutEmploymentContractsNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUpdateManyWithoutContractNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutContractNestedInput
+  leaveYears?: Prisma.EmploymentContractLeaveYearUpdateManyWithoutContractNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutContractNestedInput
+  gratuitySettlement?: Prisma.EmployeeGratuitySettlementUpdateOneWithoutContractNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
+  signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
+  employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+}
+
+export type EmploymentContractUncheckedUpdateWithoutProbationDecisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceContractId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contractNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contractType?: Prisma.EnumEmploymentContractTypeFieldUpdateOperationsInput | $Enums.EmploymentContractType
+  changeType?: Prisma.EnumContractChangeTypeFieldUpdateOperationsInput | $Enums.ContractChangeType
+  status?: Prisma.EnumEmploymentContractStatusFieldUpdateOperationsInput | $Enums.EmploymentContractStatus
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  baseSalary?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  gratuityEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gratuityRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  gratuityTaxRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobDescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fte?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  standardHoursPerWeek?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  probationEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  noticePeriodDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  employeeSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  orgSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  signedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  collectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  terminationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  terminationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentMimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storedFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vacationLeaveDaysOverride?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sickLeaveDaysOverride?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  leaveMilestoneCompletedYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  leaveMilestoneAdditionalDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amendments?: Prisma.EmploymentContractUncheckedUpdateManyWithoutSourceContractNestedInput
+  allowances?: Prisma.EmploymentContractAllowanceUncheckedUpdateManyWithoutContractNestedInput
+  approvalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutContractNestedInput
+  leaveBalances?: Prisma.EmployeeLeaveBalanceUncheckedUpdateManyWithoutContractNestedInput
+  leaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutContractNestedInput
+  leaveYears?: Prisma.EmploymentContractLeaveYearUncheckedUpdateManyWithoutContractNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutContractNestedInput
+  gratuitySettlement?: Prisma.EmployeeGratuitySettlementUncheckedUpdateOneWithoutContractNestedInput
+  gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
+  signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
+  employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateWithoutLeaveYearsInput = {
@@ -3815,6 +4116,7 @@ export type EmploymentContractCreateWithoutLeaveYearsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutLeaveYearsInput = {
@@ -3873,6 +4175,7 @@ export type EmploymentContractUncheckedCreateWithoutLeaveYearsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutLeaveYearsInput = {
@@ -3947,6 +4250,7 @@ export type EmploymentContractUpdateWithoutLeaveYearsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutLeaveYearsInput = {
@@ -4005,6 +4309,7 @@ export type EmploymentContractUncheckedUpdateWithoutLeaveYearsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateWithoutApprovalStepsInput = {
@@ -4063,6 +4368,7 @@ export type EmploymentContractCreateWithoutApprovalStepsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutApprovalStepsInput = {
@@ -4121,6 +4427,7 @@ export type EmploymentContractUncheckedCreateWithoutApprovalStepsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutApprovalStepsInput = {
@@ -4195,6 +4502,7 @@ export type EmploymentContractUpdateWithoutApprovalStepsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutApprovalStepsInput = {
@@ -4253,6 +4561,7 @@ export type EmploymentContractUncheckedUpdateWithoutApprovalStepsInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateWithoutAllowancesInput = {
@@ -4311,6 +4620,7 @@ export type EmploymentContractCreateWithoutAllowancesInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutAllowancesInput = {
@@ -4369,6 +4679,7 @@ export type EmploymentContractUncheckedCreateWithoutAllowancesInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutAllowancesInput = {
@@ -4443,6 +4754,7 @@ export type EmploymentContractUpdateWithoutAllowancesInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutAllowancesInput = {
@@ -4501,6 +4813,7 @@ export type EmploymentContractUncheckedUpdateWithoutAllowancesInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateWithoutStoredFileInput = {
@@ -4559,6 +4872,7 @@ export type EmploymentContractCreateWithoutStoredFileInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutStoredFileInput = {
@@ -4617,6 +4931,7 @@ export type EmploymentContractUncheckedCreateWithoutStoredFileInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutStoredFileInput = {
@@ -4701,6 +5016,7 @@ export type EmploymentContractCreateWithoutGratuitySettlementInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutGratuitySettlementInput = {
@@ -4759,6 +5075,7 @@ export type EmploymentContractUncheckedCreateWithoutGratuitySettlementInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutGratuitySettlementInput = {
@@ -4833,6 +5150,7 @@ export type EmploymentContractUpdateWithoutGratuitySettlementInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutGratuitySettlementInput = {
@@ -4891,6 +5209,7 @@ export type EmploymentContractUncheckedUpdateWithoutGratuitySettlementInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateWithoutGratuityAccrualEntriesInput = {
@@ -4949,6 +5268,7 @@ export type EmploymentContractCreateWithoutGratuityAccrualEntriesInput = {
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementCreateNestedOneWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutGratuityAccrualEntriesInput = {
@@ -5007,6 +5327,7 @@ export type EmploymentContractUncheckedCreateWithoutGratuityAccrualEntriesInput 
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedOneWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutGratuityAccrualEntriesInput = {
@@ -5081,6 +5402,7 @@ export type EmploymentContractUpdateWithoutGratuityAccrualEntriesInput = {
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementUpdateOneWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutGratuityAccrualEntriesInput = {
@@ -5139,6 +5461,7 @@ export type EmploymentContractUncheckedUpdateWithoutGratuityAccrualEntriesInput 
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementUncheckedUpdateOneWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateWithoutSignaturesInput = {
@@ -5197,6 +5520,7 @@ export type EmploymentContractCreateWithoutSignaturesInput = {
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementCreateNestedOneWithoutContractInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutSignaturesInput = {
@@ -5255,6 +5579,7 @@ export type EmploymentContractUncheckedCreateWithoutSignaturesInput = {
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedOneWithoutContractInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedCreateNestedOneWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutSignaturesInput = {
@@ -5329,6 +5654,7 @@ export type EmploymentContractUpdateWithoutSignaturesInput = {
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementUpdateOneWithoutContractNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutSignaturesInput = {
@@ -5387,6 +5713,7 @@ export type EmploymentContractUncheckedUpdateWithoutSignaturesInput = {
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementUncheckedUpdateOneWithoutContractNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateWithoutEmploymentRecordInput = {
@@ -5445,6 +5772,7 @@ export type EmploymentContractCreateWithoutEmploymentRecordInput = {
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementCreateNestedOneWithoutContractInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureCreateNestedManyWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractUncheckedCreateWithoutEmploymentRecordInput = {
@@ -5503,6 +5831,7 @@ export type EmploymentContractUncheckedCreateWithoutEmploymentRecordInput = {
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedOneWithoutContractInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutContractInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedCreateNestedManyWithoutContractInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedCreateNestedManyWithoutContractInput
 }
 
 export type EmploymentContractCreateOrConnectWithoutEmploymentRecordInput = {
@@ -5577,6 +5906,7 @@ export type EmploymentContractUpdateWithoutEmploymentRecordInput = {
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementUpdateOneWithoutContractNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutEmploymentRecordInput = {
@@ -5635,6 +5965,7 @@ export type EmploymentContractUncheckedUpdateWithoutEmploymentRecordInput = {
   gratuitySettlement?: Prisma.EmployeeGratuitySettlementUncheckedUpdateOneWithoutContractNestedInput
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractCreateManyApprovedByInput = {
@@ -5740,6 +6071,7 @@ export type EmploymentContractUpdateWithoutApprovedByInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutApprovedByInput = {
@@ -5798,6 +6130,7 @@ export type EmploymentContractUncheckedUpdateWithoutApprovedByInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateManyWithoutApprovedByInput = {
@@ -5950,6 +6283,7 @@ export type EmploymentContractUpdateWithoutDepartmentInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutDepartmentInput = {
@@ -6008,6 +6342,7 @@ export type EmploymentContractUncheckedUpdateWithoutDepartmentInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateManyWithoutDepartmentInput = {
@@ -6160,6 +6495,7 @@ export type EmploymentContractUpdateWithoutPositionInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutPositionInput = {
@@ -6218,6 +6554,7 @@ export type EmploymentContractUncheckedUpdateWithoutPositionInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateManyWithoutPositionInput = {
@@ -6370,6 +6707,7 @@ export type EmploymentContractUpdateWithoutEmployeeInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutEmployeeInput = {
@@ -6428,6 +6766,7 @@ export type EmploymentContractUncheckedUpdateWithoutEmployeeInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateManyWithoutEmployeeInput = {
@@ -6580,6 +6919,7 @@ export type EmploymentContractUpdateWithoutJobDescriptionInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutJobDescriptionInput = {
@@ -6638,6 +6978,7 @@ export type EmploymentContractUncheckedUpdateWithoutJobDescriptionInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateManyWithoutJobDescriptionInput = {
@@ -6790,6 +7131,7 @@ export type EmploymentContractUpdateWithoutSourceContractInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutSourceContractInput = {
@@ -6848,6 +7190,7 @@ export type EmploymentContractUncheckedUpdateWithoutSourceContractInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateManyWithoutSourceContractInput = {
@@ -7000,6 +7343,7 @@ export type EmploymentContractUpdateWithoutStoredFileInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateWithoutStoredFileInput = {
@@ -7058,6 +7402,7 @@ export type EmploymentContractUncheckedUpdateWithoutStoredFileInput = {
   gratuityAccrualEntries?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutContractNestedInput
   signatures?: Prisma.EmploymentContractSignatureUncheckedUpdateManyWithoutContractNestedInput
   employmentRecord?: Prisma.EmploymentRecordUncheckedUpdateOneWithoutContractNestedInput
+  probationDecisions?: Prisma.EmploymentProbationDecisionUncheckedUpdateManyWithoutContractNestedInput
 }
 
 export type EmploymentContractUncheckedUpdateManyWithoutStoredFileInput = {
@@ -7122,6 +7467,7 @@ export type EmploymentContractCountOutputType = {
   leaveRequests: number
   gratuityAccrualEntries: number
   signatures: number
+  probationDecisions: number
 }
 
 export type EmploymentContractCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7134,6 +7480,7 @@ export type EmploymentContractCountOutputTypeSelect<ExtArgs extends runtime.Type
   leaveRequests?: boolean | EmploymentContractCountOutputTypeCountLeaveRequestsArgs
   gratuityAccrualEntries?: boolean | EmploymentContractCountOutputTypeCountGratuityAccrualEntriesArgs
   signatures?: boolean | EmploymentContractCountOutputTypeCountSignaturesArgs
+  probationDecisions?: boolean | EmploymentContractCountOutputTypeCountProbationDecisionsArgs
 }
 
 /**
@@ -7209,6 +7556,13 @@ export type EmploymentContractCountOutputTypeCountSignaturesArgs<ExtArgs extends
   where?: Prisma.EmploymentContractSignatureWhereInput
 }
 
+/**
+ * EmploymentContractCountOutputType without action
+ */
+export type EmploymentContractCountOutputTypeCountProbationDecisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmploymentProbationDecisionWhereInput
+}
+
 
 export type EmploymentContractSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -7274,6 +7628,7 @@ export type EmploymentContractSelect<ExtArgs extends runtime.Types.Extensions.In
   gratuityAccrualEntries?: boolean | Prisma.EmploymentContract$gratuityAccrualEntriesArgs<ExtArgs>
   signatures?: boolean | Prisma.EmploymentContract$signaturesArgs<ExtArgs>
   employmentRecord?: boolean | Prisma.EmploymentContract$employmentRecordArgs<ExtArgs>
+  probationDecisions?: boolean | Prisma.EmploymentContract$probationDecisionsArgs<ExtArgs>
   _count?: boolean | Prisma.EmploymentContractCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employmentContract"]>
 
@@ -7455,6 +7810,7 @@ export type EmploymentContractInclude<ExtArgs extends runtime.Types.Extensions.I
   gratuityAccrualEntries?: boolean | Prisma.EmploymentContract$gratuityAccrualEntriesArgs<ExtArgs>
   signatures?: boolean | Prisma.EmploymentContract$signaturesArgs<ExtArgs>
   employmentRecord?: boolean | Prisma.EmploymentContract$employmentRecordArgs<ExtArgs>
+  probationDecisions?: boolean | Prisma.EmploymentContract$probationDecisionsArgs<ExtArgs>
   _count?: boolean | Prisma.EmploymentContractCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmploymentContractIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7497,6 +7853,7 @@ export type $EmploymentContractPayload<ExtArgs extends runtime.Types.Extensions.
     gratuityAccrualEntries: Prisma.$GratuityAccrualEntryPayload<ExtArgs>[]
     signatures: Prisma.$EmploymentContractSignaturePayload<ExtArgs>[]
     employmentRecord: Prisma.$EmploymentRecordPayload<ExtArgs> | null
+    probationDecisions: Prisma.$EmploymentProbationDecisionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -7978,6 +8335,7 @@ export interface Prisma__EmploymentContractClient<T, Null = never, ExtArgs exten
   gratuityAccrualEntries<T extends Prisma.EmploymentContract$gratuityAccrualEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentContract$gratuityAccrualEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GratuityAccrualEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   signatures<T extends Prisma.EmploymentContract$signaturesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentContract$signaturesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentContractSignaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   employmentRecord<T extends Prisma.EmploymentContract$employmentRecordArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentContract$employmentRecordArgs<ExtArgs>>): Prisma.Prisma__EmploymentRecordClient<runtime.Types.Result.GetResult<Prisma.$EmploymentRecordPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  probationDecisions<T extends Prisma.EmploymentContract$probationDecisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmploymentContract$probationDecisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentProbationDecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8818,6 +9176,30 @@ export type EmploymentContract$employmentRecordArgs<ExtArgs extends runtime.Type
    */
   include?: Prisma.EmploymentRecordInclude<ExtArgs> | null
   where?: Prisma.EmploymentRecordWhereInput
+}
+
+/**
+ * EmploymentContract.probationDecisions
+ */
+export type EmploymentContract$probationDecisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmploymentProbationDecision
+   */
+  select?: Prisma.EmploymentProbationDecisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmploymentProbationDecision
+   */
+  omit?: Prisma.EmploymentProbationDecisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmploymentProbationDecisionInclude<ExtArgs> | null
+  where?: Prisma.EmploymentProbationDecisionWhereInput
+  orderBy?: Prisma.EmploymentProbationDecisionOrderByWithRelationInput | Prisma.EmploymentProbationDecisionOrderByWithRelationInput[]
+  cursor?: Prisma.EmploymentProbationDecisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmploymentProbationDecisionScalarFieldEnum | Prisma.EmploymentProbationDecisionScalarFieldEnum[]
 }
 
 /**

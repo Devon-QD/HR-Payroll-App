@@ -8,7 +8,7 @@ export type ProbationDurationPreset = "none" | "1M" | "3M" | "6M" | "custom";
 
 export const PROBATION_WARNING_DAYS = 30;
 
-export type ProbationPhase = "none" | "upcoming" | "active" | "ended";
+export type ProbationPhase = "none" | "upcoming" | "active" | "ended" | "confirmed";
 
 export type ProbationStatus = {
   phase: ProbationPhase;
@@ -120,9 +120,14 @@ export function validateProbationEndDate(input: {
 export function resolveProbationStatus(
   probationEndDate: string | Date | null | undefined,
   today: Date = new Date(),
+  /** The appointment was confirmed: nothing is waiting, whatever the date. */
+  confirmed = false,
 ): ProbationStatus {
   if (!probationEndDate) {
     return { phase: "none", daysUntilEnd: null, label: null };
+  }
+  if (confirmed) {
+    return { phase: "confirmed", daysUntilEnd: null, label: "Probation confirmed" };
   }
 
   const end =

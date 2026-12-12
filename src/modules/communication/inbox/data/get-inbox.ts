@@ -1,3 +1,4 @@
+import { probationDecisionHref } from "@/src/modules/hr/lib/probation-decision";
 import { todayIsoDate } from "@/src/lib/today";
 import { getRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { listApprovalsFor } from "@/src/modules/registry/services/registry-requisitions";
@@ -364,11 +365,13 @@ async function reminderItems(): Promise<InboxItem[]> {
       type: "probation",
       tab: "todo",
       title: `Probation · ${p.employeeName}`,
-      subtitle: `${p.positionTitle} · ends ${formatDisplayDate(p.probationEndDate)} · confirm or extend`,
+      subtitle: `${p.positionTitle} · ${p.daysUntilEnd < 0 ? "ended" : "ends"} ${formatDisplayDate(p.probationEndDate)} · confirm, extend or end`,
       at: todayIsoDate() + "T00:00:00.000Z",
-      href: `/people/employees/${p.employeeId}/contracts/${p.id}`,
+      href: home.canDecideProbation
+        ? probationDecisionHref(p.employeeId, p.id)
+        : `/people/employees/${p.employeeId}/contracts/${p.id}`,
       urgency: p.daysUntilEnd <= 7 ? "high" : "medium",
-      badge: { label: `Ends ${inDays(p.daysUntilEnd)}`, tone: p.daysUntilEnd <= 7 ? "warning" : "secondary" },
+      badge: { label: `${p.daysUntilEnd < 0 ? "Ended" : "Ends"} ${inDays(p.daysUntilEnd)}`, tone: p.daysUntilEnd <= 7 ? "warning" : "secondary" },
       unread: true,
       canMarkDone: true,
       ref: { contractId: p.id, employeeId: p.employeeId },

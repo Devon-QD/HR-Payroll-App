@@ -326,8 +326,16 @@ export type PerformanceAppraisalCriterion = Prisma.PerformanceAppraisalCriterion
  */
 export type EmploymentContract = Prisma.EmploymentContractModel
 /**
- * Model EmploymentContractLeaveYear
+ * Model EmploymentProbationDecision
  * Per-anniversary-year leave entitlements for one employment contract.
+ * What was decided when a probation period was ending: confirm, extend or do
+ * not continue, with the authority for it. Rows are never deleted: a mistake
+ * is withdrawn (voidedAt) and a new decision recorded.
+ */
+export type EmploymentProbationDecision = Prisma.EmploymentProbationDecisionModel
+/**
+ * Model EmploymentContractLeaveYear
+ * 
  */
 export type EmploymentContractLeaveYear = Prisma.EmploymentContractLeaveYearModel
 /**

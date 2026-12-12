@@ -1,3 +1,4 @@
+import { confirmedProbationSelect } from "@/src/modules/hr/lib/probation-decision-where";
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
@@ -131,6 +132,7 @@ export const getManagerTeamSpace = cache(
         select: {
           employeeId: true,
           probationEndDate: true,
+          probationDecisions: confirmedProbationSelect,
         },
       }),
       canApproveLeave
@@ -173,7 +175,10 @@ export const getManagerTeamSpace = cache(
       employees.map((row) => [row.id, row.employmentStatus]),
     );
     const probationByEmployee = new Map(
-      contracts.map((row) => [row.employeeId, row.probationEndDate]),
+      contracts.map((row) => [
+        row.employeeId,
+        { endDate: row.probationEndDate, confirmed: row.probationDecisions.length > 0 },
+      ]),
     );
 
     const pendingLeaveCountByEmployee = new Map<string, number>();
@@ -196,8 +201,9 @@ export const getManagerTeamSpace = cache(
     );
 
     const enrichedReports: ManagerTeamReport[] = reports.map((report) => {
-      const probationEnd = probationByEmployee.get(report.employeeId) ?? null;
-      const probation = resolveProbationStatus(probationEnd);
+      const current = probationByEmployee.get(report.employeeId);
+      const probationEnd = current?.endDate ?? null;
+      const probation = resolveProbationStatus(probationEnd, undefined, current?.confirmed);
       return {
         ...report,
         employmentStatus: statusById.get(report.employeeId) ?? "ACTIVE",

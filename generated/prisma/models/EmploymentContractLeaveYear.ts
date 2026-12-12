@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model EmploymentContractLeaveYear
- * Per-anniversary-year leave entitlements for one employment contract.
+ * 
  */
 export type EmploymentContractLeaveYearModel = runtime.Types.Result.DefaultSelection<Prisma.$EmploymentContractLeaveYearPayload>
 

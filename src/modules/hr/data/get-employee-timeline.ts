@@ -1,3 +1,4 @@
+import { confirmedProbationSelect } from "@/src/modules/hr/lib/probation-decision-where";
 import { todayIsoDate } from "@/src/lib/today";
 import { prisma } from "@/lib/prisma";
 import { formatDisplayDate } from "@/src/lib/format";
@@ -106,6 +107,7 @@ async function loadEmployeeTimeline(
           startDate: true,
           endDate: true,
           probationEndDate: true,
+          probationDecisions: confirmedProbationSelect,
           jobTitle: true,
         },
       },
@@ -196,6 +198,7 @@ async function loadEmployeeTimeline(
     startDate: isoDay(row.startDate)!,
     endDate: isoDay(row.endDate),
     probationEndDate: isoDay(row.probationEndDate),
+    probationConfirmed: row.probationDecisions.length > 0,
     status: row.status,
     changeType: row.changeType,
     isCurrent: row.isCurrent,

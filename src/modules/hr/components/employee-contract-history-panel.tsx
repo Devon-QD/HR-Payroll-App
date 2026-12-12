@@ -41,7 +41,7 @@ function ContractStatusBadges({
     isCurrent: contract.isCurrent,
     startDate: contract.startDate,
   });
-  const probation = resolveProbationStatus(contract.probationEndDate);
+  const probation = resolveProbationStatus(contract.probationEndDate, undefined, contract.probationConfirmedOn !== null);
 
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -60,7 +60,7 @@ function ContractStatusBadges({
             ? "Scheduled"
             : label(contract.status)}
       </Badge>
-      {probation.phase === "active" || probation.phase === "upcoming" ? (
+      {probation.phase === "active" || probation.phase === "upcoming" || probation.phase === "confirmed" ? (
         <Badge variant="outline">{probation.label}</Badge>
       ) : null}
       {probation.phase === "ended" && isLiveCurrent ? (

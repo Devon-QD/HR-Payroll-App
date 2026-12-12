@@ -3,6 +3,7 @@ import type { HomeSignals } from "@/src/core/dashboard/get-home-signals";
 import type { OperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { orderByDeadline } from "@/src/core/dashboard/needs-you-queue";
 import { formatDisplayDate } from "@/src/lib/format";
+import { probationDecisionHref } from "@/src/modules/hr/lib/probation-decision";
 
 /** "today", "tomorrow", "in 12 days", "3 days ago". */
 function inDays(days: number): string {
@@ -113,16 +114,41 @@ export async function getNeedsYouActions(
     probationSoonCount += 1;
     actions.push({
       id: `probation-${probation.id}`,
-      title: `${probation.employeeName}'s probation ends ${inDays(probation.daysUntilEnd)}`,
+      title: `${probation.employeeName}'s probation ${probation.daysUntilEnd < 0 ? "ended" : "ends"} ${inDays(probation.daysUntilEnd)}`,
       shortTitle: `${probation.employeeName}'s probation ${probation.daysUntilEnd < 0 ? "ended" : "ends"}`,
-      reason: `${probation.positionTitle} · ends ${formatDisplayDate(probation.probationEndDate)} — confirm or extend`,
-      href: `/people/employees/${probation.employeeId}/contracts/${probation.id}`,
+      reason: `${probation.positionTitle} · ${probation.daysUntilEnd < 0 ? "ended" : "ends"} ${formatDisplayDate(probation.probationEndDate)} — confirm, extend or end`,
+      href: dashboard.canDecideProbation
+        ? probationDecisionHref(probation.employeeId, probation.id)
+        : `/people/employees/${probation.employeeId}/contracts/${probation.id}`,
       urgency: probation.daysUntilEnd <= 7 ? "high" : "medium",
       category: "probation",
       dueInDays: probation.daysUntilEnd,
       actionLabel: "Decide",
       employeeId: probation.employeeId,
       personName: probation.employeeName,
+    });
+  }
+
+  const probationLeavers = dashboard.probationLeavers ?? [];
+  for (const leaver of probationLeavers) {
+    actions.push({
+      id: `probation-leaver-${leaver.contractId}`,
+      title: leaver.closed
+        ? `${leaver.employeeName}'s contract has closed`
+        : `${leaver.employeeName}'s last day is ${inDays(leaver.daysUntilLast)}`,
+      shortTitle: leaver.closed ? `${leaver.employeeName}'s contract has closed` : `${leaver.employeeName}'s last day`,
+      reason: leaver.closed
+        ? `Last day ${formatDisplayDate(leaver.lastWorkingDay)} — finish the final pay and their exit`
+        : `Not continuing after probation · contract closes after ${formatDisplayDate(leaver.lastWorkingDay)}`,
+      href: leaver.closed
+        ? `/people/employees/${leaver.employeeId}/lifecycle#offboarding`
+        : `/people/employees/${leaver.employeeId}/contracts/${leaver.contractId}`,
+      urgency: "medium",
+      category: "probation",
+      dueInDays: leaver.daysUntilLast,
+      actionLabel: leaver.closed ? "Finish exit" : "Review",
+      employeeId: leaver.employeeId,
+      personName: leaver.employeeName,
     });
   }
 
@@ -389,7 +415,7 @@ export async function getNeedsYouActions(
 
   const probationAttention =
     dashboard.canViewContracts
-      ? Math.max(dashboard.probationsEndingSoonCount, probationSoonCount)
+      ? Math.max(dashboard.probationsEndingSoonCount, probationSoonCount) + probationLeavers.length
       : 0;
   if (probationAttention > 0) {
     categories.push({

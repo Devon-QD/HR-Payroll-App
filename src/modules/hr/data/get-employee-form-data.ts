@@ -1,3 +1,4 @@
+import { confirmedProbationSelect } from "@/src/modules/hr/lib/probation-decision-where";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
@@ -227,6 +228,7 @@ export type EmployeeProfileRecord = EmployeeFormRecord & {
     startDate: string;
     endDate: string | null;
     probationEndDate: string | null;
+    probationConfirmedOn: string | null;
     baseSalary: string;
     currency: string;
     allowances: {
@@ -364,6 +366,7 @@ export async function getEmployeeProfile(
           startDate: true,
           endDate: true,
           probationEndDate: true,
+          probationDecisions: confirmedProbationSelect,
           baseSalary: true,
           currency: true,
           isCurrent: true,
@@ -481,6 +484,8 @@ export async function getEmployeeProfile(
           probationEndDate:
             currentContract.probationEndDate?.toISOString().slice(0, 10) ??
             null,
+          probationConfirmedOn:
+            currentContract.probationDecisions[0]?.decidedOn.toISOString().slice(0, 10) ?? null,
           baseSalary: currentContract.baseSalary.toString(),
           currency: currentContract.currency,
           allowances: currentContract.allowances.map((allowance) => ({

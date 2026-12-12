@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { FileSignature } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { RecordBand, RecordBandChip } from "@/src/components/record/record-band";
 import { RecordShell } from "@/src/components/record/record-shell";
 import { QuickFactPerson, SpanBar } from "@/src/components/record/detail";
@@ -36,6 +37,12 @@ import { canEditEmploymentContractInPlace } from "@/src/modules/hr/lib/can-edit-
 import {
   resolveProbationStatus,
 } from "@/src/modules/hr/lib/contract-probation";
+import { canUseRegistryForAuthority } from "@/src/modules/hr/data/can-use-registry-for-authority";
+import { getProbationDecisions } from "@/src/modules/hr/data/get-probation-decisions";
+import { ProbationDecisionsPanel } from "@/src/modules/hr/components/probation-decisions-panel";
+import { probationDecisionHref } from "@/src/modules/hr/lib/probation-decision";
+import { isStaffMember } from "@/src/modules/hr/lib/staff-only";
+import { todayIsoDate } from "@/src/lib/today";
 import { getGratuitySettlementForContract } from "@/src/modules/payroll/data/get-gratuity-settlements";
 import { resolveEmployeeContractAccess } from "@/src/modules/hr/data/require-people-access";
 import { isEmploymentContractCleanupEligible } from "@/src/modules/hr/lib/expired-contract-cleanup";
@@ -82,7 +89,26 @@ export default async function EmploymentContractPage({
   const canManageGratuity = access.capabilities.can("payroll.manage");
   const isCollected = Boolean(contract.collectedAt);
   const isEmployeeSelf = currentUser?.employeeId === id;
-  const probationStatus = resolveProbationStatus(contract.probationEndDate);
+  const probationStatus = resolveProbationStatus(
+    contract.probationEndDate,
+    undefined,
+    contract.probationConfirmedOn !== null,
+  );
+  // Reasons and planned last days are for HR, never the employee's own view.
+  const probationDecisions = access.canManage ? await getProbationDecisions(contract.id) : [];
+  const plannedEnd =
+    contract.isCurrent
+      ? (probationDecisions.find((row) => !row.withdrawn && row.outcome === "END") ?? null)
+      : null;
+  const canDecideProbation =
+    access.canManage &&
+    contract.isCurrent &&
+    contract.status === "ACTIVE" &&
+    isStaffMember(contract.employee.workforceCategory) &&
+    contract.probationEndDate !== null &&
+    contract.probationConfirmedOn === null &&
+    plannedEnd === null;
+  const decisionHref = probationDecisionHref(id, contract.id);
   // Header, Quick Facts and overview follow the published employment
   // configuration for the record's model; field access is applied last.
   const viewerAccess = viewerAccessFor(access.capabilities, id);
@@ -132,6 +158,7 @@ export default async function EmploymentContractPage({
           ? `/people/employees/${id}/contracts/${contract.id}/renew`
           : null
       }
+      probationHref={canDecideProbation ? decisionHref : null}
       closeHref={contract.isCurrent ? closeHref : null}
       cleanupEligible={isEmploymentContractCleanupEligible({
         status: contract.status,
@@ -257,38 +284,23 @@ export default async function EmploymentContractPage({
         </div>
       ) : null}
 
-      {access.canManage &&
-      contract.isCurrent &&
-      probationStatus.phase === "ended" ? (
+      {plannedEnd?.lastWorkingDay ? (
         <div className="flex items-start gap-2 py-1 text-sm font-medium text-warning-ink" role="note">
-          Probation ended
-          {contract.probationEndDate
-            ? ` on ${formatDisplayDate(contract.probationEndDate)}`
-            : ""}
-          . Employment continues on this contract unless you close it.{" "}
-          <Link
-            href={closeHref}
-            className="font-medium underline underline-offset-4"
-          >
-            Close contract
-          </Link>{" "}
-          if service should not continue.
+          Not continuing after probation. Last working day {formatDisplayDate(plannedEnd.lastWorkingDay)}; the contract
+          closes after it.
         </div>
       ) : null}
 
-      {access.canManage &&
-      contract.isCurrent &&
-      probationStatus.phase === "upcoming" ? (
-        <div className="flex items-start gap-2 py-1 text-sm font-medium text-warning-ink" role="note">
-          {/* The probation countdown is the band chip; the date is a quick fact. */}
-          If the employee should not continue after probation,{" "}
-          <Link
-            href={closeHref}
-            className="font-medium underline underline-offset-4"
-          >
-            close the contract
-          </Link>
-          .
+      {canDecideProbation &&
+      (probationStatus.phase === "ended" || probationStatus.phase === "upcoming") ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-1 text-sm font-medium text-warning-ink" role="note">
+          <span>
+            Probation {probationStatus.phase === "ended" ? "ended" : "ends"}{" "}
+            {formatDisplayDate(contract.probationEndDate!)}. Confirm the appointment, extend it, or do not continue.
+          </span>
+          <Button nativeButton={false} size="sm" render={<Link href={decisionHref} />}>
+            Record decision
+          </Button>
         </div>
       ) : null}
 
@@ -311,6 +323,14 @@ export default async function EmploymentContractPage({
         renderWidget={renderWidget}
         valueClassNames={display.valueClassNames}
       />
+
+      {access.canManage ? (
+        <ProbationDecisionsPanel
+          decisions={probationDecisions}
+          canUseRegistry={probationDecisions.length > 0 && (await canUseRegistryForAuthority())}
+          today={todayIsoDate()}
+        />
+      ) : null}
 
       <EmploymentContractLifecyclePanel
         contractId={contract.id}

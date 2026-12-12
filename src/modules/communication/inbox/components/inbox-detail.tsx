@@ -292,7 +292,7 @@ function ReminderDetail({ item }: { item: InboxItem }) {
         actions={
           <>
             <Button nativeButton={false} variant="outline" render={<Link href={item.href} />}>
-              Open contract
+              {item.type === "probation" ? "Record decision" : "Open contract"}
               <ArrowUpRight />
             </Button>
             <InboxDoneToggle itemKey={item.key} done={item.tab === "done"} />
@@ -301,7 +301,7 @@ function ReminderDetail({ item }: { item: InboxItem }) {
       />
       <Fact label={item.type === "probation" ? "What to do" : "Decision"}>
         {item.type === "probation"
-          ? "Confirm the appointment or extend the probation on the contract. Marking this done only clears it from your inbox."
+          ? "Record whether the appointment is confirmed, the probation extended, or the person is not continuing. That clears the reminder for everyone; marking this done only clears it from your inbox."
           : "Renew, amend or close the contract. Contracts never end employment automatically. Marking this done only clears it from your inbox."}
       </Fact>
     </div>

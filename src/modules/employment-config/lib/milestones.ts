@@ -39,6 +39,8 @@ export type MilestoneInput = {
   endDate: string | null;
   terminationDate?: string | null;
   probationEndDate: string | null;
+  /** A recorded decision confirmed the appointment. */
+  probationConfirmed?: boolean;
   /** A renewal or extension follows this record. */
   hasContinuation: boolean;
   nextIncrementDate?: string | null;
@@ -145,8 +147,8 @@ export function computeMilestones(
       daysUntil: days,
       // Reaching the date is not a confirmation. Shortly after, it needs a
       // decision; later it is only informational.
-      state: days < 0 ? (isLive && days >= -settings.dueSoonDays ? "OVERDUE" : "PASSED") : timeState(days, settings.dueSoonDays),
-      detail: days < 0 ? "Period ended · confirmation not recorded" : formatDaysDetail(days),
+      state: input.probationConfirmed ? "COMPLETED" : days < 0 ? (isLive && days >= -settings.dueSoonDays ? "OVERDUE" : "PASSED") : timeState(days, settings.dueSoonDays),
+      detail: input.probationConfirmed ? "Appointment confirmed" : days < 0 ? "Period ended · confirmation not recorded" : formatDaysDetail(days),
     });
   }
 

@@ -175,6 +175,8 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
     : null;
   const probation = resolveProbationStatus(
     employee.currentContract?.probationEndDate ?? null,
+    undefined,
+    Boolean(employee.currentContract?.probationConfirmedOn),
   );
 
   const attentionItems = access.canManage

@@ -948,6 +948,9 @@ model User {
   assetGroupMemberships AssetGroupMember[] @relation("AssetGroupMemberUser")
 
   employmentRegisterViews EmploymentRegisterUserView[]
+  probationDecisionsMade   EmploymentProbationDecision[] @relation("ProbationDecidedBy")
+  probationDecisionsVoided EmploymentProbationDecision[] @relation("ProbationVoidedBy")
+
   @@index([organizationId, status])
   @@map("users")
   @@schema("core")
@@ -2693,6 +2696,7 @@ model EmploymentContract {
   gratuityAccrualEntries GratuityAccrualEntry[]
   signatures     EmploymentContractSignature[]
   employmentRecord EmploymentRecord?
+  probationDecisions EmploymentProbationDecision[]
 
   @@index([employeeId, isCurrent])
   @@index([status])
@@ -2711,6 +2715,50 @@ model EmploymentContract {
 }
 
 /// Per-anniversary-year leave entitlements for one employment contract.
+/// What was decided when a probation period was ending: confirm, extend or do
+/// not continue, with the authority for it. Rows are never deleted: a mistake
+/// is withdrawn (voidedAt) and a new decision recorded.
+model EmploymentProbationDecision {
+  id                       String    @id @default(cuid())
+  contractId               String
+  /// CONFIRM | EXTEND | END
+  outcome                  String
+  /// Day the decision was recorded, in the business time zone.
+  decidedOn                DateTime  @db.Date
+  previousProbationEndDate DateTime? @db.Date
+  /// EXTEND only.
+  newProbationEndDate      DateTime? @db.Date
+  /// END only: the contract stays active up to and including this day.
+  lastWorkingDay           DateTime? @db.Date
+  reason                   String?
+  /// NOTE | BOARD | LETTER | OTHER
+  authorityType            String?
+  authorityNumber          String?
+  authorityDate            DateTime? @db.Date
+  registryRecordId         String?
+  decidedByUserId          String?
+  /// END only: when the contract was closed after the last working day.
+  appliedAt                DateTime?
+  voidedAt                 DateTime?
+  voidedByUserId           String?
+  voidReason               String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  contract       EmploymentContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  registryRecord RegistryRecord?    @relation("ProbationDecisionAuthority", fields: [registryRecordId], references: [id], onDelete: SetNull)
+  decidedBy      User?              @relation("ProbationDecidedBy", fields: [decidedByUserId], references: [id], onDelete: SetNull)
+  voidedBy       User?              @relation("ProbationVoidedBy", fields: [voidedByUserId], references: [id], onDelete: SetNull)
+
+  /// One live CONFIRM or END per contract: partial unique index
+  /// `employment_probation_decisions_one_final` (see migration).
+  @@index([contractId, createdAt])
+  @@index([outcome, appliedAt, lastWorkingDay])
+  @@index([registryRecordId])
+  @@map("employment_probation_decisions")
+  @@schema("hr")
+}
+
 model EmploymentContractLeaveYear {
   id                     String    @id @default(cuid())
   contractId             String
@@ -8073,6 +8121,7 @@ model RegistryRecord {
   activities    RegistryRecordActivity[]
   attachments   RegistryRecordAttachment[]
   links         RegistryLink[]
+  probationDecisions  EmploymentProbationDecision[] @relation("ProbationDecisionAuthority")
   correspondence      RegistryCorrespondence?  @relation("CorrespondenceRecord")
   responsesTo         RegistryCorrespondence[] @relation("CorrespondenceResponse")
   meeting             RegistryMeeting?

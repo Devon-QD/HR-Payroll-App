@@ -1,3 +1,4 @@
+import { probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { prisma } from "@/lib/prisma";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import {
@@ -86,6 +87,7 @@ export async function getInsights(
       where: {
         isCurrent: true,
         status: "ACTIVE",
+        ...probationUndecidedWhere,
         probationEndDate: { gte: now, lte: new Date(now.getTime() + 60 * 86_400_000) },
         employee: { organizationId, ...staffOnlyEmployeeWhere() },
       },

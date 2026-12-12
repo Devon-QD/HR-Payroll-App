@@ -69,6 +69,31 @@ describe("Needs you: hire / exit tasks", () => {
     expect(result.categories.find((category) => category.id === "probation")?.count).toBe(1);
   });
 
+  it("opens the decision, keeps overdue probations, and follows leavers to the exit", async () => {
+    const probation = { employeeId: "e1", employeeName: "Ana R", positionTitle: "Officer", probationEndDate: "2026-12-01" };
+    const result = await getNeedsYouActions(
+      dashboard({
+        canViewContracts: true,
+        canDecideProbation: true,
+        probationsEndingSoonCount: 1,
+        probationsEnding: [{ ...probation, id: "p1", daysUntilEnd: -11 }],
+        probationLeavers: [
+          { contractId: "c2", employeeId: "e2", employeeName: "Ben S", lastWorkingDay: "2026-12-20", daysUntilLast: 8, closed: false },
+          { contractId: "c3", employeeId: "e3", employeeName: "Cy T", lastWorkingDay: "2026-12-01", daysUntilLast: -11, closed: true },
+        ],
+      }),
+    );
+    const byId = new Map(result.actions.map((action) => [action.id, action]));
+    expect(byId.get("probation-p1")).toMatchObject({
+      title: "Ana R's probation ended 11 days ago",
+      href: "/people/employees/e1/contracts/p1/probation",
+      urgency: "high",
+    });
+    expect(byId.get("probation-leaver-c2")).toMatchObject({ title: "Ben S's last day is in 8 days" });
+    expect(byId.get("probation-leaver-c3")!.href).toBe("/people/employees/e3/lifecycle#offboarding");
+    expect(result.categories.find((category) => category.id === "probation")?.count).toBe(3);
+  });
+
   it("adds a follow-up only when there is something to do", async () => {
     const quiet = await getNeedsYouActions(dashboard({}));
     expect(quiet.actions.map((action) => action.id)).not.toContain("open-pay-run");

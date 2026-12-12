@@ -273,10 +273,13 @@ export async function getDashboardSpotlight(
 
   if (dashboard.canViewContracts) {
     const soon = dashboard.probationsEnding.filter((row) => row.daysUntilEnd <= PROBATION_WARNING_DAYS);
+    const overdue = soon.filter((row) => row.daysUntilEnd < 0);
     const urgent = soon.filter((row) => row.daysUntilEnd <= 7);
     const first = soon[0] ?? dashboard.probationsEnding[0] ?? null;
     const probationSummary =
-      urgent.length > 0
+      overdue.length > 0
+        ? `${joinNames(overdue.map((row) => row.employeeName))} ${overdue.length === 1 ? "has" : "have"} passed the end of probation — record a decision.`
+      : urgent.length > 0
         ? `${joinNames(urgent.map((row) => row.employeeName))} ${urgent.length === 1 ? "ends" : "end"} within 7 days — confirm or extend.`
         : first
           ? `Next: ${first.employeeName} on ${formatShort(first.probationEndDate)} — confirm or extend.`
@@ -295,14 +298,14 @@ export async function getDashboardSpotlight(
       key: "probation",
       title: "Probation ending",
       value: String(dashboard.probationsEndingSoonCount),
-      hint: urgent.length > 0 ? `${urgent.length} within 7 days` : `Next ${PROBATION_WARNING_DAYS} days`,
+      hint: overdue.length > 0 ? `${overdue.length} past the end date` : urgent.length > 0 ? `${urgent.length} within 7 days` : `Next ${PROBATION_WARNING_DAYS} days`,
       tone: urgent.length > 0 ? "danger" : dashboard.probationsEndingSoonCount > 0 ? "warning" : "default",
       href: "/contracts",
       eyebrow: "Probation",
       headline:
         dashboard.probationsEndingSoonCount === 0
           ? "None ending soon"
-          : `${dashboard.probationsEndingSoonCount} ending`,
+          : `${dashboard.probationsEndingSoonCount} to decide`,
       summary: probationSummary,
       linkLabel: "Review probations",
       trend: buckets,

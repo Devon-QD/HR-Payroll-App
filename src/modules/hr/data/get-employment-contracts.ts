@@ -1,3 +1,4 @@
+import { confirmedProbationSelect } from "@/src/modules/hr/lib/probation-decision-where";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
@@ -41,6 +42,8 @@ export type EmploymentContractListRecord = {
   startDate: string;
   endDate: string | null;
   probationEndDate: string | null;
+  /** Day the appointment was confirmed after probation. */
+  probationConfirmedOn: string | null;
   jobTitle: string;
   baseSalary: string;
   allowanceTotal: string;
@@ -107,6 +110,7 @@ function mapContract(contract: {
   startDate: Date;
   endDate: Date | null;
   probationEndDate?: Date | null;
+  probationDecisions?: { decidedOn: Date }[];
   jobTitle: string;
   jobDescription?: { title: string } | null;
   baseSalary: { toString(): string };
@@ -141,6 +145,8 @@ function mapContract(contract: {
     endDate: contract.endDate?.toISOString().slice(0, 10) ?? null,
     probationEndDate:
       contract.probationEndDate?.toISOString().slice(0, 10) ?? null,
+    probationConfirmedOn:
+      contract.probationDecisions?.[0]?.decidedOn.toISOString().slice(0, 10) ?? null,
     jobTitle: contract.jobDescription?.title?.trim() || contract.jobTitle,
     baseSalary: contract.baseSalary.toString(),
     allowanceTotal: monthlyAllowanceTotal(allowances),
@@ -157,8 +163,12 @@ function mapContract(contract: {
     sourceContractId: contract.sourceContractId ?? null,
     signedDate: contract.signedDate?.toISOString().slice(0, 10) ?? null,
     collectedAt: contract.collectedAt?.toISOString() ?? null,
+    // A planned last day on a contract still running (a probation decision) is
+    // for HR only: this record also feeds the employee's own pages.
     terminationDate:
-      contract.terminationDate?.toISOString().slice(0, 10) ?? null,
+      contract.status === "ACTIVE"
+        ? null
+        : (contract.terminationDate?.toISOString().slice(0, 10) ?? null),
     documentReference: contract.documentReference,
     notes: contract.notes,
     createdAt: contract.createdAt.toISOString(),
@@ -236,6 +246,7 @@ export async function getEmployeeContractHistory(
           startDate: true,
           endDate: true,
           probationEndDate: true,
+          probationDecisions: confirmedProbationSelect,
           jobTitle: true,
           jobDescription: {
             select: {
@@ -440,6 +451,7 @@ export async function getEmploymentContractProfile(
       createdAt: true,
       updatedAt: true,
       probationEndDate: true,
+          probationDecisions: confirmedProbationSelect,
       noticePeriodDays: true,
       fte: true,
       standardHoursPerWeek: true,
@@ -712,6 +724,7 @@ export type ContractMonitoringRecord = {
   startDate: string;
   endDate: string | null;
   probationEndDate: string | null;
+  probationConfirmedOn: string | null;
   baseSalary: string;
   currency: string;
   isCurrent: boolean;
@@ -728,6 +741,7 @@ export type ContractMonitoringRecord = {
     | "ENDED"
     | "WITHIN_30_DAYS"
     | "LATER"
+    | "CONFIRMED"
     | "NO_PROBATION";
   gratuityEligible: boolean;
   estimatedGrossEarnings: string | null;
@@ -781,9 +795,14 @@ function contractExpiryCategory(
 
 function probationMonitorCategory(
   daysUntilProbationEnd: number | null,
+  confirmed: boolean,
 ): ContractMonitoringRecord["probationCategory"] {
   if (daysUntilProbationEnd === null) {
     return "NO_PROBATION";
+  }
+
+  if (confirmed) {
+    return "CONFIRMED";
   }
 
   if (daysUntilProbationEnd < 0) {
@@ -849,6 +868,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
       startDate: true,
       endDate: true,
       probationEndDate: true,
+          probationDecisions: confirmedProbationSelect,
       jobTitle: true,
       jobDescription: {
         select: {
@@ -1004,13 +1024,15 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
       endDate: contract.endDate?.toISOString().slice(0, 10) ?? null,
       probationEndDate:
         contract.probationEndDate?.toISOString().slice(0, 10) ?? null,
+      probationConfirmedOn:
+        contract.probationDecisions[0]?.decidedOn.toISOString().slice(0, 10) ?? null,
       baseSalary: contract.baseSalary.toString(),
       currency: contract.currency,
       isCurrent: contract.isCurrent,
       daysUntilExpiry,
       daysUntilProbationEnd,
       expiryCategory: contractExpiryCategory(daysUntilExpiry),
-      probationCategory: probationMonitorCategory(daysUntilProbationEnd),
+      probationCategory: probationMonitorCategory(daysUntilProbationEnd, contract.probationDecisions.length > 0),
       gratuityEligible: contract.gratuityEligible,
       estimatedGrossEarnings: estimatedGrossEarnings?.toFixed(2) ?? null,
       estimatedGrossGratuity: estimatedGrossGratuity?.toFixed(2) ?? null,

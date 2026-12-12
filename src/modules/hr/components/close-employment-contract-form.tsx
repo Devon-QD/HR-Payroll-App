@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CircleStop } from "lucide-react";
 import { toast } from "sonner";
@@ -15,6 +16,7 @@ import {
   type CloseContractFormState,
 } from "@/src/modules/hr/actions/close-employment-contract";
 import type { EmploymentContractProfile } from "@/src/modules/hr/data/get-employment-contracts";
+import { probationDecisionHref } from "@/src/modules/hr/lib/probation-decision";
 import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation";
 import { formatDisplayDate } from "@/src/lib/format";
 import { isNonEmployeePayee } from "@/src/modules/hr/lib/workforce-category";
@@ -33,7 +35,11 @@ export function CloseEmploymentContractForm({
   const nonEmployeePayee = isNonEmployeePayee(
     contract.employee.workforceCategory,
   );
-  const probationStatus = resolveProbationStatus(contract.probationEndDate);
+  const probationStatus = resolveProbationStatus(
+    contract.probationEndDate,
+    undefined,
+    contract.probationConfirmedOn !== null,
+  );
   const closingAfterProbation =
     probationStatus.phase === "ended" || probationStatus.phase === "upcoming";
   const defaultEffectiveDate =
@@ -106,8 +112,16 @@ export function CloseEmploymentContractForm({
             Probation
             {probationStatus.phase === "ended" ? " ended" : " ends"}{" "}
             {formatDisplayDate(contract.probationEndDate)}. Effective date
-            defaults to the probation end — change it if needed. Leaving the
-            contract open keeps employment and pay running as normal.
+            defaults to the probation end — change it if needed. The contract
+            closes as soon as you save, even if the date is later. To keep the
+            person until their last day, use{" "}
+            <Link
+              href={probationDecisionHref(contract.employee.id, contract.id)}
+              className="font-medium text-foreground underline underline-offset-4"
+            >
+              Probation decision
+            </Link>{" "}
+            instead.
           </p>
         ) : null}
 

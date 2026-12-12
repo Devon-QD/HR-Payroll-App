@@ -158,6 +158,7 @@ export async function getRegisterRows(input: {
         isCurrent: contract.isCurrent,
         endDate: contract.endDate,
         probationEndDate: contract.probationEndDate,
+        probationConfirmed: contract.probationConfirmedOn !== null,
         hasContinuation: false,
       },
       document.milestones,

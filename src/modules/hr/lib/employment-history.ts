@@ -19,6 +19,7 @@ export type HistoryContract = {
   startDate: string;
   endDate: string | null;
   probationEndDate: string | null;
+  probationConfirmed?: boolean;
   status: string;
   changeType: string;
   isCurrent: boolean;
@@ -390,7 +391,7 @@ export function buildComingUp(input: {
   const current = currentContract(input.contracts);
   const { viewer, today } = input;
 
-  if (current?.probationEndDate && current.probationEndDate >= today) {
+  if (current?.probationEndDate && !current.probationConfirmed && current.probationEndDate >= today) {
     const days = daysBetween(today, current.probationEndDate);
     items.push({
       id: "probation",

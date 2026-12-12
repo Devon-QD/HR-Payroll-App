@@ -1,3 +1,4 @@
+import { probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { prisma } from "@/lib/prisma";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import {
@@ -105,6 +106,7 @@ export async function getCalendarEvents(input: {
           where: {
             isCurrent: true,
             status: "ACTIVE",
+            ...probationUndecidedWhere,
             probationEndDate: inRange,
             employee: { ...scopeWhere, ...staffOnlyEmployeeWhere() },
           },

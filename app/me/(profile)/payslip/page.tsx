@@ -115,6 +115,7 @@ export default async function MyPayslipPage({
   const asOf = payslipPeriodToAsOfDate(periodKey) ?? undefined;
   const result = await getEmployeePayslipPreview(capabilities.employeeId, {
     asOf,
+    hidePlannedLastDay: true,
   });
 
   if (!result) {
