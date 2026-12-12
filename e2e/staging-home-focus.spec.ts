@@ -46,10 +46,11 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
   const height = (await card(page).boundingBox())!.height;
   expect(height).toBeLessThan(420);
   // No broken photos, and the number tiles share one row.
-  const broken = await page.locator("main .nx-person-avatar img").evaluateAll((imgs) =>
+  // Staging's photos are placeholders that can't load; initials replace them once the page is interactive.
+  const broken = () => page.locator("main .nx-person-avatar img").evaluateAll((imgs) =>
     (imgs as HTMLImageElement[]).filter((img) => img.complete && img.naturalWidth === 0).length,
   );
-  expect(broken).toBe(0);
+  await expect.poll(broken).toBe(0);
   const tileTops = await page.locator(".nx-spot-tile").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
   expect(new Set(tileTops).size).toBeLessThanOrEqual(1);
   const actionTops = await page.locator(".nx-home-actions > li").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
