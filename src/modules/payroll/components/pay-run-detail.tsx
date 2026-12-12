@@ -524,7 +524,13 @@ function ClosePayRunButton({
 }
 
 /** People left out because their contract ended before this period. */
-function EndedContractNotice({ payslips }: { payslips: PayRunPayslipRow[] }) {
+function EndedContractNotice({
+  runId,
+  payslips,
+}: {
+  runId: string;
+  payslips: PayRunPayslipRow[];
+}) {
   const leftOut = payslips.filter(
     (slip) => slip.isExcluded && isEndedContractReason(slip.exclusionReason),
   );
@@ -549,8 +555,14 @@ function EndedContractNotice({ payslips }: { payslips: PayRunPayslipRow[] }) {
         ))}
       </ul>
       <p className="mt-2">
-        If they are still working, renew their contract, re-include them below,
-        then use Calculate all. If they have left, finish their exit.
+        If they are still working, renew their contract, re-include them under{" "}
+        <Link
+          href={`/payroll/runs/${runId}/payslips`}
+          className="font-medium text-foreground underline underline-offset-4"
+        >
+          Payslips
+        </Link>
+        , then use Calculate all. If they have left, finish their exit.
       </p>
     </PageAlert>
   );
@@ -2019,7 +2031,7 @@ export function PayRunDetailView({
 
       <PayRunCloseStatusRail steps={closeSteps} />
 
-      {!isPosted ? <EndedContractNotice payslips={run.payslips} /> : null}
+      {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
 
       {isPosted ? (
         <HubPanel className="mt-4">

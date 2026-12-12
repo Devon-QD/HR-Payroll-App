@@ -49,10 +49,23 @@ test("someone whose contract has ended is left out, and the rest of the run goes
   }
 
   // The left-out person does not stop the run being calculated.
-  await page.getByRole("button", { name: "Calculate all" }).first().click();
+  await page.getByRole("button", { name: "More pay run actions" }).first().click();
+  await page.getByRole("menuitem", { name: "Calculate all" }).click();
   await expect(page.getByText(/Calculated \d+ included employees?.*excluded left unchanged/).first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/Cannot recalculate/)).toHaveCount(0);
   await expect(notice).toBeVisible();
+
+  // The notice leads to where they can be re-included.
+  const runPath = new URL(page.url()).pathname;
+  const name = (await notice.getByRole("listitem").first().innerText()).split(" (")[0]!.trim();
+  await notice.getByRole("link", { name: "Payslips" }).click();
+  await page.waitForURL((url) => url.pathname === `${runPath}/payslips`, { timeout: SETTLE });
+  await expect(page.locator("main")).toContainText(name, { timeout: SETTLE });
+  await page.getByRole("button", { name: new RegExp(name) }).filter({ hasText: "Excluded" }).first().click();
+  await expect(page.getByText(/Contract ended \d/).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Re-include" }).first()).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/pay-run-left-out-payslips.png`, fullPage: true });
+  await page.goto(runPath);
 
   await page.getByRole("button", { name: "More pay run actions" }).first().click();
   await page.getByRole("menuitem", { name: "Delete draft" }).click();
