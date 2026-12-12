@@ -147,7 +147,12 @@
 
 .nx-focus-item[data-state="leaving"] {
   visibility: hidden;
-  animation: nx-focus-out 360ms var(--motion-ease);
+  animation: nx-focus-out 220ms var(--motion-ease);
+}
+
+/* One name at a time: the next waits until the last has faded. */
+.nx-focus-live:has([data-state="leaving"]) > [data-state="current"] {
+  animation-delay: 190ms;
 }
 
 @keyframes nx-focus-in {
@@ -166,7 +171,7 @@
   to {
     visibility: visible;
     opacity: 0;
-    transform: translateX(-1.25rem);
+    transform: translateX(-0.75rem);
   }
 }
 
