@@ -10,7 +10,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Copy, RotateCcw } from "lucide-react";
+import { Copy, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,15 @@ import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 import { formatDisplayDate, formatMoney } from "@/src/lib/format";
 import type { StatutoryConfigBundle } from "@/src/modules/payroll/data/get-statutory-bundle";
 import {
+  Disclosure,
+  Row,
+  SIMULATION_LABEL,
+} from "@/src/modules/payroll/components/payroll-calculator-parts";
+import {
+  newYearForm,
+  PayrollYearCalculator,
+} from "@/src/modules/payroll/components/payroll-year-calculator";
+import {
   calculatePay,
   missingCalculatorRates,
   parseCalculatorAmount,
@@ -32,12 +41,13 @@ import {
   type CalculatorResult,
 } from "@/src/modules/payroll/lib/payroll-calculator";
 
-type Mode = "gross" | "net" | "employer";
+type Mode = "gross" | "net" | "employer" | "year";
 
 const MODES: Array<{ value: Mode; label: string }> = [
   { value: "gross", label: "Gross to net" },
   { value: "net", label: "Net to gross" },
   { value: "employer", label: "Employer cost" },
+  { value: "year", label: "Full year" },
 ];
 
 type AmountField =
@@ -76,8 +86,6 @@ const EMPTY_FLAGS = {
   receivingNisRetirementBenefit: false,
 };
 
-const SIMULATION_LABEL = "Payroll Simulation — For Reference Purposes";
-
 function parseField(field: AmountField, value: string): number | null {
   const parsed = parseCalculatorAmount(value, FIELD_MAXIMUM[field]);
   return field === "age" && parsed != null && !Number.isInteger(parsed) ? null : parsed;
@@ -85,58 +93,6 @@ function parseField(field: AmountField, value: string): number | null {
 
 function percent(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
-}
-
-function Row({
-  label,
-  value,
-  strong,
-  hint,
-}: {
-  label: ReactNode;
-  value: ReactNode;
-  strong?: boolean;
-  hint?: ReactNode;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex items-baseline justify-between gap-4 py-1.5 text-sm",
-        strong && "border-t border-border pt-2 font-semibold text-heading",
-      )}
-    >
-      <dt className="min-w-0">
-        {label}
-        {hint ? (
-          <span className="block text-xs font-normal text-muted-foreground">{hint}</span>
-        ) : null}
-      </dt>
-      <dd className="shrink-0 text-right tabular-nums">{value}</dd>
-    </div>
-  );
-}
-
-function Disclosure({
-  title,
-  children,
-  open,
-}: {
-  title: string;
-  children: ReactNode;
-  open?: boolean;
-}) {
-  return (
-    <details className="group border-t border-border/70" open={open}>
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-md py-2.5 text-sm font-medium text-heading outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        <ChevronRight
-          aria-hidden
-          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
-        />
-        {title}
-      </summary>
-      <div className="pb-4 pl-5.5">{children}</div>
-    </details>
-  );
 }
 
 function summaryText(
@@ -288,16 +244,20 @@ export function PayrollCalculator({
   month,
   months,
   rates,
+  yearRates,
 }: {
   month: string;
   months: Array<{ value: string; label: string }>;
   rates: StatutoryConfigBundle;
+  /** Rates for January to December of the chosen month's year. */
+  yearRates: StatutoryConfigBundle[];
 }) {
   const router = useRouter();
   const id = useId();
   const [mode, setMode] = useState<Mode>("gross");
   const [fields, setFields] = useState(EMPTY_FIELDS);
   const [flags, setFlags] = useState(EMPTY_FLAGS);
+  const [yearForm, setYearForm] = useState(newYearForm);
   const [changingMonth, startMonthChange] = useTransition();
 
   const monthLabel = months.find((option) => option.value === month)?.label ?? month;
@@ -314,7 +274,7 @@ export function PayrollCalculator({
   const deferred = useDeferredValue(calculationInputs);
 
   const outcome = useMemo(() => {
-    if (!canCalculate) return null;
+    if (!canCalculate || deferred.mode === "year") return null;
     const read = (field: AmountField) => parseField(field, deferred.fields[field]);
     const target = read("targetNet");
     const basic = read("basicSalary");
@@ -415,6 +375,12 @@ export function PayrollCalculator({
     );
   }
 
+  function changeMonth(next: string) {
+    startMonthChange(() =>
+      router.replace(`/payroll/calculator?month=${next}`, { scroll: false }),
+    );
+  }
+
   async function copySummary() {
     if (!result) return;
     try {
@@ -427,30 +393,49 @@ export function PayrollCalculator({
     }
   }
 
+  const modeToggle = (
+    <div
+      role="group"
+      aria-label="Calculation type"
+      className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border p-1"
+    >
+      {MODES.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={mode === option.value}
+          onClick={() => setMode(option.value)}
+          className={cn(
+            "min-h-9 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            UI_MOTION.control,
+            mode === option.value ? UI_MOTION.tabActive : UI_MOTION.tabIdle,
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (mode === "year") {
+    return (
+      <PayrollYearCalculator
+        modeToggle={modeToggle}
+        year={Number(year)}
+        years={[...new Set(months.map((option) => Number(option.value.slice(0, 4))))]}
+        onYearChange={(next) => changeMonth(`${next}-${month.slice(5)}`)}
+        changingYear={changingMonth}
+        rates={yearRates}
+        form={yearForm}
+        onFormChange={setYearForm}
+      />
+    );
+  }
+
   return (
     <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <section aria-label="Calculation inputs" className="space-y-6">
-        <div
-          role="group"
-          aria-label="Calculation type"
-          className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border p-1"
-        >
-          {MODES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={mode === option.value}
-              onClick={() => setMode(option.value)}
-              className={cn(
-                "min-h-9 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                UI_MOTION.control,
-                mode === option.value ? UI_MOTION.tabActive : UI_MOTION.tabIdle,
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        {modeToggle}
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
@@ -459,12 +444,7 @@ export function PayrollCalculator({
               id={`${id}-month`}
               className="mt-1.5 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               value={month}
-              onChange={(event) => {
-                const next = event.target.value;
-                startMonthChange(() =>
-                  router.replace(`/payroll/calculator?month=${next}`, { scroll: false }),
-                );
-              }}
+              onChange={(event) => changeMonth(event.target.value)}
             >
               {months.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -691,7 +671,7 @@ export function PayrollCalculator({
                   ) : null}
                   <li>A full year on the same monthly pay, with no other employer.</li>
                   <li>The employee qualifies for the personal allowance when a TD1 is on file.</li>
-                  <li>Not covered: mid-year starts, part months, bonuses and back pay.</li>
+                  <li>For mid-year starts, part months, bonuses and pay changes, use Full year.</li>
                   {deferred.mode === "employer" ? (
                     <li>{`Full-year employer NIS uses ${result.weeksInYear} weeks at this month's rate.`}</li>
                   ) : null}
