@@ -15,6 +15,8 @@ type DashboardSpotlightProps = {
   intro: ReactNode;
   /** Organisation photograph, faint behind the greeting. */
   backdrop?: { imageVersion: number; focus: BackdropFocus } | null;
+  /** Button in the band's top corner. */
+  action?: ReactNode;
 };
 
 /**
@@ -22,7 +24,7 @@ type DashboardSpotlightProps = {
  * numbers under it. Each number lives on its tile; the band does not
  * repeat them.
  */
-export function DashboardSpotlight({ metrics, intro, backdrop }: DashboardSpotlightProps) {
+export function DashboardSpotlight({ metrics, intro, backdrop, action }: DashboardSpotlightProps) {
   return (
     <>
       <section className="nx-spot-band" aria-label="Today" data-photo={backdrop ? "" : undefined}>
@@ -38,6 +40,7 @@ export function DashboardSpotlight({ metrics, intro, backdrop }: DashboardSpotli
         ) : null}
         <div className="nx-spot-band-inner">
           <div className="nx-spot-intro">{intro}</div>
+          {action}
         </div>
       </section>
 

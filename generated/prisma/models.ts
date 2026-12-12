@@ -11,6 +11,7 @@
 export type * from './models/Organization'
 export type * from './models/OrganizationHoliday'
 export type * from './models/User'
+export type * from './models/UserHomeLayout'
 export type * from './models/UserSession'
 export type * from './models/UserMfaFactor'
 export type * from './models/UserMfaRecoveryCode'

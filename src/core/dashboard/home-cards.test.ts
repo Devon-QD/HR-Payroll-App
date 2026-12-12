@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  applyHomeCardChange,
+  arrangeHomeCards,
+  cleanHiddenCards,
+  HOME_CARDS,
+  type HomeCardId,
+} from "@/src/core/dashboard/home-cards";
+
+describe("home cards", () => {
+  it("ignores unknown, repeated and inherited names in a saved choice", () => {
+    expect(cleanHiddenCards(["help", "help", "gone-card", "toString", 3, null])).toEqual(["help"]);
+  });
+
+  it("hides, shows and resets", () => {
+    const hidden = applyHomeCardChange([], { card: "help", shown: false });
+    expect(hidden).toEqual(["help"]);
+    expect(applyHomeCardChange(hidden, { card: "help", shown: false })).toEqual(["help"]);
+    expect(applyHomeCardChange(hidden, { card: "help", shown: true })).toEqual([]);
+    expect(applyHomeCardChange(["help", "for-you"], "show-all")).toEqual([]);
+  });
+
+  it("keeps Needs you and Coming up together, and moves Coming up down on its own", () => {
+    expect(arrangeHomeCards(["help", "coming-up", "needs-you"])).toEqual({
+      lead: ["needs-you", "coming-up"],
+      more: ["help"],
+    });
+    expect(arrangeHomeCards(["help", "coming-up"])).toEqual({ lead: [], more: ["coming-up", "help"] });
+  });
+
+  it("places every visible card exactly once", () => {
+    const placed = (Object.keys(HOME_CARDS) as HomeCardId[]).filter(
+      (id) => HOME_CARDS[id].group === "cards" && id !== "quick-actions",
+    );
+    for (let mask = 0; mask < 2 ** placed.length; mask += 1) {
+      const visible = placed.filter((_, index) => mask & (1 << index));
+      const { lead, more } = arrangeHomeCards(visible);
+      expect([...lead, ...more].sort()).toEqual([...visible].sort());
+    }
+  });
+});

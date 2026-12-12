@@ -950,9 +950,24 @@ model User {
   employmentRegisterViews EmploymentRegisterUserView[]
   probationDecisionsMade   EmploymentProbationDecision[] @relation("ProbationDecidedBy")
   probationDecisionsVoided EmploymentProbationDecision[] @relation("ProbationVoidedBy")
+  homeLayout              UserHomeLayout?
 
   @@index([organizationId, status])
   @@map("users")
+  @@schema("core")
+}
+
+/// Which Home cards a person has put away. Only the hidden ones are kept, so
+/// a card added later shows until someone hides it. Access is never decided here.
+model UserHomeLayout {
+  userId      String   @id
+  hiddenCards String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_home_layouts")
   @@schema("core")
 }
 

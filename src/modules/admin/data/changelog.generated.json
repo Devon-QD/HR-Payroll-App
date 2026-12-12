@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.100.0",
+    "title": "Choose the cards on your Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "You can choose which cards you see. Select **Customise** at the top of Home and turn each card or number on or off. Changes save straight away.",
+                "children": []
+              },
+              {
+                "text": "The cards you keep resize to fill the page, so Home stays balanced on a computer, tablet or phone.",
+                "children": []
+              },
+              {
+                "text": "**Show all** brings everything back.",
+                "children": []
+              },
+              {
+                "text": "Your choices are your own. They don't change anyone else's Home, and they follow you to any computer you sign in on.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.99.3",
     "title": "Payroll rates for 2025 to 2027",
     "sections": [

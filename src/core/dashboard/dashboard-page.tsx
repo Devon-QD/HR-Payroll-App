@@ -15,7 +15,8 @@ import { getHomeSignals } from "@/src/core/dashboard/get-home-signals";
 import { getNeedsYouActions } from "@/src/core/dashboard/get-needs-you-actions";
 import { getDashboardSummary } from "@/src/core/dashboard/get-dashboard-summary";
 import { getDashboardSpotlight } from "@/src/core/dashboard/get-dashboard-spotlight";
-import { DashboardSpotlight } from "@/src/core/dashboard/dashboard-spotlight";
+import { getHiddenHomeCards } from "@/src/core/dashboard/get-hidden-home-cards";
+import { HomeBoard } from "@/src/core/dashboard/home-board";
 import { ComingUpCard } from "@/src/core/dashboard/coming-up-card";
 import { localDateLabel, localGreeting } from "@/src/core/dashboard/greeting";
 import { quietMorningLine } from "@/src/core/dashboard/spotlight-model";
@@ -81,11 +82,15 @@ export async function DashboardPage() {
 
   const spotlight = await getDashboardSpotlight(dashboard, summary);
   const organizationId = await getSessionOrganizationId();
-  const [actions, comingUp, backdropSetting, rotation] = await Promise.all([
+  // Awaited here, not rendered in place, so the layout knows which have something to show.
+  const [actions, comingUp, backdropSetting, rotation, hiddenCards, announcements, help] = await Promise.all([
     attachPersonPhotos(needsYou.actions, capabilities),
     attachPersonPhotos(spotlight.comingUp, capabilities),
     organizationId ? loadLoginBackdropSetting(organizationId) : Promise.resolve(null),
     getAlertRotation(),
+    getHiddenHomeCards(dashboard.userId),
+    AnnouncementsDashboardPanel(),
+    ContactHelpCard(),
   ]);
   const quietLine =
     needsYou.attentionTotal === 0 ? quietMorningLine(spotlight.comingUp, todayIsoDate()) : null;
@@ -187,83 +192,86 @@ export async function DashboardPage() {
     </header>
   );
 
+  const quickActionsStrip = (
+    <section aria-labelledby="quick-actions">
+      <h2 id="quick-actions" className="text-base font-semibold text-heading">
+        Quick actions
+      </h2>
+      <ul className="nx-home-actions mt-3">
+        {quickActions.map((action) => {
+          const Icon = action.icon;
+          return (
+            <li key={action.href}>
+              <Link href={action.href} className="bg-card shadow-card">
+                <span className="nx-icon-badge size-8 shrink-0" data-tone="default">
+                  <Icon className="size-4" aria-hidden />
+                </span>
+                {action.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+
+  const forYou = signals?.forYou ?? [];
+  const forYouCard = forYou.length > 0 ? (
+    <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="for-you">
+      <h2 id="for-you" className="text-base font-semibold text-heading">
+        For you
+      </h2>
+      <ul className="mt-2 flex flex-col">
+        {forYou.map((item) => (
+          <li key={item.id}>
+            <Link
+              href={item.href}
+              className="flex flex-col rounded-lg px-2 py-2 transition-colors duration-hover hover:bg-tint"
+            >
+              <span className="text-sm font-medium text-heading">{item.title}</span>
+              <span className="text-xs text-muted-foreground">{item.detail}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : null;
+
   return (
     <PageShell
       size="lg"
       template="dashboard"
       className="max-w-none gap-0 p-0 sm:gap-0 md:p-0 lg:px-0 lg:pt-0 lg:pb-0 min-[1920px]:max-w-none"
     >
-      <DashboardSpotlight metrics={spotlight.metrics} intro={intro} backdrop={backdrop} />
-
-      <div
-        className={cn(
-          "flex w-full max-w-[96rem] flex-col gap-5 px-4 pb-10 md:px-6 lg:px-8 min-[1920px]:max-w-none",
-          spotlight.metrics.length > 0 ? "pt-5" : "-mt-16",
-        )}
-      >
-      <div className="nx-home-lead">
-        <NeedsYouFocus
-          actions={actions}
-          rotation={rotation}
-          userId={dashboard.userId}
-          today={todayIsoDate()}
-          canSeeOps={canSeeOps}
-          allHref={notificationInboxFilterHref({ kind: "needs-you" })}
-        />
-        <ComingUpCard
-          items={comingUp}
-          calendarHref={canOpenCalendar ? "/people/leave/calendar" : undefined}
-        />
-      </div>
-
-      {quickActions.length > 0 ? (
-        <section aria-labelledby="quick-actions">
-          <h2 id="quick-actions" className="text-base font-semibold text-heading">
-            Quick actions
-          </h2>
-          <ul className="nx-home-actions mt-3">
-            {quickActions.map((action) => {
-              const Icon = action.icon;
-              return (
-                <li key={action.href}>
-                  <Link href={action.href} className="bg-card shadow-card">
-                    <span className="nx-icon-badge size-8 shrink-0" data-tone="default">
-                      <Icon className="size-4" aria-hidden />
-                    </span>
-                    {action.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null}
-
-      <div className="nx-home-more">
-        {signals && signals.forYou.length > 0 ? (
-          <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="for-you">
-            <h2 id="for-you" className="text-base font-semibold text-heading">
-              For you
-            </h2>
-            <ul className="mt-2 flex flex-col">
-              {signals.forYou.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={item.href}
-                    className="flex flex-col rounded-lg px-2 py-2 transition-colors duration-hover hover:bg-tint"
-                  >
-                    <span className="text-sm font-medium text-heading">{item.title}</span>
-                    <span className="text-xs text-muted-foreground">{item.detail}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        <AnnouncementsDashboardPanel />
-        <ContactHelpCard />
-      </div>
-      </div>
+      <HomeBoard
+        intro={intro}
+        backdrop={backdrop}
+        metrics={spotlight.metrics}
+        hiddenCards={hiddenCards}
+        cards={{
+          "needs-you": (
+            <NeedsYouFocus
+              actions={actions}
+              rotation={rotation}
+              userId={dashboard.userId}
+              today={todayIsoDate()}
+              canSeeOps={canSeeOps}
+              allHref={notificationInboxFilterHref({ kind: "needs-you" })}
+            />
+          ),
+          "coming-up": comingUp.length > 0 ? (
+            <ComingUpCard
+              items={comingUp}
+              calendarHref={canOpenCalendar ? "/people/leave/calendar" : undefined}
+            />
+          ) : null,
+          ...(quickActions.length > 0 ? { "quick-actions": quickActionsStrip } : {}),
+          ...(capabilities?.employeeId || forYou.length > 0 ? { "for-you": forYouCard } : {}),
+          announcements,
+          // Board members have no help desk.
+          ...(help ? { help } : {}),
+        }}
+      />
     </PageShell>
   );
 }

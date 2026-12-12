@@ -3,6 +3,19 @@
  * The lead row keeps one height however many items are waiting.
  */
 
+/* Home is laid out by its own width: the side menu can take some of it. */
+.nx-home-board {
+  container: home / inline-size;
+}
+
+/* A slot stretches its one card to the height of the row. */
+.nx-home-slot {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
 .nx-home-lead {
   display: grid;
   gap: 1rem;
@@ -23,16 +36,54 @@
   }
 }
 
+/* One to four cards: full rows whatever the count, level at the bottom. */
 .nx-home-more {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
-@media (min-width: 1024px) {
+.nx-home-more > [data-home-card="coming-up"] {
+  max-height: 20.5rem;
+}
+
+@container home (min-width: 44rem) {
+  /* Its long list scrolls at the row's height instead of setting it. */
+  .nx-home-more > [data-home-card="coming-up"] {
+    position: relative;
+    min-height: 20.5rem;
+    max-height: none;
+  }
+
+  .nx-home-more > [data-home-card="coming-up"] > * {
+    position: absolute;
+    inset: 0;
+  }
+
+  .nx-home-more > [data-home-card="coming-up"] > * > :last-child {
+    max-height: none;
+  }
+
+  .nx-home-more:not([data-count="1"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nx-home-more[data-count="3"] > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container home (min-width: 64rem) {
   .nx-home-more {
     gap: 1.25rem;
+  }
+
+  .nx-home-more[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .nx-home-more[data-count="3"] > :first-child {
+    grid-column: auto;
   }
 }
 

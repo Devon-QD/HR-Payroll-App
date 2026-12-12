@@ -107,6 +107,29 @@
   }
 }
 
+/* In the band's corner; the greeting wraps before it reaches the button. */
+.nx-spot-band-inner:has(> .nx-home-customize) h1 {
+  padding-right: 7.5rem;
+}
+
+.nx-home-customize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--card);
+  color: var(--primary);
+}
+
+.nx-home-customize:hover {
+  background: var(--tint);
+  color: var(--primary);
+}
+
+.nx-home-customize:focus-visible {
+  outline: 2px solid var(--primary-foreground);
+  outline-offset: 2px;
+}
+
 .nx-spot-intro {
   flex: 1 1 24rem;
   min-width: 0;
@@ -292,7 +315,10 @@
   height: 0.875rem;
 }
 
-/* Tiles: overlap the band. */
+/*
+ * Tiles: overlap the band. Each person picks which ones they see, so the
+ * columns follow the count and the board's width: every row is full.
+ */
 .nx-spot-tiles {
   position: relative;
   display: grid;
@@ -302,6 +328,10 @@
   max-width: 94rem;
 }
 
+.nx-spot-tiles > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 @media (min-width: 768px) {
   .nx-spot-tiles {
     margin-inline: 1.5rem;
@@ -309,17 +339,57 @@
   }
 }
 
-@media (min-width: 900px) {
-  .nx-spot-tiles {
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: 1rem;
-  }
-}
-
 @media (min-width: 1024px) {
   .nx-spot-tiles {
     margin-inline: 2rem;
     max-width: 92rem;
+  }
+}
+
+@container home (min-width: 44rem) {
+  .nx-spot-tiles {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .nx-spot-tiles > *,
+  .nx-spot-tiles > :last-child:nth-child(odd) {
+    grid-column: span 4;
+  }
+
+  /* One number on its own: a slim line, not a wide empty box. */
+  .nx-spot-tiles[data-count="1"] > :last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.875rem;
+  }
+
+  .nx-spot-tiles[data-count="1"] .nx-spot-tile-hint {
+    margin-left: auto;
+  }
+
+  .nx-spot-tiles[data-count="2"] > *,
+  .nx-spot-tiles[data-count="5"] > :nth-last-child(-n + 2) {
+    grid-column: span 6;
+  }
+
+  .nx-spot-tiles[data-count="4"] > * {
+    grid-column: span 3;
+  }
+}
+
+@container home (min-width: 64rem) {
+  .nx-spot-tiles[data-count="5"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .nx-spot-tiles[data-count="6"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .nx-spot-tiles:is([data-count="5"], [data-count="6"]) > :nth-child(n) {
+    grid-column: auto;
   }
 }
 
