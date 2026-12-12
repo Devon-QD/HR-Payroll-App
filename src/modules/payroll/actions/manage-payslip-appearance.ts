@@ -13,6 +13,8 @@ import {
 } from "@/src/modules/payroll/data/get-payslip-appearance";
 import {
   PAYSLIP_APPEARANCE_SETTING_CODE,
+  PAYSLIP_LINE_DETAIL_KEYS,
+  parsePayslipLineDetails,
   type PayslipAppearanceSettings,
 } from "@/src/modules/payroll/lib/payslip-appearance";
 import {
@@ -266,6 +268,14 @@ export async function updatePayslipDisplayPreferences(
       ...existing,
       displayAnnualTd1Deductions:
         formData.get("displayAnnualTd1Deductions") === "on",
+      lineDetails: parsePayslipLineDetails(
+        Object.fromEntries(
+          PAYSLIP_LINE_DETAIL_KEYS.map((key) => [
+            key,
+            formData.get(`lineDetails.${key}`) === "on",
+          ]),
+        ),
+      ),
       showSoftwareAttribution: formData.get("showSoftwareAttribution") === "on",
       printFormat:
         formData.get("printFormat") === "compact" ? "compact" : "standard",

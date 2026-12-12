@@ -64,6 +64,7 @@ import {
   bankFixedAmountTotal,
   type PayrollReadinessResult,
 } from "@/src/modules/payroll/lib/payroll-readiness";
+import type { PayslipLineDetailVisibility } from "@/src/modules/payroll/lib/payslip-appearance";
 import { applyPostNetBankAllocations } from "@/src/modules/payroll/lib/post-net-bank-allocations";
 import {
   addCents,
@@ -601,6 +602,47 @@ export function isPayslipStatutoryDeductionLabel(label: string): boolean {
     normalized === "paye (income tax)" ||
     normalized === "health surcharge"
   );
+}
+
+/** Which appearance switch covers a deduction. Matched on the stored label. */
+function payslipLineDetailKey(
+  label: string,
+): keyof PayslipLineDetailVisibility | null {
+  const normalized = label.trim().toLowerCase();
+  if (isPayslipPayeLabel(label)) {
+    // PAYE has its own annual TD1 switch.
+    return null;
+  }
+  if (normalized === "nis (employee)") {
+    return "nis";
+  }
+  if (normalized === "health surcharge") {
+    return "healthSurcharge";
+  }
+  if (/^manual payment\s+[—–-]/.test(normalized)) {
+    return "outsideAch";
+  }
+  if (/^bank transfer\s+[—–-]/.test(normalized)) {
+    return "bankTransferAccount";
+  }
+  return "otherDeductions";
+}
+
+/**
+ * Drops the small print the organisation switched off. Takes stored lines,
+ * before display rename. Labels, amounts, and order are unchanged.
+ */
+export function hidePayslipLineDetails(
+  lines: PayslipLineItem[],
+  visibility: PayslipLineDetailVisibility | undefined,
+): PayslipLineItem[] {
+  if (!visibility) {
+    return lines;
+  }
+  return lines.map((line) => {
+    const key = payslipLineDetailKey(line.label);
+    return key && !visibility[key] ? { ...line, detail: undefined } : line;
+  });
 }
 
 export type PayslipDeductionDisplayGroups = {

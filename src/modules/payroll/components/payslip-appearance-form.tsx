@@ -18,8 +18,52 @@ import {
 import {
   DEFAULT_PAYSLIP_WATERMARK_SRC,
   type PayslipAppearanceSettings,
+  type PayslipLineDetailVisibility,
 } from "@/src/modules/payroll/lib/payslip-appearance";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+
+const lineDetailOptions: Array<{
+  key: keyof PayslipLineDetailVisibility;
+  label: string;
+  description: string;
+}> = [
+  {
+    key: "nis",
+    label: "Display NIS details beneath NIS",
+    description:
+      "Shows the NIS class, weekly rate, and number of weeks used for the deduction.",
+  },
+  {
+    key: "healthSurcharge",
+    label: "Display the weekly rate beneath Health Surcharge",
+    description:
+      "Shows the weekly rate and number of weeks used for the deduction.",
+  },
+  {
+    key: "bankTransferAccount",
+    label: "Display the account ending beneath bank transfers",
+    description:
+      "Shows the last four digits, such as ••••9431, under amounts sent to another bank account.",
+  },
+  {
+    key: "outsideAch",
+    label: "Display “Paid outside ACH” beneath manual payments",
+    description:
+      "Shows the note under payees that are paid by hand, such as a credit union.",
+  },
+  {
+    key: "otherDeductions",
+    label: "Display notes beneath other deductions",
+    description:
+      "Shows any note saved with the remaining deductions, such as a loan balance.",
+  },
+  {
+    key: "netPayAccount",
+    label: "Display the account ending beneath the net pay bank",
+    description:
+      "Shows the last four digits, such as ....9431, under Payment destination.",
+  },
+];
 
 const idle: PayslipAppearanceFormState = { status: "idle", message: "" };
 
@@ -223,6 +267,30 @@ export function PayslipAppearanceForm({
                   </span>
                 </span>
               </label>
+              {lineDetailOptions.map((option) => (
+                <label
+                  key={option.key}
+                  className="flex items-start gap-2 text-sm"
+                >
+                  <input
+                    type="checkbox"
+                    name={`lineDetails.${option.key}`}
+                    defaultChecked={settings.lineDetails[option.key]}
+                    disabled={pending}
+                    className="mt-1"
+                  />
+                  <span>
+                    <span className="font-medium">{option.label}</span>
+                    <span className="mt-0.5 block text-muted-foreground">
+                      {option.description}
+                    </span>
+                  </span>
+                </label>
+              ))}
+              <p className="text-sm text-muted-foreground">
+                These switches only hide the small print. The lines, amounts,
+                and net pay stay the same, on past payslips too.
+              </p>
               <label className="flex items-start gap-2 text-sm">
                 <input
                   type="checkbox"
