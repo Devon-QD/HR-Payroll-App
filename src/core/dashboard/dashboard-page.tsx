@@ -15,19 +15,24 @@ import {
   DASHBOARD_DISMISS_COOKIE,
   parseDashboardDismissals,
 } from "@/src/core/dashboard/dashboard-dismissals";
+import { attachPersonPhotos } from "@/src/core/dashboard/attach-person-photos";
 import { getHomeSignals } from "@/src/core/dashboard/get-home-signals";
 import { getNeedsYouActions } from "@/src/core/dashboard/get-needs-you-actions";
 import { getDashboardSummary } from "@/src/core/dashboard/get-dashboard-summary";
 import { getDashboardSpotlight } from "@/src/core/dashboard/get-dashboard-spotlight";
 import { DashboardSpotlight } from "@/src/core/dashboard/dashboard-spotlight";
 import { ComingUpCard } from "@/src/core/dashboard/coming-up-card";
+import { quietMorningLine } from "@/src/core/dashboard/spotlight-model";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { AnnouncementsDashboardPanel } from "@/src/modules/communication/announcements/components/announcements-dashboard-panel";
 import { ContactHelpCard } from "@/src/modules/communication/helpdesk/components/contact-help-card";
 import { NeedsYouStream } from "@/src/core/dashboard/needs-you-stream";
 import { UI_MOTION } from "@/src/config/ui-typography";
+import { todayIsoDate } from "@/src/lib/today";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
+import { loadLoginBackdropSetting } from "@/src/modules/appearance/data/get-login-backdrop";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getUnreadNotificationCount } from "@/src/modules/notifications/data/get-user-notifications";
 import {
   NOTIFICATION_INBOX_PATH,
@@ -105,6 +110,17 @@ export async function DashboardPage() {
   });
 
   const spotlight = await getDashboardSpotlight(dashboard, summary);
+  const organizationId = await getSessionOrganizationId();
+  const [actions, comingUp, backdropSetting] = await Promise.all([
+    attachPersonPhotos(needsYou.actions, capabilities),
+    attachPersonPhotos(spotlight.comingUp, capabilities),
+    organizationId ? loadLoginBackdropSetting(organizationId) : Promise.resolve(null),
+  ]);
+  const quietLine =
+    needsYou.attentionTotal === 0 ? quietMorningLine(spotlight.comingUp, todayIsoDate()) : null;
+  const backdrop = backdropSetting?.image
+    ? { imageVersion: backdropSetting.version, focus: backdropSetting.focus }
+    : null;
 
   const quickActions = [
     capabilities?.can("people.manage")
@@ -146,6 +162,11 @@ export async function DashboardPage() {
                   ? "1 thing needs you"
                   : `${needsYou.attentionTotal} things need you`}
               </span>
+            </>
+          ) : quietLine ? (
+            <>
+              {" · "}
+              <span className="font-semibold text-primary-foreground">{quietLine}</span>
             </>
           ) : null}
         </p>
@@ -191,7 +212,7 @@ export async function DashboardPage() {
       template="dashboard"
       className="max-w-none gap-0 p-0 sm:gap-0 md:p-0 lg:px-0 lg:pt-0 lg:pb-0 min-[1920px]:max-w-none"
     >
-      <DashboardSpotlight metrics={spotlight.metrics} intro={intro} />
+      <DashboardSpotlight metrics={spotlight.metrics} intro={intro} backdrop={backdrop} />
 
       <div
         className={cn(
@@ -205,7 +226,7 @@ export async function DashboardPage() {
           className="min-w-0 rounded-xl border bg-card p-4 shadow-card sm:p-6 lg:col-span-2"
         >
           <NeedsYouStream
-            actions={needsYou.actions}
+            actions={actions}
             userId={dashboard.userId}
             initialDismissedIds={initialDismissedIds}
             canSeeOps={canSeeOps}
@@ -216,7 +237,7 @@ export async function DashboardPage() {
         </section>
 
         <aside className="nx-dashboard-aside flex min-w-0 flex-col gap-4 lg:gap-5">
-          <ComingUpCard items={spotlight.comingUp} />
+          <ComingUpCard items={comingUp} />
           {signals && signals.forYou.length > 0 ? (
             <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="for-you">
               <h2 id="for-you" className="text-base font-semibold text-heading">

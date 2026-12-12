@@ -12,6 +12,7 @@ import {
   writeDashboardDismissals,
 } from "@/src/core/dashboard/dashboard-dismissals";
 import type { NeedsYouAction } from "@/src/core/dashboard/get-needs-you-actions";
+import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
 import { UI_MOTION, UI_TYPOGRAPHY } from "@/src/config/ui-typography";
 
 import "./dashboard-spotlight.css";
@@ -195,6 +196,9 @@ export function NeedsYouStream({
             >
               {showingCleared ? (
                 <div className="nx-dashboard-stream-link nx-dashboard-stream-link--cleared">
+                  {action.personName ? (
+                    <PersonAvatar name={action.personName} photoUrl={action.photoUrl} />
+                  ) : null}
                   <StreamBody action={action} muted />
                   <div className="flex shrink-0 items-center gap-1.5">
                     <Badge variant="secondary">cleared</Badge>
@@ -221,6 +225,9 @@ export function NeedsYouStream({
                   >
                     {action.dueInDays !== undefined ? (
                       <DaysBadge days={action.dueInDays} urgency={action.urgency} />
+                    ) : null}
+                    {action.personName ? (
+                      <PersonAvatar name={action.personName} photoUrl={action.photoUrl} />
                     ) : null}
                     <StreamBody action={action} />
                     {action.actionLabel ? (

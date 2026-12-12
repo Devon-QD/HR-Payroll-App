@@ -7,9 +7,30 @@
 .nx-spot-band {
   --spot-ink: var(--primary-foreground);
   --spot-soft: color-mix(in srgb, var(--primary-foreground) 84%, transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background: var(--primary);
   color: var(--spot-ink);
   padding: 1.5rem 1rem 2.75rem;
+}
+
+.nx-spot-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0.55;
+}
+
+.nx-spot-band[data-photo]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: color-mix(in srgb, var(--primary) 68%, transparent);
+  pointer-events: none;
 }
 
 @media (min-width: 768px) {
@@ -24,7 +45,30 @@
   }
 }
 
+.nx-person-avatar {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--primary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.nx-person-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .nx-spot-band-inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;

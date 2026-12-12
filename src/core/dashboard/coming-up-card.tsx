@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarClock } from "lucide-react";
 
+import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
 import type { ComingUpItem } from "@/src/core/dashboard/spotlight-model";
 
 /**
@@ -45,6 +46,9 @@ function ComingUpList({ items }: { items: ComingUpItem[] }) {
               <span className="text-[0.625rem] font-semibold tracking-wide uppercase">{month}</span>
               <span className="text-base leading-tight font-semibold tabular-nums">{day}</span>
             </span>
+            {item.personName ? (
+              <PersonAvatar name={item.personName} photoUrl={item.photoUrl} />
+            ) : null}
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium text-heading">{item.title}</span>
               <span className="block truncate text-xs text-muted-foreground">{item.detail}</span>

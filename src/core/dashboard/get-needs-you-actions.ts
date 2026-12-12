@@ -23,6 +23,10 @@ export type NeedsYouAction = {
   dueInDays?: number;
   /** Short verb shown on the row ("Review", "Decide"). */
   actionLabel?: string;
+  /** Set when the row is about one person, so the list can show their photo. */
+  employeeId?: string;
+  personName?: string;
+  photoUrl?: string | null;
 };
 
 /** Whole UTC days from today to an ISO date (yyyy-mm-dd…). */
@@ -76,6 +80,8 @@ export async function getNeedsYouActions(
       category: "leave",
       dueInDays: daysFromToday(request.startDate, todayIsoDate()),
       actionLabel: "Review",
+      employeeId: request.employeeId,
+      personName: request.employeeName,
     });
   }
 
@@ -92,6 +98,8 @@ export async function getNeedsYouActions(
       category: "contracts",
       dueInDays: contract.daysUntilExpiry,
       actionLabel: "Review",
+      employeeId: contract.employeeId,
+      personName: contract.employeeName,
     });
   }
 
@@ -108,6 +116,8 @@ export async function getNeedsYouActions(
       category: "probation",
       dueInDays: probation.daysUntilEnd,
       actionLabel: "Decide",
+      employeeId: probation.employeeId,
+      personName: probation.employeeName,
     });
   }
 
@@ -186,6 +196,8 @@ export async function getNeedsYouActions(
       category: "lifecycle",
       ...(due ? { dueInDays: daysFromToday(due, today) } : {}),
       actionLabel: "Open",
+      employeeId: task.employeeId,
+      personName: task.employeeName,
     });
   }
   if ((dashboard.unassignedLifecycleTaskCount ?? 0) > 0) {

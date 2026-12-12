@@ -46,6 +46,10 @@ export type ComingUpItem = {
   title: string;
   detail: string;
   href: string | null;
+  /** Set when the row is about one person. */
+  employeeId?: string;
+  personName?: string;
+  photoUrl?: string | null;
 };
 
 const DAY_MS = 86_400_000;
@@ -189,7 +193,7 @@ export function buildComingUp(input: {
   starters: { id: string; name: string; date: string }[];
   leavers?: { id: string; name: string; date: string }[];
   /** Approved leave overlapping the window. `date` is the start, or today if they are already away. */
-  away?: { id: string; name: string; date: string; detail: string; href: string }[];
+  away?: { id: string; employeeId: string; name: string; date: string; detail: string; href: string }[];
   birthdays?: { id: string; name: string; date: string }[];
   anniversaries?: { id: string; name: string; date: string; years: number }[];
   tasks: { id: string; label: string; employeeId: string; employeeName: string; dueAt: string | null; kind: "onboarding" | "offboarding" }[];
@@ -229,6 +233,8 @@ export function buildComingUp(input: {
       title: `${starter.name} starts`,
       detail: "First day",
       href: `/people/employees/${starter.id}`,
+      employeeId: starter.id,
+      personName: starter.name,
     });
   }
   for (const leaver of input.leavers ?? []) {
@@ -240,6 +246,8 @@ export function buildComingUp(input: {
       title: `${leaver.name}'s last day`,
       detail: "Leaving",
       href: `/people/employees/${leaver.id}`,
+      employeeId: leaver.id,
+      personName: leaver.name,
     });
   }
   for (const person of input.away ?? []) {
@@ -251,6 +259,8 @@ export function buildComingUp(input: {
       title: `${person.name} is away`,
       detail: person.detail,
       href: person.href,
+      employeeId: person.employeeId,
+      personName: person.name,
     });
   }
   for (const person of input.birthdays ?? []) {
@@ -262,6 +272,8 @@ export function buildComingUp(input: {
       title: `${person.name}'s birthday`,
       detail: "Birthday",
       href: `/people/employees/${person.id}`,
+      employeeId: person.id,
+      personName: person.name,
     });
   }
   for (const person of input.anniversaries ?? []) {
@@ -273,6 +285,8 @@ export function buildComingUp(input: {
       title: `${person.name}'s work anniversary`,
       detail: person.years === 1 ? "1 year" : `${person.years} years`,
       href: `/people/employees/${person.id}`,
+      employeeId: person.id,
+      personName: person.name,
     });
   }
   for (const task of input.tasks) {
@@ -301,4 +315,23 @@ export function buildComingUp(input: {
   return items
     .sort((a, b) => (a.date === b.date ? a.title.localeCompare(b.title) : a.date < b.date ? -1 : 1))
     .slice(0, input.limit ?? 12);
+}
+
+/** The next holiday or starter, for a morning when nothing needs a decision. */
+export function quietMorningLine(items: ComingUpItem[], today: string): string | null {
+  const next = items
+    .filter((item) => item.kind === "holiday" || item.kind === "starter")
+    .sort((a, b) => (a.date === b.date ? a.title.localeCompare(b.title) : a.date < b.date ? -1 : 1))[0];
+  if (!next) return null;
+  const days = Math.round(
+    (Date.parse(`${next.date}T00:00:00Z`) - Date.parse(`${today.slice(0, 10)}T00:00:00Z`)) / 86_400_000,
+  );
+  if (next.kind === "holiday") {
+    if (days <= 0) return `${next.title} is today`;
+    if (days === 1) return `${next.title} is tomorrow`;
+    return `${next.title} in ${days} days`;
+  }
+  if (days <= 0) return `${next.title} today`;
+  if (days === 1) return `${next.title} tomorrow`;
+  return `${next.title} in ${days} days`;
 }

@@ -38,6 +38,7 @@ export type OperationalHomeDashboard = {
   pendingLeaveForMe: {
     id: string;
     requestNumber: string | null;
+    employeeId: string;
     employeeName: string;
     leaveTypeName: string;
     startDate: string;
@@ -101,6 +102,7 @@ export type OperationalHomeDashboard = {
 type PendingLeaveRow = {
   id: string;
   requestNumber: string | null;
+  employeeId: string;
   startDate: Date;
   endDate: Date;
   leaveType: { name: string };
@@ -307,6 +309,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
           select: {
             id: true,
             requestNumber: true,
+            employeeId: true,
             startDate: true,
             endDate: true,
             leaveType: { select: { name: true } },
@@ -506,6 +509,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     pendingLeaveForMe: pendingLeaveForMe.map((request) => ({
       id: request.id,
       requestNumber: request.requestNumber,
+      employeeId: request.employeeId,
       employeeName: `${request.employee.firstName} ${request.employee.lastName}`,
       leaveTypeName: request.leaveType.name,
       startDate: request.startDate.toISOString().slice(0, 10),

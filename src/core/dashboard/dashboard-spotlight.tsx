@@ -1,6 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import {
+  backdropPosition,
+  type BackdropFocus,
+} from "@/src/modules/appearance/lib/login-backdrop";
 import type { SpotlightMetric } from "@/src/core/dashboard/spotlight-model";
 
 import "./dashboard-spotlight.css";
@@ -9,6 +13,8 @@ type DashboardSpotlightProps = {
   metrics: SpotlightMetric[];
   /** Greeting and attention chips. */
   intro: ReactNode;
+  /** Organisation photograph, faint behind the greeting. */
+  backdrop?: { imageVersion: number; focus: BackdropFocus } | null;
 };
 
 /**
@@ -16,10 +22,20 @@ type DashboardSpotlightProps = {
  * numbers under it. Each number lives on its tile; the band does not
  * repeat them.
  */
-export function DashboardSpotlight({ metrics, intro }: DashboardSpotlightProps) {
+export function DashboardSpotlight({ metrics, intro, backdrop }: DashboardSpotlightProps) {
   return (
     <>
-      <section className="nx-spot-band" aria-label="Today">
+      <section className="nx-spot-band" aria-label="Today" data-photo={backdrop ? "" : undefined}>
+        {backdrop ? (
+          <div
+            className="nx-spot-photo"
+            aria-hidden
+            style={{
+              backgroundImage: `url(/login-backdrop?v=${backdrop.imageVersion})`,
+              backgroundPosition: backdropPosition(backdrop.focus),
+            }}
+          />
+        ) : null}
         <div className="nx-spot-band-inner">
           <div className="nx-spot-intro">{intro}</div>
         </div>

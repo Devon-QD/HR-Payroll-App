@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.94.22",
+    "title": "Home, people and place",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Rows about a person show their photograph, or their initials when they have none.",
+                "children": []
+              },
+              {
+                "text": "The greeting band uses the organisation's sign-in photograph, kept faint so the words stay clear.",
+                "children": []
+              },
+              {
+                "text": "When nothing needs a decision, the greeting names the next public holiday or the next person starting.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": true
+  },
+  {
     "version": "v0.94.21",
     "title": "Home, only what needs you",
     "sections": [

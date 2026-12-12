@@ -8,6 +8,7 @@ import {
   headcountAt,
   mondayOf,
   monthEndsBack,
+  quietMorningLine,
 } from "@/src/core/dashboard/spotlight-model";
 
 describe("spotlight dates", () => {
@@ -118,5 +119,24 @@ describe("coming up", () => {
       birthdays: [{ id: "e3", name: "E F", date: "2026-12-18" }],
     });
     expect(items.map((item) => item.title)).toEqual(["E F's birthday", "C D's last day"]);
+  });
+});
+
+describe("quiet morning", () => {
+  it("names the sooner of the next holiday and the next starter", () => {
+    const items = buildComingUp({
+      today: "2026-12-10",
+      end: "2027-01-09",
+      holidays: [{ id: "h1", name: "Christmas Day", date: "2020-12-25", isRecurring: true }],
+      contracts: [],
+      starters: [{ id: "e1", name: "Jordan Ali", date: "2026-12-14" }],
+      tasks: [],
+      payPeriod: null,
+    });
+    expect(quietMorningLine(items, "2026-12-10")).toBe("Jordan Ali starts in 4 days");
+  });
+
+  it("is empty when neither is in the list", () => {
+    expect(quietMorningLine([], "2026-12-10")).toBeNull();
   });
 });
