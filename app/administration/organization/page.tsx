@@ -17,7 +17,7 @@ import { getOrganizationReportingLinesPreview } from "@/src/modules/admin/data/g
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
-  title: "Organization",
+  title: "Company profile",
 };
 
 export const dynamic = "force-dynamic";
@@ -61,7 +61,7 @@ function firstDayOfWeekLabel(value: number): string {
 
 function OrganizationContentFallback() {
   return (
-    <SettingsSectionChrome title="Organization" description="Loading organization profile…">
+    <SettingsSectionChrome title="Company profile" description="Loading organization profile…">
       <div className="grid gap-8 md:grid-cols-2">
         <Skeleton className="h-36 w-full" />
         <Skeleton className="h-36 w-full" />
@@ -117,7 +117,7 @@ async function OrganizationPageContent() {
   if (!organization) {
     return (
       <SettingsSectionChrome
-        title="Organization"
+        title="Company profile"
         description="No organization profile has been configured."
       />
     );

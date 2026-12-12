@@ -3,7 +3,7 @@
  *
  * Rules:
  * - HR with people.manage, from the person's record;
- * - only while Settings → Deleting records is on;
+ * - only while Settings → Security switches is on;
  * - never someone who has been on a posted pay run (a payslip on a posted,
  *   reconciled or closed run): their pay history must stay;
  * - not while they are on a draft or approved pay run: remove their line

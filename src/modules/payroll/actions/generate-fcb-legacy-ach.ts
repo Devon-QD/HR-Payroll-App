@@ -96,7 +96,7 @@ export async function generateFcbLegacyAchFromPayRun(
   if (!settings.enabled) {
     return {
       status: "error",
-      message: "ACH export is disabled. Turn it on in Payroll Settings → ACH.",
+      message: "ACH export is disabled. Turn it on in Settings → Salary payment files.",
     };
   }
 

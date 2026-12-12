@@ -24,7 +24,7 @@ async function signIn(browser: Browser, email: string): Promise<Page> {
 
 test("the admin switches deleting off for audit and back on", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
-  await page.goto("/settings/deletion");
+  await page.goto("/settings/security");
   const toggle = page.getByTestId("record-deletion-toggle");
   await expect(toggle).toBeChecked({ timeout: SETTLE });
   await toggle.uncheck();

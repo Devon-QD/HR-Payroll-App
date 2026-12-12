@@ -13,7 +13,7 @@ import {
 import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "ACH banks",
+  title: "Banks & routing",
 };
 
 export const dynamic = "force-dynamic";
@@ -37,25 +37,16 @@ export default async function AchBanksSettingsPage() {
 
   return (
     <SettingsSectionChrome
-        title="ACH banks & routing"
-        description="Trinidad & Tobago ACH participant directory for First Citizens salary file import. Add a bank here when it gains ACH support."
+        title="Banks & routing"
+        description="Every bank employees can be paid through, with its routing number and whether it takes ACH salary files."
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href="/payroll/settings/institutions" />}
-            >
-              All institutions
-            </Button>
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href="/payroll/settings/ach" />}
-            >
-              ACH format
-            </Button>
-          </div>
+          <Button
+            nativeButton={false}
+            variant="outline"
+            render={<Link href="/payroll/settings/ach" />}
+          >
+            Salary payment files
+          </Button>
         }
     >
       <AchBanksManager institutions={institutions} canManage={canManage} />

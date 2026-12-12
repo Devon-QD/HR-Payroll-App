@@ -10,7 +10,7 @@ import { BankExportProfileEditor } from "@/src/modules/payroll/components/bank-e
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "Bank export profiles",
+  title: "Bank file formats",
 };
 
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ export default async function BankExportProfilesSettingsPage() {
 
   return (
     <SettingsSectionChrome
-        title="Bank export profiles"
+        title="Bank file formats"
         description="Adapter configuration for payment batches. Seeded GENERIC_CSV / MANUAL_REGISTER profiles are placeholders — do not treat column layouts as official bank ACH formats."
     >
       <section>

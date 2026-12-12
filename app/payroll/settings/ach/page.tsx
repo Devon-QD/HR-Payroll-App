@@ -9,7 +9,7 @@ import { getAchSettingsPageData } from "@/src/modules/payroll/data/get-ach-setti
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
-  title: "ACH export settings",
+  title: "ACH salary file",
 };
 
 export const dynamic = "force-dynamic";
@@ -29,7 +29,7 @@ export default async function AchSettingsPage() {
 
   return (
     <SettingsSectionChrome
-        title="ACH export settings"
+        title="ACH salary file"
         description="First Citizens TT legacy NACHA no-header salary file configuration. Uncertain bank rules stay configurable — never silently assumed."
         actions={
           <Button

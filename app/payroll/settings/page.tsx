@@ -19,7 +19,6 @@ import {
   HubMetricGrid,
   HubMetricTile,
   HubPanel,
-  HubSectionNav,
   HubShortcutGrid,
   HubShortcutLink,
 } from "@/src/components/layout/hub-ui";
@@ -53,7 +52,7 @@ import {
 } from "@/src/modules/payroll/lib/payroll-banking-flags";
 
 export const metadata: Metadata = {
-  title: "Payroll Settings",
+  title: "Statutory rates",
 };
 
 export const dynamic = "force-dynamic";
@@ -108,22 +107,10 @@ export default async function PayrollSettingsPage() {
 
   return (
     <SettingsSectionChrome
-      title="Payroll Settings"
+      title="Statutory rates"
       description="Central Trinidad & Tobago statutory configuration — NIS earnings classes, PAYE, Health Surcharge, and gratuity."
       icon={Settings}
     >
-      <HubSectionNav
-        items={[
-          { href: "#nis", label: "NIS" },
-          { href: "#paye", label: "PAYE" },
-          { href: "#health", label: "Health" },
-          { href: "#gratuity", label: "Gratuity" },
-          { href: "#banking", label: "Banking" },
-          { href: "#appearance", label: "Appearance" },
-          { href: "#components", label: "Components" },
-        ]}
-      />
-
       <section id="nis" className="scroll-mt-28">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -397,15 +384,9 @@ export default async function PayrollSettingsPage() {
         />
         <HubShortcutGrid>
           <HubShortcutLink
-            href="/payroll/settings/institutions"
-            label="Financial institutions"
-            description="Bank directory for employee payroll destinations."
-            icon={Landmark}
-          />
-          <HubShortcutLink
             href="/payroll/settings/ach/banks"
-            label="ACH banks & routing"
-            description="TT banks for domestic ACH credits and routing numbers."
+            label="Banks & routing"
+            description="Banks for employee pay, with routing numbers and ACH credits."
             icon={Landmark}
           />
           <HubShortcutLink

@@ -20,7 +20,7 @@ import { getNumberingSequences } from "@/src/modules/admin/data/get-numbering-se
 import { previewNextReference } from "@/src/modules/admin/lib/numbering-sequence";
 
 export const metadata: Metadata = {
-  title: "Numbering Sequences",
+  title: "Reference numbers",
 };
 
 export const dynamic = "force-dynamic";
@@ -95,7 +95,7 @@ export default async function NumberingSequencesPage({
 
   return (
     <SettingsSectionChrome
-        title="Numbering Sequences"
+        title="Reference numbers"
         description="Prefixes, counters, reset rules, and next-reference previews."
         actions={
           <PageActionsEnd>

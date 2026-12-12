@@ -4,6 +4,8 @@ import { Sparkles } from "lucide-react";
 
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
+import { SETTINGS_ACCESS_PERMISSIONS } from "@/src/config/settings-nav.config";
 import { appConfig } from "@/src/config/app.config";
 import { loadReleaseNotes } from "@/src/lib/release-notes/load";
 import {
@@ -13,7 +15,11 @@ import {
   type Inline,
   type ReleaseListItem,
 } from "@/src/lib/release-notes/parse";
+import { ChangelogView } from "@/src/modules/admin/components/changelog-view";
+import changelog from "@/src/modules/admin/data/changelog.generated.json";
+import { visibleChangelog, type ChangelogEntry } from "@/src/modules/admin/lib/changelog";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
 export const metadata: Metadata = {
   title: "What's new",
@@ -60,10 +66,30 @@ function List({ items }: { items: ReleaseListItem[] }) {
   );
 }
 
-/** Account menu → What's new: the running version's release notes. */
+/**
+ * What's new, from the account menu and Settings. People who can open
+ * Settings see every version; everyone else sees the running version's notes.
+ */
 export default async function WhatsNewPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+
+  const capabilities = await getUserCapabilities();
+  if (capabilities?.canAny(...SETTINGS_ACCESS_PERMISSIONS)) {
+    const running = appConfig.version === "dev" ? null : appConfig.version;
+    return (
+      <SettingsSectionChrome
+        title="What's new"
+        description="What changed in each version of the app, newest first. A version appears here once it is live."
+        icon={Sparkles}
+      >
+        <ChangelogView
+          entries={visibleChangelog(changelog as ChangelogEntry[], running)}
+          currentVersion={running}
+        />
+      </SettingsSectionChrome>
+    );
+  }
 
   const notes = await loadReleaseNotes(appConfig.version);
   const blocks = notes ? parseReleaseMarkdown(userFacingSection(notes.markdown)) : [];

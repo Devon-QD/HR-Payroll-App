@@ -183,7 +183,7 @@ export function validateAchCandidateRow(input: {
       field: "routingNumber",
       message: routingResult.error,
       recommendedCorrection:
-        "Link a financial institution with ACH credits enabled, or add the bank under Payroll Settings → ACH banks.",
+        "Link a financial institution with ACH credits enabled, or add the bank under Settings → Banks & routing.",
     });
   }
 
@@ -454,7 +454,7 @@ export function assembleAchValidationSummary(input: {
     );
     if (routingFailures.length > 0) {
       blockingErrors.push(
-        "One or more routing numbers are not enabled ACH participants. Open Payroll Settings → ACH banks, set ACH credits on the bank, and save.",
+        "One or more routing numbers are not enabled ACH participants. Open Settings → Banks & routing, set ACH credits on the bank, and save.",
       );
     }
   }

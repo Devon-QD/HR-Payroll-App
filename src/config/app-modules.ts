@@ -48,6 +48,7 @@ import {
 import {
   filterSettingsGroups,
   settingsGroups,
+  settingsItemPaths,
 } from "@/src/config/settings-nav.config";
 import {
   filterMeProfileTabs,
@@ -614,7 +615,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         items: [
           {
             id: "finance-settings",
-            label: "Statutory settings",
+            label: "Statutory rates",
             href: "/payroll/settings",
             icon: Settings,
             anyOf: PAYROLL_VIEW,
@@ -771,7 +772,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         items: [
           {
             id: "registry-settings",
-            label: "Reference types",
+            label: "Registry set-up",
             href: "/settings/registry",
             icon: Settings,
             anyOf: ["registry.manage", "registry.numbering.manage"],
@@ -896,17 +897,19 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
           ],
         },
         ...groups
-          // Registry set-up is offered only while the Registry is switched on.
-          .filter((group) => group.id !== "registry" || viewer.registry.enabled)
           .map((group) => ({
             id: `settings-${group.id}`,
             label: group.label,
-            items: group.items.map((item) => ({
+            items: group.items
+              // Registry set-up is offered only while the Registry is switched on.
+              .filter((item) => viewer.registry.enabled || !item.href.startsWith("/settings/registry"))
+              .map((item) => ({
               id: `settings-${group.id}-${item.href}`,
               label: item.label,
               href: item.href,
               icon: item.icon,
               description: item.description,
+              match: settingsItemPaths(item),
             })),
           })),
       ].filter((group) => group.items.length > 0);

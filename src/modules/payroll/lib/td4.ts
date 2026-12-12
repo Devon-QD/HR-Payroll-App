@@ -422,7 +422,7 @@ export function checkTd4Records(input: {
 }): Td4Issue[] {
   const issues: Td4Issue[] = [];
   if (!isValidBirNumber(input.employerBirNumber)) {
-    issues.push({ employeeId: null, employeeName: "Employer", message: "Employer BIR number is missing or not ten digits (Settings → Payroll → Employer filing details)." });
+    issues.push({ employeeId: null, employeeName: "Employer", message: "Employer BIR number is missing or not ten digits (Settings → Employer & TD4 filing)." });
   }
   if (!isValidPayeNumber(input.employerPayeNumber)) {
     issues.push({ employeeId: null, employeeName: "Employer", message: "Employer PAYE account number is missing or not in the form PYE-XXXXXXXX." });

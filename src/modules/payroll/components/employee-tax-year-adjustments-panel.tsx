@@ -105,7 +105,7 @@ export function EmployeeTaxYearAdjustmentsPanel({
           Maker-checker overrides for this employee&apos;s projection. Additive
           types adjust buckets; absolute types replace formula inputs
           (remaining periods, NIS portion, deduction cap). Org-wide rate
-          changes belong under Payroll → Settings → PAYE (versioned by
+          changes belong under Settings → Statutory rates → PAYE (versioned by
           effective date). Approved changes refresh the live projection,
           open projection versions, and draft pay runs — posted payslips stay
           frozen.

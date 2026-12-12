@@ -6,7 +6,7 @@
  * EMPLOYEE_REVIEW the employee sees the finals: accepts, or raises one query
  * QUERIED         the supervisor answers (adjust or keep, with a comment)
  * SIGN_OFF        the employee acknowledges (not "agrees") and the supervisor signs
- * HR_REVIEW       HR reviews (Settings → Approval policies)
+ * HR_REVIEW       HR reviews (Settings → Approval routes)
  * GM_APPROVAL     the General Manager approves
  * APPROVED        locked; the printable copy is on the employee file
  *

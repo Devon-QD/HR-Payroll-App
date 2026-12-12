@@ -3,7 +3,7 @@ import { checkPersonDelete } from "@/src/modules/hr/services/delete-person";
 
 /**
  * Server part of "Made in error?" on a person's record. Renders nothing for
- * viewers without people.manage or while Settings → Deleting records is off,
+ * viewers without people.manage or while Settings → Security switches is off,
  * like the case, help request and expense claim panels.
  */
 export async function PersonDeleteSection({

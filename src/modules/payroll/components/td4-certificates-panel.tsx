@@ -8,7 +8,7 @@ import { TD4_FILING_STATUS_LABEL } from "@/src/modules/payroll/lib/td4-certifica
 
 /**
  * TD4 certificates for the year: generate drafts from a ready TD4, approve
- * them (Settings → Approval policies → TD4 certificates), issue them to
+ * them (Settings → Approval routes → TD4 certificates), issue them to
  * employees, and record the employer's return.
  */
 export function Td4CertificatesPanel({
@@ -40,7 +40,7 @@ export function Td4CertificatesPanel({
       <div className="space-y-1">
         <h2 className="text-sm font-semibold text-heading">Certificates</h2>
         <p className="text-xs text-muted-foreground">
-          1. Generate drafts once nothing is left to fix. 2. An approver approves them (Settings → Approval policies → TD4 certificates; whoever generated them
+          1. Generate drafts once nothing is left to fix. 2. An approver approves them (Settings → Approval routes → TD4 certificates; whoever generated them
           can&apos;t approve). 3. Issue them: each employee sees theirs under My Profile → Pay → TD4. Figures are frozen when approved; a later correction is an
           amendment on the employee&apos;s TD4 page.
         </p>

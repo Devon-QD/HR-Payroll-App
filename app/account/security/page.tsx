@@ -58,7 +58,7 @@ export default async function AccountSecurityPage({
         {capabilities?.can("administration.view") ? (
           <p className="text-sm">
             <Link
-              href="/settings/two-step-verification"
+              href="/settings/security"
               className="font-medium text-primary underline-offset-4 hover:underline"
               data-testid="mfa-site-switch-link"
             >

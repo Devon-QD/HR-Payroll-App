@@ -808,7 +808,7 @@ export async function createAsset(
       return {
         status: "error",
         message:
-          "The ASSET numbering sequence is not configured. Set it up under Administration → Numbering sequences.",
+          "The ASSET numbering sequence is not configured. Set it up under Settings → Reference numbers.",
       };
     }
 

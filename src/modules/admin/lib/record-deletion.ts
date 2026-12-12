@@ -8,7 +8,7 @@
 export const RECORD_DELETION_SETTING_CODE = "records.deletion";
 
 export const RECORD_DELETION_OFF_MESSAGE =
-  "Deleting is switched off for audit (Settings → Deleting records). Ask an administrator if this really needs removing.";
+  "Deleting is switched off for audit (Settings → Security switches). Ask an administrator if this really needs removing.";
 
 /** A missing setting means allowed (testing); only an explicit false switches it off. */
 export function parseRecordDeletion(value: unknown): { enabled: boolean } {

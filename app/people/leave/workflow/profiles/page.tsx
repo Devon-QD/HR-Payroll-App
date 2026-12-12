@@ -23,7 +23,7 @@ export default async function LeaveWorkflowProfilesPage() {
 
   return (
     <SettingsSectionChrome
-      title="Workflow profiles"
+      title="Alternative approval chains"
       description="Named pipeline sets when someone needs a different path than the organization default (one supervisory action, then HR). Use sparingly — e.g. executives or field staff."
       actions={
         <Button

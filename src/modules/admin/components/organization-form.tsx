@@ -31,7 +31,6 @@ type OrganizationFormProps = {
   organization: OrganizationProfile;
   updatedAtLabel: string;
   canManageReporting?: boolean;
-  brandAccent?: string;
 };
 
 const initialState: OrganizationFormState = {
@@ -44,7 +43,6 @@ export function OrganizationForm({
   organization,
   updatedAtLabel,
   canManageReporting = false,
-  brandAccent,
 }: OrganizationFormProps) {
   const [state, formAction, isPending] = useKeepValuesFormAction(
     updateOrganization,
@@ -206,40 +204,6 @@ export function OrganizationForm({
               ) : null}
             </div>
           </div>
-        </section>
-
-        <section aria-labelledby="brand-heading" className="border-t border-border pt-8">
-          <div className="mb-4 flex items-center gap-2">
-            <h2
-              id="brand-heading"
-              className="text-[0.9375rem] font-semibold text-heading"
-            >
-              Brand appearance
-            </h2>
-          </div>
-          {/*
-            The colour theme moved to Settings → Appearance. The stored brand
-            accent is kept (read-only) and offered there as the custom theme;
-            this form no longer posts a brandAccent field, so saving the
-            profile never rewrites it.
-          */}
-          <p className="text-sm text-muted-foreground">
-            The colour theme is chosen in{" "}
-            <Link
-              href="/administration/appearance"
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Settings → Appearance
-            </Link>
-            .
-            {brandAccent ? (
-              <>
-                {" "}
-                Your existing brand accent ({brandAccent}) is kept and can be
-                used there as a custom theme.
-              </>
-            ) : null}
-          </p>
         </section>
 
         <section aria-labelledby="contact-heading">

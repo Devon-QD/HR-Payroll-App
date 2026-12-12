@@ -53,7 +53,7 @@ describe("validateFcbTtAchRouting with registry", () => {
     const result = validateFcbTtAchRouting("010100026", registry);
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.error).toMatch(/ACH banks/);
+      expect(result.error).toMatch(/Banks & routing/);
     }
   });
 });

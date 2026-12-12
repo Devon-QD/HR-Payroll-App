@@ -14,7 +14,7 @@ import { CreateAllowanceCategoryButton } from "@/src/modules/admin/components/cr
 import { getAllowanceCategoryList } from "@/src/modules/admin/data/get-allowance-categories";
 
 export const metadata: Metadata = {
-  title: "Allowance Categories",
+  title: "Allowance types",
 };
 
 export const dynamic = "force-dynamic";
@@ -39,7 +39,7 @@ export default async function AllowanceCategoriesPage({
 
   return (
     <SettingsSectionChrome
-        title="Allowance Categories"
+        title="Allowance types"
         description="Allowance types, tax classification and BIR dispensations. A name does not make an allowance exempt."
         actions={<CreateAllowanceCategoryButton />}
     >

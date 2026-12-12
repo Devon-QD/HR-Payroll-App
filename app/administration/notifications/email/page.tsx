@@ -26,7 +26,7 @@ import { SystemEmailTestForm } from "@/src/modules/admin/components/system-email
 import { getEmailAdministrationData } from "@/src/modules/admin/data/get-email-administration";
 
 export const metadata: Metadata = {
-  title: "System Email",
+  title: "Email",
 };
 
 export const dynamic = "force-dynamic";
@@ -166,7 +166,7 @@ export default async function SystemEmailPage({
 
   return (
     <SettingsSectionChrome
-        title="System Email"
+        title="Email"
         description="SMTP configuration, delivery queue, and system notification email status."
         actions={<SystemEmailHeaderActions />}
     >

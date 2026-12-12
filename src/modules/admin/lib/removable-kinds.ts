@@ -1,6 +1,6 @@
 /**
  * Records people add in the app that can be deleted permanently through
- * RemoveRecordButton (Settings → Deleting records covers them all).
+ * RemoveRecordButton (Settings → Security switches covers them all).
  * Client-safe: the rules live in services/record-removal.ts.
  */
 export const REMOVABLE_KINDS = [

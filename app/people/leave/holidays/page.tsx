@@ -18,7 +18,7 @@ export default async function OrganizationHolidaysPage() {
 
   return (
     <SettingsSectionChrome
-      title="Holidays"
+      title="Public holidays"
       description="Public holidays reduce working-day counts when employees request leave."
     >
       <OrganizationHolidaysWorkspace holidays={holidays} />

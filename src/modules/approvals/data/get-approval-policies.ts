@@ -273,7 +273,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
     ...extra,
   });
   const ach = waiting(achWaiting);
-  // Pay runs and payment files follow their editable route (Settings → Approval policies).
+  // Pay runs and payment files follow their editable route (Settings → Approval routes).
   const [runRoute, batchRoute, runRow, batchRow, td4Route, td4Row, td4Waiting] = await Promise.all([
     readLiveConfig(organizationId, editableProcess("payroll:run")!) as Promise<PayrollConfig>,
     readLiveConfig(organizationId, editableProcess("payroll:payment_batch")!) as Promise<PayrollConfig>,
@@ -417,7 +417,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
     },
   );
 
-  // Registry requisitions (R3b): route from Settings → Approval policies.
+  // Registry requisitions (R3b): route from Settings → Approval routes.
   const [requisitionRow, requisitionRoute, requisitionWaiting] = await Promise.all([
     setting(organizationId, REQUISITION_WORKFLOW_SETTING_CODE),
     readLiveConfig(organizationId, editableProcess("registry:requisition")!) as Promise<RequisitionConfig>,
@@ -536,7 +536,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       title: `${noApprover.length} ${noApprover.length === 1 ? "person has" : "people have"} nobody above them to approve`,
       detail: `Their leave and expense claims go straight to HR: ${noApprover.map((p) => p.name).join(", ")}.`,
       policyKey: null,
-      fixHref: "/people/organization",
+      fixHref: "/people/structure",
       fixLabel: "Organization",
     });
   }

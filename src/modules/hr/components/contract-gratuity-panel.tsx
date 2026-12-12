@@ -132,7 +132,7 @@ export function ContractGratuityPanel({
         />
         <Detail
           labelText="Tax rate"
-          value="Org policy (Payroll → Settings → Gratuity)"
+          value="Org policy (Settings → Gratuity policy)"
         />
         <Detail
           labelText="Contract months"

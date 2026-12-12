@@ -13,14 +13,15 @@ export type BreadcrumbCrumb = {
 const STATIC_SEGMENT_LABELS: Record<string, string> = {
   "whats-new": "What's new",
   "sign-off": "Sign-off",
-  access: "Users and roles",
+  access: "Users & roles",
   ach: "ACH",
   allowances: "Allowances",
   amend: "Amend",
   renew: "Renew",
   banks: "Banks & routing",
+  security: "Security switches",
   receive: "Bulk receive",
-  appearance: "Appearance",
+  appearance: "Branding & sign-in page",
   appraisals: "Appraisals",
   assignments: "Assignments",
   assets: "Assets",
@@ -36,9 +37,8 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   documents: "Documents",
   edit: "Edit",
   employees: "Employees",
-  "export-profiles": "Export profiles",
+  "export-profiles": "Bank file formats",
   expiring: "Expiring",
-  institutions: "Financial institutions",
   "job-description": "Job description",
   "job-descriptions": "Job descriptions",
   leave: "Leave",
@@ -46,7 +46,7 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   missing: "Missing documents",
   new: "New",
   notifications: "Notifications",
-  "numbering-sequences": "Numbering sequences",
+  "numbering-sequences": "Reference numbers",
   organization: "Organization",
   payroll: "Payroll",
   paysheet: "Paysheet",
@@ -68,7 +68,7 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   types: "Types",
   users: "Users",
   workflow: "Workflow",
-  email: "System email",
+  email: "Email",
   paye: "PAYE",
   nis: "NIS",
   td4: "TD4",
@@ -144,13 +144,27 @@ const HIDDEN_SEGMENTS = new Set([
 const PATH_LABELS: Record<string, string> = {
   "/administration/settings": "Advanced settings",
   "/people/leave/types": "Leave types",
-  "/people/leave/holidays": "Holidays",
-  "/people/leave/workflow": "Leave workflow",
-  "/people/leave/workflow/profiles": "Workflow profiles",
+  "/people/leave/holidays": "Public holidays",
+  "/people/leave/year": "Leave year",
+  "/people/leave/visibility": "Who sees whose leave",
+  "/people/leave/workflow": "Leave approval options",
+  "/people/leave/workflow/routing": "Reminders & escalation",
+  "/people/leave/workflow/profiles": "Alternative chains",
+  "/settings/approvals": "Approval routes",
+  "/settings/employment": "Employment setup",
+  "/settings/registry": "Registry set-up",
+  "/administration/organization": "Company profile",
+  "/administration/notifications/email/setup": "Mail server",
+  "/administration/access/role-migration": "Role migration",
   "/people/leave/calendar": "Who’s Out",
   "/people/leave/balances": "Balances",
-  "/contracts/workflow": "Contract workflow",
+  "/contracts/workflow": "Contract approval",
   "/payroll/settings": "Payroll settings",
+  "/payroll/settings/ach": "ACH salary file",
+  "/payroll/settings/components": "Deduction & earning types",
+  "/payroll/settings/filing": "Employer details",
+  "/payroll/settings/td4": "TD4 pay items",
+  "/payroll/settings/payslip-appearance": "Payslip appearance",
   "/payroll/board": "Board members",
   /** Align Me employee-file tab with People sibling naming. */
   "/me/documents": "Employee file",
@@ -195,6 +209,8 @@ function isLeaveConfigPath(pathname: string): boolean {
   return (
     pathname.startsWith("/people/leave/types") ||
     pathname.startsWith("/people/leave/holidays") ||
+    pathname.startsWith("/people/leave/year") ||
+    pathname.startsWith("/people/leave/visibility") ||
     pathname.startsWith("/people/leave/workflow")
   );
 }

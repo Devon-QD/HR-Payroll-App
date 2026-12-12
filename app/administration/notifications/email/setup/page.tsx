@@ -4,7 +4,7 @@ import { SmtpSetupForm } from "@/src/modules/admin/components/smtp-setup-form";
 import { getSmtpSetupFormValues } from "@/src/modules/admin/data/get-smtp-setup";
 
 export const metadata: Metadata = {
-  title: "Configure SMTP",
+  title: "Mail server",
 };
 
 export const dynamic = "force-dynamic";

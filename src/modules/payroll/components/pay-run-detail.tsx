@@ -1653,7 +1653,7 @@ export function PayRunDetailView({
   /** Approved expense claims for people on this draft run. */
   pendingExpenseCount?: number;
   canManage: boolean;
-  /** Settings → Deleting records. Off hides Delete on posted runs. */
+  /** Settings → Security switches. Off hides Delete on posted runs. */
   recordDeletionAllowed?: boolean;
   /** Approve (checker) — Finance Manager, or legacy payroll.manage holders. */
   canApproveRun?: boolean;

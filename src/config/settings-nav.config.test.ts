@@ -7,6 +7,7 @@ import {
   matchSettingsItem,
   SETTINGS_ACCESS_PERMISSIONS,
   settingsGroups,
+  settingsTabsFor,
 } from "@/src/config/settings-nav.config";
 
 function viewer(permissions: string[], isSystemAdmin = false) {
@@ -27,16 +28,15 @@ describe("settings hub catalog", () => {
   it("lists groups in the agreed order", () => {
     expect(settingsGroups.map((group) => group.id)).toEqual([
       "organization",
-      "workflows",
-      "registry",
       "people",
       "leave",
+      "workflows",
       "payroll",
       "banking",
+      "registry",
       "notifications",
       "access",
       "system",
-      "about",
     ]);
   });
 
@@ -69,16 +69,16 @@ describe("settings hub catalog", () => {
 
 describe("filterSettingsGroups", () => {
   it("shows Leave and its approval routes to a leave manager", () => {
-    expect(groupIds(["leave.manage"])).toEqual(["workflows", "leave", "about"]);
+    expect(groupIds(["leave.manage"])).toEqual(["leave", "workflows", "system"]);
   });
 
   it("shows payroll and banking to payroll viewers", () => {
-    expect(groupIds(["payroll.view"])).toEqual(["payroll", "banking", "about"]);
+    expect(groupIds(["payroll.view"])).toEqual(["payroll", "banking", "system"]);
   });
 
   it("shows only the contract workflow to a contracts manager", () => {
     const groups = filterSettingsGroups(viewer(["contracts.manage"]));
-    expect(groups.map((group) => group.id)).toEqual(["workflows", "about"]);
+    expect(groups.map((group) => group.id)).toEqual(["workflows", "system"]);
     expect(groups[0]?.items.map((item) => item.href)).toEqual([
       "/contracts/workflow",
     ]);
@@ -115,7 +115,7 @@ describe("Settings sidebar item", () => {
     const has = (permissions: string[]) =>
       filterSettingsGroups(viewer(permissions))
         .flatMap((group) => group.items)
-        .some((item) => item.href === "/settings/changelog");
+        .some((item) => item.href === "/whats-new");
     expect(has(["leave.manage"])).toBe(true);
     expect(has(["payroll.view"])).toBe(true);
     expect(has(["people.profile.view_own"])).toBe(false);
@@ -125,25 +125,16 @@ describe("Settings sidebar item", () => {
 describe("matchSettingsItem", () => {
   const items = settingsGroups.flatMap((group) => group.items);
 
-  it("keeps a child page on the longer catalog item", () => {
-    expect(matchSettingsItem(items, "/payroll/settings/nis/class-z")?.href).toBe(
-      "/payroll/settings/nis/class-z",
-    );
-    expect(matchSettingsItem(items, "/payroll/settings/nis/new")?.href).toBe(
-      "/payroll/settings/nis",
-    );
-    expect(matchSettingsItem(items, "/administration/notifications/email/setup")?.href).toBe(
-      "/administration/notifications/email/setup",
-    );
-  });
-
-  it("uses the query when two items share a path", () => {
-    expect(matchSettingsItem(items, "/administration/access", "tab=roles")?.label).toBe(
-      "Roles & permissions",
-    );
-    expect(matchSettingsItem(items, "/administration/access", "tab=users")?.label).toBe(
-      "Users",
-    );
+  it("keeps tab pages and merged pages on their one link", () => {
+    const label = (path: string) => matchSettingsItem(items, path)?.label;
+    expect(label("/payroll/settings/nis/new")).toBe("Statutory rates");
+    expect(label("/payroll/settings/td4")).toBe("Employer & TD4 filing");
+    expect(label("/payroll/settings/ach/banks")).toBe("Banks & routing");
+    expect(label("/payroll/settings/export-profiles")).toBe("Salary payment files");
+    expect(label("/people/leave/year")).toBe("Leave year & holidays");
+    expect(label("/administration/access/users/abc")).toBe("Users & roles");
+    expect(label("/administration/access/review")).toBe("Access review");
+    expect(label("/contracts/workflow")).toBe("Approval routes");
   });
 
   it("treats catalog pages as settings and leaves leave requests alone", () => {
@@ -152,5 +143,28 @@ describe("matchSettingsItem", () => {
     expect(isSettingsRoute("/people/leave/types/abc")).toBe(true);
     expect(isSettingsRoute("/people/leave")).toBe(false);
     expect(isSettingsRoute("/payroll")).toBe(false);
+  });
+});
+
+describe("merged settings pages", () => {
+  it("offers contract approval on its own only to people without Approval routes", () => {
+    const hrefs = (permissions: string[]) =>
+      filterSettingsGroups(viewer(permissions)).flatMap((group) => group.items.map((item) => item.href));
+    expect(hrefs(["contracts.manage"])).toContain("/contracts/workflow");
+    expect(hrefs(["people.manage"])).not.toContain("/contracts/workflow");
+    expect(hrefs(["people.manage"])).toContain("/settings/approvals");
+  });
+
+  it("shows tabs on the pages of a set and not on their forms", () => {
+    expect(settingsTabsFor("/payroll/settings/paye")?.label).toBe("Statutory rates");
+    expect(settingsTabsFor("/payroll/settings/paye/new")).toBeNull();
+    expect(settingsTabsFor("/payroll/settings/gratuity")).toBeNull();
+  });
+
+  it("starts every tab set on its own link and lists each page once", () => {
+    const items = settingsGroups.flatMap((group) => group.items);
+    for (const item of items) if (item.tabs) expect(item.tabs[0]?.href, item.label).toBe(item.href);
+    const pages = items.flatMap((item) => (item.tabs ? item.tabs.map((tab) => tab.href) : [item.href]));
+    expect(new Set(pages).size).toBe(pages.length);
   });
 });

@@ -11,6 +11,7 @@ import {
   updateFinancialInstitution,
   type FinancialInstitutionFormState,
 } from "@/src/modules/payroll/actions/update-financial-institution";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 import type { FinancialInstitutionRecord } from "@/src/modules/payroll/data/get-financial-institutions";
 
 const idle: FinancialInstitutionFormState = { status: "idle", message: "" };
@@ -69,20 +70,13 @@ export function AchBanksManager({
       />
 
       {withoutRouting.length > 0 ? (
-        <details className="rounded-md border px-4 py-3">
-          <summary className="cursor-pointer text-sm font-medium">
-            Institutions without routing ({withoutRouting.length})
-          </summary>
-          <div className="mt-4">
-            <BankTable
-              title=""
-              description="Still available for employee selection; cannot appear on ACH files until routing + ACH credits are set."
-              institutions={withoutRouting}
-              canManage={canManage}
-              empty=""
-            />
-          </div>
-        </details>
+        <BankTable
+          title="No routing number"
+          description="Can still be chosen for employees; cannot appear on ACH files until routing and ACH credits are set."
+          institutions={withoutRouting}
+          canManage={canManage}
+          empty=""
+        />
       ) : null}
     </div>
   );
@@ -98,7 +92,7 @@ function AddAchBankForm() {
     <section className="rounded-md border p-4">
       <FormToast state={state} />
       <h2 className="text-[0.9375rem] font-semibold text-heading">
-        Add ACH bank
+        Add a bank
       </h2>
       <p className="mt-1 mb-4 text-xs text-muted-foreground">
         Use this when a new institution starts supporting domestic ACH credits.
@@ -216,16 +210,12 @@ function BankTable({
 }) {
   return (
     <section className="space-y-3">
-      {title ? (
-        <div>
-          <h2 className="text-[0.9375rem] font-semibold text-heading">
-            {title}
-          </h2>
-          <p className="text-xs text-muted-foreground">{description}</p>
-        </div>
-      ) : (
+      <div>
+        <h2 className="text-[0.9375rem] font-semibold text-heading">
+          {title}
+        </h2>
         <p className="text-xs text-muted-foreground">{description}</p>
-      )}
+      </div>
 
       {institutions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{empty}</p>
@@ -279,6 +269,9 @@ function AchBankRow({
         <p className="text-xs text-muted-foreground">
           {institution.shortName}
           {institution.catalogKey ? ` · ${institution.catalogKey}` : " · manual"}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {institution.institutionType.replaceAll("_", " ").toLowerCase()}
         </p>
       </td>
       {!canManage ? (
@@ -337,7 +330,14 @@ function AchBankRow({
                 inputMode="numeric"
               />
             </label>
-            <div className="flex flex-wrap gap-3 text-xs md:col-span-4">
+            <label className="grid gap-1 text-xs md:col-span-2">
+              ACH participant code
+              <Input
+                name="achParticipantCode"
+                defaultValue={institution.achParticipantCode ?? ""}
+              />
+            </label>
+            <div className="flex flex-wrap gap-3 text-xs md:col-span-3">
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -375,10 +375,11 @@ function AchBankRow({
                 Payroll deposits
               </label>
             </div>
-            <div className="md:col-span-2">
+            <div className="flex items-center gap-1">
               <Button type="submit" size="sm" disabled={pending}>
                 {pending ? "Saving…" : "Save"}
               </Button>
+              <RemoveRecordButton kind="financialInstitution" id={institution.id} name={institution.displayName} iconOnly />
             </div>
           </form>
         </td>
@@ -402,6 +403,9 @@ function FlagBadges({
       ) : (
         <Badge variant="secondary">No ACH</Badge>
       )}
+      {institution.isSelectableForEmployees ? (
+        <Badge variant="outline">Selectable</Badge>
+      ) : null}
     </div>
   );
 }

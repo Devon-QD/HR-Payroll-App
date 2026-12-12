@@ -12,7 +12,7 @@ import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-
 export const metadata: Metadata = { title: "Approval route" };
 export const dynamic = "force-dynamic";
 
-/** Settings → Approval policies → one process: edit, check, test, activate or schedule, history. */
+/** Settings → Approval routes → one process: edit, check, test, activate or schedule, history. */
 export default async function PolicyRoutePage({ params }: { params: Promise<{ process: string }> }) {
   const [{ process }, capabilities] = await Promise.all([params, requireAuthenticatedCapabilities()]);
   const key = process.replace("-", ":");

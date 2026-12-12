@@ -86,7 +86,7 @@ export default async function NumberingSequencesPage() {
         <p className="text-sm text-muted-foreground">
           Employee, contract, pay run and asset numbers have their own counters under{" "}
           <Link href="/administration/numbering-sequences" className="underline">
-            Administration → Numbering sequences
+            Settings → Reference numbers
           </Link>
           . They share the same allocation engine but are not changed here.
         </p>

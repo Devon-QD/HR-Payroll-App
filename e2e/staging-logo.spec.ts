@@ -41,7 +41,7 @@ test("signed in: no organisation logo anywhere, no logo card in Appearance", asy
   await expectNoOrgLogo(page);
 
   await page.goto("/administration/appearance");
-  await expect(page.getByRole("heading", { name: "Appearance" }).first()).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByRole("heading", { name: "Branding & sign-in page" }).first()).toBeVisible({ timeout: SETTLE });
   await expect(page.getByTestId("org-logo-form")).toHaveCount(0);
   await expectNoOrgLogo(page);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/logo-appearance-no-card.png` });

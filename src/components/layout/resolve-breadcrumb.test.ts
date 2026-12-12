@@ -34,15 +34,15 @@ describe("administration route breadcrumbs", () => {
     });
     expect(labels("/administration/organization")).toEqual([
       "Settings",
-      "Organization",
+      "Company profile",
     ]);
     expect(labels("/administration/access")).toEqual([
       "Settings",
-      "Users and roles",
+      "Users & roles",
     ]);
     expect(labels(`/administration/access/users/${recordId}`)).toEqual([
       "Settings",
-      "Users and roles",
+      "Users & roles",
       "User",
     ]);
     expect(labels("/administration/allowances")).toEqual([
@@ -67,12 +67,12 @@ describe("administration route breadcrumbs", () => {
     ]);
     expect(labels("/administration/notifications/email")).toEqual([
       "Settings",
-      "System email",
+      "Email",
     ]);
     expect(labels("/administration/notifications/email/setup")).toEqual([
       "Settings",
-      "System email",
-      "Setup",
+      "Email",
+      "Mail server",
     ]);
   });
 
@@ -100,7 +100,7 @@ describe("module-owned settings breadcrumbs", () => {
   it("roots contract workflow under Settings (catalog SoT)", () => {
     expect(labels("/contracts/workflow")).toEqual([
       "Settings",
-      "Contract workflow",
+      "Contract approval",
     ]);
     expect(shouldShowAppBreadcrumbs(resolveBreadcrumb("/contracts/workflow"))).toBe(
       true,
@@ -126,18 +126,13 @@ describe("module-owned settings breadcrumbs", () => {
     expect(labels("/payroll/settings/ach/banks")).toEqual([
       "Settings",
       "Payroll settings",
-      "ACH",
+      "ACH salary file",
       "Banks & routing",
     ]);
     expect(labels("/payroll/settings/ach")).toEqual([
       "Settings",
       "Payroll settings",
-      "ACH",
-    ]);
-    expect(labels("/payroll/settings/institutions")).toEqual([
-      "Settings",
-      "Payroll settings",
-      "Financial institutions",
+      "ACH salary file",
     ]);
   });
 });
@@ -202,11 +197,11 @@ describe("people leave route breadcrumbs", () => {
   it("roots leave config under Settings (catalog SoT)", () => {
     expect(labels("/people/leave/holidays")).toEqual([
       "Settings",
-      "Holidays",
+      "Public holidays",
     ]);
     expect(labels("/people/leave/workflow")).toEqual([
       "Settings",
-      "Leave workflow",
+      "Leave approval options",
     ]);
     expect(labels("/people/leave/types")).toEqual([
       "Settings",
@@ -219,8 +214,8 @@ describe("people leave route breadcrumbs", () => {
     ]);
     expect(labels("/people/leave/workflow/profiles")).toEqual([
       "Settings",
-      "Leave workflow",
-      "Workflow profiles",
+      "Leave approval options",
+      "Alternative chains",
     ]);
   });
 

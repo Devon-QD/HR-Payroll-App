@@ -42,7 +42,7 @@ async function saveMode(page: Page, mode: string, opts: { peers?: boolean; today
 test("HR sees the setting, the roles that see everyone and the reporting-line check", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/people/leave/visibility");
-  await expect(page.getByRole("heading", { name: "Who's Out visibility" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Who sees whose leave" }).first()).toBeVisible();
   await expect(page.getByTestId("whos-out-visibility-roles")).toContainText("Executive");
   await expect(page.getByTestId("whos-out-visibility-gaps")).toContainText("Positions that report to no one");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/whos-out-visibility-settings.png`, fullPage: true });

@@ -110,7 +110,7 @@ export async function generateTd4Drafts(_previous: Td4ActionState, formData: For
 
 /**
  * Approve every draft for the year whose figures still match the TD4.
- * Follows Settings → Approval policies → TD4 certificates (maker-checker:
+ * Follows Settings → Approval routes → TD4 certificates (maker-checker:
  * whoever generated the drafts can't approve them, unless that's turned off).
  */
 export async function approveTd4Certificates(_previous: Td4ActionState, formData: FormData): Promise<Td4ActionState> {

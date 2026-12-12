@@ -226,7 +226,7 @@ export default async function EmployeeTaxYearPage({
         ) : (
           <p className="rounded-md border border-dashed border-border/70 px-4 py-6 text-sm text-muted-foreground">
             No PAYE statutory schedule is in effect for {taxYear}. Configure
-            rates under Payroll → Settings → PAYE.
+            rates under Settings → Statutory rates → PAYE.
           </p>
         )}
 

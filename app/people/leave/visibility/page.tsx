@@ -10,7 +10,7 @@ import { loadLeaveCalendarVisibility } from "@/src/modules/hr/data/get-leave-cal
 import { requireLeaveManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
-export const metadata: Metadata = { title: "Who's Out visibility" };
+export const metadata: Metadata = { title: "Who sees whose leave" };
 export const dynamic = "force-dynamic";
 
 /** Settings → Leave → Who's Out visibility, with the reporting-line gaps that affect it. */
@@ -72,7 +72,7 @@ export default async function LeaveCalendarVisibilityPage() {
 
   return (
     <SettingsSectionChrome
-      title="Who's Out visibility"
+      title="Who sees whose leave"
       description="Who can see whose leave on the Who's Out calendar. Applies straight away; leave itself is not changed."
     >
       <section className="space-y-4 rounded-xl border border-border bg-card p-5">
@@ -90,7 +90,11 @@ export default async function LeaveCalendarVisibilityPage() {
             <li>
               HR (anyone who manages leave) and anyone given &ldquo;See everyone&apos;s leave on Who&apos;s
               Out&rdquo; see everyone, and can filter by department or see the whole organisation. The
-              Executive role has it; give it to any other role in Users &amp; roles.
+              Executive role has it; give it to any other role in{" "}
+              <Link href="/administration/access?tab=roles" className="underline underline-offset-2">
+                Users &amp; roles
+              </Link>
+              .
             </li>
             <li>
               Reasons and medical notes never show. Where someone sees only names and dates, sick leave shows

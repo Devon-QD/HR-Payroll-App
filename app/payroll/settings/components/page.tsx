@@ -23,7 +23,7 @@ export default async function PayrollComponentsSettingsPage() {
 
   return (
     <SettingsSectionChrome
-        title="Recurring components"
+        title="Deduction & earning types"
         description="Loan, garnishment, pension installment, voluntary deduction, and recurring earning masters."
     >
       <PayrollComponentsManager

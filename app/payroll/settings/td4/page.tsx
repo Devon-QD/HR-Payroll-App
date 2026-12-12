@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsPageTabs } from "@/src/components/settings/settings-page-tabs";
 import { Td4PayItemsForm } from "@/src/modules/payroll/components/td4-pay-items-form";
 import { getTd4PayItems } from "@/src/modules/payroll/data/get-td4-pay-items";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
@@ -19,6 +20,7 @@ export default async function Td4PayItemsPage() {
   return (
     <PageShell size="lg">
       <PageHeader title="TD4 pay items" description="Where each pay item is reported on employees' TD4 certificates and the e-Tax file." />
+      <SettingsPageTabs />
       <p className="mb-4 text-sm text-muted-foreground">
         The TD4 itself is under{" "}
         <Link href="/reports/payroll/td4" className="text-primary underline-offset-4 hover:underline">

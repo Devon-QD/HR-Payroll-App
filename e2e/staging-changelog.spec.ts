@@ -17,7 +17,7 @@ test("Settings → What's new lists the versions, newest first, with the running
 
   await page.goto("/settings");
   await page.getByRole("link", { name: /What's new/ }).first().click();
-  await page.waitForURL(/\/settings\/changelog$/);
+  await page.waitForURL(/\/whats-new$/);
   const entries = page.getByTestId("changelog-entry");
   await expect(entries.first()).toBeVisible({ timeout: 20_000 });
   expect(await entries.count()).toBeGreaterThan(5);

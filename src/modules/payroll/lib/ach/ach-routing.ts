@@ -129,7 +129,7 @@ export function validateFcbTtAchRouting(
     return {
       ok: false,
       routing: digits,
-      error: `Routing ${digits} is not an enabled Trinidad & Tobago ACH participant bank. Add or enable it under Payroll Settings → ACH banks.`,
+      error: `Routing ${digits} is not an enabled Trinidad & Tobago ACH participant bank. Add or enable it under Settings → Banks & routing.`,
     };
   }
 

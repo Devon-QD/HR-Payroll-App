@@ -79,7 +79,7 @@ export default async function LeaveRoutingPage() {
 
   return (
     <SettingsSectionChrome
-      title="Approval routing"
+      title="Reminders & escalation"
       description="The workflow engine behind leave approvals: who routes new requests, reminders and escalation."
     >
       <PageSection aria-labelledby="engine-heading" className="space-y-4">

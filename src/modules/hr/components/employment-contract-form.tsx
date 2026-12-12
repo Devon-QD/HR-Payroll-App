@@ -280,7 +280,7 @@ export function EmploymentContractForm({
   leaveEntitlementDefaults?: ContractLeaveEntitlementDefault[];
   departments?: EmployeeFormDepartment[];
   mode?: EmploymentContractFormMode;
-  /** Org policy from Payroll → Settings → Gratuity (rate + tax). */
+  /** Org policy from Settings → Gratuity policy (rate + tax). */
   gratuityPolicy: GratuityPolicyInput;
   /** Published employment configuration (model, capture rules, custom fields). */
   employment?: EmploymentFormSetup;
@@ -1897,7 +1897,7 @@ export function EmploymentContractForm({
                 <p className="mt-1 text-xs text-muted-foreground">
                   Percentage of base salary over the contract term. Defaults from
                   org policy ({Number(gratuityPolicy.defaultRatePercent)}%) —
-                  change under Payroll → Settings → Gratuity. Allowances are not
+                  change under Settings → Gratuity policy. Allowances are not
                   included.
                 </p>
               </div>

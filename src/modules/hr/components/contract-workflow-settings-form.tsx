@@ -53,7 +53,7 @@ export function ContractWorkflowSettingsForm({
 
   return (
     <SettingsSectionChrome
-      title="Workflow"
+      title="Contract approval"
       description="Choose how employment contracts are approved and whether both employee and organization must accept before activation."
       icon={FileSignature}
       actions={

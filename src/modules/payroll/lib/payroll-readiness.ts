@@ -186,13 +186,13 @@ export function evaluatePayrollReadiness(
         )
       ) {
         softWarnings.push(
-          "ACH payment instruction missing ABA/routing number — required for ACH export (Payroll → Settings → ACH banks).",
+          "ACH payment instruction missing ABA/routing number — required for ACH export (Settings → Banks & routing).",
         );
       } else if (
         achAccounts.some((account) => account.supportsAchCredits === false)
       ) {
         softWarnings.push(
-          "Bank routing is not enabled for ACH credits — enable it under Payroll → Settings → ACH banks before generating an ACH file.",
+          "Bank routing is not enabled for ACH credits — enable it under Settings → Banks & routing before generating an ACH file.",
         );
       }
     }

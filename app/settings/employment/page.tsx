@@ -8,7 +8,7 @@ import { ConfigWorkspaceEditor } from "@/src/modules/employment-config/component
 import { getConfigWorkspace } from "@/src/modules/employment-config/data/get-config-workspace";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
-export const metadata: Metadata = { title: "Employment Configuration" };
+export const metadata: Metadata = { title: "Employment setup" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -27,7 +27,7 @@ export default async function EmploymentConfigurationPage() {
   const workspace = await getConfigWorkspace(organizationId);
   return (
     <SettingsSectionChrome
-      title="Employment Configuration"
+      title="Employment setup"
       icon={Settings2}
       description="How employment records are classified, captured and presented. Changes are drafted, previewed and published; existing records are never reclassified."
     >

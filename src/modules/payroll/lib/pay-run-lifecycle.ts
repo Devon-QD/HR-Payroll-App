@@ -69,7 +69,7 @@ export function canClosePayRun(status: string): boolean {
 /**
  * Draft and approved runs can always be deleted. A posted, reconciled or
  * closed run can be deleted only while the organisation still allows
- * deleting records (Settings → Deleting records: on during set-up and
+ * deleting records (Settings → Security switches: on during set-up and
  * testing, off for audit). Once that switch is off, paid history stays.
  */
 export function canDeletePayRun(
@@ -83,7 +83,7 @@ export function canDeletePayRun(
 }
 
 export const POSTED_PAY_RUN_DELETE_OFF_MESSAGE =
-  "A posted pay run cannot be deleted while deleting is switched off for audit (Settings → Deleting records). Use a correction run instead.";
+  "A posted pay run cannot be deleted while deleting is switched off for audit (Settings → Security switches). Use a correction run instead.";
 
 export function payRunStatusLabel(status: string): string {
   switch (status) {

@@ -92,7 +92,7 @@ export function LeaveWorkflowSettingsForm({
 
   return (
     <SettingsSectionChrome
-      title="Leave workflow"
+      title="Leave approval options"
       description="Set the path for each kind of leave. The reporting officer comes from the organization chart. Named profiles, for one person or one position, live on their own page."
       actions={
         <OverflowMenu

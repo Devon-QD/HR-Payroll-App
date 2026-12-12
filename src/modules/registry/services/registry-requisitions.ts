@@ -338,7 +338,7 @@ export async function submitRequisition(viewer: RegistryViewer, recordId: string
     if (!EDITABLE_STATUSES.includes(coerceRequisitionStatus(requisition.status))) throw new RegistryError("It has already been submitted.");
     const lines = await tx.registryRequisitionLine.count({ where: { recordId } });
     if (lines === 0) throw new RegistryError("Add at least one line before submitting.");
-    if (plan.length === 0) throw new RegistryError("The approval route has no steps. Ask a Registry manager to set it in Settings → Approval policies.");
+    if (plan.length === 0) throw new RegistryError("The approval route has no steps. Ask a Registry manager to set it in Settings → Approval routes.");
     const round = requisition.round + 1;
     const now = new Date();
     for (const [index, step] of plan.entries()) {

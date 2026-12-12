@@ -46,7 +46,7 @@ export async function checkPayrollApprover(input: {
       code === DEFAULT_PAYROLL_APPROVER[input.processKey]
         ? canApprovePayroll([...input.actor.permissions], code as Parameters<typeof canApprovePayroll>[1])
         : input.actor.permissions.includes(code);
-    if (!allowed) return { ok: false, message: `This ${thing} is approved by people with ${code} (Settings → Approval policies).` };
+    if (!allowed) return { ok: false, message: `This ${thing} is approved by people with ${code} (Settings → Approval routes).` };
   } else {
     const assignment = input.actor.employeeId
       ? await prisma.employeeAssignment.findFirst({
@@ -58,14 +58,14 @@ export async function checkPayrollApprover(input: {
       const position = step.positionId
         ? await prisma.position.findUnique({ where: { id: step.positionId }, select: { title: true } })
         : null;
-      return { ok: false, message: `This ${thing} is approved by the ${position?.title ?? "named position"} (Settings → Approval policies).` };
+      return { ok: false, message: `This ${thing} is approved by the ${position?.title ?? "named position"} (Settings → Approval routes).` };
     }
   }
 
   if (!mayApproveAsChecker({ actorUserId: input.actor.userId, preparerUserIds: input.preparerUserIds, separateFromPreparer: config.separateFromPreparer })) {
     return {
       ok: false,
-      message: `You prepared this ${thing}, so someone else must approve it (maker-checker, Settings → Approval policies).`,
+      message: `You prepared this ${thing}, so someone else must approve it (maker-checker, Settings → Approval routes).`,
     };
   }
   return { ok: true };

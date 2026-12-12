@@ -68,7 +68,7 @@ async function resolveApprover(organizationId: string, employeeId: string) {
     workflowKey: EXPENSE_WORKFLOW_KEY,
   });
   if (!directory) return { approverUserId: null, note: "Sent to HR." };
-  // The approver step comes from Settings → Approval policies (default: supervisor).
+  // The approver step comes from Settings → Approval routes (default: supervisor).
   const config = (await readLiveConfig(organizationId, editableProcess("expense:claim")!)) as ExpenseConfig;
   const step = config.approver;
   const route = resolveRoute(

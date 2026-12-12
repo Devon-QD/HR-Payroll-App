@@ -584,7 +584,7 @@ export const RECORD_KIND_LABELS: Record<RecordKind, { label: string; hint: strin
   SUBMISSION: { label: "Submission", hint: "A paper put to a meeting for a decision." },
   REQUISITION: {
     label: "Requisition",
-    hint: "A request to buy or obtain something: just a number for a paper form, or lines that go through the approval route in Settings → Approval policies.",
+    hint: "A request to buy or obtain something: just a number for a paper form, or lines that go through the approval route in Settings → Approval routes.",
   },
 };
 

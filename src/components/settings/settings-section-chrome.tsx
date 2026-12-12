@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
+import { SettingsPageTabs } from "@/src/components/settings/settings-page-tabs";
 import {
   SETTINGS_HEADER_ACTIONS_SLOT_CLASS,
   SETTINGS_SHELL_SIZE,
@@ -55,6 +56,7 @@ export function SettingsSectionChrome({
           <div className={SETTINGS_HEADER_ACTIONS_SLOT_CLASS}>{actions}</div>
         }
       />
+      <SettingsPageTabs />
       {children}
     </PageShell>
   );

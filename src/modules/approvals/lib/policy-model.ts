@@ -211,7 +211,7 @@ export function findVacantPositionSteps(
           title: `${policy.name}: ${position.title} is vacant`,
           detail: `The "${step.label}" step goes to ${position.title}, and nobody holds it now. Requests fall back to HR.`,
           policyKey: policy.key,
-          fixHref: "/people/organization",
+          fixHref: "/people/structure",
           fixLabel: "Organization",
         });
       }

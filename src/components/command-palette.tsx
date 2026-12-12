@@ -558,6 +558,20 @@ export function CommandPalette() {
           icon: item.icon,
           detail: group.label,
         });
+        // Pages that share a link stay findable by their own name.
+        for (const tab of item.tabs ?? []) {
+          if (tab.href === item.href) continue;
+          items.push({
+            id: `settings-${tab.href}`,
+            label: tab.label,
+            href: tab.href,
+            group: "Settings",
+            keywords: `${group.label} ${item.label}`,
+            anyOf: item.anyOf,
+            icon: item.icon,
+            detail: `${group.label} · ${item.label}`,
+          });
+        }
       }
     }
     return items;

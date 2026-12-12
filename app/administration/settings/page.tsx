@@ -21,7 +21,7 @@ import {
 } from "@/src/modules/admin/data/get-domain-settings";
 
 export const metadata: Metadata = {
-  title: "Advanced Settings",
+  title: "Advanced settings",
 };
 
 export const dynamic = "force-dynamic";
@@ -151,7 +151,7 @@ export default async function DomainSettingsPage({
 
   return (
     <SettingsSectionChrome
-        title="Advanced Settings"
+        title="Advanced settings"
         description="Raw key/value configuration for advanced use. Most of these values have a dedicated page in Settings — prefer those. See the privacy notice for how personal data is processed."
         actions={
           <PageActionsEnd>

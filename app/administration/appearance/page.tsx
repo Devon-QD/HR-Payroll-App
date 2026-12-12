@@ -15,7 +15,7 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { DEFAULT_THEME_PALETTE, getThemePalette } from "@/src/lib/theme/palettes";
 
 export const metadata: Metadata = {
-  title: "Appearance",
+  title: "Branding & sign-in page",
 };
 
 export const dynamic = "force-dynamic";
@@ -39,7 +39,7 @@ export default async function AppearancePage() {
 
   return (
     <SettingsSectionChrome
-      title="Appearance"
+      title="Branding & sign-in page"
       description="Sign-in background and layout, colour theme, area colours and animations. Everyone sees the same."
       icon={Palette}
     >

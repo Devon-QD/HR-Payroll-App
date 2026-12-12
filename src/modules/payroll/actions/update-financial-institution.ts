@@ -91,7 +91,6 @@ function parseInstitutionType(raw: string): FinancialInstitutionType {
 
 function revalidateInstitutionPaths() {
   revalidatePath("/payroll/settings");
-  revalidatePath("/payroll/settings/institutions");
   revalidatePath("/payroll/settings/ach");
   revalidatePath("/payroll/settings/ach/banks");
 }
@@ -201,10 +200,11 @@ export async function updateFinancialInstitution(
       supportsPayrollDeposits,
       supportsAchCredits,
       routingCode,
-      achParticipantCode,
-      localInstitutionCode,
-      accountNumberMinLength,
-      accountNumberMaxLength,
+      // A field the form did not send keeps its stored value.
+      ...(formData.has("achParticipantCode") ? { achParticipantCode } : {}),
+      ...(formData.has("localInstitutionCode") ? { localInstitutionCode } : {}),
+      ...(formData.has("accountNumberMinLength") ? { accountNumberMinLength } : {}),
+      ...(formData.has("accountNumberMaxLength") ? { accountNumberMaxLength } : {}),
       archivedAt: isActive ? null : (existing.archivedAt ?? new Date()),
     },
   });

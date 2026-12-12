@@ -80,7 +80,7 @@ export function AnnualPayeProjectionWorksheet({
             {payeConfigVersionLabel
               ? ` Statutory schedule: ${payeConfigVersionLabel}.`
               : null}{" "}
-            Org rates change via Payroll → Settings → PAYE (new effective-dated
+            Org rates change via Settings → Statutory rates → PAYE (new effective-dated
             version). Employee formula overrides use approved tax-year adjustments.
           </p>
         </div>

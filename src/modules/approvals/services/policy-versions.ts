@@ -133,7 +133,7 @@ async function applyConfig(organizationId: string, process: EditableProcess, con
       organizationId,
       PAYROLL_APPROVAL_SETTING_CODE[process.key]!,
       { approver: config.approver, separateFromPreparer: config.separateFromPreparer } as Prisma.InputJsonValue,
-      { moduleKey: "payroll", name: `${process.name} approval`, description: "Who approves, and whether the preparer is barred from approving (Settings → Approval policies)." },
+      { moduleKey: "payroll", name: `${process.name} approval`, description: "Who approves, and whether the preparer is barred from approving (Settings → Approval routes)." },
     );
     return;
   }
@@ -142,7 +142,7 @@ async function applyConfig(organizationId: string, process: EditableProcess, con
       organizationId,
       APPRAISAL_WORKFLOW_SETTING_CODE,
       { hrReviewer: config.hrReviewer, finalApprover: config.finalApprover } as Prisma.InputJsonValue,
-      { moduleKey: "hr", name: "Performance appraisal approval", description: "Who reviews for HR and who gives final approval (Settings → Approval policies)." },
+      { moduleKey: "hr", name: "Performance appraisal approval", description: "Who reviews for HR and who gives final approval (Settings → Approval routes)." },
     );
     return;
   }
@@ -150,7 +150,7 @@ async function applyConfig(organizationId: string, process: EditableProcess, con
     await upsertSetting(organizationId, REQUISITION_WORKFLOW_SETTING_CODE, { steps: config.steps } as unknown as Prisma.InputJsonValue, {
       moduleKey: "registry",
       name: "Requisition approval",
-      description: "Who approves Registry requisitions, step by step (Settings → Approval policies).",
+      description: "Who approves Registry requisitions, step by step (Settings → Approval routes).",
     });
     return;
   }
@@ -158,7 +158,7 @@ async function applyConfig(organizationId: string, process: EditableProcess, con
     await upsertSetting(organizationId, EXPENSE_WORKFLOW_SETTING_CODE, { approver: config.approver } as Prisma.InputJsonValue, {
       moduleKey: "payroll",
       name: "Expense claim approval",
-      description: "Who approves expense claims before payroll pays them (Settings → Approval policies).",
+      description: "Who approves expense claims before payroll pays them (Settings → Approval routes).",
     });
     return;
   }

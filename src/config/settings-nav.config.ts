@@ -2,13 +2,11 @@ import type { LucideIcon } from "lucide-react";
 import {
   ArrowRightLeft,
   BookMarked,
-  FolderInput,
   BookOpenCheck,
-  Banknote,
   Building2,
   CalendarDays,
+  DatabaseBackup,
   Eye,
-  ClipboardList,
   FileClock,
   FileSpreadsheet,
   FileText,
@@ -17,23 +15,20 @@ import {
   Headset,
   HeartPulse,
   ImageIcon,
-  KeyRound,
   Landmark,
   Layers,
   LockKeyhole,
   Mail,
-  MailCheck,
   Network,
   Palette,
+  Percent,
   Receipt,
   Route,
   Settings2,
-  Shield,
   ShieldCheck,
   Sparkles,
   Tags,
-  DatabaseBackup,
-  Trash2,
+  ToggleRight,
   UserCog,
   Wallet,
   Workflow,
@@ -51,8 +46,7 @@ export type SettingsGroupId =
   | "banking"
   | "notifications"
   | "access"
-  | "system"
-  | "about";
+  | "system";
 
 export type SettingsItem = {
   label: string;
@@ -67,7 +61,15 @@ export type SettingsItem = {
   allOf?: readonly string[];
   /** Shown to anyone who can open Settings at all (`anyOf` left empty). */
   anyoneInSettings?: boolean;
+  /** Hidden from anyone holding one of these: another item covers it for them. */
+  hideIfAny?: readonly string[];
+  /** Pages shown as tabs under one link; the first is `href`. All share its guard. */
+  tabs?: readonly SettingsTab[];
+  /** Other paths that keep this link highlighted. */
+  alsoOwns?: readonly string[];
 };
+
+export type SettingsTab = { label: string; href: string };
 
 export type SettingsGroup = {
   id: SettingsGroupId;
@@ -93,8 +95,8 @@ export const APPROVAL_POLICIES_VIEW = ["administration.view", "people.manage"] a
 export const settingsGroups: readonly SettingsGroup[] = [
   {
     id: "organization",
-    label: "Organization",
-    description: "Who you are and how records are numbered.",
+    label: "Organisation",
+    description: "Who you are and how the app looks.",
     items: [
       {
         label: "Company profile",
@@ -105,25 +107,17 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: ADMINISTRATION_VIEW,
       },
       {
-        label: "Appearance",
+        label: "Branding & sign-in page",
         description:
-          "The organisation's colour theme. Everyone sees the same light theme.",
+          "Colour theme, area colours, animations, and the sign-in page's background and layout.",
         href: "/administration/appearance",
         icon: Palette,
         anyOf: ADMINISTRATION_VIEW,
       },
       {
-        label: "Reference numbers",
-        description:
-          "Prefixes, counters, and reset rules for auto-generated record numbers.",
-        href: "/administration/numbering-sequences",
-        icon: Hash,
-        anyOf: ADMINISTRATION_VIEW,
-      },
-      {
         label: "Departments & positions",
         description:
-          "Organization structure and reporting lines, managed in People.",
+          "Organisation structure and reporting lines, managed in People.",
         href: "/people/structure",
         icon: Network,
         anyOf: PEOPLE_MANAGE,
@@ -131,114 +125,24 @@ export const settingsGroups: readonly SettingsGroup[] = [
     ],
   },
   {
-    id: "workflows",
-    label: "Workflows & Approvals",
-    description: "Who approves, signs and acknowledges what, across the app.",
-    items: [
-      {
-        label: "Approval policies",
-        description:
-          "Every approval and sign-off route in one place, with health checks for gaps and risks.",
-        href: "/settings/approvals",
-        icon: ShieldCheck,
-        anyOf: APPROVAL_POLICIES_VIEW,
-      },
-      {
-        label: "Leave approval & forfeiture",
-        description:
-          "Approval chain, final approver, and carry-over / forfeiture rules.",
-        href: "/people/leave/workflow",
-        icon: Route,
-        anyOf: LEAVE_MANAGE,
-      },
-      {
-        label: "Leave approval routing",
-        description:
-          "Workflow engine mode, reminders and escalation, delegations and person approver overrides.",
-        href: "/people/leave/workflow/routing",
-        icon: Route,
-        anyOf: LEAVE_MANAGE,
-      },
-      {
-        label: "Leave workflow profiles",
-        description:
-          "Named pipeline sets for employees who need a different chain than org defaults.",
-        href: "/people/leave/workflow/profiles",
-        icon: Route,
-        anyOf: LEAVE_MANAGE,
-      },
-      {
-        label: "Contract approval workflow",
-        description:
-          "Who reviews and approves new and changed employment contracts.",
-        href: "/contracts/workflow",
-        icon: Workflow,
-        anyOf: CONTRACTS_MANAGE,
-      },
-    ],
-  },
-  {
-    id: "registry",
-    label: "Registry & Numbering",
-    description:
-      "Official reference numbers: what can be numbered, how numbers look, and who issues them.",
-    items: [
-      {
-        label: "Registry",
-        description: "Set up what you number and how the numbers look, choose who can use it, and switch it on.",
-        href: "/settings/registry",
-        icon: BookMarked,
-        anyOf: REGISTRY_SETTINGS,
-      },
-      {
-        label: "Destinations & categories",
-        description: "Where references are sent, such as the Board, and how they are grouped.",
-        href: "/settings/registry/lists",
-        icon: Landmark,
-        anyOf: REGISTRY_MANAGE,
-      },
-      {
-        label: "Import an earlier register",
-        description: "Bring in references issued by hand or in another system, exactly as they were.",
-        href: "/settings/registry/import",
-        icon: FolderInput,
-        anyOf: REGISTRY_MANAGE,
-      },
-    ],
-  },
-  {
     id: "people",
     label: "People & HR",
-    description: "Catalogs and workflows used on employee records.",
+    description: "What goes on employee records and letters.",
     items: [
       {
-        label: "Employment configuration",
+        label: "Employment setup",
         description:
-          "Operating model, employment models, fields, overview layouts, register views and numbering.",
+          "Operating model, employment models, fields, overview layouts, register views and contract numbering.",
         href: "/settings/employment",
         icon: Settings2,
         anyOf: ["employment_config.view", "employment_config.manage"],
       },
       {
-        label: "Allowance categories",
-        description:
-          "Allowance types offered when writing employment contracts.",
-        href: "/administration/allowances",
-        icon: Tags,
-        anyOf: ADMINISTRATION_VIEW,
-      },
-      {
         label: "Letter templates",
-        description: "Standard letters generated for employees.",
+        description:
+          "Standard letters generated for employees.",
         href: "/people/documents/templates",
         icon: FileText,
-        anyOf: PEOPLE_MANAGE,
-      },
-      {
-        label: "Job description library",
-        description: "Catalog of job descriptions attached to positions.",
-        href: "/people/structure/job-descriptions",
-        icon: ClipboardList,
         anyOf: PEOPLE_MANAGE,
       },
     ],
@@ -257,23 +161,21 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: LEAVE_MANAGE,
       },
       {
-        label: "Leave year",
+        label: "Leave year & holidays",
         description:
-          "Calendar year, each employee's anniversary, or the contract period.",
-        href: "/people/leave/year",
-        icon: CalendarDays,
-        anyOf: LEAVE_MANAGE,
-      },
-      {
-        label: "Public holidays",
-        description: "Days excluded when counting leave.",
+          "Public holidays, and whether the leave year follows the calendar, the anniversary or the contract.",
         href: "/people/leave/holidays",
         icon: CalendarDays,
         anyOf: LEAVE_MANAGE,
+        tabs: [
+          { label: "Public holidays", href: "/people/leave/holidays" },
+          { label: "Leave year", href: "/people/leave/year" },
+        ],
       },
       {
-        label: "Who's Out visibility",
-        description: "Who can see whose leave on the Who's Out calendar.",
+        label: "Who sees whose leave",
+        description:
+          "Who can see whose leave on the Who's Out calendar.",
         href: "/people/leave/visibility",
         icon: Eye,
         anyOf: LEAVE_MANAGE,
@@ -281,25 +183,99 @@ export const settingsGroups: readonly SettingsGroup[] = [
     ],
   },
   {
-    id: "payroll",
-    label: "Payroll & Tax",
-    description: "Statutory rates and payroll building blocks.",
+    id: "workflows",
+    label: "Approvals",
+    description: "Who approves, signs and acknowledges what, across the app.",
     items: [
       {
-        label: "Statutory overview",
+        label: "Approval routes",
         description:
-          "Current NIS, PAYE, Health Surcharge, and gratuity settings at a glance with sample calculations.",
+          "Every approval and sign-off route in one place, with health checks for gaps and risks.",
+        href: "/settings/approvals",
+        icon: ShieldCheck,
+        anyOf: APPROVAL_POLICIES_VIEW,
+        alsoOwns: ["/contracts/workflow"],
+      },
+      {
+        label: "Contract approval",
+        description:
+          "Who reviews and approves new and changed employment contracts.",
+        href: "/contracts/workflow",
+        icon: Workflow,
+        anyOf: CONTRACTS_MANAGE,
+        hideIfAny: APPROVAL_POLICIES_VIEW,
+      },
+      {
+        label: "Leave approval options",
+        description:
+          "Leave approval steps, reminders and escalation, alternative chains, and use-or-lose alerts.",
+        href: "/people/leave/workflow",
+        icon: Route,
+        anyOf: LEAVE_MANAGE,
+        tabs: [
+          { label: "Steps & alerts", href: "/people/leave/workflow" },
+          { label: "Reminders & escalation", href: "/people/leave/workflow/routing" },
+          { label: "Alternative chains", href: "/people/leave/workflow/profiles" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "payroll",
+    label: "Payroll & Tax",
+    description: "Statutory rates, filing and payroll building blocks.",
+    items: [
+      {
+        label: "Statutory rates",
+        description:
+          "NIS, Class Z, PAYE income tax and Health Surcharge rates, with a what-if calculator.",
         href: "/payroll/settings",
-        icon: Settings2,
+        icon: Percent,
+        anyOf: PAYROLL_VIEW,
+        tabs: [
+          { label: "Overview", href: "/payroll/settings" },
+          { label: "NIS classes", href: "/payroll/settings/nis" },
+          { label: "NIS Class Z", href: "/payroll/settings/nis/class-z" },
+          { label: "PAYE", href: "/payroll/settings/paye" },
+          { label: "Health Surcharge", href: "/payroll/settings/health" },
+          { label: "What-if", href: "/payroll/settings/what-if" },
+        ],
+      },
+      {
+        label: "Allowance types",
+        description:
+          "Allowances offered on contracts, and how each is treated for PAYE, NIS, Health Surcharge and TD4.",
+        href: "/administration/allowances",
+        icon: Tags,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "Deduction & earning types",
+        description:
+          "The kinds of loan, garnishment, pension and recurring pay item you can give an employee.",
+        href: "/payroll/settings/components",
+        icon: Wallet,
         anyOf: PAYROLL_VIEW,
       },
       {
-        label: "Employer filing details",
+        label: "Gratuity policy",
         description:
-          "Your BIR number, PAYE account and NIS registration for the TD4 file and NIS monthly return.",
-        href: "/payroll/settings/filing",
-        icon: Landmark,
+          "End-of-contract gratuity formula, default rate, and tax bands.",
+        href: "/payroll/settings/gratuity",
+        icon: Gift,
         anyOf: PAYROLL_VIEW,
+      },
+      {
+        label: "Employer & TD4 filing",
+        description:
+          "Your BIR, PAYE and NIS numbers, and which TD4 box each pay item goes in.",
+        href: "/payroll/settings/filing",
+        icon: FileSpreadsheet,
+        anyOf: PAYROLL_VIEW,
+        tabs: [
+          { label: "Employer details", href: "/payroll/settings/filing" },
+          { label: "TD4 pay items", href: "/payroll/settings/td4" },
+        ],
       },
       {
         label: "Accounting export",
@@ -310,60 +286,9 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: PAYROLL_VIEW,
       },
       {
-        label: "TD4 pay items",
-        description:
-          "Which TD4 field each pay item (salary, allowances, bonuses) is reported in.",
-        href: "/payroll/settings/td4",
-        icon: FileSpreadsheet,
-        anyOf: PAYROLL_VIEW,
-      },
-      {
-        label: "NIS contribution classes",
-        description:
-          "Weekly NIS amounts by earnings class, versioned by effective date.",
-        href: "/payroll/settings/nis",
-        icon: Shield,
-        anyOf: PAYROLL_VIEW,
-      },
-      {
-        label: "NIS Class Z & eligibility",
-        description: "Class Z rates and age / earnings eligibility thresholds.",
-        href: "/payroll/settings/nis/class-z",
-        icon: ShieldCheck,
-        anyOf: PAYROLL_VIEW,
-      },
-      {
-        label: "Income tax (PAYE)",
-        description: "Personal allowance and income tax brackets.",
-        href: "/payroll/settings/paye",
-        icon: Landmark,
-        anyOf: PAYROLL_VIEW,
-      },
-      {
-        label: "Health Surcharge",
-        description: "Weekly Health Surcharge amounts by earnings tier.",
-        href: "/payroll/settings/health",
-        icon: HeartPulse,
-        anyOf: PAYROLL_VIEW,
-      },
-      {
-        label: "Gratuity policy",
-        description: "End-of-contract gratuity formula, default rate, and tax bands.",
-        href: "/payroll/settings/gratuity",
-        icon: Gift,
-        anyOf: PAYROLL_VIEW,
-      },
-      {
-        label: "Recurring deductions & earnings",
-        description:
-          "Loans, garnishments, pensions, and recurring pay items assigned to employees.",
-        href: "/payroll/settings/components",
-        icon: Wallet,
-        anyOf: PAYROLL_VIEW,
-      },
-      {
         label: "Payslip appearance",
-        description: "Watermark shown behind payslip content.",
+        description:
+          "Watermark, print format, and the lines shown on payslips.",
         href: "/payroll/settings/payslip-appearance",
         icon: ImageIcon,
         anyOf: PAYROLL_VIEW,
@@ -373,49 +298,77 @@ export const settingsGroups: readonly SettingsGroup[] = [
   {
     id: "banking",
     label: "Banking & Payments",
-    description: "Banks and payment file formats for paying employees.",
+    description: "Banks and payment files for paying employees.",
     items: [
       {
-        label: "Banks",
-        description: "Bank directory used for employee pay destinations.",
-        href: "/payroll/settings/institutions",
+        label: "Banks & routing",
+        description:
+          "Every bank employees can be paid through, with routing numbers and ACH credits.",
+        href: "/payroll/settings/ach/banks",
         icon: Landmark,
         anyOf: PAYROLL_VIEW,
       },
       {
-        label: "ACH bank routing",
-        description: "Routing numbers for domestic ACH salary credits.",
-        href: "/payroll/settings/ach/banks",
-        icon: Banknote,
-        anyOf: PAYROLL_VIEW,
-      },
-      {
-        label: "ACH salary file format",
-        description: "Salary file layout, export options, and the ACH on/off switch.",
+        label: "Salary payment files",
+        description:
+          "The ACH salary file and other bank file formats.",
         href: "/payroll/settings/ach",
         icon: Receipt,
         anyOf: PAYROLL_VIEW,
+        tabs: [
+          { label: "ACH salary file", href: "/payroll/settings/ach" },
+          { label: "Bank file formats", href: "/payroll/settings/export-profiles" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "registry",
+    label: "Numbering & Registry",
+    description: "Automatic record numbers, and official reference numbers.",
+    items: [
+      {
+        label: "Reference numbers",
+        description:
+          "Prefixes, counters, and reset rules for employee, contract, leave, pay run and asset numbers.",
+        href: "/administration/numbering-sequences",
+        icon: Hash,
+        anyOf: ADMINISTRATION_VIEW,
       },
       {
-        label: "Payment file formats",
-        description: "Bank export profiles: manual register, FCB, NACHA, and CSV.",
-        href: "/payroll/settings/export-profiles",
-        icon: FileSpreadsheet,
-        anyOf: PAYROLL_VIEW,
+        label: "Registry set-up",
+        description:
+          "Set up what you number and how the numbers look, choose who can use it, switch it on, or import an earlier register.",
+        href: "/settings/registry",
+        icon: BookMarked,
+        anyOf: REGISTRY_SETTINGS,
+      },
+      {
+        label: "Destinations & categories",
+        description:
+          "Where references are sent, such as the Board, and how they are grouped.",
+        href: "/settings/registry/lists",
+        icon: Landmark,
+        anyOf: REGISTRY_MANAGE,
       },
     ],
   },
   {
     id: "notifications",
-    label: "Notifications",
-    description: "How the system sends email.",
+    label: "Communication",
+    description: "Email, messages and the help desk.",
     items: [
       {
-        label: "Outgoing email (SMTP)",
-        description: "Mail server used to send system emails and payslips.",
-        href: "/administration/notifications/email/setup",
+        label: "Email",
+        description:
+          "The mail server (SMTP), test messages, and what was delivered or failed.",
+        href: "/administration/notifications/email",
         icon: Mail,
         anyOf: ADMINISTRATION_VIEW,
+        tabs: [
+          { label: "Delivery log", href: "/administration/notifications/email" },
+          { label: "Mail server", href: "/administration/notifications/email/setup" },
+        ],
       },
       {
         label: "Direct messages",
@@ -437,26 +390,21 @@ export const settingsGroups: readonly SettingsGroup[] = [
   },
   {
     id: "access",
-    label: "Users & Access",
-    description: "Who can sign in and what they can do.",
+    label: "Users & Security",
+    description: "Who can sign in, what they can do, and what was changed.",
     items: [
       {
-        label: "Users",
-        description: "User accounts, assigned roles, and password resets.",
-        href: "/administration/access?tab=users",
+        label: "Users & roles",
+        description:
+          "User accounts, password resets, and what each role can see and do.",
+        href: "/administration/access",
         icon: UserCog,
         anyOf: ADMINISTRATION_VIEW,
       },
       {
-        label: "Roles & permissions",
-        description: "What each role can see and do.",
-        href: "/administration/access?tab=roles",
-        icon: KeyRound,
-        anyOf: ADMINISTRATION_VIEW,
-      },
-      {
         label: "Access review",
-        description: "Every 90 days: who can sign in, what they can do, and what needs a look.",
+        description:
+          "Every 90 days: who can sign in, what they can do, and what needs a look.",
         href: "/administration/access/review",
         icon: ShieldCheck,
         anyOf: ADMINISTRATION_VIEW,
@@ -470,13 +418,45 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: ADMINISTRATION_VIEW,
         allOf: ["identity.role.manage"],
       },
+      {
+        label: "Security switches",
+        description:
+          "Two-step verification for everyone, and whether records can be deleted.",
+        href: "/settings/security",
+        icon: ToggleRight,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "Audit trail",
+        description:
+          "Record of administrative and system changes.",
+        href: "/administration/audit",
+        icon: FileClock,
+        anyOf: ADMINISTRATION_VIEW,
+      },
     ],
   },
   {
     id: "system",
     label: "System",
-    description: "Logs, raw configuration, and maintenance tools.",
+    description: "Backups, health, and the app itself.",
     items: [
+      {
+        label: "Backups",
+        description:
+          "Copy the nightly backup to a USB drive or a network folder (NAS); test it and see recent backups.",
+        href: "/settings/backups",
+        icon: DatabaseBackup,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "System health",
+        description:
+          "Whether the app, virus scanner and storage are healthy, and when it was last down.",
+        href: "/administration/health",
+        icon: HeartPulse,
+        anyOf: ADMINISTRATION_VIEW,
+      },
       {
         label: "Advanced settings",
         description:
@@ -486,58 +466,10 @@ export const settingsGroups: readonly SettingsGroup[] = [
         anyOf: ADMINISTRATION_VIEW,
       },
       {
-        label: "Email delivery log",
-        description: "Outgoing email queue, delivery status, and test messages.",
-        href: "/administration/notifications/email",
-        icon: MailCheck,
-        anyOf: ADMINISTRATION_VIEW,
-      },
-      {
-        label: "System health",
-        description: "Whether the app, virus scanner and storage are healthy, and when it was last down.",
-        href: "/administration/health",
-        icon: HeartPulse,
-        anyOf: ADMINISTRATION_VIEW,
-      },
-      {
-        label: "Backups",
-        description: "Copy the nightly backup to a USB drive or a network folder (NAS); test it and see recent backups.",
-        href: "/settings/backups",
-        icon: DatabaseBackup,
-        anyOf: ADMINISTRATION_VIEW,
-      },
-      {
-        label: "Two-step verification",
-        description: "On normally; switch off for the whole site while testing so nobody is asked for a code.",
-        href: "/settings/two-step-verification",
-        icon: ShieldCheck,
-        anyOf: ADMINISTRATION_VIEW,
-      },
-      {
-        label: "Deleting records",
-        description: "On while testing; switch off when you go live so nothing can be deleted.",
-        href: "/settings/deletion",
-        icon: Trash2,
-        anyOf: ADMINISTRATION_VIEW,
-      },
-      {
-        label: "Audit trail",
-        description: "Record of administrative and system changes.",
-        href: "/administration/audit",
-        icon: FileClock,
-        anyOf: ADMINISTRATION_VIEW,
-      },
-    ],
-  },
-  {
-    id: "about",
-    label: "About",
-    description: "This app's versions and what changed in each.",
-    items: [
-      {
         label: "What's new",
-        description: "What changed in each version of the app, newest first.",
-        href: "/settings/changelog",
+        description:
+          "What changed in each version of the app, newest first.",
+        href: "/whats-new",
         icon: Sparkles,
         anyOf: [],
         anyoneInSettings: true,
@@ -564,10 +496,39 @@ export function filterSettingsGroups(viewer: {
         (item) =>
           (!item.systemAdminOnly || viewer.isSystemAdmin) &&
           viewer.canAny(...(item.anyoneInSettings ? SETTINGS_ACCESS_PERMISSIONS : item.anyOf)) &&
-          (item.allOf ?? []).every((permission) => viewer.canAny(permission)),
+          (item.allOf ?? []).every((permission) => viewer.canAny(permission)) &&
+          !(item.hideIfAny && viewer.canAny(...item.hideIfAny)),
       ),
     }))
     .filter((group) => group.items.length > 0);
+}
+
+/** Every path an item owns: its own, its tabs', and any extra ones. */
+export function settingsItemPaths(item: SettingsItem): string[] {
+  return [
+    ...new Set([
+      settingsItemPath(item.href),
+      ...(item.tabs ?? []).map((tab) => tab.href),
+      ...(item.alsoOwns ?? []),
+    ]),
+  ];
+}
+
+/**
+ * Tabs for a page that shares its Settings link with others, or null. Only
+ * the tab pages themselves match, so "new" and "edit" forms stay plain.
+ */
+export function settingsTabsFor(
+  pathname: string,
+): { label: string; tabs: readonly SettingsTab[] } | null {
+  for (const group of settingsGroups) {
+    for (const item of group.items) {
+      if (item.tabs?.some((tab) => tab.href === pathname)) {
+        return { label: item.label, tabs: item.tabs };
+      }
+    }
+  }
+  return null;
 }
 
 /** Path of a catalog href, without a query string. */
@@ -591,22 +552,19 @@ export function matchSettingsItem(
   let bestQuery = false;
 
   for (const item of items) {
-    const path = settingsItemPath(item.href);
     const query = item.href.split("?")[1] ?? "";
-    if (!path) continue;
-    const matches = pathname === path || pathname.startsWith(`${path}/`);
-    if (!matches) continue;
-
     const queryMatch = query
       ? [...new URLSearchParams(query).entries()].every(
           ([key, value]) => params.get(key) === value,
         )
       : false;
-
-    if (path.length > bestLength || (path.length === bestLength && queryMatch && !bestQuery)) {
-      best = item;
-      bestLength = path.length;
-      bestQuery = queryMatch;
+    for (const path of settingsItemPaths(item)) {
+      if (pathname !== path && !pathname.startsWith(`${path}/`)) continue;
+      if (path.length > bestLength || (path.length === bestLength && queryMatch && !bestQuery)) {
+        best = item;
+        bestLength = path.length;
+        bestQuery = queryMatch;
+      }
     }
   }
 

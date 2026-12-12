@@ -8,7 +8,7 @@ import { ApprovalPoliciesWorkspace } from "@/src/modules/approvals/components/ap
 import { getApprovalPolicies } from "@/src/modules/approvals/data/get-approval-policies";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 
-export const metadata: Metadata = { title: "Approval policies" };
+export const metadata: Metadata = { title: "Approval routes" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -25,7 +25,7 @@ export default async function ApprovalPoliciesPage() {
   return (
     <PageShell size="lg">
       <PageHeader
-        title="Approval policies"
+        title="Approval routes"
         description="Who prepares, approves, verifies, signs and acknowledges each process in the app, and where a route has a gap or a risk."
       />
       <ApprovalPoliciesWorkspace policies={page.policies} findings={page.findings} summary={page.summary} />

@@ -8,7 +8,7 @@ import {
 import { getAccessAdministration } from "@/src/modules/admin/data/get-access-administration";
 
 export const metadata: Metadata = {
-  title: "Users and Roles",
+  title: "Users & roles",
 };
 
 export const dynamic = "force-dynamic";

@@ -1,6 +1,6 @@
 /**
  * Records & Governance R3b database tests: requisitions with lines and their
- * approval route from Settings → Approval policies.
+ * approval route from Settings → Approval routes.
  *
  * Skipped unless REGISTRY_TEST_DATABASE_URL points at a THROW-AWAY database
  * with the migrations applied (never staging or production).

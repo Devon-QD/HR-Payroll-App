@@ -98,7 +98,7 @@ export function SmtpSetupForm({ initialValues }: SmtpSetupFormProps) {
 
   return (
     <SettingsSectionChrome
-        title="Configure SMTP"
+        title="Mail server"
         description="Choose your email provider, enter credentials, and enable outbound system email."
         actions={
           <FormPageActions cancelHref="/administration/notifications/email">

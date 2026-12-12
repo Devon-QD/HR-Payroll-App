@@ -32,7 +32,7 @@ describe("decidePersonDelete", () => {
     expect(decidePersonDelete({ ...allowed, openPayRunCount: 2 })).toMatchObject({ ok: false, reason: "open-pay-run" });
   });
 
-  it("refuses when Settings → Deleting records is off, with the usual message", () => {
+  it("refuses when Settings → Security switches is off, with the usual message", () => {
     const decision = decidePersonDelete({ ...allowed, deletionAllowed: false });
     expect(decision).toEqual({ ok: false, reason: "deletion-off", message: RECORD_DELETION_OFF_MESSAGE });
   });
