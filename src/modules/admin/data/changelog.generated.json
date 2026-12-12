@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.107.0",
+    "title": "One style across the payroll workbook",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payroll register (Download Excel on a paysheet)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The NIS contributions, Bank disbursement and Excluded employees tabs now have the same look as the Paysheet tab: the same header, colours, grouped headings, totals and page numbers.",
+                "children": []
+              },
+              {
+                "text": "Every tab shows the logo your payslips use.",
+                "children": []
+              },
+              {
+                "text": "Every tab says who generated the workbook and when, at the top and at the foot of each printed page.",
+                "children": []
+              },
+              {
+                "text": "NIS contributions shows the employee, employer and total NIS at the top. Bank disbursement shows the total disbursement.",
+                "children": []
+              },
+              {
+                "text": "You can sort and filter every tab.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.106.0",
     "title": "A new look for the payroll register in Excel",
     "sections": [
