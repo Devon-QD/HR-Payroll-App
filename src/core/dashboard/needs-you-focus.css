@@ -341,12 +341,17 @@
   outline-offset: -2px;
 }
 
+/* Up next on its own: the header already draws the line above it. */
+.nx-focus-queue:first-child {
+  border-top: 0;
+}
+
 @media (min-width: 768px) {
   .nx-focus-body:not([data-single]) {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   }
 
-  .nx-focus-queue {
+  .nx-focus-stage + .nx-focus-queue {
     border-top: 0;
     border-left: 1px solid var(--border);
   }

@@ -11,7 +11,8 @@ export const HOME_CARDS = {
   "number-on-leave": { label: "On leave today", about: "How many people are out", group: "numbers" },
   "number-probation": { label: "Probation ending", about: "Ending in the next 30 days", group: "numbers" },
   "number-contracts": { label: "Contracts ending", about: "Ending in the next 90 days", group: "numbers" },
-  "needs-you": { label: "Needs you", about: "Decisions waiting for you. They stay in Notifications if you hide this.", group: "cards" },
+  "needs-you-focus": { label: "Needs you", about: "One decision at a time. They all stay in Notifications.", group: "cards" },
+  "needs-you-queue": { label: "Up next", about: "The short list of what else is waiting", group: "cards" },
   "coming-up": { label: "Coming up", about: "Dates in the next 30 days", group: "cards" },
   "quick-actions": { label: "Quick actions", about: "Shortcuts to common tasks", group: "cards" },
   "for-you": { label: "For you", about: "Your own leave, payslip and policies", group: "cards" },
@@ -25,9 +26,15 @@ export function isHomeCardId(value: unknown): value is HomeCardId {
   return typeof value === "string" && Object.hasOwn(HOME_CARDS, value);
 }
 
+/** v0.100.0 had one switch for both parts of Needs you. */
+const BOTH_PARTS = "needs-you";
+
 /** Known cards only, once each. */
 export function cleanHiddenCards(values: readonly unknown[]): HomeCardId[] {
-  return [...new Set(values.filter(isHomeCardId))];
+  const current = values.flatMap((value) =>
+    value === BOTH_PARTS ? ["needs-you-focus", "needs-you-queue"] : [value],
+  );
+  return [...new Set(current.filter(isHomeCardId))];
 }
 
 export type HomeCardChange = { card: HomeCardId; shown: boolean } | "show-all";
@@ -41,17 +48,22 @@ export function applyHomeCardChange(
   return change.shown ? others : [...others, change.card];
 }
 
+/** A place on the page. The two parts of Needs you share one. */
+export type HomeSlotId =
+  | "needs-you"
+  | Exclude<HomeCardId, `number-${string}` | "needs-you-focus" | "needs-you-queue">;
+
 /**
  * Where the visible cards go, so no row is left with a gap: Needs you and
  * Coming up share the top row; Coming up joins the lower row when Needs you
  * is hidden, rather than stretching across the page alone.
  */
-export function arrangeHomeCards(visible: readonly HomeCardId[]): {
-  lead: HomeCardId[];
-  more: HomeCardId[];
+export function arrangeHomeCards(visible: readonly HomeSlotId[]): {
+  lead: HomeSlotId[];
+  more: HomeSlotId[];
 } {
-  const has = (id: HomeCardId) => visible.includes(id);
-  const lead: HomeCardId[] = has("needs-you")
+  const has = (id: HomeSlotId) => visible.includes(id);
+  const lead: HomeSlotId[] = has("needs-you")
     ? (["needs-you", "coming-up"] as const).filter(has)
     : [];
   const more = (["coming-up", "for-you", "announcements", "help"] as const).filter(

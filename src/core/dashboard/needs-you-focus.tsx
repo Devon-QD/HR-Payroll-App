@@ -55,6 +55,20 @@ const CATEGORY_ICON: Record<NeedsYouCategoryId, typeof Bell> = {
   "follow-up": Bell,
 };
 
+export type NeedsYouFocusProps = {
+  actions: NeedsYouAction[];
+  /** Which alerts the organisation lets take turns. */
+  rotation: AlertRotation;
+  userId: string;
+  /** yyyy-mm-dd. The done count starts again each day. */
+  today: string;
+  canSeeOps: boolean;
+  allHref: string;
+  /** Each part has its own switch in Customise Home; at least one is on. */
+  showFocus: boolean;
+  showQueue: boolean;
+};
+
 /**
  * Home's Needs you card: one decision in focus, the next few beside it. The
  * full list, with hiding, lives in the inbox. Nothing here closes a decision:
@@ -72,16 +86,9 @@ export function NeedsYouFocus({
   today,
   canSeeOps,
   allHref,
-}: {
-  actions: NeedsYouAction[];
-  /** Which alerts the organisation lets take turns. */
-  rotation: AlertRotation;
-  userId: string;
-  /** yyyy-mm-dd. The done count starts again each day. */
-  today: string;
-  canSeeOps: boolean;
-  allHref: string;
-}) {
+  showFocus,
+  showQueue,
+}: NeedsYouFocusProps) {
   const [laterIds, setLaterIds] = useState<string[]>([]);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [leavingId, setLeavingId] = useState<string | null>(null);
@@ -95,11 +102,13 @@ export function NeedsYouFocus({
   const current = ordered.find((action) => action.id === focusId) ?? ordered[0];
   const similar = current ? similarTo(ordered, current, rotation, laterIds) : [];
   // Up next leaves out the whole turn-taking group, so it holds still meanwhile.
-  const queue = ordered.filter((action) => !similar.includes(action));
+  // Without the decision in focus, the list is everything that is waiting.
+  const queue = showFocus ? ordered.filter((action) => !similar.includes(action)) : ordered;
+  const listed = showQueue ? queue.slice(0, QUEUE_SIZE) : [];
   const total = doneCount + actions.length;
 
   const canTurn = similar.length > 1;
-  const turning = canTurn && !paused && !hovered && !focusWithin && !reduceMotion;
+  const turning = showFocus && canTurn && !paused && !hovered && !focusWithin && !reduceMotion;
 
   /** Moved by hand: it then stays put until someone presses play. */
   const show = (id: string) => {
@@ -149,7 +158,7 @@ export function NeedsYouFocus({
     >
       <header className="nx-focus-head">
         <h2 id="needs-you-heading" className="text-base font-semibold text-heading">
-          Needs you
+          {showFocus ? "Needs you" : "Up next"}
         </h2>
         {doneCount > 0 ? (
           <span className="text-xs text-muted-foreground tabular-nums">
@@ -170,97 +179,110 @@ export function NeedsYouFocus({
       </header>
 
       {current ? (
-        <div className="nx-focus-body" data-single={queue.length === 0 || undefined}>
-          <div className="nx-focus-stage">
-            {/* Quiet while it turns by itself; announced when someone moves it. */}
-            <div aria-live={turning ? "off" : "polite"} className="nx-focus-live">
-              {/* Similar items share one space, so the tallest sets the height. */}
-              {similar.map((action) => (
-                <FocusItem
-                  key={action.id}
-                  action={action}
-                  state={
-                    action === current ? "current" : action.id === leavingId ? "leaving" : "waiting"
-                  }
-                />
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={current.href}
-                className={buttonVariants({ size: "lg" })}
-                aria-label={`${current.actionLabel ?? "Open"}: ${current.title}`}
-              >
-                {current.actionLabel ?? "Open"}
-                <ArrowRight aria-hidden />
-              </Link>
-              {queue.length > 0 || canTurn ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="lg"
-                  title="Moves it to the back of the queue. It stays open."
-                  onClick={() => putOff(current.id)}
+        <div className="nx-focus-body" data-single={!showFocus || listed.length === 0 || undefined}>
+          {showFocus ? (
+            <div className="nx-focus-stage">
+              {/* Quiet while it turns by itself; announced when someone moves it. */}
+              <div aria-live={turning ? "off" : "polite"} className="nx-focus-live">
+                {/* Similar items share one space, so the tallest sets the height. */}
+                {similar.map((action) => (
+                  <FocusItem
+                    key={action.id}
+                    action={action}
+                    state={
+                      action === current ? "current" : action.id === leavingId ? "leaving" : "waiting"
+                    }
+                  />
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={current.href}
+                  className={buttonVariants({ size: "lg" })}
+                  aria-label={`${current.actionLabel ?? "Open"}: ${current.title}`}
                 >
-                  Later
-                </Button>
-              ) : null}
-              {canTurn ? (
-                <div role="group" aria-label="Similar items" className="nx-focus-turns">
+                  {current.actionLabel ?? "Open"}
+                  <ArrowRight aria-hidden />
+                </Link>
+                {queue.length > 0 || canTurn ? (
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon"
-                    aria-label="Previous similar item"
-                    onClick={() => show(stepThrough(similar, current.id, -1).id)}
+                    size="lg"
+                    title="Moves it to the back of the queue. It stays open."
+                    onClick={() => putOff(current.id)}
                   >
-                    <ChevronLeft aria-hidden />
+                    Later
                   </Button>
-                  <span className="nx-focus-position">
-                    {similar.indexOf(current) + 1} of {similar.length}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Next similar item"
-                    onClick={() => show(stepThrough(similar, current.id, 1).id)}
-                  >
-                    <ChevronRight aria-hidden />
-                  </Button>
-                  {reduceMotion ? null : (
+                ) : null}
+                {canTurn ? (
+                  <div role="group" aria-label="Similar items" className="nx-focus-turns">
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      data-turn-toggle
-                      aria-label={paused ? "Show similar items in turn" : "Stop showing items in turn"}
-                      onClick={() => setPaused(!paused)}
+                      aria-label="Previous similar item"
+                      onClick={() => show(stepThrough(similar, current.id, -1).id)}
                     >
-                      {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+                      <ChevronLeft aria-hidden />
                     </Button>
-                  )}
-                </div>
-              ) : null}
-            </div>
-          </div>
-
-          {queue.length > 0 ? (
-            <div className="nx-focus-queue">
-              <h3 className="px-2 text-xs font-medium text-muted-foreground">Up next</h3>
-              <ul>
-                {queue.slice(0, QUEUE_SIZE).map((action) => (
-                  <li key={action.id}>
-                    <button
+                    <span className="nx-focus-position">
+                      {similar.indexOf(current) + 1} of {similar.length}
+                    </span>
+                    <Button
                       type="button"
-                      className="nx-focus-next"
-                      title={action.title}
-                      onClick={() => pick(action.id)}
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Next similar item"
+                      onClick={() => show(stepThrough(similar, current.id, 1).id)}
                     >
-                      <ItemMark action={action} />
-                      <span className="min-w-0 flex-1 truncate">{action.shortTitle ?? action.title}</span>
-                      <DuePill action={action} short />
-                    </button>
+                      <ChevronRight aria-hidden />
+                    </Button>
+                    {reduceMotion ? null : (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        data-turn-toggle
+                        aria-label={paused ? "Show similar items in turn" : "Stop showing items in turn"}
+                        onClick={() => setPaused(!paused)}
+                      >
+                        {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+                      </Button>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+
+          {listed.length > 0 ? (
+            <div className="nx-focus-queue">
+              {showFocus ? <h3 className="px-2 text-xs font-medium text-muted-foreground">Up next</h3> : null}
+              <ul>
+                {listed.map((action) => (
+                  <li key={action.id}>
+                    {showFocus ? (
+                      <button
+                        type="button"
+                        className="nx-focus-next"
+                        title={action.title}
+                        onClick={() => pick(action.id)}
+                      >
+                        <ItemMark action={action} />
+                        <span className="min-w-0 flex-1 truncate">{action.shortTitle ?? action.title}</span>
+                        <DuePill action={action} short />
+                      </button>
+                    ) : (
+                      <Link href={action.href} className="nx-focus-next" title={action.title}>
+                        <ItemMark action={action} />
+                        <span className="min-w-0 flex-1 truncate">
+                          {action.shortTitle ?? action.title}
+                          <span className="font-normal text-muted-foreground"> · {action.reason}</span>
+                        </span>
+                        <DuePill action={action} short />
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

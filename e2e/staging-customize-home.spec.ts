@@ -130,14 +130,34 @@ test("a person chooses their own cards, and Home stays balanced", async ({ page,
     await expect(tiles(second)).toHaveCount(1);
     await other.close();
 
-    // Without Needs you, Coming up joins the lower row.
+    // Needs you and Up next go separately, and share one card while both show.
+    const needsYou = page.getByTestId("needs-you-focus");
+    const widths = async () => {
+      for (const width of [1440, 1100, 820, 390]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await expectBalanced(page);
+      }
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    };
     await open(page);
-    await flip(page, "needs-you", false);
-    await expect(page.getByTestId("needs-you-focus")).toHaveCount(0);
-    for (const width of [1440, 1100, 820, 390]) {
-      await page.setViewportSize({ width, height: 1000 });
-      await expectBalanced(page);
-    }
+    await flip(page, "needs-you-queue", false);
+    await expect(needsYou.locator(".nx-focus-queue")).toHaveCount(0);
+    await expect(needsYou.locator(".nx-focus-stage")).toBeVisible();
+    await widths();
+    await shot(page, "no-up-next");
+    await flip(page, "needs-you-queue", true);
+    await flip(page, "needs-you-focus", false);
+    await expect(needsYou.locator(".nx-focus-stage")).toHaveCount(0);
+    await expect(needsYou.locator("h2")).toHaveText("Up next");
+    // On its own, each row opens the item itself.
+    expect(await needsYou.locator(".nx-focus-queue a[href]").count()).toBeGreaterThan(0);
+    await widths();
+    await shot(page, "only-up-next");
+
+    // Without either, Coming up joins the lower row.
+    await flip(page, "needs-you-queue", false);
+    await expect(needsYou).toHaveCount(0);
+    await widths();
     await page.setViewportSize({ width: 1440, height: 1000 });
     await flip(page, numbers[0]!, false);
     await page.keyboard.press("Escape");
@@ -177,12 +197,12 @@ test("the switches are only for what that person may see, and are their own", as
   expect(offered.filter((id) => id.startsWith("home-switch-number-")).length).toBe(shownTiles);
   await shot(page, "hr-sheet");
 
-  await flip(page, "needs-you", false);
+  await flip(page, "needs-you-focus", false);
   const other = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
   const admin = await other.newPage();
   await signIn(admin);
-  await expect(admin.getByTestId("needs-you-focus")).toBeVisible();
+  await expect(admin.locator(".nx-focus-stage")).toBeVisible();
   await other.close();
-  await flip(page, "needs-you", true);
-  await expect(page.getByTestId("needs-you-focus")).toBeVisible();
+  await flip(page, "needs-you-focus", true);
+  await expect(page.locator(".nx-focus-stage")).toBeVisible();
 });

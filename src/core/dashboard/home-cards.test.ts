@@ -4,13 +4,19 @@ import {
   applyHomeCardChange,
   arrangeHomeCards,
   cleanHiddenCards,
-  HOME_CARDS,
-  type HomeCardId,
+  type HomeSlotId,
 } from "@/src/core/dashboard/home-cards";
 
 describe("home cards", () => {
   it("ignores unknown, repeated and inherited names in a saved choice", () => {
     expect(cleanHiddenCards(["help", "help", "gone-card", "toString", 3, null])).toEqual(["help"]);
+  });
+
+  it("keeps both parts of Needs you hidden for someone who hid it as one card", () => {
+    expect(cleanHiddenCards(["needs-you", "help"])).toEqual(["needs-you-focus", "needs-you-queue", "help"]);
+    expect(
+      applyHomeCardChange(cleanHiddenCards(["needs-you"]), { card: "needs-you-queue", shown: true }),
+    ).toEqual(["needs-you-focus"]);
   });
 
   it("hides, shows and resets", () => {
@@ -30,9 +36,7 @@ describe("home cards", () => {
   });
 
   it("places every visible card exactly once", () => {
-    const placed = (Object.keys(HOME_CARDS) as HomeCardId[]).filter(
-      (id) => HOME_CARDS[id].group === "cards" && id !== "quick-actions",
-    );
+    const placed: HomeSlotId[] = ["needs-you", "coming-up", "for-you", "announcements", "help"];
     for (let mask = 0; mask < 2 ** placed.length; mask += 1) {
       const visible = placed.filter((_, index) => mask & (1 << index));
       const { lead, more } = arrangeHomeCards(visible);

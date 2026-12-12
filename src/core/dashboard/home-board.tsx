@@ -13,18 +13,21 @@ import {
   arrangeHomeCards,
   type HomeCardChange,
   type HomeCardId,
+  type HomeSlotId,
 } from "@/src/core/dashboard/home-cards";
+import { NeedsYouFocus, type NeedsYouFocusProps } from "@/src/core/dashboard/needs-you-focus";
 import type { SpotlightMetric } from "@/src/core/dashboard/spotlight-model";
 import { toast } from "@/src/core/toast";
 import type { BackdropFocus } from "@/src/modules/appearance/lib/login-backdrop";
 
-type PlacedCard = Exclude<HomeCardId, `number-${string}`>;
+type PlacedCard = Exclude<HomeSlotId, "needs-you">;
 
 type HomeBoardProps = {
   intro: ReactNode;
   backdrop: { imageVersion: number; focus: BackdropFocus } | null;
   /** Only the numbers this person may see. */
   metrics: SpotlightMetric[];
+  needsYou: Omit<NeedsYouFocusProps, "showFocus" | "showQueue">;
   /**
    * Only the cards this person may see. Null means allowed but with nothing
    * to show right now, so it can still be switched on or off.
@@ -38,7 +41,7 @@ type HomeBoardProps = {
  * Home's cards, laid out around what each person chose to see. The server
  * has already left out anything they have no access to.
  */
-export function HomeBoard({ intro, backdrop, metrics, cards, hiddenCards }: HomeBoardProps) {
+export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, hiddenCards }: HomeBoardProps) {
   const [open, setOpen] = useState(false);
   const [, startTransition] = useTransition();
   const [hidden, changeHidden] = useOptimistic(hiddenCards, applyHomeCardChange);
@@ -55,17 +58,26 @@ export function HomeBoard({ intro, backdrop, metrics, cards, hiddenCards }: Home
 
   const shows = (id: HomeCardId) => !hidden.includes(id);
   const shownMetrics = metrics.filter((metric) => shows(`number-${metric.key}`));
-  const visible = (Object.keys(cards) as PlacedCard[]).filter((id) => cards[id] != null && shows(id));
+  const showFocus = shows("needs-you-focus");
+  const showQueue = shows("needs-you-queue");
+  const visible: HomeSlotId[] = (Object.keys(cards) as PlacedCard[]).filter((id) => cards[id] != null && shows(id));
+  if (showFocus || showQueue) visible.unshift("needs-you");
   const { lead, more } = arrangeHomeCards(visible);
   const quickActions = visible.includes("quick-actions") ? cards["quick-actions"] : null;
 
   const options: HomeCardOption[] = [
     ...metrics.map((metric) => ({ id: `number-${metric.key}` as const, empty: false })),
+    { id: "needs-you-focus", empty: false },
+    { id: "needs-you-queue", empty: false },
     ...(Object.keys(cards) as PlacedCard[]).map((id) => ({ id, empty: cards[id] == null })),
   ];
-  const place = (id: HomeCardId) => (
+  const place = (id: HomeSlotId) => (
     <div key={id} className="nx-home-slot" data-home-card={id}>
-      {cards[id as PlacedCard]}
+      {id === "needs-you" ? (
+        <NeedsYouFocus {...needsYou} showFocus={showFocus} showQueue={showQueue} />
+      ) : (
+        cards[id]
+      )}
     </div>
   );
 

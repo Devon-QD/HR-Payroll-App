@@ -24,7 +24,6 @@ import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabiliti
 import { getOperationalHomeDashboard } from "@/src/core/dashboard/get-operational-home";
 import { AnnouncementsDashboardPanel } from "@/src/modules/communication/announcements/components/announcements-dashboard-panel";
 import { ContactHelpCard } from "@/src/modules/communication/helpdesk/components/contact-help-card";
-import { NeedsYouFocus } from "@/src/core/dashboard/needs-you-focus";
 import { UI_MOTION } from "@/src/config/ui-typography";
 import { todayIsoDate } from "@/src/lib/today";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
@@ -248,17 +247,15 @@ export async function DashboardPage() {
         backdrop={backdrop}
         metrics={spotlight.metrics}
         hiddenCards={hiddenCards}
+        needsYou={{
+          actions,
+          rotation,
+          userId: dashboard.userId,
+          today: todayIsoDate(),
+          canSeeOps,
+          allHref: notificationInboxFilterHref({ kind: "needs-you" }),
+        }}
         cards={{
-          "needs-you": (
-            <NeedsYouFocus
-              actions={actions}
-              rotation={rotation}
-              userId={dashboard.userId}
-              today={todayIsoDate()}
-              canSeeOps={canSeeOps}
-              allHref={notificationInboxFilterHref({ kind: "needs-you" })}
-            />
-          ),
           "coming-up": comingUp.length > 0 ? (
             <ComingUpCard
               items={comingUp}
