@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import type { AlertRotation } from "@/src/core/dashboard/alert-rotation";
 import type {
   NeedsYouAction,
   NeedsYouCategoryId,
@@ -66,12 +67,15 @@ const CATEGORY_ICON: Record<NeedsYouCategoryId, typeof Bell> = {
  */
 export function NeedsYouFocus({
   actions,
+  rotation,
   userId,
   today,
   canSeeOps,
   allHref,
 }: {
   actions: NeedsYouAction[];
+  /** Which alerts the organisation lets take turns. */
+  rotation: AlertRotation;
   userId: string;
   /** yyyy-mm-dd. The done count starts again each day. */
   today: string;
@@ -89,7 +93,7 @@ export function NeedsYouFocus({
 
   const ordered = useMemo(() => applyLater(actions, laterIds), [actions, laterIds]);
   const current = ordered.find((action) => action.id === focusId) ?? ordered[0];
-  const similar = current ? similarTo(ordered, current, laterIds) : [];
+  const similar = current ? similarTo(ordered, current, rotation, laterIds) : [];
   // Up next leaves out the whole turn-taking group, so it holds still meanwhile.
   const queue = ordered.filter((action) => !similar.includes(action));
   const total = doneCount + actions.length;

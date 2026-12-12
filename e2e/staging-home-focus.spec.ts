@@ -8,6 +8,8 @@ import { expect, test, type Page } from "playwright/test";
  *  - Reduce motion stops the slide; nothing overflows on a phone
  *  - similar items (probations; run-e2e.sh sets three up) take turns in focus,
  *    stop for the pointer, the keyboard and Reduce motion, and move by hand
+ *  - Settings decides which kinds take turns, and how close their date must be
+ *    (changes the staging setting, then puts the default back)
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
@@ -201,4 +203,57 @@ test("with animations off similar items wait to be moved by hand", async ({ page
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBeLessThanOrEqual(0);
+});
+
+const KINDS = ["probation", "contracts", "leave", "lifecycle"];
+
+/** Settings → Branding & sign-in page → Rotating alerts on Home. */
+async function setRotation(page: Page, kinds: string[], within: "any" | "7" | "14" | "30") {
+  await page.goto("/administration/appearance");
+  await expect(page.getByTestId("alert-rotation-form")).toBeVisible();
+  // The date choice is off while no kind is ticked, so it goes first.
+  await page.getByTestId(`rotate-within-${within}`).check();
+  for (const kind of KINDS) await page.getByTestId(`rotate-${kind}`).setChecked(kinds.includes(kind));
+  const save = page.getByTestId("alert-rotation-save");
+  if (await save.isEnabled()) {
+    await save.click();
+    await expect(page.getByText(/^Rotating alerts: /).first()).toBeVisible({ timeout: 30_000 });
+  }
+  await page.reload();
+  for (const kind of KINDS) {
+    await expect(page.getByTestId(`rotate-${kind}`)).toBeChecked({ checked: kinds.includes(kind) });
+  }
+  await expect(page.getByTestId(`rotate-within-${within}`)).toBeChecked();
+}
+
+test("Settings decides which alerts take turns", async ({ page }) => {
+  test.setTimeout(150_000);
+  await signIn(page);
+  try {
+    // Probations off: the one in focus stays, and the others wait in Up next.
+    await setRotation(page, ["contracts", "leave", "lifecycle"], "any");
+    if (SHOTS) await page.getByTestId("alert-rotation-form").screenshot({ path: `${SHOTS}/alert-rotation-setting.png` });
+    await page.goto("/");
+    await expect(card(page)).toBeVisible();
+    if (!/probation/.test(await title(page).innerText())) {
+      await card(page).locator(".nx-focus-next", { hasText: "probation" }).first().click();
+    }
+    await page.mouse.move(2, 2);
+    const still = await title(page).innerText();
+    await expect(position(page)).toHaveCount(0);
+    await expect(card(page).locator(".nx-focus-next", { hasText: "probation" }).first()).toBeVisible();
+    await page.waitForTimeout(TURN + 1_500);
+    await expect(title(page)).toHaveText(still);
+
+    // Probations only, within 7 days: they take turns, and each is that close.
+    await setRotation(page, ["probation"], "7");
+    await openProbations(page);
+    const days = await card(page).locator(".nx-focus-item .nx-focus-due").allTextContents();
+    expect(days.length).toBeGreaterThanOrEqual(3);
+    for (const label of days) expect(label).toMatch(/^([1-7] days? left|Today)$/);
+    const first = await title(page).innerText();
+    await expect(title(page)).not.toHaveText(first, { timeout: TURN + 5_000 });
+  } finally {
+    await setRotation(page, KINDS, "any");
+  }
 });

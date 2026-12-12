@@ -27,6 +27,7 @@ import { NeedsYouFocus } from "@/src/core/dashboard/needs-you-focus";
 import { UI_MOTION } from "@/src/config/ui-typography";
 import { todayIsoDate } from "@/src/lib/today";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
+import { getAlertRotation } from "@/src/modules/appearance/data/get-alert-rotation";
 import { loadLoginBackdropSetting } from "@/src/modules/appearance/data/get-login-backdrop";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getUnreadNotificationCount } from "@/src/modules/notifications/data/get-user-notifications";
@@ -80,10 +81,11 @@ export async function DashboardPage() {
 
   const spotlight = await getDashboardSpotlight(dashboard, summary);
   const organizationId = await getSessionOrganizationId();
-  const [actions, comingUp, backdropSetting] = await Promise.all([
+  const [actions, comingUp, backdropSetting, rotation] = await Promise.all([
     attachPersonPhotos(needsYou.actions, capabilities),
     attachPersonPhotos(spotlight.comingUp, capabilities),
     organizationId ? loadLoginBackdropSetting(organizationId) : Promise.resolve(null),
+    getAlertRotation(),
   ]);
   const quietLine =
     needsYou.attentionTotal === 0 ? quietMorningLine(spotlight.comingUp, todayIsoDate()) : null;
@@ -202,6 +204,7 @@ export async function DashboardPage() {
       <div className="nx-home-lead">
         <NeedsYouFocus
           actions={actions}
+          rotation={rotation}
           userId={dashboard.userId}
           today={todayIsoDate()}
           canSeeOps={canSeeOps}

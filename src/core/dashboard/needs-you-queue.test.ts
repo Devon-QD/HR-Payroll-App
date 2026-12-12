@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { DEFAULT_ALERT_ROTATION, type AlertRotation } from "@/src/core/dashboard/alert-rotation";
 import {
   applyLater,
   dueLabel,
@@ -52,8 +53,8 @@ describe("similarTo", () => {
     { ...item("repair"), category: "assets" },
     { ...item("warranty"), category: "assets" },
   ]);
-  const ids = (id: string, later: string[] = []) =>
-    similarTo(applyLater(queue, later), queue.find((entry) => entry.id === id)!, later).map((entry) => entry.id);
+  const ids = (id: string, later: string[] = [], rotation: AlertRotation = DEFAULT_ALERT_ROTATION) =>
+    similarTo(applyLater(queue, later), queue.find((entry) => entry.id === id)!, rotation, later).map((entry) => entry.id);
 
   it("takes the same kind only, nearest date first, whichever one is in focus", () => {
     expect(ids("p-1")).toEqual(["p-1", "p-2", "p-late"]);
@@ -63,6 +64,12 @@ describe("similarTo", () => {
   it("leaves an item alone when nothing else is like it, or it is a summary", () => {
     expect(ids("contract")).toEqual(["contract"]);
     expect(ids("repair")).toEqual(["repair"]);
+  });
+
+  it("follows the organisation's choice of kinds and dates", () => {
+    expect(ids("p-1", [], { kinds: ["contracts"], withinDays: null })).toEqual(["p-1"]);
+    expect(ids("p-1", [], { kinds: ["probation"], withinDays: 7 })).toEqual(["p-1", "p-2"]);
+    expect(ids("p-late", [], { kinds: ["probation"], withinDays: 7 })).toEqual(["p-late"]);
   });
 
   it("does not bring back items put off with Later", () => {
