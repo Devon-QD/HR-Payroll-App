@@ -1,7 +1,7 @@
 [
   {
     "version": "v0.99.3",
-    "title": "Payroll rates for 2025",
+    "title": "Payroll rates for 2025 to 2027",
     "sections": [
       {
         "heading": "What's in it",
@@ -24,6 +24,10 @@
               },
               {
                 "text": "PAYE uses the $90,000 personal allowance, 25% up to $1,000,000 and 30% above, and the $60,000 cap on pension and NIS deductions. Health Surcharge is the same as in 2026.",
+                "children": []
+              },
+              {
+                "text": "January to November 2026 has an active PAYE schedule again, with the 25% and 30% rates. The earlier 2026 schedule had been switched off, so those months had none.",
                 "children": []
               }
             ]
