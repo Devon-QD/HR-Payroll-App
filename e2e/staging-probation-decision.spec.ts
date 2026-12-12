@@ -75,7 +75,7 @@ test("a probation is decided once, with its authority, and can be withdrawn", as
   await form.getByRole("radio", { name: /Do not continue/ }).check();
   // Suggested even when the probation is overdue: a day that has not passed.
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Port_of_Spain" }).format(new Date());
-  const lastDay = await form.getByLabel("Last working day").inputValue();
+  const lastDay = await form.getByRole("textbox", { name: "Last working day" }).inputValue();
   expect(lastDay >= today, `${lastDay} is today or later`).toBe(true);
   await expect(form.getByText(/closes as soon as you save/)).toHaveCount(0);
   await form.getByLabel("Reason").fill("Staging test: not continuing");
