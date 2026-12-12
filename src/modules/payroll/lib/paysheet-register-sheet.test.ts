@@ -130,8 +130,12 @@ const plain: CorporateReportBranding = {
   primaryColor: "#1f3c75",
 };
 
-async function open(data: PayRunPaysheetWorkbookData, branding = plain) {
-  const buffer = await buildPayRunPaysheetXlsx(data, branding);
+async function open(
+  data: PayRunPaysheetWorkbookData,
+  branding = plain,
+  generatedBy: string | null = null,
+) {
+  const buffer = await buildPayRunPaysheetXlsx(data, branding, { generatedBy });
   const ExcelJS = (await import("exceljs")).default;
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(buffer as unknown as Parameters<typeof workbook.xlsx.load>[0]);
@@ -219,6 +223,50 @@ describe("payroll register sheet", () => {
     expect(logo.width / logo.height).toBeCloseTo(3, 1);
     const { sheet } = await open(registerData([row(0)]), { ...plain, logo });
     expect(sheet.getImages()).toHaveLength(1);
+  });
+
+  it("gives every tab the same header, headings and print setup", async () => {
+    const excluded = { ...row(1), isExcluded: true, exclusionReason: "No active contract" };
+    const { workbook } = await open(
+      registerData([row(0), row(2)], { excludedRows: [excluded], excludedCount: 1 }),
+      { ...plain, logo: { bytes: await sharp({ create: { width: 90, height: 51, channels: 4, background: "#1f3c75" } }).png().toBuffer(), width: 90, height: 51 } },
+      "Jane Doe",
+    );
+    const titles = ["Payroll Register", "NIS Contributions", "Bank Disbursement", "Excluded Employees"];
+    workbook.worksheets.forEach((sheet, index) => {
+      const colours = new Set<string | undefined>();
+      const texts: string[] = [];
+      for (let r = 1; r <= 8; r += 1) {
+        sheet.getRow(r).eachCell((cell) => {
+          if (typeof cell.value === "string") texts.push(cell.value);
+        });
+      }
+      sheet.getRow(8).eachCell((cell) =>
+        colours.add((cell.fill as { fgColor?: { argb?: string } }).fgColor?.argb),
+      );
+      expect(texts, sheet.name).toContain(titles[index]);
+      expect(texts, sheet.name).toContain("PAY-000050");
+      expect(texts.some((value) => /Generated .+ by Jane Doe$/.test(value)), sheet.name).toBe(true);
+      expect([...colours], sheet.name).toEqual(["FF1F3C75"]);
+      expect(sheet.getImages(), sheet.name).toHaveLength(1);
+      expect(sheet.pageSetup.printTitlesRow).toBe("8:9");
+      expect(sheet.headerFooter.oddFooter).toContain("by Jane Doe");
+      expect(sheet.views[0]).toMatchObject({ state: "frozen", xSplit: 2, ySplit: 9 });
+    });
+  });
+
+  it("fills only the NIS weeks a row covers", async () => {
+    const data = registerData([row(0)]);
+    data.nisRows = [
+      { ...data.nisRows[0]!, weeksInPeriod: 2, activeWeekSlots: [false, true, false, true, false] },
+    ];
+    const { workbook } = await open(data);
+    const line = workbook.getWorksheet("NIS contributions")!.getRow(10);
+    expect([9, 10, 11, 12, 13].map((c) => line.getCell(c).value)).toEqual([0, 57.85, 0, 57.85, 0]);
+    expect(line.getCell(19).formula).toBe("SUM(I10:M10)");
+    expect(line.getCell(19).result).toBe(115.7);
+    expect(line.getCell(20).result).toBe(231.4);
+    expect(line.getCell(21).result).toBe(347.1);
   });
 
   it("stores formula results on every sheet", async () => {
