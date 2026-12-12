@@ -475,7 +475,7 @@ const REGISTER_GROUPS = (
       columns: [
         money("Basic salary", "baseSalary"),
         money("Allowances", "allowancesTotal"),
-        money("Gross earnings", "grossPay"),
+        money("Gross\nearnings", "grossPay"),
       ],
     },
     {
@@ -483,9 +483,9 @@ const REGISTER_GROUPS = (
       columns: [
         money("PAYE", "paye"),
         money("Employee\nNIS", "nisEmployee"),
-        money("Health surcharge", "healthSurcharge"),
-        money("Other deductions", "otherDeductions"),
-        money("Total deductions", "totalDeductions"),
+        money("Health\nsurcharge", "healthSurcharge"),
+        money("Other\ndeductions", "otherDeductions"),
+        money("Total\ndeductions", "totalDeductions"),
       ],
     },
     { label: "Net pay", columns: [money("Net salary", "netPay", true)] },
