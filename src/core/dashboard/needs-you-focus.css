@@ -187,29 +187,45 @@
   min-width: 0;
   align-items: center;
   gap: 1.125rem;
-  animation: nx-focus-in 520ms var(--motion-ease) both;
+}
+
+.nx-focus-words {
+  min-width: 0;
 }
 
 /* Waiting items keep their space, so the card never changes height. */
-.nx-focus-item[data-state="waiting"] {
+.nx-focus-item:not([data-state="current"]) {
   visibility: hidden;
-  animation: none;
 }
 
+/*
+ * A soft hand-over: the last item fades where it stands while the next one
+ * settles in over it, photo first, then the words.
+ */
 .nx-focus-item[data-state="leaving"] {
-  visibility: hidden;
-  animation: nx-focus-out 220ms var(--motion-ease);
+  animation: nx-focus-out 320ms ease-out;
 }
 
-/* One name at a time: the next waits until the last has faded. */
-.nx-focus-live:has([data-state="leaving"]) > [data-state="current"] {
-  animation-delay: 190ms;
+.nx-focus-item[data-state="current"] :is(.nx-person-avatar, .nx-focus-words > *) {
+  animation: nx-focus-in 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--focus-delay, 0ms) both;
+}
+
+.nx-focus-live:has([data-state="leaving"]) {
+  --focus-delay: 160ms;
+}
+
+.nx-focus-item[data-state="current"] .nx-focus-title {
+  animation-delay: calc(var(--focus-delay, 0ms) + 50ms);
+}
+
+.nx-focus-item[data-state="current"] .nx-focus-reason {
+  animation-delay: calc(var(--focus-delay, 0ms) + 100ms);
 }
 
 @keyframes nx-focus-in {
   from {
     opacity: 0;
-    transform: translateX(1.25rem);
+    transform: translateY(0.5rem);
   }
 }
 
@@ -222,7 +238,6 @@
   to {
     visibility: visible;
     opacity: 0;
-    transform: translateX(-0.75rem);
   }
 }
 
@@ -368,7 +383,7 @@
 }
 
 /* The app's Animations setting decides, not the device alone. */
-:root[data-reduce-motion] :is(.nx-focus-item, .nx-focus-clear-mark, .nx-focus-progress > span) {
-  animation: none;
+:root[data-reduce-motion] :is(.nx-focus-item, .nx-focus-item *, .nx-focus-clear-mark, .nx-focus-progress > span) {
+  animation: none !important;
   transition: none;
 }

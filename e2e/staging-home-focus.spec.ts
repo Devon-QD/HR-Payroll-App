@@ -89,7 +89,7 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
 
   await page.evaluate(() => document.documentElement.setAttribute("data-reduce-motion", ""));
   expect(
-    await card(page).locator('[data-state="current"]').evaluate((el) => getComputedStyle(el).animationName),
+    await card(page).locator('[data-state="current"] .nx-focus-title').evaluate((el) => getComputedStyle(el).animationName),
   ).toBe("none");
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -99,7 +99,7 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
   await shot(page, "phone");
 });
 
-const TURN = 7_000;
+const TURN = 4_500;
 const position = (page: Page) => card(page).locator(".nx-focus-position");
 const button = (page: Page, name: string) => card(page).getByRole("button", { name, exact: true });
 

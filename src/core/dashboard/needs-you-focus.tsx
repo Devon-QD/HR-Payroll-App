@@ -42,7 +42,7 @@ import "./needs-you-focus.css";
 
 const QUEUE_SIZE = 5;
 /** Long enough to read a name, a job and a date. */
-const TURN_MS = 7000;
+const TURN_MS = 4500;
 
 const CATEGORY_ICON: Record<NeedsYouCategoryId, typeof Bell> = {
   leave: CalendarDays,
@@ -304,7 +304,7 @@ function FocusItem({
   return (
     <div className="nx-focus-item" data-state={state} aria-hidden={state !== "current" || undefined}>
       <ItemMark action={action} large />
-      <div className="min-w-0">
+      <div className="nx-focus-words">
         <DuePill action={action} />
         <p className="nx-focus-title">{action.shortTitle ?? action.title}</p>
         <p className="nx-focus-reason">{action.reason}</p>
