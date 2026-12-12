@@ -1,5 +1,66 @@
 [
   {
+    "version": "v0.106.0",
+    "title": "A new look for the payroll register in Excel",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payroll register (Download Excel on a paysheet)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The Paysheet tab now opens with your logo, your organisation's full name, the pay run number, the period and status, and how many people are included or excluded.",
+                "children": []
+              },
+              {
+                "text": "Gross payroll, total deductions and net payroll show at the top, taken from the totals row.",
+                "children": []
+              },
+              {
+                "text": "Columns are grouped under Employee information, Earnings, Deductions and Net pay, in your organisation's colour.",
+                "children": []
+              },
+              {
+                "text": "The print is larger, only the column headings repeat on later pages, and pages are numbered.",
+                "children": []
+              },
+              {
+                "text": "Headings and names stay in view as you scroll, and you can sort and filter.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Also improved"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A negative amount in other deductions, such as a refund, now shows as it is instead of as 0.",
+                "children": []
+              },
+              {
+                "text": "Downloading the register in Excel or CSV is now recorded in the audit history.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.105.0",
     "title": "Choose the small print on payslips",
     "sections": [
