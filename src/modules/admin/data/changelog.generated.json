@@ -1,5 +1,62 @@
 [
   {
+    "version": "v0.110.0",
+    "title": "Download any report in one Excel style",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Reports"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every report has a **Download Excel** button. On most reports, Print and CSV are in the menu beside it.",
+                "children": []
+              },
+              {
+                "text": "Every report workbook has the same look as the payroll workbook: the logo your payslips use, grouped headings, totals where they make sense, filters, and page numbers.",
+                "children": []
+              },
+              {
+                "text": "Every sheet says who generated it and when, at the top and at the foot of each printed page.",
+                "children": []
+              },
+              {
+                "text": "New Excel downloads: TD4 annual return, Payroll journal, People and payroll insights, Organisation overview (the Board pack) and the Registry report.",
+                "children": []
+              },
+              {
+                "text": "The Assets list export and the statutory what-if download use the same look.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "NIS detail report"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Employer NIS now includes Class Z contributions. They were left out before, so the total was lower than on the NI 184. The NIS detail sheet in the month-end remittance kit is corrected too.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.109.0",
     "title": "Pay runs go ahead when someone's contract has ended",
     "sections": [
