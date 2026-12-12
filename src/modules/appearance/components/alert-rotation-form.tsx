@@ -95,7 +95,7 @@ export function AlertRotationForm({ rotation, canEdit }: { rotation: AlertRotati
                   value={days ?? ""}
                   checked={withinDays === days}
                   onChange={() => setWithinDays(days)}
-                  disabled={locked || kinds.length === 0}
+                  disabled={locked}
                   className="mt-0.5 size-4"
                   data-testid={`rotate-within-${days ?? "any"}`}
                 />

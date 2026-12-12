@@ -211,7 +211,6 @@ const KINDS = ["probation", "contracts", "leave", "lifecycle"];
 async function setRotation(page: Page, kinds: string[], within: "any" | "7" | "14" | "30") {
   await page.goto("/administration/appearance");
   await expect(page.getByTestId("alert-rotation-form")).toBeVisible();
-  // The date choice is off while no kind is ticked, so it goes first.
   await page.getByTestId(`rotate-within-${within}`).check();
   for (const kind of KINDS) await page.getByTestId(`rotate-${kind}`).setChecked(kinds.includes(kind));
   const save = page.getByTestId("alert-rotation-save");
