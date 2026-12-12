@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.99.0",
+    "title": "Similar alerts take turns on Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When several similar items need you, such as three probations ending this week, the **Needs you** card now shows them in turn, about every seven seconds. Each has its own person, details and button.",
+                "children": []
+              },
+              {
+                "text": "It stops while your pointer or keyboard is on the card, so the button never changes as you go to press it.",
+                "children": []
+              },
+              {
+                "text": "Use the arrows to move through them yourself, or pause and play. Once you move it by hand, it stays where you put it until you press play.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.98.1",
     "title": "Downloads run only when you click them",
     "sections": [
