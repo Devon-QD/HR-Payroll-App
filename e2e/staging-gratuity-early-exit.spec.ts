@@ -73,7 +73,11 @@ test("a contract that ends early needs a gratuity choice, and either can be chos
       await own.goto(url);
       await own.waitForLoadState("networkidle");
       // Their real contract, not a "not found" page.
-      await expect(own.getByText(/CON-\d+/).first()).toBeVisible();
+      await expect(
+        index === 0
+          ? own.locator(`a[href^="${contractUrl}"]`).first()
+          : own.getByText("Your employment contract").first(),
+      ).toBeVisible();
       await shot(own, `employee-${index + 1}`);
       await expect(own.locator("body")).not.toContainText(/ends early|no gratuity|time worked/i);
     }
