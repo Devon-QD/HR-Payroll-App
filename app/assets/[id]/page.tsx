@@ -1,3 +1,4 @@
+import { RecordDraftTrail } from "@/src/modules/admin/components/record-draft-trail";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -104,7 +105,12 @@ export default async function AssetDetailPage({
         verification={verification}
         history={history}
         hasClassifications={classificationOptions.some((option) => option.isActive)}
-        comments={comments ? <RecordComments data={comments} /> : null}
+        comments={
+          <>
+            {canManage ? <RecordDraftTrail organizationId={access.organizationId} kind="ASSET" recordId={asset.id} /> : null}
+            {comments ? <RecordComments data={comments} /> : null}
+          </>
+        }
         references={
           <RegistryReferencesCard
             target={{ type: "ASSET", id: asset.id, label: asset.assetNumber }}

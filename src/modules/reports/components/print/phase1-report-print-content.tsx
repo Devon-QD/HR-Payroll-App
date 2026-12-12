@@ -377,6 +377,7 @@ export function PayRunApprovalLogPrintContent({
         "Employees",
         "Gross",
         "Net",
+        "Created",
         "Approved",
         "Posted",
       ]}
@@ -411,6 +412,12 @@ export function PayRunApprovalLogPrintContent({
               size="sm"
               align="end"
             />
+          </ReportPrintTableCell>
+          <ReportPrintTableCell>
+            {formatDisplayDate(row.createdAt, { fallback: "—" })}
+            {row.createdByName ? (
+              <ReportPrintMuted>{row.createdByName}</ReportPrintMuted>
+            ) : null}
           </ReportPrintTableCell>
           <ReportPrintTableCell>
             {formatDisplayDate(row.approvedAt, { fallback: "—" })}

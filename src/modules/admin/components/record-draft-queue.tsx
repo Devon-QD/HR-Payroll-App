@@ -208,8 +208,10 @@ export function RecordDraftQueue({
                   {row.status === "APPROVED" ? "Approved" : "Discarded"}
                 </Badge>
                 <span className="text-xs text-muted-foreground">
-                  {row.status === "APPROVED" && row.reviewedByName ? `by ${row.reviewedByName} · ` : ""}
-                  {row.decidedAt ? formatDisplayDate(row.decidedAt) : ""}
+                  Entered by {row.createdByName} · {formatDisplayDate(row.submittedAt)}
+                  {row.decidedAt
+                    ? ` · ${row.status === "APPROVED" ? "Approved" : "Discarded"} ${row.reviewedByName ? `by ${row.reviewedByName} · ` : ""}${formatDisplayDate(row.decidedAt)}`
+                    : ""}
                 </span>
               </li>
             ))}

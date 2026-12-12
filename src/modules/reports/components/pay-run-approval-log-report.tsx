@@ -83,6 +83,7 @@ export function PayRunApprovalLogReportView({
             "Employees",
             "Gross",
             "Net",
+            "Created",
             "Approved",
             "Posted",
           ]}
@@ -127,6 +128,12 @@ export function PayRunApprovalLogReportView({
                   size="sm"
                   align="end"
                 />
+              </ReportTableCell>
+              <ReportTableCell className="text-xs">
+                {formatDisplayDate(row.createdAt, { fallback: "—" })}
+                {row.createdByName ? (
+                  <div className="text-muted-foreground">{row.createdByName}</div>
+                ) : null}
               </ReportTableCell>
               <ReportTableCell className="text-xs">
                 {formatDisplayDate(row.approvedAt, { fallback: "—" })}

@@ -34,7 +34,7 @@ export default async function ExpenseClaimPage({ params }: { params: Promise<{ i
     { label: "Category", value: claim.categoryName },
     { label: "Amount", value: <span className="font-semibold tabular-nums">{formatMoney(claim.amount)}</span> },
     { label: "Date spent", value: formatDisplayDate(claim.incurredOn) },
-    { label: "Sent", value: formatDisplayDateTime(claim.submittedAt) },
+    { label: "Sent", value: `${formatDisplayDateTime(claim.submittedAt)}${claim.sentByName ? ` by ${claim.sentByName}` : ""}` },
     { label: "Approver", value: claim.approverName ?? "HR and payroll" },
   ];
 

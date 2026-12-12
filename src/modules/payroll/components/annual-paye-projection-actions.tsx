@@ -1,5 +1,6 @@
 "use client";
 
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import { useActionState, useEffect } from "react";
 import { Check, RefreshCw, Save, Send } from "lucide-react";
 import { toast } from "sonner";
@@ -143,6 +144,7 @@ export function AnnualPayeProjectionActions({
                     <Badge variant={statusVariant(row.status)}>
                       {row.status.replaceAll("_", " ")}
                     </Badge>
+                    <WhoDidWhat stacked className="mt-1.5" steps={row.people} />
                     {row.appliedToPeriodEnd ? (
                       <p className="mt-1 text-xs text-muted-foreground">
                         Last applied → {row.appliedToPeriodEnd}

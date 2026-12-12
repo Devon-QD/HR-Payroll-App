@@ -13,6 +13,8 @@ export type PayRunApprovalLogRow = {
   currency: string;
   totalGross: number;
   totalNet: number;
+  createdAt: string;
+  createdByName: string | null;
   approvedAt: string | null;
   approvedByName: string | null;
   postedAt: string | null;
@@ -70,6 +72,8 @@ export async function getPayRunApprovalLogReport(input?: {
       employeeCount: true,
       totalGross: true,
       totalNet: true,
+      createdAt: true,
+      createdById: true,
       approvedAt: true,
       approvedById: true,
       postedAt: true,
@@ -83,7 +87,7 @@ export async function getPayRunApprovalLogReport(input?: {
   const userIds = [
     ...new Set(
       runs.flatMap((run) =>
-        [run.approvedById, run.postedById].filter(
+        [run.createdById, run.approvedById, run.postedById].filter(
           (id): id is string => id != null,
         ),
       ),
@@ -119,6 +123,10 @@ export async function getPayRunApprovalLogReport(input?: {
       currency: run.currency,
       totalGross: Number(run.totalGross.toString()),
       totalNet: Number(run.totalNet.toString()),
+      createdAt: run.createdAt.toISOString(),
+      createdByName: run.createdById
+        ? (userNameById.get(run.createdById) ?? null)
+        : null,
       approvedAt: run.approvedAt?.toISOString() ?? null,
       approvedByName: run.approvedById
         ? (userNameById.get(run.approvedById) ?? null)

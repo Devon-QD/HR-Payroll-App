@@ -1,3 +1,5 @@
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
+import { getContractPeople } from "@/src/modules/hr/data/get-contract-people";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -344,6 +346,8 @@ export default async function EmploymentContractPage({
           today={todayIsoDate()}
         />
       ) : null}
+
+      <WhoDidWhat className="mt-4" steps={await getContractPeople(contract.id)} />
 
       <EmploymentContractLifecyclePanel
         contractId={contract.id}

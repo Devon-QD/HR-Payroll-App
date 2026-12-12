@@ -1,5 +1,6 @@
 "use client";
 
+import { WhoDidWhat } from "@/src/components/app/who-did-what";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -108,9 +109,10 @@ export function ChangeRequestQueue({
                       {row.employee.name}
                     </Link>
                     <span className="text-xs text-muted-foreground">
-                      #{row.employee.number} · asked {formatDisplayDate(row.createdAt)}
+                      #{row.employee.number}
                     </span>
                   </div>
+                  <WhoDidWhat steps={row.people} />
                   <ChangeLines row={row} />
                   {row.note ? <p className="text-sm text-muted-foreground">&ldquo;{row.note}&rdquo;</p> : null}
                 </div>
@@ -128,8 +130,8 @@ export function ChangeRequestQueue({
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-medium">{row.employee.name}</span>
                   <Badge variant={row.status === "APPROVED" ? "default" : "outline"}>{STATUS_LABEL[row.status]}</Badge>
-                  <span className="text-xs text-muted-foreground">{row.decidedAt ? formatDisplayDate(row.decidedAt) : ""}</span>
                 </div>
+                <WhoDidWhat steps={row.people} />
                 <ChangeLines row={row} />
                 {row.decisionNote ? <p className="text-sm text-muted-foreground">&ldquo;{row.decisionNote}&rdquo;</p> : null}
               </li>

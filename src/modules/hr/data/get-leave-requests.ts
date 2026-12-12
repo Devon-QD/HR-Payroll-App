@@ -931,6 +931,7 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       organizationId: true,
       employeeId: true,
       createdByUserId: true,
+      createdBy: { select: { firstName: true, lastName: true } },
       pipelineSnapshot: true,
       coverEmployeeId: true,
       coverEmployee: { select: { firstName: true, lastName: true } },
@@ -1071,6 +1072,7 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
 
   return {
     ...serializeRequest(request),
+    submittedByName: request.createdBy ? `${request.createdBy.firstName} ${request.createdBy.lastName}`.trim() : null,
     attachments: request.attachments.map((attachment) => ({
       id: attachment.id,
       fileName: attachment.fileName,

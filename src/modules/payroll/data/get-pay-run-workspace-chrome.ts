@@ -1,3 +1,5 @@
+import { userNames } from "@/src/lib/user-names";
+import { didSteps, type DidStep } from "@/src/lib/who-did-what";
 import { prisma } from "@/lib/prisma";
 import { resolvePayrollOrganization } from "@/src/modules/payroll/lib/resolve-payroll-organization";
 import { payRunPayeeGroupLabel } from "@/src/modules/payroll/lib/pay-run-payee-group";
@@ -22,6 +24,8 @@ export type PayRunWorkspaceChrome = {
   createdAt: string;
   approvedAt: string | null;
   postedAt: string | null;
+  /** Who created, approved and posted it. */
+  people: DidStep[];
 };
 
 /**
@@ -55,6 +59,9 @@ export async function getPayRunWorkspaceChrome(
       createdAt: true,
       approvedAt: true,
       postedAt: true,
+      createdById: true,
+      approvedById: true,
+      postedById: true,
       payrollPeriod: {
         select: { name: true, periodStart: true, periodEnd: true },
       },
@@ -64,6 +71,8 @@ export async function getPayRunWorkspaceChrome(
   if (!run) {
     return null;
   }
+
+  const names = await userNames([run.createdById, run.approvedById, run.postedById]);
 
   return {
     id: run.id,
@@ -83,5 +92,10 @@ export async function getPayRunWorkspaceChrome(
     createdAt: run.createdAt.toISOString(),
     approvedAt: run.approvedAt?.toISOString() ?? null,
     postedAt: run.postedAt?.toISOString() ?? null,
+    people: didSteps(names, [
+      { action: "Created", userId: run.createdById, at: run.createdAt },
+      { action: "Approved", userId: run.approvedById, at: run.approvedAt },
+      { action: "Posted", userId: run.postedById, at: run.postedAt },
+    ]),
   };
 }

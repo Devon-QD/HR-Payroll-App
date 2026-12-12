@@ -1,3 +1,5 @@
+import { userNames } from "@/src/lib/user-names";
+import { didSteps } from "@/src/lib/who-did-what";
 import { prisma } from "@/lib/prisma";
 import {
   toProjectedTaxYearPosition,
@@ -49,6 +51,8 @@ export async function listSavedAnnualProjections(
     },
   });
 
+  const names = await userNames(rows.flatMap((row) => [row.generatedByUserId, row.approvedByUserId]));
+
   return rows.map((row) => ({
     id: row.id,
     version: row.version,
@@ -68,6 +72,10 @@ export async function listSavedAnnualProjections(
       : null,
     generatedByUserId: row.generatedByUserId,
     approvedByUserId: row.approvedByUserId,
+    people: didSteps(names, [
+      { action: "Saved", userId: row.generatedByUserId, at: row.createdAt },
+      { action: "Approved", userId: row.approvedByUserId, at: row.approvedAt },
+    ]),
     approvedAt: row.approvedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
   }));

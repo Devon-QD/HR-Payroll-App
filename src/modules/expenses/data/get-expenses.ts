@@ -161,6 +161,7 @@ export type ExpenseClaimDetail = ExpenseClaimRow & {
   decisionNote: string | null;
   decidedAt: string | null;
   decidedByName: string | null;
+  sentByName: string | null;
   payRunId: string | null;
   paidAt: string | null;
   receiptFileName: string | null;
@@ -181,6 +182,7 @@ export async function getExpenseClaim(id: string, capabilities: UserCapabilities
       decisionNote: true,
       decidedAt: true,
       decidedByUserId: true,
+      createdByUserId: true,
       payRunId: true,
       paidAt: true,
       receiptFileName: true,
@@ -190,7 +192,7 @@ export async function getExpenseClaim(id: string, capabilities: UserCapabilities
   const isAdmin = EXPENSE_ADMIN_PERMISSIONS.some((code) => capabilities.permissions.includes(code));
   const viewer = { userId: capabilities.userId, employeeId: capabilities.employeeId, admin: isAdmin };
   if (!canViewClaim(claim, viewer)) return null;
-  const names = await userNames(organizationId, [claim.approverUserId, claim.decidedByUserId]);
+  const names = await userNames(organizationId, [claim.approverUserId, claim.decidedByUserId, claim.createdByUserId]);
   return {
     ...toRow(claim, names),
     categoryId: claim.categoryId,
@@ -198,6 +200,7 @@ export async function getExpenseClaim(id: string, capabilities: UserCapabilities
     decisionNote: claim.decisionNote,
     decidedAt: claim.decidedAt?.toISOString() ?? null,
     decidedByName: claim.decidedByUserId ? (names.get(claim.decidedByUserId) ?? null) : null,
+    sentByName: names.get(claim.createdByUserId) ?? null,
     payRunId: claim.payRunId,
     paidAt: claim.paidAt?.toISOString() ?? null,
     receiptFileName: claim.receiptFileName,

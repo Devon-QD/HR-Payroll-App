@@ -1,3 +1,5 @@
+import { userNames } from "@/src/lib/user-names";
+import { decidedAction, didSteps } from "@/src/lib/who-did-what";
 import { prisma } from "@/lib/prisma";
 import { toStatutoryAsOfKey } from "@/src/modules/payroll/lib/statutory-as-of";
 
@@ -89,6 +91,27 @@ function toStatutoryOverrideAmounts(row: {
   };
 }
 
+/**
+ * Nobody can approve their own request, so the same person on both sides means
+ * the app filled this in itself (an approved projection or a carried-forward
+ * amount) after that person's change.
+ */
+export function overrideSteps(row: {
+  status: string;
+  requestedByUserId: string;
+  approvedByUserId: string | null;
+  approvedAt: Date | null;
+}) {
+  if (row.requestedByUserId === row.approvedByUserId) {
+    return [{ action: "Filled in by the app after a change", userId: row.approvedByUserId, at: row.approvedAt }];
+  }
+  return [
+    // No date on the request: a repeat request reuses the row.
+    { action: "Requested", userId: row.requestedByUserId },
+    { action: decidedAction(row.status), userId: row.approvedByUserId, at: row.approvedAt },
+  ];
+}
+
 export async function listEmployeeStatutoryOverrides(
   employeeId: string,
   taxYear: number,
@@ -97,6 +120,7 @@ export async function listEmployeeStatutoryOverrides(
     where: { employeeId, taxYear },
     orderBy: [{ periodEnd: "desc" }, { createdAt: "desc" }],
   });
+  const names = await userNames(rows.flatMap((row) => [row.requestedByUserId, row.approvedByUserId]));
 
   return rows.map((row) => ({
     id: row.id,
@@ -112,6 +136,7 @@ export async function listEmployeeStatutoryOverrides(
     status: row.status,
     requestedByUserId: row.requestedByUserId,
     approvedByUserId: row.approvedByUserId,
+    people: didSteps(names, overrideSteps(row)),
     approvedAt: row.approvedAt?.toISOString() ?? null,
     rejectedReason: row.rejectedReason,
     updatedAt: row.updatedAt.toISOString(),

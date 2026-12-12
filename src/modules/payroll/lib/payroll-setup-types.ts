@@ -1,3 +1,4 @@
+import type { DidStep } from "@/src/lib/who-did-what";
 import type { HealthSurchargeResult } from "@/src/modules/payroll/lib/health-surcharge";
 import type { NisContributionResult } from "@/src/modules/payroll/lib/nis-contribution";
 import type { PayeContributionResult } from "@/src/modules/payroll/lib/paye-contribution";
@@ -113,6 +114,8 @@ export type PriorEmploymentSetup = {
 /** Client-safe payroll setup DTOs (no Prisma / pg). */
 
 export type PayrollBankAccountRecord = {
+  /** Who entered and who verified the account. */
+  people?: DidStep[];
   id: string;
   bankName: string;
   branchName: string | null;
