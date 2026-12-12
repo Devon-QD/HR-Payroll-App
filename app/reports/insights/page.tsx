@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
-import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { BarList, MonthColumns } from "@/src/modules/reports/components/insights-charts";
-import { getInsights } from "@/src/modules/reports/data/get-insights";
+import { ReportDownloadButton } from "@/src/modules/reports/components/report-download-button";
+import { getInsightsForViewer } from "@/src/modules/reports/data/get-viewer-reports";
 import { requireReportsHubAccess } from "@/src/modules/reports/data/require-reports-access";
 
 export const metadata: Metadata = { title: "People and payroll insights" };
@@ -43,14 +43,8 @@ function Panel({ children, testId }: { children: React.ReactNode; testId?: strin
  */
 export default async function InsightsPage() {
   const capabilities = await requireReportsHubAccess();
-  if (!capabilities.canAny("reports.view", "administration.view")) notFound();
-  const organizationId = await getSessionOrganizationId();
-  if (!organizationId) notFound();
-  const executive = capabilities.roleCodes.some((code) => code === "EXECUTIVE" || code === "FINANCE_MANAGER");
-  const data = await getInsights(organizationId, {
-    includePayroll: executive || capabilities.canAny("payroll.view", "payroll.manage"),
-    includeExpenses: executive || capabilities.canAny("payroll.manage", "people.manage"),
-  });
+  const data = await getInsightsForViewer(capabilities);
+  if (!data) notFound();
   const p = data.people;
   const startersInPeriod = p.startersByMonth.reduce((a, b) => a + b, 0);
   const leaveDays = data.leave.daysByMonth.reduce((a, b) => a + b, 0);
@@ -60,6 +54,7 @@ export default async function InsightsPage() {
       <PageHeader
         title="People and payroll insights"
         description="The last 12 months at a glance. Staff only (Board members are not counted in people figures); payroll and expenses are totals, never individual pay."
+        actions={<ReportDownloadButton href="/reports/insights/export?format=xlsx" />}
       />
       <div className="space-y-5" data-testid="insights">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

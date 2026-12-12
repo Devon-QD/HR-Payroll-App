@@ -5,6 +5,7 @@ import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
+import { ReportDownloadButton } from "@/src/modules/reports/components/report-download-button";
 import type { OrganisationOverview } from "@/src/modules/reports/data/get-organisation-overview";
 
 const money = (value: number) =>
@@ -32,10 +33,13 @@ export function OrganisationOverviewView({ data, organizationName }: { data: Org
           </p>
           <p className="hidden text-lg font-semibold print:block">Board pack</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => window.print()} className="print:hidden">
-          <Printer aria-hidden />
-          Print Board pack
-        </Button>
+        <div className="flex flex-wrap gap-2 print:hidden">
+          <ReportDownloadButton href="/reports/overview/export?format=xlsx" size="sm" />
+          <Button variant="outline" size="sm" onClick={() => window.print()}>
+            <Printer aria-hidden />
+            Print Board pack
+          </Button>
+        </div>
       </div>
 
       <CalmCard title="People">

@@ -1,329 +1,387 @@
 import { productBrand } from "@/src/config/brand";
-import { formatReportGeneratedAt } from "@/src/modules/reports/lib/report-print";
+import { APP_TIME_ZONE } from "@/src/lib/today";
+import {
+  applyCorporateColumnWidths,
+  applyCorporatePageSetup,
+  corporateNumberFormat,
+  corporatePalette,
+  corporateTotalsRow,
+  writeCorporateHeader,
+  writeCorporateTable,
+  xlsxColumnLetter,
+  type CorporateCellValue,
+  type CorporateColumn,
+  type CorporateColumnGroup,
+  type CorporateColumnKind,
+  type CorporateReportBranding,
+} from "@/src/lib/xlsx-corporate-report";
+import { roundToCents } from "@/src/modules/payroll/lib/money";
 import type {
   ReportExportColumn,
   ReportExportColumnKind,
   ReportExportTable,
 } from "@/src/modules/reports/lib/report-export-table";
-import {
-  estimateScaledXlsxColumnWidth,
-  XLSX_LAYOUT,
-  xlsxHeaderSectionFont,
-  xlsxTableFont,
-} from "@/src/lib/xlsx-typography";
+import { formatReportGeneratedAt } from "@/src/modules/reports/lib/report-print";
 
-/** Corporate report palette — subtle, finance-friendly. */
-const COLORS = {
-  headerFill: "FF334155",
-  headerText: "FFFFFFFF",
-  titleText: "FF0F172A",
-  metaText: "FF64748B",
-  border: "FFE2E8F0",
-  zebra: "FFF8FAFC",
-  totals: "FFE2E8F0",
-  employerHeader: "FFBAE6FD",
-  employerHeaderText: "FF0C4A6E",
-  employerCell: "FFE0F2FE",
-  employerCellText: "FF082F49",
-  employerTotalHeader: "FF7DD3FC",
-  employerTotalCell: "FFBAE6FD",
-} as const;
+type Row = ReportExportTable["rows"][number];
+type Worksheet = import("exceljs").Worksheet;
 
-function numFmtForKind(
-  kind: ReportExportColumnKind | undefined,
-  currency: string,
-): string | undefined {
-  switch (kind) {
-    case "currency":
-      return currency === "TTD"
-        ? '"TTD "#,##0.00'
-        : `"${currency}" #,##0.00`;
-    case "number":
-      return "#,##0.00";
-    case "integer":
-      return "#,##0";
-    case "date":
-      return "yyyy-mm-dd";
-    case "datetime":
-      return "yyyy-mm-dd hh:mm";
-    default:
-      return undefined;
-  }
-}
+const CONFIDENTIALITY = "Confidential";
 
-function estimateColumnWidth(
-  column: ReportExportColumn,
-  values: Array<string | number | null | undefined>,
-): number {
-  return estimateScaledXlsxColumnWidth({
-    header: column.header,
-    values,
-    kind: column.kind,
-    currency: column.currency,
-    min: column.width,
-    padding: 3,
+/** Full headings for Excel; CSV files keep the short ones. */
+const EXCEL_HEADERS: Record<string, string> = {
+  "Emp #": "Emp. no.",
+  "Employee #": "Emp. no.",
+  Basic: "Basic salary",
+  Gross: "Gross pay",
+  Net: "Net pay",
+  Health: "Health surcharge",
+  "NIS (ee)": "Employee NIS",
+  "EE NIS": "Employee NIS",
+  "NIS (er)": "Employer NIS",
+  "ER NIS": "Employer NIS",
+  "Other ded.": "Other deductions",
+  "Total ded.": "Total deductions",
+  "Timestamp (UTC)": "Date and time",
+};
+
+const excelHeader = (header: string) =>
+  EXCEL_HEADERS[header] ?? header.replace(/ #$/, " no.");
+
+const KINDS: Record<ReportExportColumnKind, CorporateColumnKind> = {
+  text: "text",
+  number: "number",
+  integer: "integer",
+  currency: "money",
+  date: "date",
+  datetime: "datetime",
+};
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** "2026-12-01" → "1 Dec 2026"; anything else is returned as it is. */
+function displayDate(value: string): string {
+  if (!ISO_DATE.test(value)) return value;
+  const date = new Date(`${value}T12:00:00.000Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
   });
 }
 
-function employerHeaderColors(section: "employer" | "employer-total") {
-  return section === "employer-total"
-    ? {
-        fill: COLORS.employerTotalHeader,
-        text: COLORS.employerHeaderText,
-      }
-    : {
-        fill: COLORS.employerHeader,
-        text: COLORS.employerHeaderText,
-      };
+/**
+ * The business clock (Trinidad) reading of a moment, as a date whose UTC
+ * fields hold it: Excel cells have no time zone.
+ */
+function onBusinessClock(date: Date): Date {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: APP_TIME_ZONE,
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+      hourCycle: "h23",
+    })
+      .formatToParts(date)
+      .map((part) => [part.type, Number(part.value)]),
+  );
+  return new Date(
+    Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!, parts.second!),
+  );
 }
 
-function employerDataColors(
-  section: "employer" | "employer-total",
-  isTotals: boolean,
-) {
-  if (isTotals) {
+function cellValue(raw: Row[string], kind: ReportExportColumnKind): CorporateCellValue {
+  if (raw == null || raw === "") return null;
+  if (kind === "text") return String(raw);
+  if (kind === "date" || kind === "datetime") {
+    const parsed = new Date(String(raw));
+    if (Number.isNaN(parsed.getTime())) return String(raw);
+    // Midnight UTC is how a day without a time is stored.
+    const isWholeDay = parsed.getTime() % 86_400_000 === 0;
+    return kind === "datetime" && !isWholeDay ? onBusinessClock(parsed) : parsed;
+  }
+  const number = Number(raw);
+  return Number.isFinite(number) ? number : String(raw);
+}
+
+/** What the report covers, for the top right corner. */
+function reportReference(table: ReportExportTable): {
+  reference: string;
+  usedLabels: Set<string>;
+} {
+  const metadata = table.metadata ?? [];
+  const find = (label: string) => metadata.find((line) => line.label === label)?.value;
+  const from = find("From");
+  const to = find("To");
+  if (from && to) {
     return {
-      fill:
-        section === "employer-total"
-          ? COLORS.employerTotalHeader
-          : COLORS.employerHeader,
-      text: COLORS.employerCellText,
+      reference: `${displayDate(from)} to ${displayDate(to)}`,
+      usedLabels: new Set(["From", "To"]),
     };
   }
+  for (const label of ["Payroll month", "Period", "Pay period", "Tax year"]) {
+    const value = find(label);
+    if (value) {
+      return {
+        reference: label === "Tax year" ? `${label} ${value}` : displayDate(value),
+        usedLabels: new Set([label]),
+      };
+    }
+  }
+  return {
+    reference: `As at ${displayDate(find("As of") ?? formatIsoToday())}`,
+    usedLabels: new Set(["As of"]),
+  };
+}
+
+function formatIsoToday(): string {
+  return onBusinessClock(new Date()).toISOString().slice(0, 10);
+}
+
+const sheetColumnWidths = (sheet: Worksheet, count: number) =>
+  Array.from({ length: count }, (_, index) => sheet.getColumn(index + 1).width ?? 10);
+
+/** About one landscape A4 page at full size; smaller tables are widened to it. */
+const PAGE_WIDTH = 146;
+
+function fillPageWidth(sheet: Worksheet, columnCount: number) {
+  const widths = sheetColumnWidths(sheet, columnCount);
+  const total = widths.reduce((sum, width) => sum + width, 0);
+  const target = columnCount <= 4 ? PAGE_WIDTH * 0.75 : PAGE_WIDTH;
+  if (total >= target) return;
+  widths.forEach((width, index) => {
+    sheet.getColumn(index + 1).width = width * (target / total);
+  });
+}
+
+/** Where the right-hand block starts, so its wording fits; and how many figures fit. */
+function placeRightBlock(widths: number[], reference: string, figures: number) {
+  const count = widths.length;
+  const sum = (from: number, to: number) =>
+    widths.slice(from - 1, to).reduce((total, width) => total + width, 0);
+  const minLeft = sum(1, count) * 0.45;
+
+  for (let shown = figures; shown >= 0; shown -= 1) {
+    for (let start = count; start >= 2; start -= 1) {
+      if (sum(1, start - 1) < minLeft) break;
+      if (sum(start, count) < reference.length * 1.3 + 2) continue;
+      if (shown === 0) return { rightFromCol: start, shown };
+      const span = Math.floor((count - start + 1) / shown);
+      if (span < 1) continue;
+      const first = count - span * shown + 1;
+      const fits = Array.from({ length: shown }, (_, index) => first + index * span).every(
+        (from) => sum(from, from + span - 1) >= 16,
+      );
+      if (fits) return { rightFromCol: start, shown };
+    }
+  }
+  return { rightFromCol: Math.max(2, count), shown: 0 };
+}
+
+function buildGroups(table: ReportExportTable): {
+  groups: CorporateColumnGroup<Row>[];
+  hasTotals: boolean;
+} {
+  const everyRow = table.rows;
+  const currencies = new Set(everyRow.map((row) => row.currency).filter(Boolean));
+  // Never add different currencies together.
+  const autoTotals = new Set(
+    everyRow.length > 0 && currencies.size <= 1 && !table.totalsRow ? table.sumColumns : [],
+  );
+  const sumOf = (key: string) =>
+    everyRow.reduce((sum, row) => roundToCents(sum + (Number(row[key]) || 0)), 0);
+
+  const groups: CorporateColumnGroup<Row>[] = [];
+  table.columns.forEach((source: ReportExportColumn, index) => {
+    const column = { ...source, ...source.excel };
+    const kind = column.kind ?? "text";
+    const numeric = kind === "currency" || kind === "number" || kind === "integer";
+    const given = table.totalsRow?.[column.key];
+    const total = !numeric
+      ? undefined
+      : autoTotals.has(column.key)
+        ? sumOf(column.key)
+        : given != null && given !== ""
+          ? Number(given)
+          : undefined;
+    const hint = column.width ?? 18;
+
+    const corporate: CorporateColumn<Row> = {
+      header: excelHeader(column.header),
+      kind: KINDS[kind],
+      value: (row) => cellValue(row[column.key], kind),
+      minWidth: Math.min(hint, 10),
+      maxWidth: Math.min(48, Math.max(18, hint * 1.4)),
+      emphasis: table.emphasis === column.key,
+      total,
+      totalIsSum: total == null || Math.abs(sumOf(column.key) - total) < 0.005,
+    };
+
+    const label = table.groups?.[column.key];
+    if (label != null || index === 0) {
+      groups.push({ label: label ?? table.title, columns: [corporate] });
+    } else {
+      groups[groups.length - 1]!.columns.push(corporate);
+    }
+  });
 
   return {
-    fill:
-      section === "employer-total"
-        ? COLORS.employerTotalCell
-        : COLORS.employerCell,
-    text: COLORS.employerCellText,
+    groups,
+    hasTotals: table.totalsRow != null || autoTotals.size > 0,
   };
 }
 
-export type StyledReportXlsxInput = {
-  organizationName?: string | null;
-  generatedAt?: Date;
-  table: ReportExportTable;
+type ReportContext = {
+  branding: CorporateReportBranding;
+  /** "Generated 12 Dec 2026, 4:50 pm by Jane Doe" */
+  generated: string;
 };
 
-export type StyledMultiSheetReportXlsxInput = {
-  organizationName?: string | null;
-  generatedAt?: Date;
-  tables: ReportExportTable[];
-};
-
-function appendStyledReportSheet(
+function appendReportSheet(
   workbook: import("exceljs").Workbook,
   table: ReportExportTable,
-  organizationName: string | null | undefined,
-  generatedAt: Date,
+  context: ReportContext,
 ) {
-  const sheetName = (table.sheetName ?? "Report").slice(0, 31);
-  const sheet = workbook.addWorksheet(sheetName, {
-    views: [
-      {
-        state: "frozen",
-        ySplit: 1,
-        activeCell: "A1",
-        zoomScale: XLSX_LAYOUT.viewZoom,
-      },
-    ],
-    properties: { defaultRowHeight: XLSX_LAYOUT.defaultRowHeight },
-  });
+  const { branding, generated } = context;
+  const sheet = workbook.addWorksheet(table.sheetName);
+  const palette = corporatePalette(branding.primaryColor);
+  sheet.properties.tabColor = { argb: palette.strong };
 
-  const thinBorder = {
-    top: { style: "thin" as const, color: { argb: COLORS.border } },
-    left: { style: "thin" as const, color: { argb: COLORS.border } },
-    bottom: { style: "thin" as const, color: { argb: COLORS.border } },
-    right: { style: "thin" as const, color: { argb: COLORS.border } },
-  };
+  const { groups, hasTotals } = buildGroups(table);
+  const columns = groups.flatMap((group) => group.columns);
+  const subtotals = table.rows.length > 0 ? (table.subtotalRows ?? []) : [];
+  applyCorporateColumnWidths(sheet, columns, [...table.rows, ...subtotals]);
+  fillPageWidth(sheet, columns.length);
+  const widths = sheetColumnWidths(sheet, columns.length);
 
-  let rowIndex = 1;
+  const previewLabel = table.previewLabel ?? null;
+  // Header rows: optional preview bar, 2 name, rule, 3 title, spacer.
+  const tableStart = (previewLabel ? 1 : 0) + 8;
+  const totalsRow = corporateTotalsRow(tableStart, table.rows.length) + subtotals.length;
 
-  if (organizationName) {
-    const row = sheet.getRow(rowIndex++);
-    row.height = XLSX_LAYOUT.metadataRowHeight;
-    const cell = row.getCell(1);
-    cell.value = organizationName;
-    cell.font = xlsxHeaderSectionFont({ color: COLORS.titleText });
-  }
+  const { reference, usedLabels } = reportReference(table);
+  const figures = hasTotals
+    ? columns.flatMap((column, index) =>
+        column.total != null && table.summary?.includes(table.columns[index]!.key)
+          ? [{ column, index }]
+          : [],
+      )
+    : [];
+  const { rightFromCol, shown } = placeRightBlock(widths, reference, figures.length);
+  const leftWidth = widths.slice(0, rightFromCol - 1).reduce((sum, width) => sum + width, 0);
 
-  {
-    const row = sheet.getRow(rowIndex++);
-    row.height = XLSX_LAYOUT.metadataRowHeight;
-    const cell = row.getCell(1);
-    cell.value = table.title;
-    cell.font = xlsxHeaderSectionFont({ color: COLORS.titleText });
-  }
-
-  {
-    const row = sheet.getRow(rowIndex++);
-    row.height = XLSX_LAYOUT.metadataRowHeight;
-    const cell = row.getCell(1);
-    cell.value = `Generated ${formatReportGeneratedAt(generatedAt)}`;
-    cell.font = xlsxHeaderSectionFont({ color: COLORS.metaText });
-  }
-
-  for (const line of table.metadata ?? []) {
-    const row = sheet.getRow(rowIndex++);
-    row.height = XLSX_LAYOUT.metadataRowHeight;
-    const cell = row.getCell(1);
-    cell.value = `${line.label}: ${line.value}`;
-    cell.font = xlsxHeaderSectionFont({ color: COLORS.metaText });
-  }
-
-  rowIndex += 1;
-
-  const headerRowIndex = rowIndex;
-  const headerRow = sheet.getRow(rowIndex++);
-  headerRow.height = XLSX_LAYOUT.headerRowHeight;
-
-  const columnCount = table.columns.length;
-  for (let columnIndex = 0; columnIndex < columnCount; columnIndex += 1) {
-    const column = table.columns[columnIndex];
-    const cell = headerRow.getCell(columnIndex + 1);
-    cell.value = column.header;
-    const employerSection = column.xlsxSection;
-    const employerHeader = employerSection
-      ? employerHeaderColors(employerSection)
-      : null;
-    cell.font = xlsxTableFont({
-      bold: true,
-      color: employerHeader?.text ?? COLORS.headerText,
-    });
-    cell.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: employerHeader?.fill ?? COLORS.headerFill },
-    };
-    cell.alignment = {
-      vertical: "middle",
-      horizontal: "center",
-      wrapText: true,
-    };
-    cell.border = thinBorder;
-  }
-
-  sheet.views = [
-    {
-      state: "frozen",
-      ySplit: headerRowIndex,
-      activeCell: `A${headerRowIndex + 1}`,
-    },
-  ];
-
-  const dataRows = table.totalsRow
-    ? [...table.rows, table.totalsRow]
-    : table.rows;
-
-  for (let dataIndex = 0; dataIndex < dataRows.length; dataIndex += 1) {
-    const sourceRow = dataRows[dataIndex];
-    const isTotals =
-      table.totalsRow != null && dataIndex === dataRows.length - 1;
-    const isZebra = !isTotals && dataIndex % 2 === 1;
-
-    const row = sheet.getRow(rowIndex++);
-    row.height = isTotals
-      ? XLSX_LAYOUT.totalsRowHeight
-      : XLSX_LAYOUT.dataRowHeight;
-
-    for (let columnIndex = 0; columnIndex < columnCount; columnIndex += 1) {
-      const column = table.columns[columnIndex];
-      const cell = row.getCell(columnIndex + 1);
-      const raw = sourceRow[column.key];
-      const kind = column.kind ?? "text";
-      const currency = column.currency ?? "TTD";
-
-      if (kind === "text" || raw == null || raw === "") {
-        cell.value = raw == null || raw === "" ? "" : String(raw);
-      } else if (kind === "integer") {
-        cell.value = Number(raw);
-      } else if (kind === "number" || kind === "currency") {
-        cell.value = Number(raw);
-      } else if (kind === "date" || kind === "datetime") {
-        const parsed = new Date(String(raw));
-        cell.value = Number.isNaN(parsed.getTime()) ? String(raw) : parsed;
-      } else {
-        cell.value = String(raw);
-      }
-
-      const numFmt = numFmtForKind(kind, currency);
-      if (numFmt) {
-        cell.numFmt = numFmt;
-      }
-
-      const employerSection = column.xlsxSection;
-      const employerData = employerSection
-        ? employerDataColors(employerSection, isTotals)
-        : null;
-
-      cell.font = xlsxTableFont({
-        bold: isTotals,
-        color: employerData?.text ?? COLORS.titleText,
-      });
-
-      if (employerData) {
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: employerData.fill },
-        };
-      } else if (isTotals) {
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: COLORS.totals },
-        };
-      } else if (isZebra) {
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: COLORS.zebra },
-        };
-      }
-
-      cell.alignment = {
-        vertical: "middle",
-        horizontal:
-          kind === "number" || kind === "integer" || kind === "currency"
-            ? "right"
-            : "left",
-        wrapText: false,
-      };
-
-      cell.border = thinBorder;
-    }
-  }
-
-  for (let columnIndex = 0; columnIndex < columnCount; columnIndex += 1) {
-    const column = table.columns[columnIndex];
-    const values = table.rows.map((row) => row[column.key]);
-    if (table.totalsRow) {
-      values.push(table.totalsRow[column.key]);
-    }
-    values.push(column.header);
-    sheet.getColumn(columnIndex + 1).width = estimateColumnWidth(
-      column,
-      values,
+  const facts = (table.metadata ?? [])
+    .filter((line) => !usedLabels.has(line.label))
+    .map((line) => `${line.label}: ${displayDate(line.value)}`);
+  if (
+    columns.some((column) => column.kind === "money") &&
+    !facts.some((fact) => fact.startsWith("Currency:")) &&
+    !table.columns.some((column) => column.key === "currency")
+  ) {
+    facts.push(
+      `Currency: ${table.columns.find((column) => column.currency)?.currency ?? "TTD"}`,
     );
   }
-}
+  if (facts.length === 0) {
+    facts.push(`${table.rows.length} ${table.rows.length === 1 ? "record" : "records"}`);
+  }
+  // The line under the title holds what fits; the rest joins the small line.
+  let onSubtitle = 1;
+  while (
+    onSubtitle < facts.length &&
+    facts.slice(0, onSubtitle + 1).join(" · ").length * 1.1 < leftWidth
+  ) {
+    onSubtitle += 1;
+  }
+  const [subtitle, rest] =
+    facts[0]!.length * 1.1 < leftWidth
+      ? [facts.slice(0, onSubtitle).join(" · "), facts.slice(onSubtitle)]
+      : ["", facts];
 
-/** Build a professionally styled XLSX workbook buffer for a report table. */
-export async function buildStyledReportXlsx(
-  input: StyledReportXlsxInput,
-): Promise<Buffer> {
-  return buildStyledMultiSheetReportXlsx({
-    organizationName: input.organizationName,
-    generatedAt: input.generatedAt,
-    tables: [input.table],
+  const nextRow = writeCorporateHeader(workbook, sheet, {
+    branding,
+    palette,
+    columnCount: columns.length,
+    rightFromCol,
+    title: table.title,
+    titleSize: Math.max(12, Math.min(20, Math.floor((leftWidth / table.title.length) * 10.5))),
+    reference,
+    confidentiality: CONFIDENTIALITY,
+    subtitle,
+    details: [...rest, generated].join(" · "),
+    previewLabel,
+    summary: figures.slice(0, shown).map(({ column, index }) => ({
+      label: column.header,
+      formula: `${xlsxColumnLetter(index + 1)}${totalsRow}`,
+      result: column.total!,
+      numFmt: corporateNumberFormat(column.kind),
+    })),
+  });
+  if (nextRow !== tableStart) {
+    throw new Error(`${table.title}: header layout is out of step.`);
+  }
+
+  const nameIndex = table.columns.findIndex((column) =>
+    /^(employee|display|assignee|custodian)Name$/.test(column.key),
+  );
+  const firstTotal = columns.findIndex((column) => column.total != null);
+  const written = writeCorporateTable(sheet, {
+    startRow: tableStart,
+    groups,
+    rows: table.rows,
+    subtotals,
+    palette,
+    totalLabelCol: !hasTotals
+      ? null
+      : nameIndex >= 0 && (firstTotal < 0 || nameIndex < firstTotal)
+        ? nameIndex + 1
+        : 1,
+    emptyMessage: table.emptyMessage ?? "Nothing to show for this report.",
+  });
+
+  applyCorporatePageSetup(sheet, {
+    columnCount: columns.length,
+    ...written,
+    // Keep the name in view when scrolling sideways.
+    frozenColumns:
+      columns.length <= 4 ? 0 : nameIndex >= 0 && nameIndex < 3 ? nameIndex + 1 : 1,
+    continuation: {
+      left: branding.organizationName,
+      right: `${table.title} · ${reference}`,
+    },
+    footerLeft: `${CONFIDENTIALITY} · ${table.title} · ${generated}`,
+    previewLabel,
   });
 }
 
-/** Multi-sheet pack (e.g. remittance totals + NIS detail). */
-export async function buildStyledMultiSheetReportXlsx(
-  input: StyledMultiSheetReportXlsxInput,
-): Promise<Buffer> {
+/** Excel sheet names: 31 characters, no []:*?/\ and no repeats. */
+function uniqueSheetName(name: string, used: Set<string>): string {
+  const base = name.replace(/[[\]:*?/\\]/g, " ").trim().slice(0, 31) || "Report";
+  let candidate = base;
+  for (let suffix = 2; used.has(candidate.toLowerCase()); suffix += 1) {
+    const ending = ` (${suffix})`;
+    candidate = `${base.slice(0, 31 - ending.length)}${ending}`;
+  }
+  used.add(candidate.toLowerCase());
+  return candidate;
+}
+
+/**
+ * Report workbook in the shared corporate style: one sheet per table, with
+ * the payslip logo, who generated it, filters and print setup.
+ */
+export async function buildStyledReportXlsx(input: {
+  tables: ReportExportTable[];
+  branding?: CorporateReportBranding | null;
+  generatedBy?: string | null;
+  generatedAt?: Date;
+}): Promise<Buffer> {
   if (input.tables.length === 0) {
     throw new Error("At least one report table is required.");
   }
@@ -331,33 +389,32 @@ export async function buildStyledMultiSheetReportXlsx(
   // Lazy-load ExcelJS so export routes boot without compiling the full package.
   const ExcelJS = (await import("exceljs")).default;
   const generatedAt = input.generatedAt ?? new Date();
+  const branding = input.branding ?? {
+    organizationName: productBrand.name,
+    logo: null,
+    primaryColor: null,
+  };
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = productBrand.name;
-  workbook.company = productBrand.company;
+  workbook.creator = input.generatedBy || branding.organizationName;
   workbook.created = generatedAt;
 
+  const context: ReportContext = {
+    branding,
+    generated: `Generated ${formatReportGeneratedAt(generatedAt)}${
+      input.generatedBy ? ` by ${input.generatedBy}` : ""
+    }`,
+  };
   const usedNames = new Set<string>();
   for (const table of input.tables) {
-    const base = (table.sheetName ?? "Report").slice(0, 31);
-    let sheetName = base;
-    let suffix = 2;
-    while (usedNames.has(sheetName.toLowerCase())) {
-      const trimmed = base.slice(0, Math.max(1, 31 - ` (${suffix})`.length));
-      sheetName = `${trimmed} (${suffix})`;
-      suffix += 1;
-    }
-    usedNames.add(sheetName.toLowerCase());
-    appendStyledReportSheet(
+    appendReportSheet(
       workbook,
-      { ...table, sheetName },
-      input.organizationName,
-      generatedAt,
+      { ...table, sheetName: uniqueSheetName(table.sheetName ?? table.title, usedNames) },
+      context,
     );
   }
 
-  const buffer = await workbook.xlsx.writeBuffer();
-  return Buffer.from(buffer);
+  return Buffer.from(await workbook.xlsx.writeBuffer());
 }
 
 export function sanitizeReportFileName(name: string): string {

@@ -265,8 +265,19 @@ export function whatIfExportTable(input: {
     return out;
   };
   return {
-    title: `Statutory what-if — ${input.periodName}`,
+    title: "Statutory what-if",
     sheetName: "What-if",
+    previewLabel: "PREVIEW ONLY — NOTHING SAVED, NO PAYSLIPS CHANGED",
+    groups: {
+      employeeNumber: "Employee information",
+      ...Object.fromEntries(
+        (["paye", "nisEmployee", "nisEmployer", "healthSurcharge", "netPay"] as const).map(
+          (key) => [`${key}_current`, FIGURE_LABELS[key]],
+        ),
+      ),
+      notes: "Notes",
+    },
+    emptyMessage: "Totals only: you do not have access to individual pay.",
     metadata: [
       { label: "Pay period", value: input.periodName },
       {
@@ -277,7 +288,6 @@ export function whatIfExportTable(input: {
         label: "Draft schedules",
         value: `PAYE ${input.draftLabels.paye} · NIS ${input.draftLabels.nis} · Health ${input.draftLabels.health}`,
       },
-      { label: "Status", value: "Preview only — nothing saved, no payslips changed." },
       ...(input.result.perEmployeeVisible
         ? []
         : [{ label: "Per-employee", value: "Hidden (no salary visibility) — totals only." }]),

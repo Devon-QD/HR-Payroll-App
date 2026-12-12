@@ -136,7 +136,13 @@ function mergedText(
   return cell;
 }
 
-export type CorporateSummaryFigure = { label: string; formula: string; result: number };
+export type CorporateSummaryFigure = {
+  label: string;
+  formula: string;
+  result: number;
+  /** Defaults to money. */
+  numFmt?: string;
+};
 
 /**
  * Writes the report header and returns the next free row. Column widths must
@@ -160,6 +166,8 @@ export function writeCorporateHeader(
     details: string;
     previewLabel: string | null;
     summary: CorporateSummaryFigure[];
+    /** Points; smaller for long titles on narrow reports. */
+    titleSize?: number;
   },
 ): number {
   const { palette, columnCount, rightFromCol, branding } = input;
@@ -261,7 +269,7 @@ export function writeCorporateHeader(
   sheet.getRow(row + 1).height = 20;
   sheet.getRow(row + 2).height = 18;
   mergedText(sheet, row, 1, leftTo, input.title, {
-    size: 20,
+    size: input.titleSize ?? 20,
     bold: true,
     color: palette.strong,
   });
@@ -272,7 +280,13 @@ export function writeCorporateHeader(
   mergedText(sheet, row + 2, 1, columnCount, input.details, {
     size: 10,
     color: palette.muted,
+    wrap: true,
   });
+  let sheetWidth = 0;
+  for (let col = 1; col <= columnCount; col += 1) {
+    sheetWidth += sheet.getColumn(col).width ?? 9;
+  }
+  sheet.getRow(row + 2).height = 18 + (wrappedLineCount(input.details, sheetWidth) - 1) * 14;
 
   if (input.summary.length > 0) {
     const span = Math.max(
@@ -296,7 +310,7 @@ export function writeCorporateHeader(
         align: "right",
       });
       cell.value = { formula: figure.formula, result: figure.result };
-      cell.numFmt = CORPORATE_MONEY_FORMAT;
+      cell.numFmt = figure.numFmt ?? CORPORATE_MONEY_FORMAT;
     });
   }
   row += 3;
@@ -305,11 +319,22 @@ export function writeCorporateHeader(
   return row + 1;
 }
 
+export type CorporateColumnKind =
+  | "text"
+  | "money"
+  | "number"
+  | "integer"
+  | "date"
+  | "datetime";
+
+/** Dates are written by their UTC fields, as Excel has no time zones. */
+export type CorporateCellValue = string | number | Date | null;
+
 export type CorporateColumn<Row> = {
   header: string;
-  kind: "text" | "money" | "integer";
+  kind: CorporateColumnKind;
   /** The cell's value, or the stored result when there is a formula. */
-  value: (row: Row) => string | number;
+  value: (row: Row) => CorporateCellValue;
   /** Live formula for the cell, given its sheet row number. */
   formula?: (rowNumber: number) => string;
   minWidth: number;
@@ -317,12 +342,33 @@ export type CorporateColumn<Row> = {
   /** Subtle emphasis, for the report's main result. */
   emphasis?: boolean;
   total?: number;
+  /** False when the total is not simply the rows added up: no SUM then. */
+  totalIsSum?: boolean;
 };
 
 export type CorporateColumnGroup<Row> = {
   label: string;
   columns: CorporateColumn<Row>[];
 };
+
+const COLUMN_FORMATS: Record<CorporateColumnKind, string> = {
+  // Keeps leading zeros in numbers such as employee codes.
+  text: "@",
+  money: CORPORATE_MONEY_FORMAT,
+  number: CORPORATE_MONEY_FORMAT,
+  integer: "#,##0_)",
+  date: "d mmm yyyy",
+  datetime: "d mmm yyyy, h:mm AM/PM",
+};
+
+export const corporateNumberFormat = (kind: CorporateColumnKind) =>
+  COLUMN_FORMATS[kind];
+
+const isNumeric = (kind: CorporateColumnKind) =>
+  kind === "money" || kind === "number" || kind === "integer";
+
+/** Excel refuses rows taller than 409 points. */
+const MAX_ROW_HEIGHT = 400;
 
 const formatAmount = (value: number) =>
   Math.abs(value).toLocaleString("en-US", {
@@ -342,7 +388,9 @@ export function applyCorporateColumnWidths<Row>(
   columns.forEach((column, index) => {
     const lengths = rows.map((row) => {
       const value = column.value(row);
-      if (typeof value !== "number") return value.length;
+      if (value == null) return 0;
+      if (value instanceof Date) return column.kind === "datetime" ? 21 : 11;
+      if (typeof value === "string") return value.length;
       return column.kind === "integer" ? String(value).length : formatAmount(value).length;
     });
     let needed = Math.max(0, ...lengths);
@@ -354,7 +402,9 @@ export function applyCorporateColumnWidths<Row>(
     const floor = Math.max(column.minWidth, needed);
     sheet.getColumn(index + 1).width =
       // Text wraps at its limit; amounts are never cut.
-      column.kind === "text" ? Math.min(floor, column.maxWidth) : floor;
+      column.kind === "text"
+        ? Math.max(Math.min(floor, column.maxWidth), longestWord(column.header) * 1.1 + 3)
+        : floor;
   });
 }
 
@@ -383,6 +433,8 @@ export function writeCorporateTable<Row>(
     startRow: number;
     groups: CorporateColumnGroup<Row>[];
     rows: Row[];
+    /** Labelled part-totals between the rows and the totals row. */
+    subtotals?: Row[];
     palette: CorporateReportPalette;
     /** Column for the TOTAL label; null leaves the totals row out. */
     totalLabelCol: number | null;
@@ -424,7 +476,7 @@ export function writeCorporateTable<Row>(
 
   // Keeps text off the divider at the start of a group.
   const textIndent = (column: CorporateColumn<Row>, index: number) =>
-    column.kind === "text" && index > 0 && groupStarts.has(index + 1) ? 1 : 0;
+    !isNumeric(column.kind) && index > 0 && groupStarts.has(index + 1) ? 1 : 0;
 
   columns.forEach((column, index) => {
     const cell = sheet.getRow(headerRow).getCell(index + 1);
@@ -433,7 +485,7 @@ export function writeCorporateTable<Row>(
     cell.fill = solid(palette.soft);
     cell.alignment = {
       vertical: "top",
-      horizontal: column.kind === "text" ? "left" : "right",
+      horizontal: isNumeric(column.kind) ? "right" : "left",
       wrapText: true,
       indent: textIndent(column, index),
     };
@@ -444,28 +496,27 @@ export function writeCorporateTable<Row>(
   });
 
   const firstRow = headerRow + 1;
-  rows.forEach((row, offset) => {
-    const excelRow = sheet.getRow(firstRow + offset);
+  const subtotals = input.subtotals ?? [];
+  const firstSubtotal = firstRow + Math.max(rows.length, 1);
+  const writeRow = (row: Row, rowNumber: number, isSubtotal: boolean) => {
+    const excelRow = sheet.getRow(rowNumber);
     let lines = 1;
     columns.forEach((column, index) => {
       const value = column.value(row);
       const cell = excelRow.getCell(index + 1);
       cell.value =
         column.formula && typeof value === "number"
-          ? { formula: column.formula(firstRow + offset), result: value }
+          ? { formula: column.formula(rowNumber), result: value }
           : value;
-      cell.font = font({ bold: column.emphasis, color: palette.ink });
+      cell.font = font({ bold: isSubtotal || column.emphasis, color: palette.ink });
       cell.alignment = {
         vertical: "middle",
-        horizontal: column.kind === "text" ? "left" : "right",
+        horizontal: isNumeric(column.kind) ? "right" : "left",
         wrapText: column.kind === "text",
         indent: textIndent(column, index),
       };
-      if (column.kind === "money") cell.numFmt = CORPORATE_MONEY_FORMAT;
-      else if (column.kind === "integer") cell.numFmt = "#,##0_)";
-      // Keeps leading zeros in numbers such as employee codes.
-      else cell.numFmt = "@";
-      if (column.emphasis) cell.fill = solid(palette.faint);
+      cell.numFmt = COLUMN_FORMATS[column.kind];
+      if (isSubtotal || column.emphasis) cell.fill = solid(palette.faint);
       cell.border = {
         ...leftRule(index + 1),
         bottom: { style: "hair", color: { argb: palette.hairline } },
@@ -478,8 +529,10 @@ export function writeCorporateTable<Row>(
         );
       }
     });
-    excelRow.height = 24 + (lines - 1) * 15;
-  });
+    excelRow.height = Math.min(MAX_ROW_HEIGHT, 24 + (lines - 1) * 15);
+  };
+  rows.forEach((row, offset) => writeRow(row, firstRow + offset, false));
+  subtotals.forEach((row, offset) => writeRow(row, firstSubtotal + offset, true));
 
   if (rows.length === 0) {
     sheet.getRow(firstRow).height = 24;
@@ -490,7 +543,7 @@ export function writeCorporateTable<Row>(
 
   const lastRow = firstRow + rows.length - 1;
   // Without totals, printing ends at the last row (or the empty message).
-  const totalsRow = firstRow + Math.max(rows.length, 1);
+  const totalsRow = firstSubtotal + subtotals.length;
   const hasTotals = input.totalLabelCol != null;
   if (hasTotals) {
     sheet.getRow(totalsRow).height = 28;
@@ -500,7 +553,7 @@ export function writeCorporateTable<Row>(
       cell.font = font({ bold: true, color: palette.ink });
       cell.alignment = {
         vertical: "middle",
-        horizontal: column.kind === "text" ? "left" : "right",
+        horizontal: isNumeric(column.kind) ? "right" : "left",
       };
       cell.border = {
         ...leftRule(index + 1),
@@ -508,9 +561,9 @@ export function writeCorporateTable<Row>(
       };
       if (column.total != null) {
         const letter = xlsxColumnLetter(index + 1);
-        cell.numFmt = CORPORATE_MONEY_FORMAT;
+        cell.numFmt = COLUMN_FORMATS[column.kind];
         cell.value =
-          rows.length > 0
+          rows.length > 0 && column.totalIsSum !== false
             ? {
                 formula: `SUM(${letter}${firstRow}:${letter}${lastRow})`,
                 // Stored so previewers that do not calculate still show it.

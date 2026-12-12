@@ -10,10 +10,7 @@ import {
   PAYROLL_SALARY_VISIBILITY_CAPABILITIES,
   STATUTORY_WHAT_IF_CAPABILITIES,
 } from "@/src/modules/payroll/lib/statutory-what-if-request";
-import {
-  buildStyledReportXlsx,
-  sanitizeReportFileName,
-} from "@/src/modules/reports/lib/export-xlsx";
+import { reportXlsxResponse } from "@/src/modules/reports/lib/export-response";
 
 export const dynamic = "force-dynamic";
 
@@ -43,24 +40,15 @@ export async function POST(request: Request) {
     outcome.result,
     actor.actor.canAny(...PAYROLL_SALARY_VISIBILITY_CAPABILITIES),
   );
-  const buffer = await buildStyledReportXlsx({
-    table: whatIfExportTable({
-      periodName: outcome.period.name,
-      result,
-      currentLabels: outcome.currentLabels,
-      draftLabels: outcome.draftLabels,
-    }),
-  });
-  const fileName = sanitizeReportFileName(
-    `statutory-what-if-${outcome.period.name}.xlsx`,
-  );
-
-  return new Response(new Uint8Array(buffer), {
-    headers: {
-      "content-type":
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "content-disposition": `attachment; filename="${fileName}"`,
-      "cache-control": "no-store",
-    },
+  return reportXlsxResponse({
+    tables: [
+      whatIfExportTable({
+        periodName: outcome.period.name,
+        result,
+        currentLabels: outcome.currentLabels,
+        draftLabels: outcome.draftLabels,
+      }),
+    ],
+    fileNameBase: `statutory-what-if-${outcome.period.name}`,
   });
 }

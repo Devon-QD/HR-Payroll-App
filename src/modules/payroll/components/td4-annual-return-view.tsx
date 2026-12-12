@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { formatDisplayDate } from "@/src/lib/format";
 import type { Td4AnnualReturn } from "@/src/modules/payroll/data/get-td4-annual-return";
+import { ReportDownloadButton } from "@/src/modules/reports/components/report-download-button";
 import { ReportEmptyState, ReportGenerateButton, ReportLayout } from "@/src/modules/reports/components/report-layout";
 import { Td4StartQuestions } from "@/src/modules/payroll/components/td4-start-questions";
 import { Td4CertificatesPanel } from "@/src/modules/payroll/components/td4-certificates-panel";
@@ -50,6 +51,11 @@ export function Td4AnnualReturnView({
     <ReportLayout
       title="TD4 and annual return"
       description={`Year-end PAYE filing for ${year}, from posted payslips. Give each employee their TD4 and file the TD4 Summary with the Board of Inland Revenue by ${formatDisplayDate(new Date(`${data.dueDate}T12:00:00Z`))}.`}
+      actions={
+        records.length > 0 ? (
+          <ReportDownloadButton href={`/reports/payroll/td4/export?year=${year}`} />
+        ) : undefined
+      }
       filters={
         <form method="get" action="/reports/payroll/td4" className="flex flex-wrap items-end gap-3 print:hidden">
           <label className="grid gap-1.5 text-sm">

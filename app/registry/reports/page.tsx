@@ -4,11 +4,13 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CalmCard } from "@/src/components/record/detail";
+import { PageActionsEnd } from "@/src/components/layout/page-actions";
 import { PageHeader } from "@/src/components/layout/page-header";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { formatDisplayDate } from "@/src/lib/format";
 import { requireCapability, requireRegistryViewer } from "@/src/modules/registry/data/registry-access";
 import { buildReport, reportPeriod } from "@/src/modules/registry/data/report-view";
+import { ReportDownloadButton } from "@/src/modules/reports/components/report-download-button";
 import { LABEL } from "@/src/modules/registry/components/ui";
 
 export const metadata: Metadata = { title: "Registry reports" };
@@ -26,10 +28,13 @@ export default async function RegistryReportsPage({ searchParams }: { searchPara
         description={`${formatDisplayDate(from)} to ${formatDisplayDate(to)}. Counts cover the references you can see.`}
         actions={
           viewer.canExport ? (
-            <Button size="sm" variant="outline" nativeButton={false} render={<a href={`/registry/reports/export?from=${from}&to=${to}`} />}>
-              <Download />
-              Download CSV
-            </Button>
+            <PageActionsEnd>
+              <ReportDownloadButton size="sm" href={`/registry/reports/export?from=${from}&to=${to}&format=xlsx`} />
+              <Button size="sm" variant="outline" nativeButton={false} render={<a href={`/registry/reports/export?from=${from}&to=${to}`} />}>
+                <Download />
+                Download CSV
+              </Button>
+            </PageActionsEnd>
           ) : null
         }
       />

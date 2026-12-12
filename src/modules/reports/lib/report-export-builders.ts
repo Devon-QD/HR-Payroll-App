@@ -190,7 +190,6 @@ export function buildMonthlyPayrollExportTable(
       kind: "currency",
       currency,
       width: 15,
-      xlsxSection: "employer",
     },
     {
       header: "NIS payment",
@@ -198,7 +197,6 @@ export function buildMonthlyPayrollExportTable(
       kind: "currency",
       currency,
       width: 15,
-      xlsxSection: "employer-total",
     },
     ...(showSlipMeta
       ? []
@@ -237,6 +235,17 @@ export function buildMonthlyPayrollExportTable(
   return {
     title: "Posted payroll",
     sheetName: "Payroll register",
+    groups: {
+      periodName: "Pay run",
+      employeeNumber: "Employee information",
+      baseSalary: "Earnings",
+      paye: "Deductions",
+      netPay: "Net pay",
+      nisEmployer: "NIS payable",
+      payslipCount: "Payslips",
+    },
+    summary: ["grossPay", "totalDeductions", "netPay"],
+    emphasis: "netPay",
     metadata: [
       { label: "Scope", value: scopeLabel },
       { label: "Period", value: periodLabel },
@@ -262,37 +271,31 @@ export function buildMonthlyPayrollExportTable(
     columns,
     rows:
       rows.length > 0
-        ? [
-            ...rows,
-            // Board fees as their own subtotal (grand total unchanged).
-            ...(register?.subtotals
-              ? (
-                  [
-                    ["STAFF SUBTOTAL", register.subtotals.staff],
-                    ["BOARD FEES SUBTOTAL", register.subtotals.board],
-                  ] as const
-                ).map(([label, group]) => ({
-                  employeeName: label,
-                  baseSalary: group.totals.baseSalary,
-                  allowancesTotal: group.totals.allowancesTotal,
-                  grossPay: group.totals.grossPay,
-                  paye: group.totals.paye,
-                  nisEmployee: group.totals.nisEmployee,
-                  healthSurcharge: group.totals.healthSurcharge,
-                  otherDeductions: group.totals.otherDeductions,
-                  totalDeductions: group.totals.totalDeductions,
-                  netPay: group.totals.netPay,
-                  nisEmployer: group.totals.nisEmployer,
-                  nisPayment: group.totals.nisPayment,
-                  payslipCount: group.payslipCount,
-                }))
-              : []),
-          ]
-        : [
-            {
-              employeeName: "No posted payments in this period.",
-            },
-          ],
+        ? rows
+        : [{ employeeName: "No posted payments in this period." }],
+    // Board fees as their own subtotal (grand total unchanged).
+    subtotalRows: register?.subtotals
+      ? (
+          [
+            ["STAFF SUBTOTAL", register.subtotals.staff],
+            ["BOARD FEES SUBTOTAL", register.subtotals.board],
+          ] as const
+        ).map(([label, group]) => ({
+          employeeName: label,
+          baseSalary: group.totals.baseSalary,
+          allowancesTotal: group.totals.allowancesTotal,
+          grossPay: group.totals.grossPay,
+          paye: group.totals.paye,
+          nisEmployee: group.totals.nisEmployee,
+          healthSurcharge: group.totals.healthSurcharge,
+          otherDeductions: group.totals.otherDeductions,
+          totalDeductions: group.totals.totalDeductions,
+          netPay: group.totals.netPay,
+          nisEmployer: group.totals.nisEmployer,
+          nisPayment: group.totals.nisPayment,
+          payslipCount: group.payslipCount,
+        }))
+      : undefined,
     totalsRow:
       register && register.rows.length > 0
         ? {
@@ -325,6 +328,9 @@ export function buildStatutoryRemittanceExportTable(
   return {
     title: "Statutory remittance",
     sheetName: "Remittance",
+    groups: { currency: "Currency", paye: "Amounts to remit", totalRemittance: "Total" },
+    emphasis: "totalRemittance",
+    emptyMessage: "No posted payslips for this month.",
     metadata: [
       { label: "Period", value: periodLabel },
       { label: "Posted payslips", value: String(data.payslipCount) },
@@ -376,6 +382,11 @@ export function buildYearEndPayrollExportTable(
   return {
     title: "Year-end payroll summaries",
     sheetName: "Year-end",
+    groups: { employeeNumber: "Employee information", grossPay: "Earnings", paye: "Deductions", netPay: "Net pay" },
+    sumColumns: ["grossPay", "paye", "nisEmployee", "healthSurcharge", "totalDeductions", "netPay"],
+    summary: ["grossPay", "totalDeductions", "netPay"],
+    emphasis: "netPay",
+    emptyMessage: "No posted payslips for this year.",
     metadata: [{ label: "Tax year", value: String(year) }],
     columns: [
       { header: "Employee #", key: "employeeNumber", width: 12 },
@@ -498,7 +509,6 @@ export function buildPayRunPaysheetExportTable(
         kind: "currency",
         currency,
         width: 15,
-        xlsxSection: "employer",
       },
       {
         header: "NIS payment",
@@ -506,7 +516,6 @@ export function buildPayRunPaysheetExportTable(
         kind: "currency",
         currency,
         width: 16,
-        xlsxSection: "employer-total",
       },
     ],
     rows: data.rows.map((row) => ({
@@ -554,6 +563,8 @@ export function buildPayrollReadinessExportTable(
   return {
     title: "Payroll readiness export",
     sheetName: "Readiness",
+    groups: { employeeNumber: "Employee information", blockingIssues: "What is missing" },
+    emptyMessage: "Everyone is ready for payroll.",
     metadata: [
       { label: "Employees", value: String(data.rows.length) },
       { label: "Ready", value: String(data.readyCount) },
@@ -584,6 +595,8 @@ export function buildHeadcountExportTable(
   return {
     title: "Headcount",
     sheetName: "Headcount",
+    groups: { employeeNumber: "Employee information", employmentStatus: "Employment", contractType: "Contract" },
+    emptyMessage: "No employees in headcount.",
     metadata: [
       { label: "As of", value: data.asOf },
       { label: "Headcount", value: String(data.summary.total) },
@@ -627,6 +640,8 @@ export function buildStartersLeaversExportTable(
   return {
     title: "Starters & leavers",
     sheetName: "Starters leavers",
+    groups: { movement: "Movement", employeeNumber: "Employee information", eventDate: "Dates", employmentStatus: "Employment" },
+    emptyMessage: "No starters or leavers in this period.",
     metadata: [
       { label: "From", value: data.dateFrom },
       { label: "To", value: data.dateTo },
@@ -672,6 +687,8 @@ export function buildContractTypeMixExportTable(
   return {
     title: "Contract type mix",
     sheetName: "Contract mix",
+    groups: { employeeNumber: "Employee information", contractType: "Contract" },
+    emptyMessage: "No current contracts.",
     metadata: [
       { label: "As of", value: data.asOf },
       { label: "Current contracts", value: String(data.summary.total) },
@@ -709,6 +726,9 @@ export function buildLeaveBalanceRosterExportTable(
   return {
     title: "Leave balance roster",
     sheetName: "Leave balances",
+    groups: { employeeNumber: "Employee information", leaveTypeCode: "Leave type", cycleStart: "Leave year", entitlement: "Balance in days" },
+    emphasis: "availableBalance",
+    emptyMessage: "No leave balances.",
     metadata: [
       { label: "Employees", value: String(data.employeeCount) },
       { label: "Balance rows", value: String(data.rows.length) },
@@ -736,6 +756,9 @@ export function buildLeaveRegisterExportTable(
   return {
     title: "Leave register",
     sheetName: "Leave register",
+    groups: { requestNumber: "Request", employeeNumber: "Employee information", leaveTypeCode: "Leave type", startDate: "Leave taken", approvedAt: "Approval" },
+    sumColumns: ["requestedQuantity"],
+    emptyMessage: "No approved leave in this period.",
     metadata: [
       { label: "From", value: data.dateFrom },
       { label: "To", value: data.dateTo },
@@ -779,6 +802,8 @@ export function buildContractExpiryExportTable(
   return {
     title: "Contract expiry list",
     sheetName: "Contract expiry",
+    groups: { employeeNumber: "Employee information", contractNumber: "Contract", baseSalary: "Pay" },
+    emptyMessage: "No contracts end in this window.",
     metadata: [
       { label: "Window", value: windowLabel },
       { label: "Contracts", value: String(data.rows.length) },
@@ -817,6 +842,8 @@ export function buildMissingDocumentsExportTable(
   return {
     title: "Missing employee documents",
     sheetName: "Missing documents",
+    groups: { employeeNumber: "Employee information", completeCount: "Documents" },
+    emptyMessage: "No employee has missing documents.",
     metadata: [{ label: "Employees incomplete", value: String(rows.length) }],
     columns: [
       { header: "Employee #", key: "employeeNumber", width: 12 },
@@ -890,6 +917,13 @@ const ASSET_REGISTER_COLUMNS: ReportExportColumn[] = [
   { header: "Purchase date", key: "purchaseDate", kind: "date", width: 14 },
 ];
 
+const ASSET_REGISTER_GROUPS = {
+  assetNumber: "Asset",
+  status: "Condition",
+  assigneeNumber: "Holder",
+  warrantyEndsOn: "Dates",
+};
+
 function mapAssetRegisterExportRow(row: AssetRegisterReportRow) {
   const custodian = assetCustodianExport(row);
   return {
@@ -932,6 +966,8 @@ export function buildAssetRegisterExportTable(
   return {
     title: "Asset register",
     sheetName: "Asset register",
+    groups: ASSET_REGISTER_GROUPS,
+    emptyMessage: "No assets match these filters.",
     metadata,
     columns: ASSET_REGISTER_COLUMNS,
     rows: data.rows.map(mapAssetRegisterExportRow),
@@ -944,6 +980,8 @@ export function buildAssetUnassignedExportTable(
   return {
     title: "Unassigned assets",
     sheetName: "Unassigned",
+    groups: ASSET_REGISTER_GROUPS,
+    emptyMessage: "Every asset is assigned.",
     metadata: [{ label: "Unassigned", value: String(data.rows.length) }],
     columns: ASSET_REGISTER_COLUMNS,
     rows: data.rows.map(mapAssetRegisterExportRow),
@@ -963,6 +1001,8 @@ export function buildAssetWarrantyExportTable(
   return {
     title: "Warranty expiration",
     sheetName: "Warranty",
+    groups: { assetNumber: "Asset", assigneeNumber: "Holder", warrantyEndsOn: "Warranty" },
+    emptyMessage: "No warranties in this window.",
     metadata: [
       { label: "Window", value: windowLabel },
       { label: "Assets", value: String(data.rows.length) },
@@ -1013,6 +1053,8 @@ export function buildAssetOutstandingReturnsExportTable(
   return {
     title: "Outstanding returns",
     sheetName: "Outstanding returns",
+    groups: { assetNumber: "Asset", assignmentType: "Holder", assignedAt: "Return" },
+    emptyMessage: "Nothing is waiting to be returned.",
     metadata: [
       { label: "Outstanding", value: String(data.summary.total) },
       { label: "Overdue", value: String(data.summary.overdue) },
@@ -1077,6 +1119,10 @@ export function buildEmployeeNisDetailExportTable(
   return {
     title: "Employee NIS detail",
     sheetName: "NIS detail",
+    groups: { employeeNumber: "Employee information", nisNumber: "NIS details", nisEmployee: "Contributions", runNumber: "Pay run" },
+    sumColumns: ["insurableEarnings", "nisEmployee", "nisEmployer"],
+    summary: ["nisEmployee", "nisEmployer"],
+    emptyMessage: "No posted payslips for this month.",
     metadata: [
       { label: "Period", value: data.periodName },
       { label: "Rows", value: String(data.rows.length) },
@@ -1119,6 +1165,8 @@ export function buildPriorEmploymentExceptionsExportTable(
   return {
     title: "Prior-employment verification exceptions",
     sheetName: "Prior employment",
+    groups: { employeeNumber: "Employee information", verifiedCount: "Previous employment records" },
+    emptyMessage: "No exceptions for this year.",
     metadata: [
       { label: "Tax year", value: String(data.taxYear) },
       { label: "Exceptions", value: String(data.rows.length) },
@@ -1150,6 +1198,9 @@ export function buildPaymentExceptionsExportTable(
   return {
     title: "Payment exceptions",
     sheetName: "Payment exceptions",
+    groups: { kindLabel: "Exception", employeeNumber: "Employee information", runNumber: "Payment", returnReason: "What happened" },
+    emphasis: "amount",
+    emptyMessage: "No payment exceptions.",
     metadata: [{ label: "Exceptions", value: String(data.rows.length) }],
     columns: [
       { header: "Kind", key: "kindLabel", width: 14 },
@@ -1184,6 +1235,8 @@ export function buildPayslipDeliveryExportTable(
   return {
     title: "Payslip delivery status",
     sheetName: "Payslip delivery",
+    groups: { employeeNumber: "Employee information", periodKey: "Pay run", issueLabel: "Delivery" },
+    emptyMessage: "Every payslip has been released and delivered.",
     metadata: [
       { label: "Unreleased", value: String(data.summary.unreleased) },
       { label: "Email pending", value: String(data.summary.emailPending) },
@@ -1216,6 +1269,8 @@ export function buildPayRunApprovalLogExportTable(
   return {
     title: "Pay run approval log",
     sheetName: "Approval log",
+    groups: { runNumber: "Pay run", totalGrossLabel: "Totals", createdAt: "Created", approvedAt: "Approved", postedAt: "Posted" },
+    emptyMessage: "No pay runs in this period.",
     metadata: [
       { label: "From", value: data.dateFrom },
       { label: "To", value: data.dateTo },
@@ -1228,8 +1283,18 @@ export function buildPayRunApprovalLogExportTable(
       { header: "Period key", key: "periodKey", width: 12 },
       { header: "Status", key: "status", width: 12 },
       { header: "Employees", key: "employeeCount", kind: "integer", width: 10 },
-      { header: "Gross", key: "totalGrossLabel", width: 16 },
-      { header: "Net", key: "totalNetLabel", width: 16 },
+      {
+        header: "Gross",
+        key: "totalGrossLabel",
+        width: 16,
+        excel: { key: "totalGross", kind: "currency" },
+      },
+      {
+        header: "Net",
+        key: "totalNetLabel",
+        width: 16,
+        excel: { key: "totalNet", kind: "currency" },
+      },
       { header: "Created", key: "createdAt", kind: "datetime", width: 18 },
       { header: "Created by", key: "createdByName", width: 18 },
       { header: "Approved", key: "approvedAt", kind: "datetime", width: 18 },
@@ -1244,6 +1309,8 @@ export function buildPayRunApprovalLogExportTable(
       periodKey: row.periodKey,
       status: row.status,
       employeeCount: row.employeeCount,
+      totalGross: Number(row.totalGross),
+      totalNet: Number(row.totalNet),
       totalGrossLabel: formatMoney(row.totalGross, { currency: row.currency }),
       totalNetLabel: formatMoney(row.totalNet, { currency: row.currency }),
       approvedAt: row.approvedAt ?? "",
@@ -1265,6 +1332,8 @@ export function buildAuditEventsExportTable(input: {
   return {
     title: "Audit trail export",
     sheetName: "Audit events",
+    groups: { col0: "Event", col1: "User", col3: "Activity", col8: "Source" },
+    emptyMessage: "No events match these filters.",
     columns: input.headers.map((header, index) => ({
       header,
       key: keys[index]!,
