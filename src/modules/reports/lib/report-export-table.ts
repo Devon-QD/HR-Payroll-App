@@ -16,6 +16,8 @@ export type ReportExportColumn = {
   width?: number;
   /** ISO currency code for currency columns (default TTD). */
   currency?: string;
+  /** Excel only: whole numbers without decimals, in a mixed column. */
+  plainWhole?: boolean;
   /** Excel only: read a real number where the CSV has formatted wording. */
   excel?: { key: string; kind: ReportExportColumnKind };
 };

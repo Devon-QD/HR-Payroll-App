@@ -212,11 +212,14 @@ function buildGroups(table: ReportExportTable): {
           : undefined;
     const hint = column.width ?? 18;
 
+    const header = excelHeader(column.header);
     const corporate: CorporateColumn<Row> = {
-      header: excelHeader(column.header),
+      header,
+      plainWhole: column.plainWhole,
       kind: KINDS[kind],
       value: (row) => cellValue(row[column.key], kind),
-      minWidth: Math.min(hint, 10),
+      // Short headings stay on one line, clear of their neighbours.
+      minWidth: Math.max(Math.min(hint, 10), header.length <= 16 ? header.length * 1.1 + 3 : 0),
       maxWidth: Math.min(48, Math.max(18, hint * 1.4)),
       emphasis: table.emphasis === column.key,
       total,
@@ -225,7 +228,7 @@ function buildGroups(table: ReportExportTable): {
 
     const label = table.groups?.[column.key];
     if (label != null || index === 0) {
-      groups.push({ label: label ?? table.title, columns: [corporate] });
+      groups.push({ label: label ?? "Details", columns: [corporate] });
     } else {
       groups[groups.length - 1]!.columns.push(corporate);
     }

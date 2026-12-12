@@ -344,6 +344,8 @@ export type CorporateColumn<Row> = {
   total?: number;
   /** False when the total is not simply the rows added up: no SUM then. */
   totalIsSum?: boolean;
+  /** Counts beside amounts: whole numbers are shown without decimals. */
+  plainWhole?: boolean;
 };
 
 export type CorporateColumnGroup<Row> = {
@@ -474,9 +476,14 @@ export function writeCorporateTable<Row>(
       ? { left: { style: "thin" as const, color: { argb: palette.hairline } } }
       : {};
 
-  // Keeps text off the divider at the start of a group.
+  // Keeps text off the divider at the start of a group, and off a number
+  // that ends where the text begins.
   const textIndent = (column: CorporateColumn<Row>, index: number) =>
-    !isNumeric(column.kind) && index > 0 && groupStarts.has(index + 1) ? 1 : 0;
+    !isNumeric(column.kind) &&
+    index > 0 &&
+    (groupStarts.has(index + 1) || isNumeric(columns[index - 1]!.kind))
+      ? 1
+      : 0;
 
   columns.forEach((column, index) => {
     const cell = sheet.getRow(headerRow).getCell(index + 1);
@@ -515,7 +522,10 @@ export function writeCorporateTable<Row>(
         wrapText: column.kind === "text",
         indent: textIndent(column, index),
       };
-      cell.numFmt = COLUMN_FORMATS[column.kind];
+      cell.numFmt =
+        column.plainWhole && Number.isInteger(value)
+          ? COLUMN_FORMATS.integer
+          : COLUMN_FORMATS[column.kind];
       if (isSubtotal || column.emphasis) cell.fill = solid(palette.faint);
       cell.border = {
         ...leftRule(index + 1),

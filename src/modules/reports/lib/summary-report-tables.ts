@@ -200,7 +200,7 @@ export function buildOverviewExportTables(data: OrganisationOverview): ReportExp
       columns: [
         { header: "Area", key: "section", width: 18 },
         { header: "Measure", key: "measure", width: 32 },
-        { header: "Figure", key: "figure", kind: "number", width: 18 },
+        { header: "Figure", key: "figure", kind: "number", width: 18, plainWhole: true },
         { header: "Note", key: "note", width: 36 },
       ],
       emphasis: "figure",
