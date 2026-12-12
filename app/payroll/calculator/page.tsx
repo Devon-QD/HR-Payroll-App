@@ -31,6 +31,23 @@ function monthOptions(currentYear: number) {
   });
 }
 
+/** January to December. Months on the same rates share one object, so it is sent once. */
+async function ratesForYear(year: string) {
+  const bundles = await Promise.all(
+    Array.from({ length: 12 }, (_, index) =>
+      resolveStatutoryConfigBundle(
+        calculatorMonthBounds(`${year}-${String(index + 1).padStart(2, "0")}`).end,
+      ),
+    ),
+  );
+  const shared = new Map<string, (typeof bundles)[number]>();
+  return bundles.map((bundle) => {
+    const key = JSON.stringify({ ...bundle, asOf: null });
+    if (!shared.has(key)) shared.set(key, bundle);
+    return shared.get(key)!;
+  });
+}
+
 export default async function PayrollCalculatorPage({
   searchParams,
 }: {
@@ -47,7 +64,14 @@ export default async function PayrollCalculatorPage({
     months.some((option) => option.value === params.month)
       ? params.month
       : today.slice(0, 7);
-  const rates = await resolveStatutoryConfigBundle(calculatorMonthBounds(month).end);
+  const yearRates = await ratesForYear(month.slice(0, 4));
 
-  return <PayrollCalculator month={month} months={months} rates={rates} />;
+  return (
+    <PayrollCalculator
+      month={month}
+      months={months}
+      rates={yearRates[Number(month.slice(5)) - 1]!}
+      yearRates={yearRates}
+    />
+  );
 }

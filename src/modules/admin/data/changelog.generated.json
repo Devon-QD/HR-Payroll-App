@@ -1,5 +1,52 @@
 [
   {
+    "version": "v0.101.0",
+    "title": "Payroll Calculator: tax for a full year",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Payroll Calculator** (Finance › Payroll Calculator › **Full year**)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Estimate a person's income tax for the year when they join or leave partway through, had another employer, or had a pay change.",
+                "children": []
+              },
+              {
+                "text": "Build the year from periods. Pick a **Situation** to start, then add, copy or remove periods.",
+                "children": []
+              },
+              {
+                "text": "Enter what a previous employer paid and deducted, per month or as totals from a TD4 or payslip.",
+                "children": []
+              },
+              {
+                "text": "See the year's tax, the PAYE already deducted and what is still to collect, with a breakdown of the year.",
+                "children": []
+              },
+              {
+                "text": "Compare **standard PAYE** with **reconciled PAYE**, which spreads the tax still to collect over the months left.",
+                "children": []
+              },
+              {
+                "text": "If you don't know the earlier PAYE, leave it blank. The calculator says it is not known, or you can choose to estimate it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": true
+  },
+  {
     "version": "v0.100.0",
     "title": "Choose the cards on your Home",
     "sections": [

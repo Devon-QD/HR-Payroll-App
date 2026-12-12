@@ -6,7 +6,7 @@
  * holds a rate, reads the database or writes anything.
  *
  * Assumes a standard full-year employee on the same pay all year. Mid-year
- * joiners, previous-employer pay and part months are not covered here.
+ * joiners, previous-employer pay and part months are in payroll-year-calculator.
  */
 import type { StatutoryConfigBundle } from "@/src/modules/payroll/data/get-statutory-bundle";
 import {
@@ -20,6 +20,7 @@ import { toNisClassInputs } from "@/src/modules/payroll/lib/nis-contribution";
 import { toPayeConfigInput } from "@/src/modules/payroll/lib/paye-contribution";
 import {
   assemblePayslipPreview,
+  type AssemblePayslipPreviewInput,
   type PayslipEarningInput,
   type PayslipPreview,
 } from "@/src/modules/payroll/lib/payslip-preview";
@@ -123,7 +124,17 @@ export function missingCalculatorRates(rates: StatutoryConfigBundle): string[] {
   return missing;
 }
 
-function td1Claim(input: CalculatorInput): Td1ClaimInput {
+export type CalculatorTd1 = Pick<
+  CalculatorInput,
+  "td1OnFile" | "pensionAnnual" | "otherApprovedAnnual"
+> & {
+  /** Restricted annual allowance. Missing or null: the full statutory amount. */
+  personalAllowance?: number | null;
+  /** BIR-approved credits: they reduce tax, not income. */
+  taxCredits?: number;
+};
+
+export function calculatorTd1Claim(input: CalculatorTd1): Td1ClaimInput {
   if (!input.td1OnFile) {
     // Same claim live payroll builds for an employee with no TD1.
     return {
@@ -132,7 +143,9 @@ function td1Claim(input: CalculatorInput): Td1ClaimInput {
       personalAllowanceEligible: false,
     };
   }
-  const approved = input.otherApprovedAnnual > 0;
+  const credits = input.taxCredits ?? 0;
+  const allowance = input.personalAllowance ?? null;
+  const approved = input.otherApprovedAnnual > 0 || credits > 0 || allowance != null;
   return {
     mode: approved ? "CUSTOM_TD1" : "STANDARD_TD1",
     status: approved ? "APPROVED" : "SUBMITTED",
@@ -141,6 +154,8 @@ function td1Claim(input: CalculatorInput): Td1ClaimInput {
     nisClaimed: true,
     groupPensionAnnual: input.pensionAnnual,
     otherSeparateAnnual: input.otherApprovedAnnual,
+    customPersonalAllowance: allowance,
+    taxCreditsAnnual: credits,
   };
 }
 
@@ -191,11 +206,27 @@ function earningsFor(input: CalculatorInput, asOf: string): PayslipEarningInput[
   return earnings;
 }
 
-function buildPayslip(
+/** Days employed in the month, with the NIS-assessable pay for those days. */
+export type CalculatorCoverage = Array<{
+  startDate: string;
+  endDate: string;
+  taxableEarnings: number;
+}>;
+
+type PayslipOptions = {
+  /** Omitted: employed for the whole month. */
+  coverage?: CalculatorCoverage;
+  td1?: CalculatorTd1;
+  /** Replaces the full-year basis with payroll's own year-to-date figures. */
+  yearToDate?: Partial<NonNullable<AssemblePayslipPreviewInput["cumulativePaye"]>>;
+};
+
+export function buildCalculatorPayslip(
   input: CalculatorInput,
   rates: StatutoryConfigBundle,
   month: string,
   nisPaidBefore: number,
+  options: PayslipOptions = {},
 ): PayslipPreview {
   const { start, end } = calculatorMonthBounds(month);
   const taxYear = end.getUTCFullYear();
@@ -219,7 +250,9 @@ function buildPayslip(
         : [],
     bankAccounts: [],
     readiness: { isReady: true, blockingIssues: [], softWarnings: [] },
-    td1Claim: td1Claim(input),
+    td1Claim: calculatorTd1Claim(options.td1 ?? input),
+    contributionCoverageRanges: options.coverage,
+    nisCoverageSegments: options.coverage,
     receivingNisRetirementBenefit: input.receivingNisRetirementBenefit,
     nisClasses: toNisClassInputs(rates.nisClasses),
     classZRates: toNisClassZRateInputs(rates.classZRates),
@@ -240,25 +273,33 @@ function buildPayslip(
       priorNisEmployeeYtd: 0,
       priorOtherApprovedYtd: 0,
       monthsElapsed: end.getUTCMonth() + 1,
+      ...options.yearToDate,
     },
   });
 }
 
 /** Payslip for the month, with the same NIS assumed for earlier months. */
-function payslipFor(
+export function calculatorPayslip(
   input: CalculatorInput,
   rates: StatutoryConfigBundle,
   month: string,
+  options: PayslipOptions = {},
 ): PayslipPreview {
   const { start, end } = calculatorMonthBounds(month);
-  const first = buildPayslip(input, rates, month, 0);
+  const first = buildCalculatorPayslip(input, rates, month, 0, options);
   const weeksBefore = countMondaysInRange(
     new Date(Date.UTC(end.getUTCFullYear(), 0, 1)),
     new Date(start.getTime() - 86_400_000),
   );
   const weekly = first.nis?.employeeWeekly ?? 0;
   if (weeksBefore === 0 || weekly === 0) return first;
-  return buildPayslip(input, rates, month, roundToCents(weekly * weeksBefore));
+  return buildCalculatorPayslip(
+    input,
+    rates,
+    month,
+    roundToCents(weekly * weeksBefore),
+    options,
+  );
 }
 
 function employerCost(
@@ -280,7 +321,7 @@ export function calculatePay(
   if (missing.length > 0) {
     throw new Error(`No ${missing.join(", ")} rates for ${month}.`);
   }
-  const payslip = payslipFor(input, rates, month);
+  const payslip = calculatorPayslip(input, rates, month);
   const amountOf = (label: string) =>
     payslip.deductions.find((line) => line.label === label)?.amount ?? 0;
 
@@ -363,7 +404,7 @@ export function solveNetToGross(
   const resultAt = (cents: number) =>
     calculatePay({ ...input, basicSalary: fromCents(cents) }, rates, month);
   const netAt = (cents: number) =>
-    toCents(payslipFor({ ...input, basicSalary: fromCents(cents) }, rates, month).netPay);
+    toCents(calculatorPayslip({ ...input, basicSalary: fromCents(cents) }, rates, month).netPay);
 
   const assessableAllowances = toCents(
     input.taxableAllowances +

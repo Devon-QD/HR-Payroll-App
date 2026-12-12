@@ -60,7 +60,7 @@ const HUB_META: Record<string, { section: string; description: string }> = {
   "/payroll/calculator": {
     section: "Calculator",
     description:
-      "Work out take-home pay, the salary needed for a take-home amount, or what a person costs to employ. Uses the same calculation as payslips; nothing is saved.",
+      "Work out take-home pay, the salary needed for a take-home amount, what a person costs to employ, or tax for a full year. Uses the same calculation as payslips; nothing is saved.",
   },
   "/payroll/gratuity": {
     section: "Gratuity",

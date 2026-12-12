@@ -64,6 +64,73 @@ test("calculates net pay, the salary for a net amount, and employer cost", async
   await expect(page.getByLabel("Basic salary (monthly)")).toHaveValue("");
 });
 
+test("works out a year with a previous employer, and keeps the other calculations", async ({ page }) => {
+  const writes: string[] = [];
+  await signIn(page, ADMIN);
+  await page.goto("/payroll/calculator?month=2027-01");
+  await page.getByLabel("Basic salary (monthly)").fill("18,000");
+  page.on("request", (request) => {
+    if (request.method() !== "GET" && request.url().includes("/payroll")) writes.push(request.url());
+  });
+  await page.getByRole("button", { name: "Full year" }).click();
+  const first = page.getByRole("group", { name: "Period 1" });
+  const second = page.getByRole("group", { name: "Period 2" });
+  await first.getByLabel("Basic salary (monthly)").fill("10,300");
+  await second.getByLabel("Basic salary (monthly)").fill("18,000");
+  await expect(results(page)).toContainText("18,378.43", { timeout: SETTLE });
+  await expect(results(page)).toContainText("Earlier PAYE is not known");
+  await shot(page, "year-unknown-paye");
+
+  await first.getByLabel("PAYE deducted (total)").fill("3,542.10");
+  await expect(results(page)).toContainText("14,836.33");
+  await expect(results(page)).toContainText("2,472.72");
+  await expect(results(page)).toContainText("The last month is");
+  await expect(results(page)).toContainText("597.73");
+  await results(page).getByText("How the year's tax is worked out").click();
+  await expect(results(page)).toContainText("73,513.72");
+  const breakdown = page.getByRole("region", { name: "Annual breakdown" });
+  await expect(breakdown).toContainText("Jan to Jun");
+  await expect(breakdown.locator("tbody tr")).toHaveCount(7);
+  const hidden = await breakdown
+    .getByRole("group", { name: /Breakdown table/ })
+    .evaluate((element) => {
+      const table = element.querySelector("table")!;
+      return table.getBoundingClientRect().right - element.getBoundingClientRect().right;
+    });
+  expect(hidden, "Net pay is in view at desktop width").toBeLessThanOrEqual(1);
+  await shot(page, "year");
+  await breakdown.getByLabel("Show all columns").check();
+  await expect(breakdown).toContainText("169,800.00");
+  await shot(page, "year-all-columns");
+
+  await page.getByRole("button", { name: "Duplicate period 2" }).click();
+  await expect(results(page)).toContainText("counted twice");
+  await page.getByRole("button", { name: "Remove period 3" }).click();
+  await page.getByLabel("Situation").selectOption({ label: "Joined, no earlier pay" });
+  await expect(second).toHaveCount(0);
+  await expect(results(page)).toContainText("3,586.36");
+
+  await page.getByLabel("Income year").selectOption("2026");
+  await expect(results(page)).toContainText("Estimated income tax · 2026", { timeout: SETTLE });
+  await page.getByLabel("Income year").selectOption("2027");
+  await expect(results(page)).toContainText("Estimated income tax · 2027", { timeout: SETTLE });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await shot(page, "year-phone");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await shot(page, "year-dark");
+
+  await page.getByRole("button", { name: "Gross to net" }).click();
+  await expect(page.getByLabel("Basic salary (monthly)")).toHaveValue("18,000");
+  await expect(results(page)).toContainText("14,691.07");
+  expect(writes).toEqual([]);
+});
+
 test("has rates for every month of last year, this year and next year", async ({ page }) => {
   test.setTimeout(180_000);
   await signIn(page, ADMIN);
