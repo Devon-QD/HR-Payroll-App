@@ -103,6 +103,7 @@ import {
 } from "@/src/modules/payroll/lib/payroll-adjustment-line";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { PageAlert } from "@/src/components/ui/page-alert";
+import { isEndedContractReason } from "@/src/modules/payroll/lib/ended-contract-exclusion";
 import {
   formatDisplayDateTime,
 } from "@/src/lib/format";
@@ -519,6 +520,39 @@ function ClosePayRunButton({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** People left out because their contract ended before this period. */
+function EndedContractNotice({ payslips }: { payslips: PayRunPayslipRow[] }) {
+  const leftOut = payslips.filter(
+    (slip) => slip.isExcluded && isEndedContractReason(slip.exclusionReason),
+  );
+  if (leftOut.length === 0) {
+    return null;
+  }
+  return (
+    <PageAlert
+      className="mt-4"
+      severity="warning"
+      title={`${leftOut.length} ${leftOut.length === 1 ? "person" : "people"} left out: contract ended`}
+      data-testid="pay-run-ended-contracts"
+    >
+      <ul className="space-y-1">
+        {leftOut.map((slip) => (
+          <li key={slip.id}>
+            <span className="font-medium text-foreground">
+              {slip.employeeName} ({slip.employeeNumber})
+            </span>{" "}
+            · {slip.exclusionReason}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2">
+        If they are still working, renew their contract, re-include them below,
+        then use Calculate all. If they have left, finish their exit.
+      </p>
+    </PageAlert>
   );
 }
 
@@ -1984,6 +2018,8 @@ export function PayRunDetailView({
       </CalmCard>
 
       <PayRunCloseStatusRail steps={closeSteps} />
+
+      {!isPosted ? <EndedContractNotice payslips={run.payslips} /> : null}
 
       {isPosted ? (
         <HubPanel className="mt-4">

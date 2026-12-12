@@ -3,7 +3,7 @@ import { expect, test, type Page } from "playwright/test";
 /**
  * Gratuity for a contract that ends early, on STAGING: someone must choose
  * time worked or none, approval waits for it, and the employee does not learn
- * the planned last day from it. run-e2e.sh plans one last day 400 days ahead.
+ * the planned last day from it. run-e2e.sh plans one last day in 10 days.
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const LEAVER = process.env.E2E_EARLY_EXIT_EMAIL ?? "";
@@ -25,7 +25,7 @@ async function shot(page: Page, name: string) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/gratuity-early-${name}.png`, fullPage: true });
 }
 
-const lastDay = new Date(Date.now() + 400 * 86_400_000);
+const lastDay = new Date(Date.now() + 10 * 86_400_000);
 
 test("a contract that ends early needs a gratuity choice, and either can be chosen", async ({ page, browser }) => {
   test.setTimeout(180_000);

@@ -162,7 +162,8 @@ export function prorateSegmentPay(input: {
   };
 }
 
-function effectiveContractEnd(contract: {
+/** The last day a contract earns pay: whichever of its end dates comes first. */
+export function effectiveContractEnd(contract: {
   endDate?: DateLike;
   terminationDate?: DateLike;
 }): Date | null {
@@ -183,6 +184,10 @@ const PAY_SEGMENT_STATUSES = new Set([
   "EXPIRED",
   "TERMINATED",
 ]);
+
+export function isPayEligibleContractStatus(status: string): boolean {
+  return PAY_SEGMENT_STATUSES.has(status);
+}
 
 export type ContractPaySegmentInput = {
   id: string;
