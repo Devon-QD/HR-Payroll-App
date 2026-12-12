@@ -86,7 +86,9 @@ function headerRow(sheet: ExcelJS.Worksheet): number {
 /** What the cell shows: the stored result when it holds a formula. */
 function plainValue(cell: ExcelJS.Cell): unknown {
   const raw = cell.value as unknown;
-  return raw && typeof raw === "object" && "result" in raw ? (raw as { result: unknown }).result : raw;
+  if (!raw || typeof raw !== "object" || !("formula" in raw)) return raw;
+  // ExcelJS leaves the result out when reading a stored zero.
+  return (raw as { result?: unknown }).result ?? 0;
 }
 
 /** The figure in the last row of a column, found by its heading. */
