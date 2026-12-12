@@ -161,13 +161,13 @@ function fillPageWidth(sheet: Worksheet, columnCount: number) {
 }
 
 /** Where the right-hand block starts, so its wording fits; and how many figures fit. */
-function placeRightBlock(widths: number[], reference: string, figures: number) {
+function placeRightBlock(widths: number[], reference: string, labels: string[]) {
   const count = widths.length;
   const sum = (from: number, to: number) =>
     widths.slice(from - 1, to).reduce((total, width) => total + width, 0);
   const minLeft = sum(1, count) * 0.45;
 
-  for (let shown = figures; shown >= 0; shown -= 1) {
+  for (let shown = labels.length; shown >= 0; shown -= 1) {
     for (let start = count; start >= 2; start -= 1) {
       if (sum(1, start - 1) < minLeft) break;
       if (sum(start, count) < reference.length * 1.3 + 2) continue;
@@ -176,7 +176,8 @@ function placeRightBlock(widths: number[], reference: string, figures: number) {
       if (span < 1) continue;
       const first = count - span * shown + 1;
       const fits = Array.from({ length: shown }, (_, index) => first + index * span).every(
-        (from) => sum(from, from + span - 1) >= 16,
+        (from, index) =>
+          sum(from, from + span - 1) >= Math.max(16, labels[index]!.length + 2),
       );
       if (fits) return { rightFromCol: start, shown };
     }
@@ -276,7 +277,11 @@ function appendReportSheet(
           : [],
       )
     : [];
-  const { rightFromCol, shown } = placeRightBlock(widths, reference, figures.length);
+  const { rightFromCol, shown } = placeRightBlock(
+    widths,
+    reference,
+    figures.map(({ column }) => column.header),
+  );
   const leftWidth = widths.slice(0, rightFromCol - 1).reduce((sum, width) => sum + width, 0);
 
   const facts = (table.metadata ?? [])

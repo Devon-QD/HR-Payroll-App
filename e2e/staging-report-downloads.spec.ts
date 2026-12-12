@@ -83,9 +83,23 @@ function headerRow(sheet: ExcelJS.Worksheet): number {
   return Number(repeated![2]);
 }
 
-function sameValue(csv: string, cell: ExcelJS.Cell): boolean {
+/** What the cell shows: the stored result when it holds a formula. */
+function plainValue(cell: ExcelJS.Cell): unknown {
   const raw = cell.value as unknown;
-  const value = raw && typeof raw === "object" && "result" in raw ? (raw as { result: unknown }).result : raw;
+  return raw && typeof raw === "object" && "result" in raw ? (raw as { result: unknown }).result : raw;
+}
+
+/** The figure in the last row of a column, found by its heading. */
+function lastFigure(sheet: ExcelJS.Worksheet, heading: string): number {
+  const headings = sheet.getRow(headerRow(sheet));
+  let column = 0;
+  headings.eachCell((cell, number) => { if (cell.value === heading) column = number; });
+  expect(column, `${sheet.name} has ${heading}`).toBeGreaterThan(0);
+  return Number(plainValue(sheet.getRow(sheet.rowCount).getCell(column)));
+}
+
+function sameValue(csv: string, cell: ExcelJS.Cell): boolean {
+  const value = plainValue(cell);
   if (value == null || value === "") return csv === "";
   if (value instanceof Date) {
     const written = new Date(csv);
@@ -133,8 +147,16 @@ test("every report downloads as a branded workbook with the same rows as its CSV
       if (sheet.getImages().length !== 1) problems.push(`${where}: no logo`);
       if (!/Generated .+ by \S+/.test(sheet.headerFooter.oddFooter ?? "")) problems.push(`${where}: no generated-by`);
       const texts: string[] = [];
-      sheet.eachRow((row) => row.eachCell((cell) => texts.push(cell.text)));
+      // Not cell.text: ExcelJS cannot put a merged formula cell into words.
+      sheet.eachRow((row) => row.eachCell((cell) => texts.push(String(plainValue(cell)))));
       if (texts.some((text) => /undefined|NaN|\[object|Invalid Date/.test(text))) problems.push(`${where}: broken value`);
+    }
+
+    // Employer NIS includes Class Z on both sheets of the kit.
+    if (path === "/reports/payroll/remittance-kit") {
+      const [totals, detail] = workbook.worksheets as [ExcelJS.Worksheet, ExcelJS.Worksheet];
+      expect(lastFigure(detail, "Employer NIS")).toBeCloseTo(lastFigure(totals, "NIS (employer)"), 2);
+      expect(lastFigure(detail, "Employee NIS")).toBeCloseTo(lastFigure(totals, "NIS (employee)"), 2);
     }
 
     if (report.csv === false) continue;
