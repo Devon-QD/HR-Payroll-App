@@ -54,6 +54,7 @@ export const ModelName = {
   Organization: 'Organization',
   OrganizationHoliday: 'OrganizationHoliday',
   User: 'User',
+  UserHomeLayout: 'UserHomeLayout',
   UserSession: 'UserSession',
   UserMfaFactor: 'UserMfaFactor',
   UserMfaRecoveryCode: 'UserMfaRecoveryCode',
@@ -332,6 +333,16 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const UserHomeLayoutScalarFieldEnum = {
+  userId: 'userId',
+  hiddenCards: 'hiddenCards',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserHomeLayoutScalarFieldEnum = (typeof UserHomeLayoutScalarFieldEnum)[keyof typeof UserHomeLayoutScalarFieldEnum]
 
 
 export const UserSessionScalarFieldEnum = {

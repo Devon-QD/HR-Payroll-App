@@ -427,6 +427,7 @@ export type UserWhereInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantListRelationFilter
   assetGroupMemberships?: Prisma.AssetGroupMemberListRelationFilter
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewListRelationFilter
+  homeLayout?: Prisma.XOR<Prisma.UserHomeLayoutNullableScalarRelationFilter, Prisma.UserHomeLayoutWhereInput> | null
 }
 
 export type UserOrderByWithRelationInput = {
@@ -544,6 +545,7 @@ export type UserOrderByWithRelationInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantOrderByRelationAggregateInput
   assetGroupMemberships?: Prisma.AssetGroupMemberOrderByRelationAggregateInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewOrderByRelationAggregateInput
+  homeLayout?: Prisma.UserHomeLayoutOrderByWithRelationInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -664,6 +666,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   assetAccessGrants?: Prisma.AssetAccessGrantListRelationFilter
   assetGroupMemberships?: Prisma.AssetGroupMemberListRelationFilter
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewListRelationFilter
+  homeLayout?: Prisma.XOR<Prisma.UserHomeLayoutNullableScalarRelationFilter, Prisma.UserHomeLayoutWhereInput> | null
 }, "id" | "email" | "employeeId">
 
 export type UserOrderByWithAggregationInput = {
@@ -831,6 +834,7 @@ export type UserCreateInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -946,6 +950,7 @@ export type UserUncheckedCreateInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -1061,6 +1066,7 @@ export type UserUpdateInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -1176,6 +1182,7 @@ export type UserUncheckedUpdateInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1382,6 +1389,20 @@ export type UserUncheckedUpdateManyWithoutOrganizationNestedInput = {
 
 export type EnumUserAccountStatusFieldUpdateOperationsInput = {
   set?: $Enums.UserAccountStatus
+}
+
+export type UserCreateNestedOneWithoutHomeLayoutInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutHomeLayoutInput, Prisma.UserUncheckedCreateWithoutHomeLayoutInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHomeLayoutInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutHomeLayoutNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutHomeLayoutInput, Prisma.UserUncheckedCreateWithoutHomeLayoutInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHomeLayoutInput
+  upsert?: Prisma.UserUpsertWithoutHomeLayoutInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutHomeLayoutInput, Prisma.UserUpdateWithoutHomeLayoutInput>, Prisma.UserUncheckedUpdateWithoutHomeLayoutInput>
 }
 
 export type UserCreateNestedOneWithoutSessionsInput = {
@@ -2992,6 +3013,7 @@ export type UserCreateWithoutOrganizationInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -3106,6 +3128,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -3157,6 +3180,482 @@ export type UserScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   archivedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   employeeId?: Prisma.StringNullableFilter<"User"> | string | null
+}
+
+export type UserCreateWithoutHomeLayoutInput = {
+  id?: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestCreateNestedManyWithoutReturnConfirmedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineCreateNestedManyWithoutReconciledByInput
+  employee?: Prisma.EmployeeCreateNestedOneWithoutUserInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileCreateNestedManyWithoutUpdatedByUserInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionCreateNestedManyWithoutCreatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutHomeLayoutInput = {
+  id?: string
+  organizationId: string
+  email: string
+  firstName: string
+  lastName: string
+  passwordHash?: string | null
+  mustChangePassword?: boolean
+  status?: $Enums.UserAccountStatus
+  isActive?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockedUntil?: Date | string | null
+  mfaGraceStartedAt?: Date | string | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  employeeId?: string | null
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationRecipientUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutUserInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedCreateNestedManyWithoutSupervisorInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedCreateNestedManyWithoutCreatedByInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutFinalDecisionByInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedCreateNestedManyWithoutAcknowledgerUserInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutPhysicalDocumentReceivedByInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutReturnConfirmedByInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutIssuedByInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedCreateNestedManyWithoutAcknowledgedByInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedCreateNestedManyWithoutAssumptionOfDutyConfirmedByInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedCreateNestedManyWithoutReviewedByInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedCreateNestedManyWithoutApprovedByInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedCreateNestedManyWithoutApproverUserInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutApprovedByInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutVoidedByInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedCreateNestedManyWithoutTaxRemittedByInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedCreateNestedManyWithoutPostedByInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOpenedByInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedCreateNestedManyWithoutOwnerInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCompletedByInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutAssignedByInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedCreateNestedManyWithoutReceiptAcknowledgedByInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedCreateNestedManyWithoutUploadedByInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedCreateNestedManyWithoutReportedByInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedCreateNestedManyWithoutClosedByInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutObservedByInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedCreateNestedManyWithoutReconciledByInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedCreateNestedManyWithoutCreatedByUserInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedCreateNestedManyWithoutUploadedByUserInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutRequestedByUserInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutEnteredByUserInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedCreateNestedManyWithoutApprovedByUserInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutVerifiedByUserInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedCreateNestedManyWithoutCreatedByUserInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedCreateNestedManyWithoutCreatedByUserInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutGeneratedByUserInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutApprovedByUserInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedCreateNestedManyWithoutResolvedByUserInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutPreparedByUserInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutApprovedByUserInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReleasedByUserInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedCreateNestedManyWithoutReconciledByUserInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutCreatedByUserInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedCreateNestedManyWithoutUpdatedByUserInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedCreateNestedManyWithoutApprovedByUserInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutApprovedByInput
+  postedByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutPostedByInput
+  createdByPayRuns?: Prisma.PayRunUncheckedCreateNestedManyWithoutCreatedByInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutExcludedByUserInput
+  releasedByPayslips?: Prisma.PayslipUncheckedCreateNestedManyWithoutReleasedByInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedCreateNestedManyWithoutCreatedByInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPreparedByInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedCreateNestedManyWithoutPaidFiledByInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedCreateNestedManyWithoutRecipientUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutUserInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedCreateNestedManyWithoutRevokedByInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedCreateNestedManyWithoutUserInput
+  authTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutHomeLayoutInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutHomeLayoutInput, Prisma.UserUncheckedCreateWithoutHomeLayoutInput>
+}
+
+export type UserUpsertWithoutHomeLayoutInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutHomeLayoutInput, Prisma.UserUncheckedUpdateWithoutHomeLayoutInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutHomeLayoutInput, Prisma.UserUncheckedCreateWithoutHomeLayoutInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutHomeLayoutInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutHomeLayoutInput, Prisma.UserUncheckedUpdateWithoutHomeLayoutInput>
+}
+
+export type UserUpdateWithoutHomeLayoutInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUpdateManyWithoutReturnConfirmedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUpdateManyWithoutReconciledByNestedInput
+  employee?: Prisma.EmployeeUpdateOneWithoutUserNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUpdateManyWithoutUpdatedByUserNestedInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUpdateManyWithoutCreatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutHomeLayoutInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumUserAccountStatusFieldUpdateOperationsInput | $Enums.UserAccountStatus
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mfaGraceStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  employeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationRecipientUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutUserNestedInput
+  supervisedAppraisals?: Prisma.PerformanceAppraisalUncheckedUpdateManyWithoutSupervisorNestedInput
+  createdLeaveTransactions?: Prisma.LeaveBalanceTransactionUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdLeaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  finalLeaveDecisions?: Prisma.LeaveRequestUncheckedUpdateManyWithoutFinalDecisionByNestedInput
+  leaveApprovalSteps?: Prisma.LeaveApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  leaveAcknowledgements?: Prisma.LeaveRequestAcknowledgementUncheckedUpdateManyWithoutAcknowledgerUserNestedInput
+  uploadedLeaveAttachments?: Prisma.LeaveAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  physicalLeaveDocumentsReceived?: Prisma.LeaveRequestUncheckedUpdateManyWithoutPhysicalDocumentReceivedByNestedInput
+  returnToDutyConfirmations?: Prisma.LeaveRequestUncheckedUpdateManyWithoutReturnConfirmedByNestedInput
+  issuedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutIssuedByNestedInput
+  acknowledgedCorrespondences?: Prisma.EmployeeCorrespondenceUncheckedUpdateManyWithoutAcknowledgedByNestedInput
+  uploadedCorrespondenceAttachments?: Prisma.EmployeeCorrespondenceAttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  confirmedAssumptionOfDutyItems?: Prisma.EmployeeFileChecklistItemUncheckedUpdateManyWithoutAssumptionOfDutyConfirmedByNestedInput
+  requestedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  resolvedFileUpdates?: Prisma.EmployeeFileUpdateRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  reviewedCorrespondenceResponses?: Prisma.EmployeeCorrespondenceResponseUncheckedUpdateManyWithoutReviewedByNestedInput
+  approvedEmploymentContracts?: Prisma.EmploymentContractUncheckedUpdateManyWithoutApprovedByNestedInput
+  contractApprovalSteps?: Prisma.EmploymentContractApprovalStepUncheckedUpdateManyWithoutApproverUserNestedInput
+  approvedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutApprovedByNestedInput
+  voidedGratuitySettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutVoidedByNestedInput
+  remittedGratuityTaxSettlements?: Prisma.EmployeeGratuitySettlementUncheckedUpdateManyWithoutTaxRemittedByNestedInput
+  postedGratuityAccruals?: Prisma.GratuityAccrualEntryUncheckedUpdateManyWithoutPostedByNestedInput
+  uploadedStoredFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+  openedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  openedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByNestedInput
+  ownedOnboardingCases?: Prisma.EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  ownedOffboardingCases?: Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerNestedInput
+  completedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  completedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByNestedInput
+  assignedOnboardingTasks?: Prisma.EmployeeOnboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedOffboardingTasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdPayrollRecurringItems?: Prisma.EmployeePayrollRecurringItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutAssignedByNestedInput
+  acknowledgedAssetAssignments?: Prisma.AssetAssignmentUncheckedUpdateManyWithoutReceiptAcknowledgedByNestedInput
+  uploadedAssetDocuments?: Prisma.AssetDocumentUncheckedUpdateManyWithoutUploadedByNestedInput
+  reportedAssetEssReports?: Prisma.AssetEssReportUncheckedUpdateManyWithoutReportedByNestedInput
+  createdAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  closedAssetVerificationCampaigns?: Prisma.AssetVerificationCampaignUncheckedUpdateManyWithoutClosedByNestedInput
+  observedAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutObservedByNestedInput
+  reconciledAssetVerificationLines?: Prisma.AssetVerificationLineUncheckedUpdateManyWithoutReconciledByNestedInput
+  createdByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeTaxProfiles?: Prisma.EmployeeTaxProfileUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  createdEmployeeTd1Revisions?: Prisma.EmployeeTd1RevisionUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  verifiedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeePriorEmploymentYtds?: Prisma.EmployeePriorEmploymentYtdUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  verifiedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserEmployeeOpeningYtdBalances?: Prisma.EmployeeOpeningYtdBalanceUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  uploadedByUserEmployeePriorEmploymentDocuments?: Prisma.EmployeePriorEmploymentDocumentUncheckedUpdateManyWithoutUploadedByUserNestedInput
+  requestedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutRequestedByUserNestedInput
+  approvedByUserEmployeePayrollStatutoryOverrides?: Prisma.EmployeePayrollStatutoryOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  generatedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserEmployeeAnnualPayrollProjections?: Prisma.EmployeeAnnualPayrollProjectionUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeTaxYearAdjustments?: Prisma.EmployeeTaxYearAdjustmentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  enteredByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  approvedByUserEmployeeEarningTreatmentOverrides?: Prisma.EmployeeEarningTreatmentOverrideUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  verifiedByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutVerifiedByUserNestedInput
+  createdByUserEmployeeBankAccounts?: Prisma.EmployeeBankAccountUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  createdByUserEmployeePayrollAllocations?: Prisma.EmployeePayrollAllocationUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  generatedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutGeneratedByUserNestedInput
+  approvedByUserPayrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  resolvedByUserPayrollPaymentAllocations?: Prisma.PayrollPaymentAllocationUncheckedUpdateManyWithoutResolvedByUserNestedInput
+  preparedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutPreparedByUserNestedInput
+  approvedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  releasedByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReleasedByUserNestedInput
+  reconciledByUserAchPaymentBatchs?: Prisma.AchPaymentBatchUncheckedUpdateManyWithoutReconciledByUserNestedInput
+  createdByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutCreatedByUserNestedInput
+  updatedByUserNisClassZRates?: Prisma.NisClassZRateUncheckedUpdateManyWithoutUpdatedByUserNestedInput
+  approvedByUserPayeTaxConfigs?: Prisma.PayeTaxConfigUncheckedUpdateManyWithoutApprovedByUserNestedInput
+  createdByPayrollPeriods?: Prisma.PayrollPeriodUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutApprovedByNestedInput
+  postedByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutPostedByNestedInput
+  createdByPayRuns?: Prisma.PayRunUncheckedUpdateManyWithoutCreatedByNestedInput
+  excludedByUserPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutExcludedByUserNestedInput
+  releasedByPayslips?: Prisma.PayslipUncheckedUpdateManyWithoutReleasedByNestedInput
+  createdByPayrollLineItems?: Prisma.PayrollLineItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  preparedStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPreparedByNestedInput
+  paidFiledStatutoryRemittanceLedgerEntries?: Prisma.StatutoryRemittanceLedgerEntryUncheckedUpdateManyWithoutPaidFiledByNestedInput
+  recipientUserEmailDeliverys?: Prisma.EmailDeliveryUncheckedUpdateManyWithoutRecipientUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  mfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutUserNestedInput
+  resetMfaFactors?: Prisma.UserMfaFactorUncheckedUpdateManyWithoutRevokedByNestedInput
+  mfaRecoveryCodes?: Prisma.UserMfaRecoveryCodeUncheckedUpdateManyWithoutUserNestedInput
+  authTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
+  assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
+  assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -3271,6 +3770,7 @@ export type UserCreateWithoutSessionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -3385,6 +3885,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -3515,6 +4016,7 @@ export type UserUpdateWithoutSessionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -3629,6 +4131,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMfaFactorsInput = {
@@ -3743,6 +4246,7 @@ export type UserCreateWithoutMfaFactorsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMfaFactorsInput = {
@@ -3857,6 +4361,7 @@ export type UserUncheckedCreateWithoutMfaFactorsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMfaFactorsInput = {
@@ -3976,6 +4481,7 @@ export type UserCreateWithoutResetMfaFactorsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResetMfaFactorsInput = {
@@ -4090,6 +4596,7 @@ export type UserUncheckedCreateWithoutResetMfaFactorsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResetMfaFactorsInput = {
@@ -4220,6 +4727,7 @@ export type UserUpdateWithoutMfaFactorsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMfaFactorsInput = {
@@ -4334,6 +4842,7 @@ export type UserUncheckedUpdateWithoutMfaFactorsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutResetMfaFactorsInput = {
@@ -4459,6 +4968,7 @@ export type UserUpdateWithoutResetMfaFactorsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResetMfaFactorsInput = {
@@ -4573,6 +5083,7 @@ export type UserUncheckedUpdateWithoutResetMfaFactorsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMfaRecoveryCodesInput = {
@@ -4687,6 +5198,7 @@ export type UserCreateWithoutMfaRecoveryCodesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
@@ -4801,6 +5313,7 @@ export type UserUncheckedCreateWithoutMfaRecoveryCodesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMfaRecoveryCodesInput = {
@@ -4931,6 +5444,7 @@ export type UserUpdateWithoutMfaRecoveryCodesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
@@ -5045,6 +5559,7 @@ export type UserUncheckedUpdateWithoutMfaRecoveryCodesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuthTokensInput = {
@@ -5159,6 +5674,7 @@ export type UserCreateWithoutAuthTokensInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuthTokensInput = {
@@ -5273,6 +5789,7 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuthTokensInput = {
@@ -5392,6 +5909,7 @@ export type UserCreateWithoutIssuedAuthTokensInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutIssuedAuthTokensInput = {
@@ -5506,6 +6024,7 @@ export type UserUncheckedCreateWithoutIssuedAuthTokensInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIssuedAuthTokensInput = {
@@ -5636,6 +6155,7 @@ export type UserUpdateWithoutAuthTokensInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuthTokensInput = {
@@ -5750,6 +6270,7 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutIssuedAuthTokensInput = {
@@ -5875,6 +6396,7 @@ export type UserUpdateWithoutIssuedAuthTokensInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIssuedAuthTokensInput = {
@@ -5989,6 +6511,7 @@ export type UserUncheckedUpdateWithoutIssuedAuthTokensInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRolesInput = {
@@ -6103,6 +6626,7 @@ export type UserCreateWithoutRolesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -6217,6 +6741,7 @@ export type UserUncheckedCreateWithoutRolesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -6347,6 +6872,7 @@ export type UserUpdateWithoutRolesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -6461,6 +6987,7 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEmployeeInput = {
@@ -6575,6 +7102,7 @@ export type UserCreateWithoutEmployeeInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -6689,6 +7217,7 @@ export type UserUncheckedCreateWithoutEmployeeInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -6819,6 +7348,7 @@ export type UserUpdateWithoutEmployeeInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -6933,6 +7463,7 @@ export type UserUncheckedUpdateWithoutEmployeeInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedLeaveTransactionsInput = {
@@ -7047,6 +7578,7 @@ export type UserCreateWithoutCreatedLeaveTransactionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
@@ -7161,6 +7693,7 @@ export type UserUncheckedCreateWithoutCreatedLeaveTransactionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedLeaveTransactionsInput = {
@@ -7291,6 +7824,7 @@ export type UserUpdateWithoutCreatedLeaveTransactionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
@@ -7405,6 +7939,7 @@ export type UserUncheckedUpdateWithoutCreatedLeaveTransactionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFinalLeaveDecisionsInput = {
@@ -7519,6 +8054,7 @@ export type UserCreateWithoutFinalLeaveDecisionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
@@ -7633,6 +8169,7 @@ export type UserUncheckedCreateWithoutFinalLeaveDecisionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFinalLeaveDecisionsInput = {
@@ -7752,6 +8289,7 @@ export type UserCreateWithoutCreatedLeaveRequestsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
@@ -7866,6 +8404,7 @@ export type UserUncheckedCreateWithoutCreatedLeaveRequestsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedLeaveRequestsInput = {
@@ -7985,6 +8524,7 @@ export type UserCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -8099,6 +8639,7 @@ export type UserUncheckedCreateWithoutPhysicalLeaveDocumentsReceivedInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -8218,6 +8759,7 @@ export type UserCreateWithoutReturnToDutyConfirmationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReturnToDutyConfirmationsInput = {
@@ -8332,6 +8874,7 @@ export type UserUncheckedCreateWithoutReturnToDutyConfirmationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReturnToDutyConfirmationsInput = {
@@ -8462,6 +9005,7 @@ export type UserUpdateWithoutFinalLeaveDecisionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
@@ -8576,6 +9120,7 @@ export type UserUncheckedUpdateWithoutFinalLeaveDecisionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedLeaveRequestsInput = {
@@ -8701,6 +9246,7 @@ export type UserUpdateWithoutCreatedLeaveRequestsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
@@ -8815,6 +9361,7 @@ export type UserUncheckedUpdateWithoutCreatedLeaveRequestsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -8940,6 +9487,7 @@ export type UserUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
@@ -9054,6 +9602,7 @@ export type UserUncheckedUpdateWithoutPhysicalLeaveDocumentsReceivedInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReturnToDutyConfirmationsInput = {
@@ -9179,6 +9728,7 @@ export type UserUpdateWithoutReturnToDutyConfirmationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReturnToDutyConfirmationsInput = {
@@ -9293,6 +9843,7 @@ export type UserUncheckedUpdateWithoutReturnToDutyConfirmationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLeaveApprovalStepsInput = {
@@ -9407,6 +9958,7 @@ export type UserCreateWithoutLeaveApprovalStepsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
@@ -9521,6 +10073,7 @@ export type UserUncheckedCreateWithoutLeaveApprovalStepsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLeaveApprovalStepsInput = {
@@ -9651,6 +10204,7 @@ export type UserUpdateWithoutLeaveApprovalStepsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
@@ -9765,6 +10319,7 @@ export type UserUncheckedUpdateWithoutLeaveApprovalStepsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLeaveAcknowledgementsInput = {
@@ -9879,6 +10434,7 @@ export type UserCreateWithoutLeaveAcknowledgementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
@@ -9993,6 +10549,7 @@ export type UserUncheckedCreateWithoutLeaveAcknowledgementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLeaveAcknowledgementsInput = {
@@ -10123,6 +10680,7 @@ export type UserUpdateWithoutLeaveAcknowledgementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
@@ -10237,6 +10795,7 @@ export type UserUncheckedUpdateWithoutLeaveAcknowledgementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
@@ -10351,6 +10910,7 @@ export type UserCreateWithoutUploadedLeaveAttachmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
@@ -10465,6 +11025,7 @@ export type UserUncheckedCreateWithoutUploadedLeaveAttachmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedLeaveAttachmentsInput = {
@@ -10595,6 +11156,7 @@ export type UserUpdateWithoutUploadedLeaveAttachmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
@@ -10709,6 +11271,7 @@ export type UserUncheckedUpdateWithoutUploadedLeaveAttachmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutIssuedCorrespondencesInput = {
@@ -10823,6 +11386,7 @@ export type UserCreateWithoutIssuedCorrespondencesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
@@ -10937,6 +11501,7 @@ export type UserUncheckedCreateWithoutIssuedCorrespondencesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIssuedCorrespondencesInput = {
@@ -11056,6 +11621,7 @@ export type UserCreateWithoutAcknowledgedCorrespondencesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
@@ -11170,6 +11736,7 @@ export type UserUncheckedCreateWithoutAcknowledgedCorrespondencesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAcknowledgedCorrespondencesInput = {
@@ -11300,6 +11867,7 @@ export type UserUpdateWithoutIssuedCorrespondencesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
@@ -11414,6 +11982,7 @@ export type UserUncheckedUpdateWithoutIssuedCorrespondencesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAcknowledgedCorrespondencesInput = {
@@ -11539,6 +12108,7 @@ export type UserUpdateWithoutAcknowledgedCorrespondencesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
@@ -11653,6 +12223,7 @@ export type UserUncheckedUpdateWithoutAcknowledgedCorrespondencesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -11767,6 +12338,7 @@ export type UserCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -11881,6 +12453,7 @@ export type UserUncheckedCreateWithoutConfirmedAssumptionOfDutyItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -12011,6 +12584,7 @@ export type UserUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
@@ -12125,6 +12699,7 @@ export type UserUncheckedUpdateWithoutConfirmedAssumptionOfDutyItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRequestedFileUpdatesInput = {
@@ -12239,6 +12814,7 @@ export type UserCreateWithoutRequestedFileUpdatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
@@ -12353,6 +12929,7 @@ export type UserUncheckedCreateWithoutRequestedFileUpdatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRequestedFileUpdatesInput = {
@@ -12472,6 +13049,7 @@ export type UserCreateWithoutResolvedFileUpdatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
@@ -12586,6 +13164,7 @@ export type UserUncheckedCreateWithoutResolvedFileUpdatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResolvedFileUpdatesInput = {
@@ -12716,6 +13295,7 @@ export type UserUpdateWithoutRequestedFileUpdatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
@@ -12830,6 +13410,7 @@ export type UserUncheckedUpdateWithoutRequestedFileUpdatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutResolvedFileUpdatesInput = {
@@ -12955,6 +13536,7 @@ export type UserUpdateWithoutResolvedFileUpdatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
@@ -13069,6 +13651,7 @@ export type UserUncheckedUpdateWithoutResolvedFileUpdatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -13183,6 +13766,7 @@ export type UserCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -13297,6 +13881,7 @@ export type UserUncheckedCreateWithoutUploadedCorrespondenceAttachmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -13427,6 +14012,7 @@ export type UserUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
@@ -13541,6 +14127,7 @@ export type UserUncheckedUpdateWithoutUploadedCorrespondenceAttachmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
@@ -13655,6 +14242,7 @@ export type UserCreateWithoutReviewedCorrespondenceResponsesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
@@ -13769,6 +14357,7 @@ export type UserUncheckedCreateWithoutReviewedCorrespondenceResponsesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewedCorrespondenceResponsesInput = {
@@ -13899,6 +14488,7 @@ export type UserUpdateWithoutReviewedCorrespondenceResponsesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
@@ -14013,6 +14603,7 @@ export type UserUncheckedUpdateWithoutReviewedCorrespondenceResponsesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSupervisedAppraisalsInput = {
@@ -14127,6 +14718,7 @@ export type UserCreateWithoutSupervisedAppraisalsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
@@ -14241,6 +14833,7 @@ export type UserUncheckedCreateWithoutSupervisedAppraisalsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSupervisedAppraisalsInput = {
@@ -14371,6 +14964,7 @@ export type UserUpdateWithoutSupervisedAppraisalsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
@@ -14485,6 +15079,7 @@ export type UserUncheckedUpdateWithoutSupervisedAppraisalsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedEmploymentContractsInput = {
@@ -14599,6 +15194,7 @@ export type UserCreateWithoutApprovedEmploymentContractsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
@@ -14713,6 +15309,7 @@ export type UserUncheckedCreateWithoutApprovedEmploymentContractsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedEmploymentContractsInput = {
@@ -14843,6 +15440,7 @@ export type UserUpdateWithoutApprovedEmploymentContractsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
@@ -14957,6 +15555,7 @@ export type UserUncheckedUpdateWithoutApprovedEmploymentContractsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutContractApprovalStepsInput = {
@@ -15071,6 +15670,7 @@ export type UserCreateWithoutContractApprovalStepsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
@@ -15185,6 +15785,7 @@ export type UserUncheckedCreateWithoutContractApprovalStepsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutContractApprovalStepsInput = {
@@ -15315,6 +15916,7 @@ export type UserUpdateWithoutContractApprovalStepsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
@@ -15429,6 +16031,7 @@ export type UserUncheckedUpdateWithoutContractApprovalStepsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedStoredFilesInput = {
@@ -15543,6 +16146,7 @@ export type UserCreateWithoutUploadedStoredFilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
@@ -15657,6 +16261,7 @@ export type UserUncheckedCreateWithoutUploadedStoredFilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedStoredFilesInput = {
@@ -15787,6 +16392,7 @@ export type UserUpdateWithoutUploadedStoredFilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
@@ -15901,6 +16507,7 @@ export type UserUncheckedUpdateWithoutUploadedStoredFilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenedOnboardingCasesInput = {
@@ -16015,6 +16622,7 @@ export type UserCreateWithoutOpenedOnboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
@@ -16129,6 +16737,7 @@ export type UserUncheckedCreateWithoutOpenedOnboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenedOnboardingCasesInput = {
@@ -16248,6 +16857,7 @@ export type UserCreateWithoutOwnedOnboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
@@ -16362,6 +16972,7 @@ export type UserUncheckedCreateWithoutOwnedOnboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedOnboardingCasesInput = {
@@ -16492,6 +17103,7 @@ export type UserUpdateWithoutOpenedOnboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
@@ -16606,6 +17218,7 @@ export type UserUncheckedUpdateWithoutOpenedOnboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOwnedOnboardingCasesInput = {
@@ -16731,6 +17344,7 @@ export type UserUpdateWithoutOwnedOnboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
@@ -16845,6 +17459,7 @@ export type UserUncheckedUpdateWithoutOwnedOnboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedOnboardingTasksInput = {
@@ -16959,6 +17574,7 @@ export type UserCreateWithoutAssignedOnboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
@@ -17073,6 +17689,7 @@ export type UserUncheckedCreateWithoutAssignedOnboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedOnboardingTasksInput = {
@@ -17192,6 +17809,7 @@ export type UserCreateWithoutCompletedOnboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
@@ -17306,6 +17924,7 @@ export type UserUncheckedCreateWithoutCompletedOnboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCompletedOnboardingTasksInput = {
@@ -17436,6 +18055,7 @@ export type UserUpdateWithoutAssignedOnboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
@@ -17550,6 +18170,7 @@ export type UserUncheckedUpdateWithoutAssignedOnboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCompletedOnboardingTasksInput = {
@@ -17675,6 +18296,7 @@ export type UserUpdateWithoutCompletedOnboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
@@ -17789,6 +18411,7 @@ export type UserUncheckedUpdateWithoutCompletedOnboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenedOffboardingCasesInput = {
@@ -17903,6 +18526,7 @@ export type UserCreateWithoutOpenedOffboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
@@ -18017,6 +18641,7 @@ export type UserUncheckedCreateWithoutOpenedOffboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenedOffboardingCasesInput = {
@@ -18136,6 +18761,7 @@ export type UserCreateWithoutOwnedOffboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
@@ -18250,6 +18876,7 @@ export type UserUncheckedCreateWithoutOwnedOffboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedOffboardingCasesInput = {
@@ -18380,6 +19007,7 @@ export type UserUpdateWithoutOpenedOffboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
@@ -18494,6 +19122,7 @@ export type UserUncheckedUpdateWithoutOpenedOffboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOwnedOffboardingCasesInput = {
@@ -18619,6 +19248,7 @@ export type UserUpdateWithoutOwnedOffboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
@@ -18733,6 +19363,7 @@ export type UserUncheckedUpdateWithoutOwnedOffboardingCasesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedOffboardingTasksInput = {
@@ -18847,6 +19478,7 @@ export type UserCreateWithoutAssignedOffboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
@@ -18961,6 +19593,7 @@ export type UserUncheckedCreateWithoutAssignedOffboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedOffboardingTasksInput = {
@@ -19080,6 +19713,7 @@ export type UserCreateWithoutCompletedOffboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
@@ -19194,6 +19828,7 @@ export type UserUncheckedCreateWithoutCompletedOffboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCompletedOffboardingTasksInput = {
@@ -19324,6 +19959,7 @@ export type UserUpdateWithoutAssignedOffboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
@@ -19438,6 +20074,7 @@ export type UserUncheckedUpdateWithoutAssignedOffboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCompletedOffboardingTasksInput = {
@@ -19563,6 +20200,7 @@ export type UserUpdateWithoutCompletedOffboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
@@ -19677,6 +20315,7 @@ export type UserUncheckedUpdateWithoutCompletedOffboardingTasksInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -19791,6 +20430,7 @@ export type UserCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -19905,6 +20545,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -20024,6 +20665,7 @@ export type UserCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -20138,6 +20780,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -20268,6 +20911,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
@@ -20382,6 +21026,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeTaxProfilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -20507,6 +21152,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
@@ -20621,6 +21267,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeTaxProfilesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedEmployeeTd1RevisionsInput = {
@@ -20735,6 +21382,7 @@ export type UserCreateWithoutCreatedEmployeeTd1RevisionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedEmployeeTd1RevisionsInput = {
@@ -20849,6 +21497,7 @@ export type UserUncheckedCreateWithoutCreatedEmployeeTd1RevisionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedEmployeeTd1RevisionsInput = {
@@ -20979,6 +21628,7 @@ export type UserUpdateWithoutCreatedEmployeeTd1RevisionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedEmployeeTd1RevisionsInput = {
@@ -21093,6 +21743,7 @@ export type UserUncheckedUpdateWithoutCreatedEmployeeTd1RevisionsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -21207,6 +21858,7 @@ export type UserCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -21321,6 +21973,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -21440,6 +22093,7 @@ export type UserCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -21554,6 +22208,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -21673,6 +22328,7 @@ export type UserCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -21787,6 +22443,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -21917,6 +22574,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsInput = {
@@ -22031,6 +22689,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeePriorEmploymentYtdsI
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -22156,6 +22815,7 @@ export type UserUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -22270,6 +22930,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePriorEmploymentYtdsIn
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -22395,6 +23056,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsInput = {
@@ -22509,6 +23171,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeePriorEmploymentYtdsIn
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -22623,6 +23286,7 @@ export type UserCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -22737,6 +23401,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -22856,6 +23521,7 @@ export type UserCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -22970,6 +23636,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -23089,6 +23756,7 @@ export type UserCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -23203,6 +23871,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -23333,6 +24002,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesInput = {
@@ -23447,6 +24117,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeOpeningYtdBalancesIn
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -23572,6 +24243,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -23686,6 +24358,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeOpeningYtdBalancesInp
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -23811,6 +24484,7 @@ export type UserUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInput = {
@@ -23925,6 +24599,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserEmployeeOpeningYtdBalancesInp
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -24039,6 +24714,7 @@ export type UserCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -24153,6 +24829,7 @@ export type UserUncheckedCreateWithoutUploadedByUserEmployeePriorEmploymentDocum
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -24283,6 +24960,7 @@ export type UserUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocumentsInput = {
@@ -24397,6 +25075,7 @@ export type UserUncheckedUpdateWithoutUploadedByUserEmployeePriorEmploymentDocum
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -24511,6 +25190,7 @@ export type UserCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -24625,6 +25305,7 @@ export type UserUncheckedCreateWithoutRequestedByUserEmployeePayrollStatutoryOve
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -24744,6 +25425,7 @@ export type UserCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -24858,6 +25540,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeePayrollStatutoryOver
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -24988,6 +25671,7 @@ export type UserUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInp
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -25102,6 +25786,7 @@ export type UserUncheckedUpdateWithoutRequestedByUserEmployeePayrollStatutoryOve
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -25227,6 +25912,7 @@ export type UserUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInpu
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOverridesInput = {
@@ -25341,6 +26027,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeePayrollStatutoryOver
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -25455,6 +26142,7 @@ export type UserCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -25569,6 +26257,7 @@ export type UserUncheckedCreateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -25688,6 +26377,7 @@ export type UserCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -25802,6 +26492,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeAnnualPayrollProject
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -25932,6 +26623,7 @@ export type UserUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInpu
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -26046,6 +26738,7 @@ export type UserUncheckedUpdateWithoutGeneratedByUserEmployeeAnnualPayrollProjec
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -26171,6 +26864,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProjectionsInput = {
@@ -26285,6 +26979,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeAnnualPayrollProject
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -26399,6 +27094,7 @@ export type UserCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -26513,6 +27209,7 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -26632,6 +27329,7 @@ export type UserCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -26746,6 +27444,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -26876,6 +27575,7 @@ export type UserUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInput = {
@@ -26990,6 +27690,7 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeTaxYearAdjustmentsInp
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -27115,6 +27816,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsInput = {
@@ -27229,6 +27931,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeTaxYearAdjustmentsIn
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -27343,6 +28046,7 @@ export type UserCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -27457,6 +28161,7 @@ export type UserUncheckedCreateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -27576,6 +28281,7 @@ export type UserCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -27690,6 +28396,7 @@ export type UserUncheckedCreateWithoutApprovedByUserEmployeeEarningTreatmentOver
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -27820,6 +28527,7 @@ export type UserUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverridesInput = {
@@ -27934,6 +28642,7 @@ export type UserUncheckedUpdateWithoutEnteredByUserEmployeeEarningTreatmentOverr
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -28059,6 +28768,7 @@ export type UserUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInpu
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOverridesInput = {
@@ -28173,6 +28883,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserEmployeeEarningTreatmentOver
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -28287,6 +28998,7 @@ export type UserCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -28401,6 +29113,7 @@ export type UserUncheckedCreateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -28520,6 +29233,7 @@ export type UserCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -28634,6 +29348,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeeBankAccountsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -28764,6 +29479,7 @@ export type UserUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = {
@@ -28878,6 +29594,7 @@ export type UserUncheckedUpdateWithoutVerifiedByUserEmployeeBankAccountsInput = 
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -29003,6 +29720,7 @@ export type UserUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
@@ -29117,6 +29835,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeeBankAccountsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -29231,6 +29950,7 @@ export type UserCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -29345,6 +30065,7 @@ export type UserUncheckedCreateWithoutCreatedByUserEmployeePayrollAllocationsInp
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -29475,6 +30196,7 @@ export type UserUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInput = {
@@ -29589,6 +30311,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserEmployeePayrollAllocationsInp
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -29703,6 +30426,7 @@ export type UserCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -29817,6 +30541,7 @@ export type UserUncheckedCreateWithoutGeneratedByUserPayrollPaymentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -29936,6 +30661,7 @@ export type UserCreateWithoutApprovedByUserPayrollPaymentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
@@ -30050,6 +30776,7 @@ export type UserUncheckedCreateWithoutApprovedByUserPayrollPaymentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserPayrollPaymentsInput = {
@@ -30180,6 +30907,7 @@ export type UserUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
@@ -30294,6 +31022,7 @@ export type UserUncheckedUpdateWithoutGeneratedByUserPayrollPaymentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserPayrollPaymentsInput = {
@@ -30419,6 +31148,7 @@ export type UserUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
@@ -30533,6 +31263,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayrollPaymentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -30647,6 +31378,7 @@ export type UserCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -30761,6 +31493,7 @@ export type UserUncheckedCreateWithoutResolvedByUserPayrollPaymentAllocationsInp
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -30891,6 +31624,7 @@ export type UserUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInput = {
@@ -31005,6 +31739,7 @@ export type UserUncheckedUpdateWithoutResolvedByUserPayrollPaymentAllocationsInp
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -31119,6 +31854,7 @@ export type UserCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -31233,6 +31969,7 @@ export type UserUncheckedCreateWithoutPreparedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -31352,6 +32089,7 @@ export type UserCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -31466,6 +32204,7 @@ export type UserUncheckedCreateWithoutApprovedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -31585,6 +32324,7 @@ export type UserCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -31699,6 +32439,7 @@ export type UserUncheckedCreateWithoutReleasedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -31818,6 +32559,7 @@ export type UserCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -31932,6 +32674,7 @@ export type UserUncheckedCreateWithoutReconciledByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -32062,6 +32805,7 @@ export type UserUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
@@ -32176,6 +32920,7 @@ export type UserUncheckedUpdateWithoutPreparedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -32301,6 +33046,7 @@ export type UserUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
@@ -32415,6 +33161,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -32540,6 +33287,7 @@ export type UserUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
@@ -32654,6 +33402,7 @@ export type UserUncheckedUpdateWithoutReleasedByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -32779,6 +33528,7 @@ export type UserUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
@@ -32893,6 +33643,7 @@ export type UserUncheckedUpdateWithoutReconciledByUserAchPaymentBatchsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
@@ -33007,6 +33758,7 @@ export type UserCreateWithoutCreatedByUserNisClassZRatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
@@ -33121,6 +33873,7 @@ export type UserUncheckedCreateWithoutCreatedByUserNisClassZRatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByUserNisClassZRatesInput = {
@@ -33240,6 +33993,7 @@ export type UserCreateWithoutUpdatedByUserNisClassZRatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
@@ -33354,6 +34108,7 @@ export type UserUncheckedCreateWithoutUpdatedByUserNisClassZRatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedByUserNisClassZRatesInput = {
@@ -33484,6 +34239,7 @@ export type UserUpdateWithoutCreatedByUserNisClassZRatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
@@ -33598,6 +34354,7 @@ export type UserUncheckedUpdateWithoutCreatedByUserNisClassZRatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutUpdatedByUserNisClassZRatesInput = {
@@ -33723,6 +34480,7 @@ export type UserUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
@@ -33837,6 +34595,7 @@ export type UserUncheckedUpdateWithoutUpdatedByUserNisClassZRatesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -33951,6 +34710,7 @@ export type UserCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -34065,6 +34825,7 @@ export type UserUncheckedCreateWithoutApprovedByUserPayeTaxConfigsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -34195,6 +34956,7 @@ export type UserUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
@@ -34309,6 +35071,7 @@ export type UserUncheckedUpdateWithoutApprovedByUserPayeTaxConfigsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedGratuitySettlementsInput = {
@@ -34423,6 +35186,7 @@ export type UserCreateWithoutApprovedGratuitySettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
@@ -34537,6 +35301,7 @@ export type UserUncheckedCreateWithoutApprovedGratuitySettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedGratuitySettlementsInput = {
@@ -34656,6 +35421,7 @@ export type UserCreateWithoutVoidedGratuitySettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
@@ -34770,6 +35536,7 @@ export type UserUncheckedCreateWithoutVoidedGratuitySettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutVoidedGratuitySettlementsInput = {
@@ -34889,6 +35656,7 @@ export type UserCreateWithoutRemittedGratuityTaxSettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
@@ -35003,6 +35771,7 @@ export type UserUncheckedCreateWithoutRemittedGratuityTaxSettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRemittedGratuityTaxSettlementsInput = {
@@ -35133,6 +35902,7 @@ export type UserUpdateWithoutApprovedGratuitySettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
@@ -35247,6 +36017,7 @@ export type UserUncheckedUpdateWithoutApprovedGratuitySettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutVoidedGratuitySettlementsInput = {
@@ -35372,6 +36143,7 @@ export type UserUpdateWithoutVoidedGratuitySettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
@@ -35486,6 +36258,7 @@ export type UserUncheckedUpdateWithoutVoidedGratuitySettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutRemittedGratuityTaxSettlementsInput = {
@@ -35611,6 +36384,7 @@ export type UserUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
@@ -35725,6 +36499,7 @@ export type UserUncheckedUpdateWithoutRemittedGratuityTaxSettlementsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPostedGratuityAccrualsInput = {
@@ -35839,6 +36614,7 @@ export type UserCreateWithoutPostedGratuityAccrualsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
@@ -35953,6 +36729,7 @@ export type UserUncheckedCreateWithoutPostedGratuityAccrualsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostedGratuityAccrualsInput = {
@@ -36083,6 +36860,7 @@ export type UserUpdateWithoutPostedGratuityAccrualsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
@@ -36197,6 +36975,7 @@ export type UserUncheckedUpdateWithoutPostedGratuityAccrualsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
@@ -36311,6 +37090,7 @@ export type UserCreateWithoutCreatedByPayrollPeriodsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
@@ -36425,6 +37205,7 @@ export type UserUncheckedCreateWithoutCreatedByPayrollPeriodsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayrollPeriodsInput = {
@@ -36555,6 +37336,7 @@ export type UserUpdateWithoutCreatedByPayrollPeriodsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
@@ -36669,6 +37451,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollPeriodsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -36783,6 +37566,7 @@ export type UserCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -36897,6 +37681,7 @@ export type UserUncheckedCreateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -37016,6 +37801,7 @@ export type UserCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -37130,6 +37916,7 @@ export type UserUncheckedCreateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -37260,6 +38047,7 @@ export type UserUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesInput = {
@@ -37374,6 +38162,7 @@ export type UserUncheckedUpdateWithoutPreparedStatutoryRemittanceLedgerEntriesIn
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -37499,6 +38288,7 @@ export type UserUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesInput = {
@@ -37613,6 +38403,7 @@ export type UserUncheckedUpdateWithoutPaidFiledStatutoryRemittanceLedgerEntriesI
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApprovedByPayRunsInput = {
@@ -37727,6 +38518,7 @@ export type UserCreateWithoutApprovedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
@@ -37841,6 +38633,7 @@ export type UserUncheckedCreateWithoutApprovedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApprovedByPayRunsInput = {
@@ -37960,6 +38753,7 @@ export type UserCreateWithoutPostedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
@@ -38074,6 +38868,7 @@ export type UserUncheckedCreateWithoutPostedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostedByPayRunsInput = {
@@ -38193,6 +38988,7 @@ export type UserCreateWithoutCreatedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
@@ -38307,6 +39103,7 @@ export type UserUncheckedCreateWithoutCreatedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayRunsInput = {
@@ -38437,6 +39234,7 @@ export type UserUpdateWithoutApprovedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
@@ -38551,6 +39349,7 @@ export type UserUncheckedUpdateWithoutApprovedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPostedByPayRunsInput = {
@@ -38676,6 +39475,7 @@ export type UserUpdateWithoutPostedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
@@ -38790,6 +39590,7 @@ export type UserUncheckedUpdateWithoutPostedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutCreatedByPayRunsInput = {
@@ -38915,6 +39716,7 @@ export type UserUpdateWithoutCreatedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
@@ -39029,6 +39831,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayRunsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutExcludedByUserPayslipsInput = {
@@ -39143,6 +39946,7 @@ export type UserCreateWithoutExcludedByUserPayslipsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
@@ -39257,6 +40061,7 @@ export type UserUncheckedCreateWithoutExcludedByUserPayslipsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutExcludedByUserPayslipsInput = {
@@ -39376,6 +40181,7 @@ export type UserCreateWithoutReleasedByPayslipsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
@@ -39490,6 +40296,7 @@ export type UserUncheckedCreateWithoutReleasedByPayslipsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReleasedByPayslipsInput = {
@@ -39620,6 +40427,7 @@ export type UserUpdateWithoutExcludedByUserPayslipsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
@@ -39734,6 +40542,7 @@ export type UserUncheckedUpdateWithoutExcludedByUserPayslipsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReleasedByPayslipsInput = {
@@ -39859,6 +40668,7 @@ export type UserUpdateWithoutReleasedByPayslipsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
@@ -39973,6 +40783,7 @@ export type UserUncheckedUpdateWithoutReleasedByPayslipsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
@@ -40087,6 +40898,7 @@ export type UserCreateWithoutCreatedByPayrollLineItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
@@ -40201,6 +41013,7 @@ export type UserUncheckedCreateWithoutCreatedByPayrollLineItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedByPayrollLineItemsInput = {
@@ -40331,6 +41144,7 @@ export type UserUpdateWithoutCreatedByPayrollLineItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
@@ -40445,6 +41259,7 @@ export type UserUncheckedUpdateWithoutCreatedByPayrollLineItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
@@ -40559,6 +41374,7 @@ export type UserCreateWithoutCreatedPayrollRecurringItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
@@ -40673,6 +41489,7 @@ export type UserUncheckedCreateWithoutCreatedPayrollRecurringItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedPayrollRecurringItemsInput = {
@@ -40803,6 +41620,7 @@ export type UserUpdateWithoutCreatedPayrollRecurringItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
@@ -40917,6 +41735,7 @@ export type UserUncheckedUpdateWithoutCreatedPayrollRecurringItemsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -41031,6 +41850,7 @@ export type UserCreateWithoutNotificationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -41145,6 +41965,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -41275,6 +42096,7 @@ export type UserUpdateWithoutNotificationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -41389,6 +42211,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
@@ -41503,6 +42326,7 @@ export type UserCreateWithoutRecipientUserEmailDeliverysInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
@@ -41617,6 +42441,7 @@ export type UserUncheckedCreateWithoutRecipientUserEmailDeliverysInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRecipientUserEmailDeliverysInput = {
@@ -41747,6 +42572,7 @@ export type UserUpdateWithoutRecipientUserEmailDeliverysInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
@@ -41861,6 +42687,7 @@ export type UserUncheckedUpdateWithoutRecipientUserEmailDeliverysInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuditEventsInput = {
@@ -41975,6 +42802,7 @@ export type UserCreateWithoutAuditEventsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditEventsInput = {
@@ -42089,6 +42917,7 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditEventsInput = {
@@ -42219,6 +43048,7 @@ export type UserUpdateWithoutAuditEventsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditEventsInput = {
@@ -42333,6 +43163,7 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedAssetAssignmentsInput = {
@@ -42447,6 +43278,7 @@ export type UserCreateWithoutAssignedAssetAssignmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
@@ -42561,6 +43393,7 @@ export type UserUncheckedCreateWithoutAssignedAssetAssignmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedAssetAssignmentsInput = {
@@ -42680,6 +43513,7 @@ export type UserCreateWithoutAcknowledgedAssetAssignmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
@@ -42794,6 +43628,7 @@ export type UserUncheckedCreateWithoutAcknowledgedAssetAssignmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAcknowledgedAssetAssignmentsInput = {
@@ -42924,6 +43759,7 @@ export type UserUpdateWithoutAssignedAssetAssignmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
@@ -43038,6 +43874,7 @@ export type UserUncheckedUpdateWithoutAssignedAssetAssignmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutAcknowledgedAssetAssignmentsInput = {
@@ -43163,6 +44000,7 @@ export type UserUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
@@ -43277,6 +44115,7 @@ export type UserUncheckedUpdateWithoutAcknowledgedAssetAssignmentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReportedAssetEssReportsInput = {
@@ -43391,6 +44230,7 @@ export type UserCreateWithoutReportedAssetEssReportsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
@@ -43505,6 +44345,7 @@ export type UserUncheckedCreateWithoutReportedAssetEssReportsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportedAssetEssReportsInput = {
@@ -43635,6 +44476,7 @@ export type UserUpdateWithoutReportedAssetEssReportsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
@@ -43749,6 +44591,7 @@ export type UserUncheckedUpdateWithoutReportedAssetEssReportsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUploadedAssetDocumentsInput = {
@@ -43863,6 +44706,7 @@ export type UserCreateWithoutUploadedAssetDocumentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
@@ -43977,6 +44821,7 @@ export type UserUncheckedCreateWithoutUploadedAssetDocumentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUploadedAssetDocumentsInput = {
@@ -44107,6 +44952,7 @@ export type UserUpdateWithoutUploadedAssetDocumentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
@@ -44221,6 +45067,7 @@ export type UserUncheckedUpdateWithoutUploadedAssetDocumentsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -44335,6 +45182,7 @@ export type UserCreateWithoutCreatedAssetVerificationCampaignsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -44449,6 +45297,7 @@ export type UserUncheckedCreateWithoutCreatedAssetVerificationCampaignsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCreatedAssetVerificationCampaignsInput = {
@@ -44568,6 +45417,7 @@ export type UserCreateWithoutClosedAssetVerificationCampaignsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
@@ -44682,6 +45532,7 @@ export type UserUncheckedCreateWithoutClosedAssetVerificationCampaignsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutClosedAssetVerificationCampaignsInput = {
@@ -44812,6 +45663,7 @@ export type UserUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
@@ -44926,6 +45778,7 @@ export type UserUncheckedUpdateWithoutCreatedAssetVerificationCampaignsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutClosedAssetVerificationCampaignsInput = {
@@ -45051,6 +45904,7 @@ export type UserUpdateWithoutClosedAssetVerificationCampaignsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
@@ -45165,6 +46019,7 @@ export type UserUncheckedUpdateWithoutClosedAssetVerificationCampaignsInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutObservedAssetVerificationLinesInput = {
@@ -45279,6 +46134,7 @@ export type UserCreateWithoutObservedAssetVerificationLinesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
@@ -45393,6 +46249,7 @@ export type UserUncheckedCreateWithoutObservedAssetVerificationLinesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutObservedAssetVerificationLinesInput = {
@@ -45512,6 +46369,7 @@ export type UserCreateWithoutReconciledAssetVerificationLinesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
@@ -45626,6 +46484,7 @@ export type UserUncheckedCreateWithoutReconciledAssetVerificationLinesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReconciledAssetVerificationLinesInput = {
@@ -45756,6 +46615,7 @@ export type UserUpdateWithoutObservedAssetVerificationLinesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
@@ -45870,6 +46730,7 @@ export type UserUncheckedUpdateWithoutObservedAssetVerificationLinesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReconciledAssetVerificationLinesInput = {
@@ -45995,6 +46856,7 @@ export type UserUpdateWithoutReconciledAssetVerificationLinesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
@@ -46109,6 +46971,7 @@ export type UserUncheckedUpdateWithoutReconciledAssetVerificationLinesInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssetAccessGrantsInput = {
@@ -46223,6 +47086,7 @@ export type UserCreateWithoutAssetAccessGrantsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssetAccessGrantsInput = {
@@ -46337,6 +47201,7 @@ export type UserUncheckedCreateWithoutAssetAccessGrantsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssetAccessGrantsInput = {
@@ -46467,6 +47332,7 @@ export type UserUpdateWithoutAssetAccessGrantsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssetAccessGrantsInput = {
@@ -46581,6 +47447,7 @@ export type UserUncheckedUpdateWithoutAssetAccessGrantsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssetGroupMembershipsInput = {
@@ -46695,6 +47562,7 @@ export type UserCreateWithoutAssetGroupMembershipsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssetGroupMembershipsInput = {
@@ -46809,6 +47677,7 @@ export type UserUncheckedCreateWithoutAssetGroupMembershipsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssetGroupMembershipsInput = {
@@ -46939,6 +47808,7 @@ export type UserUpdateWithoutAssetGroupMembershipsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssetGroupMembershipsInput = {
@@ -47053,6 +47923,7 @@ export type UserUncheckedUpdateWithoutAssetGroupMembershipsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEmploymentRegisterViewsInput = {
@@ -47167,6 +48038,7 @@ export type UserCreateWithoutEmploymentRegisterViewsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenCreateNestedManyWithoutCreatedByInput
   assetAccessGrants?: Prisma.AssetAccessGrantCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEmploymentRegisterViewsInput = {
@@ -47281,6 +48153,7 @@ export type UserUncheckedCreateWithoutEmploymentRegisterViewsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedCreateNestedManyWithoutCreatedByInput
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedCreateNestedManyWithoutUserInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedCreateNestedManyWithoutUserInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEmploymentRegisterViewsInput = {
@@ -47411,6 +48284,7 @@ export type UserUpdateWithoutEmploymentRegisterViewsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenUpdateManyWithoutCreatedByNestedInput
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmploymentRegisterViewsInput = {
@@ -47525,6 +48399,7 @@ export type UserUncheckedUpdateWithoutEmploymentRegisterViewsInput = {
   issuedAuthTokens?: Prisma.UserAuthTokenUncheckedUpdateManyWithoutCreatedByNestedInput
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -47660,6 +48535,7 @@ export type UserUpdateWithoutOrganizationInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -47774,6 +48650,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   assetAccessGrants?: Prisma.AssetAccessGrantUncheckedUpdateManyWithoutUserNestedInput
   assetGroupMemberships?: Prisma.AssetGroupMemberUncheckedUpdateManyWithoutUserNestedInput
   employmentRegisterViews?: Prisma.EmploymentRegisterUserViewUncheckedUpdateManyWithoutUserNestedInput
+  homeLayout?: Prisma.UserHomeLayoutUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -48771,6 +49648,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   assetAccessGrants?: boolean | Prisma.User$assetAccessGrantsArgs<ExtArgs>
   assetGroupMemberships?: boolean | Prisma.User$assetGroupMembershipsArgs<ExtArgs>
   employmentRegisterViews?: boolean | Prisma.User$employmentRegisterViewsArgs<ExtArgs>
+  homeLayout?: boolean | Prisma.User$homeLayoutArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -48941,6 +49819,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   assetAccessGrants?: boolean | Prisma.User$assetAccessGrantsArgs<ExtArgs>
   assetGroupMemberships?: boolean | Prisma.User$assetGroupMembershipsArgs<ExtArgs>
   employmentRegisterViews?: boolean | Prisma.User$employmentRegisterViewsArgs<ExtArgs>
+  homeLayout?: boolean | Prisma.User$homeLayoutArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -49050,6 +49929,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     assetAccessGrants: Prisma.$AssetAccessGrantPayload<ExtArgs>[]
     assetGroupMemberships: Prisma.$AssetGroupMemberPayload<ExtArgs>[]
     employmentRegisterViews: Prisma.$EmploymentRegisterUserViewPayload<ExtArgs>[]
+    homeLayout: Prisma.$UserHomeLayoutPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -49564,6 +50444,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   assetAccessGrants<T extends Prisma.User$assetAccessGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assetAccessGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetAccessGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assetGroupMemberships<T extends Prisma.User$assetGroupMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assetGroupMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetGroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   employmentRegisterViews<T extends Prisma.User$employmentRegisterViewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$employmentRegisterViewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmploymentRegisterUserViewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  homeLayout<T extends Prisma.User$homeLayoutArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$homeLayoutArgs<ExtArgs>>): Prisma.Prisma__UserHomeLayoutClient<runtime.Types.Result.GetResult<Prisma.$UserHomeLayoutPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -52261,6 +53142,25 @@ export type User$employmentRegisterViewsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.EmploymentRegisterUserViewScalarFieldEnum | Prisma.EmploymentRegisterUserViewScalarFieldEnum[]
+}
+
+/**
+ * User.homeLayout
+ */
+export type User$homeLayoutArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserHomeLayout
+   */
+  select?: Prisma.UserHomeLayoutSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserHomeLayout
+   */
+  omit?: Prisma.UserHomeLayoutOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserHomeLayoutInclude<ExtArgs> | null
+  where?: Prisma.UserHomeLayoutWhereInput
 }
 
 /**

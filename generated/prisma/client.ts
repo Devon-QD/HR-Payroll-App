@@ -57,6 +57,12 @@ export type OrganizationHoliday = Prisma.OrganizationHolidayModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model UserHomeLayout
+ * Which Home cards a person has put away. Only the hidden ones are kept, so
+ * a card added later shows until someone hides it. Access is never decided here.
+ */
+export type UserHomeLayout = Prisma.UserHomeLayoutModel
+/**
  * Model UserSession
  * One row per signed-in browser/device. A user may hold many at once;
  * each can be revoked individually (logout) or all together (password

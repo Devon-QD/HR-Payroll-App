@@ -236,23 +236,26 @@ export async function getDashboardSpotlight(
     const booked = new Set((weekLeave ?? []).map((leave) => leave.employeeId)).size;
     const pending = dashboard.pendingLeaveCount;
     const onLeave = dashboard.currentlyOnLeaveCount;
-    metrics.push({
-      key: "leave",
-      title: "Leave awaiting you",
-      value: String(pending),
-      hint: pending === 0 ? "Nothing to approve" : pending === 1 ? "1 to approve" : `${pending} to approve`,
-      tone: pending > 0 ? "warning" : "default",
-      href: "/people/leave",
-      eyebrow: "Leave",
-      headline: pending === 0 ? "Nothing to approve" : `${pending} to approve`,
-      summary:
-        pending === 0
-          ? "No leave is waiting for you."
-          : `${pending} ${pending === 1 ? "request is" : "requests are"} waiting for approval.`,
-      linkLabel: "Open leave",
-      trend,
-      trendLabel: "People on approved leave each weekday this week",
-    });
+    // Only for people who decide leave; for anyone else it would always say 0.
+    if (dashboard.canApproveLeave) {
+      metrics.push({
+        key: "leave",
+        title: "Leave awaiting you",
+        value: String(pending),
+        hint: pending === 0 ? "Nothing to approve" : pending === 1 ? "1 to approve" : `${pending} to approve`,
+        tone: pending > 0 ? "warning" : "default",
+        href: "/people/leave",
+        eyebrow: "Leave",
+        headline: pending === 0 ? "Nothing to approve" : `${pending} to approve`,
+        summary:
+          pending === 0
+            ? "No leave is waiting for you."
+            : `${pending} ${pending === 1 ? "request is" : "requests are"} waiting for approval.`,
+        linkLabel: "Open leave",
+        trend,
+        trendLabel: "People on approved leave each weekday this week",
+      });
+    }
     metrics.push({
       key: "on-leave",
       title: "On leave today",
