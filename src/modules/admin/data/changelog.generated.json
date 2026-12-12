@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.98.1",
+    "title": "Downloads run only when you click them",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Downloads"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Opening a page no longer requests its files in the background. Exports, payslip files and bank files are now made only when someone clicks them.",
+                "children": []
+              },
+              {
+                "text": "A bank payment file is marked **Exported** only when someone downloads it. Before, opening the Payments page could do it.",
+                "children": []
+              },
+              {
+                "text": "The audit trail no longer gains a bank export entry just because someone opened a page.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.98.0",
     "title": "A calmer, livelier Home",
     "sections": [
