@@ -28,7 +28,7 @@ async function signIn(browser: Browser, email: string): Promise<Page> {
 test("the admin sees every approval process, its route and the health list", async ({ browser }) => {
   const page = await signIn(browser, ADMIN);
   await page.goto("/settings");
-  await expect(page.getByText("Workflows & Approvals").first()).toBeVisible({ timeout: SETTLE });
+  await expect(page.getByRole("heading", { name: "Approvals", exact: true }).first()).toBeVisible({ timeout: SETTLE });
   await page.goto("/settings/approvals");
   const table = page.getByTestId("approval-policies");
   await expect(table).toBeVisible({ timeout: SETTLE });
