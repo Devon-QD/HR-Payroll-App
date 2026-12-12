@@ -1,5 +1,60 @@
 [
   {
+    "version": "v0.97.0",
+    "title": "Payroll Calculator",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Payroll Calculator** (Finance › Payroll Calculator)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Gross to net:** enter a monthly salary and allowances to see PAYE, NIS, Health Surcharge and take-home pay.",
+                "children": []
+              },
+              {
+                "text": "**Net to gross:** enter the take-home pay wanted to see the salary needed. If a higher salary gives the same take-home pay, it says so.",
+                "children": []
+              },
+              {
+                "text": "**Employer cost:** see what a person costs for the month and for a full year, with gratuity shown apart from money paid out.",
+                "children": []
+              },
+              {
+                "text": "Open any working to see how PAYE, NIS and Health Surcharge were reached, and which rates were used.",
+                "children": []
+              },
+              {
+                "text": "**TD1 on file** can be switched off to see the higher PAYE when there is no TD1.",
+                "children": []
+              },
+              {
+                "text": "**Copy summary** copies the result, labelled as a simulation.",
+                "children": []
+              },
+              {
+                "text": "It uses the same calculation as payslips. Nothing is saved, and no employee is needed.",
+                "children": []
+              },
+              {
+                "text": "Anyone who can view payroll can use it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.96.1",
     "title": "Clearer wording when a TD1 is missing",
     "sections": [
