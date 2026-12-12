@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.96.1",
+    "title": "Clearer wording when a TD1 is missing",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payroll"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The notices for a missing tax profile or TD1 now say that PAYE is higher, because no personal allowance is given until a TD1 is recorded.",
+                "children": []
+              },
+              {
+                "text": "The yearly checklist and the Start profiles window say the same. They used to say the allowance still applied and pay was unchanged.",
+                "children": []
+              },
+              {
+                "text": "On the tax profile form, the TD1 method \"Statutory default\" is now \"No TD1 (no personal allowance)\".",
+                "children": []
+              },
+              {
+                "text": "An employee's Tax year page shows \"None (no TD1)\" for the personal allowance when no TD1 is recorded.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.96.0",
     "title": "One calendar for leave, birthdays and probation",
     "sections": [
