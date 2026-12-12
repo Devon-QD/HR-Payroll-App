@@ -8,6 +8,18 @@ export function PhotoOrInitials({ src, initials, size = 36 }: { src: string | nu
   if (!src || failed) return <>{initials}</>;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- private, auth-checked image route
-    <img src={src} alt="" width={size} height={size} loading="lazy" className="size-full object-cover" onError={() => setFailed(true)} />
+    <img
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      className="size-full object-cover"
+      // A photo that failed before the page hydrated never fires onError.
+      ref={(img) => {
+        if (img?.complete && img.naturalWidth === 0) setFailed(true);
+      }}
+      onError={() => setFailed(true)}
+    />
   );
 }

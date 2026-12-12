@@ -36,6 +36,39 @@
   }
 }
 
+.nx-home-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+}
+
+.nx-home-actions a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    background-color var(--motion-hover) var(--motion-ease),
+    border-color var(--motion-hover) var(--motion-ease),
+    color var(--motion-hover) var(--motion-ease);
+}
+
+.nx-home-actions a:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: var(--tint);
+  color: var(--primary);
+}
+
+.nx-home-actions a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .nx-focus {
   display: flex;
   min-width: 0;
@@ -235,16 +268,8 @@
   }
 }
 
+/* The app's Animations setting decides, not the device alone. */
 :root[data-reduce-motion] :is(.nx-focus-item, .nx-focus-clear-mark, .nx-focus-progress > span) {
   animation: none;
   transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nx-focus-item,
-  .nx-focus-clear-mark,
-  .nx-focus-progress > span {
-    animation: none;
-    transition: none;
-  }
 }

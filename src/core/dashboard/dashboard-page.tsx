@@ -213,6 +213,29 @@ export async function DashboardPage() {
         />
       </div>
 
+      {quickActions.length > 0 ? (
+        <section aria-labelledby="quick-actions">
+          <h2 id="quick-actions" className="text-base font-semibold text-heading">
+            Quick actions
+          </h2>
+          <ul className="nx-home-actions mt-3">
+            {quickActions.map((action) => {
+              const Icon = action.icon;
+              return (
+                <li key={action.href}>
+                  <Link href={action.href} className="bg-card shadow-card">
+                    <span className="nx-icon-badge size-8 shrink-0" data-tone="default">
+                      <Icon className="size-4" aria-hidden />
+                    </span>
+                    {action.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
       <div className="nx-home-more">
         {signals && signals.forYou.length > 0 ? (
           <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="for-you">
@@ -236,29 +259,6 @@ export async function DashboardPage() {
         ) : null}
         <AnnouncementsDashboardPanel />
         <ContactHelpCard />
-        <section className="rounded-xl border bg-card p-4 shadow-card sm:p-6" aria-labelledby="quick-actions">
-          <h2 id="quick-actions" className="text-base font-semibold text-heading">
-            Quick actions
-          </h2>
-          <ul className="mt-3 flex flex-col gap-1">
-            {quickActions.map((action) => {
-              const Icon = action.icon;
-              return (
-                <li key={action.href}>
-                  <Link
-                    href={action.href}
-                    className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-hover hover:bg-tint hover:text-primary"
-                  >
-                    <span className="nx-icon-badge size-8" data-tone="default">
-                      <Icon className="size-4" aria-hidden />
-                    </span>
-                    {action.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
       </div>
       </div>
     </PageShell>

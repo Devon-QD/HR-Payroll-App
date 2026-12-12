@@ -76,7 +76,10 @@ test("deep links, navigation memory, back/forward and shared destinations", asyn
   await page.waitForURL((url) => url.pathname === "/payroll/settings", { timeout: SETTLE });
   await current(page, "rail-finance");
   await page.goto("/settings");
-  await page.locator('#ec-context-dock a[href="/payroll/settings/nis"]').click();
+  // NIS classes is a tab on Statutory rates (v0.95.0 Settings menu).
+  await page.locator('#ec-context-dock a[href="/payroll/settings"]').click();
+  await page.waitForURL((url) => url.pathname === "/payroll/settings", { timeout: SETTLE });
+  await page.locator('main a[href="/payroll/settings/nis"]').first().click();
   await page.waitForURL((url) => url.pathname === "/payroll/settings/nis", { timeout: SETTLE });
   await current(page, "rail-settings");
 

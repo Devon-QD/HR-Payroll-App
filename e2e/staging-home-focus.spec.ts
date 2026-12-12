@@ -41,6 +41,14 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
   expect(await queue.count()).toBeLessThanOrEqual(5);
   const height = (await card(page).boundingBox())!.height;
   expect(height).toBeLessThan(420);
+  // No broken photos, and the number tiles share one row.
+  const broken = await page.locator("main .nx-person-avatar img").evaluateAll((imgs) =>
+    (imgs as HTMLImageElement[]).filter((img) => img.complete && img.naturalWidth === 0).length,
+  );
+  expect(broken).toBe(0);
+  const tileTops = await page.locator(".nx-spot-tile").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(tileTops).size).toBeLessThanOrEqual(1);
+  await page.waitForTimeout(400);
   await shot(page, "desktop");
 
   const first = await title(page).innerText();

@@ -311,7 +311,7 @@
 
 @media (min-width: 900px) {
   .nx-spot-tiles {
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
     gap: 1rem;
   }
 }
