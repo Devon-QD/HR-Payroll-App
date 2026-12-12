@@ -6,10 +6,9 @@ import { describe, expect, it } from "vitest";
 
 import { NIBTT_2016_EMPLOYED } from "./nibtt-official-schedules.fixture";
 
-const sql = readFileSync(
-  path.resolve(__dirname, "../../../../prisma/migrations/20270119090000_statutory_rates_2025/migration.sql"),
-  "utf8",
-);
+const migration = (name: string) =>
+  readFileSync(path.resolve(__dirname, "../../../../prisma/migrations", name, "migration.sql"), "utf8");
+const sql = migration("20270119090000_statutory_rates_2025");
 
 describe("2025 statutory rates migration", () => {
   it("holds every official NIS and Class Z amount", () => {
@@ -30,8 +29,9 @@ describe("2025 statutory rates migration", () => {
   });
 
   it("only ever adds rows", () => {
-    const statements = sql.replace(/--.*$/gm, "");
-    expect(statements).not.toMatch(/\b(UPDATE|DELETE|TRUNCATE|DROP|ALTER)\b/i);
-    expect(statements.match(/WHERE NOT EXISTS/g)).toHaveLength(4);
+    for (const text of [sql, migration("20270119090100_paye_2026_gap")]) {
+      expect(text.replace(/--.*$/gm, "")).not.toMatch(/\b(UPDATE|DELETE|TRUNCATE|DROP|ALTER)\b/i);
+    }
+    expect(sql.match(/WHERE NOT EXISTS/g)).toHaveLength(4);
   });
 });
