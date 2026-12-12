@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.109.0",
+    "title": "Pay runs go ahead when someone's contract has ended",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Pay runs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "If someone's contract ended before the month starts, the pay run is created for everyone else. Before, the whole group's run was refused.",
+                "children": []
+              },
+              {
+                "text": "A notice at the top of the draft names each person left out and the date their contract ended. It also says if a new contract is not active yet.",
+                "children": []
+              },
+              {
+                "text": "They are listed under **Payslips** as excluded, with the reason. If they are still working, renew their contract, select **Re-include**, then **Calculate all**.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.108.0",
     "title": "Choose where your background image shows",
     "sections": [
