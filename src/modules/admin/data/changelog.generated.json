@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.111.0",
+    "title": "Messages no longer fail to send",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Messages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Fixed: now and then a message failed to send when the same conversation was being marked as read at that moment. It now saves.",
+                "children": []
+              },
+              {
+                "text": "Marking a conversation as read can no longer undo a newer read marker.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.110.0",
     "title": "Download any report in one Excel style",
     "sections": [
