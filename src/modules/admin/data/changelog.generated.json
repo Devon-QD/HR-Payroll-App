@@ -1,5 +1,36 @@
 [
   {
+    "version": "v0.99.1",
+    "title": "Choose which alerts rotate on Home",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Settings"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Administrators can choose which alerts take turns on Home's **Needs you** card: probations ending, contracts ending, leave to approve, and hire and exit tasks. It is in Settings → **Branding & sign-in page** → **Rotating alerts on Home**.",
+                "children": []
+              },
+              {
+                "text": "They can also choose how close the date must be: any date, or within 7, 14 or 30 days. Overdue alerts always count as close.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.99.0",
     "title": "Similar alerts take turns on Home",
     "sections": [
