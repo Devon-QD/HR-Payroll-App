@@ -1,17 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   ArrowRight,
   Bell,
   CalendarDays,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ClipboardCheck,
   FileText,
   Hourglass,
   Inbox,
   Package,
+  Pause,
+  Play,
   UserCheck,
 } from "lucide-react";
 
@@ -26,6 +30,8 @@ import {
   dueTone,
   NEEDS_YOU_DAY_KEY,
   parseNeedsYouDay,
+  similarTo,
+  stepThrough,
   updateNeedsYouDay,
 } from "@/src/core/dashboard/needs-you-queue";
 import { PersonAvatar } from "@/src/core/dashboard/person-avatar";
@@ -34,6 +40,8 @@ import "./dashboard-spotlight.css";
 import "./needs-you-focus.css";
 
 const QUEUE_SIZE = 5;
+/** Long enough to read a name, a job and a date. */
+const TURN_MS = 7000;
 
 const CATEGORY_ICON: Record<NeedsYouCategoryId, typeof Bell> = {
   leave: CalendarDays,
@@ -50,6 +58,11 @@ const CATEGORY_ICON: Record<NeedsYouCategoryId, typeof Bell> = {
  * Home's Needs you card: one decision in focus, the next few beside it. The
  * full list, with hiding, lives in the inbox. Nothing here closes a decision:
  * an item leaves only when the record behind it no longer needs anyone.
+ *
+ * Similar items (several probations ending) take turns in focus. Turns stop
+ * while the pointer or keyboard focus is on the card, so a link never changes
+ * under anyone, and for good once someone moves the card by hand. They never
+ * start when animations are off.
  */
 export function NeedsYouFocus({
   actions,
@@ -66,17 +79,54 @@ export function NeedsYouFocus({
   allHref: string;
 }) {
   const [laterIds, setLaterIds] = useState<string[]>([]);
-  const [pickedId, setPickedId] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [leavingId, setLeavingId] = useState<string | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const reduceMotion = useReduceMotion();
   const doneCount = useDoneToday(actions, userId, today);
 
   const ordered = useMemo(() => applyLater(actions, laterIds), [actions, laterIds]);
-  const current = ordered.find((action) => action.id === pickedId) ?? ordered[0];
-  const queue = ordered.filter((action) => action !== current);
+  const current = ordered.find((action) => action.id === focusId) ?? ordered[0];
+  const similar = current ? similarTo(ordered, current, laterIds) : [];
+  // Up next leaves out the whole turn-taking group, so it holds still meanwhile.
+  const queue = ordered.filter((action) => !similar.includes(action));
   const total = doneCount + actions.length;
+
+  const canTurn = similar.length > 1;
+  const turning = canTurn && !paused && !hovered && !focusWithin && !reduceMotion;
+
+  /** Moved by hand: it then stays put until someone presses play. */
+  const show = (id: string) => {
+    setPaused(true);
+    setLeavingId(current?.id ?? null);
+    setFocusId(id);
+  };
+  const nextId = canTurn ? stepThrough(similar, current.id, 1).id : null;
+
+  useEffect(() => {
+    if (!turning || !nextId) return;
+    const timer = setTimeout(() => {
+      setLeavingId(current.id);
+      setFocusId(nextId);
+    }, TURN_MS);
+    return () => clearTimeout(timer);
+  }, [turning, nextId, current?.id]);
 
   const putOff = (id: string) => {
     setLaterIds((ids) => [...ids.filter((other) => other !== id), id]);
-    setPickedId(null);
+    setPaused(true);
+    setLeavingId(null);
+    setFocusId(nextId);
+  };
+
+  const pick = (id: string) => {
+    // Chosen on purpose, so it is no longer put off.
+    setLaterIds((ids) => ids.filter((other) => other !== id));
+    // The button just used leaves the queue without a blur event.
+    setFocusWithin(false);
+    show(id);
   };
 
   return (
@@ -85,6 +135,13 @@ export function NeedsYouFocus({
       aria-labelledby="needs-you-heading"
       data-testid="needs-you-focus"
       className="nx-focus rounded-xl border bg-card shadow-card"
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      // Focus on the pause button itself must not hold the turns it has just started.
+      onFocus={(event) => setFocusWithin(!(event.target as HTMLElement).closest("[data-turn-toggle]"))}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocusWithin(false);
+      }}
     >
       <header className="nx-focus-head">
         <h2 id="needs-you-heading" className="text-base font-semibold text-heading">
@@ -111,9 +168,18 @@ export function NeedsYouFocus({
       {current ? (
         <div className="nx-focus-body" data-single={queue.length === 0 || undefined}>
           <div className="nx-focus-stage">
-            <div aria-live="polite" className="nx-focus-live">
-              {/* Keyed, so each new item slides in. */}
-              <FocusItem key={current.id} action={current} />
+            {/* Quiet while it turns by itself; announced when someone moves it. */}
+            <div aria-live={turning ? "off" : "polite"} className="nx-focus-live">
+              {/* Similar items share one space, so the tallest sets the height. */}
+              {similar.map((action) => (
+                <FocusItem
+                  key={action.id}
+                  action={action}
+                  state={
+                    action === current ? "current" : action.id === leavingId ? "leaving" : "waiting"
+                  }
+                />
+              ))}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link
@@ -124,7 +190,7 @@ export function NeedsYouFocus({
                 {current.actionLabel ?? "Open"}
                 <ArrowRight aria-hidden />
               </Link>
-              {queue.length > 0 ? (
+              {queue.length > 0 || canTurn ? (
                 <Button
                   type="button"
                   variant="ghost"
@@ -134,6 +200,43 @@ export function NeedsYouFocus({
                 >
                   Later
                 </Button>
+              ) : null}
+              {canTurn ? (
+                <div role="group" aria-label="Similar items" className="nx-focus-turns">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Previous similar item"
+                    onClick={() => show(stepThrough(similar, current.id, -1).id)}
+                  >
+                    <ChevronLeft aria-hidden />
+                  </Button>
+                  <span className="nx-focus-position">
+                    {similar.indexOf(current) + 1} of {similar.length}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Next similar item"
+                    onClick={() => show(stepThrough(similar, current.id, 1).id)}
+                  >
+                    <ChevronRight aria-hidden />
+                  </Button>
+                  {reduceMotion ? null : (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      data-turn-toggle
+                      aria-label={paused ? "Show similar items in turn" : "Stop showing items in turn"}
+                      onClick={() => setPaused(!paused)}
+                    >
+                      {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+                    </Button>
+                  )}
+                </div>
               ) : null}
             </div>
           </div>
@@ -148,7 +251,7 @@ export function NeedsYouFocus({
                       type="button"
                       className="nx-focus-next"
                       title={action.title}
-                      onClick={() => setPickedId(action.id)}
+                      onClick={() => pick(action.id)}
                     >
                       <ItemMark action={action} />
                       <span className="min-w-0 flex-1 truncate">{action.shortTitle ?? action.title}</span>
@@ -187,9 +290,15 @@ export function NeedsYouFocus({
   );
 }
 
-function FocusItem({ action }: { action: NeedsYouAction }) {
+function FocusItem({
+  action,
+  state,
+}: {
+  action: NeedsYouAction;
+  state: "current" | "leaving" | "waiting";
+}) {
   return (
-    <div className="nx-focus-item">
+    <div className="nx-focus-item" data-state={state} aria-hidden={state !== "current" || undefined}>
       <ItemMark action={action} large />
       <div className="min-w-0">
         <DuePill action={action} />
@@ -227,6 +336,24 @@ function DuePill({ action, short = false }: { action: NeedsYouAction; short?: bo
       {days === undefined ? "Urgent" : short && days > 0 ? `${days}d` : dueLabel(days)}
     </span>
   );
+}
+
+/** Whether animations are off, as the app's own setting decides it (see motion.ts). */
+function useReduceMotion(): boolean {
+  return useSyncExternalStore(
+    subscribeToMotion,
+    () => document.documentElement.hasAttribute("data-reduce-motion"),
+    () => false,
+  );
+}
+
+function subscribeToMotion(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-reduce-motion"],
+  });
+  return () => observer.disconnect();
 }
 
 function useDoneToday(actions: NeedsYouAction[], userId: string, today: string): number {

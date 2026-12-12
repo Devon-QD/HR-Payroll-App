@@ -238,6 +238,22 @@ case "${E2E_SPECS:-staging-whos-out}" in *staging-whos-out*)
   ;;
 esac
 
+# Home's Needs you card takes turns through similar items: the spec needs three
+# probations ending in 3 days. Top them up on people whose contract has none.
+case "${E2E_SPECS:-staging-home-focus}" in *staging-home-focus*)
+  staging_sql "
+    with ready as (
+      select count(*)::int as n from hr.employment_contracts c
+      join hr.employees e on e.id = c.\"employeeId\" and not e.\"isArchived\" and e.\"workforceCategory\" <> 'BOARD'
+      where c.\"isCurrent\" and c.status = 'ACTIVE' and c.\"probationEndDate\" = (now() at time zone 'America/Port_of_Spain')::date + 3)
+    update hr.employment_contracts set \"probationEndDate\" = (now() at time zone 'America/Port_of_Spain')::date + 3 where id in (
+      select c.id from hr.employment_contracts c
+      join hr.employees e on e.id = c.\"employeeId\" and not e.\"isArchived\" and e.\"workforceCategory\" <> 'BOARD'
+      where c.\"isCurrent\" and c.status = 'ACTIVE' and c.\"startDate\" <= (now() at time zone 'America/Port_of_Spain')::date
+        and (c.\"probationEndDate\" is null or c.\"probationEndDate\" < (now() at time zone 'America/Port_of_Spain')::date)
+      order by c.\"startDate\" desc, c.id limit greatest(0, 3 - (select n from ready)))" >/dev/null
+  echo "home-focus: three probations end in 3 days" ;;
+esac
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
 playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-mfa-switch.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-payroll-calculator.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-home-focus.spec.ts e2e/staging-download-links.spec.ts e2e/staging-org-themes.spec.ts e2e/staging-whos-out-visibility.spec.ts e2e/staging-baseline.spec.ts}

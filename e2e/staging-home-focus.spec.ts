@@ -6,6 +6,8 @@ import { expect, test, type Page } from "playwright/test";
  *  - Later and the queue change what is in focus without closing anything
  *  - opening an item and coming back leaves it in the list
  *  - Reduce motion stops the slide; nothing overflows on a phone
+ *  - similar items (probations; run-e2e.sh sets three up) take turns in focus,
+ *    stop for the pointer, the keyboard and Reduce motion, and move by hand
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
@@ -18,7 +20,7 @@ test.skip(
 test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
 
 const card = (page: Page) => page.getByTestId("needs-you-focus").filter({ visible: true });
-const title = (page: Page) => card(page).locator(".nx-focus-title");
+const title = (page: Page) => card(page).locator('[data-state="current"] .nx-focus-title');
 
 async function signIn(page: Page) {
   await page.goto("/login");
@@ -53,6 +55,8 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
   await page.waitForTimeout(400);
   await shot(page, "desktop");
 
+  // The pointer on the card stops similar items taking turns.
+  await title(page).hover();
   const first = await title(page).innerText();
   const seeAll = await card(page).getByRole("link", { name: /See all/ }).innerText();
   await card(page).getByRole("button", { name: "Later" }).click();
@@ -82,7 +86,7 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
 
   await page.evaluate(() => document.documentElement.setAttribute("data-reduce-motion", ""));
   expect(
-    await card(page).locator(".nx-focus-item").evaluate((el) => getComputedStyle(el).animationName),
+    await card(page).locator('[data-state="current"]').evaluate((el) => getComputedStyle(el).animationName),
   ).toBe("none");
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -90,4 +94,104 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBeLessThanOrEqual(0);
   await shot(page, "phone");
+});
+
+const TURN = 7_000;
+const position = (page: Page) => card(page).locator(".nx-focus-position");
+const button = (page: Page, name: string) => card(page).getByRole("button", { name, exact: true });
+
+/** Puts a probation in focus, then lets go of the card so turns can start. */
+async function openProbations(page: Page) {
+  await page.goto("/");
+  await expect(card(page)).toBeVisible();
+  if (!/probation/.test(await title(page).innerText())) {
+    await card(page).locator(".nx-focus-next", { hasText: "probation" }).first().click();
+    await button(page, "Show similar items in turn").click();
+  }
+  await page.mouse.move(2, 2);
+  await expect(title(page)).toContainText("probation");
+  await expect(position(page)).toHaveText(/^\d of ([3-9]|\d\d)$/);
+}
+
+test("similar items take turns in focus without moving the page", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page);
+  await openProbations(page);
+  const layout = () =>
+    page.evaluate(() =>
+      [".nx-focus", ".nx-focus-stage", ".nx-focus-turns", ".nx-focus-queue", ".nx-home-actions"].map((selector) => {
+        const box = document.querySelector(selector)?.getBoundingClientRect();
+        return box ? [box.top, box.left, box.width, box.height].map(Math.round) : null;
+      }),
+    );
+  const open = () => card(page).locator(".nx-focus-stage a");
+
+  const before = await layout();
+  const upNext = await card(page).locator(".nx-focus-queue").allInnerTexts();
+  const firstName = await title(page).innerText();
+  const firstHref = await open().getAttribute("href");
+  await expect(title(page)).not.toHaveText(firstName, { timeout: TURN + 5_000 });
+  await expect(title(page)).toContainText("probation");
+  expect(await open().getAttribute("href"), "each item has its own link").not.toBe(firstHref);
+  await expect(open()).toHaveAttribute("aria-label", new RegExp((await title(page).innerText()).split("'s ")[0]));
+  expect(await layout()).toEqual(before);
+  expect(await card(page).locator(".nx-focus-queue").allInnerTexts()).toEqual(upNext);
+  // Only the one in focus is there for a screen reader, and turns are not announced.
+  await expect(card(page).locator(".nx-focus-item:not([aria-hidden])")).toHaveCount(1);
+  await expect(card(page).locator(".nx-focus-live")).toHaveAttribute("aria-live", "off");
+
+  // The pointer, then the keyboard, hold it still.
+  await title(page).hover();
+  const hovered = await title(page).innerText();
+  await page.waitForTimeout(TURN + 1_500);
+  await expect(title(page)).toHaveText(hovered);
+  await open().focus();
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(TURN + 1_500);
+  await expect(title(page)).toHaveText(hovered);
+  await expect(card(page).locator(".nx-focus-live")).toHaveAttribute("aria-live", "polite");
+
+  // By hand, with the keyboard: one on, one back, and it stays there.
+  const at = await position(page).innerText();
+  await button(page, "Next similar item").press("Enter");
+  await expect(position(page)).not.toHaveText(at);
+  await button(page, "Previous similar item").press("Enter");
+  await expect(title(page)).toHaveText(hovered);
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.waitForTimeout(TURN + 1_500);
+  await expect(title(page)).toHaveText(hovered);
+
+  // Play starts the turns again, even with focus still on the button.
+  await button(page, "Show similar items in turn").press("Enter");
+  await expect(title(page)).not.toHaveText(hovered, { timeout: TURN + 5_000 });
+});
+
+test("with animations off similar items wait to be moved by hand", async ({ page }) => {
+  test.setTimeout(90_000);
+  await signIn(page);
+  // The account menu's own choice, as the server renders it.
+  await page.context().addCookies([
+    { name: "nx-motion", value: "off", url: new URL(page.url()).origin },
+  ]);
+  await page.goto("/");
+  await expect(card(page)).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "");
+  if (!/probation/.test(await title(page).innerText())) {
+    await card(page).locator(".nx-focus-next", { hasText: "probation" }).first().click();
+  }
+  await page.mouse.move(2, 2);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  const still = await title(page).innerText();
+  await expect(button(page, "Stop showing items in turn")).toHaveCount(0);
+  await page.waitForTimeout(TURN + 1_500);
+  await expect(title(page)).toHaveText(still);
+  await button(page, "Next similar item").click();
+  await expect(title(page)).not.toHaveText(still);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const height = (await card(page).boundingBox())!.height;
+  await button(page, "Next similar item").click();
+  expect((await card(page).boundingBox())!.height).toBe(height);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBeLessThanOrEqual(0);
 });

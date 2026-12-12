@@ -124,17 +124,30 @@
 }
 
 .nx-focus-live {
-  display: flex;
+  display: grid;
   flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
 }
 
 .nx-focus-item {
   display: flex;
+  grid-area: 1 / 1;
   min-width: 0;
   align-items: center;
   gap: 1.125rem;
-  animation: nx-focus-in 320ms var(--motion-ease) both;
+  animation: nx-focus-in 520ms var(--motion-ease) both;
+}
+
+/* Waiting items keep their space, so the card never changes height. */
+.nx-focus-item[data-state="waiting"] {
+  visibility: hidden;
+  animation: none;
+}
+
+.nx-focus-item[data-state="leaving"] {
+  visibility: hidden;
+  animation: nx-focus-out 360ms var(--motion-ease);
 }
 
 @keyframes nx-focus-in {
@@ -142,6 +155,35 @@
     opacity: 0;
     transform: translateX(1.25rem);
   }
+}
+
+@keyframes nx-focus-out {
+  from {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  to {
+    visibility: visible;
+    opacity: 0;
+    transform: translateX(-1.25rem);
+  }
+}
+
+.nx-focus-turns {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  color: var(--muted-foreground);
+}
+
+.nx-focus-position {
+  min-width: 3rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .nx-focus-title {

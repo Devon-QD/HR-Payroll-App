@@ -41,6 +41,36 @@ export function applyLater<T extends { id: string }>(
   ];
 }
 
+/**
+ * The items the focus card takes turns showing: the one in focus and the others
+ * of the same kind that are about a person (probations, contracts, leave…), in
+ * queue order. Items put off with "Later" stay out. Summary items ("3 assets in
+ * repair") have no similar ones, so they stand alone.
+ */
+export function similarTo<T extends { id: string; category: string; personName?: string }>(
+  items: readonly T[],
+  current: T,
+  laterIds: readonly string[] = [],
+): T[] {
+  if (!current.personName) return [current];
+  const later = new Set(laterIds);
+  return items.filter(
+    (item) =>
+      item.id === current.id ||
+      (item.category === current.category && Boolean(item.personName) && !later.has(item.id)),
+  );
+}
+
+/** The item `offset` places along, going round at either end. */
+export function stepThrough<T extends { id: string }>(
+  items: readonly T[],
+  currentId: string,
+  offset: 1 | -1,
+): T {
+  const index = items.findIndex((item) => item.id === currentId);
+  return items[(index + offset + items.length) % items.length];
+}
+
 export function dueLabel(days: number): string {
   if (days === 0) return "Today";
   if (days < 0) return days === -1 ? "1 day late" : `${Math.abs(days)} days late`;

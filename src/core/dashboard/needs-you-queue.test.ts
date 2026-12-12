@@ -6,6 +6,8 @@ import {
   dueTone,
   orderByDeadline,
   parseNeedsYouDay,
+  similarTo,
+  stepThrough,
   updateNeedsYouDay,
 } from "@/src/core/dashboard/needs-you-queue";
 
@@ -33,6 +35,48 @@ describe("applyLater", () => {
   it("moves put-off items to the back and ignores ones that are gone", () => {
     const items = [item("a"), item("b"), item("c")];
     expect(applyLater(items, ["b", "gone", "a"]).map((entry) => entry.id)).toEqual(["c", "b", "a"]);
+  });
+});
+
+describe("similarTo", () => {
+  const person = (id: string, category: string, dueInDays: number) => ({
+    ...item(id, dueInDays),
+    category,
+    personName: `Person ${id}`,
+  });
+  const queue = orderByDeadline([
+    person("p-late", "probation", 12),
+    person("p-1", "probation", 3),
+    person("contract", "contracts", 3),
+    person("p-2", "probation", 3),
+    { ...item("repair"), category: "assets" },
+    { ...item("warranty"), category: "assets" },
+  ]);
+  const ids = (id: string, later: string[] = []) =>
+    similarTo(applyLater(queue, later), queue.find((entry) => entry.id === id)!, later).map((entry) => entry.id);
+
+  it("takes the same kind only, nearest date first, whichever one is in focus", () => {
+    expect(ids("p-1")).toEqual(["p-1", "p-2", "p-late"]);
+    expect(ids("p-late")).toEqual(["p-1", "p-2", "p-late"]);
+  });
+
+  it("leaves an item alone when nothing else is like it, or it is a summary", () => {
+    expect(ids("contract")).toEqual(["contract"]);
+    expect(ids("repair")).toEqual(["repair"]);
+  });
+
+  it("does not bring back items put off with Later", () => {
+    expect(ids("p-2", ["p-1"])).toEqual(["p-2", "p-late"]);
+  });
+});
+
+describe("stepThrough", () => {
+  it("moves one place and goes round at both ends", () => {
+    const items = [item("a"), item("b"), item("c")];
+    expect(stepThrough(items, "a", 1).id).toBe("b");
+    expect(stepThrough(items, "c", 1).id).toBe("a");
+    expect(stepThrough(items, "a", -1).id).toBe("c");
+    expect(stepThrough([item("a")], "a", 1).id).toBe("a");
   });
 });
 
