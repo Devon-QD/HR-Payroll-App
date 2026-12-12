@@ -260,6 +260,12 @@ function UnpaidTable({
                     {row.contractEndDate
                       ? formatDisplayDate(row.contractEndDate)
                       : "—"}
+                    {row.earlyExit ? (
+                      <p className="text-xs text-muted-foreground">
+                        Ends early. Was{" "}
+                        {formatDisplayDate(row.earlyExit.originalEndDate)}
+                      </p>
+                    ) : null}
                   </td>
                   <td className="px-3 py-3">
                     <Badge variant={statusBadgeVariant(row.status)}>
@@ -282,6 +288,7 @@ function UnpaidTable({
                           contractId: row.contractId,
                           settlementId: row.settlementId,
                           status: row.status,
+                          earlyExit: row.earlyExit,
                         }}
                         draftPayRuns={draftPayRuns}
                       />

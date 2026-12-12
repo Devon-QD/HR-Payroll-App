@@ -20,6 +20,13 @@ import {
   aggregateIncludedPayRunTotals,
   type PayRunMembershipStatus,
 } from "@/src/modules/payroll/lib/pay-run-membership";
+import {
+  EARLY_EXIT_LABELS,
+  earlyExitBlocker,
+  gratuityEnd,
+  parseEarlyExitGratuity,
+  snapshotEndDate,
+} from "@/src/modules/payroll/lib/gratuity-early-exit";
 import { isPayRunMutable } from "@/src/modules/payroll/lib/pay-run-lifecycle";
 import { applyFixedBankAllocations } from "@/src/modules/payroll/lib/payslip-preview";
 import { toStatutoryAsOfKey } from "@/src/modules/payroll/lib/statutory-as-of";
@@ -73,6 +80,7 @@ async function loadContractForSettlement(contractId: string) {
       employeeId: true,
       startDate: true,
       endDate: true,
+      terminationDate: true,
       baseSalary: true,
       currency: true,
       gratuityEligible: true,
@@ -148,14 +156,34 @@ export async function recalculateGratuitySettlement(
     };
   }
 
+  // A contract that ends early needs a choice from someone who runs payroll.
+  const { end: lastDay, early } = gratuityEnd(contract);
+  const earlyExit = early
+    ? parseEarlyExitGratuity(textValue(formData, "earlyExit"))
+    : null;
+  if (early) {
+    const manager = await requireActor("payroll.manage");
+    if (!manager.ok) {
+      return { status: "error", message: manager.message };
+    }
+    if (!earlyExit) {
+      return {
+        status: "error",
+        message:
+          "This contract ends early. Choose gratuity for time worked or no gratuity.",
+        fieldErrors: { earlyExit: "Choose one." },
+      };
+    }
+  }
+
   const asOf = new Date();
-  const policyAsOf = contract.endDate ?? asOf;
+  const policyAsOf = lastDay ?? asOf;
   const policy = await getGratuityPolicyAsOf(policyAsOf);
   const policyInput = policy
     ? toGratuityPolicyInput(policy)
     : (await getGratuityFallbackPolicyInput());
 
-  const endForActual = contract.endDate ?? asOf;
+  const endForActual = lastDay ?? asOf;
   const useActualBasis =
     startOfUtcDay(endForActual).getTime() <= startOfUtcDay(asOf).getTime();
 
@@ -181,6 +209,7 @@ export async function recalculateGratuitySettlement(
       {
         startDate: contract.startDate,
         endDate: contract.endDate,
+        terminationDate: contract.terminationDate,
         baseSalary: contract.baseSalary.toString(),
         allowances: contract.allowances.map((row) => ({
           amount: row.amount.toString(),
@@ -194,6 +223,7 @@ export async function recalculateGratuitySettlement(
       {
         asOf,
         requireEndDate: true,
+        earlyExit,
         actualEligibleGrossEarnings:
           actual?.source === "ACTUAL_PAYROLL" ? actual.amount : null,
         actualPayslipCount: actual?.payslipCount ?? 0,
@@ -238,6 +268,7 @@ export async function recalculateGratuitySettlement(
         categoryName: row.category.name,
       })),
     },
+    earlyExit,
     result: amounts,
     earningsBasis: amounts.earningsBasis,
     variance: {
@@ -280,6 +311,7 @@ export async function recalculateGratuitySettlement(
         calculatedAt: status === "CALCULATED" ? now : null,
         taxRemittanceStatus:
           amounts.estimatedTax > 0 ? "PENDING" : "NOT_APPLICABLE",
+        earlyExitGratuity: earlyExit,
         calculationSnapshot: snapshot as unknown as Prisma.InputJsonValue,
       },
       update: {
@@ -303,6 +335,7 @@ export async function recalculateGratuitySettlement(
         voidReason: null,
         taxRemittanceStatus:
           amounts.estimatedTax > 0 ? "PENDING" : "NOT_APPLICABLE",
+        earlyExitGratuity: earlyExit,
         calculationSnapshot: snapshot as unknown as Prisma.InputJsonValue,
       },
       select: { id: true },
@@ -315,9 +348,14 @@ export async function recalculateGratuitySettlement(
         action: "UPDATE",
         entityType: "EmployeeGratuitySettlement",
         entityId: settlement.id,
-        description: `Recalculated gratuity settlement for contract ${contractId} (${status}).`,
+        description: `Recalculated gratuity settlement for contract ${contractId} (${status}${
+          earlyExit ? `, contract ends early: ${EARLY_EXIT_LABELS[earlyExit].toLowerCase()}` : ""
+        }).`,
         newValues: {
           status,
+          ...(earlyExit
+            ? { earlyExit, lastDay: endDate.toISOString().slice(0, 10) }
+            : {}),
           grossAmount: amounts.estimatedGrossGratuity,
           taxAmount: amounts.estimatedTax,
           netAmount: amounts.estimatedNetGratuity,
@@ -344,7 +382,13 @@ export async function recalculateGratuitySettlement(
   });
   return {
     status: "success",
-    message: `Gratuity settlement ${status.toLowerCase()}.`,
+    message: !earlyExit
+      ? `Gratuity settlement ${status.toLowerCase()}.`
+      : earlyExit === "NONE"
+        ? "Saved: no gratuity."
+        : amounts.ineligibleReason
+          ? `Saved with no gratuity. ${amounts.ineligibleReason}`
+          : "Saved: gratuity for time worked.",
   };
 }
 
@@ -372,6 +416,9 @@ export async function approveGratuitySettlement(
       contractId: true,
       employeeId: true,
       netAmount: true,
+      earlyExitGratuity: true,
+      calculationSnapshot: true,
+      contract: { select: { endDate: true, terminationDate: true } },
     },
   });
 
@@ -387,6 +434,15 @@ export async function approveGratuitySettlement(
       status: "error",
       message: "Only estimated or calculated settlements can be approved.",
     };
+  }
+
+  const blocker = earlyExitBlocker({
+    contract: settlement.contract,
+    choice: parseEarlyExitGratuity(settlement.earlyExitGratuity),
+    calculatedTo: snapshotEndDate(settlement.calculationSnapshot),
+  });
+  if (blocker) {
+    return { status: "error", message: blocker };
   }
 
   const metadata = await getAuditRequestMetadata(formData);
@@ -573,6 +629,9 @@ export async function scheduleGratuitySettlement(
       grossAmount: true,
       taxAmount: true,
       netAmount: true,
+      earlyExitGratuity: true,
+      calculationSnapshot: true,
+      contract: { select: { endDate: true, terminationDate: true } },
       employee: {
         select: {
           id: true,
@@ -598,6 +657,15 @@ export async function scheduleGratuitySettlement(
       status: "error",
       message: "Only approved settlements can be scheduled.",
     };
+  }
+
+  const blocker = earlyExitBlocker({
+    contract: settlement.contract,
+    choice: parseEarlyExitGratuity(settlement.earlyExitGratuity),
+    calculatedTo: snapshotEndDate(settlement.calculationSnapshot),
+  });
+  if (blocker) {
+    return { status: "error", message: blocker };
   }
 
   const payRun = await prisma.payRun.findUnique({

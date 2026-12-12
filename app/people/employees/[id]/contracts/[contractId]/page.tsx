@@ -82,10 +82,23 @@ export default async function EmploymentContractPage({
 
   const documentVersions = await getStoredFileVersionChain(contract.storedFileId);
 
-  const compensation = await calculateContractCompensation(contract);
-  const gratuitySettlement = contract.gratuityEligible
+  const savedGratuity = contract.gratuityEligible
     ? await getGratuitySettlementForContract(contractId)
     : null;
+  // A planned last day is for HR and payroll until the contract closes, so
+  // the employee keeps seeing the figures for the full term.
+  const gratuitySettlement =
+    savedGratuity?.earlyExit &&
+    contract.status === "ACTIVE" &&
+    !access.canManage &&
+    !access.capabilities.can("payroll.manage")
+      ? null
+      : savedGratuity;
+  const compensation = await calculateContractCompensation({
+    ...contract,
+    gratuityEligible:
+      contract.gratuityEligible && gratuitySettlement?.earlyExit?.choice !== "NONE",
+  });
   const canManageGratuity = access.capabilities.can("payroll.manage");
   const isCollected = Boolean(contract.collectedAt);
   const isEmployeeSelf = currentUser?.employeeId === id;

@@ -6,10 +6,17 @@ import {
   type GratuityAllowanceInput,
   type GratuityPolicyInput,
 } from "@/src/modules/payroll/lib/calculate-gratuity";
+import {
+  gratuityEnd,
+  monthsWorked,
+  type EarlyExitGratuity,
+} from "@/src/modules/payroll/lib/gratuity-early-exit";
 
 export type SettlementContractInput = {
   startDate: Date;
   endDate: Date | null;
+  /** The last working day. Earlier than endDate when the contract ends early. */
+  terminationDate?: Date | null;
   baseSalary: number | string;
   allowances?: GratuityAllowanceInput[];
   gratuityEligible: boolean;
@@ -18,6 +25,7 @@ export type SettlementContractInput = {
 
 export type SettlementAmounts = ContractGratuityEstimate & {
   endDateUsed: Date;
+  endsEarly: boolean;
   accruedAmount: number;
   /** Contract-schedule estimate before any actual-payroll override. */
   contractEstimateGrossEarnings: number;
@@ -87,10 +95,13 @@ export function computeSettlementAmounts(
     /** Posted payroll eligible gross; when set, used as final earnings basis. */
     actualEligibleGrossEarnings?: number | null;
     actualPayslipCount?: number;
+    /** Only read when the contract ends early; time worked unless told NONE. */
+    earlyExit?: EarlyExitGratuity | null;
   },
 ): SettlementAmounts {
   const asOf = options?.asOf ?? new Date();
-  const endDateUsed = resolveContractEndDate(contract.endDate, {
+  const { end, early } = gratuityEnd(contract);
+  const endDateUsed = resolveContractEndDate(end, {
     asOf,
     requireEndDate: options?.requireEndDate,
   });
@@ -104,7 +115,9 @@ export function computeSettlementAmounts(
     varianceGrossGratuity: 0,
   };
 
-  if (!contract.gratuityEligible) {
+  const noneChosen = early && options?.earlyExit === "NONE";
+
+  if (!contract.gratuityEligible || noneChosen) {
     return {
       contractMonths: 0,
       serviceYears: 0,
@@ -116,12 +129,19 @@ export function computeSettlementAmounts(
       ratePercent: Number(policy.defaultRatePercent) || 0,
       formulaKind: policy.formulaKind,
       taxMode: policy.taxMode,
-      ineligibleReason: "Contract is not gratuity-eligible.",
+      ineligibleReason: noneChosen
+        ? "The contract ended early and no gratuity was chosen."
+        : "Contract is not gratuity-eligible.",
       endDateUsed,
+      endsEarly: early,
       accruedAmount: 0,
       ...emptyVariance,
     };
   }
+
+  const serviceMonths = early
+    ? monthsWorked(contract.startDate, endDateUsed)
+    : null;
 
   const contractEstimate = calculateContractGratuity({
     startDate: contract.startDate,
@@ -132,6 +152,7 @@ export function computeSettlementAmounts(
     policy,
     flatAmount: options?.flatAmount,
     manualGross: options?.manualGross,
+    serviceMonths,
   });
 
   const useActual =
@@ -151,6 +172,7 @@ export function computeSettlementAmounts(
         flatAmount: options?.flatAmount,
         manualGross: options?.manualGross,
         eligibleGrossEarningsOverride: options?.actualEligibleGrossEarnings,
+        serviceMonths,
       })
     : contractEstimate;
 
@@ -164,6 +186,7 @@ export function computeSettlementAmounts(
   return {
     ...estimate,
     endDateUsed,
+    endsEarly: early,
     accruedAmount,
     contractEstimateGrossEarnings: contractEstimate.estimatedGrossEarnings,
     contractEstimateGrossGratuity: contractEstimate.estimatedGrossGratuity,

@@ -2490,6 +2490,7 @@ export const EmployeeGratuitySettlementScalarFieldEnum = {
   taxRemittedByUserId: 'taxRemittedByUserId',
   taxRemittanceReference: 'taxRemittanceReference',
   notes: 'notes',
+  earlyExitGratuity: 'earlyExitGratuity',
   calculationSnapshot: 'calculationSnapshot',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

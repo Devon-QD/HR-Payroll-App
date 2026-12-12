@@ -5,11 +5,17 @@ import {
   roundMoney,
 } from "@/src/modules/payroll/lib/calculate-gratuity";
 import {
+  gratuityEnd,
+  parseEarlyExitGratuity,
+  type EarlyExitGratuity,
+} from "@/src/modules/payroll/lib/gratuity-early-exit";
+import {
   getGratuityFallbackPolicyInput,
   getGratuityPolicyAsOf,
   toGratuityPolicyInput,
   type GratuityPolicyRecord,
 } from "@/src/modules/payroll/data/get-gratuity-policy";
+import { sumActualEligibleContractEarnings } from "@/src/modules/payroll/services/actual-gratuity-earnings";
 import { computeSettlementAmounts } from "@/src/modules/payroll/services/gratuity-settlement";
 
 const ELIGIBLE_CONTRACT_STATUSES = [
@@ -61,13 +67,19 @@ function yearBounds(year: number): {
   };
 }
 
-/** Prisma filter: contract period endDate falls in the calendar year. */
-function contractPeriodEndsInYear(year: number) {
+/** Prisma filter: the contract's end date or last working day is in the year. */
+function contractEndsInYear(year: number) {
   const { start, endExclusive } = yearBounds(year);
-  return {
-    gte: start,
-    lt: endExclusive,
-  } as const;
+  const inYear = { gte: start, lt: endExclusive };
+  return { OR: [{ endDate: inYear }, { terminationDate: inYear }] };
+}
+
+/** Keeps a contract that ends early out of the year of its original end date. */
+function endsInYear(
+  contract: { endDate: Date | null; terminationDate: Date | null },
+  year: number,
+): boolean {
+  return gratuityEnd(contract).end?.getUTCFullYear() === year;
 }
 
 function monthsOverlappingYear(
@@ -109,6 +121,7 @@ const contractListSelect = {
   id: true,
   startDate: true,
   endDate: true,
+  terminationDate: true,
   jobTitle: true,
   baseSalary: true,
   currency: true,
@@ -160,6 +173,7 @@ const contractListSelect = {
       taxRemittedAt: true,
       taxRemittanceReference: true,
       notes: true,
+      earlyExitGratuity: true,
       policyId: true,
     },
   },
@@ -185,7 +199,13 @@ export type GratuitySettlementListItem = {
   employeeName: string;
   jobTitle: string;
   contractStartDate: string;
+  /** The last working day when the contract ends early. */
   contractEndDate: string | null;
+  /** Set when the contract ends before its end date. */
+  earlyExit: {
+    originalEndDate: string;
+    choice: EarlyExitGratuity | null;
+  } | null;
   baseSalary: string;
   currency: string;
   contractStatus: string;
@@ -211,6 +231,7 @@ function mapSettlementRow(input: {
     id: string;
     startDate: Date;
     endDate: Date | null;
+    terminationDate: Date | null;
     jobTitle: string;
     baseSalary: { toString(): string };
     currency: string;
@@ -241,6 +262,7 @@ function mapSettlementRow(input: {
     paidAt: Date | null;
     approvedAt: Date | null;
     scheduledAt: Date | null;
+    earlyExitGratuity: string | null;
   } | null;
   estimate?: {
     ratePercent: number;
@@ -255,6 +277,7 @@ function mapSettlementRow(input: {
 }): GratuitySettlementListItem {
   const { contract, settlement, estimate } = input;
   const synthesized = !settlement && estimate != null;
+  const { end, early } = gratuityEnd(contract);
 
   return {
     contractId: contract.id,
@@ -265,7 +288,14 @@ function mapSettlementRow(input: {
     employeeName: employeeDisplayName(contract.employee),
     jobTitle: contract.jobTitle,
     contractStartDate: toDateString(contract.startDate),
-    contractEndDate: contract.endDate ? toDateString(contract.endDate) : null,
+    contractEndDate: end ? toDateString(end) : null,
+    earlyExit:
+      early && contract.endDate
+        ? {
+            originalEndDate: toDateString(contract.endDate),
+            choice: parseEarlyExitGratuity(settlement?.earlyExitGratuity),
+          }
+        : null,
     baseSalary: moneyString(contract.baseSalary),
     currency: contract.currency,
     contractStatus: contract.status,
@@ -318,21 +348,18 @@ export async function listUnpaidGratuitySettlements(options?: {
     where: {
       gratuityEligible: true,
       status: { in: [...ELIGIBLE_CONTRACT_STATUSES] },
-      // Estimated amounts belong to the calendar year of the contract period end.
-      ...(year
-        ? { endDate: contractPeriodEndsInYear(year) }
-        : { endDate: { not: null } }),
-      OR: [
-        { gratuitySettlement: null },
+      // Estimated amounts belong to the calendar year the contract really ends.
+      AND: [
+        year ? contractEndsInYear(year) : { endDate: { not: null } },
         {
-          gratuitySettlement: {
-            status: { in: UNPAID_SETTLEMENT_STATUSES },
-          },
-        },
-        {
-          gratuitySettlement: {
-            status: "VOID",
-          },
+          OR: [
+            { gratuitySettlement: null },
+            {
+              gratuitySettlement: {
+                status: { in: [...UNPAID_SETTLEMENT_STATUSES, "VOID"] },
+              },
+            },
+          ],
         },
       ],
     },
@@ -341,6 +368,10 @@ export async function listUnpaidGratuitySettlements(options?: {
   });
 
   return contracts.flatMap((contract) => {
+    if (year && !endsInYear(contract, year)) {
+      return [];
+    }
+
     const settlement =
       contract.gratuitySettlement &&
       contract.gratuitySettlement.status !== "VOID"
@@ -359,6 +390,7 @@ export async function listUnpaidGratuitySettlements(options?: {
       {
         startDate: contract.startDate,
         endDate: contract.endDate,
+        terminationDate: contract.terminationDate,
         baseSalary: contract.baseSalary.toString(),
         allowances: contract.allowances.map((row) => ({
           amount: row.amount.toString(),
@@ -390,14 +422,8 @@ export async function listPaidGratuitySettlements(options?: {
   const settlements = await prisma.employeeGratuitySettlement.findMany({
     where: {
       status: "PAID",
-      // Year view follows contract period end date (same rule as unpaid/budget).
-      ...(year
-        ? {
-            contract: {
-              endDate: contractPeriodEndsInYear(year),
-            },
-          }
-        : {}),
+      // Year view follows the day the contract ends (same rule as unpaid/budget).
+      ...(year ? { contract: contractEndsInYear(year) } : {}),
     },
     include: {
       contract: {
@@ -405,6 +431,7 @@ export async function listPaidGratuitySettlements(options?: {
           id: true,
           startDate: true,
           endDate: true,
+          terminationDate: true,
           jobTitle: true,
           baseSalary: true,
           currency: true,
@@ -425,12 +452,14 @@ export async function listPaidGratuitySettlements(options?: {
     orderBy: [{ paidAt: "desc" }, { updatedAt: "desc" }],
   });
 
-  return settlements.map((settlement) =>
-    mapSettlementRow({
-      contract: settlement.contract,
-      settlement,
-    }),
-  );
+  return settlements
+    .filter((settlement) => !year || endsInYear(settlement.contract, year))
+    .map((settlement) =>
+      mapSettlementRow({
+        contract: settlement.contract,
+        settlement,
+      }),
+    );
 }
 
 export type GratuitySettlementDetail = GratuitySettlementListItem & {
@@ -452,6 +481,8 @@ export type GratuitySettlementDetail = GratuitySettlementListItem & {
   varianceGrossEarnings: string | null;
   varianceGrossGratuity: string | null;
   actualPayslipCount: number | null;
+  /** What "For time worked" comes to, to help choose. */
+  timeWorked: { gross: string; net: string; reason: string | null } | null;
 };
 
 function readVarianceFromSnapshot(snapshot: unknown): {
@@ -525,7 +556,7 @@ export async function getGratuitySettlementForContract(
 
   const asOf = new Date();
   const { policy, input: policyInput } = await resolvePolicyInput(
-    contract.endDate ?? asOf,
+    gratuityEnd(contract).end ?? asOf,
   );
 
   const settlement =
@@ -534,10 +565,23 @@ export async function getGratuitySettlementForContract(
       ? contract.gratuitySettlement
       : null;
 
+  // Saving uses posted pay once the last day has come, so the amount offered
+  // in the early-exit choice has to as well.
+  const { end, early } = gratuityEnd(contract);
+  const actual =
+    early && end && end <= asOf
+      ? await sumActualEligibleContractEarnings({
+          employeeId: contract.employee.id,
+          contractStart: contract.startDate,
+          contractEnd: end,
+        })
+      : null;
+
   const amounts = computeSettlementAmounts(
     {
       startDate: contract.startDate,
       endDate: contract.endDate,
+      terminationDate: contract.terminationDate,
       baseSalary: contract.baseSalary.toString(),
       allowances: contract.allowances.map((row) => ({
         amount: row.amount.toString(),
@@ -548,7 +592,12 @@ export async function getGratuitySettlementForContract(
       gratuityRate: contract.gratuityRate?.toString() ?? null,
     },
     policyInput,
-    { asOf },
+    {
+      asOf,
+      actualEligibleGrossEarnings:
+        actual?.source === "ACTUAL_PAYROLL" ? actual.amount : null,
+      actualPayslipCount: actual?.payslipCount ?? 0,
+    },
   );
 
   const base = mapSettlementRow({
@@ -595,6 +644,13 @@ export async function getGratuitySettlementForContract(
       moneyString(amounts.varianceGrossGratuity),
     actualPayslipCount:
       variance.actualPayslipCount ?? amounts.actualPayslipCount,
+    timeWorked: amounts.endsEarly
+      ? {
+          gross: moneyString(amounts.estimatedGrossGratuity),
+          net: moneyString(amounts.estimatedNetGratuity),
+          reason: amounts.ineligibleReason,
+        }
+      : null,
   };
 }
 
@@ -734,6 +790,7 @@ export async function getGratuityBudgetForYear(
       select: {
         startDate: true,
         endDate: true,
+        terminationDate: true,
         baseSalary: true,
       },
     }),
@@ -741,13 +798,14 @@ export async function getGratuityBudgetForYear(
       where: {
         gratuityEligible: true,
         status: { in: [...ELIGIBLE_CONTRACT_STATUSES] },
-        // Estimated / expected gratuity is attributed to the period end year only.
-        endDate: contractPeriodEndsInYear(year),
+        // Estimated / expected gratuity is attributed to the year it ends only.
+        ...contractEndsInYear(year),
       },
       select: {
         id: true,
         startDate: true,
         endDate: true,
+        terminationDate: true,
         jobTitle: true,
         baseSalary: true,
         gratuityRate: true,
@@ -772,6 +830,7 @@ export async function getGratuityBudgetForYear(
             grossAmount: true,
             taxAmount: true,
             netAmount: true,
+            earlyExitGratuity: true,
           },
         },
       },
@@ -789,7 +848,7 @@ export async function getGratuityBudgetForYear(
   const rows: GratuityBudgetRow[] = [];
 
   for (const contract of salaryContracts) {
-    const endDate = contract.endDate ?? endInclusive;
+    const endDate = gratuityEnd(contract).end ?? endInclusive;
     const monthsInYear = monthsOverlappingYear(
       contract.startDate,
       endDate,
@@ -806,18 +865,15 @@ export async function getGratuityBudgetForYear(
   }
 
   for (const contract of gratuityContracts) {
-    if (!contract.endDate) {
+    const { end } = gratuityEnd(contract);
+    if (!end || !endsInYear(contract, year)) {
       continue;
     }
 
-    const monthsInYear = monthsOverlappingYear(
-      contract.startDate,
-      contract.endDate,
-      year,
-    );
+    const monthsInYear = monthsOverlappingYear(contract.startDate, end, year);
     const baseSalary = Number(contract.baseSalary.toString());
     const salaryOutlay = roundMoney(baseSalary * monthsInYear);
-    const paymentMonth = contract.endDate.getUTCMonth();
+    const paymentMonth = end.getUTCMonth();
 
     const settlement =
       contract.gratuitySettlement &&
@@ -854,6 +910,7 @@ export async function getGratuityBudgetForYear(
         {
           startDate: contract.startDate,
           endDate: contract.endDate,
+          terminationDate: contract.terminationDate,
           baseSalary: contract.baseSalary.toString(),
           allowances: contract.allowances.map((row) => ({
             amount: row.amount.toString(),
@@ -867,7 +924,11 @@ export async function getGratuityBudgetForYear(
               : (contract.gratuityRate?.toString() ?? null),
         },
         scenarioPolicy,
-        { asOf, requireEndDate: true },
+        {
+          asOf,
+          requireEndDate: true,
+          earlyExit: parseEarlyExitGratuity(settlement?.earlyExitGratuity),
+        },
       );
       gross = amounts.estimatedGrossGratuity;
       tax = amounts.estimatedTax;
@@ -905,7 +966,7 @@ export async function getGratuityBudgetForYear(
       employeeName: employeeDisplayName(contract.employee),
       jobTitle: contract.jobTitle,
       contractStartDate: toDateString(contract.startDate),
-      contractEndDate: toDateString(contract.endDate),
+      contractEndDate: toDateString(end),
       baseSalary: moneyString(baseSalary),
       monthsInYear,
       salaryOutlay: moneyString(salaryOutlay),

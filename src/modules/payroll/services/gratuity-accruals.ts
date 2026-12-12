@@ -6,6 +6,7 @@ import {
   toGratuityPolicyInput,
 } from "@/src/modules/payroll/data/get-gratuity-policy";
 import { roundMoney } from "@/src/modules/payroll/lib/calculate-gratuity";
+import { gratuityEnd } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import { computeSettlementAmounts } from "@/src/modules/payroll/services/gratuity-settlement";
 
 function periodKey(year: number, month: number): string {
@@ -53,6 +54,7 @@ export async function postMonthlyGratuityAccruals(input?: {
       id: true,
       startDate: true,
       endDate: true,
+      terminationDate: true,
       baseSalary: true,
       currency: true,
       gratuityEligible: true,
@@ -72,6 +74,7 @@ export async function postMonthlyGratuityAccruals(input?: {
           status: true,
           grossAmount: true,
           accruedAmount: true,
+          earlyExitGratuity: true,
         },
       },
     },
@@ -83,16 +86,22 @@ export async function postMonthlyGratuityAccruals(input?: {
   let totalPeriodAccrual = 0;
 
   for (const contract of contracts) {
+    // No gratuity was chosen: anything set aside so far is taken back out.
+    const noneChosen =
+      contract.gratuitySettlement?.status === "INELIGIBLE" &&
+      contract.gratuitySettlement.earlyExitGratuity === "NONE" &&
+      gratuityEnd(contract).early;
+
     if (
       contract.gratuitySettlement?.status === "PAID" ||
       contract.gratuitySettlement?.status === "VOID" ||
-      contract.gratuitySettlement?.status === "INELIGIBLE"
+      (contract.gratuitySettlement?.status === "INELIGIBLE" && !noneChosen)
     ) {
       skipped += 1;
       continue;
     }
 
-    const policy = await getGratuityPolicyAsOf(contract.endDate ?? asOf);
+    const policy = await getGratuityPolicyAsOf(gratuityEnd(contract).end ?? asOf);
     const policyInput = policy
       ? toGratuityPolicyInput(policy)
       : (await getGratuityFallbackPolicyInput());
@@ -101,6 +110,7 @@ export async function postMonthlyGratuityAccruals(input?: {
       {
         startDate: contract.startDate,
         endDate: contract.endDate,
+        terminationDate: contract.terminationDate,
         baseSalary: contract.baseSalary.toString(),
         allowances: contract.allowances.map((row) => ({
           amount: row.amount.toString(),
@@ -111,10 +121,13 @@ export async function postMonthlyGratuityAccruals(input?: {
         gratuityRate: contract.gratuityRate?.toString() ?? null,
       },
       policyInput,
-      { asOf },
+      { asOf, earlyExit: noneChosen ? "NONE" : null },
     );
 
-    if (amounts.ineligibleReason || amounts.estimatedGrossGratuity <= 0) {
+    if (
+      !noneChosen &&
+      (amounts.ineligibleReason || amounts.estimatedGrossGratuity <= 0)
+    ) {
       skipped += 1;
       continue;
     }

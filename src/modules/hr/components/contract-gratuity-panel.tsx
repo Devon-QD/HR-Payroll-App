@@ -13,6 +13,8 @@ import {
   recalculateGratuitySettlement,
   type GratuitySettlementFormState,
 } from "@/src/modules/payroll/actions/manage-gratuity-settlement";
+import { EarlyExitGratuityForm } from "@/src/modules/payroll/components/early-exit-gratuity-form";
+import { EARLY_EXIT_LABELS } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import type { GratuitySettlementDetail } from "@/src/modules/payroll/data/get-gratuity-settlements";
 
 const idle: GratuitySettlementFormState = {
@@ -218,11 +220,13 @@ export function ContractGratuityPanel({
     return null;
   }
 
+  const { earlyExit } = settlement;
   const isPaid = settlement.status === "PAID";
   const amountLabel = isPaid ? "Paid" : "Estimated";
   const canApprove =
     canManage &&
     settlement.settlementId != null &&
+    (!earlyExit || earlyExit.choice === "TIME_WORKED") &&
     (settlement.status === "CALCULATED" || settlement.status === "ESTIMATED");
   const canRecalculate =
     canManage &&
@@ -236,7 +240,7 @@ export function ContractGratuityPanel({
         <Badge variant={statusBadgeVariant(settlement.status)}>
           {settlement.status.replaceAll("_", " ")}
         </Badge>
-        {settlement.isSynthesized ? (
+        {settlement.isSynthesized && !earlyExit ? (
           <span className="text-xs text-muted-foreground">
             Live estimate — not yet saved as a settlement
           </span>
@@ -257,6 +261,27 @@ export function ContractGratuityPanel({
           Employee payroll
         </Link>
       </div>
+
+      {earlyExit && settlement.contractEndDate ? (
+        <div className="space-y-4 rounded-lg border border-border p-4">
+          <p className="text-sm">
+            This contract ends early, on{" "}
+            <strong className="font-medium">{formatDisplayDate(settlement.contractEndDate)}</strong> instead of{" "}
+            {formatDisplayDate(earlyExit.originalEndDate)}.{" "}
+            {earlyExit.choice
+              ? `Chosen: ${EARLY_EXIT_LABELS[earlyExit.choice].toLowerCase()}.`
+              : "The amounts below are for time worked until someone chooses."}
+          </p>
+          {canRecalculate ? (
+            <EarlyExitGratuityForm
+              key={earlyExit.choice ?? "none-yet"}
+              contractId={contractId}
+              choice={earlyExit.choice}
+              timeWorked={settlement.timeWorked}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="grid gap-6 md:grid-cols-3">
         <Detail
@@ -293,10 +318,17 @@ export function ContractGratuityPanel({
           labelText="Policy rate"
           value={`${Number(settlement.ratePercent)}%`}
         />
-        <Detail
-          labelText="Contract months"
-          value={String(settlement.contractMonths)}
-        />
+        {earlyExit && settlement.contractEndDate ? (
+          <Detail
+            labelText="Time worked"
+            value={`${formatDisplayDate(settlement.contractStartDate)} to ${formatDisplayDate(settlement.contractEndDate)}`}
+          />
+        ) : (
+          <Detail
+            labelText="Contract months"
+            value={String(settlement.contractMonths)}
+          />
+        )}
         <Detail
           labelText="Service years"
           value={
@@ -386,9 +418,9 @@ export function ContractGratuityPanel({
         ) : null}
       </div>
 
-      {canManage && (canRecalculate || canApprove) ? (
+      {canManage && ((canRecalculate && !earlyExit) || canApprove) ? (
         <div className="flex flex-wrap gap-2">
-          {canRecalculate ? (
+          {canRecalculate && !earlyExit ? (
             <ActionForm
               action={recalculateGratuitySettlement}
               hidden={{ contractId }}

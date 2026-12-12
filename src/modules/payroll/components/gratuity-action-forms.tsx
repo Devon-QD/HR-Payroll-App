@@ -18,6 +18,8 @@ import {
   voidGratuitySettlement,
   type GratuitySettlementFormState,
 } from "@/src/modules/payroll/actions/manage-gratuity-settlement";
+import { EarlyExitGratuityForm } from "@/src/modules/payroll/components/early-exit-gratuity-form";
+import type { EarlyExitGratuity } from "@/src/modules/payroll/lib/gratuity-early-exit";
 import type { DraftPayRunForGratuity } from "@/src/modules/payroll/data/get-gratuity-settlements";
 
 const idle: GratuitySettlementFormState = {
@@ -74,11 +76,13 @@ export function UnpaidRowActions({
     contractId: string;
     settlementId: string | null;
     status: string;
+    earlyExit: { choice: EarlyExitGratuity | null } | null;
   };
   draftPayRuns: DraftPayRunForGratuity[];
 }) {
   const canApprove =
     row.settlementId != null &&
+    (!row.earlyExit || row.earlyExit.choice === "TIME_WORKED") &&
     (row.status === "CALCULATED" || row.status === "ESTIMATED");
   const canSchedule =
     row.settlementId != null && row.status === "APPROVED";
@@ -90,14 +94,25 @@ export function UnpaidRowActions({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <SettlementActionForm
-        action={recalculateGratuitySettlement}
-        hidden={{ contractId: row.contractId }}
-      >
-        <Button type="submit" size="sm" variant="outline">
-          Recalc
-        </Button>
-      </SettlementActionForm>
+      {row.earlyExit ? (
+        row.status === "APPROVED" || row.status === "SCHEDULED" ? null : (
+          <EarlyExitGratuityForm
+            key={row.earlyExit.choice ?? "none-yet"}
+            contractId={row.contractId}
+            choice={row.earlyExit.choice}
+            compact
+          />
+        )
+      ) : (
+        <SettlementActionForm
+          action={recalculateGratuitySettlement}
+          hidden={{ contractId: row.contractId }}
+        >
+          <Button type="submit" size="sm" variant="outline">
+            Recalc
+          </Button>
+        </SettlementActionForm>
+      )}
 
       {canApprove && row.settlementId ? (
         <SettlementActionForm
