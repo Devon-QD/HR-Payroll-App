@@ -20,6 +20,7 @@ import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-read
 import { buildMonthlyPeriodBounds } from "@/src/modules/payroll/lib/pay-period";
 import { suspensionExclusionReason } from "@/src/modules/payroll/lib/payroll-suspension";
 import { loadSuspendedEmployeesForPeriod } from "@/src/modules/payroll/services/payroll-suspensions";
+import { endedContractReason } from "@/src/modules/payroll/lib/ended-contract-exclusion";
 import {
   effectivePayRunPayeeGroup,
   LEGACY_REGULAR_PAYEE_GROUP,
@@ -251,6 +252,38 @@ async function allocatePayRunNumber(
   });
 }
 
+/** employeeId → reason, for people whose contract ended before the period. */
+async function loadEndedContractReasons(
+  employeeIds: string[],
+  period: { periodStart: Date; periodEnd: Date },
+): Promise<Map<string, string>> {
+  const contracts = await prisma.employmentContract.findMany({
+    where: { employeeId: { in: employeeIds } },
+    select: {
+      employeeId: true,
+      status: true,
+      startDate: true,
+      endDate: true,
+      terminationDate: true,
+    },
+  });
+  const byEmployee = new Map<string, typeof contracts>();
+  for (const contract of contracts) {
+    byEmployee.set(contract.employeeId, [
+      ...(byEmployee.get(contract.employeeId) ?? []),
+      contract,
+    ]);
+  }
+  const reasons = new Map<string, string>();
+  for (const [employeeId, rows] of byEmployee) {
+    const reason = endedContractReason(rows, period);
+    if (reason) {
+      reasons.set(employeeId, reason);
+    }
+  }
+  return reasons;
+}
+
 async function collectReadyEmployeeSnapshots(
   asOf: Date,
   periodStart?: Date,
@@ -265,6 +298,8 @@ async function collectReadyEmployeeSnapshots(
       ok: true;
       rows: PayRunEmployeeSnapshot[];
       suspendedRows: Array<{ row: PayRunEmployeeSnapshot; reason: string }>;
+      /** Contract ended before the period: payslip created EXCLUDED. */
+      endedRows: Array<{ row: PayRunEmployeeSnapshot; reason: string }>;
     }
   | { ok: false; message: string }
 > {
@@ -290,13 +325,29 @@ async function collectReadyEmployeeSnapshots(
   const snapshots: PayRunEmployeeSnapshot[] = [];
   const suspendedRows: Array<{ row: PayRunEmployeeSnapshot; reason: string }> =
     [];
+  const endedRows: Array<{ row: PayRunEmployeeSnapshot; reason: string }> = [];
   const notReadyAtCalc: string[] = [];
+  const endedReasons =
+    periodStart && periodEnd
+      ? await loadEndedContractReasons(
+          readyRows.map((row) => row.employeeId),
+          { periodStart, periodEnd },
+        )
+      : new Map<string, string>();
 
   for (const row of readyRows) {
     const snapshot = await buildEmployeePayRunSnapshot(row.employeeId, asOf, {
       periodStart,
       periodEnd,
     });
+
+    const endedReason = endedReasons.get(row.employeeId);
+    if (endedReason != null && snapshot) {
+      // Nothing to pay this month: shown on the run as excluded, so one
+      // person who has left never stops everyone else's pay.
+      endedRows.push({ row: snapshot, reason: endedReason });
+      continue;
+    }
 
     const suspensionReason = options?.suspendedEmployees?.get(row.employeeId);
     if (suspensionReason != null) {
@@ -342,13 +393,15 @@ async function collectReadyEmployeeSnapshots(
     return {
       ok: false,
       message:
-        suspendedRows.length > 0
+        endedRows.length > 0
+          ? "Nobody in this group has a contract to be paid on for this month. Contracts that have ended need renewing first."
+          : suspendedRows.length > 0
           ? "Everyone payroll-ready has payroll suspended for this month — there is no one to pay."
           : "No payroll-ready employees produced a valid payslip snapshot.",
     };
   }
 
-  return { ok: true, rows: snapshots, suspendedRows };
+  return { ok: true, rows: snapshots, suspendedRows, endedRows };
 }
 
 export async function createMonthlyPayPeriod(
@@ -558,10 +611,20 @@ export async function createMonthlyPayPeriod(
         ),
       });
 
-      if (collected.suspendedRows.length > 0) {
+      const excludedRows = [
+        ...collected.suspendedRows.map(({ row, reason }) => ({
+          row,
+          exclusionReason: suspensionExclusionReason(reason),
+        })),
+        ...collected.endedRows.map(({ row, reason }) => ({
+          row,
+          exclusionReason: reason,
+        })),
+      ];
+      if (excludedRows.length > 0) {
         const excludedAt = new Date();
         await transaction.payslip.createMany({
-          data: collected.suspendedRows.map(({ row, reason }) => ({
+          data: excludedRows.map(({ row, exclusionReason }) => ({
             ...toPayslipCreateData({
               organizationId: organization.id,
               payRunId: payRun.id,
@@ -572,7 +635,7 @@ export async function createMonthlyPayPeriod(
             status: "EXCLUDED" as const,
             excludedAt,
             excludedByUserId: actor.actor.userId,
-            exclusionReason: suspensionExclusionReason(reason),
+            exclusionReason,
           })),
         });
       }
@@ -588,10 +651,17 @@ export async function createMonthlyPayPeriod(
             collected.suspendedRows.length > 0
               ? ` (${collected.suspendedRows.length} excluded — payroll suspended)`
               : ""
+          }${
+            collected.endedRows.length > 0
+              ? ` (left out, contract ended: ${collected.endedRows
+                  .map(({ row }) => `${row.employeeName} (${row.employeeNumber})`)
+                  .join(", ")})`
+              : ""
           }.`,
           newValues: {
             runNumber,
             suspendedExcludedCount: collected.suspendedRows.length,
+            endedContractExcludedCount: collected.endedRows.length,
             periodKey: bounds.periodKey,
             payeeGroup,
             employeeCount: totals.employeeCount,

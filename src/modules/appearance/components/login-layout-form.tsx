@@ -53,6 +53,7 @@ export function LoginLayoutPreview({
   const phone = device === "phone";
   const art = (illustrationClassName: string, overlay = look.backdrop.overlay) => (
     <SignInBackdropArt
+      show={look.backdrop.showOnSignIn}
       imageVersion={look.backdrop.imageVersion}
       overlay={overlay}
       tone={look.backdrop.tone}

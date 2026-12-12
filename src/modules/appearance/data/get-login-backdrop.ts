@@ -6,6 +6,8 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { loadAreaColours } from "@/src/modules/appearance/data/get-area-colours";
 import { loadOrgTheme } from "@/src/modules/appearance/data/get-org-theme";
 import {
+  DEFAULT_BACKDROP_PLACES,
+  DEFAULT_BACKDROP_STYLE,
   LOGIN_BACKDROP_SETTING_CODE,
   parseLoginBackdropSetting,
   type LoginBackdrop,
@@ -66,7 +68,7 @@ export async function getLoginLook(): Promise<LoginLook> {
   const organizationId = await resolvePublicOrganizationId().catch(() => null);
   if (!organizationId) {
     return {
-      backdrop: { overlay: "light", tone: "brand", focus: "center", imageVersion: null },
+      backdrop: { ...DEFAULT_BACKDROP_STYLE, ...DEFAULT_BACKDROP_PLACES, imageVersion: null },
       layout: DEFAULT_LOGIN_LAYOUT,
       brandHex: fallbackBrand,
       brandDeepHex: mixHexToward(fallbackBrand, "#0b1220", 0.55),
@@ -89,6 +91,8 @@ export async function getLoginLook(): Promise<LoginLook> {
       overlay: setting.overlay,
       tone: setting.tone,
       focus: setting.focus,
+      showOnSignIn: setting.showOnSignIn,
+      showOnHome: setting.showOnHome,
       imageVersion: setting.image ? setting.version : null,
     },
     layout,

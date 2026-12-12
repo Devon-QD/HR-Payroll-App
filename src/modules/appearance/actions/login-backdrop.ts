@@ -72,6 +72,7 @@ async function save(input: {
     });
   });
   revalidatePath("/login");
+  revalidatePath("/");
   revalidatePath("/administration/appearance");
 }
 
@@ -101,7 +102,7 @@ export async function uploadLoginBackdrop(_previous: LoginBackdropState, formDat
   await save({
     organizationId: who.organizationId,
     userId: who.actor.userId,
-    next: { overlay: was.overlay, tone: was.tone, focus: was.focus, image: { mime, data: Buffer.from(bytes).toString("base64") } },
+    next: { ...was, image: { mime, data: Buffer.from(bytes).toString("base64") } },
     description: `${was.image ? "Replaced" : "Uploaded"} the sign-in background (${mime}, ${bytes.length} bytes).`,
     formData,
   });
@@ -116,7 +117,7 @@ export async function removeLoginBackdrop(_previous: LoginBackdropState, formDat
   await save({
     organizationId: who.organizationId,
     userId: who.actor.userId,
-    next: { overlay: was.overlay, tone: was.tone, focus: was.focus, image: null },
+    next: { ...was, image: null },
     description: "Removed the sign-in background image; the illustration shows instead.",
     formData,
   });
@@ -139,9 +140,33 @@ export async function saveLoginBackdropStyle(_previous: LoginBackdropState, form
   await save({
     organizationId: who.organizationId,
     userId: who.actor.userId,
-    next: { overlay, tone, focus, image: was.image },
+    next: { ...was, overlay, tone, focus },
     description: `Sign-in background: overlay ${overlay}, ${tone} tone, focus ${focus}.`,
     formData,
   });
   return { status: "success", message: "Sign-in background settings saved." };
+}
+
+/** Turn the backdrop on or off in one place: the sign-in pages or the Home header. */
+export async function saveLoginBackdropPlace(_previous: LoginBackdropState, formData: FormData): Promise<LoginBackdropState> {
+  const who = await editor();
+  if (!who.ok) return { status: "error", message: who.message };
+  const place = formData.get("place");
+  const show = formData.get("show");
+  if ((place !== "signIn" && place !== "home") || (show !== "on" && show !== "off")) {
+    return { status: "error", message: "Choose where the background shows." };
+  }
+  const key = place === "signIn" ? "showOnSignIn" : "showOnHome";
+  const was = await current(who.organizationId);
+  const on = show === "on";
+  if (was[key] === on) return { status: "success", message: "No change." };
+  const where = place === "signIn" ? "Sign-in page background" : "Home header image";
+  await save({
+    organizationId: who.organizationId,
+    userId: who.actor.userId,
+    next: { ...was, [key]: on },
+    description: `${where} turned ${show}.`,
+    formData,
+  });
+  return { status: "success", message: `${where} turned ${show}.` };
 }

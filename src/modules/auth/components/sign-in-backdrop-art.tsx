@@ -30,9 +30,11 @@ export function gradientWash(brandHex: string, areas: Record<AppArea, string>): 
 /**
  * The organisation's image (with its overlay) or the built-in illustration,
  * filling its positioned parent. Decorative. Shared by the sign-in pages and
- * the Settings preview so both always match.
+ * the Settings preview so both always match. Nothing when the background is
+ * switched off: the parent's organisation-colour wash shows on its own.
  */
 export function SignInBackdropArt({
+  show,
   imageVersion,
   overlay,
   tone,
@@ -42,6 +44,7 @@ export function SignInBackdropArt({
   areaHexes,
   illustrationClassName,
 }: {
+  show: boolean;
   imageVersion: number | null;
   overlay: BackdropOverlay;
   tone: BackdropTone;
@@ -51,6 +54,7 @@ export function SignInBackdropArt({
   areaHexes: Record<AppArea, string>;
   illustrationClassName: string;
 }) {
+  if (!show) return null;
   if (!imageVersion) {
     return <LoginIllustration brand={brandHex} areas={areaHexes} className={illustrationClassName} />;
   }

@@ -220,3 +220,50 @@ for (const layout of LAYOUTS) {
     }
   });
 }
+
+/** Set one Appearance switch and check it is still so after a reload. Returns what it was. */
+async function setPlace(page: Page, place: "signIn" | "home", on: boolean): Promise<boolean> {
+  await page.goto("/administration/appearance");
+  const toggle = visible(page, `backdrop-place-${place}`);
+  await expect(toggle).toBeEnabled({ timeout: SETTLE });
+  const was = await toggle.isChecked();
+  if (was !== on) {
+    await toggle.click();
+    await expect(page.getByText(`turned ${on ? "on" : "off"}.`).first()).toBeVisible({ timeout: SETTLE });
+  }
+  await page.reload();
+  await expect(visible(page, `backdrop-place-${place}`)).toBeChecked({ checked: on, timeout: SETTLE });
+  return was;
+}
+
+test("the sign-in background and the Home header image each have their own switch", async ({ browser }) => {
+  await chooseLayout(admin, "split");
+  const hasImage = (await admin.request.get("/login-backdrop")).status() === 200;
+  const homePhoto = async (count: number) => {
+    await admin.goto("/");
+    await expect(admin.locator(".nx-spot-band").filter({ visible: true }).first()).toBeVisible({ timeout: SETTLE });
+    await expect(admin.locator(".nx-spot-photo").filter({ visible: true })).toHaveCount(count);
+  };
+  const signInKind = async () => {
+    const context = await signedOut(browser, DESKTOP);
+    const page = await context.newPage();
+    await page.goto("/login");
+    const kind = await visible(page, "login-backdrop").getAttribute("data-kind");
+    await context.close();
+    return kind;
+  };
+
+  const homeWas = await setPlace(admin, "home", false);
+  await homePhoto(0);
+  const signInWas = await setPlace(admin, "signIn", false);
+  expect(await signInKind()).toBe("plain");
+
+  // Off keeps the image: it comes back, and Home does not depend on the sign-in switch.
+  await setPlace(admin, "home", true);
+  await homePhoto(hasImage ? 1 : 0);
+  await setPlace(admin, "signIn", true);
+  expect(await signInKind()).toBe(hasImage ? "image" : "illustration");
+
+  await setPlace(admin, "home", homeWas);
+  await setPlace(admin, "signIn", signInWas);
+});

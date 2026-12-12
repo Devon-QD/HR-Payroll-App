@@ -29,6 +29,16 @@ describe("login backdrop setting", () => {
     expect(parsed.image?.mime).toBe("image/jpeg");
   });
 
+  it("keeps the sign-in background and leaves Home plain for settings saved before the switches", () => {
+    const image = { mime: "image/jpeg", data: "AAAA" };
+    expect(parseLoginBackdropSetting({ version: 2, image })).toMatchObject({ showOnSignIn: true, showOnHome: false });
+    const chosen = parseLoginBackdropSetting({ image, showOnSignIn: false, showOnHome: true });
+    expect(chosen).toMatchObject({ showOnSignIn: false, showOnHome: true });
+    // Switching off never drops the stored image.
+    expect(chosen.image?.data).toBe("AAAA");
+    expect(parseLoginBackdropSetting({ showOnSignIn: "no", showOnHome: 1 })).toMatchObject({ showOnSignIn: true, showOnHome: false });
+  });
+
   it("rejects SVG or unknown image types", () => {
     expect(parseLoginBackdropSetting({ image: { mime: "image/svg+xml", data: "PHN2Zz4=" } }).image).toBeNull();
     expect(detectBackdropType(new TextEncoder().encode("<svg xmlns"))).toBeNull();
