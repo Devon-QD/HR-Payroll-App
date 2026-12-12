@@ -116,13 +116,13 @@
   position: absolute;
   top: 0;
   right: 0;
-  background: color-mix(in srgb, var(--primary-foreground) 15%, transparent);
-  color: var(--primary-foreground);
+  background: var(--card);
+  color: var(--primary);
 }
 
 .nx-home-customize:hover {
-  background: color-mix(in srgb, var(--primary-foreground) 25%, transparent);
-  color: var(--primary-foreground);
+  background: var(--tint);
+  color: var(--primary);
 }
 
 .nx-home-customize:focus-visible {
@@ -357,8 +357,16 @@
     grid-column: span 4;
   }
 
+  /* One number on its own: a slim line, not a wide empty box. */
   .nx-spot-tiles[data-count="1"] > :last-child {
     grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.875rem;
+  }
+
+  .nx-spot-tiles[data-count="1"] .nx-spot-tile-hint {
+    margin-left: auto;
   }
 
   .nx-spot-tiles[data-count="2"] > *,

@@ -9,7 +9,8 @@ import { expect, test, type Page } from "playwright/test";
  *  - whatever is hidden, every row is full and level; nothing overflows
  */
 const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
-const HR = process.env.E2E_HR_EMAIL ?? "";
+// Not E2E_HR_EMAIL: on some copies that is the administrator again.
+const HR = process.env.E2E_CASES_HR_EMAIL ?? "";
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
 
@@ -167,6 +168,7 @@ test("a person chooses their own cards, and Home stays balanced", async ({ page,
 
 test("the switches are only for what that person may see, and are their own", async ({ page, browser }) => {
   test.skip(!HR, "no HR login on this staging copy");
+  expect(HR, "two different people").not.toBe(ADMIN);
   await signIn(page, HR);
   await open(page);
   await showAll(page);
