@@ -53,7 +53,8 @@ export function ProbationDecisionForm({
   const contractHref = `/people/employees/${contract.employeeId}/contracts/${contract.id}`;
   const [outcome, setOutcome] = useState<ProbationOutcome | null>(null);
   const [newEnd, setNewEnd] = useState("");
-  const [lastDay, setLastDay] = useState(contract.probationEndDate);
+  // Never suggest a day already gone: saving one closes the contract at once.
+  const [lastDay, setLastDay] = useState(contract.probationEndDate > today ? contract.probationEndDate : today);
   const [state, dispatch, pending] = useToastAction(
     recordProbationDecisionAction,
     { status: "idle", message: "" },

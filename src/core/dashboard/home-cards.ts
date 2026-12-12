@@ -9,7 +9,7 @@ export const HOME_CARDS = {
   "number-payroll": { label: "Latest pay run", about: "The newest pay run and its status", group: "numbers" },
   "number-leave": { label: "Leave awaiting you", about: "Requests waiting for your approval", group: "numbers" },
   "number-on-leave": { label: "On leave today", about: "How many people are out", group: "numbers" },
-  "number-probation": { label: "Probation ending", about: "Ending in the next 30 days", group: "numbers" },
+  "number-probation": { label: "Probation ending", about: "Overdue, or ending in the next 30 days", group: "numbers" },
   "number-contracts": { label: "Contracts ending", about: "Ending in the next 90 days", group: "numbers" },
   "needs-you-focus": { label: "Needs you", about: "One decision at a time. They all stay in Notifications.", group: "cards" },
   "needs-you-queue": { label: "Up next", about: "The short list of what else is waiting", group: "cards" },

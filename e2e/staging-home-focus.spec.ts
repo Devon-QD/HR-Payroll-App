@@ -245,12 +245,12 @@ test("Settings decides which alerts take turns", async ({ page }) => {
     await page.waitForTimeout(TURN + 1_500);
     await expect(title(page)).toHaveText(still);
 
-    // Probations only, within 7 days: they take turns, and each is that close.
+    // Probations only, within 7 days: they take turns, and each is that close or overdue.
     await setRotation(page, ["probation"], "7");
     await openProbations(page);
     const days = await card(page).locator(".nx-focus-item .nx-focus-due").allTextContents();
     expect(days.length).toBeGreaterThanOrEqual(3);
-    for (const label of days) expect(label).toMatch(/^([1-7] days? left|Today)$/);
+    for (const label of days) expect(label).toMatch(/^([1-7] days? left|Today|\d+ days? late)$/);
     const first = await title(page).innerText();
     await expect(title(page)).not.toHaveText(first, { timeout: TURN + 5_000 });
   } finally {

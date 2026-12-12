@@ -20,7 +20,7 @@ import { saveAlertRotation, type SaveAlertRotationState } from "@/src/modules/ap
 const idle: SaveAlertRotationState = { status: "idle" };
 
 const HINTS: Record<RotatingKind, string> = {
-  probation: "People whose probation ends in the next 30 days.",
+  probation: "People whose probation ends in the next 30 days, or has ended without a decision.",
   contracts: "Contracts that have ended or end soon.",
   leave: "Requests waiting for the person signed in.",
   lifecycle: "Onboarding and offboarding tasks given to the person signed in.",
