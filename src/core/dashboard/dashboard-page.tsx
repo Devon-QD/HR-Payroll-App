@@ -93,7 +93,7 @@ export async function DashboardPage() {
   ]);
   const quietLine =
     needsYou.attentionTotal === 0 ? quietMorningLine(spotlight.comingUp, todayIsoDate()) : null;
-  const backdrop = backdropSetting?.image
+  const backdrop = backdropSetting?.image && backdropSetting.showOnHome
     ? { imageVersion: backdropSetting.version, focus: backdropSetting.focus }
     : null;
 

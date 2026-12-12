@@ -25,13 +25,24 @@ export type LoginBackdropStyle = {
   focus: BackdropFocus;
 };
 
-export type LoginBackdropSetting = LoginBackdropStyle & {
+/** Where the backdrop shows. Each is its own switch in Settings. */
+export type LoginBackdropPlaces = {
+  /** Image or illustration on the sign-in pages; off leaves the plain organisation colour. */
+  showOnSignIn: boolean;
+  /** The uploaded image behind the greeting on Home; off leaves the plain organisation colour. */
+  showOnHome: boolean;
+};
+
+export type LoginBackdropSetting = LoginBackdropStyle & LoginBackdropPlaces & {
   /** Increases on every change, for cache-busting the image URL. */
   version: number;
   image: { mime: OrgLogoMime; data: string } | null;
 };
 
 export const DEFAULT_BACKDROP_STYLE: LoginBackdropStyle = { overlay: "light", tone: "brand", focus: "center" };
+
+/** Settings saved before the switches existed: sign-in keeps its backdrop, Home has none. */
+export const DEFAULT_BACKDROP_PLACES: LoginBackdropPlaces = { showOnSignIn: true, showOnHome: false };
 
 export const detectBackdropType = detectLogoType;
 
@@ -48,6 +59,8 @@ export function parseLoginBackdropSetting(value: unknown): LoginBackdropSetting 
     overlay: pick(row.overlay, BACKDROP_OVERLAYS, DEFAULT_BACKDROP_STYLE.overlay),
     tone: pick(row.tone, BACKDROP_TONES, DEFAULT_BACKDROP_STYLE.tone),
     focus: pick(row.focus, BACKDROP_FOCUS, DEFAULT_BACKDROP_STYLE.focus),
+    showOnSignIn: typeof row.showOnSignIn === "boolean" ? row.showOnSignIn : DEFAULT_BACKDROP_PLACES.showOnSignIn,
+    showOnHome: typeof row.showOnHome === "boolean" ? row.showOnHome : DEFAULT_BACKDROP_PLACES.showOnHome,
     image:
       (mime === "image/png" || mime === "image/jpeg" || mime === "image/webp") &&
       typeof image?.data === "string" &&
@@ -76,5 +89,5 @@ export function overlayOnFullBleed(overlay: BackdropOverlay): BackdropOverlay {
   return overlay === "strong" ? "light" : overlay;
 }
 
-/** What the sign-in page needs (no image bytes). */
-export type LoginBackdrop = LoginBackdropStyle & { imageVersion: number | null };
+/** What the sign-in page and its settings need (no image bytes). */
+export type LoginBackdrop = LoginBackdropStyle & LoginBackdropPlaces & { imageVersion: number | null };

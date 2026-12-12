@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { LogIn } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,7 @@ import { useToastFormAction } from "@/src/lib/use-toast-action";
 import type { AppArea } from "@/src/lib/theme/area-colours";
 import {
   removeLoginBackdrop,
+  saveLoginBackdropPlace,
   saveLoginBackdropStyle,
   uploadLoginBackdrop,
   type LoginBackdropState,
@@ -27,7 +29,56 @@ import { LoginIllustration } from "@/src/modules/auth/components/login-illustrat
 const idle: LoginBackdropState = { status: "idle", message: "" };
 const SELECT = "h-9 rounded-lg border border-input bg-card px-2.5 text-sm";
 
-/** Settings → Appearance → Sign-in background: illustration or the organisation's own photo. */
+/** One on/off switch that saves as soon as it is changed. */
+function PlaceSwitch({
+  place,
+  on,
+  label,
+  hint,
+  disabled,
+}: {
+  place: "signIn" | "home";
+  on: boolean;
+  label: string;
+  hint: string;
+  disabled: boolean;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [shown, setShown] = useOptimistic(on);
+  const change = (next: boolean) => {
+    const formData = new FormData();
+    formData.set("place", place);
+    formData.set("show", next ? "on" : "off");
+    startTransition(async () => {
+      setShown(next);
+      const result = await saveLoginBackdropPlace(idle, formData);
+      if (result.status === "success") toast.success(result.message);
+      else toast.error(result.message);
+    });
+  };
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-tint has-[:disabled]:cursor-default">
+      <input
+        type="checkbox"
+        role="switch"
+        checked={shown}
+        onChange={(event) => change(event.target.checked)}
+        disabled={disabled || pending}
+        className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
+        aria-describedby={`backdrop-place-hint-${place}`}
+        data-testid={`backdrop-place-${place}`}
+      />
+      <span className="min-w-0">
+        <span className="block font-medium text-heading">{label}</span>
+        <span id={`backdrop-place-hint-${place}`} className="block text-xs text-muted-foreground">
+          {hint}
+        </span>
+      </span>
+    </label>
+  );
+}
+
+/** Settings → Appearance → Sign-in background: where it shows, illustration or the organisation's own photo. */
 export function LoginBackdropForm({
   backdrop,
   brandHex,
@@ -51,7 +102,7 @@ export function LoginBackdropForm({
   const dirty = overlay !== backdrop.overlay || tone !== backdrop.tone || focus !== backdrop.focus;
 
   return (
-    <CalmCard icon={LogIn} title="Sign-in background">
+    <CalmCard icon={LogIn} title="Sign-in background and Home header">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]" data-testid="login-backdrop-form">
         {/* Live preview of the sign-in page */}
         <div className="overflow-hidden rounded-xl border border-border" aria-label="Preview of the sign-in page">
@@ -60,7 +111,7 @@ export function LoginBackdropForm({
               className="relative isolate w-[56%] overflow-hidden"
               style={{ background: `linear-gradient(150deg, ${brandDeepHex}, #0b1220)` }}
             >
-              {hasImage ? (
+              {!backdrop.showOnSignIn ? null : hasImage ? (
                 <div
                   className="absolute inset-0 -z-10 bg-cover"
                   style={{ backgroundImage: `url(/login-backdrop?v=${backdrop.imageVersion})`, backgroundPosition: backdropPosition(focus) }}
@@ -68,7 +119,7 @@ export function LoginBackdropForm({
               ) : (
                 <LoginIllustration brand={brandHex} areas={areaHexes} className="absolute inset-0 -z-10 h-full w-full" />
               )}
-              {hasImage && overlay !== "none" ? (
+              {backdrop.showOnSignIn && hasImage && overlay !== "none" ? (
                 <div
                   className="absolute inset-0 -z-10"
                   style={{ background: tone === "dark" ? "#0b1220" : brandDeepHex, opacity: backdropOverlayOpacity(overlay) }}
@@ -86,10 +137,32 @@ export function LoginBackdropForm({
         </div>
 
         <div className="min-w-0 space-y-4">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <PlaceSwitch
+              place="signIn"
+              on={backdrop.showOnSignIn}
+              label="Background on the sign-in page"
+              hint="Off shows your plain organisation colour. The Minimal layout never has a background."
+              disabled={!canEdit}
+            />
+            <PlaceSwitch
+              place="home"
+              on={backdrop.showOnHome}
+              label="Image in the Home header"
+              hint={
+                hasImage
+                  ? "Off shows your plain organisation colour behind the greeting."
+                  : "Uses your own image. Nothing shows until you upload one below."
+              }
+              disabled={!canEdit}
+            />
+          </div>
           <p className="text-sm text-muted-foreground">
-            {hasImage
-              ? "Your own image is shown on the sign-in page."
-              : "The sign-in page shows an illustration in your organisation's colours. You can use your own photo instead."}{" "}
+            {!backdrop.showOnSignIn
+              ? `The sign-in page shows no background. ${hasImage ? "Your image is kept." : "You can still upload an image."}`
+              : hasImage
+                ? "Your own image is shown on the sign-in page."
+                : "The sign-in page shows an illustration in your organisation's colours. You can use your own photo instead."}{" "}
             JPEG, PNG or WebP, landscape, at least 1600 px wide, up to 2 MB.
           </p>
           {canEdit ? (

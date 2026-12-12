@@ -32,6 +32,8 @@ const FLOATING_CARD =
  * The EdgeConnect lockup sits at the top of the form panel (split) or the
  * card (`framed` content in the card layouts). The sign-in page puts its
  * heading in the card; this shell does not repeat a tagline over the photo.
+ * With the background switched off in Settings, split and backdrop show
+ * the plain organisation colour.
  * `footer` renders under the card (privacy, product signature), so the
  * form stays the card and the legal lines sit outside it.
  *
@@ -67,7 +69,7 @@ async function SignInShellLoaded({
 }) {
   const [chrome, look] = await Promise.all([getLoginBranding(), getLoginLook()]);
   const { backdrop, layout } = look;
-  const kind = backdrop.imageVersion ? "image" : "illustration";
+  const kind = !backdrop.showOnSignIn ? "plain" : backdrop.imageVersion ? "image" : "illustration";
   // The page takes the organisation's colour before anyone signs in.
   // globals.css derives --primary from these, for light and dark.
   const brandStyle = {
@@ -77,6 +79,7 @@ async function SignInShellLoaded({
 
   const art = (illustrationClassName: string, overlay = backdrop.overlay) => (
     <SignInBackdropArt
+      show={backdrop.showOnSignIn}
       imageVersion={backdrop.imageVersion}
       overlay={overlay}
       tone={backdrop.tone}
@@ -162,7 +165,12 @@ async function SignInShellLoaded({
   const column = (
     <div className="w-full max-w-[420px]">
       {content}
-      {footer}
+      {/* No photo: the legal lines sit on the dark organisation colour. */}
+      {footer && layout === "backdrop" && kind !== "image" ? (
+        <div className="[&_*]:text-white!">{footer}</div>
+      ) : (
+        footer
+      )}
     </div>
   );
 
