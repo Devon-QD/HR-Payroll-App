@@ -203,29 +203,29 @@
  * settles in over it, photo first, then the words.
  */
 .nx-focus-item[data-state="leaving"] {
-  animation: nx-focus-out 320ms ease-out;
+  animation: nx-focus-out 420ms ease;
 }
 
 .nx-focus-item[data-state="current"] :is(.nx-person-avatar, .nx-focus-words > *) {
-  animation: nx-focus-in 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--focus-delay, 0ms) both;
+  animation: nx-focus-in 720ms ease var(--focus-delay, 0ms) both;
 }
 
 .nx-focus-live:has([data-state="leaving"]) {
-  --focus-delay: 160ms;
+  --focus-delay: 110ms;
 }
 
 .nx-focus-item[data-state="current"] .nx-focus-title {
-  animation-delay: calc(var(--focus-delay, 0ms) + 50ms);
+  animation-delay: calc(var(--focus-delay, 0ms) + 40ms);
 }
 
 .nx-focus-item[data-state="current"] .nx-focus-reason {
-  animation-delay: calc(var(--focus-delay, 0ms) + 100ms);
+  animation-delay: calc(var(--focus-delay, 0ms) + 80ms);
 }
 
 @keyframes nx-focus-in {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateY(0.375rem);
   }
 }
 
