@@ -48,6 +48,8 @@ test("Home shows one decision at a time and nothing closes by looking at it", as
   expect(broken).toBe(0);
   const tileTops = await page.locator(".nx-spot-tile").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
   expect(new Set(tileTops).size).toBeLessThanOrEqual(1);
+  const actionTops = await page.locator(".nx-home-actions > li").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(actionTops).size).toBeLessThanOrEqual(1);
   await page.waitForTimeout(400);
   await shot(page, "desktop");
 
