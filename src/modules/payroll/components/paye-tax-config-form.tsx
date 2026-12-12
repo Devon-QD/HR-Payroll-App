@@ -19,6 +19,7 @@ import {
 } from "@/src/modules/payroll/actions/manage-paye-tax-config";
 import type { PayeTaxConfigRecord } from "@/src/modules/payroll/lib/paye-contribution";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
+import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record-button";
 
 const initialState: PayeTaxFormState = {
   status: "idle",
@@ -460,7 +461,7 @@ export function PayeTaxDirectory({
               <div />
 
               {canManage ? (
-                <div className="flex items-center justify-end">
+                <div className="flex items-center justify-end gap-2">
                   <Button
                     nativeButton={false}
                     variant="outline"
@@ -471,6 +472,12 @@ export function PayeTaxDirectory({
                   >
                     Edit
                   </Button>
+                  <RemoveRecordButton
+                    kind="payeTaxConfig"
+                    id={config.id}
+                    name={config.versionLabel?.trim() || `PAYE from ${config.effectiveFrom}`}
+                    redirectTo="/payroll/settings/paye"
+                  />
                 </div>
               ) : null}
             </div>

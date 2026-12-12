@@ -1,5 +1,62 @@
 [
   {
+    "version": "v0.94.18",
+    "title": "Allowance classification and PAYE schedule delete",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Allowances"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "An allowance category can be taxable, partially taxable, or non-taxable. PAYE, NIS and Health Surcharge are set on the category, not assumed from the name.",
+                "children": []
+              },
+              {
+                "text": "Categories already in use keep their current taxable setting. Pay amounts stay the same until you change a category.",
+                "children": []
+              },
+              {
+                "text": "A name such as travelling does not by itself make an allowance tax-free.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "PAYE"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Payroll → Settings → PAYE has Delete beside Edit on each schedule.",
+                "children": []
+              },
+              {
+                "text": "A schedule already stored on a payslip cannot be deleted. The only active schedule cannot be deleted.",
+                "children": []
+              },
+              {
+                "text": "Deleting records must be on under Settings → System → Deleting records.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.94.17",
     "title": "Leave follows the reporting line",
     "sections": [

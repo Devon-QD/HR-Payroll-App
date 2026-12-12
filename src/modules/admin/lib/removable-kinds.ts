@@ -14,6 +14,7 @@ export const REMOVABLE_KINDS = [
   "employeeOnboardingCase",
   "employeeOffboardingCase",
   "allowanceCategory",
+  "payeTaxConfig",
   "payrollComponentDefinition",
   "employeePayrollRecurringItem",
   "expenseCategory",

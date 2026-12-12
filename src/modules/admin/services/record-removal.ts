@@ -276,6 +276,74 @@ export const REMOVAL_KINDS: Record<RemovableKind, RemovalKind> = {
     },
     paths: ["/administration/allowances", "/contracts"],
   },
+  payeTaxConfig: {
+    noun: "PAYE schedule",
+    entityType: "PayeTaxConfig",
+    moduleKey: "payroll",
+    gate: permission("payroll.manage"),
+    find: async (organizationId, id) => {
+      const row = await prisma.payeTaxConfig.findFirst({
+        where: { id, organizationId },
+        select: {
+          versionLabel: true,
+          effectiveFrom: true,
+          taxYear: true,
+          isActive: true,
+          personalAllowanceAnnual: true,
+        },
+      });
+      if (!row) return null;
+      const effectiveFrom = row.effectiveFrom.toISOString().slice(0, 10);
+      const name =
+        row.versionLabel?.trim() ||
+        `PAYE ${row.taxYear ?? effectiveFrom.slice(0, 4)} from ${effectiveFrom}`;
+      return {
+        name,
+        snapshot: {
+          versionLabel: row.versionLabel,
+          effectiveFrom,
+          taxYear: row.taxYear,
+          isActive: row.isActive,
+          personalAllowanceAnnual: row.personalAllowanceAnnual.toString(),
+        },
+      };
+    },
+    blockers: async (organizationId, id) => {
+      const [payslips, otherActive, row] = await Promise.all([
+        prisma.payslip.count({
+          where: {
+            organizationId,
+            snapshot: { path: ["statutory", "payeConfigId"], equals: id },
+          },
+        }),
+        prisma.payeTaxConfig.count({
+          where: { organizationId, isActive: true, id: { not: id } },
+        }),
+        prisma.payeTaxConfig.findFirst({
+          where: { id, organizationId },
+          select: { isActive: true },
+        }),
+      ]);
+      const messages: string[] = [];
+      if (payslips > 0) {
+        messages.push(
+          `It is recorded on ${payslips} payslip${payslips === 1 ? "" : "s"}. Switch it off instead so those payslips keep the rates they used.`,
+        );
+      }
+      if (row?.isActive && otherActive === 0) {
+        messages.push(
+          "It is the only active PAYE schedule. Keep another active schedule before deleting this one.",
+        );
+      }
+      return messages;
+    },
+    removes: async () => ["its tax brackets"],
+    remove: async (tx, organizationId, id) => {
+      await tx.payeTaxConfig.deleteMany({ where: { id, organizationId } });
+    },
+    paths: ["/payroll/settings/paye", "/payroll"],
+    after: "/payroll/settings/paye",
+  },
   payrollComponentDefinition: {
     noun: "pay component",
     entityType: "PayrollComponentDefinition",
