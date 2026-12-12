@@ -237,9 +237,13 @@ export function ContractGratuityPanel({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Badge variant={statusBadgeVariant(settlement.status)}>
-          {settlement.status.replaceAll("_", " ")}
-        </Badge>
+        {earlyExit?.choice === "NONE" ? (
+          <Badge variant="secondary">NO GRATUITY</Badge>
+        ) : (
+          <Badge variant={statusBadgeVariant(settlement.status)}>
+            {settlement.status.replaceAll("_", " ")}
+          </Badge>
+        )}
         {settlement.isSynthesized && !earlyExit ? (
           <span className="text-xs text-muted-foreground">
             Live estimate — not yet saved as a settlement

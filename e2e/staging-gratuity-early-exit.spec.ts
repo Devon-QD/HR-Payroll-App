@@ -56,6 +56,7 @@ test("a contract that ends early needs a gratuity choice, and either can be chos
   await form.getByRole("radio", { name: "No gratuity" }).check();
   await form.getByRole("button", { name: "Save again" }).click();
   await expect(page.getByText(/Chosen: no gratuity\./)).toBeVisible();
+  await expect(page.getByText("NO GRATUITY", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0);
   await shot(page, "none");
 
@@ -68,13 +69,14 @@ test("a contract that ends early needs a gratuity choice, and either can be chos
     const context = await browser.newContext({ ignoreHTTPSErrors: true });
     const own = await context.newPage();
     await signIn(own, LEAVER);
-    const contractId = contractUrl.split("/").pop()!;
-    for (const url of [`${contractUrl}?tab=gratuity`, "/me/contracts", `/me/contracts/${contractId}`]) {
+    for (const [index, url] of ["/me/contracts", contractUrl].entries()) {
       await own.goto(url);
       await own.waitForLoadState("networkidle");
+      // Their real contract, not a "not found" page.
+      await expect(own.getByText(/CON-\d+/).first()).toBeVisible();
+      await shot(own, `employee-${index + 1}`);
       await expect(own.locator("body")).not.toContainText(/ends early|no gratuity|time worked/i);
     }
-    await shot(own, "employee");
     await context.close();
   }
 });
