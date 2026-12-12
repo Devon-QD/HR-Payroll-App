@@ -469,6 +469,7 @@ export function WhosOutLive({
                               <EventChip
                                 key={event.id}
                                 event={event}
+                                week={isWeek}
                                 column={segment.startCol}
                                 lane={segment.lane}
                                 selected={selectedId === event.id}
@@ -1031,6 +1032,7 @@ function CalendarSwitches({
 /** A birthday, probation ending or other one-day item: squarer than a leave bar, with an icon. */
 function EventChip({
   event,
+  week,
   column,
   lane,
   selected,
@@ -1038,6 +1040,7 @@ function EventChip({
   onOpen,
 }: {
   event: CalendarEvent;
+  week: boolean;
   column: number;
   lane: number;
   selected: boolean;
@@ -1046,6 +1049,9 @@ function EventChip({
 }) {
   const Icon = EVENT_ICONS[event.kind];
   const label = `${event.title}, ${fmtShort(event.startDate)}`;
+  // Month cells are narrow: "Ann L.", as on the leave bars. Tasks and pay periods keep their own text.
+  const isPerson = event.kind !== "task" && event.kind !== "payroll";
+  const text = isPerson && !week ? shortName(event.label) : event.label;
   return (
     <button
       type="button"
@@ -1068,7 +1074,7 @@ function EventChip({
       }}
     >
       <Icon className="size-3.5 shrink-0" aria-hidden />
-      <span className="truncate leading-normal font-medium">{event.label}</span>
+      <span className="truncate leading-normal font-medium">{text}</span>
     </button>
   );
 }
