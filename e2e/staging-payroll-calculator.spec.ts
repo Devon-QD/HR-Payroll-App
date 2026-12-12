@@ -64,6 +64,26 @@ test("calculates net pay, the salary for a net amount, and employer cost", async
   await expect(page.getByLabel("Basic salary (monthly)")).toHaveValue("");
 });
 
+test("has rates for every month of last year, this year and next year", async ({ page }) => {
+  test.setTimeout(180_000);
+  await signIn(page, ADMIN);
+  await page.goto("/payroll/calculator?month=2025-08");
+  await page.getByLabel("Basic salary (monthly)").fill("18,000");
+  // NIS at 13.2%: 138.10 x 4 Mondays.
+  await expect(results(page)).toContainText("552.40", { timeout: SETTLE });
+  await expect(results(page)).toContainText("2,520.27");
+  await expect(results(page)).toContainText("14,894.33");
+  await shot(page, "august-2025");
+  const months = page.getByLabel("Pay month").locator("option");
+  const values = await months.evaluateAll((els) => els.map((el) => (el as HTMLOptionElement).value));
+  expect(values).toHaveLength(36);
+  for (const value of values) {
+    await page.goto(`/payroll/calculator?month=${value}`);
+    await expect(page.getByLabel("Basic salary (monthly)")).toBeVisible();
+    await expect(page.getByText(/^No .* rates for /), value).toHaveCount(0);
+  }
+});
+
 test("fits a phone and stays readable in dark mode", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.setViewportSize({ width: 390, height: 844 });

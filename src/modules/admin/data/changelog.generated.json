@@ -1,5 +1,44 @@
 [
   {
+    "version": "v0.99.3",
+    "title": "Payroll rates for 2025 to 2027",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Payroll Calculator and statutory rates"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Every month of 2025 now has its PAYE, NIS and Health Surcharge rates. The calculator works for any month from January 2025 to December 2027.",
+                "children": []
+              },
+              {
+                "text": "NIS uses the 13.2% table NIBTT published for 5 September 2016 to 4 January 2026, with the Class Z employer rates.",
+                "children": []
+              },
+              {
+                "text": "PAYE uses the $90,000 personal allowance, 25% up to $1,000,000 and 30% above, and the $60,000 cap on pension and NIS deductions. Health Surcharge is the same as in 2026.",
+                "children": []
+              },
+              {
+                "text": "January to November 2026 has an active PAYE schedule again, with the 25% and 30% rates. The earlier 2026 schedule had been switched off, so those months had none.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": true
+  },
+  {
     "version": "v0.99.2",
     "title": "Old bank export entries are labelled",
     "sections": [
