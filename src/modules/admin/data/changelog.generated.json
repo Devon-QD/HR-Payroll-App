@@ -1,5 +1,48 @@
 [
   {
+    "version": "v0.96.0",
+    "title": "One calendar for leave, birthdays and probation",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**Calendar** (People › Leave › Who's out)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Search for \"calendar\", \"birthday\" or \"who's out\" from anywhere to open it.",
+                "children": []
+              },
+              {
+                "text": "It now also shows birthdays, work anniversaries, probation endings, contract endings, new starters, last days, your own onboarding and offboarding tasks, and the end of the open pay period. Click one for a summary and a link.",
+                "children": []
+              },
+              {
+                "text": "**Show on calendar** has a switch for each kind, including vacation, sick, personal and other leave and public holidays, with **Show all** and **Hide all**. Your choices are remembered on that browser.",
+                "children": []
+              },
+              {
+                "text": "The switches change the calendar only. Out today, On leave now and team cover still count everyone.",
+                "children": []
+              },
+              {
+                "text": "People see only the kinds of date they can already see on Home. Birthdays never show a year or an age.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-12",
+    "live": false
+  },
+  {
     "version": "v0.95.1",
     "title": "Record next year's TD1 early",
     "sections": [
