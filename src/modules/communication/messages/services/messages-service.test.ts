@@ -24,6 +24,10 @@ const db = vi.hoisted(() => ({
   emails: [] as Row[],
   session: { userId: "" },
   capabilities: new Map<string, string[]>(),
+  /** Each interactive transaction's statements, in order ("model.method"). */
+  transactions: [] as string[][],
+  /** Runs once, just before the next conversation lock is granted. */
+  beforeLock: null as (() => Promise<void> | void) | null,
 }));
 
 vi.hoisted(() => {
@@ -244,9 +248,41 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
   };
-  prisma.$transaction = vi.fn(async (arg: ((tx: Row) => Promise<unknown>) | Promise<unknown>[]) =>
-    Array.isArray(arg) ? Promise.all(arg) : arg(prisma),
-  );
+  // lockConversation: SELECT … FOR UPDATE on the conversation row.
+  prisma.$queryRaw = vi.fn(async (_sql: TemplateStringsArray, id: string) => {
+    const hook = db.beforeLock;
+    db.beforeLock = null;
+    await hook?.();
+    return db.conversations.filter((c) => c.id === id).map((c) => ({ lastMessageAt: c.lastMessageAt }));
+  });
+  prisma.$transaction = vi.fn(async (arg: (tx: Row) => Promise<unknown>) => {
+    const log: string[] = [];
+    db.transactions.push(log);
+    const tx = Object.fromEntries(
+      Object.entries(prisma)
+        .filter(([key]) => key !== "$transaction")
+        .map(([key, value]) => {
+          if (typeof value === "function") {
+            return [
+              key,
+              (sql: TemplateStringsArray, ...values: unknown[]) => {
+                log.push(/message_conversations"[^]*FOR UPDATE/.test(sql.join("?")) ? "lock conversation" : key);
+                return (value as (...args: unknown[]) => unknown)(sql, ...values);
+              },
+            ];
+          }
+          const model = Object.entries(value as Record<string, (...args: unknown[]) => unknown>).map(([method, run]) => [
+            method,
+            (...args: unknown[]) => {
+              log.push(`${key}.${method}`);
+              return run(...args);
+            },
+          ]);
+          return [key, Object.fromEntries(model)];
+        }),
+    );
+    return arg(tx);
+  });
   return { prisma };
 });
 
@@ -351,6 +387,8 @@ beforeEach(() => {
     db[key].length = 0;
   }
   db.capabilities.clear();
+  db.transactions.length = 0;
+  db.beforeLock = null;
   db.settings.push({ organizationId: ORG, settingCode: "messages.enabled", value: { enabled: true }, status: "ACTIVE" });
   addUser("a", "Avery");
   addUser("b", "Blake");
@@ -658,6 +696,116 @@ describe("conversations", () => {
     db.settings[0]!.value = { enabled: true, retentionDays: 730 };
     expect(await purgeExpiredMessages()).toEqual({ purged: 1 });
     expect((await getConversation(viewer("b"), conversationId))?.messages[0]).toMatchObject({ body: null, purged: true });
+  });
+});
+
+describe("several writers at once", () => {
+  const participant = (userId: string) => db.participants.find((p) => p.userId === userId)!;
+
+  it("every change to an existing conversation locks the conversation first", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b", "c"], body: "one" });
+    const direct = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "hi" });
+    db.transactions.length = 0;
+
+    await sendMessage(viewer("a"), conversationId, "two");
+    await markConversationRead(viewer("b"), conversationId);
+    await deleteOwnMessage(viewer("a"), conversationId, db.messages[0]!.id as string);
+    await leaveConversation(viewer("a"), conversationId); // group: leaves a line
+    await deleteConversation(viewer("a"), direct.conversationId); // one-to-one
+    await startConversation(viewer("a"), { participantUserIds: ["b"], body: "back" }); // reuses it
+    await deleteConversation(viewer("a"), direct.conversationId);
+    await deleteConversation(viewer("b"), direct.conversationId); // last one out: erased
+
+    expect(db.transactions).toHaveLength(8);
+    for (const statements of db.transactions) {
+      expect(statements.length).toBeGreaterThan(1);
+      expect(statements[0]).toBe("lock conversation");
+    }
+  });
+
+  it("marking as read never moves the marker back behind a message sent meanwhile", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
+    // B's "mark as read" has looked the conversation up; B's own send gets in first.
+    db.beforeLock = async () => {
+      await sendMessage(viewer("b"), conversationId, "two");
+    };
+    await markConversationRead(viewer("b"), conversationId);
+    const two = db.messages.at(-1)!;
+    expect(two.senderUserId).toBe("b");
+    expect(participant("b").lastReadAt).toEqual(two.createdAt);
+    // Nothing moved, so the read wrote nothing more.
+    expect(db.transactions.find((t) => t.includes("messageParticipant.updateMany") && !t.includes("directMessage.create"))).toEqual([
+      "lock conversation",
+      "messageParticipant.updateMany",
+    ]);
+  });
+
+  it("a message from someone else that arrives while marking as read stays unread", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
+    db.beforeLock = async () => {
+      await sendMessage(viewer("a"), conversationId, "two");
+    };
+    await markConversationRead(viewer("b"), conversationId);
+    expect(participant("b").lastReadAt).toEqual(db.messages[0]!.createdAt);
+    expect(await countUnreadMessages(viewer("b"))).toBe(1);
+  });
+
+  it("two sends at once keep message times strictly increasing", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
+    db.beforeLock = async () => {
+      await sendMessage(viewer("b"), conversationId, "two");
+      // As if B's clock-driven time were ahead of A's.
+      const ahead = new Date(Date.now() + 5_000);
+      db.messages.at(-1)!.createdAt = ahead;
+      db.conversations[0]!.lastMessageAt = ahead;
+    };
+    await sendMessage(viewer("a"), conversationId, "three");
+    const [, two, three] = db.messages.map((m) => (m.createdAt as Date).getTime());
+    expect(three).toBe(two! + 1);
+    expect((db.conversations[0]!.lastMessageAt as Date).getTime()).toBe(three);
+  });
+
+  it("sending answers not-found when the conversation was erased while waiting", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
+    db.beforeLock = () => {
+      db.conversations.length = 0;
+    };
+    await expect(sendMessage(viewer("a"), conversationId, "two")).rejects.toMatchObject({ status: 404 });
+    expect(db.messages).toHaveLength(1);
+  });
+
+  it("a deadlocked send is tried once more, with the same message id, and saved and notified once", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
+    await markConversationRead(viewer("b"), conversationId);
+    db.transactions.length = 0;
+    const notified = db.notifications.length;
+    const deadlock = Object.assign(new Error("Transaction failed due to a write conflict or a deadlock."), { code: "P2034" });
+    db.beforeLock = () => {
+      throw deadlock;
+    };
+    const { messageId } = await sendMessage(viewer("a"), conversationId, "two");
+    expect(db.transactions).toHaveLength(2);
+    expect(db.messages.filter((m) => m.id === messageId)).toHaveLength(1);
+    expect(db.messages).toHaveLength(2);
+    expect(db.notifications).toHaveLength(notified + 1);
+  });
+
+  it("gives up after the second deadlock, and never retries any other error", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
+    const failing = (code: string, times: number) => () => {
+      if (times > 1) db.beforeLock = failing(code, times - 1);
+      throw Object.assign(new Error("failed"), { code });
+    };
+    db.transactions.length = 0;
+    db.beforeLock = failing("P2034", 2);
+    await expect(sendMessage(viewer("a"), conversationId, "two")).rejects.toMatchObject({ code: "P2034" });
+    expect(db.transactions).toHaveLength(2);
+
+    db.transactions.length = 0;
+    db.beforeLock = failing("P2028", 1);
+    await expect(sendMessage(viewer("a"), conversationId, "two")).rejects.toMatchObject({ code: "P2028" });
+    expect(db.transactions).toHaveLength(1);
+    expect(db.messages).toHaveLength(1);
   });
 });
 

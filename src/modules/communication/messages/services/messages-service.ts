@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { personInitials, personInitialsFromDisplayName } from "@/src/lib/person-initials";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { isDeadlockError } from "@/src/lib/db-concurrency";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -520,6 +521,21 @@ export async function getMessagesVersion(
 // ── Writes ───────────────────────────────────────────────────────────────
 
 /**
+ * LOCK ORDER: every transaction that touches an existing conversation calls
+ * this first, before it writes any participant, message or key row. Writers of
+ * one conversation then queue behind each other instead of deadlocking (a send
+ * and the same person's "mark as read" used to lock the same two rows in
+ * opposite orders). Returns the conversation as it is once the lock is held.
+ */
+async function lockConversation(tx: Prisma.TransactionClient, conversationId: string): Promise<{ lastMessageAt: Date }> {
+  const rows = await tx.$queryRaw<{ lastMessageAt: Date }[]>`
+    SELECT "lastMessageAt" FROM "core"."message_conversations" WHERE "id" = ${conversationId} FOR UPDATE`;
+  // Erased while we waited (the last participant deleted it).
+  if (!rows[0]) throw notFound();
+  return rows[0];
+}
+
+/**
  * Message times strictly increase within a conversation, so order, unread
  * counts and "seen" never depend on two rows sharing a millisecond.
  */
@@ -598,9 +614,9 @@ export async function sendMessage(
 
   const dataKey = dataKeyFor(c.id, c.keys);
   const messageId = randomUUID();
-  const now = nextMessageTime(c);
   const participantCount = c.kind === "DIRECT" ? 2 : c.participants.length;
-  await prisma.$transaction(async (tx) => {
+  const save = () => prisma.$transaction(async (tx) => {
+    const now = nextMessageTime(await lockConversation(tx, c.id));
     if (c.kind === "DIRECT") {
       // The other person deleted this conversation on their side: it comes
       // back for them with this message only, never the old history.
@@ -627,8 +643,16 @@ export async function sendMessage(
       description: `Message sent (${participantCount} participants)`,
       metadata: { conversationId: c.id, messageId, senderUserId: viewer.userId, participantCount },
     });
+    return now;
   });
-  await notifyRecipients(viewer, c.id, messageId, now);
+  // One retry, for a deadlock only: PostgreSQL has rolled the whole attempt
+  // back, so nothing was saved. The message id (primary key) is the same both
+  // times, so it can never be stored twice.
+  const sentAt = await save().catch((error: unknown) => {
+    if (isDeadlockError(error)) return save();
+    throw error;
+  });
+  await notifyRecipients(viewer, c.id, messageId, sentAt);
   return { messageId };
 }
 
@@ -743,6 +767,7 @@ export async function deleteOwnMessage(viewer: MessagingViewer, conversationId: 
     throw new MessagesError("You can delete only messages you sent.");
   }
   await prisma.$transaction(async (tx) => {
+    await lockConversation(tx, conversationId);
     await tx.directMessage.update({ where: { id: message.id }, data: { bodyCiphertext: "", deletedAt: new Date() } });
     // Live views notice the tombstone (see getMessagesVersion).
     await tx.messageConversation.update({ where: { id: conversationId }, data: { updatedAt: new Date() } });
@@ -768,11 +793,17 @@ export async function markConversationRead(viewer: MessagingViewer, conversation
   // millisecond as the read still counts as unread.
   const readUpTo = me.conversation.lastMessageAt;
   if (!me.lastReadAt || me.lastReadAt < readUpTo) {
-    await prisma.$transaction([
-      prisma.messageParticipant.update({ where: { id: me.id }, data: { lastReadAt: readUpTo } }),
+    await prisma.$transaction(async (tx) => {
+      await lockConversation(tx, me.conversationId);
+      // Only ever forwards: a message they sent since `me` was read has
+      // already moved their marker past `readUpTo`.
+      const moved = await tx.messageParticipant.updateMany({
+        where: { id: me.id, OR: [{ lastReadAt: null }, { lastReadAt: { lt: readUpTo } }] },
+        data: { lastReadAt: readUpTo },
+      });
       // The sender's open view picks up "seen".
-      prisma.messageConversation.update({ where: { id: me.conversationId }, data: { updatedAt: now } }),
-    ]);
+      if (moved.count > 0) await tx.messageConversation.update({ where: { id: me.conversationId }, data: { updatedAt: now } });
+    });
   }
   // Read the conversation → its "New message from …" nudges are read too.
   await prisma.notificationRecipient.updateMany({
@@ -810,9 +841,9 @@ export async function deleteConversation(
   const c = me.conversation;
   const remaining = c.participants.length - 1;
   const shred = shouldShredAfterLeaving(c.participants.length);
-  const now = nextMessageTime(c);
 
   await prisma.$transaction(async (tx) => {
+    const now = nextMessageTime(await lockConversation(tx, c.id));
     if (shred) {
       await tx.messageConversationKey.deleteMany({ where: { conversationId: c.id } });
       await tx.directMessage.deleteMany({ where: { conversationId: c.id } });

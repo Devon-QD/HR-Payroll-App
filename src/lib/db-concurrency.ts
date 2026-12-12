@@ -89,6 +89,14 @@ export function isRecordNotFoundError(error: unknown): boolean {
 }
 
 /**
+ * PostgreSQL chose this transaction to end a deadlock or write conflict and
+ * rolled all of it back (Prisma P2034), so running it again is safe.
+ */
+export function isDeadlockError(error: unknown): boolean {
+  return prismaErrorCode(error) === "P2034";
+}
+
+/**
  * Message for catch blocks in server actions: keeps intentional errors,
  * translates Prisma race failures, and hides raw driver text.
  */

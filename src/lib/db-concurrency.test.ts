@@ -5,6 +5,7 @@ import {
   STALE_EDIT_MESSAGE,
   assertClaimed,
   concurrencyAwareErrorMessage,
+  isDeadlockError,
   isUniqueConstraintError,
   lockAdvisoryXact,
   parseExpectedUpdatedAt,
@@ -40,6 +41,15 @@ describe("lockAdvisoryXact", () => {
       "pg_advisory_xact_lock(hashtextextended(?, 0))",
     );
     expect(key).toBe("pay-run:abc");
+  });
+});
+
+describe("isDeadlockError", () => {
+  it("recognises only Prisma's deadlock / write-conflict error", () => {
+    expect(isDeadlockError(Object.assign(new Error("deadlock"), { code: "P2034" }))).toBe(true);
+    expect(isDeadlockError(Object.assign(new Error("unique"), { code: "P2002" }))).toBe(false);
+    expect(isDeadlockError(new Error("deadlock"))).toBe(false);
+    expect(isDeadlockError(null)).toBe(false);
   });
 });
 
