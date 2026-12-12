@@ -49,7 +49,9 @@ export function DashboardSpotlight({ metrics, intro, backdrop, action }: Dashboa
           {metrics.map((metric) => (
             <Link key={metric.key} href={metric.href} className="nx-spot-tile">
               <span className="nx-spot-tile-label">{metric.title}</span>
-              <span className="nx-spot-tile-value">{metric.value}</span>
+              <span className="nx-spot-tile-value" data-words={/[a-z]{4}/i.test(metric.value) || undefined}>
+                {metric.value}
+              </span>
               <span className="nx-spot-tile-hint" data-tone={metric.tone}>
                 {metric.hint}
               </span>

@@ -503,6 +503,15 @@
   }
 }
 
+/* A month name fits its tile on one line instead of breaking mid-word. */
+.nx-spot-tile:has(> [data-words]) {
+  container-type: inline-size;
+}
+
+.nx-spot-tile-value[data-words] {
+  font-size: min(1.625rem, 16cqi);
+}
+
 .nx-spot-tile-hint {
   font-size: 0.8125rem;
   color: var(--muted-foreground);
