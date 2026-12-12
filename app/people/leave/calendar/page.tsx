@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 
 import { PageShell } from "@/src/components/layout/page-shell";
 import { LeaveCalendarBoard } from "@/src/modules/hr/components/leave-calendar-board";
 import { getLeaveCalendarBoard } from "@/src/modules/hr/data/get-leave-calendar";
+import {
+  CALENDAR_HIDDEN_COOKIE,
+  parseHiddenCalendarKinds,
+} from "@/src/modules/hr/lib/calendar-events";
 import { PEOPLE_SHELL_SIZE } from "@/src/modules/hr/lib/people-shell";
 
 export const metadata: Metadata = {
@@ -39,6 +44,12 @@ export default async function LeaveCalendarPage({
     scope: params.scope,
   });
 
+  const viewerUserId = board.access.capabilities.userId;
+  const hiddenKinds = parseHiddenCalendarKinds(
+    (await cookies()).get(CALENDAR_HIDDEN_COOKIE)?.value,
+    viewerUserId,
+  );
+
   return (
     <PageShell size={PEOPLE_SHELL_SIZE}>
       <LeaveCalendarBoard
@@ -58,6 +69,10 @@ export default async function LeaveCalendarPage({
         today={board.today}
         holidays={board.holidays}
         teams={board.teams}
+        events={board.events}
+        eventKinds={board.eventKinds}
+        hiddenKinds={hiddenKinds}
+        viewerUserId={viewerUserId}
         canManageHolidays={board.canManageHolidays}
         holidayRecords={board.holidayRecords}
       />

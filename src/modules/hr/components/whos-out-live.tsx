@@ -3,13 +3,35 @@
 import Link from "next/link";
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Popover } from "@base-ui/react/popover";
-import { X } from "lucide-react";
+import {
+  Award,
+  Cake,
+  ClipboardList,
+  DoorOpen,
+  FileClock,
+  Hourglass,
+  UserPlus,
+  Wallet,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type {
   LeaveCalendarEntry,
   LeaveCalendarTeam,
 } from "@/src/modules/hr/data/get-leave-calendar";
+import {
+  CALENDAR_KINDS,
+  CALENDAR_KIND_COLOURS,
+  CALENDAR_KIND_LABELS,
+  CALENDAR_LEAVE_KINDS,
+  leaveKind,
+  writeHiddenCalendarKinds,
+  type CalendarEvent,
+  type CalendarEventKind,
+  type CalendarKind,
+} from "@/src/modules/hr/lib/calendar-events";
 import {
   WEEKDAY_LABELS,
   chunkWeeks,
@@ -94,8 +116,28 @@ const PHASE_STYLE: Record<LeavePhase, string> = {
   finished: "bg-muted text-muted-foreground",
 };
 
+const EVENT_ICONS: Record<CalendarEventKind, LucideIcon> = {
+  birthday: Cake,
+  anniversary: Award,
+  probation: Hourglass,
+  contract: FileClock,
+  starter: UserPlus,
+  leaver: DoorOpen,
+  task: ClipboardList,
+  payroll: Wallet,
+};
+
+const kindVar = (kind: CalendarKind) => ({ "--wo-c": CALENDAR_KIND_COLOURS[kind] }) as CSSProperties;
+
+/** Leave bars and one-day events share the calendar's lanes. */
+type GridItem = { startDate: string; endDate: string } & (
+  | { entry: LeaveCalendarEntry; event?: undefined }
+  | { event: CalendarEvent; entry?: undefined }
+);
+
 type Selection =
   | { kind: "entry"; id: string }
+  | { kind: "event"; id: string }
   | { kind: "day"; day: string }
   | null;
 
@@ -108,6 +150,10 @@ export function WhosOutLive({
   entries,
   holidays,
   teams,
+  events,
+  eventKinds,
+  hiddenKinds,
+  viewerUserId,
   teamEmpty,
   essDepartmentOnly,
   restricted = false,
@@ -124,6 +170,13 @@ export function WhosOutLive({
   entries: LeaveCalendarEntry[];
   holidays: Record<string, string>;
   teams: LeaveCalendarTeam[];
+  /** Birthdays, probation endings and the dashboard's other dates in the window. */
+  events: CalendarEvent[];
+  /** The kinds of event this viewer may see. */
+  eventKinds: CalendarEventKind[];
+  /** Switches this person turned off earlier. */
+  hiddenKinds: CalendarKind[];
+  viewerUserId: string;
   teamEmpty: boolean;
   essDepartmentOnly: boolean;
   /** The viewer sees only part of the organisation (Who's Out visibility). */
@@ -144,6 +197,37 @@ export function WhosOutLive({
     () => entries.filter((e) => e.startDate <= to && e.endDate >= from),
     [entries, from, to],
   );
+
+  // ---- Show on calendar ----
+  // The switches change the calendar only. Today's numbers, the side panels and
+  // team cover always count everyone, so hiding sick leave never hides a gap.
+  const [hidden, setHidden] = useState<readonly CalendarKind[]>(hiddenKinds);
+  const changeHidden = (next: readonly CalendarKind[]) => {
+    setHidden(next);
+    setSelection(null);
+    writeHiddenCalendarKinds(viewerUserId, next);
+  };
+  const availableKinds = CALENDAR_KINDS.filter(
+    (kind) =>
+      kind === "holiday" ||
+      (CALENDAR_LEAVE_KINDS as readonly CalendarKind[]).includes(kind) ||
+      (eventKinds as readonly CalendarKind[]).includes(kind),
+  );
+  const shownEntries = useMemo(
+    () => windowEntries.filter((e) => !hidden.includes(leaveKind(e.leaveTypeCategory))),
+    [windowEntries, hidden],
+  );
+  const shownEvents = useMemo(() => events.filter((e) => !hidden.includes(e.kind)), [events, hidden]);
+  const gridItems = useMemo<GridItem[]>(
+    () => [
+      ...shownEntries.map((entry) => ({ startDate: entry.startDate, endDate: entry.endDate, entry })),
+      ...shownEvents.map((event) => ({ startDate: event.startDate, endDate: event.endDate, event })),
+    ],
+    [shownEntries, shownEvents],
+  );
+  const holidaysShown = !hidden.includes("holiday");
+  // "2 out" stays the true count while any leave shows; it goes when all leave is off.
+  const leaveShown = CALENDAR_LEAVE_KINDS.some((kind) => !hidden.includes(kind));
 
   // Which team each person belongs to (departments, or "My team").
   const teamOf = useMemo(() => {
@@ -209,7 +293,8 @@ export function WhosOutLive({
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
-  const selectedEntryId = selection?.kind === "entry" ? selection.id : null;
+  const selectedId = selection?.kind === "entry" || selection?.kind === "event" ? selection.id : null;
+  const selectedEvent = selection?.kind === "event" ? events.find((e) => e.id === selection.id) : undefined;
 
   function openEntry(id: string, from: HTMLElement) {
     returnFocus.current = from;
@@ -226,14 +311,20 @@ export function WhosOutLive({
     setSelection({ kind: "entry", id });
   }
 
+  function openEvent(id: string, from: HTMLElement) {
+    returnFocus.current = from;
+    setAnchor(from);
+    setSelection({ kind: "event", id });
+  }
+
   function openDay(day: string, from: HTMLElement) {
     returnFocus.current = from;
     setAnchor(from);
     setSelection({ kind: "day", day });
   }
 
-  const legend = [...new Map(windowEntries.map((e) => [e.leaveTypeName, e.leaveTypeColour])).entries()];
-  const anyPending = windowEntries.some((e) => isPendingLeave(e.status));
+  const legend = [...new Map(shownEntries.map((e) => [e.leaveTypeName, e.leaveTypeColour])).entries()];
+  const anyPending = shownEntries.some((e) => isPendingLeave(e.status));
   const coverDays = isWeek ? days : days.filter((d) => d.startsWith(focusMonth));
 
   return (
@@ -311,6 +402,12 @@ export function WhosOutLive({
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-4">
+          <CalendarSwitches
+            kinds={availableKinds}
+            hidden={hidden}
+            onChange={changeHidden}
+          />
+
           {/* Calendar. */}
           <section aria-label="Leave calendar" className="overflow-hidden rounded-xl border border-border bg-card">
             <div className="overflow-x-auto">
@@ -330,7 +427,7 @@ export function WhosOutLive({
                 </div>
 
                 {weeks.map((week) => {
-                  const segments = layoutWeekSegments(week, windowEntries);
+                  const segments = layoutWeekSegments(week, gridItems);
                   const laneLimit = isWeek ? Number.POSITIVE_INFINITY : MONTH_LANES;
                   const shown = segments.filter((s) => s.lane < laneLimit);
                   const lanes = Math.max(
@@ -355,9 +452,9 @@ export function WhosOutLive({
                             col={col}
                             inMonth={isWeek || day.startsWith(focusMonth)}
                             isToday={day === today}
-                            holiday={holidays[day]}
+                            holiday={holidaysShown ? holidays[day] : undefined}
                             working={isWorkingDay(day, holidaySet)}
-                            out={peopleOutOn(windowEntries, day).length}
+                            out={leaveShown ? peopleOutOn(windowEntries, day).length : 0}
                             worst={worstCover(teams, (t) => teamCover(t, day).level)}
                             hidden={hiddenPerDay[col]}
                             onMore={(el) => openDay(day, el)}
@@ -365,18 +462,34 @@ export function WhosOutLive({
                         ))}
                       </div>
                       <div className="pointer-events-none relative grid grid-cols-7 gap-y-1 pt-10" style={{ gridAutoRows: "1.5rem" }}>
-                        {shown.map((segment) => (
-                          <LeaveBar
-                            key={`${segment.item.id}-${week[0]}`}
-                            segment={segment}
-                            week={isWeek}
-                            detailed={isWeek || segment.endCol - segment.startCol >= 2}
-                            live={isOnLeaveNow(segment.item, today)}
-                            selected={selectedEntryId === segment.item.id}
-                            dimmed={selectedEntryId !== null && selectedEntryId !== segment.item.id}
-                            onOpen={(el) => openEntry(segment.item.id, el)}
-                          />
-                        ))}
+                        {shown.map((segment) => {
+                          const { entry, event } = segment.item;
+                          if (event) {
+                            return (
+                              <EventChip
+                                key={event.id}
+                                event={event}
+                                column={segment.startCol}
+                                lane={segment.lane}
+                                selected={selectedId === event.id}
+                                dimmed={selectedId !== null && selectedId !== event.id}
+                                onOpen={(el) => openEvent(event.id, el)}
+                              />
+                            );
+                          }
+                          return (
+                            <LeaveBar
+                              key={`${entry.id}-${week[0]}`}
+                              segment={{ ...segment, item: entry }}
+                              week={isWeek}
+                              detailed={isWeek || segment.endCol - segment.startCol >= 2}
+                              live={isOnLeaveNow(entry, today)}
+                              selected={selectedId === entry.id}
+                              dimmed={selectedId !== null && selectedId !== entry.id}
+                              onOpen={(el) => openEntry(entry.id, el)}
+                            />
+                          );
+                        })}
                       </div>
                     </div>
                   );
@@ -405,9 +518,11 @@ export function WhosOutLive({
               <span className="ml-auto">
                 {teamEmpty
                   ? "No direct reports found for your position. Try My department or Everyone."
-                  : windowEntries.length === 0
-                    ? "No leave in this period."
-                    : "Click a bar for a summary. Reasons and medical documents stay private."}
+                  : gridItems.length === 0
+                    ? windowEntries.length + events.length > 0
+                      ? "Nothing to show. Turn on a switch above the calendar."
+                      : "Nothing in this period."
+                    : "Click an item for a summary. Reasons and medical documents stay private."}
                 {essDepartmentOnly ? " Showing your department." : null}
                 {restricted && !essDepartmentOnly ? " Showing the people you can see." : null}
               </span>
@@ -597,11 +712,15 @@ export function WhosOutLive({
                   teamCoverToday={(t) => teamCover(t, today)}
                   coverAway={isCoverAway(byId.get(selection.id)!, entries)}
                 />
+              ) : selectedEvent ? (
+                <EventSummary event={selectedEvent} />
               ) : selection?.kind === "day" ? (
                 <DaySummary
                   day={selection.day}
-                  entries={windowEntries.filter((e) => e.startDate <= selection.day && e.endDate >= selection.day)}
+                  entries={shownEntries.filter((e) => e.startDate <= selection.day && e.endDate >= selection.day)}
+                  events={shownEvents.filter((e) => e.startDate === selection.day)}
                   onPick={(id) => setSelection({ kind: "entry", id })}
+                  onPickEvent={(id) => setSelection({ kind: "event", id })}
                 />
               ) : null}
             </Popover.Popup>
@@ -838,6 +957,172 @@ function LeaveBar({
         </>
       ) : null}
     </button>
+  );
+}
+
+/** One switch per kind of item the viewer may see on the calendar. */
+function CalendarSwitches({
+  kinds,
+  hidden,
+  onChange,
+}: {
+  kinds: CalendarKind[];
+  hidden: readonly CalendarKind[];
+  onChange: (hidden: readonly CalendarKind[]) => void;
+}) {
+  const allOn = kinds.every((kind) => !hidden.includes(kind));
+  const allOff = kinds.every((kind) => hidden.includes(kind));
+  const textButton =
+    "rounded px-1.5 py-1 text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring disabled:text-muted-foreground disabled:no-underline";
+  return (
+    <section
+      aria-label="Show on calendar"
+      data-testid="calendar-switches"
+      className="rounded-xl border border-border bg-card px-4 py-3"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-[0.9375rem] font-semibold text-heading">Show on calendar</h3>
+        <div className="flex items-center gap-1">
+          <button type="button" className={textButton} disabled={allOn} onClick={() => onChange([])}>
+            Show all
+          </button>
+          <button type="button" className={textButton} disabled={allOff} onClick={() => onChange(kinds)}>
+            Hide all
+          </button>
+        </div>
+      </div>
+      <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1">
+        {kinds.map((kind) => {
+          const on = !hidden.includes(kind);
+          return (
+            <button
+              key={kind}
+              type="button"
+              role="switch"
+              aria-checked={on}
+              data-testid={`calendar-switch-${kind}`}
+              onClick={() => onChange(on ? [...hidden, kind] : hidden.filter((other) => other !== kind))}
+              style={kindVar(kind)}
+              className="inline-flex min-h-8 items-center gap-2 rounded text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "inline-flex h-4 w-7 shrink-0 items-center rounded-full border p-px transition-colors",
+                  on ? "border-transparent bg-[var(--wo-c)]" : "border-muted-foreground/60 bg-muted",
+                )}
+              >
+                <span
+                  className={cn(
+                    "size-3 rounded-full transition-transform motion-reduce:transition-none",
+                    on ? "translate-x-3 bg-white" : "bg-muted-foreground",
+                  )}
+                />
+              </span>
+              <span className={on ? "font-medium" : "text-muted-foreground"}>{CALENDAR_KIND_LABELS[kind]}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** A birthday, probation ending or other one-day item: squarer than a leave bar, with an icon. */
+function EventChip({
+  event,
+  column,
+  lane,
+  selected,
+  dimmed,
+  onOpen,
+}: {
+  event: CalendarEvent;
+  column: number;
+  lane: number;
+  selected: boolean;
+  dimmed: boolean;
+  onOpen: (el: HTMLElement) => void;
+}) {
+  const Icon = EVENT_ICONS[event.kind];
+  const label = `${event.title}, ${fmtShort(event.startDate)}`;
+  return (
+    <button
+      type="button"
+      data-testid="calendar-event"
+      data-kind={event.kind}
+      data-selected={selected ? "true" : undefined}
+      data-dimmed={dimmed ? "true" : undefined}
+      aria-label={label}
+      aria-haspopup="dialog"
+      title={label}
+      onClick={(ev) => onOpen(ev.currentTarget)}
+      className="wo-bar pointer-events-auto mx-1 flex h-6 min-w-0 cursor-pointer items-center gap-1.5 rounded-md border px-1.5 text-left text-xs leading-none"
+      style={{
+        ...kindVar(event.kind),
+        gridColumn: column + 1,
+        gridRow: lane + 1,
+        backgroundColor: "var(--card)",
+        borderColor: "color-mix(in srgb, var(--wo-c) 45%, var(--card))",
+        color: "color-mix(in srgb, var(--wo-c) 70%, var(--foreground))",
+      }}
+    >
+      <Icon className="size-3.5 shrink-0" aria-hidden />
+      <span className="truncate leading-normal font-medium">{event.label}</span>
+    </button>
+  );
+}
+
+function EventBadge({ kind }: { kind: CalendarEventKind }) {
+  const Icon = EVENT_ICONS[kind];
+  return (
+    <span
+      aria-hidden
+      style={kindVar(kind)}
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--wo-c)_14%,var(--card))] text-[color-mix(in_srgb,var(--wo-c)_70%,var(--foreground))]"
+    >
+      <Icon className="size-4" />
+    </span>
+  );
+}
+
+const EVENT_LINK_LABELS: Record<CalendarEventKind, string> = {
+  birthday: "Open person",
+  anniversary: "Open person",
+  starter: "Open person",
+  leaver: "Open person",
+  probation: "Open contract",
+  contract: "Open contract",
+  task: "Open tasks",
+  payroll: "Open pay run",
+};
+
+function EventSummary({ event }: { event: CalendarEvent }) {
+  return (
+    <div>
+      <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] gap-2.5 px-3.5 py-3.5">
+        <EventBadge kind={event.kind} />
+        <div className="min-w-0">
+          <Popover.Title className="text-[15px] leading-snug font-semibold">{event.title}</Popover.Title>
+          <p className="text-xs text-muted-foreground">{fmtDay(event.startDate)}</p>
+          {event.detail && event.kind !== "birthday" ? <p className="mt-1 text-[13px]">{event.detail}</p> : null}
+        </div>
+        <Popover.Close
+          aria-label="Close summary"
+          className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+        >
+          <X className="size-4" aria-hidden />
+        </Popover.Close>
+      </div>
+      <div className="flex justify-end border-t border-border px-3.5 py-2.5">
+        <Link
+          href={event.href}
+          className="inline-flex h-8 items-center rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary-hover"
+        >
+          {EVENT_LINK_LABELS[event.kind]}
+        </Link>
+      </div>
+    </div>
   );
 }
 
@@ -1088,18 +1373,29 @@ function EntrySummary({
 function DaySummary({
   day,
   entries,
+  events,
   onPick,
+  onPickEvent,
 }: {
   day: string;
   entries: LeaveCalendarEntry[];
+  events: CalendarEvent[];
   onPick: (id: string) => void;
+  onPickEvent: (id: string) => void;
 }) {
   return (
     <div>
       <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-3">
         <div>
           <Popover.Title className="text-[15px] font-semibold">{fmtDay(day)}</Popover.Title>
-          <p className="text-xs text-muted-foreground">{plural(entries.length, "person")} off</p>
+          <p className="text-xs text-muted-foreground">
+            {[
+              entries.length > 0 ? `${plural(entries.length, "person")} off` : null,
+              events.length > 0 ? plural(events.length, "event") : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
         </div>
         <Popover.Close
           aria-label="Close"
@@ -1124,6 +1420,21 @@ function DaySummary({
                   {entry.leaveTypeName}
                   {isPendingLeave(entry.status) ? " · awaiting approval" : ""}
                 </span>
+              </span>
+            </button>
+          </li>
+        ))}
+        {events.map((event) => (
+          <li key={event.id}>
+            <button
+              type="button"
+              onClick={() => onPickEvent(event.id)}
+              className="grid w-full grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-2.5 rounded-lg p-2 text-left hover:bg-muted"
+            >
+              <EventBadge kind={event.kind} />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold">{event.title}</span>
+                <span className="block truncate text-xs text-muted-foreground">{event.detail}</span>
               </span>
             </button>
           </li>

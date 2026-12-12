@@ -108,6 +108,23 @@ const ASSET_SEARCH_PERMS = ["assets.view", "assets.manage"] as const;
 
 const ACTION_COMMANDS: PaletteCommand[] = [
   {
+    id: "calendar",
+    label: "Calendar",
+    href: "/people/leave/calendar",
+    group: "Actions",
+    keywords:
+      "who's out whos out leave vacation sick birthdays anniversaries probation holidays",
+    detail: "Who’s out, birthdays, anniversaries, probation and holidays",
+    anyOf: [
+      "leave.manage",
+      "people.manage",
+      "leave.approve",
+      "people.directory.view",
+      "leave.request",
+    ],
+    icon: CalendarDays,
+  },
+  {
     id: "request-leave",
     label: "Request leave",
     href: "/me/leave/new",
@@ -594,17 +611,24 @@ export function CommandPalette() {
         return canAny(...item.anyOf);
       })
       .map(
-        (item): PaletteCommand => ({
-          id: `recent-${item.id}`,
-          label: item.label,
-          href: item.href,
-          group: "Recents",
-          keywords: item.keywords,
-          anyOf: item.anyOf,
-          icon: iconForHref(item.href),
-        }),
+        (item): PaletteCommand => {
+          // A page renamed since it was visited shows (and is found by) its
+          // current name, not the one saved with the visit.
+          const current = staticCommands.find(
+            (command) => command.href === item.href,
+          );
+          return {
+            id: `recent-${item.id}`,
+            label: current?.label ?? item.label,
+            href: item.href,
+            group: "Recents",
+            keywords: current?.keywords ?? item.keywords,
+            anyOf: item.anyOf,
+            icon: iconForHref(item.href),
+          };
+        },
       );
-  }, [recents, canAny]);
+  }, [recents, canAny, staticCommands]);
 
   const peopleCommands = useMemo((): PaletteCommand[] => {
     return people.map((person) => {

@@ -11,6 +11,11 @@ import type {
   LeaveCalendarTeam,
 } from "@/src/modules/hr/data/get-leave-calendar";
 import type { OrganizationHolidayRecord } from "@/src/modules/hr/data/get-organization-holidays";
+import type {
+  CalendarEvent,
+  CalendarEventKind,
+  CalendarKind,
+} from "@/src/modules/hr/lib/calendar-events";
 import {
   parseIsoDay,
   shiftCalendarAnchor,
@@ -80,6 +85,10 @@ export function LeaveCalendarBoard({
   today,
   holidays,
   teams,
+  events,
+  eventKinds,
+  hiddenKinds,
+  viewerUserId,
   canManageHolidays,
   holidayRecords,
 }: {
@@ -99,6 +108,10 @@ export function LeaveCalendarBoard({
   today: string;
   holidays: Record<string, string>;
   teams: LeaveCalendarTeam[];
+  events: CalendarEvent[];
+  eventKinds: CalendarEventKind[];
+  hiddenKinds: CalendarKind[];
+  viewerUserId: string;
   canManageHolidays: boolean;
   holidayRecords: OrganizationHolidayRecord[];
 }) {
@@ -241,6 +254,10 @@ export function LeaveCalendarBoard({
         entries={entries}
         holidays={holidays}
         teams={teams}
+        events={events}
+        eventKinds={eventKinds}
+        hiddenKinds={hiddenKinds}
+        viewerUserId={viewerUserId}
         teamEmpty={teamEmpty}
         essDepartmentOnly={essDepartmentOnly}
         restricted={restricted}

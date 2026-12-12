@@ -202,3 +202,21 @@ test("teal band and one-click public holidays", async ({ page }) => {
   expect(holidayBar).toContain("inset");
   await shot(page, "holidays-august");
 });
+
+test("calendar is in the global search and its switches stick", async ({ page }) => {
+  await signIn(page);
+  await page.keyboard.press("Control+k");
+  await page.getByPlaceholder(/^Search apps/).fill("calendar ");
+  await page.getByRole("option", { name: /^Calendar/ }).click();
+  await expect(byTestId(page, "whos-out-live")).toBeVisible();
+
+  const birthdays = page.getByRole("switch", { name: "Birthdays" });
+  const birthdayItems = page.locator('[data-testid="calendar-event"][data-kind="birthday"]');
+  await expect(birthdays).toHaveAttribute("aria-checked", "true");
+  await birthdays.click();
+  await expect(birthdayItems).toHaveCount(0);
+  await page.reload();
+  await expect(birthdays).toHaveAttribute("aria-checked", "false");
+  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(birthdays).toHaveAttribute("aria-checked", "true");
+});

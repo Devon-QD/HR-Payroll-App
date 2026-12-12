@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import type { UserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { isIsoDateInContractLeaveYearPeriod } from "@/src/modules/hr/components/contract-leave-year-display";
+import { getCalendarEvents } from "@/src/modules/hr/data/get-calendar-events";
 import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
 import {
   getOrganizationHolidays,
@@ -16,6 +17,7 @@ import {
   resolveCalendarWindow,
 } from "@/src/modules/hr/lib/leave-calendar-grid";
 import { computeContractYearLeaveDisplay } from "@/src/modules/hr/lib/contract-year-leave-display";
+import type { CalendarEvent, CalendarEventKind } from "@/src/modules/hr/lib/calendar-events";
 import { resolveLeaveDisplayColour } from "@/src/modules/hr/lib/leave-display-colour";
 import { notFound } from "next/navigation";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -493,6 +495,10 @@ export async function getLeaveCalendarBoard(input: {
   holidayRecords: OrganizationHolidayRecord[];
   /** The viewer sees only part of the organisation (Who's Out visibility). */
   restricted: boolean;
+  /** Birthdays, probation endings and the dashboard's other dates in the window. */
+  events: CalendarEvent[];
+  /** The kinds of event this viewer may see. */
+  eventKinds: CalendarEventKind[];
 }> {
   const access = await requireLeaveCalendarAccess();
   const organizationId = await getSessionOrganizationId();
@@ -568,7 +574,7 @@ export async function getLeaveCalendarBoard(input: {
   const dataFrom = window.from < todayIso ? window.from : todayIso;
   const dataTo = window.to > soonIso ? window.to : soonIso;
 
-  const [calendar, departments, teams] = await Promise.all([
+  const [calendar, departments, teams, dates] = await Promise.all([
     blockEssWithoutDepartment
       ? Promise.resolve({
           from: dataFrom,
@@ -596,6 +602,16 @@ export async function getLeaveCalendarBoard(input: {
           teamEmployeeIds,
         })
       : Promise.resolve([] as LeaveCalendarTeam[]),
+    organizationId && !blockEssWithoutDepartment
+      ? getCalendarEvents({
+          organizationId,
+          capabilities: access.capabilities,
+          from: window.from,
+          to: window.to,
+          departmentId: scope === "team" ? null : departmentId,
+          employeeIds: teamEmployeeIds,
+        })
+      : Promise.resolve({ events: [], kinds: [] }),
   ]);
 
   // Holidays far enough out to find the day back from the longest leave.
@@ -656,6 +672,8 @@ export async function getLeaveCalendarBoard(input: {
     holidays,
     teams: visibleTeams,
     restricted: !decision.everyone,
+    events: dates.events,
+    eventKinds: dates.kinds,
   };
 }
 
