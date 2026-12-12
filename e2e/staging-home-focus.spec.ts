@@ -187,7 +187,14 @@ test("with animations off similar items wait to be moved by hand", async ({ page
   await expect(title(page)).toHaveText(still);
   await button(page, "Next similar item").click();
   await expect(title(page)).not.toHaveText(still);
+
+  // Opened on a phone: moving on changes neither the height nor the width.
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(card(page)).toBeVisible();
+  if (!/probation/.test(await title(page).innerText())) {
+    await card(page).locator(".nx-focus-next", { hasText: "probation" }).first().click();
+  }
   const height = (await card(page).boundingBox())!.height;
   await button(page, "Next similar item").click();
   expect((await card(page).boundingBox())!.height).toBe(height);
