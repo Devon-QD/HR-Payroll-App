@@ -1,5 +1,84 @@
 [
   {
+    "version": "v0.119.0",
+    "title": "Governance: who signs for whom, and workflows you design",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Governance, a new section under People"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Organisation chart:** see who reports to whom and who signs for them. Moving someone to a new officer first shows every approval route that would change.",
+                "children": []
+              },
+              {
+                "text": "**Relationships:** choose who answers for each person, for each kind of request, with exceptions for one person where needed.",
+                "children": []
+              },
+              {
+                "text": "**Authority:** give signing authority, and arrange temporary cover for an officer who is away. The record names the person who signed and the officer they signed for.",
+                "children": []
+              },
+              {
+                "text": "**Workflow Studio:** design the stages a request goes through, try it on a person without sending anything, then publish it.",
+                "children": []
+              },
+              {
+                "text": "**Approval policy:** what happens when an officer is away, and the switch that moves leave to these workflows.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Leave, once an administrator switches it to the new workflows"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Approved leave can be given new dates, made longer or shorter. The approved dates stay until the change is agreed.",
+                "children": []
+              },
+              {
+                "text": "An officer's own leave asks for signing cover while they are away.",
+                "children": []
+              },
+              {
+                "text": "Absence notices: tell the office you are absent, before or without applying for leave. They use no leave days. An administrator first chooses a workflow for them.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "New installs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A new install now starts with the employment models and the PAYE, NIS, Class Z and health surcharge rates. An install that is missing them gets them with this update; the rates only if it has no pay run yet.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
     "version": "v0.118.1",
     "title": "New installs start ready for contracts and payroll",
     "sections": [
