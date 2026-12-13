@@ -14,8 +14,8 @@ cp .env.example .env
 # Edit .env — set DATABASE_URL and AUTH_SECRET (min 16 chars). Keep .env local; never commit it.
 npx prisma migrate deploy
 npx prisma generate
-npm run seed:access   # optional: access roles
 npx tsx prisma/seed.ts   # new, empty database only: creates the first sign-in
+npm run seed:access   # optional: access roles
 npm run dev
 ```
 
