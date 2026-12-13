@@ -77,6 +77,31 @@ describe.skipIf(!url)("Direct messages at the same time (database)", () => {
     expect(conversation.lastMessageAt).toEqual(messages.at(-1)!.createdAt);
   }, 120_000);
 
+  it("both people deleting at once always erases the conversation", async () => {
+    for (let i = 0; i < 25; i += 1) {
+      const { a, b, conversationId } = await setup();
+      const results = await Promise.all([service.deleteConversation(a, conversationId), service.deleteConversation(b, conversationId)]);
+      expect(results.map((r) => r.shredded).sort()).toEqual([false, true]);
+      expect(await prisma.messageConversation.count({ where: { id: conversationId } })).toBe(0);
+      expect(await prisma.messageConversationKey.count({ where: { conversationId } })).toBe(0);
+      expect(await prisma.directMessage.count({ where: { conversationId } })).toBe(0);
+    }
+  }, 120_000);
+
+  it("writing again while the last person deletes never loses the message", async () => {
+    for (let i = 0; i < 40; i += 1) {
+      const { a, b, conversationId } = await setup();
+      await service.deleteConversation(a, conversationId);
+      const [sent] = await Promise.all([
+        service.startConversation(a, { participantUserIds: [b.userId], body: "still here?" }),
+        // Spread the delete over the start's several steps.
+        new Promise((resolve) => setTimeout(resolve, i % 10)).then(() => service.deleteConversation(b, conversationId)),
+      ]);
+      const seen = await service.getConversation(a, sent.conversationId);
+      expect(seen?.messages.map((m) => m.body)).toEqual(["still here?"]);
+    }
+  }, 120_000);
+
   it("sending, deleting a message and erasing the conversation at once never deadlock", async () => {
     for (let i = 0; i < 25; i += 1) {
       const { a, b, conversationId } = await setup();

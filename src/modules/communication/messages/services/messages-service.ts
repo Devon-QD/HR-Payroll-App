@@ -678,8 +678,14 @@ export async function startConversation(
         where: { conversationId: existing.id, userId: viewer.userId, leftAt: { not: null } },
         data: { leftAt: null, joinedAt: new Date(), lastReadAt: null, mutedAt: null },
       });
-      await sendMessage(viewer, existing.id, body.body);
-      return { conversationId: existing.id, created: false };
+      try {
+        await sendMessage(viewer, existing.id, body.body);
+        return { conversationId: existing.id, created: false };
+      } catch (error) {
+        // The other person was the last one in and has just erased it:
+        // nothing was saved, so this message starts a new conversation.
+        if (!(error instanceof MessagesError && error.status === 404)) throw error;
+      }
     }
   }
 
@@ -839,11 +845,15 @@ export async function deleteConversation(
   const me = await activeParticipation(viewer, conversationId);
   if (!me) throw notFound();
   const c = me.conversation;
-  const remaining = c.participants.length - 1;
-  const shred = shouldShredAfterLeaving(c.participants.length);
 
-  await prisma.$transaction(async (tx) => {
+  const shredded = await prisma.$transaction(async (tx) => {
     const now = nextMessageTime(await lockConversation(tx, c.id));
+    // Counted under the lock: someone may have left or come back since `me`
+    // was read, and only the last one out may erase the conversation.
+    const current = await tx.messageParticipant.findMany({ where: { conversationId: c.id, leftAt: null }, select: { userId: true } });
+    if (!current.some((p) => p.userId === viewer.userId)) throw notFound(); // already left (a second click)
+    const remaining = current.length - 1;
+    const shred = shouldShredAfterLeaving(current.length);
     if (shred) {
       await tx.messageConversationKey.deleteMany({ where: { conversationId: c.id } });
       await tx.directMessage.deleteMany({ where: { conversationId: c.id } });
@@ -855,7 +865,7 @@ export async function deleteConversation(
         description: "Conversation erased: everyone had deleted it (data key destroyed, messages removed)",
         metadata: { conversationId: c.id, kind: c.kind, senderUserId: viewer.userId, participantCount: 0 },
       });
-      return;
+      return true;
     }
     if (c.kind === "GROUP") {
       const dataKey = dataKeyFor(c.id, c.keys);
@@ -884,6 +894,7 @@ export async function deleteConversation(
       description: `Deleted the conversation for themselves (${remaining} still have it)`,
       metadata: { conversationId: c.id, kind: c.kind, senderUserId: viewer.userId, participantCount: remaining },
     });
+    return false;
   });
 
   // Its "New message from …" nudges are done with too.
@@ -895,7 +906,7 @@ export async function deleteConversation(
     },
     data: { status: "READ", readAt: new Date() },
   });
-  return { shredded: shred };
+  return { shredded };
 }
 
 /** Kept for the /leave route: leaving is deleting the conversation for yourself. */

@@ -774,6 +774,47 @@ describe("several writers at once", () => {
     expect(db.messages).toHaveLength(1);
   });
 
+  it("both people deleting at once: the second one out erases it", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
+    db.beforeLock = async () => {
+      expect(await deleteConversation(viewer("b"), conversationId)).toEqual({ shredded: false });
+    };
+    expect(await deleteConversation(viewer("a"), conversationId)).toEqual({ shredded: true });
+    for (const rows of [db.conversations, db.keys, db.participants, db.messages]) expect(rows).toEqual([]);
+  });
+
+  it("the last person deleting does not erase a message the other one sent meanwhile", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
+    await deleteConversation(viewer("a"), conversationId);
+    db.beforeLock = async () => {
+      await startConversation(viewer("a"), { participantUserIds: ["b"], body: "wait" });
+    };
+    expect(await deleteConversation(viewer("b"), conversationId)).toEqual({ shredded: false });
+    expect((await getConversation(viewer("a"), conversationId))?.messages.map((m) => m.body)).toEqual(["wait"]);
+  });
+
+  it("writing to someone who erases the conversation at that moment starts a new one", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
+    await deleteConversation(viewer("a"), conversationId);
+    db.beforeLock = () => {
+      // B's erase, granted the lock first.
+      for (const rows of [db.conversations, db.keys, db.participants, db.messages]) rows.length = 0;
+    };
+    const next = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "hello again" });
+    expect(next.created).toBe(true);
+    expect(next.conversationId).not.toBe(conversationId);
+    expect((await getConversation(viewer("b"), next.conversationId))?.messages.map((m) => m.body)).toEqual(["hello again"]);
+  });
+
+  it("deleting twice at once leaves a group once only", async () => {
+    const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b", "c"], body: "group" });
+    db.beforeLock = async () => {
+      await deleteConversation(viewer("a"), conversationId);
+    };
+    await expect(deleteConversation(viewer("a"), conversationId)).rejects.toMatchObject({ status: 404 });
+    expect(db.messages.filter((m) => m.kind === "SYSTEM")).toHaveLength(1);
+  });
+
   it("a deadlocked send is tried once more, with the same message id, and saved and notified once", async () => {
     const { conversationId } = await startConversation(viewer("a"), { participantUserIds: ["b"], body: "one" });
     await markConversationRead(viewer("b"), conversationId);
