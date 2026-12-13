@@ -154,7 +154,9 @@ export default async function LeaveApprovalsPage({
               <div>
                 <p>{row.stepLabel}</p>
                 <p className="text-xs text-muted-foreground">
-                  Step {row.sequence} · {row.action === "ACKNOWLEDGE" ? "acknowledge" : "approve"}
+                  {row.governed
+                    ? row.governed.actionLabel
+                    : `Step ${row.sequence} · ${row.action === "ACKNOWLEDGE" ? "acknowledge" : "approve"}`}
                 </p>
               </div>
             ),
@@ -167,11 +169,14 @@ export default async function LeaveApprovalsPage({
                 <p>{row.withName}</p>
                 <div className="flex flex-wrap gap-1">
                   {reasonLabel(row) ? <Badge variant="info">{reasonLabel(row)}</Badge> : null}
+                  {row.governed?.held ? <Badge variant="warning">On hold</Badge> : null}
+                  {row.governed?.capacityLabel ? <Badge variant="outline">{row.governed.capacityLabel}</Badge> : null}
                   {row.escalated ? <Badge variant="warning">Escalated</Badge> : null}
                   {row.routeSource && SOURCE_LABEL[row.routeSource] ? (
                     <Badge variant="outline">{SOURCE_LABEL[row.routeSource]}</Badge>
                   ) : null}
                 </div>
+                {row.governed?.why ? <p className="text-xs text-muted-foreground">{row.governed.why}</p> : null}
               </div>
             ),
           },

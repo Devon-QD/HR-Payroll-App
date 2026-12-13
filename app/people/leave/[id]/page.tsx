@@ -16,6 +16,8 @@ import {
 import { getLeaveCoverOptions } from "@/src/modules/hr/data/leave-cover";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getGovernedRequest } from "@/src/modules/governance/data/my-tasks";
+import { governedLeaveContext } from "@/src/modules/governance/data/leave-context";
 import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
 
 export const metadata: Metadata = {
@@ -63,7 +65,21 @@ export default async function LeaveRequestPage({
 
   // getLeaveRequestDetail already limited the viewer to participants / HR.
   const capabilities = await getUserCapabilities();
-  const timeline = await getLeaveWorkflowTimeline({
+  const viewerOrganizationId = await requireSessionOrganizationId();
+  const canManageLeave = capabilities?.can("leave.manage") ?? false;
+  const governed = capabilities
+    ? await getGovernedRequest(
+        { userId: capabilities.userId, organizationId: viewerOrganizationId, permissions: capabilities.permissions },
+        "LeaveRequest",
+        request.id,
+        canManageLeave && !request.isOwner,
+      )
+    : null;
+  const governedContext =
+    governed && (governed.act || (canManageLeave && !request.isOwner))
+      ? await governedLeaveContext(viewerOrganizationId, request.id, governed.canReassign)
+      : null;
+  const timeline = governed ? null : await getLeaveWorkflowTimeline({
     leaveRequestId: request.id,
     canManageLeave: capabilities?.can("leave.manage") ?? false,
   });
@@ -113,6 +129,8 @@ export default async function LeaveRequestPage({
         request={request}
         coverOptions={coverOptions}
         timeline={timeline}
+        governed={governed}
+        governedContext={governedContext}
         balanceContext={balance}
         approverContext={
           showApproverContext

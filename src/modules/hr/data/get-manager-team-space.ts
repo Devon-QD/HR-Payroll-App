@@ -2,6 +2,7 @@ import { confirmedProbationSelect } from "@/src/modules/hr/lib/probation-decisio
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { governedLeaveIds } from "@/src/modules/governance/data/my-tasks";
 import { resolveEmergencyContacts } from "@/src/modules/hr/lib/emergency-contacts";
 import { EMERGENCY_CONTACTS_SELECT } from "@/src/modules/hr/services/emergency-contacts";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -95,6 +96,13 @@ export const getManagerTeamSpace = cache(
       "people.manage",
     );
 
+    const governedLeave = canApproveLeave
+      ? await governedLeaveIds(
+          { userId: user.id, organizationId: user.organizationId, permissions: capabilities.permissions },
+          "mine",
+        )
+      : [];
+
     const reports = await getDirectReportsForSupervisor(user.employeeId);
     if (reports.length === 0) {
       return {
@@ -139,13 +147,18 @@ export const getManagerTeamSpace = cache(
         ? prisma.leaveRequest.findMany({
             where: {
               employeeId: { in: reportIds },
-              status: { in: ["SUBMITTED", "PENDING_APPROVAL"] },
-              approvalSteps: {
-                some: {
-                  status: "PENDING",
-                  approverUserId: user.id,
+              OR: [
+                {
+                  status: { in: ["SUBMITTED", "PENDING_APPROVAL"] },
+                  approvalSteps: {
+                    some: {
+                      status: "PENDING",
+                      approverUserId: user.id,
+                    },
+                  },
                 },
-              },
+                { id: { in: governedLeave } },
+              ],
             },
             orderBy: [{ submittedAt: "asc" }, { createdAt: "asc" }],
             take: 40,

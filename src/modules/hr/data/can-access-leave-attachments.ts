@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { governedLeaveAccess } from "@/src/modules/governance/data/my-tasks";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 
@@ -39,6 +40,10 @@ export async function canAccessLeaveRequestAttachments(
     canManageLeave ||
     request.employeeId === user.employeeId ||
     request.createdByUserId === user.id ||
-    request.approvalSteps.some((step) => step.approverUserId === user.id)
+    request.approvalSteps.some((step) => step.approverUserId === user.id) ||
+    (await governedLeaveAccess(
+      { userId: user.id, organizationId: user.organizationId, permissions: capabilities?.permissions ?? [] },
+      leaveRequestId,
+    )).documents
   );
 }

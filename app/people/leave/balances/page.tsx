@@ -42,6 +42,7 @@ import {
 } from "@/src/modules/hr/data/get-contract-leave-balances";
 import { getEmployeeLeaveYearUsage } from "@/src/modules/hr/data/get-employee-leave-year-usage";
 import { getVacationForfeitureWarningForEmployee } from "@/src/modules/hr/data/get-vacation-forfeiture-warning";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getLeaveBalanceViewerScope } from "@/src/modules/hr/data/leave-balance-viewer-scope";
 import { requireLeaveBalancesAccess } from "@/src/modules/hr/data/require-people-access";
 import { buildLeaveBalancesUrl } from "@/src/modules/hr/lib/leave-balances-url";
@@ -730,7 +731,10 @@ export default async function LeaveBalancesPage({
   > = null;
 
   // Approvers see their own people only; HR sees everyone (null scope).
-  const viewerScope = await getLeaveBalanceViewerScope(capabilities);
+  const viewerScope = await getLeaveBalanceViewerScope({
+    ...capabilities,
+    organizationId: await requireSessionOrganizationId(),
+  });
 
   if (employeeId) {
     selectedEmployee =

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
+import { governedLeaveAccess } from "@/src/modules/governance/data/my-tasks";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -110,7 +111,12 @@ export async function recordLeavePhysicalDocument(
     (item) => item.acknowledgerUserId === user.id,
   );
 
-  if (!canManageLeave && !isAssignedApprover && !isAssignedAcknowledger) {
+  const governed = await governedLeaveAccess(
+    { userId: user.id, organizationId: request.organizationId, permissions: capabilities?.permissions ?? [] },
+    request.id,
+  );
+
+  if (!canManageLeave && !isAssignedApprover && !isAssignedAcknowledger && !governed.documents) {
     return {
       status: "error",
       message:

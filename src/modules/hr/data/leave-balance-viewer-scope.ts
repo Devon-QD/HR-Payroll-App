@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { governedLeaveEmployees } from "@/src/modules/governance/data/my-tasks";
 import { getDirectReportsForSupervisor } from "@/src/modules/hr/data/get-team-documents";
 
 /**
@@ -12,15 +13,24 @@ import { getDirectReportsForSupervisor } from "@/src/modules/hr/data/get-team-do
 export async function getLeaveBalanceViewerScope(viewer: {
   userId: string;
   employeeId: string | null;
+  organizationId?: string | null;
+  permissions?: readonly string[];
   canAny: (...permissions: string[]) => boolean;
 }): Promise<ReadonlySet<string> | null> {
   if (viewer.canAny("leave.manage", "people.manage")) {
     return null;
   }
 
-  const [reports, routed] = await Promise.all([
+  const [reports, governed, routed] = await Promise.all([
     viewer.employeeId
       ? getDirectReportsForSupervisor(viewer.employeeId)
+      : Promise.resolve([]),
+    viewer.organizationId
+      ? governedLeaveEmployees({
+          userId: viewer.userId,
+          organizationId: viewer.organizationId,
+          permissions: viewer.permissions ?? [],
+        })
       : Promise.resolve([]),
     prisma.leaveRequest.findMany({
       where: { approvalSteps: { some: { approverUserId: viewer.userId } } },
@@ -31,6 +41,7 @@ export async function getLeaveBalanceViewerScope(viewer: {
 
   return new Set([
     ...reports.map((report) => report.employeeId),
+    ...governed,
     ...routed.map((request) => request.employeeId),
   ]);
 }

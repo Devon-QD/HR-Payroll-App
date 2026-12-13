@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { prisma } from "@/lib/prisma";
+import { governedLeaveIds } from "@/src/modules/governance/data/my-tasks";
 import { getLastAccessReview } from "@/src/modules/admin/data/get-access-review";
 import { countWaitingDrafts } from "@/src/modules/admin/data/get-record-drafts";
 import { isReviewDue } from "@/src/modules/admin/lib/access-review";
@@ -229,10 +230,16 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     assetsFeatureEnabled && Boolean((await getAssetAccess())?.can("view"));
 
   // Board members are payroll-only and excluded from HR counts and queues.
+  const governedLeave = organizationId
+    ? await governedLeaveIds(
+        { userId: capabilities.userId, organizationId, permissions: capabilities.permissions },
+        capabilities.can("leave.manage") ? "all" : "mine",
+      )
+    : [];
   const pendingLeaveWhere: Prisma.LeaveRequestWhereInput = {
     ...(organizationId ? { organizationId } : {}),
     employee: staffOnlyEmployeeWhere(),
-    ...(capabilities.can("leave.manage")
+    OR: [{ id: { in: governedLeave } }, capabilities.can("leave.manage")
       ? {
           status: {
             in: ["SUBMITTED", "PENDING_APPROVAL", "MANAGER_APPROVED"],
@@ -251,7 +258,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
               approverUserId: capabilities.userId,
             },
           },
-        }),
+        }],
   };
 
   const contractsExpiringWhere: Prisma.EmploymentContractWhereInput = {

@@ -1,4 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { listGovernedTasks } from "@/src/modules/governance/data/my-tasks";
+import { CAPACITY_LABEL, type Capacity } from "@/src/modules/governance/lib/authority";
+import { ACTION_LABEL, type StageAction } from "@/src/modules/governance/lib/model";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
@@ -34,6 +37,8 @@ export type ApprovalsQueueRow = {
   since: string;
   waitingHours: number;
   overdue: boolean;
+  /** Governance engine: what is asked, in what capacity, and why this officer. */
+  governed?: { actionLabel: string; capacityLabel: string | null; why: string | null; held: boolean };
 };
 
 export type ApprovalsQueue = {
@@ -197,6 +202,62 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
             : null,
     }),
   );
+
+  // Requests on the governance engine carry their own tasks.
+  const governed = await listGovernedTasks(
+    { userId: user.id, organizationId, permissions },
+    effectiveView,
+    requests.map((r) => r.id),
+  );
+  const governedNames = await prisma.user.findMany({
+    where: { id: { in: governed.flatMap((t) => t.assigneeUserId ?? []) } },
+    select: { id: true, firstName: true, lastName: true },
+  });
+  for (const t of governed) {
+    const r = requests.find((x) => x.id === t.subjectId);
+    if (!r) continue;
+    const holder = governedNames.find((u) => u.id === t.assigneeUserId);
+    const waitingHours = Math.max(0, (now.getTime() - t.since.getTime()) / 3_600_000);
+    const capacity: Capacity = t.mine === "cover" ? "TEMPORARY" : (t.capacity as Capacity);
+    rows.push({
+      key: t.taskId,
+      leaveRequestId: r.id,
+      requestNumber: r.requestNumber,
+      employeeName: `${r.employee.firstName} ${r.employee.lastName}`,
+      employeeNumber: r.employee.employeeNumber,
+      leaveTypeName: r.leaveType.name,
+      startDate: r.startDate.toISOString(),
+      endDate: r.endDate.toISOString(),
+      quantity: r.requestedQuantity.toString(),
+      requestStatus: r.status,
+      sequence: t.sequence,
+      action: t.action === "ACKNOWLEDGE" ? "ACKNOWLEDGE" : "APPROVE",
+      stepLabel: t.stageName,
+      withName: t.held
+        ? "On hold: no eligible officer"
+        : holder
+          ? `${holder.firstName} ${holder.lastName}`
+          : t.capabilityCode === "leave.manage"
+            ? "HR (leave managers)"
+            : `Holders of ${t.capabilityCode}`,
+      isPool: !t.assigneeUserId,
+      reason: t.mine === "cover" ? "delegated" : t.mine,
+      delegatedFromName:
+        t.mine === "cover" && holder ? `${holder.firstName} ${holder.lastName}` : t.onBehalfOfName,
+      escalated: t.escalated,
+      routeSource: null,
+      since: t.since.toISOString(),
+      waitingHours,
+      overdue: waitingHours >= settings.reminderAfterHours,
+      governed: {
+        actionLabel: ACTION_LABEL[t.action as StageAction] ?? t.action,
+        capacityLabel: capacity === "PRIMARY" ? null : (CAPACITY_LABEL[capacity] ?? null),
+        why: t.why,
+        held: t.held,
+      },
+    });
+  }
+  rows.sort((a, b) => a.since.localeCompare(b.since));
 
   const mineCount =
     effectiveView === "mine" ? rows.length : rows.filter((r) => r.reason !== null).length;

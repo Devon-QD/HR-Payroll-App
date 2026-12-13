@@ -40,6 +40,14 @@ const NON_PERMISSION_KEYS = new Set([
   "people.self_service_profile_photo",
   // Client-only nav marker for scoped asset grants (get-asset-access.ts), never stored.
   "assets.scoped_view",
+  // Governance request types (src/modules/governance/lib/contexts.ts).
+  "leave.vacation",
+  "leave.sick",
+  "leave.personal",
+  "leave.other",
+  "leave.change",
+  "leave.cancellation",
+  "leave.return",
 ]);
 
 function collectFiles(target: string, out: string[] = []): string[] {

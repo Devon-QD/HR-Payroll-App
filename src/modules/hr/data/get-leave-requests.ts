@@ -1,5 +1,6 @@
 import { todayIsoDate } from "@/src/lib/today";
 import { prisma } from "@/lib/prisma";
+import { governedLeaveAccess, governedLeaveIds } from "@/src/modules/governance/data/my-tasks";
 import { canChangeLeaveCover } from "@/src/modules/hr/lib/leave-cover-rules";
 import {
   findLeaveDelegatedAuthority,
@@ -574,18 +575,28 @@ export async function getLeaveWorkspace(options?: {
     Math.min(options?.requestLimit ?? 100, 250),
   );
 
+  // Requests on the governance engine have no approval steps of their own.
+  const viewer = { userId: user.id, organizationId, permissions: capabilities?.permissions ?? [] };
+  const [governedMine, governedAll] = await Promise.all([
+    governedLeaveIds(viewer, "mine"),
+    governedLeaveIds(viewer, "all"),
+  ]);
+
   const myApprovalsWhere: Prisma.LeaveRequestWhereInput = {
     organizationId,
     employee: staffOnlyEmployeeWhere(),
-    status: {
-      in: ["SUBMITTED", "PENDING_APPROVAL"],
-    },
-    approvalSteps: {
-      some: {
-        status: "PENDING",
-        approverUserId: user.id,
+    OR: [
+      {
+        status: { in: ["SUBMITTED", "PENDING_APPROVAL"] },
+        approvalSteps: {
+          some: {
+            status: "PENDING",
+            approverUserId: user.id,
+          },
+        },
       },
-    },
+      { id: { in: governedMine } },
+    ],
   };
 
   const myAcknowledgementsWhere: Prisma.LeaveRequestWhereInput = {
@@ -621,6 +632,7 @@ export async function getLeaveWorkspace(options?: {
           },
         },
       },
+      { id: { in: governedAll } },
     ],
   };
 
@@ -970,8 +982,13 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
   const capabilities = await getUserCapabilities();
   const canManageLeave = capabilities?.can("leave.manage") ?? false;
 
+  const governed = await governedLeaveAccess(
+    { userId: user.id, organizationId: user.organizationId, permissions: capabilities?.permissions ?? [] },
+    request.id,
+  );
   const canView =
     canManageLeave ||
+    governed.request ||
     request.employeeId === user.employeeId ||
     request.createdByUserId === user.id ||
     request.approvalSteps.some((step) => step.approverUserId === user.id) ||
@@ -1010,6 +1027,14 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
   if (!canView && !delegated) {
     return null;
   }
+
+  // Officers who only acknowledge do not see supporting (medical) documents.
+  const hideDocuments =
+    governed.request &&
+    !governed.documents &&
+    !canManageLeave &&
+    !isOwner &&
+    request.createdByUserId !== user.id;
 
   const actorPermissions = capabilities?.permissions ?? [];
   const pipelineSteps =
@@ -1073,7 +1098,7 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
   return {
     ...serializeRequest(request),
     submittedByName: request.createdBy ? `${request.createdBy.firstName} ${request.createdBy.lastName}`.trim() : null,
-    attachments: request.attachments.map((attachment) => ({
+    attachments: (hideDocuments ? [] : request.attachments).map((attachment) => ({
       id: attachment.id,
       fileName: attachment.fileName,
       mimeType: attachment.mimeType,
@@ -1130,6 +1155,7 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
       isOwner,
       canManageLeave,
       isOnRoute:
+        governed.request ||
         request.approvalSteps.some((step) => step.approverUserId === user.id) ||
         request.acknowledgements.some((item) => item.acknowledgerUserId === user.id),
     }),
@@ -1144,6 +1170,7 @@ export async function getLeaveRequestDetail(leaveRequestId: string) {
     canRecordPhysicalDocument:
       !isActorOwnLeaveRequest(user.employeeId, request.employeeId) &&
       (canManageLeave ||
+        governed.documents ||
         request.approvalSteps.some((step) => step.approverUserId === user.id) ||
         request.acknowledgements.some(
           (item) => item.acknowledgerUserId === user.id,

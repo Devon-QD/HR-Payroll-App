@@ -52,7 +52,7 @@ function userName(u: { firstName: string; lastName: string } | null | undefined)
 async function leaveToDo(): Promise<InboxItem[]> {
   const queue = await getLeaveApprovalsQueue("mine");
   return queue.rows.map((row) => ({
-    key: `leave:${row.leaveRequestId}:${row.sequence}`,
+    key: row.governed ? `leave-task:${row.key}` : `leave:${row.leaveRequestId}:${row.sequence}`,
     type: "leave",
     tab: "todo",
     title: `Leave · ${row.employeeName}`,
@@ -127,13 +127,28 @@ async function leaveWaitingAndDone(userId: string, employeeId: string | null, or
         decidedAt: { gte: since },
         instance: { organizationId, subjectType: LEAVE_SUBJECT_TYPE },
       },
-      select: { sequence: true, status: true, decidedAt: true, instance: { select: { subjectId: true } } },
+      select: { sequence: true, action: true, status: true, decidedAt: true, instance: { select: { subjectId: true } } },
     }),
   ]);
 
+  // Requests on the governance engine: the officer their own task names.
+  const ownTasks = await prisma.workflowTask.findMany({
+    where: {
+      status: { in: ["PENDING", "HELD"] },
+      instance: { organizationId, engineVersion: 2, subjectType: LEAVE_SUBJECT_TYPE, subjectId: { in: own.map((r) => r.id) } },
+    },
+    select: { assigneeUserId: true, instance: { select: { subjectId: true } } },
+  });
+  const officers = await prisma.user.findMany({
+    where: { id: { in: ownTasks.flatMap((t) => t.assigneeUserId ?? []) } },
+    select: { id: true, firstName: true, lastName: true },
+  });
+
   const items: InboxItem[] = [];
   for (const r of own) {
+    const task = ownTasks.find((t) => t.instance.subjectId === r.id);
     const withName =
+      userName(officers.find((u) => u.id === task?.assigneeUserId)) ??
       userName(r.acknowledgements[0]?.acknowledgerUser) ??
       userName(r.approvalSteps[0]?.approverUser) ??
       "HR";
@@ -162,7 +177,7 @@ async function leaveWaitingAndDone(userId: string, employeeId: string | null, or
   };
   for (const s of decidedSteps) note(s.leaveRequestId, s.decidedAt, s.status);
   for (const a of decidedAcks) note(a.leaveRequestId, a.acknowledgedAt, "ACKNOWLEDGED");
-  for (const t of decidedTasks) note(t.instance.subjectId, t.decidedAt, t.status);
+  for (const t of decidedTasks) note(t.instance.subjectId, t.decidedAt, t.status === "COMPLETED" && t.action !== "APPROVE" ? "ACKNOWLEDGED" : t.status);
 
   if (decided.size > 0) {
     const requests = await prisma.leaveRequest.findMany({

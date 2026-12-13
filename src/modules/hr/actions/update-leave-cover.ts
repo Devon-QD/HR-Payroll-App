@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
+import { governedLeaveAccess } from "@/src/modules/governance/data/my-tasks";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { todayIsoDate } from "@/src/lib/today";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -77,6 +78,10 @@ export async function updateLeaveCover(
   }
 
   const capabilities = await getUserCapabilities();
+  const governed = await governedLeaveAccess(
+    { userId: user.id, organizationId: request.organizationId, permissions: capabilities?.permissions ?? [] },
+    request.id,
+  );
   const allowed = canChangeLeaveCover({
     status: request.status,
     endDate: request.endDate.toISOString().slice(0, 10),
@@ -84,6 +89,7 @@ export async function updateLeaveCover(
     isOwner: request.employeeId === user.employeeId,
     canManageLeave: capabilities?.can("leave.manage") ?? false,
     isOnRoute:
+      governed.request ||
       request.approvalSteps.some((step) => step.approverUserId === user.id) ||
       request.acknowledgements.some((item) => item.acknowledgerUserId === user.id),
   });

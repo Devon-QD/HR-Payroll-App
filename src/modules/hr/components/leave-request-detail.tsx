@@ -43,6 +43,10 @@ import { LeaveRequestDeleteAction } from "@/src/modules/hr/components/leave-requ
 import type { LeaveApproverBalanceContext } from "@/src/modules/hr/data/get-leave-calendar";
 import type { LeaveRequestDetail } from "@/src/modules/hr/data/get-leave-requests";
 import { LeaveReturnAction } from "@/src/modules/workflow/components/leave-return-action";
+import { DecisionForm } from "@/src/modules/governance/components/decision-forms";
+import { GovernedRequestSection } from "@/src/modules/governance/components/governed-request-section";
+import type { GovernedLeaveContext } from "@/src/modules/governance/data/leave-context";
+import type { GovernedRequest } from "@/src/modules/governance/data/my-tasks";
 import { LeaveWorkflowTimelineSection } from "@/src/modules/workflow/components/leave-workflow-timeline";
 import type { LeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
 import { PEOPLE_SHELL_SIZE } from "@/src/modules/hr/lib/people-shell";
@@ -317,6 +321,8 @@ export function LeaveRequestDetailView({
   balanceContext = null,
   approverContext = null,
   timeline = null,
+  governed = null,
+  governedContext = null,
   coverOptions = null,
 }: {
   request: LeaveRequestDetail;
@@ -324,6 +330,9 @@ export function LeaveRequestDetailView({
   coverOptions?: LeaveCoverOption[] | null;
   /** Workflow engine route + history; replaces the step list when given. */
   timeline?: LeaveWorkflowTimeline | null;
+  /** Set when the governance engine decides this request. */
+  governed?: GovernedRequest | null;
+  governedContext?: GovernedLeaveContext | null;
   /** Year-scoped entitlement for everyone viewing the request. */
   balanceContext?: LeaveApproverBalanceContext | null;
   approverContext?: {
@@ -342,7 +351,7 @@ export function LeaveRequestDetailView({
   const dayLabel = Number(request.requestedQuantity) === 1 ? "day" : "days";
   const dateRange = `${formatDate(request.startDate)} – ${formatDate(request.endDate)}`;
   const pipeline = buildPipeline(request);
-  const needsAction = request.canAcknowledge || request.canDecide;
+  const needsAction = request.canAcknowledge || request.canDecide || Boolean(governed?.act);
   const showLifecycle = request.canWithdraw || request.canCancel;
   const showDocumentation =
     request.documentRequired ||
@@ -362,7 +371,15 @@ export function LeaveRequestDetailView({
       : "Required — missing";
   const calendarHref = `/people/leave/calendar?view=week&anchor=${request.startDate}`;
   const employeeHref = `/people/employees/${request.employeeId}`;
-  const nextAction = resolveNextAction({ request, pipeline, needsAction });
+  const current = governed?.stages.find((s) => s.status === "CURRENT" || s.status === "HELD");
+  const nextAction = governed?.act
+    ? { title: `Waiting on you: ${governed.act.stageName}`, detail: "Read the request, then choose below." }
+    : current
+      ? {
+          title: current.status === "HELD" ? `On hold: ${current.name}` : `With ${current.officers.map((o) => o.name).join(", ")}`,
+          detail: current.status === "HELD" ? "Nobody eligible can sign this stage now. An officer has been alerted." : current.name,
+        }
+      : resolveNextAction({ request, pipeline, needsAction });
   const completedSteps = pipeline.filter((item) => {
     const status = item.status.toUpperCase();
     return (
@@ -508,7 +525,21 @@ export function LeaveRequestDetailView({
           />
         ) : null}
 
-        {needsAction ? (
+        {governedContext && (governedContext.warnings.length > 0 || governedContext.cover) ? (
+          <div className="mt-3 space-y-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm" data-testid="governed-warnings">
+            {governedContext.warnings.map((w) => <p key={w}>{w}</p>)}
+            {governedContext.cover ? (
+              <p>
+                {governedContext.cover.text}{" "}
+                {governedContext.cover.canArrange ? <Link className="text-primary underline-offset-4 hover:underline" href={`/governance/authority?cover=${governedContext.cover.id}`}>Arrange signing cover</Link> : null}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+        {governed?.act ? (
+          <div className="mt-4 border-t border-border pt-4"><DecisionForm act={governed.act} /></div>
+        ) : null}
+        {request.canAcknowledge || request.canDecide ? (
           <div className="mt-4 space-y-4 border-t border-border pt-4">
             {request.canAcknowledge ? (
               <LeaveAcknowledgeForm
@@ -603,7 +634,9 @@ export function LeaveRequestDetailView({
         </DetailList>
       </CalmCard>
 
-      {timeline ? (
+      {governed ? (
+        <GovernedRequestSection workflow={governed} people={governedContext?.people ?? []} />
+      ) : timeline ? (
         <LeaveWorkflowTimelineSection
           timeline={timeline}
           finalDecision={
