@@ -86,7 +86,9 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
       select: { id: true, employeeId: true },
     }),
     prisma.workflowDelegation.findMany({
-      where: { organizationId, revokedAt: null, OR: [{ workflowKey: null }, { workflowKey: "leave" }] },
+      // A reference marks limited cover (some request types, people or amounts),
+      // which must not hide a gap in everything else.
+      where: { organizationId, revokedAt: null, reference: null, OR: [{ workflowKey: null }, { workflowKey: "leave" }] },
       select: { fromUserId: true, toUserId: true, startsOn: true, endsOn: true },
     }),
     prisma.workflowBackupApprover.findMany({
