@@ -7,10 +7,14 @@ import { createHash } from "node:crypto";
 
 import type { ApprovalPolicyVersion, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
+import { leaveRequestType } from "@/src/modules/governance/lib/contexts";
 import { finalOutcome, validateGraph, type GraphIssue } from "@/src/modules/governance/lib/graph";
 import { resolveRule, subjectScope } from "@/src/modules/governance/lib/rules";
-import { CONDITION_OPERATORS, FALLBACK_STEPS, STAGE_ACTIONS, type Condition, type OrgSnapshot, type Stage, type StageSelector, type WorkflowGraph } from "@/src/modules/governance/lib/model";
+import { CONDITION_OPERATORS, dayFrom, dayNumber, FALLBACK_STEPS, STAGE_ACTIONS, type Condition, type OrgSnapshot, type Stage, type StageSelector, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 import { audit, changing, refuse, type Actor, type Result, type Tx } from "@/src/modules/governance/services/shared";
+import { LEAVE_CATEGORY_PIPELINE_KEYS } from "@/src/modules/hr/lib/leave-category-pipeline";
+import { parseWorkflowEngineSettings, WORKFLOW_ENGINE_SETTING_CODE } from "@/src/modules/workflow/lib/workflow-engine-settings";
 
 export const templateKey = (id: string) => `template:${id}`;
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 200) : null);
@@ -112,7 +116,7 @@ export async function createTemplate(actor: Actor, input: { name: string; descri
 /** Save the one draft of a template, starting one when there is none. */
 export async function saveDraft(actor: Actor, input: { templateId: string; graph: WorkflowGraph; changeNote?: string | null; expectedUpdatedAt?: string | null }): Promise<Result<{ versionId: string; updatedAt: string }>> {
   return changing(actor.organizationId, async (tx) => {
-    const template = await tx.workflowTemplate.findFirst({ where: { id: input.templateId, organizationId: actor.organizationId } });
+    const template = await tx.workflowTemplate.findFirst({ where: { id: input.templateId, organizationId: actor.organizationId, isActive: true } });
     if (!template) return refuse("That workflow was not found.");
     const draft = await tx.approvalPolicyVersion.findFirst({ where: { organizationId: actor.organizationId, processKey: templateKey(template.id), status: "DRAFT" } });
     if (draft && input.expectedUpdatedAt && draft.updatedAt.toISOString() !== input.expectedUpdatedAt) return refuse("Someone else saved this draft. Refresh to see their changes.");
@@ -172,6 +176,63 @@ export async function discardVersion(actor: Actor, versionId: string): Promise<R
     await tx.approvalPolicyVersion.update({ where: { id: row.id }, data: { status: "DISCARDED" } });
     await audit(tx, actor, { action: "DISCARD", entityType: "WorkflowTemplate", entityId: row.processKey.slice(9), description: `Discarded version ${row.version} of a workflow.` });
     return { ok: true, message: "Discarded." };
+  });
+}
+
+/** Change what a workflow is called. Its stages and versions are not touched. */
+export async function renameTemplate(actor: Actor, input: { templateId: string; name: string; description: string | null }): Promise<Result> {
+  const name = input.name.trim().slice(0, 120), description = input.description?.trim() || null;
+  if (!name) return refuse("Give the workflow a name.");
+  return changing(actor.organizationId, async (tx) => {
+    const template = await tx.workflowTemplate.findFirst({ where: { id: input.templateId, organizationId: actor.organizationId, isActive: true } });
+    if (!template) return refuse("That workflow was not found.");
+    if (await tx.workflowTemplate.findFirst({ where: { organizationId: actor.organizationId, id: { not: template.id }, name: { equals: name, mode: "insensitive" } } })) return refuse("Another workflow already has this name.");
+    await tx.workflowTemplate.update({ where: { id: template.id }, data: { name, description } });
+    await audit(tx, actor, { action: "UPDATE", entityType: "WorkflowTemplate", entityId: template.id, description: `Changed the details of the workflow "${template.name}".`, before: { name: template.name, description: template.description }, after: { name, description } });
+    return { ok: true, message: "Saved." };
+  });
+}
+
+/**
+ * Take a workflow out of use for good and end its rules. The row stays, hidden,
+ * because past requests and ended rules point at it; its name is free again.
+ */
+export async function deleteTemplate(actor: Actor, input: { templateId: string; mayPublish: boolean; now?: Date }): Promise<Result> {
+  const now = input.now ?? new Date();
+  return changing(actor.organizationId, async (tx) => {
+    const { organizationId } = actor;
+    const template = await tx.workflowTemplate.findFirst({ where: { id: input.templateId, organizationId, isActive: true } });
+    if (!template) return refuse("That workflow has already been deleted.");
+    const rules = await tx.governanceRule.findMany({ where: { organizationId, templateId: template.id, endedAt: null } });
+    const waiting = { organizationId, processKey: templateKey(template.id), status: { in: ["DRAFT" as const, "SCHEDULED" as const] } };
+    const scheduled = await tx.approvalPolicyVersion.count({ where: { ...waiting, status: "SCHEDULED" } });
+    if (!input.mayPublish && (template.definitionId || rules.length || scheduled)) return refuse("Only someone who may publish workflows can delete one that has been published or given to a request.");
+
+    const setting = await tx.domainSetting.findUnique({ where: { organizationId_settingCode: { organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE } }, select: { value: true } });
+    if (rules.length && parseWorkflowEngineSettings(setting?.value ?? {}).leaveMode === "GOVERNANCE") {
+      const org = await loadOrgSnapshot(organizationId, { db: tx });
+      const published = await loadPublished(organizationId, tx);
+      const without: OrgSnapshot = { ...org, rules: org.rules.filter((r) => r.templateId !== template.id) };
+      const today = dayFrom(dayNumber(now));
+      const days = [today, ...rules.map((r) => r.effectiveFrom).filter((d) => d > today)];
+      const left = new Set<string>(), kinds = new Set<string>();
+      for (const e of org.employees.values()) {
+        if (e.isBoard || !["ACTIVE", "ON_LEAVE"].includes(e.status)) continue;
+        for (const type of LEAVE_CATEGORY_PIPELINE_KEYS.map(leaveRequestType)) for (const at of days) {
+          const has = chooseWorkflow(org, published, e.id, type, at);
+          if (has.status !== "FOUND" || has.templateId !== template.id || chooseWorkflow(without, published, e.id, type, at).status === "FOUND") continue;
+          left.add(e.name);
+          kinds.add(org.contexts.get(type)?.name ?? type);
+        }
+      }
+      if (left.size) return refuse(`Not deleted. ${left.size === 1 ? `${[...left][0]} would` : `${left.size} people would`} have no workflow for ${[...kinds].join(", ").toLowerCase()}. Give another workflow to them first: open it and use its Rules tab.`);
+    }
+
+    if (rules.length) await tx.governanceRule.updateMany({ where: { id: { in: rules.map((r) => r.id) } }, data: { endedAt: now, endedByUserId: actor.userId } });
+    await tx.approvalPolicyVersion.updateMany({ where: waiting, data: { status: "DISCARDED" } });
+    await tx.workflowTemplate.update({ where: { id: template.id }, data: { isActive: false, name: `${template.name} (deleted ${template.id})` } });
+    await audit(tx, actor, { action: "DELETE", entityType: "WorkflowTemplate", entityId: template.id, description: `Deleted the workflow "${template.name}".`, before: { name: template.name, description: template.description, rules } });
+    return { ok: true, message: `"${template.name}" was deleted.` };
   });
 }
 

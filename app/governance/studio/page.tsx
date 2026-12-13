@@ -14,7 +14,7 @@ export default async function StudioPage() {
   const [templates, inUse] = await Promise.all([listTemplates(viewer.organizationId), isGovernanceLive(viewer.organizationId)]);
   return (
     <GovernanceFrame area="studio" title="Workflow Studio" description="Design the route a request takes, test it, then publish it.">
-      <StudioList templates={templates} inUse={inUse} canEdit={viewer.canManage || viewer.canPublish} />
+      <StudioList templates={templates} inUse={inUse} canEdit={viewer.canManage || viewer.canPublish} canPublish={viewer.canPublish} />
     </GovernanceFrame>
   );
 }

@@ -255,6 +255,49 @@ test("chart, matrix and Studio edits save and agree with each other", async ({ b
   await shot(page, "simulation");
 });
 
+test("a workflow can be renamed and deleted, but not while people need it", async ({ browser }) => {
+  const page = await as(browser, "alicia");
+  const make = async (name: string) => {
+    await page.goto("/governance/studio");
+    await page.getByRole("button", { name: "New workflow" }).first().click();
+    await page.getByLabel("Name").fill(name);
+    await page.getByRole("button", { name: "Create draft" }).click();
+    await page.waitForURL(/studio\/[a-z0-9]{10,}/);
+  };
+  const choose = async (name: string, item: string) => {
+    await page.getByRole("button", { name: `Actions for ${name}`, exact: true }).click();
+    await page.getByRole("menuitem", { name: item, exact: true }).click();
+  };
+  await make("Made by mistake");
+  // From the designer: a new name, then delete, which returns to the list.
+  await choose("Made by mistake", "Edit details");
+  await page.getByRole("dialog").getByLabel("Name", { exact: true }).fill("Second thoughts");
+  await page.getByLabel("Description (optional)").fill("To be removed");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Actions for Second thoughts" })).toBeVisible();
+  await choose("Second thoughts", "Delete");
+  await page.getByRole("button", { name: "Delete workflow" }).click();
+  await page.waitForURL(/\/governance\/studio$/);
+  await expect(main(page)).not.toContainText("Second thoughts");
+  // Its name can be used again, and the list has the same menu.
+  await make("Second thoughts");
+  await page.goto("/governance/studio");
+  await page.getByRole("button", { name: "Actions for Second thoughts" }).click();
+  await expect(page.getByRole("menuitem")).toHaveText(["Edit stages", "Edit details", "Delete"]);
+  await shot(page, "studio-menu");
+  await page.keyboard.press("Escape");
+  await choose("Second thoughts", "Delete");
+  await shot(page, "studio-delete");
+  await page.getByRole("button", { name: "Delete workflow" }).click();
+  await expect(main(page)).not.toContainText("Second thoughts");
+  // Leave runs on this one, and nothing else would cover these people.
+  await choose("Vacation leave", "Delete");
+  await expect(page.getByRole("dialog")).toContainText("All leave");
+  await page.getByRole("button", { name: "Delete workflow" }).click();
+  await expect(main(page).getByRole("alert")).toContainText("would have no workflow");
+  await shot(page, "studio-delete-refused");
+});
+
 test("a chart move is reviewed first, and a circle is refused", async ({ browser }) => {
   const page = await as(browser, "alicia");
   await page.goto("/governance/chart?view=positions");

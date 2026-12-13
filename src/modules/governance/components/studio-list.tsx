@@ -13,11 +13,12 @@ import { Drawer } from "@/src/components/app/overlays/drawer";
 import { EmptyState } from "@/src/components/app/states/states";
 import { formatDisplayDate } from "@/src/lib/format";
 import { createWorkflow } from "@/src/modules/governance/actions/workspace";
+import { WorkflowMenu } from "@/src/modules/governance/components/workflow-menu";
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { TemplateRow } from "@/src/modules/governance/data/studio";
 import { STARTERS } from "@/src/modules/governance/lib/graph-edit";
 
-export function StudioList({ templates, canEdit, inUse }: { templates: TemplateRow[]; canEdit: boolean; /** Leave has been switched to these workflows. */ inUse: boolean }) {
+export function StudioList({ templates, canEdit, canPublish, inUse }: { templates: TemplateRow[]; canEdit: boolean; canPublish: boolean; /** Leave has been switched to these workflows. */ inUse: boolean }) {
   const router = useRouter();
   const change = useChange();
   const [draft, setDraft] = useState<{ name: string; description: string; starter: string } | null>(null);
@@ -29,13 +30,14 @@ export function StudioList({ templates, canEdit, inUse }: { templates: TemplateR
       {templates.length ? (
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {templates.map((t) => (
-            <li key={t.id}>
+            <li key={t.id} className="relative">
               <Link href={`/governance/studio/${t.id}`} className="block h-full space-y-3 rounded-xl border border-border bg-card p-4 text-sm outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring/40">
-                <span className="flex flex-wrap items-center gap-2"><span className="font-semibold text-heading">{t.name}</span>{t.liveVersion ? <Badge variant={inUse ? "success" : "info"}>{inUse ? "Live" : "Published"}, version {t.liveVersion}</Badge> : <Badge variant="secondary">Not published</Badge>}{t.hasDraft && t.liveVersion ? <Badge variant="warning">Draft</Badge> : null}{t.scheduled ? <Badge variant="info">From {formatDisplayDate(t.scheduled)}</Badge> : null}</span>
+                <span className={cn("flex flex-wrap items-center gap-2", canEdit && "pr-9")}><span className="font-semibold text-heading">{t.name}</span>{t.liveVersion ? <Badge variant={inUse ? "success" : "info"}>{inUse ? "Live" : "Published"}, version {t.liveVersion}</Badge> : <Badge variant="secondary">Not published</Badge>}{t.hasDraft && t.liveVersion ? <Badge variant="warning">Draft</Badge> : null}{t.scheduled ? <Badge variant="info">From {formatDisplayDate(t.scheduled)}</Badge> : null}</span>
                 {t.description ? <span className="block text-muted-foreground">{t.description}</span> : null}
                 <span className="block">{t.stages.join(" → ") || "No stages"}</span>
                 <span className="block text-xs text-muted-foreground">{t.uses.length ? `Used for ${t.uses.slice(0, 3).join("; ")}${t.uses.length > 3 ? ` and ${t.uses.length - 3} more` : ""}` : "Not used for any request yet"}{t.open ? ` · ${t.open} open` : ""}</span>
               </Link>
+              {canEdit ? <div className="absolute right-2 top-2 flex flex-wrap justify-end"><WorkflowMenu workflow={t} canPublish={canPublish} editHref={`/governance/studio/${t.id}`} /></div> : null}
             </li>
           ))}
         </ul>

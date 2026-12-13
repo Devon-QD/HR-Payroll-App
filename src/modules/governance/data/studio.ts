@@ -20,7 +20,7 @@ export async function listTemplates(organizationId: string) {
     const live = mine.find((v) => v.status === "ACTIVE");
     const shown = (live ?? mine[0])?.config as unknown as WorkflowGraph | undefined;
     return {
-      id: t.id, name: t.name, description: t.description, liveVersion: live?.version ?? null, hasDraft: mine.some((v) => v.status === "DRAFT"), scheduled: isoDay(mine.find((v) => v.status === "SCHEDULED")?.effectiveFrom),
+      id: t.id, name: t.name, description: t.description, published: t.definitionId != null || mine.some((v) => v.status === "SCHEDULED"), liveVersion: live?.version ?? null, hasDraft: mine.some((v) => v.status === "DRAFT"), scheduled: isoDay(mine.find((v) => v.status === "SCHEDULED")?.effectiveFrom),
       stages: shown?.stages.map((s) => s.name) ?? [], uses: rules.filter((r) => r.templateId === t.id).map((r) => `${r.context}: ${r.scope}`),
       open: open.filter((o) => definitions.find((d) => d.id === o.definitionId)?.sourceKey === t.id).reduce((n, o) => n + o._count, 0),
     };
@@ -29,15 +29,17 @@ export async function listTemplates(organizationId: string) {
 export type TemplateRow = Awaited<ReturnType<typeof listTemplates>>[number];
 
 export async function loadStudio(organizationId: string, templateId: string) {
-  const template = await prisma.workflowTemplate.findFirst({ where: { id: templateId, organizationId } });
+  const template = await prisma.workflowTemplate.findFirst({ where: { id: templateId, organizationId, isActive: true } });
   if (!template) return null;
-  const [versions, org, rules, templates, permissions, inUse] = await Promise.all([
+  const definitions = await prisma.workflowDefinition.findMany({ where: { organizationId, sourceType: "TEMPLATE", sourceKey: templateId }, select: { id: true } });
+  const [versions, org, rules, templates, permissions, inUse, open] = await Promise.all([
     prisma.approvalPolicyVersion.findMany({ where: { organizationId, processKey: templateKey(templateId) }, orderBy: { version: "desc" } }),
     loadOrgSnapshot(organizationId),
     listRules(organizationId, "WORKFLOW"),
     prisma.workflowTemplate.findMany({ where: { organizationId, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     prisma.permission.findMany({ where: { isActive: true }, orderBy: { code: "asc" }, select: { code: true, name: true } }),
     isGovernanceLive(organizationId),
+    prisma.workflowInstance.count({ where: { organizationId, engineVersion: 2, status: { in: ["ACTIVE", "HELD"] }, definitionId: { in: definitions.map((d) => d.id) } } }),
   ]);
   // Published, but leave has not been switched to these workflows yet.
   const liveName = inUse ? ("Live" as const) : ("Published" as const);
@@ -48,6 +50,8 @@ export async function loadStudio(organizationId: string, templateId: string) {
   const seat = (id: string | null) => { const p = org.positions.get(id ?? ""); return p ? `${p.title}${p.code ? ` · ${p.code}` : ""}` : null; };
   return {
     template: { id: template.id, name: template.name, description: template.description, family: template.family },
+    /** What the Edit and Delete menu needs. */
+    row: { id: template.id, name: template.name, description: template.description, published: template.definitionId != null || versions.some((v) => v.status === "SCHEDULED"), uses: rules.filter((r) => r.templateId === templateId).map((r) => `${r.context}: ${r.scope}`), open },
     graph: (base?.config ?? { version: 1, stages: [], transitions: [{ from: "start", to: "end", condition: null, otherwise: false }] }) as unknown as WorkflowGraph,
     liveName,
     draftUpdatedAt: draft?.updatedAt.toISOString() ?? null,

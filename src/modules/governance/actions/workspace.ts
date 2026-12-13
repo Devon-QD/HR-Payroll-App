@@ -264,6 +264,22 @@ export async function saveWorkflowDraft(input: { templateId: string; graph: Work
   return result;
 }
 
+export async function renameWorkflow(input: { templateId: string; name: string; description: string }): Promise<Result> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const result = await templates.renameTemplate(gate.actor, { templateId: text(input.templateId), name: text(input.name, 120), description: text(input.description) });
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+/** No revalidation here: it would redraw the deleted workflow's own page as "not found" before the browser leaves it. */
+export async function deleteWorkflow(templateId: string): Promise<Result> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const viewer = await getGovernanceViewer();
+  return templates.deleteTemplate(gate.actor, { templateId: text(templateId), mayPublish: viewer.canPublish });
+}
+
 export async function checkWorkflow(graph: WorkflowGraph): Promise<{ level: "error" | "warning"; stageKey: string | null; message: string }[]> {
   const viewer = await getGovernanceViewer();
   const parsed = templates.parseGraph(graph);

@@ -26,6 +26,18 @@ Officers without any of these can still open **Authority**. They see only their 
 - **Workflow Studio**: the stages of each workflow, its versions and a simulator. "Published" means ready but not in use, because leave has not been switched over; "Live" means requests follow it.
 - **Approval policy**: what happens when someone is away, and the switch.
 
+## Editing and deleting a workflow
+
+In **Workflow Studio**, use the three dots on a workflow's card, or beside **Publish** when it is open.
+
+- **Edit stages**: change the stages, **Save draft**, then **Publish**. Open requests keep the version they started with.
+- **Edit details**: its name and description. This applies at once and needs no publishing.
+- **Delete**: it leaves every list and its rules end. Requests that used those rules follow the next rule that fits: without a sick leave workflow, sick leave follows the one for all leave. Open requests finish as they started, and past requests keep their record.
+
+Once leave runs on these workflows, a workflow cannot be deleted while someone would be left without one. Give those people another workflow first, on that workflow's **Rules** tab.
+
+Deleting needs `governance.workflow.publish`. Someone with only `governance.manage` can delete a draft that was never published or given to a request.
+
 ## Which rule wins
 
 1. A **mandatory** rule. Between two, the broader one.

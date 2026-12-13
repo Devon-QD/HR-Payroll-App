@@ -17,6 +17,7 @@ import { todayIsoDate } from "@/src/lib/today";
 import { assignWorkflow, checkWorkflow, discardWorkflowVersion, endWorkflowRule, previewRoute, publishWorkflow, saveWorkflowDraft } from "@/src/modules/governance/actions/workspace";
 import { RouteSteps } from "@/src/modules/governance/components/route-steps";
 import { selectorText, SelectorFields, StagePanel, type Mode } from "@/src/modules/governance/components/studio-stage-panel";
+import { WorkflowMenu } from "@/src/modules/governance/components/workflow-menu";
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { StudioData } from "@/src/modules/governance/data/studio";
 import { validateGraph, type GraphIssue } from "@/src/modules/governance/lib/graph";
@@ -95,6 +96,7 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
           <Button type="button" variant="outline" onClick={() => void checkWorkflow(graph).then(setIssues)}>Validate</Button>
           {canEdit ? <Button type="button" variant="outline" disabled={!dirty || change.pending} onClick={() => save()}>{change.pending ? "Saving…" : "Save draft"}</Button> : null}
           {canPublish ? <Button type="button" disabled={broken || change.pending || (!dirty && !data.draftUpdatedAt)} onClick={() => { change.clear(); setPublishing({ from: "", note: "" }); }}>Publish</Button> : null}
+          {canEdit ? <WorkflowMenu workflow={data.row} canPublish={canPublish} onDeleted={() => router.replace("/governance/studio")} /> : null}
         </div>
       </div>
       {change.error && !publishing ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null}
