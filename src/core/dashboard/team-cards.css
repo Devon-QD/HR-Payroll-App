@@ -216,8 +216,8 @@ a.nx-team-row:focus-visible {
 }
 
 .nx-team-scroll {
-  /* Ends partway through a row, so a longer list visibly carries on. */
-  max-height: 17.125rem;
+  /* Nine and a half rows, so a longer list visibly carries on. */
+  max-height: calc(9.5 * 1.75rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 0.5rem;
