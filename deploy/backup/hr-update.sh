@@ -13,6 +13,7 @@
 #                             (downloaded the first time) and the install's
 #                             stack.env, for an install without Portainer.
 #   5. Waits until the app reports the new version, and records the result.
+#   6. Removes earlier versions' images and old build cache (hr-image-clean.sh).
 # A build that fails leaves the running version in place.
 #
 #   hr-update.sh --ready   exit 0 when one of the two ways is set up.
@@ -109,6 +110,7 @@ if [ "$WAY" = "webhook" ]; then
   if [ -d "$(dirname "$BUILD_LOCK")" ]; then
     exec 9>"$BUILD_LOCK"
     flock -w 900 9 || fail "Another build is running on the server. Nothing was changed. Try again later."
+    export HR_BUILD_LOCK_HELD=1
   fi
   progress "Installing $TARGET. The app restarts when it is ready."
   # The address is a secret: passed on stdin, never on the command line or in a log.
@@ -145,7 +147,12 @@ fi
 DEADLINE=$(( $(date +%s) + UPDATE_WAIT_SECONDS ))
 while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   NOW="$(running_version)"
-  if at_least "$NOW" "$TARGET"; then finish OK "Updated from ${WAS:-an earlier version} to $NOW."; exit 0; fi
+  if at_least "$NOW" "$TARGET"; then
+    finish OK "Updated from ${WAS:-an earlier version} to $NOW."
+    # The result is already recorded: a failed clean-up never fails the update.
+    if [ -x "$HERE/hr-image-clean.sh" ]; then "$HERE/hr-image-clean.sh" || true; fi
+    exit 0
+  fi
   sleep 10
 done
 NOW="$(running_version)"
