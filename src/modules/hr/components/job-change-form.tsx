@@ -98,7 +98,7 @@ export function JobChangeForm({ data, start }: { data: JobChangeFormData; start:
       </CalmCard>
       <CalmCard icon={Route} title="What it would do">
         <div aria-live="polite" aria-busy={Boolean(ready && !shown)}>
-          {!ready ? <p className="text-sm text-muted-foreground">Choose the day, the department{beside ? " and the position" : ""} to see what is affected.</p>
+          {!ready ? <p className="text-sm text-muted-foreground">Choose the day{beside ? ", the department and the position" : " and the department"} to see what is affected.</p>
             : !shown ? <div className="space-y-2"><span className="sr-only">Working out the effect</span><Skeleton className="h-4 w-2/3" /><Skeleton className="h-28 w-full" /></div>
             : shown.ok ? <ImpactList rows={shown.rows} /> : <p role="alert" className="text-sm text-destructive">{shown.message}</p>}
         </div>

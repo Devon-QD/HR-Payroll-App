@@ -95,10 +95,39 @@ test("a document is issued with a number, can be read, and is cancelled, not del
   expect((await page.request.get("/reports/people/lifecycle/export?format=xlsx")).status()).not.toBe(200);
 });
 
-test("a job change shows what it affects before anything is sent", async ({ page }) => {
+test("a job change shows what it affects, is sent for approval, and is cancelled", async ({ page }) => {
   await signIn(page, ADMIN);
+  await page.goto(`/people/employees/${EMPLOYEE_ID}`);
+  const position = await page.getByText(/ · /).first().innerText();
   await page.goto(`/people/employees/${EMPLOYEE_ID}/assignments/new`);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByText("Something went wrong")).toHaveCount(0);
+  const form = page.locator('form:has([name="departmentId"])');
+  const day = new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10);
+  await form.locator('[name="effectiveFrom"]').fill(day);
+  // The first department and position they do not hold already.
+  const impact = page.getByTestId("job-change-impact");
+  const departments = await form.locator('[name="departmentId"] option:not([value=""])').evaluateAll((all) => all.map((one) => (one as HTMLOptionElement).value));
+  for (const department of departments) {
+    await form.locator('[name="departmentId"]').selectOption(department);
+    const titles = await form.locator('[name="positionId"] option:not([value=""])').allInnerTexts();
+    const other = titles.find((title) => !position.includes(title));
+    if (!other) continue;
+    await form.locator('[name="positionId"]').selectOption({ label: other });
+    await expect(page.getByText("Working out the effect")).toHaveCount(0);
+    await expect(impact.or(form.getByRole("alert"))).toBeVisible();
+    if (await impact.isVisible()) break;
+  }
+  await expect(impact).toBeVisible();
+  await expect(impact).not.toContainText("$");
+  await form.locator('[name="reason"]').fill("Staging test");
   await shot(page, "job-change");
+  await form.getByRole("button", { name: "Send for approval" }).click();
+  await page.waitForURL(/\/job-changes\/[^/]+$/);
+  await shot(page, "job-change-sent");
+  await page.getByRole("button", { name: "Cancel the change" }).click();
+  await page.locator('[name="note"]').fill("Staging test over");
+  await page.getByRole("button", { name: "Cancel the change" }).click();
+  await expect(page.getByRole("button", { name: "Cancel the change" })).toHaveCount(0);
+  // Nothing moved: they still hold the same position.
+  await page.goto(`/people/employees/${EMPLOYEE_ID}`);
+  await expect(page.getByText(position, { exact: true }).first()).toBeVisible();
 });

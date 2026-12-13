@@ -106,7 +106,7 @@ export function EmployeeLifecyclePanel({
           variant="ghost"
           render={<Link href="/people/lifecycle" />}
         >
-          Org queue
+          People lifecycle
         </Button>
       </div>
 
