@@ -158,6 +158,11 @@ RESTORE_VOLUME=hr-${INSTANCE}_restore
 BACKUP_ROOT=\$HOME/backups/hr-${INSTANCE}
 PASSPHRASE_FILE=${ROOT}/backup-passphrase
 USB_REQUIRED=false
+# Settings → Updates → Install (deploy/backup/hr-update.sh). If this install is
+# a Portainer stack, put its webhook address in a file (mode 600) and set
+# UPDATE_WEBHOOK_FILE to that file instead of the two lines below.
+UPDATE_REPO=${ROOT}/code
+UPDATE_STACK_ENV=${ROOT}/stack.env
 EOF
 chmod 600 "$ROOT/backup.env"
 

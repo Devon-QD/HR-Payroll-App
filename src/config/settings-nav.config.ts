@@ -461,7 +461,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         label: "Updates",
         description:
-          "Check whether a newer version of the app has been released, and what it brings.",
+          "Check whether a newer version of the app has been released, what it brings, and install it.",
         href: "/settings/updates",
         icon: RefreshCw,
         anyOf: ADMINISTRATION_VIEW,

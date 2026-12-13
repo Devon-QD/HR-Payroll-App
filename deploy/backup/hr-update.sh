@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# hr-update.sh RUN_ID — install the released version asked for in
+# Settings → Updates. Started by hr-backup-poll.sh.
+#
+#   1. Checks that the version asked for is still the newest one on GitHub.
+#   2. Backs up the install (hr-backup.sh) and stops if that fails.
+#   3. Waits for a free build slot and enough memory on this server.
+#   4. Starts the update one of two ways (backup.env):
+#        UPDATE_WEBHOOK_FILE  a file (mode 600) holding the Portainer stack's
+#                             webhook address; Portainer pulls and rebuilds.
+#        UPDATE_REPO + UPDATE_STACK_ENV
+#                             a folder for this script's own copy of the code
+#                             (downloaded the first time) and the install's
+#                             stack.env, for an install without Portainer.
+#   5. Waits until the app reports the new version, and records the result.
+# A build that fails leaves the running version in place.
+#
+#   hr-update.sh --ready   exit 0 when one of the two ways is set up.
+set -Eeuo pipefail
+umask 077
+
+CONFIG="${HR_BACKUP_CONFIG:-$HOME/.config/hr-backup/backup.env}"
+# shellcheck disable=SC1090
+[ -f "$CONFIG" ] && . "$CONFIG"
+DB_CONTAINER="${DB_CONTAINER:-turhc-connect-postgres}"
+APP_CONTAINER="${APP_CONTAINER:-turhc-connect-app}"
+DB_NAME="${DB_NAME:-turhc_connect}"
+DB_USER="${DB_USER:-turhc_connect}"
+BACKUP_ROOT="${BACKUP_ROOT:-$HOME/backups/hr-payroll}"
+UPDATE_WEBHOOK_FILE="${UPDATE_WEBHOOK_FILE:-}"
+UPDATE_REPO="${UPDATE_REPO:-}"
+UPDATE_STACK_ENV="${UPDATE_STACK_ENV:-}"
+UPDATE_REMOTE="${UPDATE_REMOTE:-https://github.com/Devon-QD/HR-Payroll-App.git}"
+UPDATE_BRANCH="${UPDATE_BRANCH:-deploy/ubuntu-portainer}"
+UPDATE_RELEASE_URL="${UPDATE_RELEASE_URL:-https://raw.githubusercontent.com/Devon-QD/HR-Payroll-App/deploy/ubuntu-portainer/release.json}"
+UPDATE_MIN_MEM_MIB="${UPDATE_MIN_MEM_MIB:-4096}"
+UPDATE_WAIT_SECONDS="${UPDATE_WAIT_SECONDS:-1500}"
+GUARD="$HOME/.local/lib/host-guard/safe-build.sh"
+BUILD_LOCK="${HOST_GUARD_LOCK:-$HOME/.local/state/host-guard/build.lock}"
+HERE="$(dirname "$(readlink -f "$0")")"
+# shellcheck source=hr-backup-lib.sh
+. "$HERE/hr-backup-lib.sh"
+
+way() {
+  if [ -n "$UPDATE_WEBHOOK_FILE" ]; then
+    [ -s "$UPDATE_WEBHOOK_FILE" ] && echo webhook
+  elif [ -n "$UPDATE_REPO" ] && [ -n "$UPDATE_STACK_ENV" ]; then
+    [ -s "$UPDATE_STACK_ENV" ] && command -v git >/dev/null && echo compose
+  fi
+  return 0
+}
+WAY="$(way)"
+if [ "${1:-}" = "--ready" ]; then [ -n "$WAY" ]; exit $?; fi
+
+RUN_ID="${1:-}"
+[[ "$RUN_ID" =~ ^[A-Za-z0-9_-]{1,64}$ ]] || { echo "usage: hr-update.sh RUN_ID | --ready" >&2; exit 2; }
+
+log() { echo "[$(date -u +%FT%TZ)] $*"; logger -t hr-update -- "$*" 2>/dev/null || true; }
+progress() { record_run "$RUN_ID" RUNNING started=1 "detail=$1"; log "$1"; }
+FINISHED=""
+finish() { # finish STATUS MESSAGE
+  FINISHED=1
+  # The database may be restarting with the stack: make sure this is written.
+  for _ in $(seq 30); do
+    record_run "$RUN_ID" "$1" finished=1 "detail=$2"
+    [ "$(echo "SELECT status FROM core.backup_runs WHERE id = '$RUN_ID';" | db_sql 2>/dev/null || true)" = "$1" ] && break
+    sleep 5
+  done
+  log "$1: $2"
+}
+fail() { finish FAILED "$1"; exit 1; }
+trap '[ -n "$FINISHED" ] || finish FAILED "The update stopped unexpectedly. See update.log on the server."' EXIT
+
+running_version() {
+  docker exec "$APP_CONTAINER" node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>r.json()).then(h=>{if(h.status==='ok'&&h.db==='up')console.log('v'+h.build.version)}).catch(()=>process.exit(1))" 2>/dev/null || true
+}
+
+TARGET="$(echo "SELECT \"uploadName\" FROM core.backup_runs WHERE id = '$RUN_ID' AND kind = 'UPDATE' AND status = 'REQUESTED';" | db_sql)"
+[[ "$TARGET" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "The request didn't name a version."
+[ -n "$WAY" ] || fail "Updating from the app isn't set up on this server."
+WAS="$(running_version)"
+
+progress "Checking the release on GitHub."
+LATEST="$(curl -fsS --max-time 20 "$UPDATE_RELEASE_URL" 2>/dev/null | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["tag"])' 2>/dev/null || true)"
+[ -n "$LATEST" ] || fail "The server couldn't reach GitHub. Nothing was changed."
+[ "$LATEST" = "$TARGET" ] || fail "GitHub now has $LATEST, not $TARGET. Nothing was changed. Check for updates again."
+if [ "$WAS" = "$TARGET" ]; then finish OK "$TARGET was already installed."; exit 0; fi
+
+progress "Backing up before the update."
+BEFORE="$(date +%s)"
+# Exit 2 = saved and checked on the server, but a USB or network copy didn't work.
+rc=0; env -u BACKUP_RUN_ID "$HERE/hr-backup.sh" >> "$BACKUP_ROOT/backup.log" 2>&1 || rc=$?
+python3 -I - "$BACKUP_ROOT/last-status.json" "$BEFORE" <<'PY' || fail "The backup failed, so the update wasn't started. Nothing was changed."
+import json, os, sys
+path, before = sys.argv[1], int(sys.argv[2])
+ok = os.path.getmtime(path) >= before - 1 and "local backup verified" in json.load(open(path)).get("detail", "")
+sys.exit(0 if ok else 1)
+PY
+[ "$rc" = 0 ] || [ "$rc" = 2 ] || fail "The backup failed, so the update wasn't started. Nothing was changed."
+
+progress "Waiting until the server has room to build."
+at_least() { [ -n "$1" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" = "$2" ]; } # at_least VERSION WANTED
+enough_memory() { [ "$(awk '$1=="MemAvailable:"{print int($2/1024)}' /proc/meminfo)" -ge "$UPDATE_MIN_MEM_MIB" ]; }
+for _ in $(seq 30); do enough_memory && break; sleep 20; done
+enough_memory || fail "The server is short of memory, so the update wasn't started. Nothing was changed. Try again later."
+
+if [ "$WAY" = "webhook" ]; then
+  # Held while Portainer builds, so nothing else on this server builds too.
+  if [ -d "$(dirname "$BUILD_LOCK")" ]; then
+    exec 9>"$BUILD_LOCK"
+    flock -w 900 9 || fail "Another build is running on the server. Nothing was changed. Try again later."
+  fi
+  progress "Installing $TARGET. The app restarts when it is ready."
+  # The address is a secret: passed on stdin, never on the command line or in a log.
+  rc=0; code="$(printf 'url = "%s"\n' "$(tr -d '\r\n' < "$UPDATE_WEBHOOK_FILE")" | curl -sk --max-time 60 -o /dev/null -w '%{http_code}' -X POST -K -)" || rc=$?
+  # 28 = Portainer took the request but is still working on it after a minute.
+  [ "$rc" = 28 ] && code=202
+  case "$code" in 2??) ;; *) fail "Portainer didn't accept the update (answer ${code:-none}). Nothing was changed." ;; esac
+else
+  if [ ! -e "$UPDATE_REPO" ]; then
+    git init -q "$UPDATE_REPO" || fail "The server couldn't make a folder for the new version. Nothing was changed."
+  fi
+  [ -e "$UPDATE_REPO/.git" ] || fail "The server's folder for the code holds something else. Nothing was changed."
+  [ -z "$(git -C "$UPDATE_REPO" status --porcelain --untracked-files=no)" ] || fail "The server's copy of the code has local changes. Nothing was changed."
+  git -C "$UPDATE_REPO" fetch -q --depth 1 "$UPDATE_REMOTE" "refs/heads/$UPDATE_BRANCH" || fail "The server couldn't download the new version. Nothing was changed."
+  git -C "$UPDATE_REPO" show FETCH_HEAD:release.json | grep -q "\"$TARGET\"" || fail "The downloaded code isn't $TARGET. Nothing was changed."
+  git -C "$UPDATE_REPO" checkout -q --detach FETCH_HEAD || fail "The server couldn't switch to the new version. Nothing was changed."
+  INSTANCE="$(sed -n 's/^INSTANCE_NAME=//p' "$UPDATE_STACK_ENV" | head -1)"
+  [[ "$INSTANCE" =~ ^[a-z0-9][a-z0-9-]{1,30}$ ]] || fail "The install's settings don't name it."
+  progress "Building $TARGET. The app keeps running meanwhile."
+  if [ -x "$GUARD" ]; then
+    build=("$GUARD" --wait 900 -- -q -t "hr-app-$INSTANCE:local" .)
+  else
+    build=(docker build -q -t "hr-app-$INSTANCE:local" .)
+  fi
+  (cd "$UPDATE_REPO" && "${build[@]}") || fail "The new version couldn't be built. The app is still on ${WAS:-the previous version}."
+  progress "Installing $TARGET. The app restarts now."
+  OVERRIDE="$(mktemp --suffix=.yml)"
+  printf 'services:\n  app:\n    pull_policy: never\n' > "$OVERRIDE"
+  up=0; docker compose -f "$UPDATE_REPO/docker-compose.install.yml" -f "$OVERRIDE" --env-file "$UPDATE_STACK_ENV" up -d --no-build app edge || up=$?
+  rm -f "$OVERRIDE"
+  [ "$up" = 0 ] || fail "The new version was built but couldn't be started. Check the app's containers on the server."
+fi
+
+DEADLINE=$(( $(date +%s) + UPDATE_WAIT_SECONDS ))
+while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+  NOW="$(running_version)"
+  if at_least "$NOW" "$TARGET"; then finish OK "Updated from ${WAS:-an earlier version} to $NOW."; exit 0; fi
+  sleep 10
+done
+NOW="$(running_version)"
+if [ -n "$NOW" ]; then
+  fail "$TARGET didn't start in time. The app is still on $NOW; the server's build log says why."
+fi
+fail "The app hasn't come back after the update. Its data was backed up first. Check the app's containers on the server."

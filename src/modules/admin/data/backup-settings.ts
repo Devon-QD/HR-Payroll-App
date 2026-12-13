@@ -42,7 +42,7 @@ export type BackupPageData = {
 export async function getBackupPageData(organizationId: string): Promise<BackupPageData> {
   const [{ settings }, runs] = await Promise.all([
     loadBackupSettings(organizationId),
-    prisma.backupRun.findMany({ orderBy: { requestedAt: "desc" }, take: 60 }),
+    prisma.backupRun.findMany({ where: { kind: { not: "UPDATE_HELPER" } }, orderBy: { requestedAt: "desc" }, take: 60 }),
   ]);
   const userIds = [...new Set(runs.map((r) => r.requestedByUserId).filter((v): v is string => Boolean(v)))];
   const users = userIds.length

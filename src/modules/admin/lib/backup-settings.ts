@@ -117,7 +117,9 @@ export function validateBackupForm(input: BackupFormInput): Record<string, strin
 }
 
 export type BackupRunStatus = "REQUESTED" | "RUNNING" | "OK" | "PARTIAL" | "FAILED";
-export type BackupRunKind = "BACKUP" | "TEST" | "RESTORE";
+export type BackupRunKind = "BACKUP" | "TEST" | "RESTORE" | "UPDATE";
+
+export const BACKUP_RUN_LABELS: Record<BackupRunKind, string> = { BACKUP: "Backup", TEST: "Test", RESTORE: "Restore", UPDATE: "App update" };
 
 /** What a copy state from the server script means, in words. */
 export function copyStateLabel(state: string | null): string {

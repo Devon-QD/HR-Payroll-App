@@ -94,15 +94,27 @@ need different statutory tables.
 ## Updates
 
 Every install built from `deploy/ubuntu-portainer` gets the same releases.
-After a release, open each install's stack in Portainer and choose **Pull and
-redeploy**. Database changes apply on start and only ever add to the data.
+Database changes apply on start and only ever add to the data.
+
+**From the app:** Settings → Updates → **Check for updates**, then **Install**.
+The server backs up first, installs the new version and restarts the app. A
+system administrator with a recent two-step check can do this once the install's
+backups are switched on (below): the same five-minute helper does both. An
+install made in Portainer needs its webhook as well:
+1. In Portainer, open the stack, switch on **GitOps updates → Webhook** and copy the address.
+2. Put the address in a file only you can read, e.g. `~/hr-installs/acme/update-webhook` (`chmod 600`).
+3. In `~/hr-installs/acme/backup.env`, replace the two `UPDATE_` lines with
+   `UPDATE_WEBHOOK_FILE=` and that file's full path.
+
+**By hand:** open the install's stack in Portainer and choose **Pull and redeploy**.
 
 ## Backups
 
 `new-install.sh` also writes `backup.env` and `backup-passphrase` into
 `~/hr-installs/<id>/`. The same scripts as TURHC (`deploy/backup/`) then give
 the install nightly encrypted backups and make **Settings → Backups** work
-there: Back up now, Download, and **Restore from a backup**. Turn them on once
+there: Back up now, Download, and **Restore from a backup**. They also make
+**Settings → Updates → Install** work. Turn them on once
 the stack is running (installed copies in `~/.local/lib/hr-backup/`, see
 `deploy/backup/README.md`):
 

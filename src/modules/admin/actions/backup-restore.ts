@@ -77,7 +77,7 @@ export async function requestRestore(_previous: RestoreFormState, formData: Form
     select: { kind: true },
   });
   if (busy) {
-    return { status: "error", message: `A ${busy.kind === "RESTORE" ? "restore" : "backup or test"} is already in progress. Try again when it has finished.` };
+    return { status: "error", message: `A ${busy.kind === "RESTORE" ? "restore" : busy.kind === "UPDATE" ? "update" : "backup or test"} is already in progress. Try again when it has finished.` };
   }
 
   const metadata = await getAuditRequestMetadata(formData);

@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { formatDisplayDate } from "@/src/lib/format";
 import { requestBackupRun, saveBackupSettings, type BackupFormState } from "@/src/modules/admin/actions/backup-settings";
 import type { BackupPageData, BackupRunRow } from "@/src/modules/admin/data/backup-settings";
-import { copyStateLabel, displayShare } from "@/src/modules/admin/lib/backup-settings";
+import { BACKUP_RUN_LABELS, copyStateLabel, displayShare } from "@/src/modules/admin/lib/backup-settings";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 const idle: BackupFormState = { status: "idle", message: "" };
@@ -182,7 +182,7 @@ export function BackupRequestButtons({ pendingRun, canChange }: { pendingRun: Ba
       </form>
       {pendingRun ? (
         <span className="text-sm text-muted-foreground" role="status" data-testid="backup-pending">
-          {pendingRun.kind === "TEST" ? "Test" : pendingRun.kind === "RESTORE" ? "Restore" : "Backup"} {pendingRun.status === "RUNNING" ? "running…" : "waiting for the server (up to 5 minutes)…"}
+          {BACKUP_RUN_LABELS[pendingRun.kind]} {pendingRun.status === "RUNNING" ? "running…" : "waiting for the server (up to 5 minutes)…"}
         </span>
       ) : null}
     </div>
@@ -231,7 +231,7 @@ export function BackupRunsTable({ runs }: { runs: BackupRunRow[] }) {
                   </span>
                 </td>
                 <td className="py-2 pr-3">
-                  {run.kind === "TEST" ? "Test" : run.kind === "RESTORE" ? "Restore" : run.trigger === "REQUESTED" ? "Backup (asked for)" : "Nightly backup"}
+                  {run.kind !== "BACKUP" ? BACKUP_RUN_LABELS[run.kind] : run.trigger === "REQUESTED" ? "Backup (asked for)" : "Nightly backup"}
                   {run.requestedBy ? <span className="block text-xs text-muted-foreground">by {run.requestedBy}</span> : null}
                 </td>
                 <td className="py-2 pr-3">

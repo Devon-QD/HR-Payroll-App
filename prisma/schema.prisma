@@ -1344,7 +1344,9 @@ model DomainSetting {
 /// from Settings → Backups. Rows are only ever added and updated by status.
 model BackupRun {
   id                String    @id @default(cuid())
-  /// BACKUP, TEST (check the USB drive and share) or RESTORE (from an upload).
+  /// BACKUP, TEST (check the USB drive and share), RESTORE (from an upload),
+  /// UPDATE (install a released version) or UPDATE_HELPER (one marker row: the
+  /// server can install updates; "updatedAt" is when it last said so).
   kind              String    @default("BACKUP")
   /// SCHEDULED (nightly) or REQUESTED (from the settings page).
   trigger           String    @default("SCHEDULED")
@@ -1360,7 +1362,8 @@ model BackupRun {
   usbState          String?
   networkState      String?
   detail            String?
-  /// RESTORE only: the uploaded bundle's file name in the restore volume.
+  /// RESTORE: the uploaded bundle's file name in the restore volume.
+  /// UPDATE: the version asked for, e.g. v1.2.3.
   uploadName        String?
   /// RESTORE only: the backup passphrase, encrypted (backup-secret-crypto);
   /// the server clears it as soon as it picks the request up.

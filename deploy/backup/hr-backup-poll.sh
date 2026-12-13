@@ -6,6 +6,9 @@
 #           and deletes a small file on the network folder. No backup made.
 #   BACKUP: runs hr-backup.sh for that request (same as the nightly one).
 #   RESTORE: runs hr-restore.sh for an uploaded backup (Restore from a backup).
+#   UPDATE: runs hr-update.sh (Settings → Updates → Install).
+# When updates are set up here (hr-update.sh --ready) it also refreshes one
+# marker row, so the app knows it can offer the Install button.
 set -uo pipefail
 umask 077
 
@@ -30,6 +33,22 @@ mkdir -p "$BACKUP_ROOT"
 exec 8>"$BACKUP_ROOT/.poll.lock"
 flock -n 8 || exit 0
 
+if "$HERE/hr-update.sh" --ready 2>/dev/null; then
+  # Dated 2000 so it never shows among recent backups; "updatedAt" is what counts.
+  db_sql >/dev/null 2>&1 <<'SQL' || true
+INSERT INTO core.backup_runs (id, kind, trigger, status, "requestedAt", "createdAt", "updatedAt")
+VALUES ('update_helper', 'UPDATE_HELPER', 'SCHEDULED', 'OK', '2000-01-01', now(), now())
+ON CONFLICT (id) DO UPDATE SET "updatedAt" = now();
+SQL
+fi
+
+# Only one poller runs at a time (the lock above), so an update still marked as
+# running here was cut off, e.g. by a server restart. Close it.
+db_sql >/dev/null 2>&1 <<'SQL' || true
+UPDATE core.backup_runs SET status = 'FAILED', "finishedAt" = now(), detail = 'The update was interrupted. Check which version is running, then try again.', "updatedAt" = now()
+WHERE kind = 'UPDATE' AND status = 'RUNNING';
+SQL
+
 # Oldest waiting request (ids are app-generated cuids: letters and digits).
 REQ="$(db_sql <<'SQL' 2>/dev/null || true
 SELECT id || '|' || kind FROM core.backup_runs
@@ -53,11 +72,20 @@ if [ "$KIND" = "RESTORE" ]; then
   exit 0
 fi
 
+if [ "$KIND" = "UPDATE" ]; then
+  log "running requested update $ID"
+  "$HERE/hr-update.sh" "$ID" >> "$BACKUP_ROOT/update.log" 2>&1
+  exit 0
+fi
+
 if [ "$KIND" = "BACKUP" ]; then
   log "running requested backup $ID"
   BACKUP_RUN_ID="$ID" "$HERE/hr-backup.sh" >> "$BACKUP_ROOT/backup.log" 2>&1
   exit 0
 fi
+
+# Anything this copy of the script doesn't know must not run as a test.
+[ "$KIND" = "TEST" ] || { record_run "$ID" FAILED finished=1 "detail=The server's helper doesn't know this request."; log "unknown request kind"; exit 0; }
 
 # --- TEST -------------------------------------------------------------------
 log "running requested test $ID"

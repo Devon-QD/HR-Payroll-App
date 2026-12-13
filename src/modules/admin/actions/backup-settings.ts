@@ -109,7 +109,7 @@ export async function requestBackupRun(_previous: BackupFormState, formData: For
   if (!ctx.ok) return { status: "error", message: ctx.message };
   const kind = text(formData, "kind") === "TEST" ? "TEST" : "BACKUP";
   const waiting = await prisma.backupRun.findFirst({ where: { status: { in: ["REQUESTED", "RUNNING"] } }, select: { id: true } });
-  if (waiting) return { status: "error", message: "A backup or test is already waiting for the server. Give it a few minutes." };
+  if (waiting) return { status: "error", message: "A backup, test or update is already waiting for the server. Give it a few minutes." };
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
     const run = await tx.backupRun.create({
