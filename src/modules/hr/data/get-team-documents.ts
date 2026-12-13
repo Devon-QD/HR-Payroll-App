@@ -28,9 +28,13 @@ function pickSupervisorEmployeeId(holders: SupervisorHolder[]): string | null {
 }
 
 /**
- * Every working employee with their resolved reporting officer (one step up).
- * Uses the same supervisor resolution rules as leave / correspondence access,
- * but resolves the org graph in bulk (no per-employee N+1).
+ * Every working employee with their reporting officer, one step up. Resolves
+ * the org graph in bulk (no per-employee N+1).
+ *
+ * `supervisorEmployeeId` follows the position's reporting line only, and
+ * decides who may open whose record, leave and letters. `managerEmployeeId`
+ * puts the person's own "reports to" first, as leave approval does; it is for
+ * counts, and must not be used to grant access.
  */
 export const getReportingRows = cache(async function getReportingRows() {
   const candidates = await prisma.employee.findMany({
@@ -60,6 +64,7 @@ export const getReportingRows = cache(async function getReportingRows() {
         orderBy: [{ isActing: "desc" }, { startDate: "desc" }],
         take: 1,
         select: {
+          reportsToPositionId: true,
           position: {
             select: {
               id: true,
@@ -79,13 +84,14 @@ export const getReportingRows = cache(async function getReportingRows() {
       candidate,
       positionTitle: position?.title ?? null,
       reportsToPositionId: position?.reportsToPositionId ?? null,
+      ownReportsToPositionId: candidate.assignments[0]?.reportsToPositionId ?? null,
     };
   });
 
   const supervisorPositionIds = [
     ...new Set(
       candidatePositions
-        .map((row) => row.reportsToPositionId)
+        .flatMap((row) => [row.reportsToPositionId, row.ownReportsToPositionId])
         .filter((id): id is string => Boolean(id)),
     ),
   ];
@@ -151,12 +157,13 @@ export const getReportingRows = cache(async function getReportingRows() {
     );
   }
 
-  return candidatePositions.map(({ candidate, positionTitle, reportsToPositionId }) => ({
-    candidate,
-    positionTitle,
-    supervisorEmployeeId: reportsToPositionId
-      ? (supervisorByPositionId.get(reportsToPositionId) ?? null)
-      : null,
+  const holderOf = (positionId: string | null) =>
+    positionId ? (supervisorByPositionId.get(positionId) ?? null) : null;
+  return candidatePositions.map((row) => ({
+    candidate: row.candidate,
+    positionTitle: row.positionTitle,
+    supervisorEmployeeId: holderOf(row.reportsToPositionId),
+    managerEmployeeId: holderOf(row.ownReportsToPositionId ?? row.reportsToPositionId),
   }));
 });
 

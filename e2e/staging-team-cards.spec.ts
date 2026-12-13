@@ -3,21 +3,19 @@ import { expect, test, type Page } from "playwright/test";
 /**
  * The manager cards on STAGING (read-only): Approvals & authority and Team
  * availability show only to someone with people reporting straight to them,
- * and count the people on My team who have started. Everyone else sees neither card.
+ * and count those who have started. Checked for every staff login against the
+ * reporting lines in the database. Everyone else sees neither card.
  */
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
-const PEOPLE = [
-  ...new Set(
-    [
-      process.env.E2E_GM_EMAIL,
-      process.env.E2E_APPROVER_EMAIL,
-      process.env.E2E_EMPLOYEE_EMAIL,
-      process.env.E2E_CASES_HR_EMAIL,
-      process.env.E2E_ADMIN_EMAIL,
-    ].filter((email): email is string => Boolean(email)),
-  ),
-];
+/** Every staff login, with how many started people report straight to them. */
+const PEOPLE = (process.env.E2E_TEAM_EXPECTED ?? "")
+  .split(",")
+  .filter(Boolean)
+  .map((entry) => {
+    const at = entry.lastIndexOf("=");
+    return { email: entry.slice(0, at), reports: Number(entry.slice(at + 1)) };
+  });
 
 test.skip(
   !/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || PEOPLE.length < 2 || !PASSWORD,
@@ -37,18 +35,10 @@ test("the cards follow who reports straight to each person", async ({ browser })
   test.setTimeout(300_000);
   let managers = 0;
   let others = 0;
-  for (const [index, email] of PEOPLE.entries()) {
+  for (const [index, { email, reports }] of PEOPLE.entries()) {
     const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
     await signIn(page, email);
-
-    // My team sends people without reports away.
-    await page.goto("/me/team");
-    await page.waitForLoadState("networkidle");
-    const isManager = new URL(page.url()).pathname === "/me/team";
-    const reports = isManager
-      ? Number(await page.locator('section[aria-labelledby="team-roster-heading"] [data-slot="badge"]').first().innerText())
-      : 0;
 
     // Home, or My profile for someone with only the Employee role.
     await page.goto("/");
@@ -56,7 +46,7 @@ test("the cards follow who reports straight to each person", async ({ browser })
     const approvals = page.getByTestId("dashboard-approvals");
     const team = page.getByTestId("dashboard-team");
     console.log(`person ${index + 1}: ${reports} report(s), cards on ${new URL(page.url()).pathname}`);
-    if (!isManager) {
+    if (reports === 0) {
       others += 1;
       await expect(page.locator("h1").first()).toBeVisible();
       await expect(approvals).toHaveCount(0);
@@ -64,12 +54,17 @@ test("the cards follow who reports straight to each person", async ({ browser })
     } else {
       managers += 1;
       await expect(approvals).toBeVisible();
-      // My team also lists people who have not started yet; the card leaves them out.
-      const total = Number(await team.locator(".nx-team-ring strong").innerText());
-      console.log(`person ${index + 1}: ${total} on the card`);
-      expect(total).toBeLessThanOrEqual(reports);
+      await expect(team.locator(".nx-team-ring strong")).toHaveText(String(reports));
       const parts = await team.locator(".nx-team-legend dd strong").allInnerTexts();
-      expect(parts.map(Number).reduce((sum, n) => sum + n, 0)).toBe(total);
+      expect(parts.map(Number).reduce((sum, n) => sum + n, 0)).toBe(reports);
+      // The link must lead to the team, not back to My profile.
+      const link = team.getByRole("link", { name: "View team" });
+      if ((await link.count()) > 0) {
+        await link.click();
+        await page.waitForURL((url) => url.pathname === "/me/team", { timeout: 30_000 });
+        await page.goBack();
+        await expect(team).toBeVisible();
+      }
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/team-cards-${index + 1}.png`, fullPage: true });
       for (const width of [1100, 820, 390]) {
         await page.setViewportSize({ width, height: 1000 });

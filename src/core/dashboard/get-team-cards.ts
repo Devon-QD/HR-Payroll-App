@@ -34,7 +34,8 @@ const iso = (value: Date) => value.toISOString().slice(0, 10);
 /**
  * The manager cards on Home. Null unless someone reports straight to the
  * viewer (owner decision, 13 Dec 2026: one step up, whatever their role).
- * Same people as My team; names and dates only, never the kind of leave.
+ * Follows the same line as leave approval: a person's own "reports to" first,
+ * else their position's. Names and dates only, never the kind of leave.
  */
 export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCardsData | null> {
   const [user, capabilities] = await Promise.all([getCurrentUser(), getUserCapabilities()]);
@@ -45,7 +46,7 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
   const rows = await getReportingRows();
   const reportsOf = (employeeId: string) =>
     rows
-      .filter((row) => row.supervisorEmployeeId === employeeId && row.candidate.id !== employeeId)
+      .filter((row) => row.managerEmployeeId === employeeId && row.candidate.id !== employeeId)
       .map((row) => row.candidate.id);
   const teamIds = reportsOf(viewerEmployeeId);
   if (teamIds.length === 0) return null;
@@ -106,6 +107,8 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
     markedOnLeave: employee.employmentStatus === "ON_LEAVE",
     started: iso(employee.hireDate) <= today,
   }));
+  const members = people.filter((person) => person.id !== viewerEmployeeId && person.started);
+  if (members.length === 0) return null;
   const userIdOf = new Map(users.flatMap((row) => (row.employeeId ? [[row.employeeId, row.id] as const] : [])));
   // One backup per person: the newest wins, as in the engine.
   const backups = new Map<string, string>();
@@ -139,11 +142,16 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
     availability: teamAvailability({
       today,
       until,
-      members: people.filter((person) => person.id !== viewerEmployeeId && person.started),
+      members,
       leave,
     }),
     links: {
-      team: capabilities.can("people.profile.view_own") ? "/me/team" : null,
+      // My team goes by position only, and turns away anyone it finds no one for.
+      team:
+        capabilities.can("people.profile.view_own") &&
+        rows.some((row) => row.supervisorEmployeeId === viewerEmployeeId && row.candidate.id !== viewerEmployeeId)
+          ? "/me/team"
+          : null,
       calendar: capabilities.canAny(
         "leave.manage",
         "people.manage",
