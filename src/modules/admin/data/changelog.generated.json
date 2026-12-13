@@ -1,5 +1,46 @@
 [
   {
+    "version": "v0.118.1",
+    "title": "New installs start ready for contracts and payroll",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "New installs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A new install now starts with the employment models and the PAYE, NIS, Class Z and health surcharge rates. Before, no contract could be saved until a model was added by hand, and payroll had no rates to work with.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Installs already set up without them"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The missing employment models are added by this update. The rates are added too, unless the install already has a pay run.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
     "version": "v0.118.0",
     "title": "Simpler Team availability, and approval tiles you can open",
     "sections": [
