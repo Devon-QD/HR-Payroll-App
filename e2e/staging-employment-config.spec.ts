@@ -39,7 +39,9 @@ async function saveAndPublish(page: Page, note: string) {
   await expect(status.getByRole("button", { name: "Publish draft" })).toBeEnabled({ timeout: 20_000 });
   await status.getByLabel("Publication note").fill(note);
   await status.getByRole("button", { name: "Publish draft" }).click();
-  await expect(page.getByText(/published/i).first()).toBeVisible({ timeout: 20_000 });
+  // The button goes once the draft is in force. The word "published" is always
+  // on the page, so waiting for it would leave before the save finished.
+  await expect(status.getByRole("button", { name: /Publish/ })).toHaveCount(0, { timeout: 20_000 });
 }
 
 /** A current fixed-term contract page, found from the register. */
