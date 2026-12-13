@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  backdropOverlayOpacity,
   backdropPosition,
-  overlayOnFullBleed,
   DEFAULT_BACKDROP_STYLE,
   detectBackdropType,
+  homeHeaderImage,
   parseLoginBackdropSetting,
 } from "@/src/modules/appearance/lib/login-backdrop";
 
 describe("login backdrop setting", () => {
-  it("defaults to the illustration with a light overlay", () => {
+  it("defaults to no image", () => {
     const parsed = parseLoginBackdropSetting(undefined);
     expect(parsed.image).toBeNull();
     expect(parsed).toMatchObject(DEFAULT_BACKDROP_STYLE);
@@ -45,12 +44,18 @@ describe("login backdrop setting", () => {
     expect(detectBackdropType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
   });
 
-  it("maps focus and overlay to CSS", () => {
+  it("maps the focus point to CSS", () => {
     expect(backdropPosition("left")).toBe("left center");
-    expect(backdropOverlayOpacity("none")).toBe(0);
-    expect(backdropOverlayOpacity("strong")).toBeGreaterThan(backdropOverlayOpacity("light"));
-    expect(overlayOnFullBleed("strong")).toBe("light");
-    expect(overlayOnFullBleed("light")).toBe("light");
-    expect(overlayOnFullBleed("none")).toBe("none");
+    expect(backdropPosition("center")).toBe("center");
+  });
+
+  it("gives the Home header its image, focus point and switch", () => {
+    const image = { mime: "image/jpeg", data: "AAAA" };
+    expect(homeHeaderImage(parseLoginBackdropSetting({ version: 4, image, focus: "right", showOnHome: true }))).toEqual({
+      imageVersion: 4,
+      focus: "right",
+      show: true,
+    });
+    expect(homeHeaderImage(parseLoginBackdropSetting(undefined))).toEqual({ imageVersion: null, focus: "center", show: false });
   });
 });

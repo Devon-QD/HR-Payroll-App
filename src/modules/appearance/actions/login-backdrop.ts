@@ -11,8 +11,6 @@ import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import {
   BACKDROP_FOCUS,
-  BACKDROP_OVERLAYS,
-  BACKDROP_TONES,
   detectBackdropType,
   LOGIN_BACKDROP_MAX_BYTES,
   LOGIN_BACKDROP_SETTING_CODE,
@@ -103,10 +101,10 @@ export async function uploadLoginBackdrop(_previous: LoginBackdropState, formDat
     organizationId: who.organizationId,
     userId: who.actor.userId,
     next: { ...was, image: { mime, data: Buffer.from(bytes).toString("base64") } },
-    description: `${was.image ? "Replaced" : "Uploaded"} the sign-in background (${mime}, ${bytes.length} bytes).`,
+    description: `${was.image ? "Replaced" : "Uploaded"} the Home header image (${mime}, ${bytes.length} bytes).`,
     formData,
   });
-  return { status: "success", message: "Sign-in background saved." };
+  return { status: "success", message: "Image saved." };
 }
 
 export async function removeLoginBackdrop(_previous: LoginBackdropState, formData: FormData): Promise<LoginBackdropState> {
@@ -118,55 +116,45 @@ export async function removeLoginBackdrop(_previous: LoginBackdropState, formDat
     organizationId: who.organizationId,
     userId: who.actor.userId,
     next: { ...was, image: null },
-    description: "Removed the sign-in background image; the illustration shows instead.",
+    description: "Removed the Home header image.",
     formData,
   });
-  return { status: "success", message: "Image removed; the illustration shows instead." };
+  return { status: "success", message: "Image removed." };
 }
 
-export async function saveLoginBackdropStyle(_previous: LoginBackdropState, formData: FormData): Promise<LoginBackdropState> {
+/** Which part of the image stays in view when the Home header crops it. */
+export async function saveHomeImageFocus(_previous: LoginBackdropState, formData: FormData): Promise<LoginBackdropState> {
   const who = await editor();
   if (!who.ok) return { status: "error", message: who.message };
-  const pick = <T extends string>(key: string, allowed: readonly T[]): T | null => {
-    const value = formData.get(key);
-    return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : null;
-  };
-  const overlay = pick("overlay", BACKDROP_OVERLAYS);
-  const tone = pick("tone", BACKDROP_TONES);
-  const focus = pick("focus", BACKDROP_FOCUS);
-  if (!overlay || !tone || !focus) return { status: "error", message: "Choose the overlay, its colour and the focus point." };
+  const focus = BACKDROP_FOCUS.find((option) => option === formData.get("focus"));
+  if (!focus) return { status: "error", message: "Choose which part to keep in view." };
   const was = await current(who.organizationId);
-  if (was.overlay === overlay && was.tone === tone && was.focus === focus) return { status: "success", message: "No change." };
+  if (was.focus === focus) return { status: "success", message: "No change." };
   await save({
     organizationId: who.organizationId,
     userId: who.actor.userId,
-    next: { ...was, overlay, tone, focus },
-    description: `Sign-in background: overlay ${overlay}, ${tone} tone, focus ${focus}.`,
+    next: { ...was, focus },
+    description: `Home header image: keeps the ${focus} in view.`,
     formData,
   });
-  return { status: "success", message: "Sign-in background settings saved." };
+  return { status: "success", message: "Image position saved." };
 }
 
-/** Turn the backdrop on or off in one place: the sign-in pages or the Home header. */
-export async function saveLoginBackdropPlace(_previous: LoginBackdropState, formData: FormData): Promise<LoginBackdropState> {
+/** Turn the image behind the greeting on Home on or off. The image is kept. */
+export async function saveHomeImageShown(_previous: LoginBackdropState, formData: FormData): Promise<LoginBackdropState> {
   const who = await editor();
   if (!who.ok) return { status: "error", message: who.message };
-  const place = formData.get("place");
   const show = formData.get("show");
-  if ((place !== "signIn" && place !== "home") || (show !== "on" && show !== "off")) {
-    return { status: "error", message: "Choose where the background shows." };
-  }
-  const key = place === "signIn" ? "showOnSignIn" : "showOnHome";
+  if (show !== "on" && show !== "off") return { status: "error", message: "Choose on or off." };
   const was = await current(who.organizationId);
   const on = show === "on";
-  if (was[key] === on) return { status: "success", message: "No change." };
-  const where = place === "signIn" ? "Sign-in page background" : "Home header image";
+  if (was.showOnHome === on) return { status: "success", message: "No change." };
   await save({
     organizationId: who.organizationId,
     userId: who.actor.userId,
-    next: { ...was, [key]: on },
-    description: `${where} turned ${show}.`,
+    next: { ...was, showOnHome: on },
+    description: `Home header image turned ${show}.`,
     formData,
   });
-  return { status: "success", message: `${where} turned ${show}.` };
+  return { status: "success", message: `Home header image turned ${show}.` };
 }

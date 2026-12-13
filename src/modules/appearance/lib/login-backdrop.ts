@@ -1,10 +1,10 @@
 /**
- * Sign-in page backdrop (Settings → Appearance). With no image the sign-in
- * page shows the built-in illustration in the organisation's colours; an
- * organisation may upload its own photo instead. Stored in one domain
- * setting: the image as base64 (PNG, JPEG or WebP, recognised by their
- * first bytes, never SVG) plus how to show it. Served at /login-backdrop.
- * Client-safe and pure.
+ * The organisation's own image behind the greeting on Home (Settings →
+ * Branding & sign-in page). It began as the sign-in background, which is why
+ * the setting and its URL (/login-backdrop) carry that name; the sign-in page
+ * no longer shows an image. Stored in one domain setting: the image as base64
+ * (PNG, JPEG or WebP, recognised by their first bytes, never SVG) plus how to
+ * show it. Client-safe and pure.
  */
 
 import { detectLogoType, type OrgLogoMime } from "@/src/modules/appearance/lib/org-logo";
@@ -20,14 +20,15 @@ export const BACKDROP_FOCUS = ["left", "center", "right"] as const;
 export type BackdropFocus = (typeof BACKDROP_FOCUS)[number];
 
 export type LoginBackdropStyle = {
+  /** Overlay and tone were for the sign-in page: kept as saved, no longer used. */
   overlay: BackdropOverlay;
   tone: BackdropTone;
   focus: BackdropFocus;
 };
 
-/** Where the backdrop shows. Each is its own switch in Settings. */
+/** Where the image shows. */
 export type LoginBackdropPlaces = {
-  /** Image or illustration on the sign-in pages; off leaves the plain organisation colour. */
+  /** No longer used: kept so a choice saved earlier is not lost. */
   showOnSignIn: boolean;
   /** The uploaded image behind the greeting on Home; off leaves the plain organisation colour. */
   showOnHome: boolean;
@@ -75,19 +76,9 @@ export function backdropPosition(focus: BackdropFocus): string {
   return focus === "left" ? "left center" : focus === "right" ? "right center" : "center";
 }
 
-/** Overlay opacity so type that sits on the photo stays readable. */
-export function backdropOverlayOpacity(overlay: BackdropOverlay): number {
-  return overlay === "none" ? 0 : overlay === "light" ? 0.35 : 0.6;
-}
+/** What the Home header image settings need (no image bytes). */
+export type HomeHeaderImage = { imageVersion: number | null; focus: BackdropFocus; show: boolean };
 
-/**
- * Full-background layout puts the heading on the card, so a strong wash
- * only flattens the photo. Cap that layout at the light overlay. Split
- * still uses the saved strength, because its greeting sits on the image.
- */
-export function overlayOnFullBleed(overlay: BackdropOverlay): BackdropOverlay {
-  return overlay === "strong" ? "light" : overlay;
+export function homeHeaderImage(setting: LoginBackdropSetting): HomeHeaderImage {
+  return { imageVersion: setting.image ? setting.version : null, focus: setting.focus, show: setting.showOnHome };
 }
-
-/** What the sign-in page and its settings need (no image bytes). */
-export type LoginBackdrop = LoginBackdropStyle & LoginBackdropPlaces & { imageVersion: number | null };
