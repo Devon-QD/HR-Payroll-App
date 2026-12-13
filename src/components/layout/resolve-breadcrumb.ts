@@ -152,6 +152,7 @@ const PATH_LABELS: Record<string, string> = {
   "/governance/people": "People and access",
   "/governance/settings": "Approval policy",
   "/people/leave/types": "Leave types",
+  "/people/employees/import": "Import people",
   "/people/lifecycle": "Hire / exit queue",
   "/people/lifecycle/templates": "Templates",
   "/people/leave/holidays": "Public holidays",

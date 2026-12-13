@@ -1593,6 +1593,7 @@ export type RecordDraftKind = (typeof RecordDraftKind)[keyof typeof RecordDraftK
 
 
 export const RecordDraftStatus = {
+  DRAFT: 'DRAFT',
   SUBMITTED: 'SUBMITTED',
   RETURNED: 'RETURNED',
   APPROVED: 'APPROVED',

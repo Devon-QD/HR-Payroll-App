@@ -134,6 +134,8 @@ export async function openEmployeeOnboardingCase(input: {
   ownerUserId?: string | null;
   /** A template HR chose; otherwise the one that matches. */
   templateId?: string | null;
+  /** Only these tasks, in place of a template (partial onboarding). */
+  tasks?: LifecycleTemplateTaskSpec[];
   client?: Tx;
 }) {
   const client = dbOrDefault(input.client);
@@ -195,12 +197,14 @@ export async function openEmployeeOnboardingCase(input: {
     .filter(Boolean)
     .join("\n");
 
-  const template = await resolveTasksForOnboardingCase({
-    templateId: input.templateId,
-    organizationId: input.organizationId,
-    caseType,
-    client,
-  });
+  const template = input.tasks
+    ? { templateId: null, templateVersion: null, tasks: input.tasks }
+    : await resolveTasksForOnboardingCase({
+        templateId: input.templateId,
+        organizationId: input.organizationId,
+        caseType,
+        client,
+      });
 
   const ownerUserId = input.ownerUserId ?? input.openedByUserId;
   const openedAt = new Date();

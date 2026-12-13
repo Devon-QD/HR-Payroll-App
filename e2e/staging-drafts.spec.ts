@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "playwright/test";
 
+import { fillPersonEntry } from "./person-entry";
+
 /**
  * Draft → review on STAGING: a new person entered by one HR user waits for a
  * second; returning it sends it back with a note, the author reopens it
@@ -29,12 +31,7 @@ async function signIn(page: Page, email: string) {
 test("a new person goes to review instead of being created", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/people/employees/new");
-  const form = page.getByTestId("employee-form");
-  await form.locator('input[name="firstName"]').fill("E2E");
-  await form.locator('input[name="lastName"]').fill(LAST);
-  await form.locator('input[name="personalEmail"]').fill(`${LAST.toLowerCase()}@example.invalid`);
-  await form.locator('input[name="hireDate"]').fill("2027-01-04");
-  await form.getByRole("button", { name: "Submit for review" }).first().click();
+  await (await fillPersonEntry(page, { first: "E2E", last: LAST, email: `${LAST.toLowerCase()}@example.invalid`, start: "2027-01-04" })).finish();
   await page.waitForURL(/\/people\/drafts\?submitted=1/, { timeout: 30_000 });
   await expect(page.getByTestId("draft-submitted").first()).toBeVisible();
   const row = page.getByTestId("draft-row").filter({ hasText: LAST, visible: true }).first();
@@ -44,13 +41,8 @@ test("a new person goes to review instead of being created", async ({ page }) =>
 test("the same person can't be entered a second time", async ({ page }) => {
   await signIn(page, ADMIN);
   await page.goto("/people/employees/new");
-  const form = page.getByTestId("employee-form");
-  await form.locator('input[name="firstName"]').fill("E2E");
-  await form.locator('input[name="lastName"]').fill(LAST);
-  await form.locator('input[name="personalEmail"]').fill(`${LAST.toUpperCase()}@example.invalid`);
-  await form.locator('input[name="hireDate"]').fill("2027-01-04");
-  await form.getByRole("button", { name: "Submit for review" }).first().click();
-  await expect(form.getByRole("alert").first()).toContainText("has already been entered");
+  const { form } = await fillPersonEntry(page, { first: "E2E", last: LAST, email: `${LAST.toUpperCase()}@example.invalid`, start: "2027-01-04" });
+  await expect(form.getByTestId("person-match")).toContainText("has already been entered");
   await page.goto("/people/drafts");
   await expect(page.getByTestId("draft-row").filter({ hasText: LAST, visible: true })).toHaveCount(1);
 });

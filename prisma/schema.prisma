@@ -1717,6 +1717,8 @@ model Employee {
   correspondenceResponses EmployeeCorrespondenceResponse[]
   onboardingCases EmployeeOnboardingCase[]
   offboardingCases EmployeeOffboardingCase[]
+  registration     EmployeeRegistration?
+  previousPeriods  EmployeePreviousPeriod[]
 
   assignedAssets Asset[] @relation("AssetCurrentAssignee")
   assetAssignments AssetAssignment[]
@@ -3207,6 +3209,54 @@ model EmployeeLifecycleTemplateTask {
   @@unique([templateId, taskKey])
   @@index([templateId, sortOrder])
   @@map("employee_lifecycle_template_tasks")
+  @@schema("hr")
+}
+
+/// How someone was added, and what HR says about their onboarding. People added
+/// before this existed have no row: they read as "Not assessed".
+model EmployeeRegistration {
+  id               String    @id @default(cuid())
+  organizationId   String
+  employeeId       String    @unique
+  /// NEW | EXISTING | PARTIAL | BULK | RETURNING. Null when only the standing was recorded.
+  method           String?
+  enteredByUserId  String?
+  approvedByUserId String?
+  /// PREVIOUSLY_ONBOARDED | BYPASSED | RETROSPECTIVE_REQUIRED. Null = not assessed.
+  standing         String?
+  standingNote     String?
+  standingByUserId String?
+  standingAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, standing])
+  @@map("employee_registrations")
+  @@schema("hr")
+}
+
+/// An earlier time someone worked here, written when they come back.
+model EmployeePreviousPeriod {
+  id               String           @id @default(cuid())
+  organizationId   String
+  employeeId       String
+  startDate        DateTime         @db.Date
+  endDate          DateTime         @db.Date
+  /// Their status when they had left, e.g. RETIRED.
+  leftAs           EmploymentStatus
+  employmentType   EmploymentType
+  jobTitle         String?
+  departmentName   String?
+  recordedByUserId String?
+  createdAt        DateTime         @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, startDate])
+  @@index([organizationId])
+  @@map("employee_previous_periods")
   @@schema("hr")
 }
 
@@ -7067,6 +7117,8 @@ enum RecordDraftKind {
 }
 
 enum RecordDraftStatus {
+  /// Still being filled in. Only its author sees it.
+  DRAFT
   SUBMITTED
   RETURNED
   APPROVED
@@ -7092,11 +7144,15 @@ model RecordDraft {
   decidedAt        DateTime?
   returnNote       String?
   resultId         String?
+  /// Entries from one import share a batch, so they can be reviewed together.
+  batchId          String?
+  batchName        String?
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 
   @@index([organizationId, kind, status])
   @@index([createdByUserId, status])
+  @@index([batchId])
   @@map("record_drafts")
   @@schema("core")
 }

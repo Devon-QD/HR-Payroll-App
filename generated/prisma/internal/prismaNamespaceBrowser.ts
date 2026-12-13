@@ -119,6 +119,8 @@ export const ModelName = {
   EmployeeLifecycleTemplate: 'EmployeeLifecycleTemplate',
   EmployeeLifecycleTemplateVersion: 'EmployeeLifecycleTemplateVersion',
   EmployeeLifecycleTemplateTask: 'EmployeeLifecycleTemplateTask',
+  EmployeeRegistration: 'EmployeeRegistration',
+  EmployeePreviousPeriod: 'EmployeePreviousPeriod',
   EmployeeOnboardingCase: 'EmployeeOnboardingCase',
   EmployeeOnboardingTask: 'EmployeeOnboardingTask',
   EmployeeOffboardingCase: 'EmployeeOffboardingCase',
@@ -1704,6 +1706,41 @@ export const EmployeeLifecycleTemplateTaskScalarFieldEnum = {
 } as const
 
 export type EmployeeLifecycleTemplateTaskScalarFieldEnum = (typeof EmployeeLifecycleTemplateTaskScalarFieldEnum)[keyof typeof EmployeeLifecycleTemplateTaskScalarFieldEnum]
+
+
+export const EmployeeRegistrationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  method: 'method',
+  enteredByUserId: 'enteredByUserId',
+  approvedByUserId: 'approvedByUserId',
+  standing: 'standing',
+  standingNote: 'standingNote',
+  standingByUserId: 'standingByUserId',
+  standingAt: 'standingAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeRegistrationScalarFieldEnum = (typeof EmployeeRegistrationScalarFieldEnum)[keyof typeof EmployeeRegistrationScalarFieldEnum]
+
+
+export const EmployeePreviousPeriodScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  leftAs: 'leftAs',
+  employmentType: 'employmentType',
+  jobTitle: 'jobTitle',
+  departmentName: 'departmentName',
+  recordedByUserId: 'recordedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type EmployeePreviousPeriodScalarFieldEnum = (typeof EmployeePreviousPeriodScalarFieldEnum)[keyof typeof EmployeePreviousPeriodScalarFieldEnum]
 
 
 export const EmployeeOnboardingCaseScalarFieldEnum = {
@@ -3664,6 +3701,8 @@ export const RecordDraftScalarFieldEnum = {
   decidedAt: 'decidedAt',
   returnNote: 'returnNote',
   resultId: 'resultId',
+  batchId: 'batchId',
+  batchName: 'batchName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

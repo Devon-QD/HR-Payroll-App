@@ -42,7 +42,7 @@ Fixed on this branch:
 
 Reported by the code survey, not fixed and not reproduced:
 
-1. Rehiring someone with their old email is refused at approval, because the old record still holds it.
+1. Rehiring someone with their old email is refused at approval, because the old record still holds it. Fixed in step 5: they come back on the old record.
 2. A regular pay run leaves out people who are not payroll-ready without naming them when it is created.
 3. `baseSalary` cannot be empty, so an unknown salary is stored as 0. The lifecycle engine words it as unknown.
 4. Last working day and separation date are stored but nothing acts on them.
@@ -59,8 +59,8 @@ Reported by the code survey, not fixed and not reproduced:
 | 2 | Shared contract, nine connections, readiness on the employee record | Done |
 | 3 | Task engine on the existing cases: own tasks, owners by role or department, dependencies, deferral with a reason, waivers, template versions; tasks that settle themselves from readiness | Done |
 | 4 | To do, Home and `/me` show lifecycle work to the employee and each department, with permissions for non-HR officers | Done |
-| 5 | Registration modes, guided entry, rehire, bulk import | Next |
-| 6 | Policy acknowledgement modes, clarification, campaigns | |
+| 5 | Registration modes, guided entry, rehire, bulk import | Done |
+| 6 | Policy acknowledgement modes, clarification, campaigns | Next |
 | 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | |
 | 8 | Unknown salary and retrospective salary through payroll's own approval | |
 | 9 | Transfers, promotions, acting, renewals with an impact check; probation plans | |
@@ -88,6 +88,18 @@ Every step is additive, changes no existing row, starts nobody on onboarding and
 - HR's To do also shows tasks to check, and blocked tasks on the cases they run.
 - Me shows someone who is joining only their own part, from the same readiness facts HR sees.
 - Reminders go to the owners. If none of them can sign in, the HR officer on the case is told, and Home counts the task as having nobody who can do it.
+
+## How people are added (step 5)
+
+- People → Add person asks how first: new, already works here, already works here with things missing, or coming back. It saves as it goes; an unsent entry is seen only by the person writing it. A second HR person still approves every entry.
+- `src/modules/hr/services/register-person.ts` is the one place a person is created or brought back. Single entries and imported ones both end there.
+- Only a new or returning person gets the matching onboarding, and the entry can say not to. People who already work here get none, or only what HR ticks.
+- An invitation is sent only when the entry asks for it, and never for an import. Entries written before this change behave as they did.
+- `EmployeeRegistration` holds how someone was added and HR's word on their onboarding, with who and when. No row means "Not assessed"; the migration writes none. No completion date or task is made up.
+- A returning person keeps their record, number, contracts and files. The earlier time is kept in `EmployeePreviousPeriod` and shown in History. Only what was changed in the entry overwrites the record. Their old login stays closed until Access opens it. An open exit, open onboarding or active contract stops the return.
+- Import takes Excel or CSV, up to 500 people, shows every problem by line before anything is sent, and sends one batch for review. It does not bring in contracts, pay or leave balances.
+- Changing job inside the organisation is step 9; the form only points to the person's record.
+- Going back to an earlier version: the old code does not know the entry status `DRAFT`. Unsent entries must be sent or discarded first. Nothing else needs undoing.
 
 ## Baseline
 

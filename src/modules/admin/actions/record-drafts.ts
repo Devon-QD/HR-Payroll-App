@@ -7,7 +7,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
-import { findOpenPersonDrafts, findPersonOnFile } from "@/src/modules/admin/data/find-person-duplicates";
+import { findLeaverOnFile, findOpenPersonDrafts, findPersonOnFile } from "@/src/modules/admin/data/find-person-duplicates";
 import {
   DRAFT_HOME,
   DRAFT_PERMISSIONS,
@@ -29,7 +29,11 @@ import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-even
 import { getUserCapabilities, requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { notifyWithPreferences } from "@/src/modules/communication/inbox/services/notification-preference-service";
-import { createEmployee } from "@/src/modules/hr/actions/save-employee";
+import { METHOD_LABEL, registrationMethod, registrationProblems } from "@/src/modules/hr/lib/registration";
+import { validateEmployee } from "@/src/modules/hr/services/employee-form-values";
+import { registerPerson } from "@/src/modules/hr/services/register-person";
+import { prepareReturn } from "@/src/modules/hr/services/returning-people";
+import { todayIsoDate } from "@/src/lib/today";
 import { findUsersWithPermission } from "@/src/modules/hr/data/find-users-with-permission";
 
 export type DraftFormState = {
@@ -54,8 +58,8 @@ function redirectTarget(error: unknown): string | null {
 function requiredFieldErrors(kind: DraftKind, payload: DraftPayload): Record<string, string> {
   const errors: Record<string, string> = {};
   if (kind === "EMPLOYEE") {
-    if (!draftValue(payload, "firstName")) errors.firstName = "First name is required.";
-    if (!draftValue(payload, "lastName")) errors.lastName = "Last name is required.";
+    // Checked now, not first when someone else approves it.
+    Object.assign(errors, validateEmployee(payloadToFormData(payload)).fieldErrors, registrationProblems(payload, todayIsoDate()));
   } else if (isBulkReceiveDraft(payload)) {
     if (!draftValue(payload, "category")) errors.category = "Select a category.";
     if (!draftValue(payload, "assetType")) errors.assetType = "Select a type.";
@@ -74,8 +78,9 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
   const organizationId = await getSessionOrganizationId();
   if (!organizationId) return { status: "error", message: "No organisation for this session." };
 
-  const payload = formDataToPayload(formData.entries());
+  let payload = formDataToPayload(formData.entries());
   delete payload.draftKind;
+  if (kind === "EMPLOYEE" && draftValue(payload, "registrationMethod") === "BULK") return { status: "error", message: "Use the import page for a file." };
   const fieldErrors = requiredFieldErrors(kind, payload);
   if (kind === "ASSET" && !isBulkReceiveDraft(payload)) {
     // Configured category values are checked now, not first at approval.
@@ -106,6 +111,13 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
     };
   }
 
+  if (kind === "EMPLOYEE" && registrationMethod(payload) === "RETURNING") {
+    if (!session.actor.can("people.manage")) return { status: "error", message: "Ask HR to enter someone who is coming back." };
+    const prepared = await prepareReturn(organizationId, payload);
+    if (!prepared.ok) return { status: "error", message: prepared.message, fieldErrors: prepared.fieldErrors };
+    payload = prepared.payload;
+  }
+
   const title = draftTitle(kind, payload);
   const draftId = typeof formData.get("draftId") === "string" ? String(formData.get("draftId")) : "";
   const metadata = await getAuditRequestMetadata(formData);
@@ -122,6 +134,14 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
             : "This person is already on file. Ask HR to change their details.",
         );
       }
+      const left = await findLeaverOnFile(organizationId, payload, tx);
+      if (left) {
+        throw new Error(
+          session.actor.can("people.manage")
+            ? `${left.name} (${left.employeeNumber}) worked here before. Go back to the first step and choose "${METHOD_LABEL.RETURNING}", so their old record is used.`
+            : "This person may have worked here before. Ask HR to enter them.",
+        );
+      }
       const [waiting] = await findOpenPersonDrafts(organizationId, payload, draftId || null, tx);
       if (waiting) {
         const mine = waiting.createdByUserId === session.actor.userId;
@@ -135,7 +155,7 @@ export async function submitRecordDraft(_previous: DraftFormState, formData: For
     let saved;
     if (draftId) {
       const updated = await tx.recordDraft.updateMany({
-        where: { id: draftId, organizationId, kind, createdByUserId: session.actor.userId, status: "RETURNED" },
+        where: { id: draftId, organizationId, kind, createdByUserId: session.actor.userId, status: { in: ["RETURNED", "DRAFT"] } },
         data: { payload: payload as Prisma.InputJsonValue, title, status: "SUBMITTED", submittedAt: new Date(), returnNote: null },
       });
       if (updated.count !== 1) throw new Error("This draft can no longer be changed.");
@@ -222,7 +242,178 @@ export async function removeDuplicateDraft(_previous: DraftFormState, formData: 
   return { status: "success", message: "Repeat entry removed." };
 }
 
-/** Approve: creates the record through the usual create path, as the reviewer. */
+type PersonDraft = { id: string; title: string; organizationId: string; payload: unknown; createdByUserId: string };
+
+/** Approve one person: claim the entry, create or bring back the record, close repeats. */
+async function approvePerson(
+  draft: PersonDraft,
+  userId: string,
+  audit: Awaited<ReturnType<typeof getAuditRequestMetadata>>,
+  tellAuthor = true,
+): Promise<{ ok: true; href: string } | { ok: false; message: string }> {
+  const payload = draft.payload as DraftPayload;
+  const onFile = await findPersonOnFile(draft.organizationId, payload);
+  if (onFile) return { ok: false, message: `${onFile.name} (${onFile.employeeNumber}) is already on file. Remove this entry instead.` };
+  const left = await findLeaverOnFile(draft.organizationId, payload);
+  if (left) {
+    return { ok: false, message: `${left.name} (${left.employeeNumber}) worked here before. Return this entry so they can be brought back on their old record.` };
+  }
+  // Claim it so a second approver can't create the record twice.
+  const claimed = await prisma.recordDraft.updateMany({
+    where: { id: draft.id, status: "SUBMITTED" },
+    data: { status: "APPROVED", reviewedByUserId: userId, decidedAt: new Date() },
+  });
+  if (claimed.count !== 1) return { ok: false, message: "This draft has already been decided." };
+  const release = () =>
+    prisma.recordDraft.update({ where: { id: draft.id }, data: { status: "SUBMITTED", reviewedByUserId: null, decidedAt: null } });
+
+  let result: Awaited<ReturnType<typeof registerPerson>>;
+  try {
+    result = await registerPerson({ organizationId: draft.organizationId, userId, enteredByUserId: draft.createdByUserId, audit }, payload);
+  } catch (error) {
+    await release();
+    throw error;
+  }
+  if (!result.ok) {
+    await release();
+    return { ok: false, message: `${result.message} Return the draft with a note so it can be corrected.` };
+  }
+  const { employeeId } = result;
+  const href = result.workforceCategory === "BOARD" ? `/people/employees/${employeeId}/contracts/new` : `/people/employees/${employeeId}`;
+  await prisma.$transaction(async (tx) => {
+    await tx.recordDraft.update({ where: { id: draft.id }, data: { resultId: employeeId } });
+    await recordAuditEvent(tx, {
+      userId,
+      organizationId: draft.organizationId,
+      moduleKey: "hr",
+      action: "APPROVE_DRAFT",
+      entityType: "RecordDraft",
+      entityId: draft.id,
+      description: `Approved new person "${draft.title}" (entered by another user).`,
+      newValues: { resultId: employeeId, notice: result.notice },
+      ...audit,
+    });
+    // Any other entry for this person is finished too.
+    await lockAdvisoryXact(tx, "person-draft", draft.organizationId);
+    for (const repeat of await findOpenPersonDrafts(draft.organizationId, payload, draft.id, tx)) {
+      await closeDuplicateDraft(tx, { ...repeat, organizationId: draft.organizationId }, employeeId, userId, audit);
+    }
+  });
+  if (tellAuthor) {
+    await notifyWithPreferences({
+      type: "profile_changes",
+      userIds: [draft.createdByUserId],
+      title: "Your entry was approved",
+      message: `"${draft.title}" has been approved and created.`,
+      actionUrl: href,
+      relatedType: "RecordDraft",
+      relatedId: draft.id,
+    }).catch((error) => console.error("[drafts] notify failed:", error));
+  }
+  return { ok: true, href };
+}
+
+const BATCH_STEP = 20;
+
+/**
+ * Approves the next few people of an import. The page calls it until nothing
+ * is left, so a long list shows progress and a stopped one can be picked up.
+ */
+export async function approveDraftBatch(batchId: string, skipIds: string[]): Promise<{ ok: boolean; message: string; approved: number; left: number; failed: { id: string; title: string; message: string }[] }> {
+  const stop = (message: string) => ({ ok: false, message, approved: 0, left: 0, failed: [] });
+  const session = await requireActor(DRAFT_PERMISSIONS.EMPLOYEE.approve);
+  if (!session.ok) return stop(session.message);
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId || typeof batchId !== "string" || !Array.isArray(skipIds)) return stop("This import could not be found.");
+  const { userId } = session.actor;
+  const where = { organizationId, batchId, kind: "EMPLOYEE" as const, status: "SUBMITTED" as const, id: { notIn: skipIds.filter((id) => typeof id === "string").slice(0, 1000) } };
+  const drafts = await prisma.recordDraft.findMany({ where, orderBy: { createdAt: "asc" }, take: BATCH_STEP });
+  if (drafts.some((draft) => draft.createdByUserId === userId)) return stop("Someone other than the person who sent the import approves it.");
+  const audit = await getAuditRequestMetadata();
+  const failed: { id: string; title: string; message: string }[] = [];
+  let approved = 0;
+  for (const draft of drafts) {
+    const result = await approvePerson(draft, userId, audit, false).catch((error: unknown) => {
+      console.error("[drafts] import entry failed:", error);
+      return { ok: false as const, message: "It could not be created." };
+    });
+    if (result.ok) approved += 1;
+    else failed.push({ id: draft.id, title: draft.title, message: result.message });
+  }
+  const left = (await prisma.recordDraft.count({ where })) - failed.length;
+  if (left <= 0 && drafts[0]) {
+    await notifyWithPreferences({
+      type: "profile_changes",
+      userIds: [drafts[0].createdByUserId],
+      title: "Your import was reviewed",
+      message: `The people in "${drafts[0].batchName ?? "your file"}" were approved.${failed.length + skipIds.length > 0 ? " Some still need attention." : ""}`,
+      actionUrl: DRAFT_HOME.EMPLOYEE,
+      relatedType: "RecordDraft",
+      relatedId: drafts[0].id,
+    }).catch((error) => console.error("[drafts] notify failed:", error));
+  }
+  revalidatePath("/people");
+  revalidatePath(DRAFT_HOME.EMPLOYEE);
+  return { ok: true, message: "", approved, left: Math.max(0, left), failed };
+}
+
+/** Takes back an import nobody has approved yet. People already created stay. */
+export async function discardDraftBatch(batchId: string): Promise<{ ok: boolean; message: string }> {
+  const capabilities = await getUserCapabilities();
+  if (!capabilities || typeof batchId !== "string") return { ok: false, message: "Sign in again to continue." };
+  const result = await prisma.recordDraft.updateMany({
+    where: { batchId, createdByUserId: capabilities.userId, status: { in: ["SUBMITTED", "RETURNED"] } },
+    data: { status: "DISCARDED", decidedAt: new Date() },
+  });
+  if (result.count === 0) return { ok: false, message: "Nothing in this import can be discarded." };
+  revalidatePath(DRAFT_HOME.EMPLOYEE);
+  return { ok: true, message: `${result.count} ${result.count === 1 ? "entry" : "entries"} discarded.` };
+}
+
+/** Saves an unfinished entry as it is typed. Only its author sees it. */
+export async function saveUnsentPerson(draftId: string | null, fields: [string, string][]): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+  const session = await requireActor(...DRAFT_PERMISSIONS.EMPLOYEE.submit);
+  if (!session.ok) return { ok: false, message: session.message };
+  const organizationId = await getSessionOrganizationId();
+  if (!organizationId || !Array.isArray(fields) || fields.length > 200 || fields.some((f) => !Array.isArray(f) || typeof f[0] !== "string" || typeof f[1] !== "string" || f[1].length > 5000)) {
+    return { ok: false, message: "It could not be saved." };
+  }
+  const payload = formDataToPayload(fields);
+  delete payload.draftKind;
+  const data = { payload: payload as Prisma.InputJsonValue, title: draftTitle("EMPLOYEE", payload) };
+  if (draftId) {
+    const saved = await prisma.recordDraft.updateMany({
+      where: { id: String(draftId), organizationId, kind: "EMPLOYEE", createdByUserId: session.actor.userId, status: { in: ["DRAFT", "RETURNED"] } },
+      data,
+    });
+    return saved.count === 1 ? { ok: true, id: draftId } : { ok: false, message: "This entry was already sent or discarded." };
+  }
+  const created = await prisma.recordDraft.create({ data: { ...data, organizationId, kind: "EMPLOYEE", status: "DRAFT", createdByUserId: session.actor.userId } });
+  return { ok: true, id: created.id };
+}
+
+export type PersonMatch = { kind: "HERE" | "LEFT" | "WAITING"; message: string; href: string | null };
+
+/** Asked while the entry is being filled in, before anyone types the rest twice. */
+export async function findPersonMatch(draftId: string | null, fields: [string, string][]): Promise<PersonMatch | null> {
+  const session = await requireActor(...DRAFT_PERMISSIONS.EMPLOYEE.submit);
+  const organizationId = session.ok ? await getSessionOrganizationId() : null;
+  if (!session.ok || !organizationId || !Array.isArray(fields) || fields.length > 200) return null;
+  const payload = formDataToPayload(fields.filter((f) => Array.isArray(f) && typeof f[0] === "string"));
+  const hr = session.actor.can("people.manage");
+  const onFile = await findPersonOnFile(organizationId, payload);
+  if (onFile) {
+    return { kind: "HERE", message: hr ? `${onFile.name} (${onFile.employeeNumber}) is already on file.` : "This person is already on file. Ask HR to change their details.", href: hr ? `/people/employees/${onFile.id}` : null };
+  }
+  const left = await findLeaverOnFile(organizationId, payload);
+  if (left) {
+    return { kind: "LEFT", message: hr ? `${left.name} (${left.employeeNumber}) worked here before.` : "This person may have worked here before. Ask HR to enter them.", href: hr ? `/people/employees/new?returning=${left.id}` : null };
+  }
+  const [waiting] = await findOpenPersonDrafts(organizationId, payload, draftId, prisma);
+  return waiting ? { kind: "WAITING", message: `${waiting.title} has already been entered and is not decided yet.`, href: DRAFT_HOME.EMPLOYEE } : null;
+}
+
+/** Approve: creates the record, as the reviewer. */
 export async function approveRecordDraft(_previous: DraftFormState, formData: FormData): Promise<DraftFormState> {
   const capabilities = await getUserCapabilities();
   if (!capabilities) return { status: "error", message: "Sign in again to continue." };
@@ -233,13 +424,11 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
   const blocker = draftReviewBlocker(draft, { userId: capabilities.userId, can: (code) => capabilities.can(code) });
   if (blocker) return { status: "error", message: blocker };
   if (draft.kind === "EMPLOYEE") {
-    const onFile = await findPersonOnFile(draft.organizationId, draft.payload as DraftPayload);
-    if (onFile) {
-      return {
-        status: "error",
-        message: `${onFile.name} (${onFile.employeeNumber}) is already on file. Remove this entry instead.`,
-      };
-    }
+    const result = await approvePerson(draft, capabilities.userId, await getAuditRequestMetadata(formData));
+    if (!result.ok) return { status: "error", message: result.message };
+    revalidatePath("/people");
+    revalidatePath(DRAFT_HOME.EMPLOYEE);
+    redirect(result.href);
   }
 
   // Claim it so a second approver can't create the record twice.
@@ -255,12 +444,7 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
       data: { status: "SUBMITTED", reviewedByUserId: null, decidedAt: null },
     });
 
-  const create =
-    draft.kind === "EMPLOYEE"
-      ? createEmployee
-      : isBulkReceiveDraft(draft.payload as DraftPayload)
-        ? bulkReceiveAssets
-        : createAsset;
+  const create = isBulkReceiveDraft(draft.payload as DraftPayload) ? bulkReceiveAssets : createAsset;
   try {
     const result = await create(idle, payloadToFormData(draft.payload as DraftPayload));
     // A returned state is a validation or conflict error: the draft stays waiting.
@@ -276,32 +460,24 @@ export async function approveRecordDraft(_previous: DraftFormState, formData: Fo
       unstable_rethrow(error);
       return { status: "error", message: "The record could not be created." };
     }
-    const resultId =
-      (draft.kind === "EMPLOYEE" ? /\/people\/employees\/([^/?#]+)/ : /\/assets\/([^/?#]+)/).exec(target)?.[1] ?? null;
+    const resultId = /\/assets\/([^/?#]+)/.exec(target)?.[1] ?? null;
     const metadata = await getAuditRequestMetadata(formData);
     await prisma.$transaction(async (tx) => {
       await tx.recordDraft.update({ where: { id: draft.id }, data: { resultId } });
       await recordAuditEvent(tx, {
         userId: capabilities.userId,
         organizationId: draft.organizationId,
-        moduleKey: draft.kind === "EMPLOYEE" ? "hr" : "assets",
+        moduleKey: "assets",
         action: "APPROVE_DRAFT",
         entityType: "RecordDraft",
         entityId: draft.id,
-        description: `Approved ${draft.kind === "EMPLOYEE" ? "new person" : "new asset"} "${draft.title}" (entered by another user).`,
+        description: `Approved new asset "${draft.title}" (entered by another user).`,
         newValues: { resultId },
         ...metadata,
       });
-      if (draft.kind !== "EMPLOYEE" || !resultId) return;
-      // Any other entry for this person is finished too.
-      await lockAdvisoryXact(tx, "person-draft", draft.organizationId);
-      const repeats = await findOpenPersonDrafts(draft.organizationId, draft.payload as DraftPayload, draft.id, tx);
-      for (const repeat of repeats) {
-        await closeDuplicateDraft(tx, { ...repeat, organizationId: draft.organizationId }, resultId, capabilities.userId, metadata);
-      }
     });
     await notifyWithPreferences({
-      type: draft.kind === "EMPLOYEE" ? "profile_changes" : "reminders",
+      type: "reminders",
       userIds: [draft.createdByUserId],
       title: "Your entry was approved",
       message: `"${draft.title}" has been approved and created.`,
@@ -369,6 +545,12 @@ export async function discardRecordDraft(_previous: DraftFormState, formData: Fo
   const id = String(formData.get("draftId") ?? "");
   const draft = await prisma.recordDraft.findFirst({ where: { id, createdByUserId: capabilities.userId } });
   if (!draft) return { status: "error", message: "Only the person who entered a draft can discard it." };
+  if (draft.status === "DRAFT") {
+    // Never sent, so nobody else has seen it and there is nothing to keep.
+    await prisma.recordDraft.deleteMany({ where: { id, createdByUserId: capabilities.userId, status: "DRAFT" } });
+    revalidatePath(DRAFT_HOME[draft.kind]);
+    return { status: "success", message: "Entry discarded." };
+  }
   const result = await prisma.recordDraft.updateMany({
     where: { id, createdByUserId: capabilities.userId, status: { in: ["SUBMITTED", "RETURNED"] } },
     data: { status: "DISCARDED", decidedAt: new Date() },

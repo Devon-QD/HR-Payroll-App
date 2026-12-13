@@ -410,6 +410,17 @@ export type EmployeeLifecycleTemplateVersion = Prisma.EmployeeLifecycleTemplateV
  */
 export type EmployeeLifecycleTemplateTask = Prisma.EmployeeLifecycleTemplateTaskModel
 /**
+ * Model EmployeeRegistration
+ * How someone was added, and what HR says about their onboarding. People added
+ * before this existed have no row: they read as "Not assessed".
+ */
+export type EmployeeRegistration = Prisma.EmployeeRegistrationModel
+/**
+ * Model EmployeePreviousPeriod
+ * An earlier time someone worked here, written when they come back.
+ */
+export type EmployeePreviousPeriod = Prisma.EmployeePreviousPeriodModel
+/**
  * Model EmployeeOnboardingCase
  * 
  */

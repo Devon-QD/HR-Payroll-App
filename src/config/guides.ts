@@ -92,8 +92,10 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         id: "new-people",
         title: "Adding a new person needs a second HR person",
         steps: [
-          "New person sends the entry for review instead of creating it.",
+          "Add person asks first how you are adding them: new, already works here, or coming back. Many people who already work here can come from a file.",
+          "It saves as you type and is then sent for review instead of creating the record.",
           "Someone else in HR approves it under People → New people to review, which creates the record, or returns it with a note.",
+          "Approving a new or returning person starts their onboarding, unless the entry says not to. Nothing is sent to people who already work here.",
           "A returned entry reopens with what you typed (Fix and resubmit); you can't approve your own.",
         ],
         link: { label: "New people to review", href: "/people/drafts" },

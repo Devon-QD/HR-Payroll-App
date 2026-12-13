@@ -28,15 +28,16 @@ export function draftIdentity(payload: DraftPayload): PersonIdentity {
 
 const day = (value: Date | null) => value?.toISOString().slice(0, 10) ?? null;
 
-/** People currently on file. Leavers are left out, so they can be re-hired. */
-export async function getPeopleOnFile(organizationId: string, client: Client = prisma): Promise<PersonOnFile[]> {
+const LEFT = ["TERMINATED", "RETIRED", "INACTIVE"] as const;
+
+/** People who work here now, or with `left` the ones who used to. */
+export async function getPeopleOnFile(organizationId: string, client: Client = prisma, left = false): Promise<PersonOnFile[]> {
   // board-allowed: duplicate check covers Board payees entered as new people
   const people = await client.employee.findMany({
     where: {
       organizationId,
       deletedAt: null,
-      isArchived: false,
-      employmentStatus: { notIn: ["TERMINATED", "RETIRED", "INACTIVE"] },
+      ...(left ? { employmentStatus: { in: [...LEFT] } } : { isArchived: false, employmentStatus: { notIn: [...LEFT] } }),
     },
     select: {
       id: true,
@@ -71,6 +72,17 @@ export async function findPersonOnFile(
   return (await getPeopleOnFile(organizationId, client)).find((person) => isSamePerson(identity, person.identity)) ?? null;
 }
 
+/** Someone who worked here before: they come back on their old record, not a second one. */
+export async function findLeaverOnFile(
+  organizationId: string,
+  payload: DraftPayload,
+  client: Client = prisma,
+): Promise<PersonOnFile | null> {
+  if (draftValue(payload, "registrationMethod") === "RETURNING") return null;
+  const identity = draftIdentity(payload);
+  return (await getPeopleOnFile(organizationId, client, true)).find((person) => isSamePerson(identity, person.identity)) ?? null;
+}
+
 /** Other entries for the same person that are still waiting or returned. */
 export async function findOpenPersonDrafts(
   organizationId: string,
@@ -88,5 +100,9 @@ export async function findOpenPersonDrafts(
     select: { id: true, title: true, status: true, createdByUserId: true, payload: true },
   });
   const identity = draftIdentity(payload);
-  return drafts.filter((draft) => isSamePerson(identity, draftIdentity(draft.payload as DraftPayload)));
+  const returning = draftValue(payload, "returningEmployeeId");
+  return drafts.filter((draft) => {
+    const other = draft.payload as DraftPayload;
+    return (returning !== "" && returning === draftValue(other, "returningEmployeeId")) || isSamePerson(identity, draftIdentity(other));
+  });
 }

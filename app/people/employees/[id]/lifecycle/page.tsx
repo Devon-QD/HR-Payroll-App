@@ -6,6 +6,8 @@ import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { countEmployeeOpenCustody } from "@/src/modules/assets/lib/employee-open-custody";
 import { getEmployeeReadiness } from "@/src/core/lifecycle/get-employee-readiness";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { OnboardingStandingCard } from "@/src/modules/hr/components/onboarding-standing-card";
+import { getOnboardingStanding } from "@/src/modules/hr/data/get-onboarding-standing";
 import { EmployeeReadinessCard } from "@/src/modules/hr/components/employee-readiness-card";
 import { EmployeeLifecyclePanel } from "@/src/modules/hr/components/employee-lifecycle-panel";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
@@ -36,7 +38,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
   await redirectBoardMemberRecord(id);
   const organizationId = await requireSessionOrganizationId();
 
-  const [employee, chrome, owners, templates, contracts, assetsEnabled, readiness] =
+  const [employee, chrome, owners, templates, contracts, assetsEnabled, readiness, standing] =
     await Promise.all([
       getEmployeeProfile(id),
       getEmployeeEntityChrome(id),
@@ -53,6 +55,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
       }),
       isFeatureEnabled("assets"),
       getEmployeeReadiness(organizationId, id),
+      getOnboardingStanding(organizationId, id),
     ]);
 
   if (!employee || !chrome) {
@@ -97,6 +100,14 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
     >
       {readiness ? (
         <EmployeeReadinessCard facts={readiness.facts} leaving={readiness.leaving} />
+      ) : null}
+      {standing ? (
+        <OnboardingStandingCard
+          employeeId={id}
+          view={standing}
+          missing={(readiness?.facts ?? []).filter((fact) => fact.state === "OUTSTANDING").map((fact) => fact.key)}
+          leaving={readiness?.leaving ?? false}
+        />
       ) : null}
       <EmployeeLifecyclePanel
         employeeId={id}

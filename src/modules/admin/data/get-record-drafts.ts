@@ -9,6 +9,7 @@ import {
   draftValue,
   isBulkReceiveDraft,
 } from "@/src/modules/admin/lib/record-drafts";
+import { chosenRequirements, METHOD_LABEL, parseStanding, registrationMethod, STANDING_LABEL } from "@/src/modules/hr/lib/registration";
 import { isSamePerson } from "@/src/modules/hr/lib/person-duplicates";
 
 export type DraftDetail = { label: string; value: string };
@@ -16,7 +17,7 @@ export type DraftDetail = { label: string; value: string };
 export type DraftRow = {
   id: string;
   kind: DraftKind;
-  status: "SUBMITTED" | "RETURNED" | "APPROVED" | "DISCARDED";
+  status: "DRAFT" | "SUBMITTED" | "RETURNED" | "APPROVED" | "DISCARDED";
   title: string;
   createdByUserId: string;
   createdByName: string;
@@ -27,6 +28,8 @@ export type DraftRow = {
   resultHref: string | null;
   /** New people: this person already has a record, so there is nothing to approve. */
   onFile: { employeeNumber: string; href: string } | null;
+  /** The import it came in with. */
+  batch: { id: string; name: string } | null;
   /** Where the author fixes a returned draft (single or bulk form). */
   editHref: string;
   details: DraftDetail[];
@@ -35,7 +38,10 @@ export type DraftRow = {
 const EMPLOYEE_FIELDS: Array<[string, string]> = [
   ["workforceCategory", "Category"],
   ["employmentType", "Employment type"],
+  ["existingNumber", "Employee number"],
   ["hireDate", "Start date"],
+  ["jobStartDate", "In this job since"],
+  ["lastDay", "Earlier last day"],
   ["personalEmail", "Personal email (sign-in)"],
   ["workEmail", "Work email"],
   ["phone", "Phone"],
@@ -73,6 +79,8 @@ async function lookups(kind: DraftKind, payloads: DraftPayload[]) {
 
 /** Waiting drafts, the viewer's returned ones, and the last 20 decided. */
 export async function getRecordDrafts(organizationId: string, kind: DraftKind, viewerUserId: string): Promise<{
+  /** The viewer's own, not sent yet. */
+  unsent: DraftRow[];
   waiting: DraftRow[];
   returned: DraftRow[];
   decided: DraftRow[];
@@ -82,7 +90,7 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
       where: {
         organizationId,
         kind,
-        OR: [{ status: "SUBMITTED" }, { status: "RETURNED", createdByUserId: viewerUserId }],
+        OR: [{ status: "SUBMITTED" }, { status: { in: ["RETURNED", "DRAFT"] }, createdByUserId: viewerUserId }],
       },
       orderBy: { submittedAt: "asc" },
     }),
@@ -107,6 +115,13 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
     const payload = row.payload as DraftPayload;
     const details: DraftDetail[] = [];
     if (kind === "EMPLOYEE") {
+      const method = registrationMethod(payload);
+      if (method) details.push({ label: "How", value: METHOD_LABEL[method] });
+      const standing = parseStanding(draftValue(payload, "standing"));
+      if (standing) details.push({ label: "Onboarding", value: STANDING_LABEL[standing] });
+      const missing = chosenRequirements(payload).length;
+      if (missing > 0) details.push({ label: "Onboarding", value: `For ${missing} missing ${missing === 1 ? "item" : "items"}` });
+      if ((method === "NEW" || method === "RETURNING") && draftValue(payload, "onboardingTemplateId") === "NONE") details.push({ label: "Onboarding", value: "Not started yet" });
       const department = names.get(draftValue(payload, "departmentId"));
       const position = names.get(draftValue(payload, "positionId"));
       if (position || department) details.push({ label: "Job", value: [position, department].filter(Boolean).join(" · ") });
@@ -135,6 +150,7 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
       submittedAt: row.submittedAt.toISOString(),
       decidedAt: row.decidedAt?.toISOString() ?? null,
       returnNote: row.returnNote,
+      batch: row.batchId ? { id: row.batchId, name: row.batchName ?? "Import" } : null,
       editHref:
         kind === "EMPLOYEE"
           ? `/people/employees/new?draft=${row.id}`
@@ -148,6 +164,7 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
   };
 
   return {
+    unsent: open.filter((row) => row.status === "DRAFT").map(toRow),
     waiting: open.filter((row) => row.status === "SUBMITTED").map(toRow),
     returned: open.filter((row) => row.status === "RETURNED").map(toRow),
     decided: decided.map(toRow),
@@ -157,7 +174,7 @@ export async function getRecordDrafts(organizationId: string, kind: DraftKind, v
 /** A returned draft its author is editing (for the prefilled form). */
 export async function getReturnedDraftForEdit(organizationId: string, kind: DraftKind, id: string, userId: string) {
   const draft = await prisma.recordDraft.findFirst({
-    where: { id, organizationId, kind, status: "RETURNED", createdByUserId: userId },
+    where: { id, organizationId, kind, status: { in: ["RETURNED", "DRAFT"] }, createdByUserId: userId },
     select: { id: true, payload: true, returnNote: true },
   });
   return draft ? { id: draft.id, payload: draft.payload as DraftPayload, returnNote: draft.returnNote } : null;
