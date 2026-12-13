@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useConfirm } from "@/src/components/app/overlays/confirm-dialog";
 import { Modal } from "@/src/components/app/overlays/modal";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
@@ -30,6 +31,7 @@ const TABS: [Tab, string][] = [["designer", "Designer"], ["rules", "Rules"], ["c
 export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData; canEdit: boolean; canPublish: boolean }) {
   const router = useRouter();
   const change = useChange();
+  const [confirm, confirmDialog] = useConfirm();
   const [tab, setTab] = useState<Tab>("designer");
   const [mode, setMode] = useState<Mode>("custom");
   const [past, setPast] = useState<WorkflowGraph[]>([]);
@@ -83,8 +85,8 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
     <div className="space-y-4" data-testid="workflow-studio">
       <div role="tablist" aria-label="Workflow Studio" className="flex flex-wrap gap-1 border-b border-border">{TABS.map(([id, text]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 aria-selected:border-primary aria-selected:font-medium aria-selected:text-primary">{text}</button>)}</div>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-card border border-border bg-card p-3">
-        <div className="min-w-48"><label htmlFor="studio-wf" className="text-xs text-muted-foreground">Workflow</label><select id="studio-wf" className="mt-1 w-full" value={data.template.id} onChange={(e) => { if (!dirty || window.confirm("Leave without saving this draft?")) router.push(`/governance/studio/${e.target.value}`); }}>{data.templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-3">
+        <div className="min-w-48"><label htmlFor="studio-wf" className="text-xs text-muted-foreground">Workflow</label><select id="studio-wf" className="mt-1 w-full" value={data.template.id} onChange={async (e) => { const to = `/governance/studio/${e.target.value}`; if (!dirty || (await confirm({ title: "Leave without saving?", description: "The changes to this draft will be lost.", confirmLabel: "Leave", tone: "destructive" }))) router.push(to); }}>{data.templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
         <div className="min-w-56"><label htmlFor="studio-who" className="text-xs text-muted-foreground">Employee</label><select id="studio-who" className="mt-1 w-full" value={employeeId} onChange={(e) => setEmployeeId(e.target.value)}>{data.employees.map((e) => <option key={e.id} value={e.id}>{[e.name, e.position].filter(Boolean).join(" · ")}</option>)}</select></div>
         <div className="min-w-40"><label htmlFor="studio-type" className="text-xs text-muted-foreground">Request</label><select id="studio-type" className="mt-1 w-full" value={requestType} onChange={(e) => setRequestType(e.target.value)}>{data.options.contexts.filter((c) => c.code.includes(".") || ["overtime", "appraisal", "assets", "procurement", "finance"].includes(c.code)).map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></div>
         <Badge variant={dirty || data.status === "Draft" ? "warning" : data.status === "Scheduled" ? "info" : "success"}>{dirty ? "Not saved" : data.status}</Badge>
@@ -96,15 +98,15 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
         </div>
       </div>
       {change.error && !publishing ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null}
-      {issues ? <div role="status" className={cn("rounded-card border p-3 text-sm", issues.length ? "border-warning/40 bg-warning/10" : "border-success/40 bg-success-bg")}>{issues.length ? <ul className="space-y-1">{issues.map((i, n) => <li key={n}>{i.level === "error" ? "Fix: " : "Note: "}{i.message}</li>)}</ul> : "Ready to publish. Every stage has an officer and leads to the end."}</div> : null}
+      {issues ? <div role="status" className={cn("rounded-xl border p-3 text-sm", issues.length ? "border-warning/40 bg-warning/10" : "border-success/40 bg-success-bg")}>{issues.length ? <ul className="space-y-1">{issues.map((i, n) => <li key={n}>{i.level === "error" ? "Fix: " : "Note: "}{i.message}</li>)}</ul> : "Ready to publish. Every stage has an officer and leads to the end."}</div> : null}
 
       {tab === "designer" ? (
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_23rem]">
           <div className="space-y-3">
-            <div role="group" aria-label="Editing level" className="flex w-fit rounded-control border border-border bg-card p-0.5 text-sm">{(["quick", "custom", "advanced"] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className="rounded-control px-3 py-1 capitalize outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-pressed:bg-tint aria-pressed:font-medium aria-pressed:text-primary">{m}</button>)}</div>
+            <div role="group" aria-label="Editing level" className="flex w-fit rounded-md border border-border bg-card p-0.5 text-sm">{(["quick", "custom", "advanced"] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className="rounded-md px-3 py-1 capitalize outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-pressed:bg-tint aria-pressed:font-medium aria-pressed:text-primary">{m}</button>)}</div>
             {mode === "quick" ? <QuickList graph={graph} ordered={ordered.map((s) => s.key)} data={data} disabled={!canEdit} onChange={edit} onSelect={setSelected} /> : <Canvas graph={graph} data={data} route={live?.route ?? null} stale={live?.key !== key} selected={selected} disabled={!canEdit} advanced={mode === "advanced"} issues={quickIssues} onSelect={setSelected} onChange={edit} />}
           </div>
-          <aside className="self-start rounded-card border border-border bg-card p-4">
+          <aside className="self-start rounded-xl border border-border bg-card p-4">
             {stage ? (
               <StagePanel
                 graph={graph} stage={stage} index={index} total={ordered.length} data={data} mode={mode} disabled={!canEdit}
@@ -130,13 +132,14 @@ export function WorkflowStudio({ data, canEdit, canPublish }: { data: StudioData
       {tab === "coverage" ? <CoverageTab data={data} route={live?.route ?? null} employee={employee?.name ?? ""} /> : null}
       {tab === "simulation" ? <Simulator data={data} graph={graph} employeeId={employeeId} requestType={requestType} broken={broken} /> : null}
       {tab === "history" ? (
-        <ul className="divide-y divide-border rounded-card border border-border bg-card text-sm">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-card text-sm">
           {data.versions.map((v) => <li key={v.id} className="flex flex-wrap items-start gap-3 px-4 py-3"><div className="min-w-0 flex-1"><p className="flex flex-wrap items-center gap-2 font-medium">Version {v.version}<Badge variant={v.status === "ACTIVE" ? "success" : v.status === "DRAFT" ? "warning" : v.status === "SCHEDULED" ? "info" : "secondary"}>{({ ACTIVE: "Live", DRAFT: "Draft", SCHEDULED: "Scheduled", SUPERSEDED: "Replaced", DISCARDED: "Discarded" } as Record<string, string>)[v.status] ?? v.status}</Badge></p><p className="text-muted-foreground">{v.stages.join(" → ") || "No stages"}</p><p className="text-xs text-muted-foreground">Started by {v.by ?? "the system"}, {formatDisplayDateTime(v.at)}{v.publishedAt ? ` · Published by ${v.publishedBy ?? "the system"}, ${formatDisplayDateTime(v.publishedAt)}` : ""}{v.status === "SCHEDULED" && v.from ? ` · From ${formatDisplayDate(v.from)}` : ""}</p>{v.note ? <p>{v.note}</p> : null}</div>{canPublish && (v.status === "DRAFT" || v.status === "SCHEDULED") ? <Button type="button" size="sm" variant="outline" disabled={change.pending} onClick={() => change.run(() => discardWorkflowVersion(v.id), () => { window.location.reload(); })}>{v.status === "SCHEDULED" ? "Cancel" : "Discard"}</Button> : null}</li>)}
         </ul>
       ) : null}
 
+      {confirmDialog}
       <Modal open={publishing != null} onOpenChange={(o) => { if (!o) setPublishing(null); }} title="Publish this workflow" description="New requests use it. Requests already open keep the version they started with." footer={<><Button type="button" variant="outline" onClick={() => setPublishing(null)}>Cancel</Button><Button type="button" disabled={change.pending} onClick={publish}>{change.pending ? "Publishing…" : publishing?.from ? "Schedule" : "Publish now"}</Button></>}>
-        {publishing ? <div className="space-y-4 text-sm">{change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}{quickIssues.map((i, n) => <p key={n} className="text-warning-ink">{i.message}</p>)}<div><label htmlFor="pub-note" className="font-medium">What changed</label><Input id="pub-note" className="mt-1.5" value={publishing.note} onChange={(e) => setPublishing({ ...publishing, note: e.target.value })} /></div><div><label htmlFor="pub-from" className="font-medium">Start on (leave blank for now)</label><Input id="pub-from" type="date" className="mt-1.5" min={todayIsoDate()} value={publishing.from} onChange={(e) => setPublishing({ ...publishing, from: e.target.value })} /></div></div> : null}
+        {publishing ? <div className="space-y-4 text-sm">{change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}{quickIssues.map((i, n) => <p key={n} className="text-warning-ink">{i.message}</p>)}<div><label htmlFor="pub-note" className="block font-medium">What changed</label><Input id="pub-note" className="mt-1.5" value={publishing.note} onChange={(e) => setPublishing({ ...publishing, note: e.target.value })} /></div><div><label htmlFor="pub-from" className="block font-medium">Start on (leave blank for now)</label><Input id="pub-from" type="date" className="mt-1.5" min={todayIsoDate()} value={publishing.from} onChange={(e) => setPublishing({ ...publishing, from: e.target.value })} /></div></div> : null}
       </Modal>
     </div>
   );
@@ -147,14 +150,14 @@ function QuickList({ graph, ordered, data, disabled, onChange, onSelect }: { gra
   return (
     <fieldset disabled={disabled} className="space-y-3 text-sm">
       {ordered.map((k, i) => { const s = graph.stages.find((x) => x.key === k)!; return (
-        <div key={k} className="grid gap-3 rounded-card border border-border bg-card p-4 sm:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)_auto]" onFocus={() => onSelect(k)}>
+        <div key={k} className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[2rem_minmax(0,1fr)_minmax(0,1fr)_auto]" onFocus={() => onSelect(k)}>
           <span className="text-lg font-semibold tabular-nums text-muted-foreground">{i + 1}</span>
           <div><label htmlFor={`q-${k}`} className="font-medium">Action</label><select id={`q-${k}`} className="mt-1.5 w-full" value={s.action} onChange={(e) => onChange(updateStage(graph, k, { action: e.target.value as StageAction }))}>{STAGE_ACTIONS.map((a) => <option key={a} value={a}>{ACTION_LABEL[a]}</option>)}</select></div>
           <SelectorFields selector={s.selector} options={data.options} employees={data.employees} mode="quick" idPrefix={`q-${k}`} onChange={(selector) => onChange(updateStage(graph, k, { selector }))} />
           <Button type="button" size="sm" variant="ghost" className="self-start" onClick={() => onChange(removeStage(graph, k))}>Remove</Button>
         </div>
       ); })}
-      <div className="flex items-center gap-2 rounded-card border border-success/40 bg-success-bg p-4 text-success"><Lock className="size-4" aria-hidden />The employee is always told at the end</div>
+      <div className="flex items-center gap-2 rounded-xl border border-success/40 bg-success-bg p-4 text-success"><Lock className="size-4" aria-hidden />The employee is always told at the end</div>
       {last ? <Button type="button" variant="outline" onClick={() => { const s = newStage(graph); onChange(insertOn(graph, last, s)); onSelect(s.key); }}><Plus />Add stage</Button> : null}
     </fieldset>
   );
@@ -174,7 +177,7 @@ function Canvas({ graph, data, route, stale, selected, disabled, advanced, issue
   useEffect(() => { if (firstFit.current) return; firstFit.current = true; const el = frame.current; if (el && el.clientWidth < width) el.scrollLeft = (width - el.clientWidth) / 2; }, [width]);
   const humans = graph.stages.filter((s) => s.action !== "NOTIFY").length;
   return (
-    <div className="relative overflow-hidden rounded-card border border-border bg-card">
+    <div className="relative overflow-hidden rounded-xl border border-border bg-card">
       <div ref={frame} className="h-[calc(100dvh-21rem)] min-h-[32rem] overflow-auto" style={{ backgroundImage: "radial-gradient(var(--border) 1px, transparent 1px)", backgroundSize: "20px 20px" }}>
         <div style={{ width: width * zoom, height: (height + 56) * zoom }} className="mx-auto">
           <div style={{ width, height, transform: `scale(${zoom})`, transformOrigin: "0 0" }} className="relative">
@@ -184,8 +187,8 @@ function Canvas({ graph, data, route, stale, selected, disabled, advanced, issue
               {graph.stages.map((s) => { const r = route?.stages.find((x) => x.key === s.key); if (!r?.officers.some((o) => o.onBehalfOf)) return null; const p = place(s.key); return <path key={s.key} d={`M${p.x + CARD.w},${p.y + CARD.h / 2} h28`} className="fill-none stroke-primary" strokeWidth={1.75} strokeDasharray="5 4" />; })}
             </svg>
             {disabled ? null : graph.transitions.map((t) => { const a = place(t.from), b = place(t.to); const skip = (spots.get(t.to)!.row - spots.get(t.from)!.row) > 1; const x = skip ? a.x + CARD.w + 34 : (a.x + b.x) / 2 + CARD.w / 2; return <button key={`${t.from}+${t.to}`} type="button" aria-label="Add a stage here" onClick={() => { const s = newStage(graph); onChange(insertOn(graph, t, s)); onSelect(s.key); }} style={{ left: x - 13, top: (a.y + CARD.h + b.y) / 2 - 13 }} className="absolute z-10 grid size-[26px] place-items-center rounded-full border border-border-strong bg-card text-primary outline-none hover:border-primary hover:bg-tint focus-visible:ring-2 focus-visible:ring-ring/40"><Plus className="size-3.5" /></button>; })}
-            {graph.transitions.filter((t) => t.condition || t.otherwise).map((t) => { const a = place(t.from), b = place(t.to); return <span key={`${t.from}?${t.to}`} style={{ left: (a.x + b.x) / 2 + CARD.w / 2 + 18, top: (a.y + CARD.h + b.y) / 2 - 10 }} className="absolute z-10 rounded-pill border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground">{t.otherwise ? "Otherwise" : "If"}</span>; })}
-            <SystemCard at={place(START)} icon={<FileText className="size-4" aria-hidden />} title="Employee submission" text="The request is sent in" />
+            {graph.transitions.filter((t) => t.condition || t.otherwise).map((t) => { const a = place(t.from), b = place(t.to); return <span key={`${t.from}?${t.to}`} style={{ left: (a.x + b.x) / 2 + CARD.w / 2 + 18, top: (a.y + CARD.h + b.y) / 2 - 10 }} className="absolute z-10 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground">{t.otherwise ? "Otherwise" : "If"}</span>; })}
+            <SystemCard at={place(START)} icon={<FileText className="size-4" aria-hidden />} title="Employee submission" text="Sent in by the employee" />
             {graph.stages.map((s, n) => {
               const p = place(s.key);
               const r = route?.stages.find((x) => x.key === s.key);
@@ -195,8 +198,8 @@ function Canvas({ graph, data, route, stale, selected, disabled, advanced, issue
               const number = graph.stages.length > 1 ? [...graph.stages].sort((x, y) => spots.get(x.key)!.row - spots.get(y.key)!.row).findIndex((x) => x.key === s.key) + 1 : n + 1;
               return (
                 <div key={s.key}>
-                  <div style={{ left: p.x, top: p.y, width: CARD.w, height: CARD.h }} className={cn("absolute rounded-card border bg-card transition-[border-color,background-color] duration-hover", selected === s.key ? "border-primary bg-tint" : "border-border-strong", error && "border-destructive", r?.result === "NOT_NEEDED" && "opacity-60")}>
-                    <button type="button" onClick={() => onSelect(s.key)} aria-pressed={selected === s.key} className="flex size-full items-start gap-3 rounded-card p-3 pr-10 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
+                  <div style={{ left: p.x, top: p.y, width: CARD.w, height: CARD.h }} className={cn("absolute rounded-xl border bg-card transition-[border-color,background-color] duration-hover", selected === s.key ? "border-primary bg-tint" : "border-border-strong", error && "border-destructive", r?.result === "NOT_NEEDED" && "opacity-60")}>
+                    <button type="button" onClick={() => onSelect(s.key)} aria-pressed={selected === s.key} className="flex size-full items-start gap-3 rounded-xl p-3 pr-10 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
                       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tint text-primary">{s.action === "NOTIFY" ? <Bell className="size-4" aria-hidden /> : s.action === "APPROVE" ? <UserCheck className="size-4" aria-hidden /> : <PenLine className="size-4" aria-hidden />}</span>
                       <span className={cn("min-w-0 flex-1 text-sm", stale && "opacity-70")}>
                         <span className="block truncate font-semibold">{absent ?? (r && r.officers.length > 1 ? `${r.officers.length} officers` : first?.name) ?? selectorText(s.selector, data.options)}</span>
@@ -206,7 +209,7 @@ function Canvas({ graph, data, route, stale, selected, disabled, advanced, issue
                     </button>
                     {disabled ? null : <div className="absolute right-1 top-1"><OverflowMenu label={`Actions for ${s.name}`} items={[...(linear ? [{ key: "up", label: "Move up", disabled: number === 1, onSelect: () => onChange(moveStage(graph, s.key, -1)) }, { key: "down", label: "Move down", disabled: number === graph.stages.length, onSelect: () => onChange(moveStage(graph, s.key, 1)) }] : []), ...(advanced || linear ? [{ key: "beside", label: "Add a stage beside it", onSelect: () => { const x = newStage(graph); onChange(addBeside(graph, s.key, x)); onSelect(x.key); } }] : []), { key: "remove", label: "Remove", destructive: true, separatorBefore: true, onSelect: () => onChange(removeStage(graph, s.key)) }]} /></div>}
                   </div>
-                  {absent && first ? <div style={{ left: p.x + CARD.w + 28, top: p.y + 6, width: CARD.side - 20 }} className="absolute rounded-card border border-dashed border-primary/60 bg-card p-2.5 text-xs"><p className="font-semibold">{first.name}</p><p className="text-muted-foreground">{first.capacityLabel}{first.reference ? ` · ${first.reference}` : ""}</p>{first.capacity === "TEMPORARY" ? <p className="mt-0.5 text-muted-foreground">No change to job duties</p> : null}</div> : null}
+                  {absent && first ? <div style={{ left: p.x + CARD.w + 28, top: p.y + 6, width: CARD.side - 20 }} className="absolute rounded-xl border border-dashed border-primary/60 bg-card p-2.5 text-xs"><p className="font-semibold">{first.name}</p><p className="text-muted-foreground">{first.capacityLabel}{first.reference ? ` · ${first.reference}` : ""}</p>{first.capacity === "TEMPORARY" ? <p className="mt-0.5 text-muted-foreground">No change to job duties</p> : null}</div> : null}
                 </div>
               );
             })}
@@ -225,10 +228,10 @@ function Canvas({ graph, data, route, stale, selected, disabled, advanced, issue
 
 function SystemCard({ at, icon, title, text, final = false }: { at: { x: number; y: number }; icon: React.ReactNode; title: string; text: string; final?: boolean }) {
   return (
-    <div style={{ left: at.x, top: at.y, width: CARD.w, height: CARD.h }} className={cn("absolute flex items-center gap-3 rounded-card border p-3 text-sm", final ? "border-success/50 bg-success-bg" : "border-border-strong bg-muted")}>
+    <div style={{ left: at.x, top: at.y, width: CARD.w, height: CARD.h }} className={cn("absolute flex items-center gap-3 rounded-xl border p-3 text-sm", final ? "border-success/50 bg-success-bg" : "border-border-strong bg-muted")}>
       <span className={cn("grid size-8 shrink-0 place-items-center rounded-full bg-card", final && "text-success")}>{icon}</span>
       <span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="block text-xs text-muted-foreground">{text}</span></span>
-      {final ? <Lock className="size-4 text-success" aria-label="Cannot be changed" /> : <Badge variant="outline">System</Badge>}
+      {final ? <Lock className="size-4 text-success" aria-label="Cannot be changed" /> : null}
     </div>
   );
 }
@@ -239,13 +242,13 @@ function Rules({ data, canPublish }: { data: StudioData; canPublish: boolean }) 
   const list = r.scopeType === "DEPARTMENT" ? data.options.departments : r.scopeType === "LOCATION" ? data.options.locations : r.scopeType === "POSITION" ? data.options.positions : data.employees;
   return (
     <div className="grid gap-5 text-sm lg:grid-cols-2">
-      <section className="space-y-2"><h2 className="font-semibold text-heading">Used for</h2>{data.rules.length ? <ul className="divide-y divide-border rounded-card border border-border bg-card">{data.rules.map((x) => <li key={x.id} className="flex items-center gap-3 px-3 py-2"><span className="flex-1"><span className="font-medium">{x.context}</span> for {x.scope}<span className="block text-xs text-muted-foreground">From {x.from}{x.to ? ` to ${x.to}` : ""}{x.mandatory ? " · mandatory" : ""}</span></span>{canPublish ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(() => endWorkflowRule(x.id))}>End</Button> : null}</li>)}</ul> : <p className="rounded-card border border-border bg-card p-4 text-muted-foreground">No request uses this workflow yet.</p>}<p className="text-xs text-muted-foreground">The closest rule wins: one person, then position, classification, department, location, whole organisation. Mandatory rules come first.</p></section>
+      <section className="space-y-2"><h2 className="font-semibold text-heading">Used for</h2>{data.rules.length ? <ul className="divide-y divide-border rounded-xl border border-border bg-card">{data.rules.map((x) => <li key={x.id} className="flex items-center gap-3 px-3 py-2"><span className="flex-1"><span className="font-medium">{x.context}</span> for {x.scope}<span className="block text-xs text-muted-foreground">From {x.from}{x.to ? ` to ${x.to}` : ""}{x.mandatory ? " · mandatory" : ""}</span></span>{canPublish ? <Button type="button" size="sm" variant="ghost" disabled={change.pending} onClick={() => change.run(() => endWorkflowRule(x.id))}>End</Button> : null}</li>)}</ul> : <p className="rounded-xl border border-border bg-card p-4 text-muted-foreground">No request uses this workflow yet.</p>}<p className="text-xs text-muted-foreground">The closest rule wins: one person, then position, classification, department, location, whole organisation. Mandatory rules come first.</p></section>
       {canPublish ? (
-        <section className="space-y-3 rounded-card border border-border bg-card p-4"><h2 className="font-semibold text-heading">Use this workflow for</h2>
+        <section className="space-y-3 rounded-xl border border-border bg-card p-4"><h2 className="font-semibold text-heading">Use this workflow for</h2>
           {change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}
-          <div><label htmlFor="r-type" className="font-medium">Kind of request</label><select id="r-type" className="mt-1.5 w-full" value={r.contextCode} onChange={(e) => set({ ...r, contextCode: e.target.value })}>{data.options.contexts.filter((c) => !["administrative", "secondary", "technical", "functional", "project"].includes(c.code)).map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></div>
-          <div className="grid grid-cols-2 gap-3"><div><label htmlFor="r-scope" className="font-medium">For</label><select id="r-scope" className="mt-1.5 w-full" value={r.scopeType} onChange={(e) => set({ ...r, scopeType: e.target.value as ScopeType, scopeId: "" })}>{(["ORGANIZATION", "LOCATION", "DEPARTMENT", "POSITION", "EMPLOYEE"] as const).map((s) => <option key={s} value={s}>{SCOPE_LABEL[s]}</option>)}</select></div>{r.scopeType !== "ORGANIZATION" ? <div><label htmlFor="r-id" className="font-medium">Which one</label><select id="r-id" className="mt-1.5 w-full" value={r.scopeId} onChange={(e) => set({ ...r, scopeId: e.target.value })}><option value="">Choose</option>{list.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div> : null}</div>
-          <div className="grid grid-cols-2 gap-3"><div><label htmlFor="r-from" className="font-medium">First day</label><Input id="r-from" type="date" className="mt-1.5" value={r.from} onChange={(e) => set({ ...r, from: e.target.value })} /></div><div><label htmlFor="r-to" className="font-medium">Last day (optional)</label><Input id="r-to" type="date" className="mt-1.5" value={r.to} onChange={(e) => set({ ...r, to: e.target.value })} /></div></div>
+          <div><label htmlFor="r-type" className="block font-medium">Kind of request</label><select id="r-type" className="mt-1.5 w-full" value={r.contextCode} onChange={(e) => set({ ...r, contextCode: e.target.value })}>{data.options.contexts.filter((c) => !["administrative", "secondary", "technical", "functional", "project"].includes(c.code)).map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></div>
+          <div className="grid grid-cols-2 gap-3"><div><label htmlFor="r-scope" className="block font-medium">For</label><select id="r-scope" className="mt-1.5 w-full" value={r.scopeType} onChange={(e) => set({ ...r, scopeType: e.target.value as ScopeType, scopeId: "" })}>{(["ORGANIZATION", "LOCATION", "DEPARTMENT", "POSITION", "EMPLOYEE"] as const).map((s) => <option key={s} value={s}>{SCOPE_LABEL[s]}</option>)}</select></div>{r.scopeType !== "ORGANIZATION" ? <div><label htmlFor="r-id" className="block font-medium">Which one</label><select id="r-id" className="mt-1.5 w-full" value={r.scopeId} onChange={(e) => set({ ...r, scopeId: e.target.value })}><option value="">Choose</option>{list.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div> : null}</div>
+          <div className="grid grid-cols-2 gap-3"><div><label htmlFor="r-from" className="block font-medium">First day</label><Input id="r-from" type="date" className="mt-1.5" value={r.from} onChange={(e) => set({ ...r, from: e.target.value })} /></div><div><label htmlFor="r-to" className="block font-medium">Last day (optional)</label><Input id="r-to" type="date" className="mt-1.5" value={r.to} onChange={(e) => set({ ...r, to: e.target.value })} /></div></div>
           <label className="flex items-center gap-2"><input type="checkbox" checked={r.mandatory} onChange={(e) => set({ ...r, mandatory: e.target.checked })} />Mandatory: closer rules cannot replace it</label>
           <Button type="button" disabled={change.pending || (r.scopeType !== "ORGANIZATION" && !r.scopeId)} onClick={() => change.run(() => assignWorkflow({ ...r, templateId: data.template.id, scopeId: r.scopeId || null, to: r.to || null }))}>Save rule</Button>
         </section>
@@ -259,8 +262,8 @@ function CoverageTab({ data, route, employee }: { data: StudioData; route: Route
   const rows = data.covers.filter((c) => onRoute.has(c.officer) || onRoute.has(c.substitute));
   return (
     <section className="space-y-3 text-sm"><p className="text-muted-foreground">Signing cover for the officers on {employee}&apos;s route.</p>
-      {route?.stages.filter((s) => s.result === "ASSIGN" || s.result === "HOLD").map((s) => <div key={s.key} className="flex flex-wrap items-center gap-2 rounded-card border border-border bg-card p-3"><span className="font-medium">{s.name}</span><span>{s.officers.map((o) => o.onBehalfOf ? `${o.name} for ${o.onBehalfOf}` : o.name).join(", ") || "Nobody can sign"}</span>{s.officers.some((o) => o.onBehalfOf) ? <Badge variant="info">Covered</Badge> : s.result === "HOLD" ? <Badge variant="warning">On hold</Badge> : <Badge variant="success">Officer at work</Badge>}</div>)}
-      {rows.length ? <ul className="divide-y divide-border rounded-card border border-border bg-card">{rows.map((c) => <li key={c.id} className="px-3 py-2">{c.reference}: {c.substitute} for {c.officer}, {formatDisplayDate(c.from)}{c.to ? ` to ${formatDisplayDate(c.to)}` : ""}</li>)}</ul> : null}
+      {route?.stages.filter((s) => s.result === "ASSIGN" || s.result === "HOLD").map((s) => <div key={s.key} className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3"><span className="font-medium">{s.name}</span><span>{s.officers.map((o) => o.onBehalfOf ? `${o.name} for ${o.onBehalfOf}` : o.name).join(", ") || "Nobody can sign"}</span>{s.officers.some((o) => o.onBehalfOf) ? <Badge variant="info">Covered</Badge> : s.result === "HOLD" ? <Badge variant="warning">On hold</Badge> : <Badge variant="success">Officer at work</Badge>}</div>)}
+      {rows.length ? <ul className="divide-y divide-border rounded-xl border border-border bg-card">{rows.map((c) => <li key={c.id} className="px-3 py-2">{c.reference}: {c.substitute} for {c.officer}, {formatDisplayDate(c.from)}{c.to ? ` to ${formatDisplayDate(c.to)}` : ""}</li>)}</ul> : null}
       <Button nativeButton={false} variant="outline" render={<Link href="/governance/authority" />}>Manage signing cover</Button>
     </section>
   );
@@ -274,12 +277,12 @@ function Simulator({ data, graph, employeeId, requestType, broken }: { data: Stu
   const run = () => { setBusy(true); previewRoute({ employeeId, requestType, days: f.days ? Number(f.days) : null, amount: f.amount ? Number(f.amount) : null, asOf: f.asOf, facts, graph: f.which === "shown" ? graph : null }).then(setRoute, () => setRoute(null)).finally(() => setBusy(false)); };
   return (
     <div className="grid gap-5 text-sm lg:grid-cols-[22rem_minmax(0,1fr)]">
-      <section className="space-y-3 self-start rounded-card border border-border bg-card p-4">
+      <section className="space-y-3 self-start rounded-xl border border-border bg-card p-4">
         <h2 className="font-semibold text-heading">Try a request</h2>
         <p className="text-muted-foreground">{data.employees.find((e) => e.id === employeeId)?.name}, {data.options.contexts.find((c) => c.code === requestType)?.name}. Nothing is created or sent.</p>
-        <div><label htmlFor="sim-which" className="font-medium">Workflow</label><select id="sim-which" className="mt-1.5 w-full" value={f.which} onChange={(e) => set({ ...f, which: e.target.value as typeof f.which })}><option value="shown">The one shown here</option><option value="live">The one this person would get today</option></select></div>
-        <div className="grid grid-cols-2 gap-3"><div><label htmlFor="sim-days" className="font-medium">Working days</label><Input id="sim-days" type="number" min={0.5} step={0.5} className="mt-1.5" value={f.days} onChange={(e) => set({ ...f, days: e.target.value })} /></div><div><label htmlFor="sim-amount" className="font-medium">Amount</label><Input id="sim-amount" type="number" className="mt-1.5" value={f.amount} onChange={(e) => set({ ...f, amount: e.target.value })} /></div></div>
-        <div><label htmlFor="sim-day" className="font-medium">Sent in on</label><Input id="sim-day" type="date" className="mt-1.5" value={f.asOf} onChange={(e) => set({ ...f, asOf: e.target.value })} /><p className="mt-1 text-xs text-muted-foreground">Absences and cover are judged on this day.</p></div>
+        <div><label htmlFor="sim-which" className="block font-medium">Workflow</label><select id="sim-which" className="mt-1.5 w-full" value={f.which} onChange={(e) => set({ ...f, which: e.target.value as typeof f.which })}><option value="shown">The one shown here</option><option value="live">The one this person would get today</option></select></div>
+        <div className="grid grid-cols-2 gap-3"><div><label htmlFor="sim-days" className="block font-medium">Working days</label><Input id="sim-days" type="number" min={0.5} step={0.5} className="mt-1.5" value={f.days} onChange={(e) => set({ ...f, days: e.target.value })} /></div><div><label htmlFor="sim-amount" className="block font-medium">Amount</label><Input id="sim-amount" type="number" className="mt-1.5" value={f.amount} onChange={(e) => set({ ...f, amount: e.target.value })} /></div></div>
+        <div><label htmlFor="sim-day" className="block font-medium">Sent in on</label><Input id="sim-day" type="date" className="mt-1.5" value={f.asOf} onChange={(e) => set({ ...f, asOf: e.target.value })} /><p className="mt-1 text-xs text-muted-foreground">Absences and cover are judged on this day.</p></div>
         {data.options.fields.filter((x) => x.type === "yesno").map((x) => <label key={x.field} className="flex items-center gap-2"><input type="checkbox" checked={facts[x.field] ?? x.field === "isPaid"} onChange={(e) => setFacts({ ...facts, [x.field]: e.target.checked })} />{x.label}</label>)}
         <Button type="button" disabled={busy || (broken && f.which === "shown")} onClick={run}>{busy ? "Working out…" : "Run"}</Button>
       </section>

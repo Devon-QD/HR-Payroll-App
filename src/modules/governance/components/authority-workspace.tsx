@@ -25,7 +25,7 @@ const dates = (from: string, to: string | null) => `${formatDisplayDate(from)} $
 type Tab = "cover" | "authorities" | "groups";
 type CoverDraft = { fromUserId: string; toUserId: string; from: string; to: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string; maxDays: string; maxAmount: string; sourceAuthorityId: string; reason: string; documentReference: string; allowSubdelegation: boolean; leaveRequestId: string | null };
 
-const newCover = (need?: CoverNeed): CoverDraft => ({ fromUserId: need?.officerUserId ?? "", toUserId: need?.suggestion?.userId ?? "", from: need ? (need.from < todayIsoDate() ? todayIsoDate() : need.from) : todayIsoDate(), to: need?.to ?? "", actions: ["APPROVE"], requestTypes: ["leave"], scopeType: "ORGANIZATION", scopeId: "", maxDays: "", maxAmount: "", sourceAuthorityId: "", reason: need ? "On leave" : "", documentReference: "", allowSubdelegation: false, leaveRequestId: need?.leaveRequestId ?? null });
+const newCover = (need?: CoverNeed): CoverDraft => ({ fromUserId: need?.officerUserId ?? "", toUserId: need?.suggestion?.userId ?? "", from: need ? (need.from < todayIsoDate() ? todayIsoDate() : need.from) : todayIsoDate(), to: need?.to ?? "", actions: need?.actions.length ? need.actions : ["APPROVE"], requestTypes: need?.requestTypes.length ? need.requestTypes : ["leave"], scopeType: "ORGANIZATION", scopeId: "", maxDays: "", maxAmount: "", sourceAuthorityId: "", reason: need ? "On leave" : "", documentReference: "", allowSubdelegation: false, leaveRequestId: need?.leaveRequestId ?? null });
 
 export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openNeed }: { view: AuthorityView; canManage: boolean; /** May arrange cover for someone. */ canArrange: boolean; full: boolean; openNeed: string | null }) {
   const requested = v.needs.find((n) => n.id === openNeed && n.canArrange && !n.resolvedBy && n.status !== "COVERED");
@@ -55,12 +55,12 @@ export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openN
 
       {tab === "cover" ? (
         <>
-          <p className="rounded-card border border-info/40 bg-info-bg p-3 text-sm">Temporary cover is signing authority only. The person covering keeps their own position, duties, manager, pay and system access, and signs in their own name.</p>
+          <p className="rounded-xl border border-info/40 bg-info-bg p-3 text-sm">Temporary cover is signing authority only. The person covering keeps their own position, duties, manager, pay and system access, and signs in their own name.</p>
           {open.length ? (
             <section className="space-y-3" data-testid="cover-needs">
               <h2 className="font-semibold text-heading">Cover to arrange</h2>
               {open.map((n) => (
-                <article key={n.id} className="space-y-3 rounded-card border border-warning/40 bg-card p-4 text-sm">
+                <article key={n.id} className="space-y-3 rounded-xl border border-warning/40 bg-card p-4 text-sm">
                   <div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{n.officer}</h3><span className="text-muted-foreground">{dates(n.from, n.to)}</span><Badge variant={n.status === "OPEN" ? "destructive" : "warning"}>{n.status === "OPEN" ? "Some requests would be held" : "Goes up the line without cover"}</Badge></div>
                   {n.duties.length ? <p className="text-muted-foreground">Signs: {n.duties.map((d) => `${d.requestType}, ${d.stageName} (${d.people} ${d.people === 1 ? "person" : "people"})`).join("; ")}</p> : null}
                   <ul className="space-y-1">{n.periods.map((p) => <li key={p.from}><span className="text-muted-foreground">{dates(p.from, p.to)}: </span>{p.held ? "Nobody could sign everything" : p.by.map((b) => `${b.name} (${CAPACITY_LABEL[b.capacity as Capacity] ?? b.capacity})`).join(", ")}</li>)}</ul>
@@ -114,7 +114,7 @@ export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openN
 
       {tab === "groups" ? (
         v.groups.length ? <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{v.groups.map((g) => (
-          <article key={g.id} className="space-y-2 rounded-card border border-border bg-card p-4 text-sm">
+          <article key={g.id} className="space-y-2 rounded-xl border border-border bg-card p-4 text-sm">
             <div className="flex items-start justify-between gap-2"><div><h3 className="font-medium">{g.name}</h3>{g.description ? <p className="text-muted-foreground">{g.description}</p> : null}</div>{canManage ? <Button type="button" size="sm" variant="outline" onClick={() => setGroup(g)}>Edit</Button> : null}</div>
             <ul className="space-y-1">{g.members.map((m) => <li key={`${m.positionId}${m.userId}`} className="flex items-center gap-2">{m.name}{m.isChair ? <Badge variant="outline">Chair</Badge> : null}</li>)}</ul>
           </article>
@@ -135,12 +135,12 @@ export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openN
               <Day id="cover-start" label="First day" value={draft.from} onChange={(x) => setDraft({ ...draft, from: x })} />
               <Day id="cover-end" label="Last day" value={draft.to} min={draft.from} onChange={(x) => setDraft({ ...draft, to: x })} />
             </div>
-            {(v.held[draft.fromUserId] ?? []).length ? <div><label htmlFor="cover-source" className="font-medium">Which authority</label><select id="cover-source" className="mt-1.5 w-full" value={draft.sourceAuthorityId} onChange={(e) => { const a = v.held[draft.fromUserId]!.find((x) => x.id === e.target.value); setDraft({ ...draft, sourceAuthorityId: e.target.value, ...(a ? { actions: a.actions, requestTypes: a.requestTypes, maxDays: a.maxDays ? String(a.maxDays) : "", maxAmount: a.maxAmount ? String(a.maxAmount) : "" } : {}) }); }}><option value="">What their position signs</option>{v.held[draft.fromUserId]!.map((a) => <option key={a.id} value={a.id}>{a.reference} · {a.name}</option>)}</select><p className="mt-1 text-xs text-muted-foreground">Cover can never be wider or longer than the authority it comes from.</p></div> : null}
+            {(v.held[draft.fromUserId] ?? []).length ? <div><label htmlFor="cover-source" className="block font-medium">Which authority</label><select id="cover-source" className="mt-1.5 w-full" value={draft.sourceAuthorityId} onChange={(e) => { const a = v.held[draft.fromUserId]!.find((x) => x.id === e.target.value); setDraft({ ...draft, sourceAuthorityId: e.target.value, ...(a ? { actions: a.actions, requestTypes: a.requestTypes, maxDays: a.maxDays ? String(a.maxDays) : "", maxAmount: a.maxAmount ? String(a.maxAmount) : "" } : {}) }); }}><option value="">What their position signs</option>{v.held[draft.fromUserId]!.map((a) => <option key={a.id} value={a.id}>{a.reference} · {a.name}</option>)}</select><p className="mt-1 text-xs text-muted-foreground">Cover can never be wider or longer than the authority it comes from.</p></div> : null}
             <Reach contexts={v.contexts} actions={draft.actions} requestTypes={draft.requestTypes} onChange={(x) => setDraft({ ...draft, ...x })} />
             <Scope v={v} scopeType={draft.scopeType} scopeId={draft.scopeId} onChange={(x) => setDraft({ ...draft, ...x })} />
             <Limits maxDays={draft.maxDays} maxAmount={draft.maxAmount} onChange={(x) => setDraft({ ...draft, ...x })} />
-            <div><label htmlFor="cover-reason" className="font-medium">Reason</label><Textarea id="cover-reason" rows={2} className="mt-1.5" value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} /></div>
-            <div><label htmlFor="cover-doc" className="font-medium">Letter or memo number (optional)</label><Input id="cover-doc" className="mt-1.5" value={draft.documentReference} onChange={(e) => setDraft({ ...draft, documentReference: e.target.value })} /></div>
+            <div><label htmlFor="cover-reason" className="block font-medium">Reason</label><Textarea id="cover-reason" rows={2} className="mt-1.5" value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} /></div>
+            <div><label htmlFor="cover-doc" className="block font-medium">Letter or memo number (optional)</label><Input id="cover-doc" className="mt-1.5" value={draft.documentReference} onChange={(e) => setDraft({ ...draft, documentReference: e.target.value })} /></div>
             <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={draft.allowSubdelegation} onChange={(e) => setDraft({ ...draft, allowSubdelegation: e.target.checked })} /><span>They may pass this on once<span className="block text-xs text-muted-foreground">Normally left off.</span></span></label>
           </div>
         ) : null}
@@ -153,10 +153,10 @@ export function AuthorityWorkspace({ view: v, canManage, canArrange, full, openN
 }
 
 function Pick({ id, label, value, options, onChange }: { id: string; label: string; value: string; options: { id: string; name: string }[]; onChange: (v: string) => void }) {
-  return <div><label htmlFor={id} className="font-medium">{label}</label><select id={id} className="mt-1.5 w-full" value={value} onChange={(e) => onChange(e.target.value)}><option value="">Choose</option>{options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></div>;
+  return <div><label htmlFor={id} className="block font-medium">{label}</label><select id={id} className="mt-1.5 w-full" value={value} onChange={(e) => onChange(e.target.value)}><option value="">Choose</option>{options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></div>;
 }
 function Day({ id, label, value, min, onChange }: { id: string; label: string; value: string; min?: string; onChange: (v: string) => void }) {
-  return <div><label htmlFor={id} className="font-medium">{label}</label><Input id={id} type="date" className="mt-1.5" value={value} min={min} onChange={(e) => onChange(e.target.value)} /></div>;
+  return <div><label htmlFor={id} className="block font-medium">{label}</label><Input id={id} type="date" className="mt-1.5" value={value} min={min} onChange={(e) => onChange(e.target.value)} /></div>;
 }
 function Reach({ contexts, actions, requestTypes, onChange }: { contexts: AuthorityView["contexts"]; actions: string[]; requestTypes: string[]; onChange: (v: { actions?: string[]; requestTypes?: string[] }) => void }) {
   const flip = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
@@ -171,13 +171,13 @@ function Scope({ v, scopeType, scopeId, onChange }: { v: AuthorityView; scopeTyp
   const list = scopeType === "DEPARTMENT" ? v.departments : scopeType === "LOCATION" ? v.locations : v.people;
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <div><label htmlFor="scope-type" className="font-medium">For whom</label><select id="scope-type" className="mt-1.5 w-full" value={scopeType} onChange={(e) => onChange({ scopeType: e.target.value, scopeId: "" })}><option value="ORGANIZATION">Everyone</option><option value="DEPARTMENT">One department</option><option value="LOCATION">One location</option><option value="EMPLOYEE">One employee</option></select></div>
+      <div><label htmlFor="scope-type" className="block font-medium">For whom</label><select id="scope-type" className="mt-1.5 w-full" value={scopeType} onChange={(e) => onChange({ scopeType: e.target.value, scopeId: "" })}><option value="ORGANIZATION">Everyone</option><option value="DEPARTMENT">One department</option><option value="LOCATION">One location</option><option value="EMPLOYEE">One employee</option></select></div>
       {scopeType !== "ORGANIZATION" ? <Pick id="scope-id" label="Which one" value={scopeId} options={list} onChange={(x) => onChange({ scopeType, scopeId: x })} /> : null}
     </div>
   );
 }
 function Limits({ maxDays, maxAmount, onChange }: { maxDays: string; maxAmount: string; onChange: (x: { maxDays?: string; maxAmount?: string }) => void }) {
-  return <div className="grid gap-3 sm:grid-cols-2"><div><label htmlFor="max-days" className="font-medium">Most days per request (optional)</label><Input id="max-days" type="number" min={0.5} step={0.5} className="mt-1.5" value={maxDays} onChange={(e) => onChange({ maxDays: e.target.value })} /></div><div><label htmlFor="max-amount" className="font-medium">Most money per request (optional)</label><Input id="max-amount" type="number" min={0} step="0.01" className="mt-1.5" value={maxAmount} onChange={(e) => onChange({ maxAmount: e.target.value })} /></div></div>;
+  return <div className="grid gap-3 sm:grid-cols-2"><div><label htmlFor="max-days" className="block font-medium">Most days per request (optional)</label><Input id="max-days" type="number" min={0.5} step={0.5} className="mt-1.5" value={maxDays} onChange={(e) => onChange({ maxDays: e.target.value })} /></div><div><label htmlFor="max-amount" className="block font-medium">Most money per request (optional)</label><Input id="max-amount" type="number" min={0} step="0.01" className="mt-1.5" value={maxAmount} onChange={(e) => onChange({ maxAmount: e.target.value })} /></div></div>;
 }
 
 function AuthorityDrawer({ v, pending, error, onClose, onSave }: { v: AuthorityView; pending: boolean; error: string | null; onClose: () => void; onSave: (x: Parameters<typeof saveAuthority>[0]) => void }) {
@@ -188,14 +188,14 @@ function AuthorityDrawer({ v, pending, error, onClose, onSave }: { v: AuthorityV
       footer={<><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="button" disabled={pending || !d.name.trim() || !d.holderId} onClick={() => onSave({ ...d, scopeId: d.scopeType === "ORGANIZATION" ? null : d.scopeId, maxDays: d.maxDays ? Number(d.maxDays) : null, maxAmount: d.maxAmount ? Number(d.maxAmount) : null, to: d.to || null })}>{pending ? "Saving…" : "Give authority"}</Button></>}>
       <div className="space-y-4 text-sm">
         {error ? <p role="alert" className="text-destructive">{error}</p> : null}
-        <div><label htmlFor="auth-name" className="font-medium">Name</label><Input id="auth-name" className="mt-1.5" placeholder="Leave approval, Finance" value={d.name} onChange={(e) => set({ ...d, name: e.target.value })} /></div>
-        <div className="grid gap-3 sm:grid-cols-2"><div><label htmlFor="auth-type" className="font-medium">Held by a</label><select id="auth-type" className="mt-1.5 w-full" value={d.holderType} onChange={(e) => set({ ...d, holderType: e.target.value as typeof d.holderType, holderId: "" })}><option value="POSITION">Position</option><option value="USER">Person</option><option value="GROUP">Group</option></select></div><Pick id="auth-holder" label="Which one" value={d.holderId} options={holders} onChange={(x) => set({ ...d, holderId: x })} /></div>
+        <div><label htmlFor="auth-name" className="block font-medium">Name</label><Input id="auth-name" className="mt-1.5" placeholder="Leave approval, Finance" value={d.name} onChange={(e) => set({ ...d, name: e.target.value })} /></div>
+        <div className="grid gap-3 sm:grid-cols-2"><div><label htmlFor="auth-type" className="block font-medium">Held by a</label><select id="auth-type" className="mt-1.5 w-full" value={d.holderType} onChange={(e) => set({ ...d, holderType: e.target.value as typeof d.holderType, holderId: "" })}><option value="POSITION">Position</option><option value="USER">Person</option><option value="GROUP">Group</option></select></div><Pick id="auth-holder" label="Which one" value={d.holderId} options={holders} onChange={(x) => set({ ...d, holderId: x })} /></div>
         <Reach contexts={v.contexts} actions={d.actions} requestTypes={d.requestTypes} onChange={(x) => set({ ...d, ...x })} />
         <Scope v={v} scopeType={d.scopeType} scopeId={d.scopeId} onChange={(x) => set({ ...d, ...x })} />
         <Limits maxDays={d.maxDays} maxAmount={d.maxAmount} onChange={(x) => set({ ...d, ...x })} />
         <div className="grid gap-3 sm:grid-cols-2"><Day id="auth-from" label="First day" value={d.from} onChange={(x) => set({ ...d, from: x })} /><Day id="auth-to" label="Last day (optional)" value={d.to} min={d.from} onChange={(x) => set({ ...d, to: x })} /></div>
         <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={d.canDelegate} onChange={(e) => set({ ...d, canDelegate: e.target.checked })} /><span>The holder may arrange their own temporary cover</span></label>
-        <div><label htmlFor="auth-reason" className="font-medium">Reason</label><Textarea id="auth-reason" rows={2} className="mt-1.5" value={d.reason} onChange={(e) => set({ ...d, reason: e.target.value })} /></div>
+        <div><label htmlFor="auth-reason" className="block font-medium">Reason</label><Textarea id="auth-reason" rows={2} className="mt-1.5" value={d.reason} onChange={(e) => set({ ...d, reason: e.target.value })} /></div>
       </div>
     </Drawer>
   );
@@ -210,9 +210,9 @@ function GroupDrawer({ v, group, pending, error, onClose, onSave }: { v: Authori
       footer={<><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="button" disabled={pending || !name.trim() || !members.length} onClick={() => onSave({ id: group?.id ?? null, name, description, members: members.map(({ positionId, userId, isChair }) => ({ positionId, userId, isChair })) })}>{pending ? "Saving…" : "Save group"}</Button></>}>
       <div className="space-y-4 text-sm">
         {error ? <p role="alert" className="text-destructive">{error}</p> : null}
-        <div><label htmlFor="group-name" className="font-medium">Name</label><Input id="group-name" className="mt-1.5" value={name} onChange={(e) => setName(e.target.value)} /></div>
-        <div><label htmlFor="group-about" className="font-medium">What it is for (optional)</label><Input id="group-about" className="mt-1.5" value={description} onChange={(e) => setDescription(e.target.value)} /></div>
-        <div><label htmlFor="group-add" className="font-medium">Add a member</label><select id="group-add" className="mt-1.5 w-full" value="" onChange={(e) => { const [kind, id] = [e.target.value.slice(0, 1), e.target.value.slice(2)]; const found = (kind === "p" ? v.positions : v.users).find((x) => x.id === id); if (found && !members.some((m) => m.positionId === id || m.userId === id)) setMembers([...members, { positionId: kind === "p" ? id : null, userId: kind === "u" ? id : null, isChair: false, name: found.name }]); }}><option value="">Choose</option><optgroup label="Positions">{v.positions.map((p) => <option key={p.id} value={`p:${p.id}`}>{p.name}</option>)}</optgroup><optgroup label="People">{v.users.map((u) => <option key={u.id} value={`u:${u.id}`}>{u.name}</option>)}</optgroup></select></div>
+        <div><label htmlFor="group-name" className="block font-medium">Name</label><Input id="group-name" className="mt-1.5" value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div><label htmlFor="group-about" className="block font-medium">What it is for (optional)</label><Input id="group-about" className="mt-1.5" value={description} onChange={(e) => setDescription(e.target.value)} /></div>
+        <div><label htmlFor="group-add" className="block font-medium">Add a member</label><select id="group-add" className="mt-1.5 w-full" value="" onChange={(e) => { const [kind, id] = [e.target.value.slice(0, 1), e.target.value.slice(2)]; const found = (kind === "p" ? v.positions : v.users).find((x) => x.id === id); if (found && !members.some((m) => m.positionId === id || m.userId === id)) setMembers([...members, { positionId: kind === "p" ? id : null, userId: kind === "u" ? id : null, isChair: false, name: found.name }]); }}><option value="">Choose</option><optgroup label="Positions">{v.positions.map((p) => <option key={p.id} value={`p:${p.id}`}>{p.name}</option>)}</optgroup><optgroup label="People">{v.users.map((u) => <option key={u.id} value={`u:${u.id}`}>{u.name}</option>)}</optgroup></select></div>
         <ul className="divide-y divide-border rounded-lg border border-border">{members.map((m, i) => <li key={`${m.positionId}${m.userId}`} className="flex items-center gap-3 px-3 py-2"><span className="min-w-0 flex-1">{m.name}</span><label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={m.isChair} onChange={(e) => setMembers(members.map((x, j) => (j === i ? { ...x, isChair: e.target.checked } : x)))} />Chair</label><Button type="button" size="sm" variant="ghost" onClick={() => setMembers(members.filter((_, j) => j !== i))}>Remove</Button></li>)}</ul>
       </div>
     </Drawer>
@@ -227,8 +227,8 @@ function EndDialog({ ending, pending, error, onClose, onConfirm }: { ending: { k
       footer={<><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="button" variant={ending.kind === "fallback" || lastDay ? "default" : "destructive"} disabled={pending || reason.trim().length < 3} onClick={() => onConfirm(reason, lastDay || null)}>{ending.kind === "fallback" ? "Confirm" : lastDay ? "Shorten" : "End now"}</Button></>}>
       <div className="space-y-4 text-sm">
         {error ? <p role="alert" className="text-destructive">{error}</p> : null}
-        {ending.kind === "cover" ? <div><label htmlFor="end-day" className="font-medium">New last day (leave blank to end now)</label><Input id="end-day" type="date" className="mt-1.5" min={todayIsoDate()} max={ending.to ?? undefined} value={lastDay} onChange={(e) => setLastDay(e.target.value)} /></div> : null}
-        <div><label htmlFor="end-reason" className="font-medium">Reason</label><Textarea id="end-reason" rows={2} className="mt-1.5" value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+        {ending.kind === "cover" ? <div><label htmlFor="end-day" className="block font-medium">New last day (leave blank to end now)</label><Input id="end-day" type="date" className="mt-1.5" min={todayIsoDate()} max={ending.to ?? undefined} value={lastDay} onChange={(e) => setLastDay(e.target.value)} /></div> : null}
+        <div><label htmlFor="end-reason" className="block font-medium">Reason</label><Textarea id="end-reason" rows={2} className="mt-1.5" value={reason} onChange={(e) => setReason(e.target.value)} /></div>
       </div>
     </Modal>
   );

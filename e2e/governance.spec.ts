@@ -1,0 +1,248 @@
+import { expect, test, type Browser, type Page } from "playwright/test";
+
+/**
+ * Governance engine in the browser, on the fictional organisation made by
+ * scripts/governance/demo.ts (run with --live). Needs a fresh demo database:
+ *   GOVERNANCE_DEMO_PASSWORD=… PLAYWRIGHT_BASE_URL=http://127.0.0.1:3177 npx playwright test e2e/governance.spec.ts
+ */
+const PASSWORD = process.env.GOVERNANCE_DEMO_PASSWORD ?? "";
+const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
+test.skip(!PASSWORD, "needs the governance demo database");
+test.describe.configure({ mode: "serial", timeout: 240_000 });
+test.use({ viewport: { width: 1440, height: 1000 } });
+
+const problems: string[] = [];
+async function as(browser: Browser, who: string): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  page.setDefaultTimeout(60_000);
+  page.on("pageerror", (e) => problems.push(`${who} ${page.url()}: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error") problems.push(`${who} ${page.url()}: ${m.text().slice(0, 300)}`); });
+  await page.goto("/login");
+  await page.locator('input[name="email"]').first().fill(`${who}@example.test`);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+  return page;
+}
+const shot = (page: Page, name: string) => (SHOTS ? page.screenshot({ path: `${SHOTS}/gov-${name}.png` }) : Promise.resolve());
+const main = (page: Page) => page.locator("main");
+
+/** A Monday to Friday about two months ahead, inside one leave year. */
+function week(offsetWeeks = 8) {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + offsetWeeks * 7 + ((8 - d.getUTCDay()) % 7));
+  const iso = (x: Date) => x.toISOString().slice(0, 10);
+  const end = new Date(d); end.setUTCDate(end.getUTCDate() + 4);
+  return { from: iso(d), to: iso(end) };
+}
+
+async function apply(page: Page, offsetWeeks?: number): Promise<string> {
+  const { from, to } = week(offsetWeeks);
+  await page.goto("/me/leave/new");
+  for (let step = 0; step < 8; step += 1) {
+    const type = page.getByRole("button", { name: /vacation/i }).or(page.getByRole("radio", { name: /vacation/i })).filter({ visible: true }).first();
+    if (await type.isVisible().catch(() => false)) await type.click();
+    for (const [name, value] of [["startDate", from], ["endDate", to]] as const) { const el = page.locator(`input[name="${name}"]:not([type=hidden])`).first(); if (await el.isVisible().catch(() => false)) await el.fill(value); }
+    const reason = page.locator('[name="reason"]:not([type=hidden])').first();
+    if (await reason.isVisible().catch(() => false)) await reason.fill("Family trip");
+    await shot(page, `apply-${step}`);
+    const submit = page.getByRole("button", { name: /^submit/i }).filter({ visible: true }).first();
+    if (await submit.isVisible().catch(() => false)) { await expect(submit).toBeEnabled(); await submit.click(); break; }
+    await page.getByRole("button", { name: /next|continue/i }).filter({ visible: true }).first().click();
+    await page.waitForTimeout(800);
+  }
+  await page.waitForURL(/\/leave\/(?!new)[a-z0-9]{10,}/, { timeout: 60_000 });
+  return new URL(page.url()).pathname.split("/").pop()!;
+}
+
+async function sign(page: Page, id: string, button: RegExp, comment?: string) {
+  await page.goto(`/people/leave/${id}`);
+  const form = page.getByTestId("governed-decision");
+  await expect(form).toBeVisible();
+  if (comment) await form.locator("textarea").fill(comment);
+  const action = form.getByRole("button", { name: button });
+  await action.click();
+  // The same person may also be in the pool for the next stage, so look for this action only.
+  await expect(action).toBeHidden({ timeout: 30_000 });
+}
+
+let leaveId = "";
+
+test("an employee applies and each officer signs in their own capacity", async ({ browser }) => {
+  const maya = await as(browser, "maya");
+  leaveId = await apply(maya);
+  await shot(maya, "submitted");
+
+  const sam = await as(browser, "sam");
+  await sam.goto("/people/leave/approvals");
+  await expect(main(sam)).toContainText("Maya James");
+  await shot(sam, "approvals");
+  await sign(sam, leaveId, /^recommend/i);
+
+  // The Finance Manager is away: the Administration Manager signs for them.
+  const alicia = await as(browser, "alicia");
+  await alicia.goto(`/people/leave/${leaveId}`);
+  await expect(alicia.getByTestId("governed-decision")).toContainText("signing for Femi Noel");
+  await shot(alicia, "on-behalf");
+  await sign(alicia, leaveId, /^approve/i);
+
+  const hema = await as(browser, "hema");
+  await sign(hema, leaveId, /^acknowledge/i);
+  await expect(main(hema)).toContainText(/on behalf of the Finance Manager under temporary signing authority TAC-\d{4}-0001/);
+  await shot(hema, "finished");
+
+  await maya.goto("/notifications");
+  await main(maya).getByText(/^Notifications\s*1$/).filter({ visible: true }).first().click();
+  await expect(main(maya)).toContainText(/approved/i);
+  // The employee opens the same record from the notice.
+  await maya.goto(`/people/leave/${leaveId}`);
+  await expect(main(maya)).toContainText(/approved/i);
+  await shot(maya, "employee-result");
+});
+
+test("the same title with a shorter route is approved by one officer", async ({ browser }) => {
+  const ben = await as(browser, "ben");
+  const id = await apply(ben);
+  const alicia = await as(browser, "alicia");
+  await sign(alicia, id, /^approve/i);
+  await expect(main(alicia)).toContainText(/approved/i);
+});
+
+test("nobody else can open or sign the request", async ({ browser }) => {
+  const kofi = await as(browser, "kofi");
+  await kofi.goto(`/people/leave/${leaveId}`);
+  await expect(main(kofi)).toContainText("Page not found");
+  for (const path of ["chart", "structure", "people", "relationships", "studio", "settings"]) {
+    await kofi.goto(`/governance/${path}`);
+    await expect(main(kofi)).toContainText("Page not found");
+  }
+});
+
+test("chart, matrix and Studio edits save and agree with each other", async ({ browser }) => {
+  const page = await as(browser, "alicia");
+  await page.goto("/governance/studio");
+  await page.getByRole("button", { name: "New workflow" }).first().click();
+  await page.getByLabel("Name").fill("Stores vacation");
+  await page.getByText("One approval", { exact: true }).click();
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await page.waitForURL(/studio\/[a-z0-9]{10,}/);
+  await page.getByRole("button", { name: "Add a stage here" }).last().click();
+  const panel = page.getByTestId("stage-panel");
+  await panel.getByLabel("Name").fill("HR record");
+  await panel.getByLabel("Action").selectOption("ACKNOWLEDGE");
+  await panel.getByLabel("Officer", { exact: true }).selectOption("CAPABILITY");
+  await page.getByRole("button", { name: "Validate" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Ready to publish" })).toBeVisible();
+  await shot(page, "studio");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("button", { name: "Save draft" })).toBeDisabled();
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByLabel("What changed").fill("First version");
+  await page.getByRole("button", { name: "Publish now" }).click();
+  await expect(page.getByRole("button", { name: "Publish now" })).toBeHidden();
+  await page.getByRole("tab", { name: "History" }).click();
+  await expect(main(page)).toContainText("Live");
+  await page.getByRole("tab", { name: "Simulation" }).click();
+  await page.getByLabel("Employee", { exact: true }).selectOption({ label: "Kofi George · Stores Clerk · SC-001" });
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(main(page)).toContainText("This request would end as approved.");
+  await expect(main(page)).toContainText("Rita Alleyne");
+  await shot(page, "simulation");
+});
+
+test("a chart move is reviewed first, and a circle is refused", async ({ browser }) => {
+  const page = await as(browser, "alicia");
+  await page.goto("/governance/chart?view=positions");
+  const card = (name: RegExp) => page.getByRole("button", { name }).first();
+  await card(/^Clerk.*CL-001/).click();
+  const boss = await page.getByLabel("New officer").locator("option").filter({ hasText: "Administration Manager" }).first().getAttribute("value");
+  await page.getByLabel("New officer").selectOption(boss!);
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  const review = page.getByTestId("impact-review");
+  await expect(review).toContainText("Carla Baptiste");
+  await shot(page, "chart-review");
+  await page.getByRole("button", { name: "Save change" }).click();
+  await expect(review).toBeHidden();
+  // The table shows what the chart saved.
+  await page.goto("/governance/relationships");
+  await expect(page.getByRole("row").filter({ hasText: "Carla Baptiste" })).toContainText("Alicia Thompson");
+
+  await page.goto("/governance/chart?view=positions");
+  await card(/^Finance Manager/).click();
+  const under = await page.getByLabel("New officer").locator("option").filter({ hasText: "Accounts Supervisor" }).first().getAttribute("value");
+  await page.getByLabel("New officer").selectOption(under!);
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  await expect(review.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save change" })).toBeDisabled();
+  await shot(page, "chart-circle");
+});
+
+test("a matrix exception is saved, shown and reset", async ({ browser }) => {
+  const page = await as(browser, "alicia");
+  await page.goto("/governance/relationships");
+  const cell = page.getByRole("row").filter({ hasText: "Kofi George" }).getByRole("cell").nth(3);
+  await expect(cell).toContainText("Rita Alleyne");
+  await cell.getByRole("button").click();
+  await shot(page, "matrix-cell");
+  await page.getByRole("button", { name: "Set an exception" }).click();
+  const officer = page.getByLabel("Officer", { exact: true });
+  await officer.selectOption((await officer.locator("option").filter({ hasText: "Operations Manager" }).first().getAttribute("value"))!);
+  await page.getByRole("button", { name: /review/i }).click();
+  await expect(page.getByTestId("impact-review")).toContainText("Kofi George");
+  await page.getByRole("button", { name: "Save change" }).click();
+  // The person's panel stays open on the saved exception.
+  const panel = page.getByRole("dialog");
+  await expect(panel).toContainText("Omar Pierre");
+  await panel.getByRole("button", { name: "Reset to inherited" }).click();
+  await expect(panel).toContainText("Rita Alleyne");
+  await page.keyboard.press("Escape");
+  await expect(cell).toContainText("Rita Alleyne");
+});
+
+test("an officer's leave asks for signing cover, and nothing is granted until it is arranged", async ({ browser }) => {
+  const sam = await as(browser, "sam");
+  const id = await apply(sam, 10);
+  const alicia = await as(browser, "alicia");
+  await alicia.goto("/governance/authority");
+  const need = alicia.getByTestId("cover-needs").locator("article").filter({ hasText: "Sam Uddin" });
+  await expect(need).toBeVisible();
+  await shot(alicia, "cover-need");
+  await expect(alicia.getByRole("row").filter({ hasText: "TAC-" })).toHaveCount(1);
+  await need.getByRole("button", { name: "Arrange cover" }).click();
+  // The form starts with exactly what the officer signs.
+  await expect(alicia.getByTestId("cover-form").getByLabel("Recommend")).toBeChecked();
+  await expect(alicia.getByTestId("cover-form").getByLabel("Approve")).not.toBeChecked();
+  const signer = alicia.getByLabel("Signs for them");
+  await signer.selectOption((await signer.locator("option").filter({ hasText: "Ben Charles" }).first().getAttribute("value"))!);
+  await shot(alicia, "cover-form");
+  await alicia.getByRole("button", { name: "Give signing authority" }).click();
+  await expect(alicia.getByTestId("cover-form")).toBeHidden();
+  await expect(alicia.getByTestId("cover-needs")).toBeHidden();
+  const row = alicia.getByRole("row").filter({ hasText: "Ben Charles" });
+  await expect(row).toContainText("Sam Uddin");
+  await expect(row).toContainText("Upcoming");
+  // Cover changes nothing about the person covering.
+  await alicia.goto("/governance/people");
+  await expect(alicia.getByRole("row").filter({ hasText: "Ben Charles" })).toContainText("Accounts Officer (AO-002)");
+  await sam.goto(`/people/leave/${id}`);
+  await shot(sam, "officer-leave");
+});
+
+test("the pages fit a phone", async ({ browser }) => {
+  const page = await as(browser, "alicia");
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["chart", "structure", "people", "relationships", "authority", "settings", "studio"]) {
+    await page.goto(`/governance/${path}`);
+    await expect(main(page).locator("h1").first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+    await shot(page, `phone-${path}`);
+  }
+  await page.locator('a[href^="/governance/studio/c"]').first().click();
+  await expect(page.getByTestId("workflow-studio")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await shot(page, "phone-designer");
+});
+
+test("no page reported an error", () => {
+  expect(problems).toEqual([]);
+});

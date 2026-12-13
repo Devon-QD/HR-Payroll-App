@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { AuthorityWorkspace } from "@/src/modules/governance/components/authority-workspace";
 import { GovernanceFrame } from "@/src/modules/governance/components/governance-frame";
 import { getGovernanceViewer } from "@/src/modules/governance/data/access";
@@ -15,7 +17,7 @@ export default async function AuthorityPage({ searchParams }: { searchParams: Pr
   const view = await loadAuthorityView(viewer);
   if (!viewer.canView && view.needs.length === 0 && view.covers.length === 0) notFound();
   return (
-    <GovernanceFrame area="authority" limited={!viewer.canView} title="Authority" description="Who may sign, for whom, and who signs while they are away.">
+    <GovernanceFrame area="authority" limited={!viewer.canView} actions={viewer.canView ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href="/governance/settings" />}>Approval policy</Button> : null} title="Authority" description="Who may sign, for whom, and who signs while they are away.">
       <AuthorityWorkspace view={view} canManage={viewer.canManageAuthority} canArrange={viewer.canManageAuthority} full={viewer.canView} openNeed={params.cover ?? null} />
     </GovernanceFrame>
   );

@@ -20,7 +20,7 @@ export default async function PeopleAccessPage({ searchParams }: { searchParams:
   const filters = [["all", "Everyone"], ["officers", "Holds signing authority"], ["no-account", "No sign-in"], ["no-employee", "Account without an employee"]] as const;
   return (
     <GovernanceFrame area="people" title="People and access" description="Five separate things: the person, their account, their position, their system roles and what they may sign.">
-      <nav aria-label="Show" className="flex flex-wrap gap-2">{filters.map(([id, text]) => <Link key={id} href={id === "all" ? "/governance/people" : `/governance/people?show=${id}`} aria-current={show === id ? "page" : undefined} className="rounded-pill border border-border bg-card px-3 py-1.5 text-sm hover:bg-muted aria-[current=page]:border-primary aria-[current=page]:bg-tint aria-[current=page]:text-primary">{text}</Link>)}</nav>
+      <nav aria-label="Show" className="flex flex-wrap gap-2">{filters.map(([id, text]) => <Link key={id} href={id === "all" ? "/governance/people" : `/governance/people?show=${id}`} aria-current={show === id ? "page" : undefined} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm hover:bg-muted aria-[current=page]:border-primary aria-[current=page]:bg-tint aria-[current=page]:text-primary">{text}</Link>)}</nav>
       <p className="text-sm text-muted-foreground">Managing people gives no access to their records. Access comes only from system roles, and signing comes only from the route and signing authorities.</p>
       <DataTable
         caption="People, accounts, positions, roles and authority"

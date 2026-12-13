@@ -145,6 +145,10 @@ const HIDDEN_SEGMENTS = new Set([
 /** Full-path labels that override the generic segment label. */
 const PATH_LABELS: Record<string, string> = {
   "/administration/settings": "Advanced settings",
+  "/governance/chart": "Organisation chart",
+  "/governance/structure": "Structure",
+  "/governance/people": "People and access",
+  "/governance/settings": "Approval policy",
   "/people/leave/types": "Leave types",
   "/people/leave/holidays": "Public holidays",
   "/people/leave/year": "Leave year",

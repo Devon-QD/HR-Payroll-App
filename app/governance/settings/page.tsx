@@ -14,7 +14,7 @@ export default async function GovernancePolicyPage() {
   const [policy, live] = await Promise.all([getGovernancePolicy(viewer.organizationId), isGovernanceLive(viewer.organizationId)]);
   return (
     <GovernanceFrame area="settings" title="Approval policy" description="What happens when an officer is away, has two stages, or the structure changes.">
-      {live ? null : <p className="rounded-card border border-info/40 bg-info-bg p-3 text-sm">New leave still uses the earlier approval route. Nothing here affects live requests until the new process is switched on.</p>}
+      {live ? null : <p className="rounded-xl border border-info/40 bg-info-bg p-3 text-sm">New leave still uses the earlier approval route. Nothing here affects live requests until the new process is switched on.</p>}
       <PolicyForm policy={policy} canEdit={viewer.canManage} />
     </GovernanceFrame>
   );

@@ -220,11 +220,11 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
     previewRoute({ employeeId, requestType: type }).then((result) => setRoute({ employeeId, type, result }), () => setRoute(null));
   };
   const map = { w: 168, h: 104 };
-  const mapScale = Math.min(map.w / Math.max(layout.width, 1), map.h / Math.max(layout.height, 1));
+  const mapScale = Math.min((map.w - 16) / Math.max(layout.width, 1), (map.h - 16) / Math.max(layout.height, 1));
 
   return (
-    <div ref={wrap} className={cn("relative isolate min-h-[34rem] flex-1 overflow-hidden rounded-card border border-border bg-card", full ? "h-screen rounded-none" : "h-[calc(100dvh-17rem)]")} data-testid="organisation-chart">
-      <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-2">
+    <div ref={wrap} className={cn("relative isolate min-h-[34rem] flex-1 overflow-hidden rounded-xl border border-border bg-card", full ? "h-screen rounded-none" : "h-[calc(100dvh-17rem)]")} data-testid="organisation-chart">
+      <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-2 max-md:inset-x-0 max-md:top-0 max-md:border-b max-md:border-border max-md:bg-card max-md:p-3">
         <select aria-label="Chart view" value={view} onChange={(e) => choose(e.target.value)} className="max-w-60">
           {(["Structure", "Relationships", "Approval paths", "Authority"] as const).map((g) => <optgroup key={g} label={g}>{views.filter((v) => v.group === g).map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}</optgroup>)}
         </select>
@@ -232,10 +232,10 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input aria-label="Find on the chart" placeholder="Find a person or position" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && hits?.size) { const n = byId.get([...hits][0]!); if (n) { centre(n); setSelected(n.id); } } }} className="w-56 pl-8" />
         </div>
-        <label className="flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1 text-xs text-muted-foreground">As on
+        <label className="flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1 text-xs text-muted-foreground max-md:hidden">As on
           <input type="date" aria-label="Show the chart as on this date" value={w.asOf} max={todayIsoDate()} onChange={(e) => { const p = new URLSearchParams(window.location.search); if (e.target.value && e.target.value !== todayIsoDate()) p.set("asOf", e.target.value); else p.delete("asOf"); router.replace(`?${p}`, { scroll: false }); }} />
         </label>
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-1.5 max-md:ml-0">
           <Button type="button" size="sm" variant="outline" onClick={() => setHorizontal((v) => !v)}>{horizontal ? "Top down" : "Left to right"}</Button>
           <Button type="button" size="sm" variant="outline" onClick={() => setCompact((v) => !v)}>{compact ? "Detailed" : "Compact"}</Button>
           <Button type="button" size="icon-sm" variant="outline" aria-label={collapsed.size ? "Expand all" : "Collapse all"} onClick={() => setCollapsed(collapsed.size ? new Set() : new Set(allParents.map((n) => n.id)))}>{collapsed.size ? <ChevronsUpDown /> : <ChevronsDownUp />}</Button>
@@ -300,13 +300,15 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
         <Button type="button" size="sm" variant="ghost" onClick={fit}><Maximize />Fit</Button>
         <Button type="button" size="icon-sm" variant="ghost" aria-label={full ? "Leave full screen" : "Full screen"} onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen())}>{full ? <Shrink /> : <Expand />}</Button>
       </div>
-      <svg width={map.w} height={map.h} className="absolute bottom-3 right-3 z-10 hidden rounded-lg border border-border bg-card md:block" aria-hidden onPointerDown={(e) => { const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left) / mapScale, y = (e.clientY - r.top) / mapScale; setCamera((c) => ({ ...c, x: box.w / 2 - x * c.k, y: box.h / 2 - y * c.k })); }}>
+      <svg width={map.w} height={map.h} className="absolute bottom-3 right-3 z-10 hidden rounded-lg border border-border bg-card md:block" aria-hidden onPointerDown={(e) => { const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left - 8) / mapScale, y = (e.clientY - r.top - 8) / mapScale; setCamera((c) => ({ ...c, x: box.w / 2 - x * c.k, y: box.h / 2 - y * c.k })); }}>
+        <g transform="translate(8 8)">
         {layout.nodes.map((n) => <rect key={n.id} x={n.x * mapScale} y={n.y * mapScale} width={Math.max(2, size.nodeWidth * mapScale)} height={Math.max(1.5, size.nodeHeight * mapScale)} className="fill-border-strong" />)}
         <rect x={(-camera.x / camera.k) * mapScale} y={(-camera.y / camera.k) * mapScale} width={(box.w / camera.k) * mapScale} height={(box.h / camera.k) * mapScale} className="fill-primary/10 stroke-primary" />
+        </g>
       </svg>
 
       {menu && byId.get(menu.id) ? (
-        <div role="menu" style={{ left: menu.x, top: menu.y }} className="nx-acrylic absolute z-20 w-56 rounded-overlay border border-border p-1 text-sm shadow-overlay" onPointerDown={(e) => e.stopPropagation()}>
+        <div role="menu" style={{ left: menu.x, top: menu.y }} className="nx-acrylic absolute z-20 w-56 rounded-xl border border-border p-1 text-sm shadow-overlay" onPointerDown={(e) => e.stopPropagation()}>
           {([
             ["Details", () => setSelected(menu.id)],
             ...(byId.get(menu.id)!.employeeId ? [["Approval route for vacation", () => showRoute(byId.get(menu.id)!.employeeId!, "leave.vacation")] as const, ["Relationships", () => router.push(`/governance/relationships?employee=${byId.get(menu.id)!.employeeId}`)] as const] : []),

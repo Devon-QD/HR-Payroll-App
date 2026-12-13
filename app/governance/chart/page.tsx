@@ -21,7 +21,7 @@ async function Chart({ viewer, params }: { viewer: GovernanceViewer; params: Par
   return (
     <>
       {workspace.problems.length ? (
-        <details className="rounded-card border border-warning/40 bg-warning/10 p-3 text-sm">
+        <details className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
           <summary className="flex cursor-pointer items-center gap-2"><TriangleAlert className="size-4 text-warning-ink" aria-hidden />{workspace.problems.length} {workspace.problems.length === 1 ? "thing needs" : "things need"} attention in the structure</summary>
           <ul className="mt-2 list-disc space-y-1 pl-6">{workspace.problems.map((p, i) => <li key={i}>{p.href ? <Link className="underline-offset-4 hover:underline" href={p.href}>{p.text}</Link> : p.text}</li>)}</ul>
         </details>

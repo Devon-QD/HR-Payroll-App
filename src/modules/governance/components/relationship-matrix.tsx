@@ -67,8 +67,8 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
         <select aria-label="Department" value={department} onChange={(e) => setDepartment(e.target.value)}><option value="">All departments</option>{w.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
         <select aria-label="Show" value={only} onChange={(e) => setOnly(e.target.value as typeof only)}><option value="all">Everyone</option><option value="exceptions">Exceptions only</option><option value="problems">Not set or in conflict</option></select>
         <details className="relative">
-          <summary className="cursor-pointer list-none rounded-control border border-border bg-card px-3 py-1.5 text-sm">Columns ({columns.length})</summary>
-          <div className="absolute z-20 mt-1 max-h-80 w-72 space-y-1 overflow-auto rounded-overlay border border-border bg-card p-3 shadow-overlay">
+          <summary className="cursor-pointer list-none rounded-md border border-border bg-card px-3 py-1.5 text-sm">Columns ({columns.length})</summary>
+          <div className="absolute z-20 mt-1 max-h-80 w-72 space-y-1 overflow-auto rounded-xl border border-border bg-card p-3 shadow-overlay">
             {w.contexts.map((c) => <label key={c.code} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={columns.includes(c.code)} onChange={() => setColumns((list) => list.includes(c.code) ? list.filter((x) => x !== c.code) : w.contexts.map((x) => x.code).filter((x) => x === c.code || list.includes(x)))} />{c.name}</label>)}
           </div>
         </details>
@@ -82,7 +82,7 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
       </div>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"><span>Plain: inherited</span><span className="text-primary">Blue edge: an exception for this person</span><span className="text-warning-ink">Amber: not set or in conflict</span><span>{rows.length} of {people.length} people</span></p>
 
-      <div className="max-h-[68dvh] overflow-auto rounded-card border border-border bg-card">
+      <div className="max-h-[68dvh] overflow-auto rounded-xl border border-border bg-card">
         <table className="w-full border-separate border-spacing-0 text-sm">
           <thead>
             <tr>
@@ -125,7 +125,7 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
       {rules.length ? (
         <section className="space-y-2">
           <h2 className="font-semibold text-heading">Rules in force</h2>
-          <ul className="divide-y divide-border rounded-card border border-border bg-card text-sm">
+          <ul className="divide-y divide-border rounded-xl border border-border bg-card text-sm">
             {rules.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
                 <span className="font-medium">{r.context}</span><span>{r.scope}</span><span className="text-muted-foreground">goes to</span><span>{r.target}</span>
@@ -176,21 +176,21 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
           <div className="space-y-4 text-sm">
             {editing.scopeType !== "EMPLOYEE" || editing.scopeIds.length === 0 ? (
               <div className="grid gap-3 sm:grid-cols-2">
-                <div><label htmlFor="rule-scope" className="font-medium">Applies to</label><select id="rule-scope" className="mt-1.5 w-full" value={editing.scopeType} onChange={(e) => { const t = e.target.value as ScopeType; setEditing({ ...editing, scopeType: t, scopeIds: [choices(t)[0]?.id ?? ""] }); }}>{(["ORGANIZATION", "LOCATION", "DEPARTMENT", "CLASSIFICATION", "POSITION"] as const).map((t) => <option key={t} value={t}>{SCOPE_LABEL[t]}</option>)}</select></div>
-                {editing.scopeType !== "ORGANIZATION" ? <div><label htmlFor="rule-which" className="font-medium">Which one</label><select id="rule-which" className="mt-1.5 w-full" value={editing.scopeIds[0]} onChange={(e) => setEditing({ ...editing, scopeIds: [e.target.value] })}>{choices(editing.scopeType).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div> : null}
+                <div><label htmlFor="rule-scope" className="block font-medium">Applies to</label><select id="rule-scope" className="mt-1.5 w-full" value={editing.scopeType} onChange={(e) => { const t = e.target.value as ScopeType; setEditing({ ...editing, scopeType: t, scopeIds: [choices(t)[0]?.id ?? ""] }); }}>{(["ORGANIZATION", "LOCATION", "DEPARTMENT", "CLASSIFICATION", "POSITION"] as const).map((t) => <option key={t} value={t}>{SCOPE_LABEL[t]}</option>)}</select></div>
+                {editing.scopeType !== "ORGANIZATION" ? <div><label htmlFor="rule-which" className="block font-medium">Which one</label><select id="rule-which" className="mt-1.5 w-full" value={editing.scopeIds[0]} onChange={(e) => setEditing({ ...editing, scopeIds: [e.target.value] })}>{choices(editing.scopeType).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div> : null}
               </div>
             ) : null}
-            <div><label htmlFor="rule-context" className="font-medium">Relationship</label><select id="rule-context" className="mt-1.5 w-full" value={editing.contextCode} onChange={(e) => setEditing({ ...editing, contextCode: e.target.value })}>{w.contexts.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></div>
-            <div><label htmlFor="rule-officer" className="font-medium">Officer</label>
+            <div><label htmlFor="rule-context" className="block font-medium">Relationship</label><select id="rule-context" className="mt-1.5 w-full" value={editing.contextCode} onChange={(e) => setEditing({ ...editing, contextCode: e.target.value })}>{w.contexts.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></div>
+            <div><label htmlFor="rule-officer" className="block font-medium">Officer</label>
               <select id="rule-officer" className="mt-1.5 w-full" value={editing.officer} onChange={(e) => setEditing({ ...editing, officer: e.target.value })}>
                 <option value="">Choose</option>
                 <optgroup label="Position (whoever holds it)">{w.positions.filter((p) => p.isActive).map((p) => <option key={p.id} value={`p:${p.id}`}>{p.title}{p.code ? ` (${p.code})` : ""}{p.holderIds.length ? `, ${p.holderIds.map((h) => w.people.find((x) => x.id === h)?.name).filter(Boolean).join(", ")}` : ", vacant"}</option>)}</optgroup>
                 <optgroup label="One person">{w.users.map((u) => <option key={u.id} value={`u:${u.id}`}>{u.name}</option>)}</optgroup>
               </select>
               <p className="mt-1 text-xs text-muted-foreground">Choose a position where you can, so the rule still works when the person changes.</p></div>
-            <div className="grid gap-3 sm:grid-cols-2"><div><label htmlFor="rule-from" className="font-medium">First day</label><Input id="rule-from" type="date" className="mt-1.5" value={editing.from} onChange={(e) => setEditing({ ...editing, from: e.target.value })} /></div><div><label htmlFor="rule-to" className="font-medium">Last day (optional)</label><Input id="rule-to" type="date" className="mt-1.5" value={editing.to} min={editing.from} onChange={(e) => setEditing({ ...editing, to: e.target.value })} /></div></div>
+            <div className="grid gap-3 sm:grid-cols-2"><div><label htmlFor="rule-from" className="block font-medium">First day</label><Input id="rule-from" type="date" className="mt-1.5" value={editing.from} onChange={(e) => setEditing({ ...editing, from: e.target.value })} /></div><div><label htmlFor="rule-to" className="block font-medium">Last day (optional)</label><Input id="rule-to" type="date" className="mt-1.5" value={editing.to} min={editing.from} onChange={(e) => setEditing({ ...editing, to: e.target.value })} /></div></div>
             {editing.scopeType !== "EMPLOYEE" ? <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={editing.mandatory} onChange={(e) => setEditing({ ...editing, mandatory: e.target.checked })} /><span>Mandatory<span className="block text-xs text-muted-foreground">Exceptions for single people cannot override it.</span></span></label> : null}
-            <div><label htmlFor="rule-reason" className="font-medium">Reason</label><Textarea id="rule-reason" rows={2} className="mt-1.5" value={editing.reason} onChange={(e) => setEditing({ ...editing, reason: e.target.value })} /></div>
+            <div><label htmlFor="rule-reason" className="block font-medium">Reason</label><Textarea id="rule-reason" rows={2} className="mt-1.5" value={editing.reason} onChange={(e) => setEditing({ ...editing, reason: e.target.value })} /></div>
           </div>
         ) : null}
       </Drawer>
@@ -227,8 +227,8 @@ function AddTypeDialog({ contexts, pending, error, onClose, onAdd }: { contexts:
     <Modal open onOpenChange={(o) => { if (!o) onClose(); }} title="Add a relationship type" description="For example, project reporting for one programme, or another kind of request." footer={<><Button type="button" variant="outline" onClick={onClose}>Cancel</Button><Button type="button" disabled={!v.name.trim() || pending} onClick={() => onAdd({ ...v, parentCode: v.parentCode || null })}>Add type</Button></>}>
       <div className="space-y-3 text-sm">
         {error ? <p role="alert" className="text-destructive">{error}</p> : null}
-        <div><label htmlFor="type-name" className="font-medium">Name</label><Input id="type-name" className="mt-1.5" value={v.name} onChange={(e) => set({ ...v, name: e.target.value })} /></div>
-        <div><label htmlFor="type-parent" className="font-medium">When nobody is set, use</label><select id="type-parent" className="mt-1.5 w-full" value={v.parentCode} onChange={(e) => set({ ...v, parentCode: e.target.value })}><option value="">Nothing (leave it blank)</option>{contexts.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></div>
+        <div><label htmlFor="type-name" className="block font-medium">Name</label><Input id="type-name" className="mt-1.5" value={v.name} onChange={(e) => set({ ...v, name: e.target.value })} /></div>
+        <div><label htmlFor="type-parent" className="block font-medium">When nobody is set, use</label><select id="type-parent" className="mt-1.5 w-full" value={v.parentCode} onChange={(e) => set({ ...v, parentCode: e.target.value })}><option value="">Nothing (leave it blank)</option>{contexts.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></div>
       </div>
     </Modal>
   );

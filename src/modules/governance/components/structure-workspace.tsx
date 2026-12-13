@@ -13,6 +13,7 @@ import { addExtraPosition, endExtraPosition, saveJobClassification, setPositionD
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { Workspace } from "@/src/modules/governance/data/workspace";
 
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 type Class = { id: string | null; code: string; name: string; grade: string; managementLevel: string };
 
 /** Departments inside departments, their positions, and what each position is classed as. */
@@ -38,7 +39,7 @@ export function StructureWorkspace({ workspace: w, canEdit }: { workspace: Works
         <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 rounded-md px-2 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
           <ChevronRight className="size-4 text-muted-foreground transition-transform duration-nav group-open/dep:rotate-90" aria-hidden />
           <span className="font-medium">{d.name}</span>
-          <span className="text-xs text-muted-foreground">{seats.filter((s) => s.isActive).length} positions · {w.people.filter((p) => p.departmentId === d.id).length} people{d.minimumOnDuty != null ? ` · at least ${d.minimumOnDuty} at work` : ""}</span>
+          <span className="text-xs text-muted-foreground">{count(seats.filter((s) => s.isActive).length, "position", "positions")} · {count(w.people.filter((p) => p.departmentId === d.id).length, "person", "people")}{d.minimumOnDuty != null ? ` · at least ${d.minimumOnDuty} at work` : ""}</span>
           {!d.managerPositionId ? <Badge variant="warning">No head</Badge> : null}
           <Link href={`/people/structure/departments/${d.id}`} className="ml-auto text-xs text-primary underline-offset-4 hover:underline">Open department</Link>
         </summary>
@@ -71,12 +72,12 @@ export function StructureWorkspace({ workspace: w, canEdit }: { workspace: Works
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="space-y-2">
         <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold text-heading">Departments and positions</h2>{canEdit ? <div className="ml-auto flex gap-2"><Button nativeButton={false} size="sm" variant="outline" render={<Link href="/people/structure/departments/new" />}><Plus />Department</Button><Button nativeButton={false} size="sm" variant="outline" render={<Link href="/people/structure/positions/new" />}><Plus />Position</Button></div> : null}</div>
-        <div className="rounded-card border border-border bg-card p-2">{branch(null, 0)}</div>
+        <div className="rounded-xl border border-border bg-card p-2">{branch(null, 0)}</div>
       </section>
       <section className="space-y-2">
         <div className="flex items-center gap-2"><h2 className="font-semibold text-heading">Job classifications</h2>{canEdit ? <Button type="button" size="sm" variant="outline" className="ml-auto" onClick={() => { change.clear(); setKlass({ id: null, code: "", name: "", grade: "", managementLevel: "" }); }}><Plus />Add</Button> : null}</div>
         <p className="text-xs text-muted-foreground">The management level (1 is the top) is how an equivalent manager is found when an officer is away.</p>
-        {w.classifications.length ? <ul className="divide-y divide-border rounded-card border border-border bg-card text-sm">{w.classifications.map((c) => <li key={c.id} className="flex items-center gap-2 px-3 py-2"><span className="min-w-0 flex-1"><span className="block font-medium">{c.name}</span><span className="text-xs text-muted-foreground">{[c.code, c.grade, c.managementLevel ? `Level ${c.managementLevel}` : "No level", `${w.positions.filter((p) => p.classificationId === c.id).length} positions`].filter(Boolean).join(" · ")}</span></span>{canEdit ? <Button type="button" size="icon-sm" variant="ghost" aria-label={`Edit ${c.name}`} onClick={() => { change.clear(); setKlass({ id: c.id, code: c.code, name: c.name, grade: c.grade ?? "", managementLevel: c.managementLevel ? String(c.managementLevel) : "" }); }}><Pencil /></Button> : null}</li>)}</ul> : <p className="rounded-card border border-border bg-card p-4 text-sm text-muted-foreground">None yet.</p>}
+        {w.classifications.length ? <ul className="divide-y divide-border rounded-xl border border-border bg-card text-sm">{w.classifications.map((c) => <li key={c.id} className="flex items-center gap-2 px-3 py-2"><span className="min-w-0 flex-1"><span className="block font-medium">{c.name}</span><span className="text-xs text-muted-foreground">{[c.code, c.grade, c.managementLevel ? `Level ${c.managementLevel}` : "No level", count(w.positions.filter((p) => p.classificationId === c.id).length, "position", "positions")].filter(Boolean).join(" · ")}</span></span>{canEdit ? <Button type="button" size="icon-sm" variant="ghost" aria-label={`Edit ${c.name}`} onClick={() => { change.clear(); setKlass({ id: c.id, code: c.code, name: c.name, grade: c.grade ?? "", managementLevel: c.managementLevel ? String(c.managementLevel) : "" }); }}><Pencil /></Button> : null}</li>)}</ul> : <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">None yet.</p>}
       </section>
 
       <Drawer open={seat != null} onOpenChange={(o) => { if (!o) setPicked(null); }} title={seat?.title} description={seat?.code ?? "No position number"}>
@@ -84,8 +85,8 @@ export function StructureWorkspace({ workspace: w, canEdit }: { workspace: Works
           <div className="space-y-5 text-sm">
             {change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}
             <div className="grid gap-3 sm:grid-cols-2">
-              <div><label htmlFor="seat-class" className="font-medium">Classification</label><select id="seat-class" className="mt-1.5 w-full" disabled={!canEdit || change.pending} value={seat.classificationId ?? ""} onChange={(e) => change.run(() => setPositionDetails({ positionIds: [seat.id], classificationId: e.target.value || null }))}><option value="">Not classed</option>{w.classifications.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
-              <div><label htmlFor="seat-place" className="font-medium">Location</label><select id="seat-place" className="mt-1.5 w-full" disabled={!canEdit || change.pending} value={seat.locationId ?? ""} onChange={(e) => change.run(() => setPositionDetails({ positionIds: [seat.id], locationId: e.target.value || null }))}><option value="">Not set</option>{w.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div>
+              <div><label htmlFor="seat-class" className="block font-medium">Classification</label><select id="seat-class" className="mt-1.5 w-full" disabled={!canEdit || change.pending} value={seat.classificationId ?? ""} onChange={(e) => change.run(() => setPositionDetails({ positionIds: [seat.id], classificationId: e.target.value || null }))}><option value="">Not classed</option>{w.classifications.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+              <div><label htmlFor="seat-place" className="block font-medium">Location</label><select id="seat-place" className="mt-1.5 w-full" disabled={!canEdit || change.pending} value={seat.locationId ?? ""} onChange={(e) => change.run(() => setPositionDetails({ positionIds: [seat.id], locationId: e.target.value || null }))}><option value="">Not set</option>{w.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></div>
             </div>
             <section className="space-y-2">
               <h3 className="font-semibold text-heading">Who holds it</h3>
@@ -108,7 +109,7 @@ export function StructureWorkspace({ workspace: w, canEdit }: { workspace: Works
           <div className="space-y-4 text-sm">
             {change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}
             {([["code", "Code"], ["name", "Name"], ["grade", "Grade (optional)"]] as const).map(([k, text]) => <div key={k}><label htmlFor={`class-${k}`} className="font-medium">{text}</label><Input id={`class-${k}`} className="mt-1.5" value={klass[k]} onChange={(e) => setKlass({ ...klass, [k]: e.target.value })} /></div>)}
-            <div><label htmlFor="class-level" className="font-medium">Management level</label><Input id="class-level" type="number" min={1} max={20} className="mt-1.5 w-28" value={klass.managementLevel} onChange={(e) => setKlass({ ...klass, managementLevel: e.target.value })} /></div>
+            <div><label htmlFor="class-level" className="block font-medium">Management level</label><Input id="class-level" type="number" min={1} max={20} className="mt-1.5 w-28" value={klass.managementLevel} onChange={(e) => setKlass({ ...klass, managementLevel: e.target.value })} /></div>
           </div>
         ) : null}
       </Drawer>
