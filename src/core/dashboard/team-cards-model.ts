@@ -16,49 +16,35 @@ export type TeamAvailability = {
   onLeave: number;
   /** Marked "On leave" on their record, with no approved request for today. */
   otherAbsence: number;
-  /** Out today; or, when everyone is in, who goes next. */
-  people: AwayPerson[];
-  peopleAre: "out" | "next";
+  /** Everyone who is not in today; `until` is null when no end date is known. */
+  away: { employeeId: string; name: string; until: string | null }[];
 };
 
 export function teamAvailability(input: {
   today: string;
-  /** How far ahead to look for the next people away. */
-  until: string;
   members: readonly { id: string; name: string; markedOnLeave: boolean }[];
   /** Approved leave only. */
   leave: readonly TeamLeave[];
 }): TeamAvailability {
-  const { today, until, members } = input;
-  const nameOf = new Map(members.map((member) => [member.id, member.name]));
-  const leave = input.leave
-    .filter((row) => nameOf.has(row.employeeId) && row.endDate >= today && row.startDate <= until)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate));
-
-  const onePerPerson = (rows: readonly TeamLeave[]): AwayPerson[] => {
-    const seen = new Map<string, AwayPerson>();
-    for (const row of rows) {
-      if (seen.has(row.employeeId)) continue;
-      seen.set(row.employeeId, {
-        employeeId: row.employeeId,
-        name: nameOf.get(row.employeeId)!,
-        startDate: row.startDate,
-        endDate: row.endDate,
-      });
-    }
-    return [...seen.values()];
-  };
-
-  const out = onePerPerson(leave.filter((row) => row.startDate <= today));
-  const outIds = new Set(out.map((person) => person.employeeId));
-  const otherAbsence = members.filter((member) => member.markedOnLeave && !outIds.has(member.id)).length;
+  const { today, members } = input;
+  const leaveEnds = new Map<string, string>();
+  for (const row of input.leave) {
+    if (row.startDate > today || row.endDate < today) continue;
+    const ends = leaveEnds.get(row.employeeId);
+    if (!ends || row.endDate > ends) leaveEnds.set(row.employeeId, row.endDate);
+  }
+  const onLeave = members.filter((member) => leaveEnds.has(member.id));
+  const other = members.filter((member) => member.markedOnLeave && !leaveEnds.has(member.id));
   return {
     total: members.length,
-    available: members.length - out.length - otherAbsence,
-    onLeave: out.length,
-    otherAbsence,
-    people: out.length > 0 ? out : onePerPerson(leave.filter((row) => row.startDate > today)),
-    peopleAre: out.length > 0 ? "out" : "next",
+    available: members.length - onLeave.length - other.length,
+    onLeave: onLeave.length,
+    otherAbsence: other.length,
+    away: [...onLeave, ...other].map((member) => ({
+      employeeId: member.id,
+      name: member.name,
+      until: leaveEnds.get(member.id) ?? null,
+    })),
   };
 }
 

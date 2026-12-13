@@ -9,6 +9,8 @@ import "./team-cards.css";
 
 /** Rows shown before the rest are left to the linked page. */
 const MAX_ROWS = 3;
+/** People away today, before the rest are left to the calendar. */
+const MAX_AWAY = 6;
 
 function shortDate(iso: string): string {
   return new Intl.DateTimeFormat("en-TT", { day: "numeric", month: "short", timeZone: "UTC" }).format(
@@ -167,7 +169,7 @@ export function ApprovalsAuthorityCard({ data }: { data: TeamCardsData }) {
 const RADIUS = 42;
 const AROUND = 2 * Math.PI * RADIUS;
 
-/** Home card for managers: everyone below them, at every level, and who is in today. */
+/** Home card for managers: how many people below them, at every level, are in today, and who is away. */
 export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
   const { availability: team, links } = data;
   const parts = [
@@ -177,7 +179,7 @@ export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
   ];
   const percent = (value: number) => (team.total === 0 ? 0 : Math.round((value / team.total) * 100));
   const before = (index: number) => parts.slice(0, index).reduce((sum, part) => sum + part.value, 0);
-  const more = team.people.length - MAX_ROWS;
+  const more = team.away.length - MAX_AWAY;
 
   return (
     <section className="nx-team-card bg-card" aria-labelledby="dashboard-team" data-testid="dashboard-team">
@@ -230,32 +232,35 @@ export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
             </div>
           ))}
         </dl>
-        <div className="nx-team-away">
-          <h3>{team.peopleAre === "out" ? "Out today" : "Next away"}</h3>
-          {team.people.length > 0 ? (
+        {/* Names only for people who are away today; nothing when everyone is in. */}
+        {team.away.length > 0 ? (
+          <div className="nx-team-away" data-testid="team-away">
+            <h3>Away today</h3>
             <ul>
-              {team.people.slice(0, MAX_ROWS).map((person) => (
+              {team.away.slice(0, MAX_AWAY).map((person) => (
                 <li key={person.employeeId}>
                   <span className="min-w-0 truncate font-medium text-heading">{person.name}</span>
                   <span className="shrink-0 text-muted-foreground">
-                    {team.peopleAre === "out"
-                      ? person.endDate === data.today
+                    {person.until === null
+                      ? "Other absence"
+                      : person.until === data.today
                         ? "Last day today"
-                        : `Until ${shortDate(person.endDate)}`
-                      : dates(person)}
+                        : `Until ${shortDate(person.until)}`}
                   </span>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="text-muted-foreground">No leave booked in the next 30 days.</p>
-          )}
-          {links.calendar ? (
-            <Link href={links.calendar} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-              {more > 0 ? `${more} more on the calendar` : "Open calendar"}
-            </Link>
-          ) : null}
-        </div>
+            {more > 0 ? (
+              links.calendar ? (
+                <Link href={links.calendar} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                  {more} more on the calendar
+                </Link>
+              ) : (
+                <p className="text-muted-foreground">{more} more</p>
+              )
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </section>
   );

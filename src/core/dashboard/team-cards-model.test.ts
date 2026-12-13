@@ -14,28 +14,31 @@ describe("team availability", () => {
     { id: "c", name: "Cy", markedOnLeave: true },
   ];
 
-  it("counts each person once and ignores people outside the team", () => {
+  it("counts each person once, names only those away today, and ignores people outside the team", () => {
     const result = teamAvailability({
       today,
-      until,
       members,
       leave: [leave("b", "2026-12-10", today), leave("b", today, "2026-12-16"), leave("z", today, today)],
     });
-    expect(result).toMatchObject({ total: 3, available: 1, onLeave: 1, otherAbsence: 1, peopleAre: "out" });
-    expect(result.people.map((p) => p.name)).toEqual(["Ben"]);
+    expect(result).toEqual({
+      total: 3,
+      available: 1,
+      onLeave: 1,
+      otherAbsence: 1,
+      away: [
+        { employeeId: "b", name: "Ben", until: "2026-12-16" },
+        { employeeId: "c", name: "Cy", until: null },
+      ],
+    });
   });
 
-  it("names who goes next when everyone is in, within the window", () => {
+  it("names nobody for leave that is over or still to come", () => {
     const result = teamAvailability({
       today,
-      until,
       members: members.slice(0, 1),
-      leave: [leave("a", "2027-02-01", "2027-02-02"), leave("a", "2026-12-22", "2026-12-24")],
+      leave: [leave("a", "2026-12-15", "2026-12-18"), leave("a", "2026-12-01", "2026-12-13")],
     });
-    expect(result).toMatchObject({ available: 1, onLeave: 0, peopleAre: "next" });
-    expect(result.people).toEqual([
-      { employeeId: "a", name: "Ann", startDate: "2026-12-22", endDate: "2026-12-24" },
-    ]);
+    expect(result).toMatchObject({ available: 1, onLeave: 0, away: [] });
   });
 });
 

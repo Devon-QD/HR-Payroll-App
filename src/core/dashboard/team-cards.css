@@ -278,7 +278,7 @@ a.nx-team-row:focus-visible {
     align-items: center;
   }
 
-  .nx-team-availability {
+  .nx-team-availability:has(.nx-team-away) {
     grid-template-columns: 8rem minmax(0, 1fr) minmax(0, 1fr);
   }
 

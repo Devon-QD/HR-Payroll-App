@@ -57,8 +57,10 @@ test("the cards follow who is below each person, at every level", async ({ brows
       await expect(team.locator(".nx-team-ring strong")).toHaveText(String(reports));
       const parts = await team.locator(".nx-team-legend dd strong").allInnerTexts();
       expect(parts.map(Number).reduce((sum, n) => sum + n, 0)).toBe(reports);
-      // The graph and totals only: no list of everyone.
-      await expect(team.getByText(/Everyone below you/)).toHaveCount(0);
+      // Names only for people who are away today: none when everyone is in.
+      const away = parts.slice(1).map(Number).reduce((sum, n) => sum + n, 0);
+      await expect(team.getByTestId("team-away")).toHaveCount(away > 0 ? 1 : 0);
+      await expect(team.locator(".nx-team-away li")).toHaveCount(Math.min(away, 6));
       // A tile opens its page when something is in it, and is plain text at zero.
       for (const label of ["Awaiting action", "Delegated to me", "Cover needed"]) {
         const tile = approvals.locator(".nx-team-tile").filter({ hasText: label });
@@ -67,7 +69,9 @@ test("the cards follow who is below each person, at every level", async ({ brows
         if (value === 0) continue;
         const target = await tile.getByRole("link").getAttribute("href");
         console.log(`  ${label} ${value} -> ${target?.replace(/[a-z0-9]{20,}/, "<id>")}`);
-        await tile.locator("dd").click(); // anywhere on the tile, not only the words
+        // On the number, not the words: the link lies over the whole tile, so
+        // click that spot rather than wait for the number itself to be on top.
+        await tile.locator("dd").click({ force: true });
         await page.waitForURL((url) => url.pathname === target!.split("?")[0], { timeout: 30_000 });
         await expect(page.locator("h1").first()).toBeVisible();
         await page.goto("/");

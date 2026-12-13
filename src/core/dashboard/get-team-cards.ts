@@ -157,7 +157,6 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
     }),
     availability: teamAvailability({
       today,
-      until,
       members,
       leave,
     }),
