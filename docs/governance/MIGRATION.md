@@ -57,3 +57,7 @@ It exits with an error while going back to an older version is not safe. An olde
 ## 6. Retiring the old engine
 
 Only in a later release, when no request on engine version 1 is open. Its tables hold past approvals and stay.
+
+## Staging trial, 13 December 2026
+
+On an anonymised copy of the live data: 52 of 52 routes the same, then switched, then switched back. Two requests ran on each engine, including one open across each change, and each finished where it started with its days taken once. To repeat it on a freshly refreshed staging: `E2E_SPECS=e2e/staging-governance-switch.spec.ts deploy/staging/run-e2e.sh`.
