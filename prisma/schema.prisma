@@ -1676,6 +1676,7 @@ model Employee {
   assignments    EmployeeAssignment[]
   appraisals     PerformanceAppraisal[]
   payrollStanding EmployeePayrollStanding?
+  jobChanges     EmployeeJobChange[]
   backPayDecisions BackPayDecision[]
   payrollProfile PayrollProfile?
   taxProfiles    EmployeeTaxProfile[]
@@ -2785,6 +2786,7 @@ model EmploymentContract {
   employmentRecord EmploymentRecord?
   probationDecisions EmploymentProbationDecision[]
   salarySteps    ContractSalaryStep[]
+  probationPlan  ProbationPlan?
 
   @@index([employeeId, isCurrent])
   @@index([status])
@@ -2833,6 +2835,117 @@ model ContractSalaryStep {
 /// What was decided when a probation period was ending: confirm, extend or do
 /// not continue, with the authority for it. Rows are never deleted: a mistake
 /// is withdrawn (voidedAt) and a new decision recorded.
+/// A change of position that is proposed, approved by someone else, and takes
+/// effect on its own day. Nothing about the person moves before that day.
+model EmployeeJobChange {
+  id                  String    @id @default(cuid())
+  organizationId      String
+  employeeId          String
+  /// An EmployeeAssignmentType.
+  kind                String
+  /// MOVE: they leave their position for this one. BESIDE: they keep their own
+  /// and also hold this one between the two days (acting, temporary, seconded).
+  placement           String
+  effectiveFrom       DateTime  @db.Date
+  /// BESIDE only: the last day.
+  effectiveTo         DateTime? @db.Date
+  /// Where they were when it was proposed. If that has changed, it is not applied.
+  fromDepartmentId    String?
+  fromPositionId      String?
+  toDepartmentId      String
+  toPositionId        String?
+  /// MOVE only: their own line in the new position. Null = the position's line.
+  reportsToPositionId String?
+  referenceNumber     String?
+  reason              String
+  notes               String?
+  /// PROPOSED | APPROVED | APPLIED | DECLINED | CANCELLED
+  status              String    @default("PROPOSED")
+  /// Why it could not take effect, for HR to sort out.
+  problem             String?
+  /// What the person who approved it was shown.
+  impact              Json?
+  proposedByUserId    String
+  proposedAt          DateTime  @default(now())
+  decidedByUserId     String?
+  decidedAt           DateTime?
+  decisionNote        String?
+  appliedAt           DateTime?
+  appliedAssignmentId String?
+  cancelledByUserId   String?
+  cancelledAt         DateTime?
+  cancelReason        String?
+  updatedAt           DateTime  @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  /// One open move per person, and one open extra position per person and
+  /// position: partial unique indexes (see migration).
+  @@index([organizationId, status, effectiveFrom])
+  @@index([employeeId, proposedAt])
+  @@map("employee_job_changes")
+  @@schema("hr")
+}
+
+/// How one probation is followed. The contract keeps the last day and the
+/// decision. Only ever made by HR; no plan means nothing is asked.
+model ProbationPlan {
+  id              String   @id @default(cuid())
+  organizationId  String
+  employeeId      String
+  contractId      String   @unique
+  startsOn        DateTime @db.Date
+  reviewerUserId  String
+  /// What they are asked to achieve, one text each.
+  objectives      Json     @default("[]")
+  /// The person who does the reviews may not also record the decision.
+  secondPerson    Boolean  @default(true)
+  notes           String?
+  createdByUserId String
+  createdAt       DateTime @default(now())
+  updatedByUserId String?
+  updatedAt       DateTime @updatedAt
+
+  contract EmploymentContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  reviews  ProbationReview[]
+
+  @@index([organizationId, reviewerUserId])
+  @@index([employeeId])
+  @@map("probation_plans")
+  @@schema("hr")
+}
+
+model ProbationReview {
+  id                String    @id @default(cuid())
+  planId            String
+  label             String
+  dueOn             DateTime  @db.Date
+  /// The review must point to an appraisal of the same person.
+  needsAppraisal    Boolean   @default(false)
+  appraisalId       String?
+  /// Set when extending the probation added this review.
+  decisionId        String?
+  /// ON_TRACK | NEEDS_WORK | NOT_MEETING. Null until it is done.
+  result            String?
+  /// [{ text, result }]: the objectives as they were worded at the time. MET | PARTLY | NOT_YET
+  objectiveResults  Json?
+  comments          String?
+  /// CONFIRM | EXTEND | END. Advice only; HR records the decision.
+  recommendation    String?
+  reference         String?
+  completedAt       DateTime?
+  completedByUserId String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  plan ProbationPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId, dueOn])
+  @@index([completedAt, dueOn])
+  @@map("probation_reviews")
+  @@schema("hr")
+}
+
 model EmploymentProbationDecision {
   id                       String    @id @default(cuid())
   contractId               String

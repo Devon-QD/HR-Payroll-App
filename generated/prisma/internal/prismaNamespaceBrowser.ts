@@ -107,6 +107,9 @@ export const ModelName = {
   PerformanceAppraisalCriterion: 'PerformanceAppraisalCriterion',
   EmploymentContract: 'EmploymentContract',
   ContractSalaryStep: 'ContractSalaryStep',
+  EmployeeJobChange: 'EmployeeJobChange',
+  ProbationPlan: 'ProbationPlan',
+  ProbationReview: 'ProbationReview',
   EmploymentProbationDecision: 'EmploymentProbationDecision',
   EmploymentContractLeaveYear: 'EmploymentContractLeaveYear',
   EmploymentContractApprovalStep: 'EmploymentContractApprovalStep',
@@ -1490,6 +1493,82 @@ export const ContractSalaryStepScalarFieldEnum = {
 } as const
 
 export type ContractSalaryStepScalarFieldEnum = (typeof ContractSalaryStepScalarFieldEnum)[keyof typeof ContractSalaryStepScalarFieldEnum]
+
+
+export const EmployeeJobChangeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  placement: 'placement',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  fromDepartmentId: 'fromDepartmentId',
+  fromPositionId: 'fromPositionId',
+  toDepartmentId: 'toDepartmentId',
+  toPositionId: 'toPositionId',
+  reportsToPositionId: 'reportsToPositionId',
+  referenceNumber: 'referenceNumber',
+  reason: 'reason',
+  notes: 'notes',
+  status: 'status',
+  problem: 'problem',
+  impact: 'impact',
+  proposedByUserId: 'proposedByUserId',
+  proposedAt: 'proposedAt',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionNote: 'decisionNote',
+  appliedAt: 'appliedAt',
+  appliedAssignmentId: 'appliedAssignmentId',
+  cancelledByUserId: 'cancelledByUserId',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeJobChangeScalarFieldEnum = (typeof EmployeeJobChangeScalarFieldEnum)[keyof typeof EmployeeJobChangeScalarFieldEnum]
+
+
+export const ProbationPlanScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  contractId: 'contractId',
+  startsOn: 'startsOn',
+  reviewerUserId: 'reviewerUserId',
+  objectives: 'objectives',
+  secondPerson: 'secondPerson',
+  notes: 'notes',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedByUserId: 'updatedByUserId',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProbationPlanScalarFieldEnum = (typeof ProbationPlanScalarFieldEnum)[keyof typeof ProbationPlanScalarFieldEnum]
+
+
+export const ProbationReviewScalarFieldEnum = {
+  id: 'id',
+  planId: 'planId',
+  label: 'label',
+  dueOn: 'dueOn',
+  needsAppraisal: 'needsAppraisal',
+  appraisalId: 'appraisalId',
+  decisionId: 'decisionId',
+  result: 'result',
+  objectiveResults: 'objectiveResults',
+  comments: 'comments',
+  recommendation: 'recommendation',
+  reference: 'reference',
+  completedAt: 'completedAt',
+  completedByUserId: 'completedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProbationReviewScalarFieldEnum = (typeof ProbationReviewScalarFieldEnum)[keyof typeof ProbationReviewScalarFieldEnum]
 
 
 export const EmploymentProbationDecisionScalarFieldEnum = {

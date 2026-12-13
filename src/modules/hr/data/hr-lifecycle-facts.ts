@@ -5,7 +5,7 @@ import { leaveRouteProblem } from "@/src/modules/hr/data/check-leave-route";
 import { getEmployeeFileChecklist } from "@/src/modules/hr/data/get-employee-file-checklist";
 import { summarizeChecklistCompleteness } from "@/src/modules/hr/lib/employee-file-checklist";
 import { PROBATION_DECISIONS_FROM } from "@/src/modules/hr/lib/probation-decision";
-import { confirmedProbationSelect } from "@/src/modules/hr/lib/probation-decision-where";
+import { confirmedProbationSelect, probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 
 const iso = (value: Date) => value.toISOString().slice(0, 10);
 const person = (id: string) => `/people/employees/${id}`;
@@ -79,7 +79,29 @@ export async function loadEmploymentFacts(s: LifecycleSubject): Promise<Requirem
 
 export async function loadProbationFacts(s: LifecycleSubject): Promise<RequirementFact[]> {
   if (s.leaving) return [];
-  return probationFact(s.employeeId, await currentContract(s.employeeId), s.today);
+  const [contract, late] = await Promise.all([
+    currentContract(s.employeeId),
+    prisma.probationReview.findMany({
+      where: { completedAt: null, dueOn: { lt: new Date(`${s.today}T00:00:00.000Z`) }, plan: { employeeId: s.employeeId, contract: { isCurrent: true, status: "ACTIVE", ...probationUndecidedWhere } } },
+      orderBy: { dueOn: "asc" }, select: { label: true, dueOn: true, plan: { select: { contractId: true } } },
+    }),
+  ]);
+  return [...probationFact(s.employeeId, contract, s.today), ...lateReviewFact(s.employeeId, late.map((r) => ({ label: r.label, dueOn: iso(r.dueOn), contractId: r.plan.contractId })))];
+}
+
+/** A planned review that is late is said, but holds nothing back. */
+export function lateReviewFact(employeeId: string, late: { label: string; dueOn: string; contractId: string }[]): RequirementFact[] {
+  if (!late.length) return [];
+  return [{
+    key: "probation:reviews",
+    area: "PROBATION",
+    label: "Probation reviews",
+    state: "OUTSTANDING",
+    reason: `${late.map((r) => r.label).join(", ")}: due on ${late[0]!.dueOn} and not done.`,
+    gates: [],
+    waitingOn: "SUPERVISOR",
+    href: `${person(employeeId)}/contracts/${late[0]!.contractId}/probation-plan`,
+  }];
 }
 
 export async function loadPlacementFacts(s: LifecycleSubject): Promise<RequirementFact[]> {

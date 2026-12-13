@@ -12,6 +12,11 @@ import {
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
+import { ArrowRightLeft } from "lucide-react";
+import { CalmCard } from "@/src/components/record/detail";
+import { formatDisplayDate } from "@/src/lib/format";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { listOpenJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { getOrgLifecycleQueuePageData } from "@/src/modules/hr/data/get-org-lifecycle-queue-page";
 
 export const metadata: Metadata = {
@@ -43,10 +48,12 @@ export default async function PeopleLifecycleQueuePage({
 }: {
   searchParams: Promise<{ sort?: string; order?: string }>;
 }) {
+  // First, as it checks that the viewer may be here.
   const [data, params] = await Promise.all([
     getOrgLifecycleQueuePageData(),
     searchParams,
   ]);
+  const changes = await listOpenJobChanges(await requireSessionOrganizationId());
   const sortField =
     params.sort && params.sort in SORT_ACCESSORS ? params.sort : undefined;
   const sortOrder = parseSortOrder(params.order);
@@ -62,7 +69,7 @@ export default async function PeopleLifecycleQueuePage({
     <PageShell>
       <PeoplePageHeader
         title="Hire / exit queue"
-        description="Open onboarding and offboarding cases across the organization."
+        description="Open hires and exits, and job changes on their way."
         actions={
           <Button
             nativeButton={false}
@@ -73,6 +80,20 @@ export default async function PeopleLifecycleQueuePage({
           </Button>
         }
       />
+
+      {changes.length ? (
+        <CalmCard icon={ArrowRightLeft} title="Job changes">
+          <ul className="divide-y divide-border text-sm">
+            {changes.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+                <Link href={c.href} className="font-medium underline-offset-4 hover:underline">{c.name}</Link>
+                <span className="text-muted-foreground">{c.kind}, {c.place}, {c.to ? `${formatDisplayDate(c.from)} to ${formatDisplayDate(c.to)}` : `from ${formatDisplayDate(c.from)}`}</span>
+                <Badge variant={c.status === "Needs attention" ? "destructive" : "outline"}>{c.status}</Badge>
+              </li>
+            ))}
+          </ul>
+        </CalmCard>
+      ) : null}
 
       <DataTable
         caption="Open hire and exit cases"

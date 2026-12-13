@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  ArrowRightLeft,
   BadgeCheck,
   CalendarCheck,
   ClipboardCheck,
@@ -36,6 +37,7 @@ export const INBOX_TYPE_ICON: Record<InboxItemType, typeof CalendarCheck> = {
   requisition: ClipboardList,
   lifecycle: UserPlus,
   salary: Banknote,
+  jobchange: ArrowRightLeft,
 };
 
 export function inboxHref(params: { tab: InboxTab; type: InboxItemType | null; item?: string | null }): string {

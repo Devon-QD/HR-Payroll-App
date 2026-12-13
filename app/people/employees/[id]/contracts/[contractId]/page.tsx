@@ -4,7 +4,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { FileSignature } from "lucide-react";
+import { FileSignature, Route } from "lucide-react";
+
+import { CalmCard } from "@/src/components/record/detail";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { Button } from "@/components/ui/button";
 import { RecordBand, RecordBandChip } from "@/src/components/record/record-band";
 import { RecordShell } from "@/src/components/record/record-shell";
@@ -40,6 +43,8 @@ import {
   resolveProbationStatus,
 } from "@/src/modules/hr/lib/contract-probation";
 import { canUseRegistryForAuthority } from "@/src/modules/hr/data/can-use-registry-for-authority";
+import { ImpactList } from "@/src/modules/hr/components/impact-list";
+import { getContractSeatImpact } from "@/src/modules/hr/data/get-job-changes";
 import { getProbationDecisions } from "@/src/modules/hr/data/get-probation-decisions";
 import { ProbationDecisionsPanel } from "@/src/modules/hr/components/probation-decisions-panel";
 import { probationDecisionHref } from "@/src/modules/hr/lib/probation-decision";
@@ -124,6 +129,7 @@ export default async function EmploymentContractPage({
     contract.probationConfirmedOn === null &&
     plannedEnd === null;
   const decisionHref = probationDecisionHref(id, contract.id);
+  const seatImpact = access.canManage ? await getContractSeatImpact(await requireSessionOrganizationId(), { id: contract.id, employeeId: id }, (code) => access.capabilities.can(code)) : null;
   // Header, Quick Facts and overview follow the published employment
   // configuration for the record's model; field access is applied last.
   const viewerAccess = viewerAccessFor(access.capabilities, id);
@@ -331,6 +337,22 @@ export default async function EmploymentContractPage({
             </Link>
           ) : null}
         </div>
+      ) : null}
+
+      {seatImpact ? (
+        <CalmCard icon={Route} title={`This contract moves them to ${seatImpact.place}`}>
+          <p className="text-sm text-muted-foreground">When it starts, their position changes with it. This is what that would do.</p>
+          <ImpactList rows={seatImpact.rows} />
+        </CalmCard>
+      ) : null}
+
+      {canDecideProbation && !isEmployeeSelf ? (
+        <p className="py-1 text-sm text-muted-foreground">
+          Probation to {formatDisplayDate(contract.probationEndDate!)}.{" "}
+          <Link href={`/people/employees/${id}/contracts/${contract.id}/probation-plan`} className="font-medium text-foreground underline underline-offset-4">
+            Reviews and objectives
+          </Link>
+        </p>
       ) : null}
 
       <EmploymentOverviewSections

@@ -433,4 +433,12 @@ describe("responsive collapse", () => {
     expect(parentCrumb(deep)?.label).toBe("Contract");
     expect(parentCrumb(deep.slice(0, 1))).toBeNull();
   });
+
+  it("leaves out steps that have no page of their own", () => {
+    const id = "cmxm9xfob000l56jxpgjouu7b";
+    const hrefs = (path: string) => resolveBreadcrumb(path).map((crumb) => crumb.href);
+    expect(hrefs(`/people/employees/${id}/job-changes/${id}`)).not.toContain(`/people/employees/${id}/job-changes`);
+    expect(hrefs(`/me/probation-reviews/${id}`)).not.toContain("/me/probation-reviews");
+    expect(resolveBreadcrumb(`/people/employees/${id}/job-changes/${id}`).at(-1)?.label).toBe("Job change");
+  });
 });

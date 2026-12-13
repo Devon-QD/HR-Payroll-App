@@ -63,8 +63,8 @@ Reported by the code survey, not fixed and not reproduced:
 | 6 | Policy acknowledgement modes, clarification, campaigns | Done |
 | 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | Done |
 | 8 | Unknown salary and retrospective salary through payroll's own approval | Done |
-| 9 | Transfers, promotions, acting, renewals with an impact check; probation plans | Next |
-| 10 | Template designer, documents, reports, command centre, accessibility and performance | |
+| 9 | Transfers, promotions, acting, renewals with an impact check; probation plans | Done |
+| 10 | Template designer, documents, reports, command centre, accessibility and performance | Next |
 
 Every step is additive, changes no existing row, starts nobody on onboarding and sends nothing about the past. Each ends with the full suites.
 
@@ -153,6 +153,30 @@ Limits:
 - A change from a future day goes through a contract change in HR.
 
 Going back: the migration only adds, and makes the salary optional. Do not run an older version while any contract has an unknown salary, because it can't read one. Enter those salaries first.
+
+## How job changes and probation work (step 9)
+
+- **A change is planned, then approved.** HR proposes a promotion, transfer, acting appointment or similar, with the day it starts. Someone else who manages people approves it. If nobody else can, the same person may, and the activity log says so. Nobody plans or decides their own.
+- **What it affects.** Before it is sent, HR sees twelve areas: reporting, leave approval, signing, appraisals, app access, equipment, office, pay, leave entitlement, job description, policies and waiting work. Each says what changes by itself, what a person must do, and what could not be worked out. Salary amounts are never shown.
+- **The day.** Nobody moves early. A daily job applies approved changes on their day. If the person changed position in the meantime, it stops and tells HR instead of overwriting.
+- **History.** The old position is closed the day before and kept. Salary is not touched.
+- **Acting and other extra positions** sit beside the person's own position and always have a last day. Approvals and signing that belong to the position reach them only on those days.
+- **Contracts and renewals** that change the position show the same list on the contract page. They keep their own approval.
+- **Probation plans** are optional and made by hand: who reviews, when, and the objectives. The reviewer needs no HR permission. HR still records the decision. Confirming with reviews outstanding asks for a reason, and the plan can require that the reviewer does not decide.
+- **Reminders.** The reviewer is told a week before and while a review is late. HR is told when it is a week late or the reviewer has no login.
+- **Nothing is made for existing people.** A probation being open holds back nothing else.
+
+Two older faults were fixed on the way. Moving someone inside a larger save updated their app access too early, from the old position, and an access error undid the move. And the type check had grown to its memory limit because of how the shared database client was typed; `lib/prisma.ts` now avoids that.
+
+Limits:
+
+- The employee is not told by the app about a planned change, and does not see the plan or its reviews.
+- A review holds a reference, not an uploaded file.
+- The usual length and review dates are suggestions in the form, not a setting.
+- App roles, equipment and salary are listed for a person to change. They are not changed automatically.
+- The probation summary document is part of step 10.
+
+Going back: the migration only adds three tables. An older version ignores them, so changes approved but not yet started would not take effect. Cancel or record those by hand first.
 
 ## Baseline
 

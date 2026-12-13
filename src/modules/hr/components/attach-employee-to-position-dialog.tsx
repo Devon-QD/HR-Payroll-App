@@ -22,6 +22,7 @@ import {
 } from "@/src/modules/hr/actions/create-employee-assignment";
 import { loadPositionAssignmentFormData } from "@/src/modules/hr/actions/load-position-assignment-form-data";
 import { AssignmentStartDateField } from "@/src/modules/hr/components/assignment-start-date-field";
+import { PlanMoveNotice } from "@/src/modules/hr/components/plan-move-notice";
 import type { PositionAssignmentFormData } from "@/src/modules/hr/data/get-employee-assignments";
 
 const initialState: EmployeeAssignmentFormState = {
@@ -131,6 +132,10 @@ function AttachEmployeeForm({
         </select>
       </div>
 
+      {selectedEmployee?.positionTitle ? (
+        <PlanMoveNotice employee={selectedEmployee} positionId={data.position.id} />
+      ) : (
+        <>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <FieldLabel htmlFor={`${formId}-type`}>Assignment type</FieldLabel>
@@ -176,12 +181,14 @@ function AttachEmployeeForm({
           placeholder="Optional — transfer, promotion, or hire context."
         />
       </div>
+        </>
+      )}
 
       <DialogFooter className="-mx-6 -mb-6 mt-1">
         <DialogClose render={<Button type="button" variant="outline" />}>
           Cancel
         </DialogClose>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || Boolean(selectedEmployee?.positionTitle)}>
           <Save />
           {pending ? "Assigning…" : "Assign employee"}
         </Button>

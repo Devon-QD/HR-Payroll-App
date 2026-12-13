@@ -14,6 +14,8 @@ import { notifyCorrespondenceAcknowledgementReminders } from "@/src/modules/hr/s
 import { closeDueLogins } from "@/src/modules/hr/services/exit-access";
 import { tellExitNews } from "@/src/modules/hr/services/exit-news";
 import { reconcileOpenCases } from "@/src/modules/hr/services/lifecycle-tasks";
+import { applyDueJobChanges } from "@/src/modules/hr/services/job-changes";
+import { notifyProbationReviews } from "@/src/modules/hr/services/notify-probation-reviews";
 import { notifyLifecycleTaskReminders } from "@/src/modules/hr/services/notify-lifecycle-task-reminders";
 import { closeEndedProbationContracts } from "@/src/modules/hr/services/probation-decisions";
 import { notifyProbationEndingReminders } from "@/src/modules/hr/services/notify-probation-ending";
@@ -193,6 +195,16 @@ const jobs: ScheduledJob[] = [
     // Resolved help-desk requests close after the organisation's auto-close days.
     name: "helpdesk-auto-close",
     run: () => autoCloseResolvedTickets(),
+  },
+  {
+    // Approved transfers, promotions and extra positions whose day has come.
+    // After contracts commence, which can move someone too.
+    name: "apply-job-changes",
+    run: () => applyDueJobChanges(),
+  },
+  {
+    name: "probation-review-reminders",
+    run: () => notifyProbationReviews(),
   },
   {
     // Never waits for equipment, pay or any other part of an exit.

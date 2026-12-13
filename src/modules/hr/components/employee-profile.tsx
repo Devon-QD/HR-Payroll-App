@@ -21,6 +21,7 @@ import { formatDisplayDate } from "@/src/lib/format";
 import { EmployeeLeaveWorkflowPulseField } from "@/src/modules/hr/components/employee-leave-workflow-pulse-field";
 import { IdentityReveal } from "@/src/modules/hr/components/identity-reveal";
 import type { EmployeeProfileRecord } from "@/src/modules/hr/data/get-employee-form-data";
+import type { JobChangeLine } from "@/src/modules/hr/data/get-job-changes";
 import type { EmployeeLeaveWorkflowAssignment } from "@/src/modules/hr/data/get-leave-workflow-profiles";
 import type { EmployeeFieldAccess } from "@/src/modules/hr/lib/employee-field-access";
 import { resolveProbationStatus } from "@/src/modules/hr/lib/contract-probation";
@@ -46,6 +47,8 @@ type EmployeeOverviewProps = {
   isSelfService?: boolean;
   /** HR-only: which leave workflow applies, with Assign. */
   leaveWorkflowAssignment?: EmployeeLeaveWorkflowAssignment | null;
+  /** HR-only: planned moves and extra positions still running. */
+  jobChanges?: JobChangeLine[];
   /** Where pay lives for this viewer (footnote), e.g. "Contracts and Payslips". */
   payTabsLabel?: string | null;
   /** Show the "past changes on History" footnote. */
@@ -105,10 +108,12 @@ function EmploymentCard({
   employee,
   canManage,
   leaveWorkflowAssignment,
+  jobChanges,
 }: {
   employee: EmployeeProfileRecord;
   canManage: boolean;
   leaveWorkflowAssignment: EmployeeLeaveWorkflowAssignment | null;
+  jobChanges: JobChangeLine[];
 }) {
   const contract = employee.currentContract;
   const fullEmployee = isFullEmployee(employee.workforceCategory);
@@ -179,6 +184,19 @@ function EmploymentCard({
           />
         ) : null}
         {contract ? <DetailItem label="Probation" value={probationValue} /> : null}
+        {jobChanges.map((change) => (
+          <DetailItem
+            key={change.id}
+            label={change.placement === "BESIDE" ? "Also holds" : "Planned change"}
+            value={
+              <Link href={change.href} className="underline-offset-4 hover:underline">
+                {change.placement === "BESIDE" ? change.place : `${change.kind} to ${change.place}`},{" "}
+                {change.to ? `${formatDisplayDate(change.from)} to ${formatDisplayDate(change.to)}` : `from ${formatDisplayDate(change.from)}`}{" "}
+                <Badge variant={change.problem ? "destructive" : "outline"}>{change.status}</Badge>
+              </Link>
+            }
+          />
+        ))}
         {category && employee.workforceCategory !== "BOARD" ? (
           <DetailItem label="Category" value={category} />
         ) : null}
@@ -222,6 +240,7 @@ export function EmployeeProfile({
   canManage = false,
   isSelfService = false,
   leaveWorkflowAssignment = null,
+  jobChanges = [],
   payTabsLabel = null,
   hasHistoryTab = false,
   fieldAccess = { personal: true, identityReveal: true },
@@ -255,6 +274,7 @@ export function EmployeeProfile({
           employee={employee}
           canManage={manage}
           leaveWorkflowAssignment={leaveWorkflowAssignment}
+          jobChanges={jobChanges}
         />
       ) : null}
 

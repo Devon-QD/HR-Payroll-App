@@ -23,12 +23,13 @@ import { compareRoutes } from "@/src/modules/governance/services/impact";
 import { refreshLeaveCover } from "@/src/modules/governance/services/leave-checks";
 import { loadPublished } from "@/src/modules/governance/services/templates";
 import type { LifecycleActor, TaskResult } from "@/src/modules/hr/services/lifecycle-tasks";
+import { probationUndecidedWhere } from "@/src/modules/hr/lib/probation-decision-where";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 /** The plain client fits here too. Not a union: checking that takes gigabytes. */
 type Db = Prisma.TransactionClient;
 
-export const HANDOVER_KINDS = ["approvals", "rules", "authorities", "groups", "backups", "exceptions", "cases", "tasks", "assetRoles", "policies", "leave", "contracts", "appraisals", "expenses", "tickets", "letters", "registryApprovals", "registryActions", "confidential"] as const;
+export const HANDOVER_KINDS = ["approvals", "rules", "authorities", "groups", "backups", "exceptions", "cases", "tasks", "assetRoles", "policies", "leave", "contracts", "appraisals", "probations", "expenses", "tickets", "letters", "registryApprovals", "registryActions", "confidential"] as const;
 export type HandoverKind = (typeof HANDOVER_KINDS)[number];
 
 type Spec = { label: string; href: string; link: string; /** Any one of these lets someone move it here. Null = only on its own page. */ permission: string[] | null };
@@ -45,6 +46,7 @@ const SPEC: Record<HandoverKind, Spec> = {
   policies: { label: "Policies they answer questions on", href: "/sign-off", link: "Policies", permission: null },
   leave: { label: "Leave waiting for them", href: "/people/leave/approvals", link: "Leave approvals", permission: null },
   contracts: { label: "Contracts waiting for them", href: "/contracts", link: "Contracts", permission: null },
+  probations: { label: "Probations they review", href: "/people/employees", link: "Employees", permission: ["people.manage"] },
   appraisals: { label: "Appraisals they supervise", href: "/appraisals", link: "Appraisals", permission: null },
   expenses: { label: "Expense claims waiting for them", href: "/expenses", link: "Expenses", permission: null },
   tickets: { label: "Help desk requests", href: "/messages", link: "Messages", permission: null },
@@ -60,7 +62,7 @@ export type HandoverItem = { id: string; label: string; detail: string | null };
 export type HandoverGroup = Omit<Spec, "permission"> & { kind: HandoverKind; count: number; items: HandoverItem[]; canMove: boolean };
 
 const OPEN = ["PENDING", "IN_PROGRESS", "BLOCKED"] as ("PENDING" | "IN_PROGRESS" | "BLOCKED")[];
-const LEAVE_WAITING = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"] as ("SUBMITTED" | "AWAITING_ACKNOWLEDGEMENT" | "PENDING_APPROVAL" | "MANAGER_APPROVED")[];
+export const LEAVE_OPEN = ["SUBMITTED", "AWAITING_ACKNOWLEDGEMENT", "PENDING_APPROVAL", "MANAGER_APPROVED"] as ("SUBMITTED" | "AWAITING_ACKNOWLEDGEMENT" | "PENDING_APPROVAL" | "MANAGER_APPROVED")[];
 const nameOf = (p: { firstName: string; lastName: string; preferredName?: string | null } | null | undefined) => (p ? `${p.preferredName?.trim() || p.firstName} ${p.lastName}`.trim() : "Someone");
 const person = { select: { firstName: true, lastName: true, preferredName: true } } as const;
 
@@ -70,7 +72,7 @@ async function loadAll(db: Db, organizationId: string, employeeId: string, org: 
   const today = new Date(`${todayIsoDate()}T00:00:00.000Z`);
   // A user id that nobody has: the same queries, no rows.
   const user = userId ?? "-";
-  const [approvals, backups, exceptions, joining, leaving, joiningTasks, leavingTasks, assetRoles, policies, leaveSteps, leaveAcknowledgements, contracts, appraisals, expenses, tickets, letters, registrySteps, registryActions, confidential] = await Promise.all([
+  const [approvals, backups, exceptions, joining, leaving, joiningTasks, leavingTasks, assetRoles, policies, leaveSteps, leaveAcknowledgements, contracts, appraisals, expenses, tickets, letters, registrySteps, registryActions, confidential, probations] = await Promise.all([
     db.workflowTask.findMany({ where: { assigneeUserId: user, status: "PENDING", instance: { organizationId, engineVersion: 2, mode: { not: "SHADOW" }, status: { in: ["ACTIVE", "HELD"] } } }, select: { id: true, label: true, instance: { select: { subjectEmployeeId: true } } } }),
     db.workflowBackupApprover.findMany({ where: { organizationId, backupUserId: user, revokedAt: null }, select: { id: true, subjectEmployeeId: true } }),
     db.workflowApproverOverride.findMany({ where: { organizationId, approverUserId: user, revokedAt: null, OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] }, select: { id: true, subjectEmployeeId: true } }),
@@ -80,8 +82,8 @@ async function loadAll(db: Db, organizationId: string, employeeId: string, org: 
     db.employeeOffboardingTask.findMany({ where: { assigneeUserId: user, status: { in: OPEN }, case: { organizationId, employeeId: { not: employeeId }, status: { in: ["OPEN", "CLEARED"] }, employee: staffOnlyEmployeeWhere() } }, select: { id: true, label: true, case: { select: { employee: person } } } }),
     db.departmentAssetRole.findMany({ where: { employeeId, endedAt: null, department: { organizationId }, OR: [{ effectiveUntil: null }, { effectiveUntil: { gt: new Date() } }] }, select: { id: true, role: true, department: { select: { name: true } } } }),
     db.policy.findMany({ where: { organizationId, contactUserId: user, status: "ACTIVE" }, select: { id: true, title: true } }),
-    db.leaveApprovalStep.findMany({ where: { approverUserId: user, status: "PENDING", leaveRequest: { organizationId, status: { in: LEAVE_WAITING } } }, select: { id: true, leaveRequest: { select: { employee: person } } } }),
-    db.leaveRequestAcknowledgement.findMany({ where: { acknowledgerUserId: user, status: "PENDING", leaveRequest: { organizationId, status: { in: LEAVE_WAITING } } }, select: { id: true, leaveRequest: { select: { employee: person } } } }),
+    db.leaveApprovalStep.findMany({ where: { approverUserId: user, status: "PENDING", leaveRequest: { organizationId, status: { in: LEAVE_OPEN } } }, select: { id: true, leaveRequest: { select: { employee: person } } } }),
+    db.leaveRequestAcknowledgement.findMany({ where: { acknowledgerUserId: user, status: "PENDING", leaveRequest: { organizationId, status: { in: LEAVE_OPEN } } }, select: { id: true, leaveRequest: { select: { employee: person } } } }),
     db.employmentContractApprovalStep.findMany({ where: { approverUserId: user, status: "PENDING", contract: { employee: { organizationId }, status: "PENDING_APPROVAL" } }, select: { id: true, contract: { select: { employee: person } } } }),
     db.performanceAppraisal.findMany({ where: { supervisorUserId: user, employee: { organizationId }, stage: { notIn: ["APPROVED", "CANCELLED"] } }, select: { id: true, employee: person } }),
     db.expenseClaim.findMany({ where: { organizationId, approverUserId: user, status: "SUBMITTED", deletedAt: null }, select: { id: true, claimNumber: true } }),
@@ -90,6 +92,7 @@ async function loadAll(db: Db, organizationId: string, employeeId: string, org: 
     db.registryApprovalStep.findMany({ where: { organizationId, assigneeUserId: user, status: { in: ["WAITING", "PENDING", "ACTIVE"] } }, select: { id: true, label: true } }),
     db.registryAction.findMany({ where: { organizationId, ownerUserId: user, status: { notIn: ["DONE", "COMPLETED", "CANCELLED"] } }, select: { id: true, title: true, dueDate: true } }),
     db.employeeCase.findMany({ where: { organizationId, handlerUserId: user, closedAt: null }, select: { id: true } }),
+    db.probationPlan.findMany({ where: { organizationId, reviewerUserId: user, reviews: { some: { completedAt: null } }, contract: { isCurrent: true, status: "ACTIVE", ...probationUndecidedWhere, employee: staffOnlyEmployeeWhere() } }, select: { id: true, contract: { select: { employee: person } } } }),
   ]);
   const who = (id: string | null) => org.employees.get(id ?? "")?.name ?? "Someone";
   const live = (to: Date | null) => to == null || to >= today;
@@ -108,6 +111,7 @@ async function loadAll(db: Db, organizationId: string, employeeId: string, org: 
     leave: [...leaveSteps, ...leaveAcknowledgements].map((s) => item(s.id, nameOf(s.leaveRequest.employee))),
     contracts: contracts.map((s) => item(s.id, nameOf(s.contract.employee))),
     appraisals: appraisals.map((a) => item(a.id, nameOf(a.employee))),
+    probations: probations.map((p) => item(p.id, nameOf(p.contract.employee))),
     expenses: expenses.map((c) => item(c.id, c.claimNumber)),
     tickets: tickets.map((t) => item(t.id, t.number)),
     letters: letters.map((l) => item(l.recordId, l.counterpartOrganisation ?? l.counterpartName ?? "A letter")),
@@ -167,6 +171,13 @@ export async function getHandover(organizationId: string, employeeId: string, ca
       return { ...spec, kind, count: all[kind].length, items: hidden ? [] : all[kind], canMove: permission != null && permission.some(can) };
     }),
   };
+}
+
+/** How much of each kind is in someone's name, leaving or not. */
+export async function inTheirName(organizationId: string, employeeId: string): Promise<{ kind: HandoverKind; label: string; count: number }[]> {
+  const [login, org] = await Promise.all([loginOf(organizationId, employeeId), loadOrgSnapshot(organizationId)]);
+  const all = await loadAll(prisma, organizationId, employeeId, org, login?.id ?? null);
+  return HANDOVER_KINDS.filter((kind) => all[kind].length > 0).map((kind) => ({ kind, label: SPEC[kind].label, count: all[kind].length }));
 }
 
 export async function countHandover(organizationId: string, employeeId: string): Promise<number> {
@@ -295,6 +306,15 @@ export async function moveResponsibilities(
       if (moved == null) return refuse(`One of these is about ${nameOf(to)}, who can't approve for themself.`);
       await recheck(organizationId);
       return done(moved);
+    }
+    case "probations": {
+      const moved = await prisma.$transaction(async (tx) => {
+        if (to.employeeId && (await tx.probationPlan.count({ where: { id: { in: ids }, employeeId: to.employeeId } }))) return null;
+        const { count } = await tx.probationPlan.updateMany({ where: { id: { in: ids }, organizationId, reviewerUserId: login.id }, data: { reviewerUserId: to.id, updatedByUserId: actor.userId } });
+        await log(tx, count, { ids });
+        return count;
+      });
+      return moved == null ? refuse(`One of these is ${nameOf(to)}'s own probation.`) : done(moved);
     }
     case "cases":
     case "tasks": {

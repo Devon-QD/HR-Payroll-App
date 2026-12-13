@@ -24,6 +24,8 @@ import {
   type InboxCounts,
   type InboxItem,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
+import { listWaitingJobChanges } from "@/src/modules/hr/data/get-job-changes";
+import { listMyProbationReviews } from "@/src/modules/hr/data/get-probation-plan";
 import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
 import { lifecycleItemKey } from "@/src/modules/hr/lib/lifecycle-task-links";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
@@ -530,6 +532,44 @@ async function salaryItems(organizationId: string, permissions: readonly string[
   }));
 }
 
+/** A change of position to approve, or one that could not take effect. */
+async function jobChangeItems(organizationId: string, user: { id: string; employeeId: string | null }, permissions: readonly string[]): Promise<InboxItem[]> {
+  if (!permissions.includes("people.manage")) return [];
+  return (await listWaitingJobChanges(organizationId, { userId: user.id, employeeId: user.employeeId })).map((c) => ({
+    key: `jobchange:${c.id}:${c.status}`,
+    type: "jobchange" as const,
+    tab: c.mine ? ("waiting" as const) : ("todo" as const),
+    title: `${c.kind} · ${c.name}`,
+    subtitle: `${c.number} · ${c.place} · from ${formatDisplayDate(c.from)}`,
+    at: c.at.toISOString(),
+    href: `/people/employees/${c.employeeId}/job-changes/${c.id}`,
+    urgency: c.status === "STOPPED" || c.from <= todayIsoDate() ? ("high" as const) : ("medium" as const),
+    badge: c.status === "STOPPED" ? { label: "Could not take effect", tone: "destructive" as const } : c.mine ? { label: "With HR", tone: "secondary" as const } : { label: "Approve", tone: "warning" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { jobChangeId: c.id, employeeId: c.employeeId },
+  }));
+}
+
+/** Probation reviews the viewer is asked to do. */
+async function probationReviewItems(organizationId: string, userId: string): Promise<InboxItem[]> {
+  const today = todayIsoDate();
+  return (await listMyProbationReviews(organizationId, userId)).map((r) => ({
+    key: `probation-review:${r.id}`,
+    type: "probation" as const,
+    tab: "todo" as const,
+    title: `${r.label} · ${r.name}`,
+    subtitle: `Probation review · due ${formatDisplayDate(r.dueOn)}`,
+    at: r.at.toISOString(),
+    href: `/me/probation-reviews/${r.id}`,
+    urgency: r.dueOn < today ? ("high" as const) : ("medium" as const),
+    badge: r.dueOn < today ? { label: "Overdue", tone: "warning" as const } : null,
+    unread: true,
+    canMarkDone: false,
+    ref: { reviewId: r.id },
+  }));
+}
+
 /** Round appraisals waiting for the viewer's step (rating, review, signing, approval). */
 async function appraisalItems(): Promise<InboxItem[]> {
   const data = await getMyAppraisals();
@@ -641,6 +681,8 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
     requisitionItems(),
     lifecycleItems(),
     salaryItems(organizationId, permissions),
+    jobChangeItems(organizationId, user, permissions),
+    probationReviewItems(organizationId, user.id),
   ]);
   const raw: InboxItem[] = [];
   for (const result of settled) {

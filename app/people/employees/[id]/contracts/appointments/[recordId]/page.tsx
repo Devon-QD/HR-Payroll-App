@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Pencil, UserCog } from "lucide-react";
+import { Pencil, Route, UserCog } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BreadcrumbLabelOverridesProvider } from "@/src/components/layout/breadcrumb-label-overrides";
@@ -24,6 +24,8 @@ import {
 } from "@/src/modules/employment-config/data/get-concurrent-appointments";
 import { getScopedEmployee } from "@/src/modules/employment-config/data/get-scoped-employee";
 import { viewerAccessFor } from "@/src/modules/employment-config/data/load-employment-config";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { getActingSeat } from "@/src/modules/hr/data/get-job-changes";
 import { canViewProfilePhoto, getProfilePhotoSrc } from "@/src/modules/hr/data/profile-photo";
 import { resolveEmployeeContractAccess } from "@/src/modules/hr/data/require-people-access";
 
@@ -48,6 +50,7 @@ export default async function ConcurrentAppointmentPage({
   const photoSrc = canViewProfilePhoto(access.capabilities, id) ? await getProfilePhotoSrc(id) : null;
   const employeeName = `${appointment.employee.firstName} ${appointment.employee.lastName}`;
   const isActive = appointment.status === "ACTIVE";
+  const seat = isActive && appointment.positionId && access.capabilities.can("people.manage") ? await getActingSeat(await requireSessionOrganizationId(), id, { positionId: appointment.positionId, from: appointment.startDate, to: appointment.endDate }) : null;
   const employeeHref = access.isSelfService ? "/me" : `/people/employees/${id}`;
 
   const band = (
@@ -138,6 +141,19 @@ export default async function ConcurrentAppointmentPage({
             renderWidget={renderWidget}
             valueClassNames={display.valueClassNames}
           />
+
+          {seat ? (
+            <CalmCard icon={Route} title="Acting in the position">
+              <div className="space-y-3 text-sm">
+                <p className="text-muted-foreground">
+                  {seat.held
+                    ? "The position is planned or held for this appointment, so approvals and signing follow it for those days."
+                    : "This record says they act. To let approvals and signing reach them, they also have to hold the position for those days."}
+                </p>
+                <Button size="sm" variant="outline" nativeButton={false} render={<Link href={seat.href} />}>{seat.held ? "Open" : "Let them hold the position"}</Button>
+              </div>
+            </CalmCard>
+          ) : null}
 
           {access.canManage && isActive ? (
             <CalmCard icon={UserCog} title="End this appointment">

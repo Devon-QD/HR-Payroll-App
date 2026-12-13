@@ -346,11 +346,29 @@ export type EmploymentContract = Prisma.EmploymentContractModel
  */
 export type ContractSalaryStep = Prisma.ContractSalaryStepModel
 /**
- * Model EmploymentProbationDecision
+ * Model EmployeeJobChange
  * Per-anniversary-year leave entitlements for one employment contract.
  * What was decided when a probation period was ending: confirm, extend or do
  * not continue, with the authority for it. Rows are never deleted: a mistake
  * is withdrawn (voidedAt) and a new decision recorded.
+ * A change of position that is proposed, approved by someone else, and takes
+ * effect on its own day. Nothing about the person moves before that day.
+ */
+export type EmployeeJobChange = Prisma.EmployeeJobChangeModel
+/**
+ * Model ProbationPlan
+ * How one probation is followed. The contract keeps the last day and the
+ * decision. Only ever made by HR; no plan means nothing is asked.
+ */
+export type ProbationPlan = Prisma.ProbationPlanModel
+/**
+ * Model ProbationReview
+ * 
+ */
+export type ProbationReview = Prisma.ProbationReviewModel
+/**
+ * Model EmploymentProbationDecision
+ * 
  */
 export type EmploymentProbationDecision = Prisma.EmploymentProbationDecisionModel
 /**

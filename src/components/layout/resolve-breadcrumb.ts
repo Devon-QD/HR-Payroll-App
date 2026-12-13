@@ -93,9 +93,11 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   documents: "Document",
   employees: "Employee",
   credentials: "Credential",
+  "job-changes": "Job change",
   "job-descriptions": "Job description",
   leave: "Request",
   positions: "Position",
+  "probation-reviews": "Probation review",
   policies: "Policy",
   cases: "Case",
   qualifications: "Qualification",
@@ -114,7 +116,7 @@ const NEW_LABEL_BY_PARENT: Record<string, string> = {
   allowances: "New allowance",
   appraisals: "New appraisal",
   assets: "New asset",
-  assignments: "New assignment",
+  assignments: "Change position",
   contracts: "New contract",
   credentials: "New credential",
   departments: "New department",
@@ -183,7 +185,12 @@ const PATH_LABELS: Record<string, string> = {
 
 /** Intermediate paths with no page of their own. */
 const HIDDEN_PATHS = new Set(["/administration/notifications", "/announcements/policies"]);
-const isHiddenPath = (href: string) => HIDDEN_PATHS.has(href) || /^\/announcements\/policies\/[^/]+\/record$/.test(href);
+const isHiddenPath = (href: string) =>
+  HIDDEN_PATHS.has(href) ||
+  /^\/announcements\/policies\/[^/]+\/record$/.test(href) ||
+  // No list page of their own: the record they belong to comes before them.
+  /^\/people\/employees\/[^/]+\/job-changes$/.test(href) ||
+  href === "/me/probation-reviews";
 
 /**
  * People-module section hubs — AppHeader crumbs stay off; PeoplePageHeader

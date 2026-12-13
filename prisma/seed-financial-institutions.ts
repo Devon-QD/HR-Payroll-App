@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 
-import type { FinancialInstitutionType, PrismaClient } from "../generated/prisma/client";
+import type { FinancialInstitutionType, PrismaClient as DefaultClient } from "../generated/prisma/client";
+
+/** Either the client a seed makes for itself or the one the app shares. */
+type PrismaClient = DefaultClient | DefaultClient<never, undefined>;
 import {
   TT_FINANCIAL_INSTITUTIONS,
   type TtFinancialInstitutionCategoryId,
