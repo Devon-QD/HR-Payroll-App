@@ -1,5 +1,7 @@
 import { expect, test, type Browser, type Page } from "playwright/test";
 
+import { applyForLeave, week } from "./governance-helpers";
+
 /**
  * Governance engine in the browser, on the fictional organisation made by
  * scripts/governance/demo.ts (run with --live). Needs a fresh demo database:
@@ -27,33 +29,7 @@ async function as(browser: Browser, who: string): Promise<Page> {
 const shot = (page: Page, name: string) => (SHOTS ? page.screenshot({ path: `${SHOTS}/gov-${name}.png` }) : Promise.resolve());
 const main = (page: Page) => page.locator("main");
 
-/** A Monday to Friday about two months ahead, inside one leave year. */
-function week(offsetWeeks = 8) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + offsetWeeks * 7 + ((8 - d.getUTCDay()) % 7));
-  const iso = (x: Date) => x.toISOString().slice(0, 10);
-  const end = new Date(d); end.setUTCDate(end.getUTCDate() + 4);
-  return { from: iso(d), to: iso(end) };
-}
-
-async function apply(page: Page, offsetWeeks?: number): Promise<string> {
-  const { from, to } = week(offsetWeeks);
-  await page.goto("/me/leave/new");
-  for (let step = 0; step < 8; step += 1) {
-    const type = page.getByRole("button", { name: /vacation/i }).or(page.getByRole("radio", { name: /vacation/i })).filter({ visible: true }).first();
-    if (await type.isVisible().catch(() => false)) await type.click();
-    for (const [name, value] of [["startDate", from], ["endDate", to]] as const) { const el = page.locator(`input[name="${name}"]:not([type=hidden])`).first(); if (await el.isVisible().catch(() => false)) await el.fill(value); }
-    const reason = page.locator('[name="reason"]:not([type=hidden])').first();
-    if (await reason.isVisible().catch(() => false)) await reason.fill("Family trip");
-    await shot(page, `apply-${step}`);
-    const submit = page.getByRole("button", { name: /^submit/i }).filter({ visible: true }).first();
-    if (await submit.isVisible().catch(() => false)) { await expect(submit).toBeEnabled(); await submit.click(); break; }
-    await page.getByRole("button", { name: /next|continue/i }).filter({ visible: true }).first().click();
-    await page.waitForTimeout(800);
-  }
-  await page.waitForURL(/\/leave\/(?!new)[a-z0-9]{10,}/, { timeout: 60_000 });
-  return new URL(page.url()).pathname.split("/").pop()!;
-}
+const apply = (page: Page, offsetWeeks?: number) => applyForLeave(page, offsetWeeks, (name) => shot(page, name));
 
 async function sign(page: Page, id: string, button: RegExp, comment?: string) {
   await page.goto(`/people/leave/${id}`);
@@ -118,11 +94,18 @@ test("new dates on approved leave wait for agreement, then apply", async ({ brow
   shorter.setUTCDate(shorter.getUTCDate() - 1);
   await ben.goto(`/people/leave/${id}`);
   const form = ben.getByTestId("change-dates");
-  await form.getByLabel("Last day").fill(shorter.toISOString().slice(0, 10));
-  await form.getByLabel("Reason").fill("Back a day early");
+  // Typing before the page is interactive is not seen by the form, so retry.
+  await expect(async () => {
+    await form.getByLabel("Last day").fill("");
+    await form.getByLabel("Last day").fill(shorter.toISOString().slice(0, 10));
+    await form.getByLabel("Reason").fill("");
+    await form.getByLabel("Reason").fill("Back a day early");
+    await expect(form.getByRole("button", { name: "Ask for these dates" })).toBeEnabled({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
   await form.getByRole("button", { name: "Ask for these dates" }).click();
   await expect(ben.getByTestId("pending-change")).toContainText("4 days");
   await expect(form).toBeHidden();
+  await ben.evaluate(() => window.scrollTo(0, 0));
   await shot(ben, "change-pending");
   // It reaches the same officer's list, named as a change.
   await alicia.goto("/people/leave/approvals");
@@ -133,6 +116,7 @@ test("new dates on approved leave wait for agreement, then apply", async ({ brow
   await expect(main(ben)).toContainText("Agreed");
   await expect(ben.getByTestId("change-dates").getByLabel("Last day")).toHaveValue(shorter.toISOString().slice(0, 10));
   await expect(ben.getByTestId("change-dates").getByLabel("First day")).toHaveValue(from);
+  await ben.getByTestId("change-dates").scrollIntoViewIfNeeded();
   await shot(ben, "change-done");
 });
 

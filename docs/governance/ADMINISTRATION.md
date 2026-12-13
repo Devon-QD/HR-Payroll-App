@@ -1,0 +1,71 @@
+# Governance: administration guide
+
+Everything is under **Governance**. It decides who signs for whom. It never changes anyone's pay, duties or access to records.
+
+## Who can use it
+
+| Permission | Allows |
+|---|---|
+| `governance.view` | Read the chart, relationships, authorities and workflows |
+| `governance.manage` | Change relationships, request types and the approval policy; write workflow drafts |
+| `governance.authority.manage` | Give and end signing authorities, groups and temporary cover |
+| `governance.workflow.publish` | Publish workflows, choose who uses them, and switch leave to this process |
+| `people.manage` (existing) | Change positions, reporting lines and extra positions |
+
+Only the **System Administrator** role has the four governance permissions after installation. Give them to other roles by hand. Being a manager gives none of them, and gives no access to personal records.
+
+Officers without any of these can still open **Authority**. They see only their own cover and the cover they may arrange for people below them.
+
+## The pages
+
+- **Organisation chart**: people or positions. Choosing a new officer opens a review of every approval route that would change. Nothing saves before that review, and a circle is refused.
+- **Structure**: departments, positions, job classifications, extra positions. Several positions may share a title; each needs its own code (AO-001, AO-002). A position that a rule, authority, group, workflow or signature uses cannot be deleted. Deactivate it instead.
+- **People and access**: position, account, roles and signing power side by side. They are separate things.
+- **Relationships**: who answers for each person, for each kind of request. "Inherited" comes from a broader rule. "Set an exception" is for one person. "Reset to inherited" ends the exception and keeps it in history.
+- **Authority**: temporary cover, signing authorities, groups.
+- **Workflow Studio**: the stages of each workflow, its versions and a simulator.
+- **Approval policy**: what happens when someone is away, and the switch.
+
+## Which rule wins
+
+1. A **mandatory** rule. Between two, the broader one.
+2. The closest kind of request: vacation leave, then all leave, then everyday reporting.
+3. The closest scope: person, position, classification, department (nearest first), location, organisation.
+
+Two equally strong rules that disagree are a conflict. The system picks neither and says so; end one.
+
+## Leave
+
+| Event | What happens |
+|---|---|
+| Application | The workflow for that leave type |
+| New dates, longer or shorter | Always needs agreement. Uses the workflow for "Leave changes and extensions" if there is one, otherwise the one for that leave type. The approved dates stay until then |
+| Cancelling approved leave | Immediate, as before, unless a workflow is set for "Cancelling approved leave" |
+| Return to duty | One confirmation, as before, unless a workflow is set for "Return to duty" |
+
+Once leave has started, only its last day can change. Days are worked out when the change is asked for, and exactly those are applied. Changing dates does not correct a pay run that is already closed; check with payroll when the leave falls in a paid period.
+
+The employee is always told of the result. That notice is not a stage and cannot be removed.
+
+## Temporary signing cover
+
+Cover passes on **signing only**: chosen actions, chosen kinds of request, chosen dates. The person covering signs in their own name, and the record names the officer they signed for and the reference (TAC-2026-0001).
+
+1. An officer's leave raises a request for cover by itself.
+2. Open **Authority**, then **Arrange cover**. The form starts with what the officer really signs.
+3. Choose who signs for them. Suggestions are only suggestions; nothing is granted until you press **Give signing authority**.
+
+Cover never exceeds the officer's own authority, cannot be passed on unless you allow it, and ends on its last day. If the leave is extended, the gap is reported; cover is not stretched.
+
+## When nobody can sign
+
+The request tries, in the order on the Approval policy page: the officer, their temporary cover, their standing alternate, an equivalent manager, the next superior and so on up. If nobody qualifies it is **on hold** and leave managers are told. It is never skipped. A leave manager can choose an officer by hand, with a reason.
+
+Things to look out for:
+
+- **The person at the top** has nobody above. A workflow that asks for "next level" holds their requests. Give them their own workflow.
+- **A single leave manager** cannot sign their own leave. At least two people need `leave.manage`.
+
+## Checking a route before anyone uses it
+
+Workflow Studio, **Simulation**: choose the person, kind of request and date. It uses the same rules as a real request.

@@ -14,7 +14,7 @@ const span = (a: string, b: string) => `${formatDisplayDate(a)} to ${formatDispl
 /** The change waiting on this leave, with its own route and signatures. */
 export function PendingLeaveChange({ leaveRequestId, change, people, mayWithdraw }: { leaveRequestId: string; change: LeaveChangeView; people: { id: string; name: string }[]; mayWithdraw: boolean }) {
   return (
-    <section className="mb-4 space-y-4" data-testid="pending-change" aria-label={change.title}>
+    <section className="space-y-4" data-testid="pending-change" aria-label={change.title}>
       <CalmCard icon={CalendarClock} title={change.title} meta={<Badge variant="warning">Waiting</Badge>}>
         <div className="space-y-3 text-sm">
           {change.newFrom && change.newTo ? <p><span className="text-muted-foreground">From</span> {span(change.from, change.to)} <span className="text-muted-foreground">to</span> <strong>{span(change.newFrom, change.newTo)}</strong> ({change.newDays} {change.newDays === 1 ? "day" : "days"})</p> : <p>{span(change.from, change.to)}</p>}
@@ -23,7 +23,7 @@ export function PendingLeaveChange({ leaveRequestId, change, people, mayWithdraw
           {mayWithdraw ? <WithdrawChangeButton leaveRequestId={leaveRequestId} /> : null}
         </div>
       </CalmCard>
-      {change.workflow ? <GovernedRequestSection workflow={change.workflow} people={people} /> : null}
+      {change.workflow ? <GovernedRequestSection workflow={change.workflow} people={people} title="Route for this change" /> : null}
     </section>
   );
 }

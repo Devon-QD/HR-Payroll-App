@@ -139,10 +139,16 @@ export default async function LeaveRequestPage({
   return (
     <>
       <BreadcrumbRecordName href={`/people/leave/${request.id}`} name={`${request.leaveTypeName} · ${request.employeeName}`} />
-      {changes?.pending ? <PendingLeaveChange leaveRequestId={request.id} change={changes.pending} people={changePeople} mayWithdraw={changes.mayWithdraw} /> : null}
       <LeaveRequestDetailView
         request={request}
         coverOptions={coverOptions}
+        pendingChange={changes?.pending ? <PendingLeaveChange leaveRequestId={request.id} change={changes.pending} people={changePeople} mayWithdraw={changes.mayWithdraw} /> : null}
+        changes={changes ? (
+          <>
+            {changes.changeDates ? <ChangeDatesCard key={`${changes.changeDates.from}${changes.changeDates.to}`} leaveRequestId={request.id} {...changes.changeDates} /> : null}
+            <PastLeaveChanges changes={changes.past} />
+          </>
+        ) : null}
         timeline={timeline}
         governed={governed}
         governedContext={governedContext}
@@ -153,12 +159,6 @@ export default async function LeaveRequestPage({
             : null
         }
       />
-      {changes && (changes.changeDates || changes.past.length > 0) ? (
-        <div className="mt-4 space-y-4">
-          {changes.changeDates ? <ChangeDatesCard key={`${changes.changeDates.from}${changes.changeDates.to}`} leaveRequestId={request.id} {...changes.changeDates} /> : null}
-          <PastLeaveChanges changes={changes.past} />
-        </div>
-      ) : null}
     </>
   );
 }

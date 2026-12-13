@@ -324,8 +324,14 @@ export function LeaveRequestDetailView({
   governed = null,
   governedContext = null,
   coverOptions = null,
+  pendingChange = null,
+  changes = null,
 }: {
   request: LeaveRequestDetail;
+  /** A change waiting on this leave, shown first. */
+  pendingChange?: ReactNode;
+  /** Asking for new dates, and earlier changes. */
+  changes?: ReactNode;
   /** Colleagues to choose from; given only when the viewer may change the cover. */
   coverOptions?: LeaveCoverOption[] | null;
   /** Workflow engine route + history; replaces the step list when given. */
@@ -502,6 +508,7 @@ export function LeaveRequestDetailView({
   return (
     <PageShell size={PEOPLE_SHELL_SIZE}>
       <RecordShell band={band} rail={rail}>
+      {pendingChange}
       <CalmCard
         icon={CircleCheck}
         title="What’s next"
@@ -859,6 +866,8 @@ export function LeaveRequestDetailView({
           </div>
         </DisclosureSection>
       ) : null}
+
+      {changes}
 
       {showLifecycle ? (
         <DisclosureSection

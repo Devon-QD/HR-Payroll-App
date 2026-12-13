@@ -34,8 +34,8 @@ All live in `src/modules/governance/`. `lib/` is pure (no Prisma), so the simula
 | Policy Resolver | `lib/rules.ts` | Which workflow template applies (same precedence) |
 | Workflow Engine | `lib/graph.ts` | Validate and advance a stage graph |
 | Authority Resolver | `lib/authority.ts` | Availability, authority and system access for one officer and action |
-| Authority Coverage Engine | `lib/coverage.ts`, `services/coverage.ts` | Gaps, cover requests, temporary authority |
-| Workflow Execution Engine | `services/execution.ts` | Start, decide, move, hold, complete; one transaction each |
+| Authority Coverage Engine | `lib/coverage.ts`, `services/leave-checks.ts`, `services/authority-setup.ts` | Gaps, cover requests, temporary authority |
+| Workflow Execution Engine | `services/engine.ts` | Start, decide, move, hold, complete; one transaction each |
 | Notification and Audit Engine | `services/outbox.ts` | Outbox written with the outcome, delivered after commit, retried |
 
 ### Rule precedence
@@ -87,23 +87,26 @@ Default order: primary → temporary authority → standing alternate → equiva
 - `core.workflow_tasks`: `stageKey`, `stageAction`, `capacity`, `explanation`
 - `core.workflow_decisions` — signature record; updates blocked by trigger
 - `core.governance_outbox` — unique event key
+- `hr.leave_change_requests` — cancel, new dates or return, asked for after approval; at most one open per request
 
-## 4. Migration
+A module joins the engine by providing a `WorkflowSubject` (`services/subjects.ts`): load the facts, apply the outcome, say what to tell the employee. Two exist: `LeaveRequest` and `LeaveChange`.
 
-1. Nightly backup, plus one taken by the in-app updater before install.
-2. Schema migration: new tables, nullable columns, and the relaxed title index. No existing row is changed.
-3. `scripts/governance/prepare.ts` **inserts** relationship types and one template per live leave route, published from today's configuration. Existing alternates, overrides and backups are read in place, not copied.
-4. `scripts/governance/compare-routes.ts` compares the live router with the new engine for every employee and leave category and lists each difference.
-5. Switch `leaveMode` to `GOVERNANCE` (leave.manage, recent two-step verification, zero unresolved differences). **New** requests use version 2.
-6. Requests already in progress finish on version 1. `engineVersion` on the instance names the one engine allowed to act; each engine refuses the other's requests.
-7. Version 1 code is retired only when no version 1 instance is active, in a later release.
+## 4. Migration and rollback
 
-### Rollback
+See [MIGRATION.md](MIGRATION.md). In short: install, prepare, compare, switch; each request stays on the engine it started on.
 
-| When | How |
+## 5. Replaced, kept and new
+
+| | |
 |---|---|
-| Before activation | Nothing to undo: the new tables are unused |
-| After activation | Set the mode back to `AUTHORITATIVE`. New requests use version 1. Version 2 requests **finish on version 2**; their decisions and balances stay valid |
-| Reinstalling the older image | Only when no version 2 request is open. Older code reads leave status, balances and ledger normally, but does not show version 2 signatures. `scripts/governance/rollback-check.ts` reports what is open |
+| **Replaced for new leave once switched on** | Leave category pipelines as the source of the route; version 1 routing, reminders and escalation; version 1 away cover |
+| **Kept and reused** | Departments, positions, assignments, users, roles; leave calculations, balances, ledger, calendar and staffing; alternates, backups and personal approvers; notifications and the email queue; audit; policy versions; the scheduler |
+| **Kept for requests already open** | Engine version 1 and its approval steps and acknowledgements |
+| **New** | `src/modules/governance`, the Governance pages, signing authorities and groups, scoped temporary cover, versioned workflow graphs, immutable signatures, changes after approval |
 
-Restoring the old unique title index requires that no two positions share a title in a department; the check script reports these too.
+## 6. Known limits
+
+- The chart for a past date shows that date's relationships, authority and absences, but today's positions and reporting lines. The app keeps no history of positions.
+- Overtime, appraisals, assets, procurement and finance can have relationships and authorities now, but their requests still run on their own processes. Each needs a `WorkflowSubject`.
+- A change made on the older structure pages rechecks open requests at the next 15-minute job. A change made in Governance does so at once. Either way the right to sign is checked again when someone signs.
+- Changing leave dates does not correct a closed pay run.

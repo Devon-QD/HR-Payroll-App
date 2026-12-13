@@ -18,10 +18,10 @@ const STATUS: Record<GovernedStage["status"], { label: string; variant: "success
 };
 
 /** Stages, signatures, who holds each one and why, then the history. */
-export function GovernedRequestSection({ workflow, people }: { workflow: GovernedRequest; people: { id: string; name: string }[] }) {
+export function GovernedRequestSection({ workflow, people, title = "Approval route" }: { workflow: GovernedRequest; people: { id: string; name: string }[]; title?: string }) {
   return (
     <>
-      <CalmCard icon={GitBranch} title="Approval route" meta={<span className="text-xs text-muted-foreground">{workflow.workflowName}{workflow.version ? ` · version ${workflow.version}` : ""}</span>}>
+      <CalmCard icon={GitBranch} title={title} meta={<span className="text-xs text-muted-foreground">{workflow.workflowName}{workflow.version ? ` · version ${workflow.version}` : ""}</span>}>
         <ol className="space-y-0" data-testid="governed-stages">
           {workflow.stages.map((s) => {
             const look = STATUS[s.status];
