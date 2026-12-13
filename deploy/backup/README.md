@@ -14,7 +14,7 @@ Two scripts protect the production stack (`turhc-connect-postgres`, `turhc-conne
 Cron runs the installed copies in `~/.local/lib/hr-backup/`. After changing the scripts here, reinstall them:
 
 ```bash
-install -m 700 deploy/backup/hr-backup.sh deploy/backup/hr-restore-drill.sh deploy/backup/hr-backup-check.sh deploy/backup/hr-backup-poll.sh deploy/backup/hr-restore.sh deploy/backup/hr-update.sh ~/.local/lib/hr-backup/
+install -m 700 deploy/backup/hr-backup.sh deploy/backup/hr-restore-drill.sh deploy/backup/hr-backup-check.sh deploy/backup/hr-backup-poll.sh deploy/backup/hr-restore.sh deploy/backup/hr-update.sh deploy/backup/hr-image-clean.sh ~/.local/lib/hr-backup/
 install -m 600 deploy/backup/hr-backup-lib.sh deploy/backup/decrypt-share-password.mjs deploy/backup/rekey-restored.mjs ~/.local/lib/hr-backup/
 ```
 
@@ -25,6 +25,7 @@ install -m 600 deploy/backup/hr-backup-lib.sh deploy/backup/decrypt-share-passwo
 2. It makes a normal backup, and stops if that fails.
 3. It waits for enough free memory (`UPDATE_MIN_MEM_MIB`, default 4096) and for any other build on the server to finish.
 4. It starts the update, and waits for the app to report the new version.
+5. It runs `hr-image-clean.sh`, which keeps only the running version on disk: earlier HR app images are removed and Docker's build cache is trimmed to `CLEAN_CACHE_KEEP` (default `10gb`, `off` to leave it). Images in use, newer builds, other apps' images, data and backups are kept. To go back to an earlier version, build it again from its tag. Run it with `--dry-run` to see what would go.
 
 Set one of these in `backup.env`. Until one is set, the page shows the steps to do it by hand.
 - `UPDATE_WEBHOOK_FILE`: a file (mode 600) holding the Portainer stack's webhook address. The app never sees it.

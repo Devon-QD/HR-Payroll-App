@@ -39,6 +39,7 @@ const REPORTS: Array<{ page: string; file?: string; csv?: false }> = [
   { page: "/reports/people/contract-expiry" },
   { page: "/reports/people/missing-documents" },
   { page: "/reports/people/policies" },
+  { page: "/reports/people/lifecycle" },
   { page: "/reports/assets/register" },
   { page: "/reports/assets/unassigned" },
   { page: "/reports/assets/warranty" },

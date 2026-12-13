@@ -1,6 +1,6 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 
-import { makeDbOrg } from "@/src/modules/governance/services/db-fixture";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({ organizationId: "", userId: "" }));
 vi.mock("server-only", () => ({}));
@@ -11,18 +11,31 @@ vi.mock("@/src/modules/auth/data/get-user-capabilities", async (original) => ({ 
 
 const url = process.env.HR_TEST_DATABASE_URL;
 
-/** An organisation created after the migrations, as on every new install. */
+/** One organisation, one person and their contract, created after the migrations as on every new install. */
+async function makeOrganisation(prisma: typeof import("@/lib/prisma").prisma) {
+  const code = randomUUID().slice(0, 8);
+  const start = new Date("2026-01-01");
+  const { id: organizationId } = await prisma.organization.create({ data: { code, name: `Defaults ${code}` } });
+  const { id: departmentId } = await prisma.department.create({ data: { organizationId, code: `D-${code}`, name: "Accounts" } });
+  const { id: positionId } = await prisma.position.create({ data: { departmentId, title: "Accounts Officer", code: "AO-001" } });
+  const { id: employeeId } = await prisma.employee.create({ data: { organizationId, employeeNumber: `E-${code}`, firstName: "Ana", lastName: "One", employmentType: "PERMANENT", employmentStatus: "ACTIVE", hireDate: start, departmentId, positionId } });
+  await prisma.employeeAssignment.create({ data: { employeeId, departmentId, positionId, startDate: start, isCurrent: true } });
+  const { id: userId } = await prisma.user.create({ data: { organizationId, email: `adm-${code}@example.test`, firstName: "Alicia", lastName: "Thompson" } });
+  const { id: contractId } = await prisma.employmentContract.create({ data: { employeeId, contractType: "PERMANENT", status: "ACTIVE", isCurrent: true, startDate: start, jobTitle: "Accounts Officer", baseSalary: 1000 } });
+  return { code, organizationId, positionId, employeeId, userId, contractId };
+}
+
 describe.skipIf(!url)("Organisation defaults (database)", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
-  let org: Awaited<ReturnType<typeof makeDbOrg>>;
+  let org: Awaited<ReturnType<typeof makeOrganisation>>;
 
   beforeAll(async () => {
     process.env.DATABASE_URL = url;
     prisma = (await import("@/lib/prisma")).prisma;
   }, 60_000);
   beforeEach(async () => {
-    org = await makeDbOrg(prisma);
-    Object.assign(session, { organizationId: org.organizationId, userId: org.user.adm });
+    org = await makeOrganisation(prisma);
+    Object.assign(session, { organizationId: org.organizationId, userId: org.userId });
   });
   const mine = () => ({ where: { organizationId: org.organizationId } });
   // Rates are read country-wide, so they must not reach other tests.
@@ -48,7 +61,7 @@ describe.skipIf(!url)("Organisation defaults (database)", () => {
     const { createEmploymentContract } = await import("@/src/modules/hr/actions/create-employment-contract");
     const save = async () => {
       const form = new FormData();
-      for (const [key, value] of Object.entries({ employeeId: org.employee.ao1, sourceContractId: org.contract.ao1, contractNumber: `C-${org.code}`, contractType: "PERMANENT", changeType: "INITIAL", formMode: "edit", employmentModelCode: "PERMANENT", startDate: "2026-01-01", jobTitle: "Accounts Officer", positionId: org.seat.ao1, currency: "TTD", baseSalary: "1250", allowances: "[]", leaveYears: "[]" })) form.set(key, value);
+      for (const [key, value] of Object.entries({ employeeId: org.employeeId, sourceContractId: org.contractId, contractNumber: `C-${org.code}`, contractType: "PERMANENT", changeType: "INITIAL", formMode: "edit", employmentModelCode: "PERMANENT", startDate: "2026-01-01", jobTitle: "Accounts Officer", positionId: org.positionId, currency: "TTD", baseSalary: "1250", allowances: "[]", leaveYears: "[]" })) form.set(key, value);
       return createEmploymentContract({ status: "idle", message: "" } as never, form).catch((error: { digest?: string }) => {
         if (error.digest?.startsWith("NEXT_REDIRECT")) return "saved";
         throw error;
@@ -57,7 +70,7 @@ describe.skipIf(!url)("Organisation defaults (database)", () => {
     expect(JSON.stringify(await save())).toContain("Choose an employment model");
     await add();
     expect(await save()).toBe("saved");
-    const contract = await prisma.employmentContract.findUniqueOrThrow({ where: { id: org.contract.ao1 } });
+    const contract = await prisma.employmentContract.findUniqueOrThrow({ where: { id: org.contractId } });
     expect(Number(contract.baseSalary)).toBe(1250);
   });
 
