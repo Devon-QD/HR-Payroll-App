@@ -10,6 +10,8 @@ import { isUpdateUnderway, type UpdateRunView } from "@/src/modules/admin/lib/ap
 import type { UpdateCheck } from "@/src/modules/admin/lib/app-updates";
 
 type InstallMode = "ready" | "not-set-up" | "not-allowed";
+/** Set when a two-step check is needed before installing. */
+export type UpdateVerify = { href: string; setUp: boolean } | null;
 const LINK = "font-medium text-primary underline-offset-4 hover:underline";
 const idle: InstallUpdateState = { status: "idle", message: "" };
 const POLL_MS = 5_000;
@@ -31,15 +33,16 @@ function ByHand() {
   );
 }
 
-function Install({ version, mode, verifyHref }: { version: string; mode: InstallMode; verifyHref: string | null }) {
+function Install({ version, mode, verify }: { version: string; mode: InstallMode; verify: UpdateVerify }) {
   const [state, install, pending] = useActionState(installUpdate, idle);
   const [confirming, setConfirming] = useState(false);
   if (mode === "not-set-up") return <ByHand />;
   if (mode === "not-allowed") return <p className="text-sm text-muted-foreground">Only system administrators can install updates.</p>;
-  if (verifyHref) {
+  if (verify) {
     return (
-      <p className="text-sm text-muted-foreground">
-        <a href={verifyHref} className={LINK}>Confirm it&apos;s you</a> with a two-step code to install this update.
+      <p className="text-sm text-muted-foreground" data-testid="update-verify">
+        <a href={verify.href} className={LINK}>{verify.setUp ? "Set up two-step verification" : "Confirm it\u2019s you"}</a>
+        {verify.setUp ? " first; installing an update needs it." : " with a two-step code to install this update."}
       </p>
     );
   }
@@ -74,7 +77,7 @@ function Install({ version, mode, verifyHref }: { version: string; mode: Install
   );
 }
 
-function Result({ result, mode, verifyHref }: { result: UpdateCheck; mode: InstallMode; verifyHref: string | null }) {
+function Result({ result, mode, verify }: { result: UpdateCheck; mode: InstallMode; verify: UpdateVerify }) {
   if (result.status === "unknown") {
     return (
       <p className="flex items-start gap-2 text-sm text-destructive">
@@ -113,7 +116,7 @@ function Result({ result, mode, verifyHref }: { result: UpdateCheck; mode: Insta
         </div>
       ) : null}
       <div className="border-t border-border pt-4">
-        <Install version={result.latest} mode={mode} verifyHref={verifyHref} />
+        <Install version={result.latest} mode={mode} verify={verify} />
       </div>
     </div>
   );
@@ -173,13 +176,13 @@ export function UpdatePanel({
   running,
   runningVersion,
   install,
-  verifyHref,
+  verify,
   latestRun,
 }: {
   running: string;
   runningVersion: string;
   install: InstallMode;
-  verifyHref: string | null;
+  verify: UpdateVerify;
   latestRun: UpdateRunView | null;
 }) {
   const [result, check, checking] = useActionState<UpdateCheck | null>(() => checkForUpdates(), null);
@@ -203,7 +206,7 @@ export function UpdatePanel({
       {underway && latestRun ? <Underway key={latestRun.id} run={latestRun} runningVersion={runningVersion} /> : null}
       {!underway && latestRun && !result ? <LastRun run={latestRun} /> : null}
       <div aria-live="polite" data-testid="update-result" data-status={result && !checking && !underway ? result.status : "none"}>
-        {result && !checking && !underway ? <Result result={result} mode={install} verifyHref={verifyHref} /> : null}
+        {result && !checking && !underway ? <Result result={result} mode={install} verify={verify} /> : null}
       </div>
     </section>
   );

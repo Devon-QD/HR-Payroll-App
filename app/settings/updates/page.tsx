@@ -25,7 +25,7 @@ export default async function UpdatesPage() {
         running={buildLabel()}
         runningVersion={`v${appConfig.version}`}
         install={!serverReady ? "not-set-up" : !capabilities.isSystemAdmin ? "not-allowed" : "ready"}
-        verifyHref={mfa && !mfa.ok ? mfa.href : null}
+        verify={mfa && !mfa.ok ? { href: mfa.href, setUp: mfa.reason === "not_enrolled" } : null}
         latestRun={run}
       />
     </PageShell>
