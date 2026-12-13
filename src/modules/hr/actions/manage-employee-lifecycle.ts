@@ -302,19 +302,15 @@ export async function markOnboardingTaskComplete(
   }
 
   if (task.code === "PAYROLL_READINESS") {
-    const { getEmployeePayrollSetup } = await import(
-      "@/src/modules/payroll/data/get-employee-payroll-setup"
+    const { payrollProblems } = await import(
+      "@/src/modules/payroll/data/payroll-lifecycle-facts"
     );
-    const setup = await getEmployeePayrollSetup(employeeId);
-    const ready = setup?.readiness?.isReady === true;
+    const problems = await payrollProblems(employeeId);
 
-    if (!ready) {
-      const issues =
-        setup?.readiness?.blockingIssues?.slice(0, 3).join("; ") ||
-        "Payroll setup is not ready.";
+    if (problems.length > 0) {
       return {
         status: "error",
-        message: `Payroll is not ready yet: ${issues}`,
+        message: `Payroll is not ready yet: ${problems.slice(0, 3).join(" ")}`,
       };
     }
   }

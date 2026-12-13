@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { blockersFor, collectFacts, readinessByArea, type RequirementFact } from "./requirements";
 
 const fact = (over: Partial<RequirementFact>): RequirementFact => ({
-  key: "payroll.salary",
+  key: "payroll:salary",
   area: "PAYROLL",
   label: "Salary",
   state: "OUTSTANDING",
@@ -12,7 +12,7 @@ const fact = (over: Partial<RequirementFact>): RequirementFact => ({
   href: null,
   ...over,
 });
-const leave = fact({ key: "leave.route", area: "LEAVE", state: "MET" });
+const leave = fact({ key: "leave:route", area: "LEAVE", state: "MET" });
 
 describe("lifecycle requirements", () => {
   it("keeps leave ready when the salary is missing", () => {
@@ -53,6 +53,6 @@ describe("lifecycle requirements", () => {
 
   it("refuses two modules claiming the same requirement", async () => {
     const provider = { area: "LEAVE" as const, label: "Leave", load: async () => [leave] };
-    await expect(collectFacts([provider, provider], null)).rejects.toThrow("leave.route");
+    await expect(collectFacts([provider, provider], null)).rejects.toThrow("leave:route");
   });
 });

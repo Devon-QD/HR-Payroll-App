@@ -39,3 +39,19 @@ export async function countEmployeeOpenCustody(
     },
   });
 }
+
+/** Equipment this person holds and has not yet confirmed receiving. */
+export function countUnconfirmedReceipts(
+  employeeId: string,
+  organizationId: string,
+): Promise<number> {
+  return prisma.assetAssignment.count({
+    where: {
+      organizationId,
+      employeeId,
+      returnedAt: null,
+      receiptAcknowledgedAt: null,
+      asset: { archivedAt: null, assignedEmployeeId: employeeId },
+    },
+  });
+}

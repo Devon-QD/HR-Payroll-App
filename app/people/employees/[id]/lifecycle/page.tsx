@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { countEmployeeOpenCustody } from "@/src/modules/assets/lib/employee-open-custody";
+import { getEmployeeReadiness } from "@/src/core/lifecycle/get-employee-readiness";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { EmployeeReadinessCard } from "@/src/modules/hr/components/employee-readiness-card";
 import { EmployeeLifecyclePanel } from "@/src/modules/hr/components/employee-lifecycle-panel";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
@@ -64,7 +67,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
   const { id } = await params;
   await redirectBoardMemberRecord(id);
 
-  const [employee, chrome, lifecycle, contracts, assetsEnabled] =
+  const [employee, chrome, lifecycle, contracts, assetsEnabled, readiness] =
     await Promise.all([
       getEmployeeProfile(id),
       getEmployeeEntityChrome(id),
@@ -79,6 +82,9 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
         },
       }),
       isFeatureEnabled("assets"),
+      requireSessionOrganizationId().then((organizationId) =>
+        getEmployeeReadiness(organizationId, id),
+      ),
     ]);
 
   if (!employee || !chrome) {
@@ -112,6 +118,9 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
       current="profile"
       section="Hire / exit"
     >
+      {readiness ? (
+        <EmployeeReadinessCard facts={readiness.facts} leaving={readiness.leaving} />
+      ) : null}
       <EmployeeLifecyclePanel
         employeeId={id}
         canManage

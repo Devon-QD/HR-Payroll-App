@@ -68,14 +68,11 @@ export async function syncPayrollReadinessAfterContractActivate(input: {
     activateTaskCompleted = true;
   }
 
-  const { getEmployeePayrollSetup } = await import(
-    "@/src/modules/payroll/data/get-employee-payroll-setup"
+  const { payrollProblems } = await import(
+    "@/src/modules/payroll/data/payroll-lifecycle-facts"
   );
-  const setup = await getEmployeePayrollSetup(input.employeeId);
-  const payrollReady = setup?.readiness?.isReady === true;
-  const blockingIssues = setup?.readiness?.blockingIssues ?? [
-    "Payroll setup could not be evaluated.",
-  ];
+  const blockingIssues = await payrollProblems(input.employeeId);
+  const payrollReady = blockingIssues.length === 0;
 
   let draftRunsRecalculated = 0;
   try {
@@ -135,8 +132,12 @@ export async function syncPayrollReadinessAfterContractActivate(input: {
     );
 
     if (recipients.length > 0) {
-      const employeeLabel = setup?.employee
-        ? `${setup.employee.employeeNumber} — ${setup.employee.displayName}`
+      const employee = await prisma.employee.findUnique({
+        where: { id: input.employeeId },
+        select: { employeeNumber: true, firstName: true, lastName: true, preferredName: true },
+      });
+      const employeeLabel = employee
+        ? `${employee.employeeNumber} — ${employee.preferredName?.trim() || employee.firstName} ${employee.lastName}`
         : input.employeeId;
       const issues = blockingIssues.slice(0, 4).join("; ");
 

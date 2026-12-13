@@ -41,7 +41,7 @@ export type RequirementState =
   | "UNKNOWN";
 
 export type RequirementFact = {
-  /** Stable, e.g. "payroll.salary". Unique within one person's facts. */
+  /** Stable, e.g. "payroll:salary". Not a permission code, hence the colon. Unique within one person's facts. */
   key: string;
   area: LifecycleArea;
   label: string;
@@ -110,7 +110,7 @@ export async function collectFacts<Context>(
         onError(provider.area, error);
         return [
           {
-            key: `${provider.area.toLowerCase()}.unavailable`,
+            key: `${provider.area.toLowerCase()}:unavailable`,
             area: provider.area,
             label: provider.label,
             state: "UNKNOWN",

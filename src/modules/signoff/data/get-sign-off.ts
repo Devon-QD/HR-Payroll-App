@@ -643,23 +643,25 @@ export async function getPolicyDetail(
   };
 }
 
-/** Policies (not contracts) waiting for this person's signature. */
-export async function countWaitingPolicies(user: {
+/** Policies (not contracts) this person still has to sign. */
+export async function listWaitingPolicies(user: {
   organizationId: string;
   employeeId: string | null;
-}): Promise<number> {
-  if (!user.employeeId) return 0;
+}): Promise<{ id: string; title: string; signBy: string | null }[]> {
+  if (!user.employeeId) return [];
   const employeeId = user.employeeId;
   const policies = await prisma.policy.findMany({
     where: { organizationId: user.organizationId, status: "ACTIVE" },
     select: {
       id: true,
+      title: true,
+      signBy: true,
       audienceKind: true,
       audienceIds: true,
       signBaselineVersion: true,
     },
   });
-  if (!policies.length) return 0;
+  if (!policies.length) return [];
   const [candidates, signatures] = await Promise.all([
     loadAudienceCandidates(user.organizationId),
     latestSignatures(
@@ -676,7 +678,15 @@ export async function countWaitingPolicies(user: {
       return false;
     const row = signatures.get(`${policy.id}:${employeeId}`);
     return !row || !signatureCounts(row.version, policy.signBaselineVersion);
-  }).length;
+  }).map((policy) => ({ id: policy.id, title: policy.title, signBy: isoDate(policy.signBy) }));
+}
+
+/** How many of those there are. */
+export async function countWaitingPolicies(user: {
+  organizationId: string;
+  employeeId: string | null;
+}): Promise<number> {
+  return (await listWaitingPolicies(user)).length;
 }
 
 /** Sidebar badge: policies and contracts waiting for this person's signature. */

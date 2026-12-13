@@ -1,0 +1,150 @@
+import { prisma } from "@/lib/prisma";
+import type { LifecycleSubject } from "@/src/core/lifecycle/subject";
+import type { RequirementFact } from "@/src/core/lifecycle/requirements";
+import { leaveRouteProblem } from "@/src/modules/hr/data/check-leave-route";
+import { getEmployeeFileChecklist } from "@/src/modules/hr/data/get-employee-file-checklist";
+import { summarizeChecklistCompleteness } from "@/src/modules/hr/lib/employee-file-checklist";
+import { PROBATION_DECISIONS_FROM } from "@/src/modules/hr/lib/probation-decision";
+import { confirmedProbationSelect } from "@/src/modules/hr/lib/probation-decision-where";
+
+const iso = (value: Date) => value.toISOString().slice(0, 10);
+const person = (id: string) => `/people/employees/${id}`;
+
+export type ContractState = {
+  status: string;
+  startDate: string;
+  probationEndDate: string | null;
+  confirmed: boolean;
+} | null;
+
+export function contractFact(employeeId: string, contract: ContractState, today: string): RequirementFact {
+  const active = contract?.status === "ACTIVE";
+  const agreed = contract != null && ["APPROVED", "AWAITING_SIGNATURE"].includes(contract.status);
+  return {
+    key: "employment:contract",
+    area: "EMPLOYMENT",
+    label: "Employment contract",
+    state: active ? "MET" : contract ? "AWAITING_CHECK" : "OUTSTANDING",
+    reason: active
+      ? null
+      : !contract
+        ? "There is no current contract."
+        : agreed && contract.startDate > today
+          ? `Agreed, and starts on ${contract.startDate}.`
+          : "The contract is prepared but not active yet.",
+    gates: ["AREA", "FINAL_COMPLETION"],
+    waitingOn: "HR",
+    href: `${person(employeeId)}/contracts`,
+  };
+}
+
+export function probationFact(employeeId: string, contract: ContractState, today: string): RequirementFact[] {
+  const end = contract?.status === "ACTIVE" ? contract.probationEndDate : null;
+  // The same cut-off as Home: older probations are not raised again.
+  if (!end || end < PROBATION_DECISIONS_FROM) return [];
+  const decided = contract!.confirmed;
+  const due = !decided && end < today;
+  return [{
+    key: "probation:decision",
+    area: "PROBATION",
+    label: "Probation",
+    state: decided ? "MET" : due ? "OUTSTANDING" : "AWAITING_CHECK",
+    reason: decided ? "Confirmed." : due ? `Ended on ${end} with no decision recorded.` : `On probation until ${end}.`,
+    // Being on probation holds nothing back; a missed decision does.
+    gates: due ? ["AREA"] : [],
+    waitingOn: due ? "HR" : null,
+    href: `${person(employeeId)}/contracts`,
+  }];
+}
+
+async function currentContract(employeeId: string): Promise<ContractState> {
+  const row = await prisma.employmentContract.findFirst({
+    where: { employeeId, status: { in: ["ACTIVE", "AWAITING_SIGNATURE", "APPROVED", "PENDING_APPROVAL", "DRAFT"] } },
+    // The one in force first, else the newest being prepared.
+    orderBy: [{ isCurrent: "desc" }, { startDate: "desc" }],
+    select: { status: true, startDate: true, probationEndDate: true, probationDecisions: confirmedProbationSelect },
+  });
+  return row && {
+    status: row.status,
+    startDate: iso(row.startDate),
+    probationEndDate: row.probationEndDate && iso(row.probationEndDate),
+    confirmed: row.probationDecisions.length > 0,
+  };
+}
+
+export async function loadEmploymentFacts(s: LifecycleSubject): Promise<RequirementFact[]> {
+  if (s.leaving) return [];
+  return [contractFact(s.employeeId, await currentContract(s.employeeId), s.today)];
+}
+
+export async function loadProbationFacts(s: LifecycleSubject): Promise<RequirementFact[]> {
+  if (s.leaving) return [];
+  return probationFact(s.employeeId, await currentContract(s.employeeId), s.today);
+}
+
+export async function loadPlacementFacts(s: LifecycleSubject): Promise<RequirementFact[]> {
+  if (s.leaving) return [];
+  const seat = await prisma.employeeAssignment.findFirst({
+    where: { employeeId: s.employeeId, isCurrent: true },
+    select: { positionId: true },
+  });
+  return [{
+    key: "placement:position",
+    area: "PLACEMENT",
+    label: "Department and position",
+    state: seat?.positionId ? "MET" : "OUTSTANDING",
+    reason: seat?.positionId ? null : seat ? "They have a department but no position." : "They have not been placed in a department.",
+    gates: ["COMMENCE", "AREA", "FINAL_COMPLETION"],
+    waitingOn: "HR",
+    href: person(s.employeeId),
+  }];
+}
+
+export async function loadDocumentFacts(s: LifecycleSubject): Promise<RequirementFact[]> {
+  if (s.leaving) return [];
+  const checklist = await getEmployeeFileChecklist(s.employeeId);
+  if (!checklist) throw new Error("The employee file could not be read.");
+  const summary = summarizeChecklistCompleteness(checklist.items);
+  if (summary.totalCount === 0) return [];
+  return [{
+    key: "documents:required",
+    area: "DOCUMENTS",
+    label: "Required documents",
+    state: summary.isComplete ? "MET" : "OUTSTANDING",
+    reason: summary.isComplete ? null : `Missing: ${summary.missingLabels.join(", ")}.`,
+    gates: ["AREA", "FINAL_COMPLETION"],
+    waitingOn: "EMPLOYEE",
+    href: `${person(s.employeeId)}/documents`,
+  }];
+}
+
+export async function loadLeaveFacts(s: LifecycleSubject): Promise<RequirementFact[]> {
+  if (s.leaving) return [];
+  const [vacation, sick] = await Promise.all(
+    (["VACATION", "SICK"] as const).map((category) =>
+      leaveRouteProblem({ organizationId: s.organizationId, employeeId: s.employeeId, category }),
+    ),
+  );
+  const fact = (key: string, label: string, problem: string | null): RequirementFact => ({
+    key, area: "LEAVE", label,
+    state: problem ? "OUTSTANDING" : "MET",
+    reason: problem,
+    gates: ["AREA", "FINAL_COMPLETION"],
+    waitingOn: "HR",
+    href: person(s.employeeId),
+  });
+  return [fact("leave:vacation_route", "Vacation leave approval", vacation), fact("leave:sick_route", "Sick leave approval", sick)];
+}
+
+export function accessFact(activeLogin: boolean, leaving: boolean): RequirementFact {
+  const base = { area: "ACCESS", href: "/administration/access" } as const;
+  return leaving
+    ? { ...base, key: "access:closed", label: "Access closed", state: activeLogin ? "OUTSTANDING" : "MET", reason: activeLogin ? "Their login still works." : null, gates: ["AREA", "FINAL_CLEARANCE"], waitingOn: "ICT" }
+    : // Some staff never need a login, so this only informs.
+      { ...base, key: "access:login", label: "Login", state: activeLogin ? "MET" : "OUTSTANDING", reason: activeLogin ? null : "They have no active login.", gates: [], waitingOn: "ICT" };
+}
+
+export async function loadAccessFacts(s: LifecycleSubject): Promise<RequirementFact[]> {
+  const logins = await prisma.user.count({ where: { employeeId: s.employeeId, organizationId: s.organizationId, isActive: true } });
+  return [accessFact(logins > 0, s.leaving)];
+}
