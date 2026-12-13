@@ -586,12 +586,16 @@ export function assessStandingEmployeeFileDocs(
     itemType: EmployeeFileChecklistItemType;
     label: string;
     status: EmployeeFileChecklistStatus;
+    /** Slots the pack marks optional never hold this up. */
+    required?: boolean;
   }>,
 ): CrossContractFileAssessment {
-  const standing = items.filter((item) =>
-    (CROSS_CONTRACT_FILE_ITEM_TYPES as readonly string[]).includes(
-      item.itemType,
-    ),
+  const standing = items.filter(
+    (item) =>
+      item.required !== false &&
+      (CROSS_CONTRACT_FILE_ITEM_TYPES as readonly string[]).includes(
+        item.itemType,
+      ),
   );
   const missing = standing.filter(
     (item) => !isChecklistItemSatisfied(item.status),

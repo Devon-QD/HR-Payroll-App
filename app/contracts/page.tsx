@@ -335,6 +335,9 @@ function summarizeScopedContracts(contracts: ContractMonitoringRecord[]) {
       (contract) => contract.expiryCategory === "WITHIN_90_DAYS",
     ).length,
     estimatedNetGratuityExposure: estimatedNetGratuityExposure.toFixed(2),
+    gratuityWithoutSalary: currentRecords.filter(
+      (contract) => contract.gratuityEligible && contract.baseSalary === "",
+    ).length,
   };
 }
 
@@ -592,7 +595,7 @@ function MilestoneBadge({ row }: { row: RegisterRow }) {
 }
 
 type RegisterSummary =
-  | { kind: "gratuity"; amount: string }
+  | { kind: "gratuity"; amount: string; unknown: number }
   | { kind: "milestones"; overdue: number; dueSoon: number; label: string }
   | { kind: "active"; active: number; outstanding: number }
   | { kind: "none" };
@@ -601,6 +604,7 @@ function buildRegisterSummary(input: {
   mode: string;
   remuneration: boolean;
   gratuityExposure: string;
+  gratuityUnknown: number;
   rows: RegisterRow[];
   workflowOutstanding: number;
   terminology: "NEARING_END" | "NEXT_MILESTONE";
@@ -608,7 +612,7 @@ function buildRegisterSummary(input: {
   if (input.mode === "GRATUITY_EXPOSURE") {
     // Exposure is remuneration: without access, show nothing rather than zero.
     return input.remuneration
-      ? { kind: "gratuity", amount: input.gratuityExposure }
+      ? { kind: "gratuity", amount: input.gratuityExposure, unknown: input.gratuityUnknown }
       : { kind: "none" };
   }
   if (input.mode === "MILESTONES") {
@@ -639,6 +643,9 @@ function RegisterSummaryLine(summary: RegisterSummary) {
           <span className="font-medium tabular-nums text-foreground">
             {formatMoney(summary.amount, { currency: "TTD" })}
           </span>
+          {summary.unknown > 0
+            ? `, without ${summary.unknown} ${summary.unknown === 1 ? "contract" : "contracts"} whose salary is not known yet`
+            : null}
         </p>
       );
     case "milestones":
@@ -964,6 +971,7 @@ export default async function ContractsPage({
     mode: register.summary,
     remuneration: fieldAccess.remuneration,
     gratuityExposure: summary.estimatedNetGratuityExposure,
+    gratuityUnknown: summary.gratuityWithoutSalary,
     rows: registerRows,
     workflowOutstanding:
       workflowSummary.pendingApproval +

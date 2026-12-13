@@ -2,6 +2,7 @@
  * Pure sign-off rules (no Prisma): typed-name signatures, which signature
  * counts for a policy, due / overdue state and form checks. Client-safe.
  */
+import type { StandingState } from "@/src/modules/signoff/lib/policy-modes";
 
 /** People who manage policies and see everyone's sign-off. */
 export const POLICY_ADMIN_PERMISSIONS = ["people.manage"] as const;
@@ -49,27 +50,18 @@ export function expectedSignature(person: { firstName: string; lastName: string;
   return `${(person.preferredName || person.firstName).trim()} ${person.lastName.trim()}`;
 }
 
-/** A signature of `version` counts when it is at or after the baseline. */
-export function signatureCounts(version: number, baselineVersion: number): boolean {
-  return version >= baselineVersion;
-}
-
-export type SignOffState = "signed" | "waiting" | "overdue";
-
-export function signOffState(input: { signedVersion: number | null; baselineVersion: number; signBy: string | null; today: string }): SignOffState {
-  if (input.signedVersion !== null && signatureCounts(input.signedVersion, input.baselineVersion)) return "signed";
-  if (input.signBy && input.signBy < input.today) return "overdue";
-  return "waiting";
-}
+export type SignOffState = StandingState;
 
 export const SIGN_OFF_STATE_LABEL: Record<SignOffState, string> = {
-  signed: "Signed",
+  signed: "Done",
+  checking: "To be checked",
   waiting: "Waiting",
   overdue: "Overdue",
 };
 
 export const SIGN_OFF_STATE_TONE: Record<SignOffState, "success" | "neutral" | "danger"> = {
   signed: "success",
+  checking: "neutral",
   waiting: "neutral",
   overdue: "danger",
 };
@@ -90,7 +82,7 @@ export type PolicyInput = {
   today: string;
 };
 
-export const POLICY_AUDIENCE_KINDS = ["ALL", "DEPARTMENT", "LOCATION", "ROLE"] as const;
+export const POLICY_AUDIENCE_KINDS = ["ALL", "DEPARTMENT", "LOCATION", "ROLE", "POSITION"] as const;
 export type PolicyAudienceKind = (typeof POLICY_AUDIENCE_KINDS)[number];
 
 export function validatePolicy(input: PolicyInput): string[] {

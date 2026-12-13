@@ -47,7 +47,7 @@ function decimalNumber(value: { toString(): string }): number {
 }
 
 /** Recompute stored run totals after membership changed (DRAFT runs only). */
-async function refreshRunTotals(
+export async function refreshRunTotals(
   tx: Prisma.TransactionClient,
   payRunId: string,
 ): Promise<void> {

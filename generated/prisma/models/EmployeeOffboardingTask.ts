@@ -28,10 +28,12 @@ export type AggregateEmployeeOffboardingTask = {
 
 export type EmployeeOffboardingTaskAvgAggregateOutputType = {
   sortOrder: number | null
+  dueOffsetDays: number | null
 }
 
 export type EmployeeOffboardingTaskSumAggregateOutputType = {
   sortOrder: number | null
+  dueOffsetDays: number | null
 }
 
 export type EmployeeOffboardingTaskMinAggregateOutputType = {
@@ -50,6 +52,26 @@ export type EmployeeOffboardingTaskMinAggregateOutputType = {
   notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  taskKey: string | null
+  instructions: string | null
+  mandatory: boolean | null
+  neededBy: string | null
+  ownerKind: string | null
+  ownerId: string | null
+  needsCheck: boolean | null
+  waivable: boolean | null
+  dueAnchor: string | null
+  dueOffsetDays: number | null
+  submittedAt: Date | null
+  submittedByUserId: string | null
+  deferredUntil: Date | null
+  deferredReason: string | null
+  deferredAt: Date | null
+  deferredByUserId: string | null
+  waivedAt: Date | null
+  waivedByUserId: string | null
+  waivedReason: string | null
+  settledBySystem: boolean | null
 }
 
 export type EmployeeOffboardingTaskMaxAggregateOutputType = {
@@ -68,6 +90,26 @@ export type EmployeeOffboardingTaskMaxAggregateOutputType = {
   notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  taskKey: string | null
+  instructions: string | null
+  mandatory: boolean | null
+  neededBy: string | null
+  ownerKind: string | null
+  ownerId: string | null
+  needsCheck: boolean | null
+  waivable: boolean | null
+  dueAnchor: string | null
+  dueOffsetDays: number | null
+  submittedAt: Date | null
+  submittedByUserId: string | null
+  deferredUntil: Date | null
+  deferredReason: string | null
+  deferredAt: Date | null
+  deferredByUserId: string | null
+  waivedAt: Date | null
+  waivedByUserId: string | null
+  waivedReason: string | null
+  settledBySystem: boolean | null
 }
 
 export type EmployeeOffboardingTaskCountAggregateOutputType = {
@@ -86,16 +128,40 @@ export type EmployeeOffboardingTaskCountAggregateOutputType = {
   notes: number
   createdAt: number
   updatedAt: number
+  taskKey: number
+  instructions: number
+  mandatory: number
+  neededBy: number
+  ownerKind: number
+  ownerId: number
+  requirementKeys: number
+  dependsOn: number
+  needsCheck: number
+  waivable: number
+  dueAnchor: number
+  dueOffsetDays: number
+  submittedAt: number
+  submittedByUserId: number
+  deferredUntil: number
+  deferredReason: number
+  deferredAt: number
+  deferredByUserId: number
+  waivedAt: number
+  waivedByUserId: number
+  waivedReason: number
+  settledBySystem: number
   _all: number
 }
 
 
 export type EmployeeOffboardingTaskAvgAggregateInputType = {
   sortOrder?: true
+  dueOffsetDays?: true
 }
 
 export type EmployeeOffboardingTaskSumAggregateInputType = {
   sortOrder?: true
+  dueOffsetDays?: true
 }
 
 export type EmployeeOffboardingTaskMinAggregateInputType = {
@@ -114,6 +180,26 @@ export type EmployeeOffboardingTaskMinAggregateInputType = {
   notes?: true
   createdAt?: true
   updatedAt?: true
+  taskKey?: true
+  instructions?: true
+  mandatory?: true
+  neededBy?: true
+  ownerKind?: true
+  ownerId?: true
+  needsCheck?: true
+  waivable?: true
+  dueAnchor?: true
+  dueOffsetDays?: true
+  submittedAt?: true
+  submittedByUserId?: true
+  deferredUntil?: true
+  deferredReason?: true
+  deferredAt?: true
+  deferredByUserId?: true
+  waivedAt?: true
+  waivedByUserId?: true
+  waivedReason?: true
+  settledBySystem?: true
 }
 
 export type EmployeeOffboardingTaskMaxAggregateInputType = {
@@ -132,6 +218,26 @@ export type EmployeeOffboardingTaskMaxAggregateInputType = {
   notes?: true
   createdAt?: true
   updatedAt?: true
+  taskKey?: true
+  instructions?: true
+  mandatory?: true
+  neededBy?: true
+  ownerKind?: true
+  ownerId?: true
+  needsCheck?: true
+  waivable?: true
+  dueAnchor?: true
+  dueOffsetDays?: true
+  submittedAt?: true
+  submittedByUserId?: true
+  deferredUntil?: true
+  deferredReason?: true
+  deferredAt?: true
+  deferredByUserId?: true
+  waivedAt?: true
+  waivedByUserId?: true
+  waivedReason?: true
+  settledBySystem?: true
 }
 
 export type EmployeeOffboardingTaskCountAggregateInputType = {
@@ -150,6 +256,28 @@ export type EmployeeOffboardingTaskCountAggregateInputType = {
   notes?: true
   createdAt?: true
   updatedAt?: true
+  taskKey?: true
+  instructions?: true
+  mandatory?: true
+  neededBy?: true
+  ownerKind?: true
+  ownerId?: true
+  requirementKeys?: true
+  dependsOn?: true
+  needsCheck?: true
+  waivable?: true
+  dueAnchor?: true
+  dueOffsetDays?: true
+  submittedAt?: true
+  submittedByUserId?: true
+  deferredUntil?: true
+  deferredReason?: true
+  deferredAt?: true
+  deferredByUserId?: true
+  waivedAt?: true
+  waivedByUserId?: true
+  waivedReason?: true
+  settledBySystem?: true
   _all?: true
 }
 
@@ -242,7 +370,7 @@ export type EmployeeOffboardingTaskGroupByArgs<ExtArgs extends runtime.Types.Ext
 export type EmployeeOffboardingTaskGroupByOutputType = {
   id: string
   caseId: string
-  code: $Enums.LifecycleTaskCode
+  code: $Enums.LifecycleTaskCode | null
   label: string
   status: $Enums.LifecycleTaskStatus
   sortOrder: number
@@ -255,6 +383,28 @@ export type EmployeeOffboardingTaskGroupByOutputType = {
   notes: string | null
   createdAt: Date
   updatedAt: Date
+  taskKey: string | null
+  instructions: string | null
+  mandatory: boolean
+  neededBy: string | null
+  ownerKind: string | null
+  ownerId: string | null
+  requirementKeys: string[]
+  dependsOn: string[]
+  needsCheck: boolean
+  waivable: boolean
+  dueAnchor: string | null
+  dueOffsetDays: number | null
+  submittedAt: Date | null
+  submittedByUserId: string | null
+  deferredUntil: Date | null
+  deferredReason: string | null
+  deferredAt: Date | null
+  deferredByUserId: string | null
+  waivedAt: Date | null
+  waivedByUserId: string | null
+  waivedReason: string | null
+  settledBySystem: boolean
   _count: EmployeeOffboardingTaskCountAggregateOutputType | null
   _avg: EmployeeOffboardingTaskAvgAggregateOutputType | null
   _sum: EmployeeOffboardingTaskSumAggregateOutputType | null
@@ -283,7 +433,7 @@ export type EmployeeOffboardingTaskWhereInput = {
   NOT?: Prisma.EmployeeOffboardingTaskWhereInput | Prisma.EmployeeOffboardingTaskWhereInput[]
   id?: Prisma.StringFilter<"EmployeeOffboardingTask"> | string
   caseId?: Prisma.StringFilter<"EmployeeOffboardingTask"> | string
-  code?: Prisma.EnumLifecycleTaskCodeFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskCode
+  code?: Prisma.EnumLifecycleTaskCodeNullableFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFilter<"EmployeeOffboardingTask"> | string
   status?: Prisma.EnumLifecycleTaskStatusFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFilter<"EmployeeOffboardingTask"> | number
@@ -296,6 +446,28 @@ export type EmployeeOffboardingTaskWhereInput = {
   notes?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeOffboardingTask"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeOffboardingTask"> | Date | string
+  taskKey?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  instructions?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  mandatory?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
+  neededBy?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  ownerKind?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  ownerId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  requirementKeys?: Prisma.StringNullableListFilter<"EmployeeOffboardingTask">
+  dependsOn?: Prisma.StringNullableListFilter<"EmployeeOffboardingTask">
+  needsCheck?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
+  waivable?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
+  dueAnchor?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  dueOffsetDays?: Prisma.IntNullableFilter<"EmployeeOffboardingTask"> | number | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  submittedByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  deferredUntil?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  deferredReason?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  deferredAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  deferredByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  waivedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  waivedByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  waivedReason?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  settledBySystem?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
   case?: Prisma.XOR<Prisma.EmployeeOffboardingCaseScalarRelationFilter, Prisma.EmployeeOffboardingCaseWhereInput>
   assignee?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   completedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -304,7 +476,7 @@ export type EmployeeOffboardingTaskWhereInput = {
 export type EmployeeOffboardingTaskOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   caseId?: Prisma.SortOrder
-  code?: Prisma.SortOrder
+  code?: Prisma.SortOrderInput | Prisma.SortOrder
   label?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -317,6 +489,28 @@ export type EmployeeOffboardingTaskOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  taskKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  instructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  mandatory?: Prisma.SortOrder
+  neededBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerKind?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requirementKeys?: Prisma.SortOrder
+  dependsOn?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  waivable?: Prisma.SortOrder
+  dueAnchor?: Prisma.SortOrderInput | Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deferredUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  deferredReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  deferredAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deferredByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  waivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  waivedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  waivedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  settledBySystem?: Prisma.SortOrder
   case?: Prisma.EmployeeOffboardingCaseOrderByWithRelationInput
   assignee?: Prisma.UserOrderByWithRelationInput
   completedBy?: Prisma.UserOrderByWithRelationInput
@@ -325,11 +519,12 @@ export type EmployeeOffboardingTaskOrderByWithRelationInput = {
 export type EmployeeOffboardingTaskWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   caseId_code?: Prisma.EmployeeOffboardingTaskCaseIdCodeCompoundUniqueInput
+  caseId_taskKey?: Prisma.EmployeeOffboardingTaskCaseIdTaskKeyCompoundUniqueInput
   AND?: Prisma.EmployeeOffboardingTaskWhereInput | Prisma.EmployeeOffboardingTaskWhereInput[]
   OR?: Prisma.EmployeeOffboardingTaskWhereInput[]
   NOT?: Prisma.EmployeeOffboardingTaskWhereInput | Prisma.EmployeeOffboardingTaskWhereInput[]
   caseId?: Prisma.StringFilter<"EmployeeOffboardingTask"> | string
-  code?: Prisma.EnumLifecycleTaskCodeFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskCode
+  code?: Prisma.EnumLifecycleTaskCodeNullableFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFilter<"EmployeeOffboardingTask"> | string
   status?: Prisma.EnumLifecycleTaskStatusFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFilter<"EmployeeOffboardingTask"> | number
@@ -342,15 +537,37 @@ export type EmployeeOffboardingTaskWhereUniqueInput = Prisma.AtLeast<{
   notes?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeOffboardingTask"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeOffboardingTask"> | Date | string
+  taskKey?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  instructions?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  mandatory?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
+  neededBy?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  ownerKind?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  ownerId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  requirementKeys?: Prisma.StringNullableListFilter<"EmployeeOffboardingTask">
+  dependsOn?: Prisma.StringNullableListFilter<"EmployeeOffboardingTask">
+  needsCheck?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
+  waivable?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
+  dueAnchor?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  dueOffsetDays?: Prisma.IntNullableFilter<"EmployeeOffboardingTask"> | number | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  submittedByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  deferredUntil?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  deferredReason?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  deferredAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  deferredByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  waivedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  waivedByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  waivedReason?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  settledBySystem?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
   case?: Prisma.XOR<Prisma.EmployeeOffboardingCaseScalarRelationFilter, Prisma.EmployeeOffboardingCaseWhereInput>
   assignee?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   completedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
-}, "id" | "caseId_code">
+}, "id" | "caseId_code" | "caseId_taskKey">
 
 export type EmployeeOffboardingTaskOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   caseId?: Prisma.SortOrder
-  code?: Prisma.SortOrder
+  code?: Prisma.SortOrderInput | Prisma.SortOrder
   label?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -363,6 +580,28 @@ export type EmployeeOffboardingTaskOrderByWithAggregationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  taskKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  instructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  mandatory?: Prisma.SortOrder
+  neededBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerKind?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requirementKeys?: Prisma.SortOrder
+  dependsOn?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  waivable?: Prisma.SortOrder
+  dueAnchor?: Prisma.SortOrderInput | Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deferredUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  deferredReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  deferredAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deferredByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  waivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  waivedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  waivedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  settledBySystem?: Prisma.SortOrder
   _count?: Prisma.EmployeeOffboardingTaskCountOrderByAggregateInput
   _avg?: Prisma.EmployeeOffboardingTaskAvgOrderByAggregateInput
   _max?: Prisma.EmployeeOffboardingTaskMaxOrderByAggregateInput
@@ -376,7 +615,7 @@ export type EmployeeOffboardingTaskScalarWhereWithAggregatesInput = {
   NOT?: Prisma.EmployeeOffboardingTaskScalarWhereWithAggregatesInput | Prisma.EmployeeOffboardingTaskScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"EmployeeOffboardingTask"> | string
   caseId?: Prisma.StringWithAggregatesFilter<"EmployeeOffboardingTask"> | string
-  code?: Prisma.EnumLifecycleTaskCodeWithAggregatesFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskCode
+  code?: Prisma.EnumLifecycleTaskCodeNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringWithAggregatesFilter<"EmployeeOffboardingTask"> | string
   status?: Prisma.EnumLifecycleTaskStatusWithAggregatesFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntWithAggregatesFilter<"EmployeeOffboardingTask"> | number
@@ -389,11 +628,33 @@ export type EmployeeOffboardingTaskScalarWhereWithAggregatesInput = {
   notes?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeOffboardingTask"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeOffboardingTask"> | Date | string
+  taskKey?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  instructions?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  mandatory?: Prisma.BoolWithAggregatesFilter<"EmployeeOffboardingTask"> | boolean
+  neededBy?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  ownerKind?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  ownerId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  requirementKeys?: Prisma.StringNullableListFilter<"EmployeeOffboardingTask">
+  dependsOn?: Prisma.StringNullableListFilter<"EmployeeOffboardingTask">
+  needsCheck?: Prisma.BoolWithAggregatesFilter<"EmployeeOffboardingTask"> | boolean
+  waivable?: Prisma.BoolWithAggregatesFilter<"EmployeeOffboardingTask"> | boolean
+  dueAnchor?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  dueOffsetDays?: Prisma.IntNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | number | null
+  submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | Date | string | null
+  submittedByUserId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  deferredUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | Date | string | null
+  deferredReason?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  deferredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | Date | string | null
+  deferredByUserId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  waivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | Date | string | null
+  waivedByUserId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  waivedReason?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingTask"> | string | null
+  settledBySystem?: Prisma.BoolWithAggregatesFilter<"EmployeeOffboardingTask"> | boolean
 }
 
 export type EmployeeOffboardingTaskCreateInput = {
   id?: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -404,6 +665,28 @@ export type EmployeeOffboardingTaskCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
   case: Prisma.EmployeeOffboardingCaseCreateNestedOneWithoutTasksInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedOffboardingTasksInput
   completedBy?: Prisma.UserCreateNestedOneWithoutCompletedOffboardingTasksInput
@@ -412,7 +695,7 @@ export type EmployeeOffboardingTaskCreateInput = {
 export type EmployeeOffboardingTaskUncheckedCreateInput = {
   id?: string
   caseId: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -425,11 +708,33 @@ export type EmployeeOffboardingTaskUncheckedCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
 }
 
 export type EmployeeOffboardingTaskUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -440,6 +745,28 @@ export type EmployeeOffboardingTaskUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   case?: Prisma.EmployeeOffboardingCaseUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedOffboardingTasksNestedInput
   completedBy?: Prisma.UserUpdateOneWithoutCompletedOffboardingTasksNestedInput
@@ -448,7 +775,7 @@ export type EmployeeOffboardingTaskUpdateInput = {
 export type EmployeeOffboardingTaskUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -461,12 +788,34 @@ export type EmployeeOffboardingTaskUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type EmployeeOffboardingTaskCreateManyInput = {
   id?: string
   caseId: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -479,11 +828,33 @@ export type EmployeeOffboardingTaskCreateManyInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
 }
 
 export type EmployeeOffboardingTaskUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -494,12 +865,34 @@ export type EmployeeOffboardingTaskUpdateManyMutationInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type EmployeeOffboardingTaskUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -512,6 +905,28 @@ export type EmployeeOffboardingTaskUncheckedUpdateManyInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type EmployeeOffboardingTaskListRelationFilter = {
@@ -527,6 +942,11 @@ export type EmployeeOffboardingTaskOrderByRelationAggregateInput = {
 export type EmployeeOffboardingTaskCaseIdCodeCompoundUniqueInput = {
   caseId: string
   code: $Enums.LifecycleTaskCode
+}
+
+export type EmployeeOffboardingTaskCaseIdTaskKeyCompoundUniqueInput = {
+  caseId: string
+  taskKey: string
 }
 
 export type EmployeeOffboardingTaskCountOrderByAggregateInput = {
@@ -545,10 +965,33 @@ export type EmployeeOffboardingTaskCountOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  taskKey?: Prisma.SortOrder
+  instructions?: Prisma.SortOrder
+  mandatory?: Prisma.SortOrder
+  neededBy?: Prisma.SortOrder
+  ownerKind?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
+  requirementKeys?: Prisma.SortOrder
+  dependsOn?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  waivable?: Prisma.SortOrder
+  dueAnchor?: Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrder
+  deferredUntil?: Prisma.SortOrder
+  deferredReason?: Prisma.SortOrder
+  deferredAt?: Prisma.SortOrder
+  deferredByUserId?: Prisma.SortOrder
+  waivedAt?: Prisma.SortOrder
+  waivedByUserId?: Prisma.SortOrder
+  waivedReason?: Prisma.SortOrder
+  settledBySystem?: Prisma.SortOrder
 }
 
 export type EmployeeOffboardingTaskAvgOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrder
 }
 
 export type EmployeeOffboardingTaskMaxOrderByAggregateInput = {
@@ -567,6 +1010,26 @@ export type EmployeeOffboardingTaskMaxOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  taskKey?: Prisma.SortOrder
+  instructions?: Prisma.SortOrder
+  mandatory?: Prisma.SortOrder
+  neededBy?: Prisma.SortOrder
+  ownerKind?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  waivable?: Prisma.SortOrder
+  dueAnchor?: Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrder
+  deferredUntil?: Prisma.SortOrder
+  deferredReason?: Prisma.SortOrder
+  deferredAt?: Prisma.SortOrder
+  deferredByUserId?: Prisma.SortOrder
+  waivedAt?: Prisma.SortOrder
+  waivedByUserId?: Prisma.SortOrder
+  waivedReason?: Prisma.SortOrder
+  settledBySystem?: Prisma.SortOrder
 }
 
 export type EmployeeOffboardingTaskMinOrderByAggregateInput = {
@@ -585,10 +1048,31 @@ export type EmployeeOffboardingTaskMinOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  taskKey?: Prisma.SortOrder
+  instructions?: Prisma.SortOrder
+  mandatory?: Prisma.SortOrder
+  neededBy?: Prisma.SortOrder
+  ownerKind?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  waivable?: Prisma.SortOrder
+  dueAnchor?: Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrder
+  submittedAt?: Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrder
+  deferredUntil?: Prisma.SortOrder
+  deferredReason?: Prisma.SortOrder
+  deferredAt?: Prisma.SortOrder
+  deferredByUserId?: Prisma.SortOrder
+  waivedAt?: Prisma.SortOrder
+  waivedByUserId?: Prisma.SortOrder
+  waivedReason?: Prisma.SortOrder
+  settledBySystem?: Prisma.SortOrder
 }
 
 export type EmployeeOffboardingTaskSumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrder
 }
 
 export type EmployeeOffboardingTaskCreateNestedManyWithoutCompletedByInput = {
@@ -717,9 +1201,27 @@ export type EmployeeOffboardingTaskUncheckedUpdateManyWithoutCaseNestedInput = {
   deleteMany?: Prisma.EmployeeOffboardingTaskScalarWhereInput | Prisma.EmployeeOffboardingTaskScalarWhereInput[]
 }
 
+export type EmployeeOffboardingTaskCreaterequirementKeysInput = {
+  set: string[]
+}
+
+export type EmployeeOffboardingTaskCreatedependsOnInput = {
+  set: string[]
+}
+
+export type EmployeeOffboardingTaskUpdaterequirementKeysInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type EmployeeOffboardingTaskUpdatedependsOnInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type EmployeeOffboardingTaskCreateWithoutCompletedByInput = {
   id?: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -730,6 +1232,28 @@ export type EmployeeOffboardingTaskCreateWithoutCompletedByInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
   case: Prisma.EmployeeOffboardingCaseCreateNestedOneWithoutTasksInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedOffboardingTasksInput
 }
@@ -737,7 +1261,7 @@ export type EmployeeOffboardingTaskCreateWithoutCompletedByInput = {
 export type EmployeeOffboardingTaskUncheckedCreateWithoutCompletedByInput = {
   id?: string
   caseId: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -749,6 +1273,28 @@ export type EmployeeOffboardingTaskUncheckedCreateWithoutCompletedByInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
 }
 
 export type EmployeeOffboardingTaskCreateOrConnectWithoutCompletedByInput = {
@@ -763,7 +1309,7 @@ export type EmployeeOffboardingTaskCreateManyCompletedByInputEnvelope = {
 
 export type EmployeeOffboardingTaskCreateWithoutAssigneeInput = {
   id?: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -774,6 +1320,28 @@ export type EmployeeOffboardingTaskCreateWithoutAssigneeInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
   case: Prisma.EmployeeOffboardingCaseCreateNestedOneWithoutTasksInput
   completedBy?: Prisma.UserCreateNestedOneWithoutCompletedOffboardingTasksInput
 }
@@ -781,7 +1349,7 @@ export type EmployeeOffboardingTaskCreateWithoutAssigneeInput = {
 export type EmployeeOffboardingTaskUncheckedCreateWithoutAssigneeInput = {
   id?: string
   caseId: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -793,6 +1361,28 @@ export type EmployeeOffboardingTaskUncheckedCreateWithoutAssigneeInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
 }
 
 export type EmployeeOffboardingTaskCreateOrConnectWithoutAssigneeInput = {
@@ -827,7 +1417,7 @@ export type EmployeeOffboardingTaskScalarWhereInput = {
   NOT?: Prisma.EmployeeOffboardingTaskScalarWhereInput | Prisma.EmployeeOffboardingTaskScalarWhereInput[]
   id?: Prisma.StringFilter<"EmployeeOffboardingTask"> | string
   caseId?: Prisma.StringFilter<"EmployeeOffboardingTask"> | string
-  code?: Prisma.EnumLifecycleTaskCodeFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskCode
+  code?: Prisma.EnumLifecycleTaskCodeNullableFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFilter<"EmployeeOffboardingTask"> | string
   status?: Prisma.EnumLifecycleTaskStatusFilter<"EmployeeOffboardingTask"> | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFilter<"EmployeeOffboardingTask"> | number
@@ -840,6 +1430,28 @@ export type EmployeeOffboardingTaskScalarWhereInput = {
   notes?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeOffboardingTask"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeOffboardingTask"> | Date | string
+  taskKey?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  instructions?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  mandatory?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
+  neededBy?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  ownerKind?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  ownerId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  requirementKeys?: Prisma.StringNullableListFilter<"EmployeeOffboardingTask">
+  dependsOn?: Prisma.StringNullableListFilter<"EmployeeOffboardingTask">
+  needsCheck?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
+  waivable?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
+  dueAnchor?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  dueOffsetDays?: Prisma.IntNullableFilter<"EmployeeOffboardingTask"> | number | null
+  submittedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  submittedByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  deferredUntil?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  deferredReason?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  deferredAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  deferredByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  waivedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingTask"> | Date | string | null
+  waivedByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  waivedReason?: Prisma.StringNullableFilter<"EmployeeOffboardingTask"> | string | null
+  settledBySystem?: Prisma.BoolFilter<"EmployeeOffboardingTask"> | boolean
 }
 
 export type EmployeeOffboardingTaskUpsertWithWhereUniqueWithoutAssigneeInput = {
@@ -860,7 +1472,7 @@ export type EmployeeOffboardingTaskUpdateManyWithWhereWithoutAssigneeInput = {
 
 export type EmployeeOffboardingTaskCreateWithoutCaseInput = {
   id?: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -871,13 +1483,35 @@ export type EmployeeOffboardingTaskCreateWithoutCaseInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedOffboardingTasksInput
   completedBy?: Prisma.UserCreateNestedOneWithoutCompletedOffboardingTasksInput
 }
 
 export type EmployeeOffboardingTaskUncheckedCreateWithoutCaseInput = {
   id?: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -890,6 +1524,28 @@ export type EmployeeOffboardingTaskUncheckedCreateWithoutCaseInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
 }
 
 export type EmployeeOffboardingTaskCreateOrConnectWithoutCaseInput = {
@@ -921,7 +1577,7 @@ export type EmployeeOffboardingTaskUpdateManyWithWhereWithoutCaseInput = {
 export type EmployeeOffboardingTaskCreateManyCompletedByInput = {
   id?: string
   caseId: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -933,12 +1589,34 @@ export type EmployeeOffboardingTaskCreateManyCompletedByInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
 }
 
 export type EmployeeOffboardingTaskCreateManyAssigneeInput = {
   id?: string
   caseId: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -950,11 +1628,33 @@ export type EmployeeOffboardingTaskCreateManyAssigneeInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
 }
 
 export type EmployeeOffboardingTaskUpdateWithoutCompletedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -965,6 +1665,28 @@ export type EmployeeOffboardingTaskUpdateWithoutCompletedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   case?: Prisma.EmployeeOffboardingCaseUpdateOneRequiredWithoutTasksNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedOffboardingTasksNestedInput
 }
@@ -972,7 +1694,7 @@ export type EmployeeOffboardingTaskUpdateWithoutCompletedByInput = {
 export type EmployeeOffboardingTaskUncheckedUpdateWithoutCompletedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -984,12 +1706,34 @@ export type EmployeeOffboardingTaskUncheckedUpdateWithoutCompletedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1001,11 +1745,33 @@ export type EmployeeOffboardingTaskUncheckedUpdateManyWithoutCompletedByInput = 
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type EmployeeOffboardingTaskUpdateWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1016,6 +1782,28 @@ export type EmployeeOffboardingTaskUpdateWithoutAssigneeInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   case?: Prisma.EmployeeOffboardingCaseUpdateOneRequiredWithoutTasksNestedInput
   completedBy?: Prisma.UserUpdateOneWithoutCompletedOffboardingTasksNestedInput
 }
@@ -1023,7 +1811,7 @@ export type EmployeeOffboardingTaskUpdateWithoutAssigneeInput = {
 export type EmployeeOffboardingTaskUncheckedUpdateWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1035,12 +1823,34 @@ export type EmployeeOffboardingTaskUncheckedUpdateWithoutAssigneeInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   caseId?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1052,11 +1862,33 @@ export type EmployeeOffboardingTaskUncheckedUpdateManyWithoutAssigneeInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type EmployeeOffboardingTaskCreateManyCaseInput = {
   id?: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   status?: $Enums.LifecycleTaskStatus
   sortOrder?: number
@@ -1069,11 +1901,33 @@ export type EmployeeOffboardingTaskCreateManyCaseInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  mandatory?: boolean
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  submittedAt?: Date | string | null
+  submittedByUserId?: string | null
+  deferredUntil?: Date | string | null
+  deferredReason?: string | null
+  deferredAt?: Date | string | null
+  deferredByUserId?: string | null
+  waivedAt?: Date | string | null
+  waivedByUserId?: string | null
+  waivedReason?: string | null
+  settledBySystem?: boolean
 }
 
 export type EmployeeOffboardingTaskUpdateWithoutCaseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1084,13 +1938,35 @@ export type EmployeeOffboardingTaskUpdateWithoutCaseInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   assignee?: Prisma.UserUpdateOneWithoutAssignedOffboardingTasksNestedInput
   completedBy?: Prisma.UserUpdateOneWithoutCompletedOffboardingTasksNestedInput
 }
 
 export type EmployeeOffboardingTaskUncheckedUpdateWithoutCaseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1103,11 +1979,33 @@ export type EmployeeOffboardingTaskUncheckedUpdateWithoutCaseInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type EmployeeOffboardingTaskUncheckedUpdateManyWithoutCaseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumLifecycleTaskStatusFieldUpdateOperationsInput | $Enums.LifecycleTaskStatus
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1120,6 +2018,28 @@ export type EmployeeOffboardingTaskUncheckedUpdateManyWithoutCaseInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeOffboardingTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeOffboardingTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deferredByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  waivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waivedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  settledBySystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -1140,6 +2060,28 @@ export type EmployeeOffboardingTaskSelect<ExtArgs extends runtime.Types.Extensio
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  taskKey?: boolean
+  instructions?: boolean
+  mandatory?: boolean
+  neededBy?: boolean
+  ownerKind?: boolean
+  ownerId?: boolean
+  requirementKeys?: boolean
+  dependsOn?: boolean
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: boolean
+  dueOffsetDays?: boolean
+  submittedAt?: boolean
+  submittedByUserId?: boolean
+  deferredUntil?: boolean
+  deferredReason?: boolean
+  deferredAt?: boolean
+  deferredByUserId?: boolean
+  waivedAt?: boolean
+  waivedByUserId?: boolean
+  waivedReason?: boolean
+  settledBySystem?: boolean
   case?: boolean | Prisma.EmployeeOffboardingCaseDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.EmployeeOffboardingTask$assigneeArgs<ExtArgs>
   completedBy?: boolean | Prisma.EmployeeOffboardingTask$completedByArgs<ExtArgs>
@@ -1161,6 +2103,28 @@ export type EmployeeOffboardingTaskSelectCreateManyAndReturn<ExtArgs extends run
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  taskKey?: boolean
+  instructions?: boolean
+  mandatory?: boolean
+  neededBy?: boolean
+  ownerKind?: boolean
+  ownerId?: boolean
+  requirementKeys?: boolean
+  dependsOn?: boolean
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: boolean
+  dueOffsetDays?: boolean
+  submittedAt?: boolean
+  submittedByUserId?: boolean
+  deferredUntil?: boolean
+  deferredReason?: boolean
+  deferredAt?: boolean
+  deferredByUserId?: boolean
+  waivedAt?: boolean
+  waivedByUserId?: boolean
+  waivedReason?: boolean
+  settledBySystem?: boolean
   case?: boolean | Prisma.EmployeeOffboardingCaseDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.EmployeeOffboardingTask$assigneeArgs<ExtArgs>
   completedBy?: boolean | Prisma.EmployeeOffboardingTask$completedByArgs<ExtArgs>
@@ -1182,6 +2146,28 @@ export type EmployeeOffboardingTaskSelectUpdateManyAndReturn<ExtArgs extends run
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  taskKey?: boolean
+  instructions?: boolean
+  mandatory?: boolean
+  neededBy?: boolean
+  ownerKind?: boolean
+  ownerId?: boolean
+  requirementKeys?: boolean
+  dependsOn?: boolean
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: boolean
+  dueOffsetDays?: boolean
+  submittedAt?: boolean
+  submittedByUserId?: boolean
+  deferredUntil?: boolean
+  deferredReason?: boolean
+  deferredAt?: boolean
+  deferredByUserId?: boolean
+  waivedAt?: boolean
+  waivedByUserId?: boolean
+  waivedReason?: boolean
+  settledBySystem?: boolean
   case?: boolean | Prisma.EmployeeOffboardingCaseDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.EmployeeOffboardingTask$assigneeArgs<ExtArgs>
   completedBy?: boolean | Prisma.EmployeeOffboardingTask$completedByArgs<ExtArgs>
@@ -1203,9 +2189,31 @@ export type EmployeeOffboardingTaskSelectScalar = {
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  taskKey?: boolean
+  instructions?: boolean
+  mandatory?: boolean
+  neededBy?: boolean
+  ownerKind?: boolean
+  ownerId?: boolean
+  requirementKeys?: boolean
+  dependsOn?: boolean
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: boolean
+  dueOffsetDays?: boolean
+  submittedAt?: boolean
+  submittedByUserId?: boolean
+  deferredUntil?: boolean
+  deferredReason?: boolean
+  deferredAt?: boolean
+  deferredByUserId?: boolean
+  waivedAt?: boolean
+  waivedByUserId?: boolean
+  waivedReason?: boolean
+  settledBySystem?: boolean
 }
 
-export type EmployeeOffboardingTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "caseId" | "code" | "label" | "status" | "sortOrder" | "dueAt" | "assigneeUserId" | "completedAt" | "completedByUserId" | "relatedEntityType" | "relatedEntityId" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeOffboardingTask"]>
+export type EmployeeOffboardingTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "caseId" | "code" | "label" | "status" | "sortOrder" | "dueAt" | "assigneeUserId" | "completedAt" | "completedByUserId" | "relatedEntityType" | "relatedEntityId" | "notes" | "createdAt" | "updatedAt" | "taskKey" | "instructions" | "mandatory" | "neededBy" | "ownerKind" | "ownerId" | "requirementKeys" | "dependsOn" | "needsCheck" | "waivable" | "dueAnchor" | "dueOffsetDays" | "submittedAt" | "submittedByUserId" | "deferredUntil" | "deferredReason" | "deferredAt" | "deferredByUserId" | "waivedAt" | "waivedByUserId" | "waivedReason" | "settledBySystem", ExtArgs["result"]["employeeOffboardingTask"]>
 export type EmployeeOffboardingTaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   case?: boolean | Prisma.EmployeeOffboardingCaseDefaultArgs<ExtArgs>
   assignee?: boolean | Prisma.EmployeeOffboardingTask$assigneeArgs<ExtArgs>
@@ -1232,7 +2240,7 @@ export type $EmployeeOffboardingTaskPayload<ExtArgs extends runtime.Types.Extens
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     caseId: string
-    code: $Enums.LifecycleTaskCode
+    code: $Enums.LifecycleTaskCode | null
     label: string
     status: $Enums.LifecycleTaskStatus
     sortOrder: number
@@ -1245,6 +2253,57 @@ export type $EmployeeOffboardingTaskPayload<ExtArgs extends runtime.Types.Extens
     notes: string | null
     createdAt: Date
     updatedAt: Date
+    /**
+     * Stable name inside the case, for dependencies. Null on tasks made before
+     * this column; their `code` stands in.
+     */
+    taskKey: string | null
+    instructions: string | null
+    mandatory: boolean
+    /**
+     * MILESTONE = before they start work (or are cleared), COMPLETION = before
+     * the case closes. Null = decided by `code`, as before.
+     */
+    neededBy: string | null
+    /**
+     * EMPLOYEE | DEPARTMENT | ROLE. Null = the person in assigneeUserId.
+     */
+    ownerKind: string | null
+    /**
+     * Department or role id.
+     */
+    ownerId: string | null
+    /**
+     * Lifecycle requirements (see src/core/lifecycle) that settle this task.
+     */
+    requirementKeys: string[]
+    /**
+     * Task keys that must be done first.
+     */
+    dependsOn: string[]
+    /**
+     * A second person confirms it after it is done.
+     */
+    needsCheck: boolean
+    waivable: boolean
+    /**
+     * OPENED | START. Null = the due date was set by hand.
+     */
+    dueAnchor: string | null
+    dueOffsetDays: number | null
+    submittedAt: Date | null
+    submittedByUserId: string | null
+    deferredUntil: Date | null
+    deferredReason: string | null
+    deferredAt: Date | null
+    deferredByUserId: string | null
+    waivedAt: Date | null
+    waivedByUserId: string | null
+    waivedReason: string | null
+    /**
+     * Completed because the owning module reported it, not by hand.
+     */
+    settledBySystem: boolean
   }, ExtArgs["result"]["employeeOffboardingTask"]>
   composites: {}
 }
@@ -1686,6 +2745,28 @@ export interface EmployeeOffboardingTaskFieldRefs {
   readonly notes: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
   readonly createdAt: Prisma.FieldRef<"EmployeeOffboardingTask", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeOffboardingTask", 'DateTime'>
+  readonly taskKey: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly instructions: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly mandatory: Prisma.FieldRef<"EmployeeOffboardingTask", 'Boolean'>
+  readonly neededBy: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly ownerKind: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly ownerId: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly requirementKeys: Prisma.FieldRef<"EmployeeOffboardingTask", 'String[]'>
+  readonly dependsOn: Prisma.FieldRef<"EmployeeOffboardingTask", 'String[]'>
+  readonly needsCheck: Prisma.FieldRef<"EmployeeOffboardingTask", 'Boolean'>
+  readonly waivable: Prisma.FieldRef<"EmployeeOffboardingTask", 'Boolean'>
+  readonly dueAnchor: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly dueOffsetDays: Prisma.FieldRef<"EmployeeOffboardingTask", 'Int'>
+  readonly submittedAt: Prisma.FieldRef<"EmployeeOffboardingTask", 'DateTime'>
+  readonly submittedByUserId: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly deferredUntil: Prisma.FieldRef<"EmployeeOffboardingTask", 'DateTime'>
+  readonly deferredReason: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly deferredAt: Prisma.FieldRef<"EmployeeOffboardingTask", 'DateTime'>
+  readonly deferredByUserId: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly waivedAt: Prisma.FieldRef<"EmployeeOffboardingTask", 'DateTime'>
+  readonly waivedByUserId: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly waivedReason: Prisma.FieldRef<"EmployeeOffboardingTask", 'String'>
+  readonly settledBySystem: Prisma.FieldRef<"EmployeeOffboardingTask", 'Boolean'>
 }
     
 

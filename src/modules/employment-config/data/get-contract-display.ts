@@ -231,7 +231,7 @@ export async function getContractDisplay(input: {
     collection_status: contract.collectedAt ? formatDisplayDate(contract.collectedAt.slice(0, 10)) : null,
     document_reference: contract.documentReference,
     notes: contract.notes,
-    base_salary: money(contract.baseSalary),
+    base_salary: contract.baseSalary === "" ? "Not known yet" : money(contract.baseSalary),
     allowances_monthly: money(compensation.monthlyRecurringAllowances),
     total_remuneration: money(compensation.monthlyGrossCompensation),
     annual_remuneration: money(compensation.annualGrossCompensation),

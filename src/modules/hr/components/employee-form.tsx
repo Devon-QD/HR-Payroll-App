@@ -13,13 +13,11 @@ import { FormPageActions } from "@/src/components/layout/page-actions";
 import { PageShell } from "@/src/components/layout/page-shell";
 import { OverflowMenu } from "@/src/components/overflow-menu";
 import { ageFromDateOfBirth } from "@/src/lib/age";
-import { submitRecordDraft } from "@/src/modules/admin/actions/record-drafts";
 import {
   updateEmployee,
   type EmployeeFormState,
 } from "@/src/modules/hr/actions/save-employee";
 import type {
-  EmployeeFormDepartment,
   EmployeeFormRecord,
 } from "@/src/modules/hr/data/get-employee-form-data";
 import {
@@ -37,13 +35,8 @@ type LeaveWorkflowProfileOption = {
 };
 
 type EmployeeFormProps = {
-  employee?: EmployeeFormRecord;
-  departments: EmployeeFormDepartment[];
+  employee: EmployeeFormRecord;
   leaveWorkflowProfiles?: LeaveWorkflowProfileOption[];
-  /** Prefill workforce category on create (e.g. BOARD from ?category=). */
-  initialWorkforceCategory?: string;
-  /** Resubmitting a returned draft (new person only). */
-  draftId?: string;
 };
 
 const initialState: EmployeeFormState = {
@@ -51,54 +44,24 @@ const initialState: EmployeeFormState = {
   message: "",
 };
 
-function resolveInitialCategory(
-  employee: EmployeeFormRecord | undefined,
-  initialWorkforceCategory: string | undefined,
-): string {
-  if (employee?.workforceCategory) {
-    return employee.workforceCategory;
-  }
-  const match = WORKFORCE_CATEGORY_OPTIONS.find(
-    (option) => option.value === initialWorkforceCategory,
-  );
-  return match?.value ?? WorkforceCategory.EMPLOYEE;
-}
-
 export function EmployeeForm({
   employee,
-  departments,
   leaveWorkflowProfiles = [],
-  initialWorkforceCategory,
-  draftId,
 }: EmployeeFormProps) {
-  // A new person is entered for review; a second HR person approves it,
-  // which creates the record (owner decision, 3 Dec 2026).
-  const action = employee
-    ? updateEmployee
-    : (submitRecordDraft as unknown as typeof updateEmployee);
-  const [state, formAction, pending] = useKeepValuesFormAction(action, initialState);
+  const [state, formAction, pending] = useKeepValuesFormAction(updateEmployee, initialState);
 
-  const [departmentId, setDepartmentId] = useState(
-    employee?.departmentId ?? "",
-  );
   const [dateOfBirth, setDateOfBirth] = useState(
-    employee?.dateOfBirth ?? "",
+    employee.dateOfBirth ?? "",
   );
   const [workforceCategory, setWorkforceCategory] = useState(
-    resolveInitialCategory(employee, initialWorkforceCategory),
+    employee.workforceCategory as string,
   );
   const showOrgAssignment = isFullEmployee(workforceCategory);
   const boardMode = workforceCategory === WorkforceCategory.BOARD;
-  /** Existing board payees keep category locked; create flow always allows switching. */
+  /** Existing board payees keep category locked. */
   const lockBoardCategory =
-    employee?.workforceCategory === WorkforceCategory.BOARD;
+    employee.workforceCategory === WorkforceCategory.BOARD;
 
-  const positions = useMemo(
-    () =>
-      departments.find((department) => department.id === departmentId)
-        ?.positions ?? [],
-    [departmentId, departments],
-  );
   const dateOfBirthAge = useMemo(
     () => ageFromDateOfBirth(dateOfBirth),
     [dateOfBirth],
@@ -116,36 +79,15 @@ export function EmployeeForm({
 
   return (
     <form onSubmit={formAction} data-testid="employee-form">
-      {employee ? null : <input type="hidden" name="draftKind" value="EMPLOYEE" />}
-      {!employee && draftId ? <input type="hidden" name="draftId" value={draftId} /> : null}
       <PageShell>
         <PeoplePageHeader
-          title={
-            employee
-              ? `${employee.firstName} ${employee.lastName}`
-              : "New person"
-          }
-          description={
-            employee
-              ? boardMode
-                ? "Manage board payee and contact details."
-                : `Manage ${employee.employeeNumber}.`
-              : "Enter an employee or payee (agent, board, contractor). Another HR person reviews and approves it, which creates the record. Personal email becomes their login for self-service."
-          }
+          title={`${employee.firstName} ${employee.lastName}`}
+          description={boardMode ? "Manage board payee and contact details." : `Manage ${employee.employeeNumber}.`}
           icon={boardMode ? Users : undefined}
           titleAccentClassName={boardMode ? BOARD_MEMBER_UI.headerBand : undefined}
-          badge={
-            boardMode && !employee ? (
-              <Badge variant="outline" className={BOARD_MEMBER_UI.badge}>
-                Board member
-              </Badge>
-            ) : undefined
-          }
           actions={
             <FormPageActions
-              cancelHref={
-                employee ? `/people/employees/${employee.id}` : "/people"
-              }
+              cancelHref={`/people/employees/${employee.id}`}
             >
               <Button
                 type="submit"
@@ -153,9 +95,9 @@ export function EmployeeForm({
                 className={boardMode ? BOARD_MEMBER_UI.button : undefined}
               >
                 <Save />
-                {pending ? "Saving…" : employee ? "Save" : "Submit for review"}
+                {pending ? "Saving…" : "Save"}
               </Button>
-              {employee && showOrgAssignment ? (
+              {showOrgAssignment ? (
                 <OverflowMenu
                   label="Employee form actions"
                   items={[
@@ -220,7 +162,7 @@ export function EmployeeForm({
               <Input
                 id="firstName"
                 name="firstName"
-                defaultValue={employee?.firstName ?? ""}
+                defaultValue={employee.firstName ?? ""}
                 className="mt-2"
                 required
               />
@@ -238,7 +180,7 @@ export function EmployeeForm({
               <Input
                 id="middleName"
                 name="middleName"
-                defaultValue={employee?.middleName ?? ""}
+                defaultValue={employee.middleName ?? ""}
                 className="mt-2"
               />
             </div>
@@ -250,7 +192,7 @@ export function EmployeeForm({
               <Input
                 id="lastName"
                 name="lastName"
-                defaultValue={employee?.lastName ?? ""}
+                defaultValue={employee.lastName ?? ""}
                 className="mt-2"
                 required
               />
@@ -268,7 +210,7 @@ export function EmployeeForm({
               <Input
                 id="preferredName"
                 name="preferredName"
-                defaultValue={employee?.preferredName ?? ""}
+                defaultValue={employee.preferredName ?? ""}
                 className="mt-2"
               />
             </div>
@@ -308,7 +250,7 @@ export function EmployeeForm({
                 id="phone"
                 name="phone"
                 type="tel"
-                defaultValue={employee?.phone ?? ""}
+                defaultValue={employee.phone ?? ""}
                 className="mt-2"
               />
             </div>
@@ -321,7 +263,7 @@ export function EmployeeForm({
                 id="address"
                 name="address"
                 rows={3}
-                defaultValue={employee?.address ?? ""}
+                defaultValue={employee.address ?? ""}
                 className="mt-2"
                 autoComplete="street-address"
               />
@@ -330,7 +272,7 @@ export function EmployeeForm({
             {!boardMode ? (
               <EmergencyContactsFieldset
                 className="md:col-span-2"
-                contacts={employee?.emergencyContacts ?? []}
+                contacts={employee.emergencyContacts ?? []}
                 fieldErrors={state.fieldErrors}
               />
             ) : null}
@@ -343,18 +285,16 @@ export function EmployeeForm({
                 id="personalEmail"
                 name="personalEmail"
                 type="email"
-                defaultValue={employee?.personalEmail ?? ""}
+                defaultValue={employee.personalEmail ?? ""}
                 className="mt-2"
                 autoComplete="email"
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 {boardMode
                   ? "Optional. Only needed if this board member should log in for self-service."
-                  : employee && employee.hasSignIn === false
+                  : employee.hasSignIn === false
                     ? "Optional. Adding an email creates their sign-in: they get self-service access (profile and payslips) and roles from their position."
-                    : employee
-                      ? "Used as the login email for this person's account."
-                      : "Optional. With an email they get a sign-in (self-service: profile and payslips). Without one they can't sign in until you add it later from Edit."}
+                    : "Used as the login email for this person's account."}
               </p>
               {state.fieldErrors?.personalEmail && (
                 <p className="mt-1 text-xs text-destructive">
@@ -382,7 +322,7 @@ export function EmployeeForm({
               <Input
                 id="nisNumber"
                 name="nisNumber"
-                defaultValue={employee?.nisNumber ?? ""}
+                defaultValue={employee.nisNumber ?? ""}
                 placeholder="National insurance number"
                 className="mt-2"
               />
@@ -395,7 +335,7 @@ export function EmployeeForm({
               <Input
                 id="birNumber"
                 name="birNumber"
-                defaultValue={employee?.birNumber ?? ""}
+                defaultValue={employee.birNumber ?? ""}
                 placeholder="Board of Inland Revenue file number"
                 className="mt-2"
               />
@@ -408,7 +348,7 @@ export function EmployeeForm({
               <select
                 id="idType"
                 name="idType"
-                defaultValue={employee?.idType ?? ""}
+                defaultValue={employee.idType ?? ""}
                 className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               >
                 <option value="">Not set</option>
@@ -432,7 +372,7 @@ export function EmployeeForm({
               <Input
                 id="idNumber"
                 name="idNumber"
-                defaultValue={employee?.idNumber ?? ""}
+                defaultValue={employee.idNumber ?? ""}
                 className="mt-2"
               />
               {state.fieldErrors?.idNumber && (
@@ -470,9 +410,6 @@ export function EmployeeForm({
                   value={workforceCategory}
                   onChange={(event) => {
                     setWorkforceCategory(event.target.value);
-                    if (!isFullEmployee(event.target.value)) {
-                      setDepartmentId("");
-                    }
                   }}
                   className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                   required
@@ -503,7 +440,7 @@ export function EmployeeForm({
                 id="workEmail"
                 name="workEmail"
                 type="email"
-                defaultValue={employee?.workEmail ?? ""}
+                defaultValue={employee.workEmail ?? ""}
                 className="mt-2"
               />
               <p className="mt-1 text-xs text-muted-foreground">
@@ -522,12 +459,12 @@ export function EmployeeForm({
                 <input
                   type="hidden"
                   name="employmentType"
-                  value={employee?.employmentType ?? "CONSULTANT"}
+                  value={employee.employmentType ?? "CONSULTANT"}
                 />
                 <input
                   type="hidden"
                   name="employmentStatus"
-                  value={employee?.employmentStatus ?? "ACTIVE"}
+                  value={employee.employmentStatus ?? "ACTIVE"}
                 />
               </>
             ) : (
@@ -543,7 +480,7 @@ export function EmployeeForm({
                     id="employmentType"
                     name="employmentType"
                     defaultValue={
-                      employee?.employmentType ??
+                      employee.employmentType ??
                       (showOrgAssignment ? "PERMANENT" : "CONSULTANT")
                     }
                     className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
@@ -568,7 +505,7 @@ export function EmployeeForm({
                   <select
                     id="employmentStatus"
                     name="employmentStatus"
-                    defaultValue={employee?.employmentStatus ?? "ACTIVE"}
+                    defaultValue={employee.employmentStatus ?? "ACTIVE"}
                     className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
                     required
                   >
@@ -595,7 +532,7 @@ export function EmployeeForm({
                 id="hireDate"
                 name="hireDate"
                 type="date"
-                defaultValue={employee?.hireDate ?? ""}
+                defaultValue={employee.hireDate ?? ""}
                 className="mt-2"
                 required
               />
@@ -606,7 +543,7 @@ export function EmployeeForm({
               )}
             </div>
 
-            {employee && !boardMode ? (
+            {!boardMode ? (
               <div>
                 <label
                   htmlFor="terminationDate"
@@ -642,58 +579,7 @@ export function EmployeeForm({
           ) : null}
         </section>
 
-        {!employee && showOrgAssignment ? (
-          <section>
-            <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
-              Initial organizational assignment
-            </h2>
-
-            <div className="grid gap-5 md:grid-cols-2">
-              <div>
-                <label htmlFor="departmentId" className="text-sm font-medium">
-                  Department
-                </label>
-                <select
-                  id="departmentId"
-                  name="departmentId"
-                  value={departmentId}
-                  onChange={(event) => setDepartmentId(event.target.value)}
-                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
-                >
-                  <option value="">Unassigned</option>
-                  {departments.map((department) => (
-                    <option key={department.id} value={department.id}>
-                      {department.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="positionId" className="text-sm font-medium">
-                  Position
-                </label>
-                <select
-                  key={departmentId}
-                  id="positionId"
-                  name="positionId"
-                  defaultValue=""
-                  disabled={!departmentId}
-                  className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm disabled:opacity-50"
-                >
-                  <option value="">Unassigned</option>
-                  {positions.map((position) => (
-                    <option key={position.id} value={position.id}>
-                      {position.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {employee && showOrgAssignment ? (
+        {showOrgAssignment ? (
           <section>
             <h2 className="mb-4 text-[0.9375rem] font-semibold text-heading">
               Leave workflow

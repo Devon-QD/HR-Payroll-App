@@ -3,13 +3,17 @@
  * status across versions, reminder days and status labels. Client-safe.
  */
 
-export type AudienceKind = "ALL" | "DEPARTMENT" | "LOCATION" | "ROLE";
+export type AudienceKind = "ALL" | "DEPARTMENT" | "LOCATION" | "ROLE" | "POSITION";
+
+/** Announcements have no position audience; policies do. */
+export type AnnouncementKind = Exclude<AudienceKind, "POSITION">;
 
 export const AUDIENCE_KIND_LABEL: Record<AudienceKind, string> = {
   ALL: "All staff",
   DEPARTMENT: "Departments",
   LOCATION: "Locations",
   ROLE: "Roles",
+  POSITION: "Positions",
 };
 
 /** A signed-in account that could receive an announcement. */
@@ -23,6 +27,7 @@ export type AudienceCandidate = {
   isArchived: boolean;
   departmentId: string | null;
   locationId: string | null;
+  positionId?: string | null;
   roleIds: string[];
 };
 
@@ -58,6 +63,8 @@ export function matchesAudience(
       return candidate.locationId != null && wanted.has(candidate.locationId);
     case "ROLE":
       return candidate.roleIds.some((id) => wanted.has(id));
+    case "POSITION":
+      return candidate.positionId != null && wanted.has(candidate.positionId);
   }
 }
 

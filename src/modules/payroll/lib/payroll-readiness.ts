@@ -67,6 +67,9 @@ export type PayrollReadinessInput = {
   hasProfile?: boolean;
 };
 
+export const SALARY_UNKNOWN = "Salary not known yet.";
+export const SALARY_ZERO = "Current contract has no base salary.";
+
 export type PayrollReadinessResult = {
   isReady: boolean;
   blockingIssues: string[];
@@ -99,8 +102,10 @@ export function evaluatePayrollReadiness(
     softWarnings.push(
       "No active employment contract — paying on month-by-month basis (no contract salary).",
     );
-  } else if (input.baseSalary == null || input.baseSalary <= 0) {
-    blockingIssues.push("Current contract has no base salary.");
+  } else if (input.baseSalary == null) {
+    blockingIssues.push(SALARY_UNKNOWN);
+  } else if (input.baseSalary <= 0) {
+    blockingIssues.push(SALARY_ZERO);
   }
 
   if (!input.exemptFromNis && !input.nisNumber?.trim()) {

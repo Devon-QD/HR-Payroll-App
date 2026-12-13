@@ -328,6 +328,14 @@ describe("summarizeChecklistCompleteness", () => {
 });
 
 describe("assessStandingEmployeeFileDocs", () => {
+  it("is not held up by a document the pack marks optional", () => {
+    const assessment = assessStandingEmployeeFileDocs([
+      { itemType: "COPY_OF_ID", label: "ID", status: "UPLOADED", required: true },
+      { itemType: "MARRIAGE_CERTIFICATE", label: "Marriage", status: "MISSING", required: false },
+    ]);
+    expect(assessment.standingDocsComplete).toBe(true);
+  });
+
   it("treats standing docs as complete even when assumption of duty is missing", () => {
     const assessment = assessStandingEmployeeFileDocs([
       {

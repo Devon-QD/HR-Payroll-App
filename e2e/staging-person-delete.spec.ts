@@ -2,6 +2,8 @@ import { writeFileSync } from "node:fs";
 
 import { expect, test, type Page } from "playwright/test";
 
+import { fillPersonEntry } from "./person-entry";
+
 /**
  * Board numbering and deleting a person added in error, on STAGING
  * (owner request, 4 Dec 2026):
@@ -44,11 +46,7 @@ async function signIn(page: Page, email: string) {
 
 async function enterPerson(page: Page, last: string, board: boolean) {
   await page.goto(board ? "/people/employees/new?category=BOARD" : "/people/employees/new");
-  const form = page.getByTestId("employee-form");
-  await form.locator('input[name="firstName"]').fill("E2E");
-  await form.locator('input[name="lastName"]').fill(last);
-  await form.locator('input[name="hireDate"]').fill("2027-01-04");
-  await form.getByRole("button", { name: "Submit for review" }).first().click();
+  await (await fillPersonEntry(page, { first: "E2E", last, start: "2027-01-04" })).finish();
   await page.waitForURL(/\/people\/drafts\?submitted=1/, { timeout: SETTLE });
 }
 

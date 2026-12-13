@@ -20,6 +20,7 @@ import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-sc
 import { resolveEmployeeFieldAccess, withFieldTiers } from "@/src/modules/hr/lib/employee-field-access";
 import { getDirectReportsForSupervisor } from "@/src/modules/hr/data/get-team-documents";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
+import { listJobChanges } from "@/src/modules/hr/data/get-job-changes";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
 import { getEmployeeFileChecklist } from "@/src/modules/hr/data/get-employee-file-checklist";
@@ -113,6 +114,7 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
   });
   const employee = withFieldTiers(loadedEmployee, fieldAccess);
   const organizationId = await getSessionOrganizationId();
+  const jobChanges = access.canManage && organizationId ? (await listJobChanges(organizationId, id)).filter((change) => change.open) : [];
   const comments = organizationId
     ? await getRecordComments(organizationId, "EMPLOYEE", id, {
         userId: access.capabilities.userId,
@@ -294,6 +296,7 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
         employee={employee}
         canManage={access.canManage}
         leaveWorkflowAssignment={leaveWorkflowAssignment}
+        jobChanges={jobChanges}
         payTabsLabel={payTabs.length > 0 ? payTabs.join(" and ") : null}
         hasHistoryTab={employee.workforceCategory !== "BOARD"}
         fieldAccess={fieldAccess}

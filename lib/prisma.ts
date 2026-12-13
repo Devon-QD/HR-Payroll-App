@@ -6,8 +6,16 @@ import {
 } from "@/src/lib/database-pool-config";
 import { hideDeletedEmployees } from "@/src/lib/prisma-soft-delete";
 
+/**
+ * The type Prisma builds a transaction from, by its own name: the defaults of
+ * plain PrismaClient change between versions. When the two differ, every place
+ * that takes either makes the type checker compare all models in full, which
+ * needs more memory than a build has.
+ */
+type AppPrismaClient = Prisma.DefaultPrismaClient;
+
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
+  prisma: AppPrismaClient | undefined;
   prismaClientCtor: typeof PrismaClient | undefined;
   prismaSchemaCanary: string | undefined;
 };
@@ -61,7 +69,7 @@ const PRISMA_SCHEMA_CANARY = [
   Prisma.EmployeeQualificationDocumentScalarFieldEnum.storedFileId,
 ].join("|");
 
-function createPrismaClient(): PrismaClient {
+function createPrismaClient(): AppPrismaClient {
   const client = new PrismaClient({
     adapter,
     transactionOptions: resolveDatabaseTransactionOptions(),
@@ -83,7 +91,7 @@ function createPrismaClient(): PrismaClient {
         },
       },
     },
-  }) as unknown as PrismaClient;
+  }) as unknown as AppPrismaClient;
 }
 
 /**
@@ -91,7 +99,7 @@ function createPrismaClient(): PrismaClient {
  * PrismaClient on globalThis. Recreate when required accessors are absent,
  * the generated class was replaced, or the schema canary changed.
  */
-function hasExpectedDelegates(client: PrismaClient): boolean {
+function hasExpectedDelegates(client: AppPrismaClient): boolean {
   return (
     typeof client.organization !== "undefined" &&
     typeof client.organizationHoliday !== "undefined" &&

@@ -178,6 +178,7 @@ function zeroStatusCounts(): Record<AssetStatusValue, number> {
     AVAILABLE: 0,
     ASSIGNED: 0,
     IN_REPAIR: 0,
+    AWAITING_CHECK: 0,
     RETIRED: 0,
     LOST: 0,
     STOLEN: 0,

@@ -16,6 +16,8 @@ import { listAnnouncementsForReader } from "@/src/modules/communication/announce
 import { InboxDoneToggle, InboxMarkRead } from "@/src/modules/communication/inbox/components/inbox-client";
 import { INBOX_TYPE_ICON } from "@/src/modules/communication/inbox/components/inbox-list";
 import type { InboxItem } from "@/src/modules/communication/inbox/lib/inbox-types";
+import { OwnTaskActions } from "@/src/modules/hr/components/own-task-actions";
+import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
 import { LeaveAcknowledgeForm } from "@/src/modules/hr/components/leave-acknowledge-form";
 import { LeaveDecisionForm } from "@/src/modules/hr/components/leave-decision-form";
 import { getLeaveApproverBalanceContext, getLeaveOverlapHints } from "@/src/modules/hr/data/get-leave-calendar";
@@ -266,13 +268,27 @@ function OpenDetail({ item }: { item: InboxItem }) {
                 ? "Open the appraisal"
                 : item.type === "requisition"
                   ? "Open the requisition"
-                  : "Read and sign"}
+                  : item.type === "salary"
+                    ? "Open their payroll page"
+                    : item.type === "jobchange"
+                      ? "Open the job change"
+                      : item.type === "probation"
+                        ? "Open the review"
+                    : "Read and sign"}
             <ArrowUpRight />
           </Button>
         }
       />
       <Fact label="What to do">
-        {item.type === "expense"
+        {item.type === "jobchange"
+          ? item.tab === "waiting"
+            ? "You proposed this, so someone else has to approve it."
+            : "See what the change would do, then approve or decline it. If it could not take effect, the page says why."
+          : item.type === "probation"
+          ? "Say how they are doing against the objectives. It leaves your list once the review is saved."
+          : item.type === "salary"
+          ? "Enter the salary, or settle the months owed. It leaves the list once that is done."
+          : item.type === "expense"
           ? "Approve it, return it for changes, or reject it with a reason. It leaves your list once decided."
           : item.type === "appraisal"
             ? "Open the appraisal and do your step. It leaves your list once you have done it."
@@ -340,6 +356,60 @@ async function AnnouncementDetail({ item }: { item: InboxItem }) {
   );
 }
 
+/** One onboarding or exit task: what to do, and the buttons to say how it went. */
+async function LifecycleInboxDetail({ item }: { item: InboxItem }) {
+  const task = (await getMyLifecycleTasks()).find((t) => t.id === item.ref.taskId);
+  if (!task) return <p className="text-sm text-muted-foreground">This task is no longer with you.</p>;
+  const joining = task.kind === "onboarding";
+  return (
+    <div className="space-y-5">
+      <DetailHeader
+        item={item}
+        heading={task.label}
+        sub={[
+          task.employeeName ?? "For you",
+          task.date ? `${joining ? "starts" : "last day"} ${formatDisplayDate(task.date)}` : null,
+          task.dueAt && task.state !== "DONE" ? `due ${formatDisplayDate(task.dueAt.slice(0, 10))}` : null,
+        ].filter(Boolean).join(" · ")}
+        actions={
+          task.link ? (
+            <Button nativeButton={false} variant={task.canFinish ? "outline" : "default"} render={<Link href={task.link.href} />}>
+              {task.link.label}
+              <ArrowUpRight />
+            </Button>
+          ) : undefined
+        }
+      />
+      <Fact label="What to do">
+        {task.instructions ? <p className="mb-2 whitespace-pre-line">{task.instructions}</p> : null}
+        <p>{LIFECYCLE_TEXT[task.state](task)}</p>
+        {task.note ? <p className="mt-2 text-muted-foreground">Reason: {task.note}</p> : null}
+      </Fact>
+      <OwnTaskActions kind={task.kind} taskId={task.id} canFinish={task.canFinish} canReport={task.canReport} canCheck={task.state === "CHECK"} />
+    </div>
+  );
+}
+
+const LIFECYCLE_TEXT: Record<MyLifecycleTask["state"], (task: MyLifecycleTask) => string> = {
+  TODO: (t) =>
+    t.canFinish
+      ? t.why === "shared"
+        ? "Do this, then mark it done. It is shared with others in your department or role; it leaves everyone's list once one of you has done it."
+        : "Do this, then mark it done."
+      : t.closesWhen.length
+        ? `This closes by itself when: ${t.closesWhen.join("; ")}. It can take up to 15 minutes.`
+        : t.link?.href.endsWith("/lifecycle")
+          ? "Open the case to do this step and mark it done."
+          : "Do this, then let HR know. HR marks this step done.",
+  CHECK: () => "Someone says this is done. Check it, then confirm or send it back.",
+  HR_BLOCKED: () => "Something is in the way. Sort it out, then open the case and unblock the task.",
+  WAITING: () => "You have done your part. Someone in HR now has to check it.",
+  BLOCKED: () => "HR has been told that something is in the way.",
+  PUT_OFF: (t) => `Put off until ${t.deferredUntil ? formatDisplayDate(t.deferredUntil) : "later"}. It comes back to your To do then.`,
+  EARLIER_STEP: () => "An earlier step has to be done first. It moves to your To do after that.",
+  DONE: () => "This is done.",
+};
+
 async function NoticeDetail({ item }: { item: InboxItem }) {
   const capabilities = await getUserCapabilities();
   const notice = capabilities ? await getNotice(capabilities, await requireSessionOrganizationId(), item.ref.noticeId!) : null;
@@ -361,9 +431,11 @@ export async function InboxDetail({ item }: { item: InboxItem }) {
         <PayrollDetail item={item} />
       ) : item.type === "announcement" ? (
         <AnnouncementDetail item={item} />
+      ) : item.type === "lifecycle" ? (
+        <LifecycleInboxDetail item={item} />
       ) : item.type === "desk" ? (
         <DeskInboxDetail ticketId={item.ref.ticketId!} />
-      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" ? (
+      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" || item.type === "salary" || item.type === "jobchange" || item.key.startsWith("probation-review:") ? (
         <OpenDetail item={item} />
       ) : (
         <ReminderDetail item={item} />

@@ -610,6 +610,8 @@ export async function sendMessage(
   const me = await activeParticipation(viewer, conversationId);
   if (!me) throw notFound();
   const c = me.conversation;
+  // Erased while it was being read: the key goes with the conversation.
+  if (c.keys.length === 0) throw notFound();
   if (c.kind === "GROUP" && c.participants.length < 2) throw new MessagesError("Everyone else has left this conversation.");
 
   const dataKey = dataKeyFor(c.id, c.keys);

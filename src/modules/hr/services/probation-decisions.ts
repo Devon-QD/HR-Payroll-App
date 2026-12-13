@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { todayIsoDate } from "@/src/lib/today";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
+import { planStopsDecision, reviewAfterExtension } from "@/src/modules/hr/services/probation-plans";
 import { isBoardMember } from "@/src/modules/hr/lib/staff-only";
 import {
   PROBATION_OUTCOME_LABELS,
@@ -158,6 +159,8 @@ export async function recordProbationDecision(
     return { ok: false, message: "Check the highlighted fields.", fieldErrors };
   }
   const outcome = input.outcome as ProbationOutcome;
+  const planned = await planStopsDecision(contract.id, { userId: actor.userId, outcome, reason: input.reason });
+  if (planned) return { ok: false, message: planned.message, fieldErrors: planned.field ? { [planned.field]: planned.message } : undefined };
 
   return guarded(() =>
     prisma.$transaction(async (tx) => {
@@ -213,6 +216,8 @@ export async function recordProbationDecision(
           authorityNumber: decision.authorityNumber,
         },
       });
+
+      if (outcome === "EXTEND") await reviewAfterExtension(tx, contract.id, decision.id, input.newProbationEndDate, today);
 
       const closedNow = outcome === "END" && isEndDue(input.lastWorkingDay, today);
       if (closedNow) await closeAfterProbation(tx, decision.id, actor);
@@ -318,6 +323,9 @@ export async function withdrawProbationDecision(
         data: { voidedAt: new Date(), voidedByUserId: actor.userId, voidReason: reason },
       });
       if (claimed.count !== 1) throw new Refused("The decision was already withdrawn.");
+
+      // The review the extension added goes with it, unless it was already done.
+      await tx.probationReview.deleteMany({ where: { decisionId: decision.id, completedAt: null } });
 
       const { contract } = decision;
       const restoreDate =

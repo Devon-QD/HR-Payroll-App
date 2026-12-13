@@ -18,9 +18,11 @@ import {
   NewVersionDrawer,
   PolicyDetailsDrawer,
 } from "@/src/modules/signoff/components/policy-forms";
+import { AcknowledgeForm, AskQuestion, CheckList, QuestionList } from "@/src/modules/signoff/components/policy-reader";
 import { SignDialog } from "@/src/modules/signoff/components/sign-dialog";
-import { DeletePolicyButton, PolicyAdminButtons } from "@/src/modules/signoff/components/sign-off-lists";
+import { DeletePolicyButton, PolicyAdminButtons, STATE_BADGE } from "@/src/modules/signoff/components/sign-off-lists";
 import { getPolicyDetail } from "@/src/modules/signoff/data/get-sign-off";
+import { doneLabel, MODE_LABEL } from "@/src/modules/signoff/lib/policy-modes";
 import {
   SIGN_OFF_STATE_LABEL,
   signedPercent,
@@ -28,12 +30,6 @@ import {
 
 export const metadata: Metadata = { title: "Policy" };
 export const dynamic = "force-dynamic";
-
-const STATE_BADGE = {
-  signed: "success",
-  waiting: "secondary",
-  overdue: "destructive",
-} as const;
 
 export default async function PolicyPage({
   params,
@@ -52,11 +48,19 @@ export default async function PolicyPage({
   const current = policy.versions[0]!;
   const fileHref = `/announcements/policies/${policy.id}/file?version=${current.version}`;
   const signedCount = policy.roster.filter((r) => r.state === "signed").length;
-  const waitingCount = policy.roster.length - signedCount;
+  const waitingCount = policy.roster.filter((r) => (r.state === "waiting" || r.state === "overdue") && !r.questionOpen).length;
   const mine = policy.mine;
   const canSign = Boolean(
-    mine && mine.state !== "signed" && policy.status === "ACTIVE",
+    mine && (mine.state === "waiting" || mine.state === "overdue") && policy.status === "ACTIVE",
   );
+  const facts = [
+    policy.reference,
+    policy.category,
+    policy.departmentName ? `Responsible: ${policy.departmentName}` : null,
+    policy.contactName ? `Questions: ${policy.contactName}` : null,
+    current.effectiveOn ? `Applies from ${formatDisplayDate(current.effectiveOn)}` : null,
+    policy.reviewOn ? `Review on ${formatDisplayDate(policy.reviewOn)}` : null,
+  ].filter(Boolean);
 
   return (
     <BreadcrumbLabelOverridesProvider
@@ -76,6 +80,8 @@ export default async function PolicyPage({
                   <NewVersionDrawer
                     policyId={policy.id}
                     nextVersion={policy.currentVersion + 1}
+                    current={{ mode: policy.mode, quiz: policy.quizDraft, passMark: policy.passMark, verifyBy: policy.verifyBy }}
+                    doneCount={policy.roster.filter((r) => r.state === "signed" || r.state === "checking").length}
                   />
                 ) : null}
                 <PolicyDetailsDrawer
@@ -88,6 +94,12 @@ export default async function PolicyPage({
                     audienceKind: policy.audienceKind,
                     audienceIds: policy.audienceIds,
                     signBy: policy.signBy,
+                    required: policy.required,
+                    reference: policy.reference,
+                    category: policy.category,
+                    departmentId: policy.departmentId,
+                    contactUserId: policy.contactUserId,
+                    reviewOn: policy.reviewOn,
                   }}
                 />
               </div>
@@ -95,16 +107,36 @@ export default async function PolicyPage({
           }
         />
 
+        {facts.length ? <p className="text-sm text-muted-foreground">{facts.join(" · ")}</p> : null}
+
+        {policy.checks.length ? (
+          <PageSection aria-labelledby="policy-checks" className="space-y-3">
+            <SectionHeading id="policy-checks">To check · {policy.checks.length}</SectionHeading>
+            <CheckList checks={policy.checks} />
+          </PageSection>
+        ) : null}
+
+        {policy.questions.length ? (
+          <PageSection aria-labelledby="questions" className="space-y-3">
+            <SectionHeading id="questions">Questions</SectionHeading>
+            <QuestionList questions={policy.questions} />
+          </PageSection>
+        ) : null}
+
         {mine ? (
-          <PageSection aria-label="Your signature" className="space-y-3">
-            {mine.state === "signed" ? (
+          <PageSection aria-label="Your part" className="space-y-3">
+            {mine.returnNote ? <p role="status" className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">Sent back to you: {mine.returnNote}</p> : null}
+            {mine.state === "signed" || mine.state === "checking" ? (
               <p
-                className="flex items-center gap-2 text-sm text-success"
+                className="flex flex-wrap items-center gap-2 text-sm text-success"
                 data-testid="policy-signed-note"
               >
                 <CheckCircle2 className="size-4" aria-hidden />
-                You signed version {mine.signedVersion} as “{mine.signedName}”
-                on {formatDisplayDate(mine.signedAt!)}.
+                {mine.signedMode === "SIGN"
+                  ? `You signed version ${mine.signedVersion} as “${mine.signedName}” on ${formatDisplayDate(mine.signedAt!)}.`
+                  : `${doneLabel(mine.signedMode)}, version ${mine.signedVersion}, on ${formatDisplayDate(mine.signedAt!)}.`}
+                {mine.state === "checking" ? <span className="text-muted-foreground">Still to be checked.</span> : null}
+                <a href={`/announcements/policies/${policy.id}/record/${mine.signatureId}`} className="text-primary hover:underline">See the record</a>
               </p>
             ) : canSign ? (
               <div
@@ -112,10 +144,17 @@ export default async function PolicyPage({
                 data-testid="policy-sign-panel"
               >
                 <p className="text-sm">
-                  {mine.signedVersion
-                    ? `This policy changed since you signed version ${mine.signedVersion}. Please read version ${current.version} and sign again.`
-                    : "Please read the policy below, then sign it."}
-                  {policy.signBy ? (
+                  {mine.questionOpen
+                    ? "You asked a question about this policy. You can finish it once you have the answer."
+                    : mine.signedVersion && mine.signedVersion < current.version
+                      ? `This policy changed since you did version ${mine.signedVersion}. Please read version ${current.version} and do it again.`
+                      : mine.signedVersion
+                        ? "You are asked to do this policy again."
+                        : policy.mode === "SIGN"
+                          ? "Please read the policy below, then sign it."
+                          : "Please read the policy. What you need to do is below it."}
+                  {mine.optional ? " This one is optional." : ""}
+                  {mine.due ? (
                     <span
                       className={
                         mine.state === "overdue"
@@ -124,19 +163,22 @@ export default async function PolicyPage({
                       }
                     >
                       {" "}
-                      Sign by {formatDisplayDate(policy.signBy)}.
+                      Finish by {formatDisplayDate(mine.due)}.
                     </span>
                   ) : null}
                 </p>
-                <SignDialog
+                {mine.questionOpen ? null : <div className="flex flex-wrap gap-2">
+                <AskQuestion policyId={policy.id} contactName={policy.contactName} />
+                {policy.mode === "SIGN" ? <SignDialog
                   title={`Sign ${policy.title}`}
                   subject={`Version ${current.version}${current.changeNote ? ` · ${current.changeNote}` : ""}`}
                   documentHref={`${fileHref}&inline=1`}
-                  agreement={`I have read ${policy.title} (version ${current.version}) and I agree to follow it.`}
+                  agreement={policy.statement}
                   expectedName={mine.expectedName}
                   fields={{ id: policy.id, version: String(current.version) }}
                   action={signPolicy}
-                />
+                /> : null}
+                </div>}
               </div>
             ) : null}
           </PageSection>
@@ -144,8 +186,8 @@ export default async function PolicyPage({
 
         {policy.status === "ARCHIVED" ? (
           <p className="text-sm text-muted-foreground">
-            This policy is archived: nobody is asked to sign it, and signatures
-            are kept.
+            This policy is archived: nobody is asked to do it, and records are
+            kept.
           </p>
         ) : null}
 
@@ -170,13 +212,16 @@ export default async function PolicyPage({
             className="h-[70vh] min-h-96 w-full rounded-lg border border-border bg-card"
             data-testid="policy-viewer"
           />
+          {canSign && mine && !mine.questionOpen && policy.mode !== "SIGN" && policy.mode !== "INFO" ? (
+            <AcknowledgeForm key={current.version} policyId={policy.id} version={current.version} mode={policy.mode} statement={policy.statement} quiz={policy.quiz} passMark={policy.passMark} />
+          ) : null}
         </PageSection>
 
-        {policy.isAdmin ? (
+        {policy.isAdmin && policy.mode !== "INFO" ? (
           <PageSection aria-labelledby="policy-roster" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <SectionHeading id="policy-roster">
-                Signed {signedCount} of {policy.roster.length} ·{" "}
+                Done {signedCount} of {policy.roster.length} ·{" "}
                 {signedPercent(signedCount, policy.roster.length)}%
               </SectionHeading>
               <PolicyAdminButtons
@@ -186,11 +231,12 @@ export default async function PolicyPage({
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              For {policy.audience.toLowerCase()}
+              {MODE_LABEL[policy.mode]} · for {policy.audience.toLowerCase()}
+              {policy.required ? "" : " · optional"}
               {policy.signBy
-                ? ` · sign by ${formatDisplayDate(policy.signBy)}`
+                ? ` · by ${formatDisplayDate(policy.signBy)}`
                 : ""}
-              . Signatures of version {policy.baselineVersion} or later count.
+              . Version {policy.baselineVersion} or later counts.
             </p>
             {policy.roster.length ? (
               <div className="overflow-x-auto rounded-lg border border-border">
@@ -200,7 +246,7 @@ export default async function PolicyPage({
                       <th className="px-3 py-2 font-medium">Name</th>
                       <th className="px-3 py-2 font-medium">Department</th>
                       <th className="px-3 py-2 font-medium">Status</th>
-                      <th className="px-3 py-2 font-medium">Signed</th>
+                      <th className="px-3 py-2 font-medium">Done</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -216,11 +262,16 @@ export default async function PolicyPage({
                           <Badge variant={STATE_BADGE[row.state]}>
                             {SIGN_OFF_STATE_LABEL[row.state]}
                           </Badge>
+                          {row.questionOpen ? <Badge variant="warning" className="ml-1">Question asked</Badge> : null}
                         </td>
                         <td className="px-3 py-2 text-muted-foreground">
-                          {row.signedAt
-                            ? `Version ${row.signedVersion} · ${formatDisplayDate(row.signedAt)}`
-                            : "—"}
+                          {row.signedAt ? (
+                            <a href={`/announcements/policies/${policy.id}/record/${row.signatureId}`} className="hover:underline">
+                              {`Version ${row.signedVersion} · ${formatDisplayDate(row.signedAt)}`}
+                            </a>
+                          ) : "—"}
+                          {row.score ? ` · ${row.score} right` : ""}
+                          {row.failedTries ? ` · ${row.failedTries} ${row.failedTries === 1 ? "try" : "tries"} not passed` : ""}
                         </td>
                       </tr>
                     ))}
@@ -254,7 +305,7 @@ export default async function PolicyPage({
                     ) : null}
                   </span>
                   <span className="block text-xs text-muted-foreground">
-                    {formatDisplayDate(v.publishedAt)}
+                    {formatDisplayDate(v.publishedAt)} · {MODE_LABEL[v.mode]}
                     {v.changeNote ? ` · ${v.changeNote}` : ""}
                     {policy.isAdmin
                       ? ` · fingerprint ${v.sha256.slice(0, 12)}…`
@@ -271,6 +322,7 @@ export default async function PolicyPage({
             ))}
           </ul>
         </PageSection>
+        {policy.isAdmin && policy.mode === "INFO" ? <PolicyAdminButtons policyId={policy.id} archived={policy.status === "ARCHIVED"} waiting={0} /> : null}
         {policy.isAdmin && deletionAllowed ? (
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <DeletePolicyButton policyId={policy.id} title={policy.title} signed={signedCount} />

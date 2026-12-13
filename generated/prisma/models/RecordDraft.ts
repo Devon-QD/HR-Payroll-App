@@ -39,6 +39,8 @@ export type RecordDraftMinAggregateOutputType = {
   decidedAt: Date | null
   returnNote: string | null
   resultId: string | null
+  batchId: string | null
+  batchName: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -55,6 +57,8 @@ export type RecordDraftMaxAggregateOutputType = {
   decidedAt: Date | null
   returnNote: string | null
   resultId: string | null
+  batchId: string | null
+  batchName: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +76,8 @@ export type RecordDraftCountAggregateOutputType = {
   decidedAt: number
   returnNote: number
   resultId: number
+  batchId: number
+  batchName: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -90,6 +96,8 @@ export type RecordDraftMinAggregateInputType = {
   decidedAt?: true
   returnNote?: true
   resultId?: true
+  batchId?: true
+  batchName?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +114,8 @@ export type RecordDraftMaxAggregateInputType = {
   decidedAt?: true
   returnNote?: true
   resultId?: true
+  batchId?: true
+  batchName?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -123,6 +133,8 @@ export type RecordDraftCountAggregateInputType = {
   decidedAt?: true
   returnNote?: true
   resultId?: true
+  batchId?: true
+  batchName?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -213,6 +225,8 @@ export type RecordDraftGroupByOutputType = {
   decidedAt: Date | null
   returnNote: string | null
   resultId: string | null
+  batchId: string | null
+  batchName: string | null
   createdAt: Date
   updatedAt: Date
   _count: RecordDraftCountAggregateOutputType | null
@@ -251,6 +265,8 @@ export type RecordDraftWhereInput = {
   decidedAt?: Prisma.DateTimeNullableFilter<"RecordDraft"> | Date | string | null
   returnNote?: Prisma.StringNullableFilter<"RecordDraft"> | string | null
   resultId?: Prisma.StringNullableFilter<"RecordDraft"> | string | null
+  batchId?: Prisma.StringNullableFilter<"RecordDraft"> | string | null
+  batchName?: Prisma.StringNullableFilter<"RecordDraft"> | string | null
   createdAt?: Prisma.DateTimeFilter<"RecordDraft"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RecordDraft"> | Date | string
 }
@@ -268,6 +284,8 @@ export type RecordDraftOrderByWithRelationInput = {
   decidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   returnNote?: Prisma.SortOrderInput | Prisma.SortOrder
   resultId?: Prisma.SortOrderInput | Prisma.SortOrder
+  batchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  batchName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -288,6 +306,8 @@ export type RecordDraftWhereUniqueInput = Prisma.AtLeast<{
   decidedAt?: Prisma.DateTimeNullableFilter<"RecordDraft"> | Date | string | null
   returnNote?: Prisma.StringNullableFilter<"RecordDraft"> | string | null
   resultId?: Prisma.StringNullableFilter<"RecordDraft"> | string | null
+  batchId?: Prisma.StringNullableFilter<"RecordDraft"> | string | null
+  batchName?: Prisma.StringNullableFilter<"RecordDraft"> | string | null
   createdAt?: Prisma.DateTimeFilter<"RecordDraft"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RecordDraft"> | Date | string
 }, "id">
@@ -305,6 +325,8 @@ export type RecordDraftOrderByWithAggregationInput = {
   decidedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   returnNote?: Prisma.SortOrderInput | Prisma.SortOrder
   resultId?: Prisma.SortOrderInput | Prisma.SortOrder
+  batchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  batchName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.RecordDraftCountOrderByAggregateInput
@@ -328,6 +350,8 @@ export type RecordDraftScalarWhereWithAggregatesInput = {
   decidedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"RecordDraft"> | Date | string | null
   returnNote?: Prisma.StringNullableWithAggregatesFilter<"RecordDraft"> | string | null
   resultId?: Prisma.StringNullableWithAggregatesFilter<"RecordDraft"> | string | null
+  batchId?: Prisma.StringNullableWithAggregatesFilter<"RecordDraft"> | string | null
+  batchName?: Prisma.StringNullableWithAggregatesFilter<"RecordDraft"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"RecordDraft"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"RecordDraft"> | Date | string
 }
@@ -345,6 +369,8 @@ export type RecordDraftCreateInput = {
   decidedAt?: Date | string | null
   returnNote?: string | null
   resultId?: string | null
+  batchId?: string | null
+  batchName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -362,6 +388,8 @@ export type RecordDraftUncheckedCreateInput = {
   decidedAt?: Date | string | null
   returnNote?: string | null
   resultId?: string | null
+  batchId?: string | null
+  batchName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -379,6 +407,8 @@ export type RecordDraftUpdateInput = {
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resultId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -396,6 +426,8 @@ export type RecordDraftUncheckedUpdateInput = {
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resultId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -413,6 +445,8 @@ export type RecordDraftCreateManyInput = {
   decidedAt?: Date | string | null
   returnNote?: string | null
   resultId?: string | null
+  batchId?: string | null
+  batchName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -430,6 +464,8 @@ export type RecordDraftUpdateManyMutationInput = {
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resultId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -447,6 +483,8 @@ export type RecordDraftUncheckedUpdateManyInput = {
   decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resultId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -464,6 +502,8 @@ export type RecordDraftCountOrderByAggregateInput = {
   decidedAt?: Prisma.SortOrder
   returnNote?: Prisma.SortOrder
   resultId?: Prisma.SortOrder
+  batchId?: Prisma.SortOrder
+  batchName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -480,6 +520,8 @@ export type RecordDraftMaxOrderByAggregateInput = {
   decidedAt?: Prisma.SortOrder
   returnNote?: Prisma.SortOrder
   resultId?: Prisma.SortOrder
+  batchId?: Prisma.SortOrder
+  batchName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -496,6 +538,8 @@ export type RecordDraftMinOrderByAggregateInput = {
   decidedAt?: Prisma.SortOrder
   returnNote?: Prisma.SortOrder
   resultId?: Prisma.SortOrder
+  batchId?: Prisma.SortOrder
+  batchName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -523,6 +567,8 @@ export type RecordDraftSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   decidedAt?: boolean
   returnNote?: boolean
   resultId?: boolean
+  batchId?: boolean
+  batchName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["recordDraft"]>
@@ -540,6 +586,8 @@ export type RecordDraftSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   decidedAt?: boolean
   returnNote?: boolean
   resultId?: boolean
+  batchId?: boolean
+  batchName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["recordDraft"]>
@@ -557,6 +605,8 @@ export type RecordDraftSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   decidedAt?: boolean
   returnNote?: boolean
   resultId?: boolean
+  batchId?: boolean
+  batchName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["recordDraft"]>
@@ -574,11 +624,13 @@ export type RecordDraftSelectScalar = {
   decidedAt?: boolean
   returnNote?: boolean
   resultId?: boolean
+  batchId?: boolean
+  batchName?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RecordDraftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "status" | "title" | "payload" | "createdByUserId" | "submittedAt" | "reviewedByUserId" | "decidedAt" | "returnNote" | "resultId" | "createdAt" | "updatedAt", ExtArgs["result"]["recordDraft"]>
+export type RecordDraftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "status" | "title" | "payload" | "createdByUserId" | "submittedAt" | "reviewedByUserId" | "decidedAt" | "returnNote" | "resultId" | "batchId" | "batchName" | "createdAt" | "updatedAt", ExtArgs["result"]["recordDraft"]>
 
 export type $RecordDraftPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "RecordDraft"
@@ -596,6 +648,11 @@ export type $RecordDraftPayload<ExtArgs extends runtime.Types.Extensions.Interna
     decidedAt: Date | null
     returnNote: string | null
     resultId: string | null
+    /**
+     * Entries from one import share a batch, so they can be reviewed together.
+     */
+    batchId: string | null
+    batchName: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["recordDraft"]>
@@ -1033,6 +1090,8 @@ export interface RecordDraftFieldRefs {
   readonly decidedAt: Prisma.FieldRef<"RecordDraft", 'DateTime'>
   readonly returnNote: Prisma.FieldRef<"RecordDraft", 'String'>
   readonly resultId: Prisma.FieldRef<"RecordDraft", 'String'>
+  readonly batchId: Prisma.FieldRef<"RecordDraft", 'String'>
+  readonly batchName: Prisma.FieldRef<"RecordDraft", 'String'>
   readonly createdAt: Prisma.FieldRef<"RecordDraft", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"RecordDraft", 'DateTime'>
 }

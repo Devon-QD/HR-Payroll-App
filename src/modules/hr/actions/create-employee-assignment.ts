@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { EmployeeAssignmentType } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { recheckAfterStructureChange } from "@/src/modules/governance/services/upkeep";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
@@ -118,6 +119,19 @@ export async function createEmployeeAssignment(
     return {
       status: "error",
       message: "The employee could not be found.",
+    };
+  }
+
+  // Someone who already has a position is never moved on the spot: the change
+  // is checked, approved by someone else and takes effect on its own day.
+  const held = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: { positionId: true, firstName: true },
+  });
+  if (held?.positionId) {
+    return {
+      status: "error",
+      message: `${held.firstName} already has a position. Plan the change from their profile, with Change position.`,
     };
   }
 

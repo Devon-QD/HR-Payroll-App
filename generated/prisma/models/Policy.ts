@@ -14,7 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Policy
- * A policy staff must read and sign (handbook, code of conduct, IT use…).
+ * A policy for staff (handbook, code of conduct, IT use…). What each person
+ * is asked to do is its mode, see policy-modes.ts.
  * Who must sign is worked out from the audience each time, so new starters
  * are asked too.
  */
@@ -48,6 +49,13 @@ export type PolicyMinAggregateOutputType = {
   signBy: Date | null
   currentVersion: number | null
   signBaselineVersion: number | null
+  mode: string | null
+  required: boolean | null
+  reference: string | null
+  category: string | null
+  departmentId: string | null
+  contactUserId: string | null
+  reviewOn: Date | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -68,6 +76,13 @@ export type PolicyMaxAggregateOutputType = {
   signBy: Date | null
   currentVersion: number | null
   signBaselineVersion: number | null
+  mode: string | null
+  required: boolean | null
+  reference: string | null
+  category: string | null
+  departmentId: string | null
+  contactUserId: string | null
+  reviewOn: Date | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -89,6 +104,13 @@ export type PolicyCountAggregateOutputType = {
   signBy: number
   currentVersion: number
   signBaselineVersion: number
+  mode: number
+  required: number
+  reference: number
+  category: number
+  departmentId: number
+  contactUserId: number
+  reviewOn: number
   createdByUserId: number
   createdAt: number
   updatedAt: number
@@ -121,6 +143,13 @@ export type PolicyMinAggregateInputType = {
   signBy?: true
   currentVersion?: true
   signBaselineVersion?: true
+  mode?: true
+  required?: true
+  reference?: true
+  category?: true
+  departmentId?: true
+  contactUserId?: true
+  reviewOn?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -141,6 +170,13 @@ export type PolicyMaxAggregateInputType = {
   signBy?: true
   currentVersion?: true
   signBaselineVersion?: true
+  mode?: true
+  required?: true
+  reference?: true
+  category?: true
+  departmentId?: true
+  contactUserId?: true
+  reviewOn?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -162,6 +198,13 @@ export type PolicyCountAggregateInputType = {
   signBy?: true
   currentVersion?: true
   signBaselineVersion?: true
+  mode?: true
+  required?: true
+  reference?: true
+  category?: true
+  departmentId?: true
+  contactUserId?: true
+  reviewOn?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -270,6 +313,13 @@ export type PolicyGroupByOutputType = {
   signBy: Date | null
   currentVersion: number
   signBaselineVersion: number
+  mode: string
+  required: boolean
+  reference: string | null
+  category: string | null
+  departmentId: string | null
+  contactUserId: string | null
+  reviewOn: Date | null
   createdByUserId: string | null
   createdAt: Date
   updatedAt: Date
@@ -314,6 +364,13 @@ export type PolicyWhereInput = {
   signBy?: Prisma.DateTimeNullableFilter<"Policy"> | Date | string | null
   currentVersion?: Prisma.IntFilter<"Policy"> | number
   signBaselineVersion?: Prisma.IntFilter<"Policy"> | number
+  mode?: Prisma.StringFilter<"Policy"> | string
+  required?: Prisma.BoolFilter<"Policy"> | boolean
+  reference?: Prisma.StringNullableFilter<"Policy"> | string | null
+  category?: Prisma.StringNullableFilter<"Policy"> | string | null
+  departmentId?: Prisma.StringNullableFilter<"Policy"> | string | null
+  contactUserId?: Prisma.StringNullableFilter<"Policy"> | string | null
+  reviewOn?: Prisma.DateTimeNullableFilter<"Policy"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"Policy"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Policy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Policy"> | Date | string
@@ -325,6 +382,8 @@ export type PolicyWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   versions?: Prisma.PolicyVersionListRelationFilter
   signatures?: Prisma.PolicySignatureListRelationFilter
+  questions?: Prisma.PolicyQuestionListRelationFilter
+  requests?: Prisma.PolicyRequestListRelationFilter
 }
 
 export type PolicyOrderByWithRelationInput = {
@@ -338,6 +397,13 @@ export type PolicyOrderByWithRelationInput = {
   signBy?: Prisma.SortOrderInput | Prisma.SortOrder
   currentVersion?: Prisma.SortOrder
   signBaselineVersion?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  required?: Prisma.SortOrder
+  reference?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewOn?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -349,6 +415,8 @@ export type PolicyOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   versions?: Prisma.PolicyVersionOrderByRelationAggregateInput
   signatures?: Prisma.PolicySignatureOrderByRelationAggregateInput
+  questions?: Prisma.PolicyQuestionOrderByRelationAggregateInput
+  requests?: Prisma.PolicyRequestOrderByRelationAggregateInput
 }
 
 export type PolicyWhereUniqueInput = Prisma.AtLeast<{
@@ -365,6 +433,13 @@ export type PolicyWhereUniqueInput = Prisma.AtLeast<{
   signBy?: Prisma.DateTimeNullableFilter<"Policy"> | Date | string | null
   currentVersion?: Prisma.IntFilter<"Policy"> | number
   signBaselineVersion?: Prisma.IntFilter<"Policy"> | number
+  mode?: Prisma.StringFilter<"Policy"> | string
+  required?: Prisma.BoolFilter<"Policy"> | boolean
+  reference?: Prisma.StringNullableFilter<"Policy"> | string | null
+  category?: Prisma.StringNullableFilter<"Policy"> | string | null
+  departmentId?: Prisma.StringNullableFilter<"Policy"> | string | null
+  contactUserId?: Prisma.StringNullableFilter<"Policy"> | string | null
+  reviewOn?: Prisma.DateTimeNullableFilter<"Policy"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"Policy"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Policy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Policy"> | Date | string
@@ -376,6 +451,8 @@ export type PolicyWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   versions?: Prisma.PolicyVersionListRelationFilter
   signatures?: Prisma.PolicySignatureListRelationFilter
+  questions?: Prisma.PolicyQuestionListRelationFilter
+  requests?: Prisma.PolicyRequestListRelationFilter
 }, "id">
 
 export type PolicyOrderByWithAggregationInput = {
@@ -389,6 +466,13 @@ export type PolicyOrderByWithAggregationInput = {
   signBy?: Prisma.SortOrderInput | Prisma.SortOrder
   currentVersion?: Prisma.SortOrder
   signBaselineVersion?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  required?: Prisma.SortOrder
+  reference?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.SortOrderInput | Prisma.SortOrder
+  departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewOn?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -418,6 +502,13 @@ export type PolicyScalarWhereWithAggregatesInput = {
   signBy?: Prisma.DateTimeNullableWithAggregatesFilter<"Policy"> | Date | string | null
   currentVersion?: Prisma.IntWithAggregatesFilter<"Policy"> | number
   signBaselineVersion?: Prisma.IntWithAggregatesFilter<"Policy"> | number
+  mode?: Prisma.StringWithAggregatesFilter<"Policy"> | string
+  required?: Prisma.BoolWithAggregatesFilter<"Policy"> | boolean
+  reference?: Prisma.StringNullableWithAggregatesFilter<"Policy"> | string | null
+  category?: Prisma.StringNullableWithAggregatesFilter<"Policy"> | string | null
+  departmentId?: Prisma.StringNullableWithAggregatesFilter<"Policy"> | string | null
+  contactUserId?: Prisma.StringNullableWithAggregatesFilter<"Policy"> | string | null
+  reviewOn?: Prisma.DateTimeNullableWithAggregatesFilter<"Policy"> | Date | string | null
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"Policy"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Policy"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Policy"> | Date | string
@@ -438,6 +529,13 @@ export type PolicyCreateInput = {
   signBy?: Date | string | null
   currentVersion?: number
   signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -449,6 +547,8 @@ export type PolicyCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutPoliciesInput
   versions?: Prisma.PolicyVersionCreateNestedManyWithoutPolicyInput
   signatures?: Prisma.PolicySignatureCreateNestedManyWithoutPolicyInput
+  questions?: Prisma.PolicyQuestionCreateNestedManyWithoutPolicyInput
+  requests?: Prisma.PolicyRequestCreateNestedManyWithoutPolicyInput
 }
 
 export type PolicyUncheckedCreateInput = {
@@ -462,6 +562,13 @@ export type PolicyUncheckedCreateInput = {
   signBy?: Date | string | null
   currentVersion?: number
   signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -472,6 +579,8 @@ export type PolicyUncheckedCreateInput = {
   deleteReason?: string | null
   versions?: Prisma.PolicyVersionUncheckedCreateNestedManyWithoutPolicyInput
   signatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutPolicyInput
+  questions?: Prisma.PolicyQuestionUncheckedCreateNestedManyWithoutPolicyInput
+  requests?: Prisma.PolicyRequestUncheckedCreateNestedManyWithoutPolicyInput
 }
 
 export type PolicyUpdateInput = {
@@ -484,6 +593,13 @@ export type PolicyUpdateInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -495,6 +611,8 @@ export type PolicyUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPoliciesNestedInput
   versions?: Prisma.PolicyVersionUpdateManyWithoutPolicyNestedInput
   signatures?: Prisma.PolicySignatureUpdateManyWithoutPolicyNestedInput
+  questions?: Prisma.PolicyQuestionUpdateManyWithoutPolicyNestedInput
+  requests?: Prisma.PolicyRequestUpdateManyWithoutPolicyNestedInput
 }
 
 export type PolicyUncheckedUpdateInput = {
@@ -508,6 +626,13 @@ export type PolicyUncheckedUpdateInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -518,6 +643,8 @@ export type PolicyUncheckedUpdateInput = {
   deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   versions?: Prisma.PolicyVersionUncheckedUpdateManyWithoutPolicyNestedInput
   signatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutPolicyNestedInput
+  questions?: Prisma.PolicyQuestionUncheckedUpdateManyWithoutPolicyNestedInput
+  requests?: Prisma.PolicyRequestUncheckedUpdateManyWithoutPolicyNestedInput
 }
 
 export type PolicyCreateManyInput = {
@@ -531,6 +658,13 @@ export type PolicyCreateManyInput = {
   signBy?: Date | string | null
   currentVersion?: number
   signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -551,6 +685,13 @@ export type PolicyUpdateManyMutationInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -572,6 +713,13 @@ export type PolicyUncheckedUpdateManyInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -603,6 +751,13 @@ export type PolicyCountOrderByAggregateInput = {
   signBy?: Prisma.SortOrder
   currentVersion?: Prisma.SortOrder
   signBaselineVersion?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  required?: Prisma.SortOrder
+  reference?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
+  contactUserId?: Prisma.SortOrder
+  reviewOn?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -628,6 +783,13 @@ export type PolicyMaxOrderByAggregateInput = {
   signBy?: Prisma.SortOrder
   currentVersion?: Prisma.SortOrder
   signBaselineVersion?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  required?: Prisma.SortOrder
+  reference?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
+  contactUserId?: Prisma.SortOrder
+  reviewOn?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -648,6 +810,13 @@ export type PolicyMinOrderByAggregateInput = {
   signBy?: Prisma.SortOrder
   currentVersion?: Prisma.SortOrder
   signBaselineVersion?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  required?: Prisma.SortOrder
+  reference?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  departmentId?: Prisma.SortOrder
+  contactUserId?: Prisma.SortOrder
+  reviewOn?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -751,6 +920,34 @@ export type PolicyUpdateOneRequiredWithoutSignaturesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PolicyUpdateToOneWithWhereWithoutSignaturesInput, Prisma.PolicyUpdateWithoutSignaturesInput>, Prisma.PolicyUncheckedUpdateWithoutSignaturesInput>
 }
 
+export type PolicyCreateNestedOneWithoutQuestionsInput = {
+  create?: Prisma.XOR<Prisma.PolicyCreateWithoutQuestionsInput, Prisma.PolicyUncheckedCreateWithoutQuestionsInput>
+  connectOrCreate?: Prisma.PolicyCreateOrConnectWithoutQuestionsInput
+  connect?: Prisma.PolicyWhereUniqueInput
+}
+
+export type PolicyUpdateOneRequiredWithoutQuestionsNestedInput = {
+  create?: Prisma.XOR<Prisma.PolicyCreateWithoutQuestionsInput, Prisma.PolicyUncheckedCreateWithoutQuestionsInput>
+  connectOrCreate?: Prisma.PolicyCreateOrConnectWithoutQuestionsInput
+  upsert?: Prisma.PolicyUpsertWithoutQuestionsInput
+  connect?: Prisma.PolicyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PolicyUpdateToOneWithWhereWithoutQuestionsInput, Prisma.PolicyUpdateWithoutQuestionsInput>, Prisma.PolicyUncheckedUpdateWithoutQuestionsInput>
+}
+
+export type PolicyCreateNestedOneWithoutRequestsInput = {
+  create?: Prisma.XOR<Prisma.PolicyCreateWithoutRequestsInput, Prisma.PolicyUncheckedCreateWithoutRequestsInput>
+  connectOrCreate?: Prisma.PolicyCreateOrConnectWithoutRequestsInput
+  connect?: Prisma.PolicyWhereUniqueInput
+}
+
+export type PolicyUpdateOneRequiredWithoutRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.PolicyCreateWithoutRequestsInput, Prisma.PolicyUncheckedCreateWithoutRequestsInput>
+  connectOrCreate?: Prisma.PolicyCreateOrConnectWithoutRequestsInput
+  upsert?: Prisma.PolicyUpsertWithoutRequestsInput
+  connect?: Prisma.PolicyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PolicyUpdateToOneWithWhereWithoutRequestsInput, Prisma.PolicyUpdateWithoutRequestsInput>, Prisma.PolicyUncheckedUpdateWithoutRequestsInput>
+}
+
 export type PolicyCreateWithoutOrganizationInput = {
   id?: string
   title: string
@@ -761,6 +958,13 @@ export type PolicyCreateWithoutOrganizationInput = {
   signBy?: Date | string | null
   currentVersion?: number
   signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -771,6 +975,8 @@ export type PolicyCreateWithoutOrganizationInput = {
   deleteReason?: string | null
   versions?: Prisma.PolicyVersionCreateNestedManyWithoutPolicyInput
   signatures?: Prisma.PolicySignatureCreateNestedManyWithoutPolicyInput
+  questions?: Prisma.PolicyQuestionCreateNestedManyWithoutPolicyInput
+  requests?: Prisma.PolicyRequestCreateNestedManyWithoutPolicyInput
 }
 
 export type PolicyUncheckedCreateWithoutOrganizationInput = {
@@ -783,6 +989,13 @@ export type PolicyUncheckedCreateWithoutOrganizationInput = {
   signBy?: Date | string | null
   currentVersion?: number
   signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -793,6 +1006,8 @@ export type PolicyUncheckedCreateWithoutOrganizationInput = {
   deleteReason?: string | null
   versions?: Prisma.PolicyVersionUncheckedCreateNestedManyWithoutPolicyInput
   signatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutPolicyInput
+  questions?: Prisma.PolicyQuestionUncheckedCreateNestedManyWithoutPolicyInput
+  requests?: Prisma.PolicyRequestUncheckedCreateNestedManyWithoutPolicyInput
 }
 
 export type PolicyCreateOrConnectWithoutOrganizationInput = {
@@ -835,6 +1050,13 @@ export type PolicyScalarWhereInput = {
   signBy?: Prisma.DateTimeNullableFilter<"Policy"> | Date | string | null
   currentVersion?: Prisma.IntFilter<"Policy"> | number
   signBaselineVersion?: Prisma.IntFilter<"Policy"> | number
+  mode?: Prisma.StringFilter<"Policy"> | string
+  required?: Prisma.BoolFilter<"Policy"> | boolean
+  reference?: Prisma.StringNullableFilter<"Policy"> | string | null
+  category?: Prisma.StringNullableFilter<"Policy"> | string | null
+  departmentId?: Prisma.StringNullableFilter<"Policy"> | string | null
+  contactUserId?: Prisma.StringNullableFilter<"Policy"> | string | null
+  reviewOn?: Prisma.DateTimeNullableFilter<"Policy"> | Date | string | null
   createdByUserId?: Prisma.StringNullableFilter<"Policy"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Policy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Policy"> | Date | string
@@ -855,6 +1077,13 @@ export type PolicyCreateWithoutVersionsInput = {
   signBy?: Date | string | null
   currentVersion?: number
   signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -865,6 +1094,8 @@ export type PolicyCreateWithoutVersionsInput = {
   deleteReason?: string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutPoliciesInput
   signatures?: Prisma.PolicySignatureCreateNestedManyWithoutPolicyInput
+  questions?: Prisma.PolicyQuestionCreateNestedManyWithoutPolicyInput
+  requests?: Prisma.PolicyRequestCreateNestedManyWithoutPolicyInput
 }
 
 export type PolicyUncheckedCreateWithoutVersionsInput = {
@@ -878,6 +1109,13 @@ export type PolicyUncheckedCreateWithoutVersionsInput = {
   signBy?: Date | string | null
   currentVersion?: number
   signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -887,6 +1125,8 @@ export type PolicyUncheckedCreateWithoutVersionsInput = {
   deletedByUserId?: string | null
   deleteReason?: string | null
   signatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutPolicyInput
+  questions?: Prisma.PolicyQuestionUncheckedCreateNestedManyWithoutPolicyInput
+  requests?: Prisma.PolicyRequestUncheckedCreateNestedManyWithoutPolicyInput
 }
 
 export type PolicyCreateOrConnectWithoutVersionsInput = {
@@ -915,6 +1155,13 @@ export type PolicyUpdateWithoutVersionsInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -925,6 +1172,8 @@ export type PolicyUpdateWithoutVersionsInput = {
   deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPoliciesNestedInput
   signatures?: Prisma.PolicySignatureUpdateManyWithoutPolicyNestedInput
+  questions?: Prisma.PolicyQuestionUpdateManyWithoutPolicyNestedInput
+  requests?: Prisma.PolicyRequestUpdateManyWithoutPolicyNestedInput
 }
 
 export type PolicyUncheckedUpdateWithoutVersionsInput = {
@@ -938,6 +1187,13 @@ export type PolicyUncheckedUpdateWithoutVersionsInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -947,6 +1203,8 @@ export type PolicyUncheckedUpdateWithoutVersionsInput = {
   deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutPolicyNestedInput
+  questions?: Prisma.PolicyQuestionUncheckedUpdateManyWithoutPolicyNestedInput
+  requests?: Prisma.PolicyRequestUncheckedUpdateManyWithoutPolicyNestedInput
 }
 
 export type PolicyCreateWithoutSignaturesInput = {
@@ -959,6 +1217,13 @@ export type PolicyCreateWithoutSignaturesInput = {
   signBy?: Date | string | null
   currentVersion?: number
   signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -969,6 +1234,8 @@ export type PolicyCreateWithoutSignaturesInput = {
   deleteReason?: string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutPoliciesInput
   versions?: Prisma.PolicyVersionCreateNestedManyWithoutPolicyInput
+  questions?: Prisma.PolicyQuestionCreateNestedManyWithoutPolicyInput
+  requests?: Prisma.PolicyRequestCreateNestedManyWithoutPolicyInput
 }
 
 export type PolicyUncheckedCreateWithoutSignaturesInput = {
@@ -982,6 +1249,13 @@ export type PolicyUncheckedCreateWithoutSignaturesInput = {
   signBy?: Date | string | null
   currentVersion?: number
   signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -991,6 +1265,8 @@ export type PolicyUncheckedCreateWithoutSignaturesInput = {
   deletedByUserId?: string | null
   deleteReason?: string | null
   versions?: Prisma.PolicyVersionUncheckedCreateNestedManyWithoutPolicyInput
+  questions?: Prisma.PolicyQuestionUncheckedCreateNestedManyWithoutPolicyInput
+  requests?: Prisma.PolicyRequestUncheckedCreateNestedManyWithoutPolicyInput
 }
 
 export type PolicyCreateOrConnectWithoutSignaturesInput = {
@@ -1019,6 +1295,13 @@ export type PolicyUpdateWithoutSignaturesInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1029,6 +1312,8 @@ export type PolicyUpdateWithoutSignaturesInput = {
   deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPoliciesNestedInput
   versions?: Prisma.PolicyVersionUpdateManyWithoutPolicyNestedInput
+  questions?: Prisma.PolicyQuestionUpdateManyWithoutPolicyNestedInput
+  requests?: Prisma.PolicyRequestUpdateManyWithoutPolicyNestedInput
 }
 
 export type PolicyUncheckedUpdateWithoutSignaturesInput = {
@@ -1042,6 +1327,13 @@ export type PolicyUncheckedUpdateWithoutSignaturesInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1051,6 +1343,288 @@ export type PolicyUncheckedUpdateWithoutSignaturesInput = {
   deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   versions?: Prisma.PolicyVersionUncheckedUpdateManyWithoutPolicyNestedInput
+  questions?: Prisma.PolicyQuestionUncheckedUpdateManyWithoutPolicyNestedInput
+  requests?: Prisma.PolicyRequestUncheckedUpdateManyWithoutPolicyNestedInput
+}
+
+export type PolicyCreateWithoutQuestionsInput = {
+  id?: string
+  title: string
+  summary?: string | null
+  status?: $Enums.PolicyStatus
+  audienceKind?: $Enums.AnnouncementAudienceKind
+  audienceIds?: Prisma.PolicyCreateaudienceIdsInput | string[]
+  signBy?: Date | string | null
+  currentVersion?: number
+  signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutPoliciesInput
+  versions?: Prisma.PolicyVersionCreateNestedManyWithoutPolicyInput
+  signatures?: Prisma.PolicySignatureCreateNestedManyWithoutPolicyInput
+  requests?: Prisma.PolicyRequestCreateNestedManyWithoutPolicyInput
+}
+
+export type PolicyUncheckedCreateWithoutQuestionsInput = {
+  id?: string
+  organizationId: string
+  title: string
+  summary?: string | null
+  status?: $Enums.PolicyStatus
+  audienceKind?: $Enums.AnnouncementAudienceKind
+  audienceIds?: Prisma.PolicyCreateaudienceIdsInput | string[]
+  signBy?: Date | string | null
+  currentVersion?: number
+  signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  versions?: Prisma.PolicyVersionUncheckedCreateNestedManyWithoutPolicyInput
+  signatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutPolicyInput
+  requests?: Prisma.PolicyRequestUncheckedCreateNestedManyWithoutPolicyInput
+}
+
+export type PolicyCreateOrConnectWithoutQuestionsInput = {
+  where: Prisma.PolicyWhereUniqueInput
+  create: Prisma.XOR<Prisma.PolicyCreateWithoutQuestionsInput, Prisma.PolicyUncheckedCreateWithoutQuestionsInput>
+}
+
+export type PolicyUpsertWithoutQuestionsInput = {
+  update: Prisma.XOR<Prisma.PolicyUpdateWithoutQuestionsInput, Prisma.PolicyUncheckedUpdateWithoutQuestionsInput>
+  create: Prisma.XOR<Prisma.PolicyCreateWithoutQuestionsInput, Prisma.PolicyUncheckedCreateWithoutQuestionsInput>
+  where?: Prisma.PolicyWhereInput
+}
+
+export type PolicyUpdateToOneWithWhereWithoutQuestionsInput = {
+  where?: Prisma.PolicyWhereInput
+  data: Prisma.XOR<Prisma.PolicyUpdateWithoutQuestionsInput, Prisma.PolicyUncheckedUpdateWithoutQuestionsInput>
+}
+
+export type PolicyUpdateWithoutQuestionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPolicyStatusFieldUpdateOperationsInput | $Enums.PolicyStatus
+  audienceKind?: Prisma.EnumAnnouncementAudienceKindFieldUpdateOperationsInput | $Enums.AnnouncementAudienceKind
+  audienceIds?: Prisma.PolicyUpdateaudienceIdsInput | string[]
+  signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPoliciesNestedInput
+  versions?: Prisma.PolicyVersionUpdateManyWithoutPolicyNestedInput
+  signatures?: Prisma.PolicySignatureUpdateManyWithoutPolicyNestedInput
+  requests?: Prisma.PolicyRequestUpdateManyWithoutPolicyNestedInput
+}
+
+export type PolicyUncheckedUpdateWithoutQuestionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPolicyStatusFieldUpdateOperationsInput | $Enums.PolicyStatus
+  audienceKind?: Prisma.EnumAnnouncementAudienceKindFieldUpdateOperationsInput | $Enums.AnnouncementAudienceKind
+  audienceIds?: Prisma.PolicyUpdateaudienceIdsInput | string[]
+  signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  versions?: Prisma.PolicyVersionUncheckedUpdateManyWithoutPolicyNestedInput
+  signatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutPolicyNestedInput
+  requests?: Prisma.PolicyRequestUncheckedUpdateManyWithoutPolicyNestedInput
+}
+
+export type PolicyCreateWithoutRequestsInput = {
+  id?: string
+  title: string
+  summary?: string | null
+  status?: $Enums.PolicyStatus
+  audienceKind?: $Enums.AnnouncementAudienceKind
+  audienceIds?: Prisma.PolicyCreateaudienceIdsInput | string[]
+  signBy?: Date | string | null
+  currentVersion?: number
+  signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutPoliciesInput
+  versions?: Prisma.PolicyVersionCreateNestedManyWithoutPolicyInput
+  signatures?: Prisma.PolicySignatureCreateNestedManyWithoutPolicyInput
+  questions?: Prisma.PolicyQuestionCreateNestedManyWithoutPolicyInput
+}
+
+export type PolicyUncheckedCreateWithoutRequestsInput = {
+  id?: string
+  organizationId: string
+  title: string
+  summary?: string | null
+  status?: $Enums.PolicyStatus
+  audienceKind?: $Enums.AnnouncementAudienceKind
+  audienceIds?: Prisma.PolicyCreateaudienceIdsInput | string[]
+  signBy?: Date | string | null
+  currentVersion?: number
+  signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  archivedAt?: Date | string | null
+  archivedByUserId?: string | null
+  deletedAt?: Date | string | null
+  deletedByUserId?: string | null
+  deleteReason?: string | null
+  versions?: Prisma.PolicyVersionUncheckedCreateNestedManyWithoutPolicyInput
+  signatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutPolicyInput
+  questions?: Prisma.PolicyQuestionUncheckedCreateNestedManyWithoutPolicyInput
+}
+
+export type PolicyCreateOrConnectWithoutRequestsInput = {
+  where: Prisma.PolicyWhereUniqueInput
+  create: Prisma.XOR<Prisma.PolicyCreateWithoutRequestsInput, Prisma.PolicyUncheckedCreateWithoutRequestsInput>
+}
+
+export type PolicyUpsertWithoutRequestsInput = {
+  update: Prisma.XOR<Prisma.PolicyUpdateWithoutRequestsInput, Prisma.PolicyUncheckedUpdateWithoutRequestsInput>
+  create: Prisma.XOR<Prisma.PolicyCreateWithoutRequestsInput, Prisma.PolicyUncheckedCreateWithoutRequestsInput>
+  where?: Prisma.PolicyWhereInput
+}
+
+export type PolicyUpdateToOneWithWhereWithoutRequestsInput = {
+  where?: Prisma.PolicyWhereInput
+  data: Prisma.XOR<Prisma.PolicyUpdateWithoutRequestsInput, Prisma.PolicyUncheckedUpdateWithoutRequestsInput>
+}
+
+export type PolicyUpdateWithoutRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPolicyStatusFieldUpdateOperationsInput | $Enums.PolicyStatus
+  audienceKind?: Prisma.EnumAnnouncementAudienceKindFieldUpdateOperationsInput | $Enums.AnnouncementAudienceKind
+  audienceIds?: Prisma.PolicyUpdateaudienceIdsInput | string[]
+  signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPoliciesNestedInput
+  versions?: Prisma.PolicyVersionUpdateManyWithoutPolicyNestedInput
+  signatures?: Prisma.PolicySignatureUpdateManyWithoutPolicyNestedInput
+  questions?: Prisma.PolicyQuestionUpdateManyWithoutPolicyNestedInput
+}
+
+export type PolicyUncheckedUpdateWithoutRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPolicyStatusFieldUpdateOperationsInput | $Enums.PolicyStatus
+  audienceKind?: Prisma.EnumAnnouncementAudienceKindFieldUpdateOperationsInput | $Enums.AnnouncementAudienceKind
+  audienceIds?: Prisma.PolicyUpdateaudienceIdsInput | string[]
+  signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  archivedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  versions?: Prisma.PolicyVersionUncheckedUpdateManyWithoutPolicyNestedInput
+  signatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutPolicyNestedInput
+  questions?: Prisma.PolicyQuestionUncheckedUpdateManyWithoutPolicyNestedInput
 }
 
 export type PolicyCreateManyOrganizationInput = {
@@ -1063,6 +1637,13 @@ export type PolicyCreateManyOrganizationInput = {
   signBy?: Date | string | null
   currentVersion?: number
   signBaselineVersion?: number
+  mode?: string
+  required?: boolean
+  reference?: string | null
+  category?: string | null
+  departmentId?: string | null
+  contactUserId?: string | null
+  reviewOn?: Date | string | null
   createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1083,6 +1664,13 @@ export type PolicyUpdateWithoutOrganizationInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1093,6 +1681,8 @@ export type PolicyUpdateWithoutOrganizationInput = {
   deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   versions?: Prisma.PolicyVersionUpdateManyWithoutPolicyNestedInput
   signatures?: Prisma.PolicySignatureUpdateManyWithoutPolicyNestedInput
+  questions?: Prisma.PolicyQuestionUpdateManyWithoutPolicyNestedInput
+  requests?: Prisma.PolicyRequestUpdateManyWithoutPolicyNestedInput
 }
 
 export type PolicyUncheckedUpdateWithoutOrganizationInput = {
@@ -1105,6 +1695,13 @@ export type PolicyUncheckedUpdateWithoutOrganizationInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1115,6 +1712,8 @@ export type PolicyUncheckedUpdateWithoutOrganizationInput = {
   deleteReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   versions?: Prisma.PolicyVersionUncheckedUpdateManyWithoutPolicyNestedInput
   signatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutPolicyNestedInput
+  questions?: Prisma.PolicyQuestionUncheckedUpdateManyWithoutPolicyNestedInput
+  requests?: Prisma.PolicyRequestUncheckedUpdateManyWithoutPolicyNestedInput
 }
 
 export type PolicyUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1127,6 +1726,13 @@ export type PolicyUncheckedUpdateManyWithoutOrganizationInput = {
   signBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currentVersion?: Prisma.IntFieldUpdateOperationsInput | number
   signBaselineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  required?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1145,11 +1751,15 @@ export type PolicyUncheckedUpdateManyWithoutOrganizationInput = {
 export type PolicyCountOutputType = {
   versions: number
   signatures: number
+  questions: number
+  requests: number
 }
 
 export type PolicyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   versions?: boolean | PolicyCountOutputTypeCountVersionsArgs
   signatures?: boolean | PolicyCountOutputTypeCountSignaturesArgs
+  questions?: boolean | PolicyCountOutputTypeCountQuestionsArgs
+  requests?: boolean | PolicyCountOutputTypeCountRequestsArgs
 }
 
 /**
@@ -1176,6 +1786,20 @@ export type PolicyCountOutputTypeCountSignaturesArgs<ExtArgs extends runtime.Typ
   where?: Prisma.PolicySignatureWhereInput
 }
 
+/**
+ * PolicyCountOutputType without action
+ */
+export type PolicyCountOutputTypeCountQuestionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PolicyQuestionWhereInput
+}
+
+/**
+ * PolicyCountOutputType without action
+ */
+export type PolicyCountOutputTypeCountRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PolicyRequestWhereInput
+}
+
 
 export type PolicySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1188,6 +1812,13 @@ export type PolicySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   signBy?: boolean
   currentVersion?: boolean
   signBaselineVersion?: boolean
+  mode?: boolean
+  required?: boolean
+  reference?: boolean
+  category?: boolean
+  departmentId?: boolean
+  contactUserId?: boolean
+  reviewOn?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1199,6 +1830,8 @@ export type PolicySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   versions?: boolean | Prisma.Policy$versionsArgs<ExtArgs>
   signatures?: boolean | Prisma.Policy$signaturesArgs<ExtArgs>
+  questions?: boolean | Prisma.Policy$questionsArgs<ExtArgs>
+  requests?: boolean | Prisma.Policy$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.PolicyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["policy"]>
 
@@ -1213,6 +1846,13 @@ export type PolicySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   signBy?: boolean
   currentVersion?: boolean
   signBaselineVersion?: boolean
+  mode?: boolean
+  required?: boolean
+  reference?: boolean
+  category?: boolean
+  departmentId?: boolean
+  contactUserId?: boolean
+  reviewOn?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1235,6 +1875,13 @@ export type PolicySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   signBy?: boolean
   currentVersion?: boolean
   signBaselineVersion?: boolean
+  mode?: boolean
+  required?: boolean
+  reference?: boolean
+  category?: boolean
+  departmentId?: boolean
+  contactUserId?: boolean
+  reviewOn?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1257,6 +1904,13 @@ export type PolicySelectScalar = {
   signBy?: boolean
   currentVersion?: boolean
   signBaselineVersion?: boolean
+  mode?: boolean
+  required?: boolean
+  reference?: boolean
+  category?: boolean
+  departmentId?: boolean
+  contactUserId?: boolean
+  reviewOn?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1267,11 +1921,13 @@ export type PolicySelectScalar = {
   deleteReason?: boolean
 }
 
-export type PolicyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "title" | "summary" | "status" | "audienceKind" | "audienceIds" | "signBy" | "currentVersion" | "signBaselineVersion" | "createdByUserId" | "createdAt" | "updatedAt" | "archivedAt" | "archivedByUserId" | "deletedAt" | "deletedByUserId" | "deleteReason", ExtArgs["result"]["policy"]>
+export type PolicyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "title" | "summary" | "status" | "audienceKind" | "audienceIds" | "signBy" | "currentVersion" | "signBaselineVersion" | "mode" | "required" | "reference" | "category" | "departmentId" | "contactUserId" | "reviewOn" | "createdByUserId" | "createdAt" | "updatedAt" | "archivedAt" | "archivedByUserId" | "deletedAt" | "deletedByUserId" | "deleteReason", ExtArgs["result"]["policy"]>
 export type PolicyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   versions?: boolean | Prisma.Policy$versionsArgs<ExtArgs>
   signatures?: boolean | Prisma.Policy$signaturesArgs<ExtArgs>
+  questions?: boolean | Prisma.Policy$questionsArgs<ExtArgs>
+  requests?: boolean | Prisma.Policy$requestsArgs<ExtArgs>
   _count?: boolean | Prisma.PolicyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PolicyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1287,6 +1943,8 @@ export type $PolicyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     organization: Prisma.$OrganizationPayload<ExtArgs>
     versions: Prisma.$PolicyVersionPayload<ExtArgs>[]
     signatures: Prisma.$PolicySignaturePayload<ExtArgs>[]
+    questions: Prisma.$PolicyQuestionPayload<ExtArgs>[]
+    requests: Prisma.$PolicyRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1311,6 +1969,25 @@ export type $PolicyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
      * Signatures of this version or later count (raised when a new version asks everyone again).
      */
     signBaselineVersion: number
+    /**
+     * Mode of the current version: INFO, READ, CONFIRM, ACKNOWLEDGE, SIGN, QUIZ or VERIFY.
+     */
+    mode: string
+    /**
+     * False: people are invited to, but it is never overdue and holds nothing up.
+     */
+    required: boolean
+    reference: string | null
+    category: string | null
+    /**
+     * Responsible department (information only).
+     */
+    departmentId: string | null
+    /**
+     * Who answers questions about it. Null = HR.
+     */
+    contactUserId: string | null
+    reviewOn: Date | null
     createdByUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1716,6 +2393,8 @@ export interface Prisma__PolicyClient<T, Null = never, ExtArgs extends runtime.T
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   versions<T extends Prisma.Policy$versionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Policy$versionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PolicyVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   signatures<T extends Prisma.Policy$signaturesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Policy$signaturesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PolicySignaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  questions<T extends Prisma.Policy$questionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Policy$questionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PolicyQuestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requests<T extends Prisma.Policy$requestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Policy$requestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PolicyRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1755,6 +2434,13 @@ export interface PolicyFieldRefs {
   readonly signBy: Prisma.FieldRef<"Policy", 'DateTime'>
   readonly currentVersion: Prisma.FieldRef<"Policy", 'Int'>
   readonly signBaselineVersion: Prisma.FieldRef<"Policy", 'Int'>
+  readonly mode: Prisma.FieldRef<"Policy", 'String'>
+  readonly required: Prisma.FieldRef<"Policy", 'Boolean'>
+  readonly reference: Prisma.FieldRef<"Policy", 'String'>
+  readonly category: Prisma.FieldRef<"Policy", 'String'>
+  readonly departmentId: Prisma.FieldRef<"Policy", 'String'>
+  readonly contactUserId: Prisma.FieldRef<"Policy", 'String'>
+  readonly reviewOn: Prisma.FieldRef<"Policy", 'DateTime'>
   readonly createdByUserId: Prisma.FieldRef<"Policy", 'String'>
   readonly createdAt: Prisma.FieldRef<"Policy", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Policy", 'DateTime'>
@@ -2209,6 +2895,54 @@ export type Policy$signaturesArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.PolicySignatureScalarFieldEnum | Prisma.PolicySignatureScalarFieldEnum[]
+}
+
+/**
+ * Policy.questions
+ */
+export type Policy$questionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PolicyQuestion
+   */
+  select?: Prisma.PolicyQuestionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PolicyQuestion
+   */
+  omit?: Prisma.PolicyQuestionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PolicyQuestionInclude<ExtArgs> | null
+  where?: Prisma.PolicyQuestionWhereInput
+  orderBy?: Prisma.PolicyQuestionOrderByWithRelationInput | Prisma.PolicyQuestionOrderByWithRelationInput[]
+  cursor?: Prisma.PolicyQuestionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PolicyQuestionScalarFieldEnum | Prisma.PolicyQuestionScalarFieldEnum[]
+}
+
+/**
+ * Policy.requests
+ */
+export type Policy$requestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PolicyRequest
+   */
+  select?: Prisma.PolicyRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PolicyRequest
+   */
+  omit?: Prisma.PolicyRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PolicyRequestInclude<ExtArgs> | null
+  where?: Prisma.PolicyRequestWhereInput
+  orderBy?: Prisma.PolicyRequestOrderByWithRelationInput | Prisma.PolicyRequestOrderByWithRelationInput[]
+  cursor?: Prisma.PolicyRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PolicyRequestScalarFieldEnum | Prisma.PolicyRequestScalarFieldEnum[]
 }
 
 /**

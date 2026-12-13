@@ -30,6 +30,11 @@ export type AssignEmployeeToPositionInput = {
   notes?: string | null;
   /** Explicit JD for this assignment; otherwise the position's current ACTIVE version. */
   jobDescriptionId?: string | null;
+  /**
+   * Their own reporting line in the new seat; null = the position's line.
+   * Left out, the line they had is carried over (contract activation).
+   */
+  reportsToPositionId?: string | null;
   /** When set, rejects if the employee row was updated elsewhere. */
   expectedEmployeeUpdatedAt?: string | null;
   actorUserId: string;
@@ -246,6 +251,11 @@ export async function assignEmployeeToPosition(
           departmentId: input.departmentId,
           positionId: input.positionId,
           jobDescriptionId,
+          ...(input.reportsToPositionId !== undefined
+            ? { reportsToPositionId: input.reportsToPositionId }
+            : currentAssignment.reportsToPositionId === input.positionId
+              ? { reportsToPositionId: null }
+              : {}),
           assignmentType: input.assignmentType,
           isActing: input.isActing ?? false,
           referenceNumber: input.referenceNumber ?? null,
@@ -303,6 +313,7 @@ export async function assignEmployeeToPosition(
           assignmentType: assignment.assignmentType,
           startDate: assignment.startDate,
           isActing: assignment.isActing,
+          reportsToPositionId: assignment.reportsToPositionId,
           referenceNumber: assignment.referenceNumber,
           reason: assignment.reason,
           sameDaySeatUpdate: true,
@@ -316,8 +327,14 @@ export async function assignEmployeeToPosition(
 
     // Carry reporting overrides onto the new current assignment so leave /
     // supervisor routing stays intact when only the seat position changes.
+    const carried = currentAssignment?.reportsToPositionId ?? null;
     const preservedReportsToPositionId =
-      currentAssignment?.reportsToPositionId ?? null;
+      input.reportsToPositionId !== undefined
+        ? input.reportsToPositionId
+        : // Nobody answers to their own seat.
+          carried === input.positionId
+          ? null
+          : carried;
 
     if (currentAssignment) {
       const previousEndDate = new Date(input.startDate);
@@ -400,6 +417,7 @@ export async function assignEmployeeToPosition(
         assignmentType: assignment.assignmentType,
         startDate: assignment.startDate,
         isActing: assignment.isActing,
+        reportsToPositionId: assignment.reportsToPositionId,
         referenceNumber: assignment.referenceNumber,
         reason: assignment.reason,
       },
@@ -409,9 +427,11 @@ export async function assignEmployeeToPosition(
     return assignment.id;
   };
 
-  const isStandaloneClient = "$transaction" in db;
+  // A transaction has `$transaction` too, so ask whether it is the shared
+  // client. Inside one, access is brought in line by the caller once saved.
+  const isStandaloneClient = db === prisma;
   const assignmentId = isStandaloneClient
-    ? await db.$transaction(applySeatChange)
+    ? await prisma.$transaction(applySeatChange)
     : await applySeatChange(db);
 
   if (isStandaloneClient) {

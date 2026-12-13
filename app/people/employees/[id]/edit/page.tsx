@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { EmployeeForm } from "@/src/modules/hr/components/employee-form";
 import {
   getEmployeeById,
-  getEmployeeFormOptions,
 } from "@/src/modules/hr/data/get-employee-form-data";
 import { listActiveLeaveWorkflowProfileOptions } from "@/src/modules/hr/data/get-leave-workflow-profiles";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
@@ -28,9 +27,8 @@ export default async function EditEmployeePage({
 
   const { id } = await params;
 
-  const [employee, departments, leaveWorkflowProfiles] = await Promise.all([
+  const [employee, leaveWorkflowProfiles] = await Promise.all([
     getEmployeeById(id),
-    getEmployeeFormOptions(),
     listActiveLeaveWorkflowProfileOptions(),
   ]);
 
@@ -41,7 +39,6 @@ export default async function EditEmployeePage({
   return (
     <EmployeeForm
       employee={employee}
-      departments={departments}
       leaveWorkflowProfiles={leaveWorkflowProfiles}
     />
   );

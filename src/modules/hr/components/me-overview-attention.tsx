@@ -20,6 +20,7 @@ import {
 
 const ACTION_KEYS = new Set([
   "pending-acks",
+  "lifecycle-tasks",
   "expiring-file",
   "vacation-forfeiture",
 ]);

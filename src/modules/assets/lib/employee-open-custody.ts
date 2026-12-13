@@ -1,17 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
-export {
-  ASSETS_RETAINED_NOTES_PREFIX,
-  employeeAssetsReturnHref,
-  hasOffboardingAssetExceptionReason,
-  mergeAssetExceptionIntoOffboardingNotes,
-  offboardingOpenWithAssetsBlockMessage,
-  openCustodyOffboardingBlockMessage,
-  requiresOffboardingAssetException,
-  shouldBlockOffboardingReturnAssets,
-} from "@/src/modules/assets/lib/employee-open-custody-policy";
-
 /** List + types for offboarding modal — same assignedEmployeeId custody filter. */
 export {
   getEmployeeAssignedAssets,
@@ -36,6 +25,22 @@ export async function countEmployeeOpenCustody(
       organizationId: orgId,
       archivedAt: null,
       assignedEmployeeId: employeeId,
+    },
+  });
+}
+
+/** Equipment this person holds and has not yet confirmed receiving. */
+export function countUnconfirmedReceipts(
+  employeeId: string,
+  organizationId: string,
+): Promise<number> {
+  return prisma.assetAssignment.count({
+    where: {
+      organizationId,
+      employeeId,
+      returnedAt: null,
+      receiptAcknowledgedAt: null,
+      asset: { archivedAt: null, assignedEmployeeId: employeeId },
     },
   });
 }

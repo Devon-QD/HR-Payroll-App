@@ -233,7 +233,7 @@ function mapSettlementRow(input: {
     endDate: Date | null;
     terminationDate: Date | null;
     jobTitle: string;
-    baseSalary: { toString(): string };
+    baseSalary: { toString(): string } | null;
     currency: string;
     status: string;
     gratuityRate: { toString(): string } | null;
@@ -296,7 +296,7 @@ function mapSettlementRow(input: {
             choice: parseEarlyExitGratuity(settlement?.earlyExitGratuity),
           }
         : null,
-    baseSalary: moneyString(contract.baseSalary),
+    baseSalary: contract.baseSalary ? moneyString(contract.baseSalary) : "",
     currency: contract.currency,
     contractStatus: contract.status,
     ratePercent: settlement
@@ -382,7 +382,8 @@ export async function listUnpaidGratuitySettlements(options?: {
       return [mapSettlementRow({ contract, settlement })];
     }
 
-    if (!contract.endDate) {
+    // Without a salary there is nothing to estimate from.
+    if (!contract.endDate || !contract.baseSalary) {
       return [];
     }
 
@@ -550,7 +551,7 @@ export async function getGratuitySettlementForContract(
     select: contractDetailSelect,
   });
 
-  if (!contract || !contract.gratuityEligible) {
+  if (!contract || !contract.gratuityEligible || !contract.baseSalary) {
     return null;
   }
 
@@ -847,7 +848,12 @@ export async function getGratuityBudgetForYear(
   let paidNet = 0;
   const rows: GratuityBudgetRow[] = [];
 
+  let salaryUnknown = 0;
   for (const contract of salaryContracts) {
+    if (!contract.baseSalary) {
+      salaryUnknown += 1;
+      continue;
+    }
     const endDate = gratuityEnd(contract).end ?? endInclusive;
     const monthsInYear = monthsOverlappingYear(
       contract.startDate,
@@ -866,7 +872,7 @@ export async function getGratuityBudgetForYear(
 
   for (const contract of gratuityContracts) {
     const { end } = gratuityEnd(contract);
-    if (!end || !endsInYear(contract, year)) {
+    if (!end || !endsInYear(contract, year) || !contract.baseSalary) {
       continue;
     }
 
@@ -983,6 +989,7 @@ export async function getGratuityBudgetForYear(
     rateOverride != null ? `rate ${rateOverride}%` : null,
     onlyCommitted ? "committed only" : null,
     excludePendingEstimates ? "exclude soft estimates" : null,
+    salaryUnknown > 0 ? `${salaryUnknown} left out, salary not known yet` : null,
   ].filter(Boolean);
 
   return {

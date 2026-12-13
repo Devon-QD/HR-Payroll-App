@@ -20,8 +20,18 @@ export type EmployeeOffboardingCaseModel = runtime.Types.Result.DefaultSelection
 
 export type AggregateEmployeeOffboardingCase = {
   _count: EmployeeOffboardingCaseCountAggregateOutputType | null
+  _avg: EmployeeOffboardingCaseAvgAggregateOutputType | null
+  _sum: EmployeeOffboardingCaseSumAggregateOutputType | null
   _min: EmployeeOffboardingCaseMinAggregateOutputType | null
   _max: EmployeeOffboardingCaseMaxAggregateOutputType | null
+}
+
+export type EmployeeOffboardingCaseAvgAggregateOutputType = {
+  templateVersion: number | null
+}
+
+export type EmployeeOffboardingCaseSumAggregateOutputType = {
+  templateVersion: number | null
 }
 
 export type EmployeeOffboardingCaseMinAggregateOutputType = {
@@ -41,7 +51,17 @@ export type EmployeeOffboardingCaseMinAggregateOutputType = {
   completedAt: Date | null
   cancelledAt: Date | null
   cancelledReason: string | null
+  templateId: string | null
+  templateVersion: number | null
   notes: string | null
+  noticeDate: Date | null
+  sharedWithEmployee: boolean | null
+  accessEndsOn: Date | null
+  accessFollowsLastDay: boolean | null
+  accessSetByUserId: string | null
+  accessSetAt: Date | null
+  accessClosedAt: Date | null
+  accessProblem: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -63,7 +83,17 @@ export type EmployeeOffboardingCaseMaxAggregateOutputType = {
   completedAt: Date | null
   cancelledAt: Date | null
   cancelledReason: string | null
+  templateId: string | null
+  templateVersion: number | null
   notes: string | null
+  noticeDate: Date | null
+  sharedWithEmployee: boolean | null
+  accessEndsOn: Date | null
+  accessFollowsLastDay: boolean | null
+  accessSetByUserId: string | null
+  accessSetAt: Date | null
+  accessClosedAt: Date | null
+  accessProblem: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -85,12 +115,30 @@ export type EmployeeOffboardingCaseCountAggregateOutputType = {
   completedAt: number
   cancelledAt: number
   cancelledReason: number
+  templateId: number
+  templateVersion: number
   notes: number
+  noticeDate: number
+  sharedWithEmployee: number
+  accessEndsOn: number
+  accessFollowsLastDay: number
+  accessSetByUserId: number
+  accessSetAt: number
+  accessClosedAt: number
+  accessProblem: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type EmployeeOffboardingCaseAvgAggregateInputType = {
+  templateVersion?: true
+}
+
+export type EmployeeOffboardingCaseSumAggregateInputType = {
+  templateVersion?: true
+}
 
 export type EmployeeOffboardingCaseMinAggregateInputType = {
   id?: true
@@ -109,7 +157,17 @@ export type EmployeeOffboardingCaseMinAggregateInputType = {
   completedAt?: true
   cancelledAt?: true
   cancelledReason?: true
+  templateId?: true
+  templateVersion?: true
   notes?: true
+  noticeDate?: true
+  sharedWithEmployee?: true
+  accessEndsOn?: true
+  accessFollowsLastDay?: true
+  accessSetByUserId?: true
+  accessSetAt?: true
+  accessClosedAt?: true
+  accessProblem?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -131,7 +189,17 @@ export type EmployeeOffboardingCaseMaxAggregateInputType = {
   completedAt?: true
   cancelledAt?: true
   cancelledReason?: true
+  templateId?: true
+  templateVersion?: true
   notes?: true
+  noticeDate?: true
+  sharedWithEmployee?: true
+  accessEndsOn?: true
+  accessFollowsLastDay?: true
+  accessSetByUserId?: true
+  accessSetAt?: true
+  accessClosedAt?: true
+  accessProblem?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -153,7 +221,17 @@ export type EmployeeOffboardingCaseCountAggregateInputType = {
   completedAt?: true
   cancelledAt?: true
   cancelledReason?: true
+  templateId?: true
+  templateVersion?: true
   notes?: true
+  noticeDate?: true
+  sharedWithEmployee?: true
+  accessEndsOn?: true
+  accessFollowsLastDay?: true
+  accessSetByUserId?: true
+  accessSetAt?: true
+  accessClosedAt?: true
+  accessProblem?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -197,6 +275,18 @@ export type EmployeeOffboardingCaseAggregateArgs<ExtArgs extends runtime.Types.E
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: EmployeeOffboardingCaseAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: EmployeeOffboardingCaseSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: EmployeeOffboardingCaseMinAggregateInputType
@@ -227,6 +317,8 @@ export type EmployeeOffboardingCaseGroupByArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   _count?: EmployeeOffboardingCaseCountAggregateInputType | true
+  _avg?: EmployeeOffboardingCaseAvgAggregateInputType
+  _sum?: EmployeeOffboardingCaseSumAggregateInputType
   _min?: EmployeeOffboardingCaseMinAggregateInputType
   _max?: EmployeeOffboardingCaseMaxAggregateInputType
 }
@@ -248,10 +340,22 @@ export type EmployeeOffboardingCaseGroupByOutputType = {
   completedAt: Date | null
   cancelledAt: Date | null
   cancelledReason: string | null
+  templateId: string | null
+  templateVersion: number | null
   notes: string | null
+  noticeDate: Date | null
+  sharedWithEmployee: boolean
+  accessEndsOn: Date | null
+  accessFollowsLastDay: boolean
+  accessSetByUserId: string | null
+  accessSetAt: Date | null
+  accessClosedAt: Date | null
+  accessProblem: string | null
   createdAt: Date
   updatedAt: Date
   _count: EmployeeOffboardingCaseCountAggregateOutputType | null
+  _avg: EmployeeOffboardingCaseAvgAggregateOutputType | null
+  _sum: EmployeeOffboardingCaseSumAggregateOutputType | null
   _min: EmployeeOffboardingCaseMinAggregateOutputType | null
   _max: EmployeeOffboardingCaseMaxAggregateOutputType | null
 }
@@ -291,7 +395,17 @@ export type EmployeeOffboardingCaseWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
   cancelledReason?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  templateId?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  templateVersion?: Prisma.IntNullableFilter<"EmployeeOffboardingCase"> | number | null
   notes?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  noticeDate?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFilter<"EmployeeOffboardingCase"> | boolean
+  accessEndsOn?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFilter<"EmployeeOffboardingCase"> | boolean
+  accessSetByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  accessSetAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessClosedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessProblem?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeOffboardingCase"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeOffboardingCase"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -299,6 +413,7 @@ export type EmployeeOffboardingCaseWhereInput = {
   openedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   tasks?: Prisma.EmployeeOffboardingTaskListRelationFilter
+  equipment?: Prisma.ExitAssetItemListRelationFilter
 }
 
 export type EmployeeOffboardingCaseOrderByWithRelationInput = {
@@ -318,7 +433,17 @@ export type EmployeeOffboardingCaseOrderByWithRelationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  noticeDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  sharedWithEmployee?: Prisma.SortOrder
+  accessEndsOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  accessFollowsLastDay?: Prisma.SortOrder
+  accessSetByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  accessSetAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  accessClosedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  accessProblem?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -326,6 +451,7 @@ export type EmployeeOffboardingCaseOrderByWithRelationInput = {
   openedBy?: Prisma.UserOrderByWithRelationInput
   owner?: Prisma.UserOrderByWithRelationInput
   tasks?: Prisma.EmployeeOffboardingTaskOrderByRelationAggregateInput
+  equipment?: Prisma.ExitAssetItemOrderByRelationAggregateInput
 }
 
 export type EmployeeOffboardingCaseWhereUniqueInput = Prisma.AtLeast<{
@@ -349,7 +475,17 @@ export type EmployeeOffboardingCaseWhereUniqueInput = Prisma.AtLeast<{
   completedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
   cancelledReason?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  templateId?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  templateVersion?: Prisma.IntNullableFilter<"EmployeeOffboardingCase"> | number | null
   notes?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  noticeDate?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFilter<"EmployeeOffboardingCase"> | boolean
+  accessEndsOn?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFilter<"EmployeeOffboardingCase"> | boolean
+  accessSetByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  accessSetAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessClosedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessProblem?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeOffboardingCase"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeOffboardingCase"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -357,6 +493,7 @@ export type EmployeeOffboardingCaseWhereUniqueInput = Prisma.AtLeast<{
   openedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   tasks?: Prisma.EmployeeOffboardingTaskListRelationFilter
+  equipment?: Prisma.ExitAssetItemListRelationFilter
 }, "id" | "organizationId_caseNumber">
 
 export type EmployeeOffboardingCaseOrderByWithAggregationInput = {
@@ -376,12 +513,24 @@ export type EmployeeOffboardingCaseOrderByWithAggregationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  noticeDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  sharedWithEmployee?: Prisma.SortOrder
+  accessEndsOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  accessFollowsLastDay?: Prisma.SortOrder
+  accessSetByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  accessSetAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  accessClosedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  accessProblem?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EmployeeOffboardingCaseCountOrderByAggregateInput
+  _avg?: Prisma.EmployeeOffboardingCaseAvgOrderByAggregateInput
   _max?: Prisma.EmployeeOffboardingCaseMaxOrderByAggregateInput
   _min?: Prisma.EmployeeOffboardingCaseMinOrderByAggregateInput
+  _sum?: Prisma.EmployeeOffboardingCaseSumOrderByAggregateInput
 }
 
 export type EmployeeOffboardingCaseScalarWhereWithAggregatesInput = {
@@ -404,7 +553,17 @@ export type EmployeeOffboardingCaseScalarWhereWithAggregatesInput = {
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | Date | string | null
   cancelledReason?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | string | null
+  templateId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | string | null
+  templateVersion?: Prisma.IntNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | number | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | string | null
+  noticeDate?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | Date | string | null
+  sharedWithEmployee?: Prisma.BoolWithAggregatesFilter<"EmployeeOffboardingCase"> | boolean
+  accessEndsOn?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolWithAggregatesFilter<"EmployeeOffboardingCase"> | boolean
+  accessSetByUserId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | string | null
+  accessSetAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessClosedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessProblem?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOffboardingCase"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeOffboardingCase"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeOffboardingCase"> | Date | string
 }
@@ -422,7 +581,17 @@ export type EmployeeOffboardingCaseCreateInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeOffboardingCasesInput
@@ -430,6 +599,7 @@ export type EmployeeOffboardingCaseCreateInput = {
   openedBy?: Prisma.UserCreateNestedOneWithoutOpenedOffboardingCasesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedOffboardingCasesInput
   tasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCaseInput
+  equipment?: Prisma.ExitAssetItemCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseUncheckedCreateInput = {
@@ -449,10 +619,21 @@ export type EmployeeOffboardingCaseUncheckedCreateInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCaseInput
+  equipment?: Prisma.ExitAssetItemUncheckedCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseUpdateInput = {
@@ -468,7 +649,17 @@ export type EmployeeOffboardingCaseUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeOffboardingCasesNestedInput
@@ -476,6 +667,7 @@ export type EmployeeOffboardingCaseUpdateInput = {
   openedBy?: Prisma.UserUpdateOneWithoutOpenedOffboardingCasesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedOffboardingCasesNestedInput
   tasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCaseNestedInput
+  equipment?: Prisma.ExitAssetItemUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseUncheckedUpdateInput = {
@@ -495,10 +687,21 @@ export type EmployeeOffboardingCaseUncheckedUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCaseNestedInput
+  equipment?: Prisma.ExitAssetItemUncheckedUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseCreateManyInput = {
@@ -518,7 +721,17 @@ export type EmployeeOffboardingCaseCreateManyInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -536,7 +749,17 @@ export type EmployeeOffboardingCaseUpdateManyMutationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -558,7 +781,17 @@ export type EmployeeOffboardingCaseUncheckedUpdateManyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -595,9 +828,23 @@ export type EmployeeOffboardingCaseCountOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   cancelledReason?: Prisma.SortOrder
+  templateId?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  noticeDate?: Prisma.SortOrder
+  sharedWithEmployee?: Prisma.SortOrder
+  accessEndsOn?: Prisma.SortOrder
+  accessFollowsLastDay?: Prisma.SortOrder
+  accessSetByUserId?: Prisma.SortOrder
+  accessSetAt?: Prisma.SortOrder
+  accessClosedAt?: Prisma.SortOrder
+  accessProblem?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EmployeeOffboardingCaseAvgOrderByAggregateInput = {
+  templateVersion?: Prisma.SortOrder
 }
 
 export type EmployeeOffboardingCaseMaxOrderByAggregateInput = {
@@ -617,7 +864,17 @@ export type EmployeeOffboardingCaseMaxOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   cancelledReason?: Prisma.SortOrder
+  templateId?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  noticeDate?: Prisma.SortOrder
+  sharedWithEmployee?: Prisma.SortOrder
+  accessEndsOn?: Prisma.SortOrder
+  accessFollowsLastDay?: Prisma.SortOrder
+  accessSetByUserId?: Prisma.SortOrder
+  accessSetAt?: Prisma.SortOrder
+  accessClosedAt?: Prisma.SortOrder
+  accessProblem?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -639,9 +896,23 @@ export type EmployeeOffboardingCaseMinOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   cancelledReason?: Prisma.SortOrder
+  templateId?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  noticeDate?: Prisma.SortOrder
+  sharedWithEmployee?: Prisma.SortOrder
+  accessEndsOn?: Prisma.SortOrder
+  accessFollowsLastDay?: Prisma.SortOrder
+  accessSetByUserId?: Prisma.SortOrder
+  accessSetAt?: Prisma.SortOrder
+  accessClosedAt?: Prisma.SortOrder
+  accessProblem?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EmployeeOffboardingCaseSumOrderByAggregateInput = {
+  templateVersion?: Prisma.SortOrder
 }
 
 export type EmployeeOffboardingCaseScalarRelationFilter = {
@@ -821,6 +1092,20 @@ export type EnumOffboardingCaseStatusFieldUpdateOperationsInput = {
   set?: $Enums.OffboardingCaseStatus
 }
 
+export type EmployeeOffboardingCaseCreateNestedOneWithoutEquipmentInput = {
+  create?: Prisma.XOR<Prisma.EmployeeOffboardingCaseCreateWithoutEquipmentInput, Prisma.EmployeeOffboardingCaseUncheckedCreateWithoutEquipmentInput>
+  connectOrCreate?: Prisma.EmployeeOffboardingCaseCreateOrConnectWithoutEquipmentInput
+  connect?: Prisma.EmployeeOffboardingCaseWhereUniqueInput
+}
+
+export type EmployeeOffboardingCaseUpdateOneRequiredWithoutEquipmentNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeOffboardingCaseCreateWithoutEquipmentInput, Prisma.EmployeeOffboardingCaseUncheckedCreateWithoutEquipmentInput>
+  connectOrCreate?: Prisma.EmployeeOffboardingCaseCreateOrConnectWithoutEquipmentInput
+  upsert?: Prisma.EmployeeOffboardingCaseUpsertWithoutEquipmentInput
+  connect?: Prisma.EmployeeOffboardingCaseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeOffboardingCaseUpdateToOneWithWhereWithoutEquipmentInput, Prisma.EmployeeOffboardingCaseUpdateWithoutEquipmentInput>, Prisma.EmployeeOffboardingCaseUncheckedUpdateWithoutEquipmentInput>
+}
+
 export type EmployeeOffboardingCaseCreateNestedOneWithoutTasksInput = {
   create?: Prisma.XOR<Prisma.EmployeeOffboardingCaseCreateWithoutTasksInput, Prisma.EmployeeOffboardingCaseUncheckedCreateWithoutTasksInput>
   connectOrCreate?: Prisma.EmployeeOffboardingCaseCreateOrConnectWithoutTasksInput
@@ -848,13 +1133,24 @@ export type EmployeeOffboardingCaseCreateWithoutOrganizationInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   employee: Prisma.EmployeeCreateNestedOneWithoutOffboardingCasesInput
   openedBy?: Prisma.UserCreateNestedOneWithoutOpenedOffboardingCasesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedOffboardingCasesInput
   tasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCaseInput
+  equipment?: Prisma.ExitAssetItemCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseUncheckedCreateWithoutOrganizationInput = {
@@ -873,10 +1169,21 @@ export type EmployeeOffboardingCaseUncheckedCreateWithoutOrganizationInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCaseInput
+  equipment?: Prisma.ExitAssetItemUncheckedCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseCreateOrConnectWithoutOrganizationInput = {
@@ -925,7 +1232,17 @@ export type EmployeeOffboardingCaseScalarWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
   cancelledReason?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  templateId?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  templateVersion?: Prisma.IntNullableFilter<"EmployeeOffboardingCase"> | number | null
   notes?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  noticeDate?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFilter<"EmployeeOffboardingCase"> | boolean
+  accessEndsOn?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFilter<"EmployeeOffboardingCase"> | boolean
+  accessSetByUserId?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
+  accessSetAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessClosedAt?: Prisma.DateTimeNullableFilter<"EmployeeOffboardingCase"> | Date | string | null
+  accessProblem?: Prisma.StringNullableFilter<"EmployeeOffboardingCase"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeOffboardingCase"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeOffboardingCase"> | Date | string
 }
@@ -943,13 +1260,24 @@ export type EmployeeOffboardingCaseCreateWithoutOpenedByInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeOffboardingCasesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutOffboardingCasesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedOffboardingCasesInput
   tasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCaseInput
+  equipment?: Prisma.ExitAssetItemCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseUncheckedCreateWithoutOpenedByInput = {
@@ -968,10 +1296,21 @@ export type EmployeeOffboardingCaseUncheckedCreateWithoutOpenedByInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCaseInput
+  equipment?: Prisma.ExitAssetItemUncheckedCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseCreateOrConnectWithoutOpenedByInput = {
@@ -997,13 +1336,24 @@ export type EmployeeOffboardingCaseCreateWithoutOwnerInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeOffboardingCasesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutOffboardingCasesInput
   openedBy?: Prisma.UserCreateNestedOneWithoutOpenedOffboardingCasesInput
   tasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCaseInput
+  equipment?: Prisma.ExitAssetItemCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseUncheckedCreateWithoutOwnerInput = {
@@ -1022,10 +1372,21 @@ export type EmployeeOffboardingCaseUncheckedCreateWithoutOwnerInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCaseInput
+  equipment?: Prisma.ExitAssetItemUncheckedCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseCreateOrConnectWithoutOwnerInput = {
@@ -1083,13 +1444,24 @@ export type EmployeeOffboardingCaseCreateWithoutEmployeeInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeOffboardingCasesInput
   openedBy?: Prisma.UserCreateNestedOneWithoutOpenedOffboardingCasesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedOffboardingCasesInput
   tasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCaseInput
+  equipment?: Prisma.ExitAssetItemCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseUncheckedCreateWithoutEmployeeInput = {
@@ -1108,10 +1480,21 @@ export type EmployeeOffboardingCaseUncheckedCreateWithoutEmployeeInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCaseInput
+  equipment?: Prisma.ExitAssetItemUncheckedCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseCreateOrConnectWithoutEmployeeInput = {
@@ -1140,6 +1523,154 @@ export type EmployeeOffboardingCaseUpdateManyWithWhereWithoutEmployeeInput = {
   data: Prisma.XOR<Prisma.EmployeeOffboardingCaseUpdateManyMutationInput, Prisma.EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeInput>
 }
 
+export type EmployeeOffboardingCaseCreateWithoutEquipmentInput = {
+  id?: string
+  caseNumber?: string | null
+  status?: $Enums.OffboardingCaseStatus
+  reasonCode?: $Enums.OffboardingCaseReason | null
+  reason?: string | null
+  lastWorkingDate?: Date | string | null
+  separationDate?: Date | string | null
+  openedAt?: Date | string
+  clearedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
+  notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeOffboardingCasesInput
+  employee: Prisma.EmployeeCreateNestedOneWithoutOffboardingCasesInput
+  openedBy?: Prisma.UserCreateNestedOneWithoutOpenedOffboardingCasesInput
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedOffboardingCasesInput
+  tasks?: Prisma.EmployeeOffboardingTaskCreateNestedManyWithoutCaseInput
+}
+
+export type EmployeeOffboardingCaseUncheckedCreateWithoutEquipmentInput = {
+  id?: string
+  organizationId: string
+  employeeId: string
+  caseNumber?: string | null
+  status?: $Enums.OffboardingCaseStatus
+  reasonCode?: $Enums.OffboardingCaseReason | null
+  reason?: string | null
+  openedByUserId?: string | null
+  ownerUserId?: string | null
+  lastWorkingDate?: Date | string | null
+  separationDate?: Date | string | null
+  openedAt?: Date | string
+  clearedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
+  notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.EmployeeOffboardingTaskUncheckedCreateNestedManyWithoutCaseInput
+}
+
+export type EmployeeOffboardingCaseCreateOrConnectWithoutEquipmentInput = {
+  where: Prisma.EmployeeOffboardingCaseWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeOffboardingCaseCreateWithoutEquipmentInput, Prisma.EmployeeOffboardingCaseUncheckedCreateWithoutEquipmentInput>
+}
+
+export type EmployeeOffboardingCaseUpsertWithoutEquipmentInput = {
+  update: Prisma.XOR<Prisma.EmployeeOffboardingCaseUpdateWithoutEquipmentInput, Prisma.EmployeeOffboardingCaseUncheckedUpdateWithoutEquipmentInput>
+  create: Prisma.XOR<Prisma.EmployeeOffboardingCaseCreateWithoutEquipmentInput, Prisma.EmployeeOffboardingCaseUncheckedCreateWithoutEquipmentInput>
+  where?: Prisma.EmployeeOffboardingCaseWhereInput
+}
+
+export type EmployeeOffboardingCaseUpdateToOneWithWhereWithoutEquipmentInput = {
+  where?: Prisma.EmployeeOffboardingCaseWhereInput
+  data: Prisma.XOR<Prisma.EmployeeOffboardingCaseUpdateWithoutEquipmentInput, Prisma.EmployeeOffboardingCaseUncheckedUpdateWithoutEquipmentInput>
+}
+
+export type EmployeeOffboardingCaseUpdateWithoutEquipmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  caseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOffboardingCaseStatusFieldUpdateOperationsInput | $Enums.OffboardingCaseStatus
+  reasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastWorkingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  separationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeOffboardingCasesNestedInput
+  employee?: Prisma.EmployeeUpdateOneRequiredWithoutOffboardingCasesNestedInput
+  openedBy?: Prisma.UserUpdateOneWithoutOpenedOffboardingCasesNestedInput
+  owner?: Prisma.UserUpdateOneWithoutOwnedOffboardingCasesNestedInput
+  tasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCaseNestedInput
+}
+
+export type EmployeeOffboardingCaseUncheckedUpdateWithoutEquipmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  employeeId?: Prisma.StringFieldUpdateOperationsInput | string
+  caseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOffboardingCaseStatusFieldUpdateOperationsInput | $Enums.OffboardingCaseStatus
+  reasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  openedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastWorkingDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  separationDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCaseNestedInput
+}
+
 export type EmployeeOffboardingCaseCreateWithoutTasksInput = {
   id?: string
   caseNumber?: string | null
@@ -1153,13 +1684,24 @@ export type EmployeeOffboardingCaseCreateWithoutTasksInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeOffboardingCasesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutOffboardingCasesInput
   openedBy?: Prisma.UserCreateNestedOneWithoutOpenedOffboardingCasesInput
   owner?: Prisma.UserCreateNestedOneWithoutOwnedOffboardingCasesInput
+  equipment?: Prisma.ExitAssetItemCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseUncheckedCreateWithoutTasksInput = {
@@ -1179,9 +1721,20 @@ export type EmployeeOffboardingCaseUncheckedCreateWithoutTasksInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  equipment?: Prisma.ExitAssetItemUncheckedCreateNestedManyWithoutCaseInput
 }
 
 export type EmployeeOffboardingCaseCreateOrConnectWithoutTasksInput = {
@@ -1213,13 +1766,24 @@ export type EmployeeOffboardingCaseUpdateWithoutTasksInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeOffboardingCasesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutOffboardingCasesNestedInput
   openedBy?: Prisma.UserUpdateOneWithoutOpenedOffboardingCasesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedOffboardingCasesNestedInput
+  equipment?: Prisma.ExitAssetItemUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseUncheckedUpdateWithoutTasksInput = {
@@ -1239,9 +1803,20 @@ export type EmployeeOffboardingCaseUncheckedUpdateWithoutTasksInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  equipment?: Prisma.ExitAssetItemUncheckedUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseCreateManyOrganizationInput = {
@@ -1260,7 +1835,17 @@ export type EmployeeOffboardingCaseCreateManyOrganizationInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1278,13 +1863,24 @@ export type EmployeeOffboardingCaseUpdateWithoutOrganizationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutOffboardingCasesNestedInput
   openedBy?: Prisma.UserUpdateOneWithoutOpenedOffboardingCasesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedOffboardingCasesNestedInput
   tasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCaseNestedInput
+  equipment?: Prisma.ExitAssetItemUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseUncheckedUpdateWithoutOrganizationInput = {
@@ -1303,10 +1899,21 @@ export type EmployeeOffboardingCaseUncheckedUpdateWithoutOrganizationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCaseNestedInput
+  equipment?: Prisma.ExitAssetItemUncheckedUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1325,7 +1932,17 @@ export type EmployeeOffboardingCaseUncheckedUpdateManyWithoutOrganizationInput =
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1346,7 +1963,17 @@ export type EmployeeOffboardingCaseCreateManyOpenedByInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1367,7 +1994,17 @@ export type EmployeeOffboardingCaseCreateManyOwnerInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1385,13 +2022,24 @@ export type EmployeeOffboardingCaseUpdateWithoutOpenedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeOffboardingCasesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutOffboardingCasesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedOffboardingCasesNestedInput
   tasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCaseNestedInput
+  equipment?: Prisma.ExitAssetItemUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseUncheckedUpdateWithoutOpenedByInput = {
@@ -1410,10 +2058,21 @@ export type EmployeeOffboardingCaseUncheckedUpdateWithoutOpenedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCaseNestedInput
+  equipment?: Prisma.ExitAssetItemUncheckedUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByInput = {
@@ -1432,7 +2091,17 @@ export type EmployeeOffboardingCaseUncheckedUpdateManyWithoutOpenedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1450,13 +2119,24 @@ export type EmployeeOffboardingCaseUpdateWithoutOwnerInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeOffboardingCasesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutOffboardingCasesNestedInput
   openedBy?: Prisma.UserUpdateOneWithoutOpenedOffboardingCasesNestedInput
   tasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCaseNestedInput
+  equipment?: Prisma.ExitAssetItemUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseUncheckedUpdateWithoutOwnerInput = {
@@ -1475,10 +2155,21 @@ export type EmployeeOffboardingCaseUncheckedUpdateWithoutOwnerInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCaseNestedInput
+  equipment?: Prisma.ExitAssetItemUncheckedUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerInput = {
@@ -1497,7 +2188,17 @@ export type EmployeeOffboardingCaseUncheckedUpdateManyWithoutOwnerInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1518,7 +2219,17 @@ export type EmployeeOffboardingCaseCreateManyEmployeeInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
+  noticeDate?: Date | string | null
+  sharedWithEmployee?: boolean
+  accessEndsOn?: Date | string | null
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: string | null
+  accessSetAt?: Date | string | null
+  accessClosedAt?: Date | string | null
+  accessProblem?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1536,13 +2247,24 @@ export type EmployeeOffboardingCaseUpdateWithoutEmployeeInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeOffboardingCasesNestedInput
   openedBy?: Prisma.UserUpdateOneWithoutOpenedOffboardingCasesNestedInput
   owner?: Prisma.UserUpdateOneWithoutOwnedOffboardingCasesNestedInput
   tasks?: Prisma.EmployeeOffboardingTaskUpdateManyWithoutCaseNestedInput
+  equipment?: Prisma.ExitAssetItemUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseUncheckedUpdateWithoutEmployeeInput = {
@@ -1561,10 +2283,21 @@ export type EmployeeOffboardingCaseUncheckedUpdateWithoutEmployeeInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.EmployeeOffboardingTaskUncheckedUpdateManyWithoutCaseNestedInput
+  equipment?: Prisma.ExitAssetItemUncheckedUpdateManyWithoutCaseNestedInput
 }
 
 export type EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeInput = {
@@ -1583,7 +2316,17 @@ export type EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  noticeDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sharedWithEmployee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessEndsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessFollowsLastDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  accessSetByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accessSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  accessProblem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1595,10 +2338,12 @@ export type EmployeeOffboardingCaseUncheckedUpdateManyWithoutEmployeeInput = {
 
 export type EmployeeOffboardingCaseCountOutputType = {
   tasks: number
+  equipment: number
 }
 
 export type EmployeeOffboardingCaseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tasks?: boolean | EmployeeOffboardingCaseCountOutputTypeCountTasksArgs
+  equipment?: boolean | EmployeeOffboardingCaseCountOutputTypeCountEquipmentArgs
 }
 
 /**
@@ -1616,6 +2361,13 @@ export type EmployeeOffboardingCaseCountOutputTypeDefaultArgs<ExtArgs extends ru
  */
 export type EmployeeOffboardingCaseCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.EmployeeOffboardingTaskWhereInput
+}
+
+/**
+ * EmployeeOffboardingCaseCountOutputType without action
+ */
+export type EmployeeOffboardingCaseCountOutputTypeCountEquipmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExitAssetItemWhereInput
 }
 
 
@@ -1636,7 +2388,17 @@ export type EmployeeOffboardingCaseSelect<ExtArgs extends runtime.Types.Extensio
   completedAt?: boolean
   cancelledAt?: boolean
   cancelledReason?: boolean
+  templateId?: boolean
+  templateVersion?: boolean
   notes?: boolean
+  noticeDate?: boolean
+  sharedWithEmployee?: boolean
+  accessEndsOn?: boolean
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: boolean
+  accessSetAt?: boolean
+  accessClosedAt?: boolean
+  accessProblem?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1644,6 +2406,7 @@ export type EmployeeOffboardingCaseSelect<ExtArgs extends runtime.Types.Extensio
   openedBy?: boolean | Prisma.EmployeeOffboardingCase$openedByArgs<ExtArgs>
   owner?: boolean | Prisma.EmployeeOffboardingCase$ownerArgs<ExtArgs>
   tasks?: boolean | Prisma.EmployeeOffboardingCase$tasksArgs<ExtArgs>
+  equipment?: boolean | Prisma.EmployeeOffboardingCase$equipmentArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeOffboardingCaseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeOffboardingCase"]>
 
@@ -1664,7 +2427,17 @@ export type EmployeeOffboardingCaseSelectCreateManyAndReturn<ExtArgs extends run
   completedAt?: boolean
   cancelledAt?: boolean
   cancelledReason?: boolean
+  templateId?: boolean
+  templateVersion?: boolean
   notes?: boolean
+  noticeDate?: boolean
+  sharedWithEmployee?: boolean
+  accessEndsOn?: boolean
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: boolean
+  accessSetAt?: boolean
+  accessClosedAt?: boolean
+  accessProblem?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1690,7 +2463,17 @@ export type EmployeeOffboardingCaseSelectUpdateManyAndReturn<ExtArgs extends run
   completedAt?: boolean
   cancelledAt?: boolean
   cancelledReason?: boolean
+  templateId?: boolean
+  templateVersion?: boolean
   notes?: boolean
+  noticeDate?: boolean
+  sharedWithEmployee?: boolean
+  accessEndsOn?: boolean
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: boolean
+  accessSetAt?: boolean
+  accessClosedAt?: boolean
+  accessProblem?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1716,18 +2499,29 @@ export type EmployeeOffboardingCaseSelectScalar = {
   completedAt?: boolean
   cancelledAt?: boolean
   cancelledReason?: boolean
+  templateId?: boolean
+  templateVersion?: boolean
   notes?: boolean
+  noticeDate?: boolean
+  sharedWithEmployee?: boolean
+  accessEndsOn?: boolean
+  accessFollowsLastDay?: boolean
+  accessSetByUserId?: boolean
+  accessSetAt?: boolean
+  accessClosedAt?: boolean
+  accessProblem?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeOffboardingCaseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "caseNumber" | "status" | "reasonCode" | "reason" | "openedByUserId" | "ownerUserId" | "lastWorkingDate" | "separationDate" | "openedAt" | "clearedAt" | "completedAt" | "cancelledAt" | "cancelledReason" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeOffboardingCase"]>
+export type EmployeeOffboardingCaseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "caseNumber" | "status" | "reasonCode" | "reason" | "openedByUserId" | "ownerUserId" | "lastWorkingDate" | "separationDate" | "openedAt" | "clearedAt" | "completedAt" | "cancelledAt" | "cancelledReason" | "templateId" | "templateVersion" | "notes" | "noticeDate" | "sharedWithEmployee" | "accessEndsOn" | "accessFollowsLastDay" | "accessSetByUserId" | "accessSetAt" | "accessClosedAt" | "accessProblem" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeOffboardingCase"]>
 export type EmployeeOffboardingCaseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   openedBy?: boolean | Prisma.EmployeeOffboardingCase$openedByArgs<ExtArgs>
   owner?: boolean | Prisma.EmployeeOffboardingCase$ownerArgs<ExtArgs>
   tasks?: boolean | Prisma.EmployeeOffboardingCase$tasksArgs<ExtArgs>
+  equipment?: boolean | Prisma.EmployeeOffboardingCase$equipmentArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeOffboardingCaseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmployeeOffboardingCaseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1751,6 +2545,7 @@ export type $EmployeeOffboardingCasePayload<ExtArgs extends runtime.Types.Extens
     openedBy: Prisma.$UserPayload<ExtArgs> | null
     owner: Prisma.$UserPayload<ExtArgs> | null
     tasks: Prisma.$EmployeeOffboardingTaskPayload<ExtArgs>[]
+    equipment: Prisma.$ExitAssetItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1769,7 +2564,33 @@ export type $EmployeeOffboardingCasePayload<ExtArgs extends runtime.Types.Extens
     completedAt: Date | null
     cancelledAt: Date | null
     cancelledReason: string | null
+    /**
+     * The template it was opened from. Its tasks were copied, so later edits
+     * to the template never change this case.
+     */
+    templateId: string | null
+    templateVersion: number | null
     notes: string | null
+    noticeDate: Date | null
+    /**
+     * The leaver sees their last day, login closing day and equipment on Me.
+     */
+    sharedWithEmployee: boolean
+    /**
+     * Their login closes by itself after this day. Null = closed by hand.
+     */
+    accessEndsOn: Date | null
+    /**
+     * accessEndsOn moves with lastWorkingDate.
+     */
+    accessFollowsLastDay: boolean
+    accessSetByUserId: string | null
+    accessSetAt: Date | null
+    accessClosedAt: Date | null
+    /**
+     * Why it could not be closed on the day. HR was told.
+     */
+    accessProblem: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["employeeOffboardingCase"]>
@@ -2171,6 +2992,7 @@ export interface Prisma__EmployeeOffboardingCaseClient<T, Null = never, ExtArgs 
   openedBy<T extends Prisma.EmployeeOffboardingCase$openedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeOffboardingCase$openedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   owner<T extends Prisma.EmployeeOffboardingCase$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeOffboardingCase$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   tasks<T extends Prisma.EmployeeOffboardingCase$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeOffboardingCase$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeOffboardingTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  equipment<T extends Prisma.EmployeeOffboardingCase$equipmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeOffboardingCase$equipmentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExitAssetItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2216,7 +3038,17 @@ export interface EmployeeOffboardingCaseFieldRefs {
   readonly completedAt: Prisma.FieldRef<"EmployeeOffboardingCase", 'DateTime'>
   readonly cancelledAt: Prisma.FieldRef<"EmployeeOffboardingCase", 'DateTime'>
   readonly cancelledReason: Prisma.FieldRef<"EmployeeOffboardingCase", 'String'>
+  readonly templateId: Prisma.FieldRef<"EmployeeOffboardingCase", 'String'>
+  readonly templateVersion: Prisma.FieldRef<"EmployeeOffboardingCase", 'Int'>
   readonly notes: Prisma.FieldRef<"EmployeeOffboardingCase", 'String'>
+  readonly noticeDate: Prisma.FieldRef<"EmployeeOffboardingCase", 'DateTime'>
+  readonly sharedWithEmployee: Prisma.FieldRef<"EmployeeOffboardingCase", 'Boolean'>
+  readonly accessEndsOn: Prisma.FieldRef<"EmployeeOffboardingCase", 'DateTime'>
+  readonly accessFollowsLastDay: Prisma.FieldRef<"EmployeeOffboardingCase", 'Boolean'>
+  readonly accessSetByUserId: Prisma.FieldRef<"EmployeeOffboardingCase", 'String'>
+  readonly accessSetAt: Prisma.FieldRef<"EmployeeOffboardingCase", 'DateTime'>
+  readonly accessClosedAt: Prisma.FieldRef<"EmployeeOffboardingCase", 'DateTime'>
+  readonly accessProblem: Prisma.FieldRef<"EmployeeOffboardingCase", 'String'>
   readonly createdAt: Prisma.FieldRef<"EmployeeOffboardingCase", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeOffboardingCase", 'DateTime'>
 }
@@ -2679,6 +3511,30 @@ export type EmployeeOffboardingCase$tasksArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.EmployeeOffboardingTaskScalarFieldEnum | Prisma.EmployeeOffboardingTaskScalarFieldEnum[]
+}
+
+/**
+ * EmployeeOffboardingCase.equipment
+ */
+export type EmployeeOffboardingCase$equipmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExitAssetItem
+   */
+  select?: Prisma.ExitAssetItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExitAssetItem
+   */
+  omit?: Prisma.ExitAssetItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExitAssetItemInclude<ExtArgs> | null
+  where?: Prisma.ExitAssetItemWhereInput
+  orderBy?: Prisma.ExitAssetItemOrderByWithRelationInput | Prisma.ExitAssetItemOrderByWithRelationInput[]
+  cursor?: Prisma.ExitAssetItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExitAssetItemScalarFieldEnum | Prisma.ExitAssetItemScalarFieldEnum[]
 }
 
 /**

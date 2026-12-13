@@ -30,11 +30,13 @@ export type AggregatePolicyVersion = {
 export type PolicyVersionAvgAggregateOutputType = {
   version: number | null
   fileSize: number | null
+  passMark: number | null
 }
 
 export type PolicyVersionSumAggregateOutputType = {
   version: number | null
   fileSize: number | null
+  passMark: number | null
 }
 
 export type PolicyVersionMinAggregateOutputType = {
@@ -50,6 +52,10 @@ export type PolicyVersionMinAggregateOutputType = {
   sha256: string | null
   publishedAt: Date | null
   publishedByUserId: string | null
+  mode: string | null
+  effectiveOn: Date | null
+  passMark: number | null
+  verifyBy: string | null
 }
 
 export type PolicyVersionMaxAggregateOutputType = {
@@ -65,6 +71,10 @@ export type PolicyVersionMaxAggregateOutputType = {
   sha256: string | null
   publishedAt: Date | null
   publishedByUserId: string | null
+  mode: string | null
+  effectiveOn: Date | null
+  passMark: number | null
+  verifyBy: string | null
 }
 
 export type PolicyVersionCountAggregateOutputType = {
@@ -80,6 +90,11 @@ export type PolicyVersionCountAggregateOutputType = {
   sha256: number
   publishedAt: number
   publishedByUserId: number
+  mode: number
+  effectiveOn: number
+  quiz: number
+  passMark: number
+  verifyBy: number
   _all: number
 }
 
@@ -87,11 +102,13 @@ export type PolicyVersionCountAggregateOutputType = {
 export type PolicyVersionAvgAggregateInputType = {
   version?: true
   fileSize?: true
+  passMark?: true
 }
 
 export type PolicyVersionSumAggregateInputType = {
   version?: true
   fileSize?: true
+  passMark?: true
 }
 
 export type PolicyVersionMinAggregateInputType = {
@@ -107,6 +124,10 @@ export type PolicyVersionMinAggregateInputType = {
   sha256?: true
   publishedAt?: true
   publishedByUserId?: true
+  mode?: true
+  effectiveOn?: true
+  passMark?: true
+  verifyBy?: true
 }
 
 export type PolicyVersionMaxAggregateInputType = {
@@ -122,6 +143,10 @@ export type PolicyVersionMaxAggregateInputType = {
   sha256?: true
   publishedAt?: true
   publishedByUserId?: true
+  mode?: true
+  effectiveOn?: true
+  passMark?: true
+  verifyBy?: true
 }
 
 export type PolicyVersionCountAggregateInputType = {
@@ -137,6 +162,11 @@ export type PolicyVersionCountAggregateInputType = {
   sha256?: true
   publishedAt?: true
   publishedByUserId?: true
+  mode?: true
+  effectiveOn?: true
+  quiz?: true
+  passMark?: true
+  verifyBy?: true
   _all?: true
 }
 
@@ -239,6 +269,11 @@ export type PolicyVersionGroupByOutputType = {
   sha256: string
   publishedAt: Date
   publishedByUserId: string | null
+  mode: string
+  effectiveOn: Date | null
+  quiz: runtime.JsonValue | null
+  passMark: number | null
+  verifyBy: string | null
   _count: PolicyVersionCountAggregateOutputType | null
   _avg: PolicyVersionAvgAggregateOutputType | null
   _sum: PolicyVersionSumAggregateOutputType | null
@@ -277,8 +312,14 @@ export type PolicyVersionWhereInput = {
   sha256?: Prisma.StringFilter<"PolicyVersion"> | string
   publishedAt?: Prisma.DateTimeFilter<"PolicyVersion"> | Date | string
   publishedByUserId?: Prisma.StringNullableFilter<"PolicyVersion"> | string | null
+  mode?: Prisma.StringFilter<"PolicyVersion"> | string
+  effectiveOn?: Prisma.DateTimeNullableFilter<"PolicyVersion"> | Date | string | null
+  quiz?: Prisma.JsonNullableFilter<"PolicyVersion">
+  passMark?: Prisma.IntNullableFilter<"PolicyVersion"> | number | null
+  verifyBy?: Prisma.StringNullableFilter<"PolicyVersion"> | string | null
   policy?: Prisma.XOR<Prisma.PolicyScalarRelationFilter, Prisma.PolicyWhereInput>
   signatures?: Prisma.PolicySignatureListRelationFilter
+  attempts?: Prisma.PolicyQuizAttemptListRelationFilter
 }
 
 export type PolicyVersionOrderByWithRelationInput = {
@@ -294,8 +335,14 @@ export type PolicyVersionOrderByWithRelationInput = {
   sha256?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   publishedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  effectiveOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  quiz?: Prisma.SortOrderInput | Prisma.SortOrder
+  passMark?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifyBy?: Prisma.SortOrderInput | Prisma.SortOrder
   policy?: Prisma.PolicyOrderByWithRelationInput
   signatures?: Prisma.PolicySignatureOrderByRelationAggregateInput
+  attempts?: Prisma.PolicyQuizAttemptOrderByRelationAggregateInput
 }
 
 export type PolicyVersionWhereUniqueInput = Prisma.AtLeast<{
@@ -315,8 +362,14 @@ export type PolicyVersionWhereUniqueInput = Prisma.AtLeast<{
   sha256?: Prisma.StringFilter<"PolicyVersion"> | string
   publishedAt?: Prisma.DateTimeFilter<"PolicyVersion"> | Date | string
   publishedByUserId?: Prisma.StringNullableFilter<"PolicyVersion"> | string | null
+  mode?: Prisma.StringFilter<"PolicyVersion"> | string
+  effectiveOn?: Prisma.DateTimeNullableFilter<"PolicyVersion"> | Date | string | null
+  quiz?: Prisma.JsonNullableFilter<"PolicyVersion">
+  passMark?: Prisma.IntNullableFilter<"PolicyVersion"> | number | null
+  verifyBy?: Prisma.StringNullableFilter<"PolicyVersion"> | string | null
   policy?: Prisma.XOR<Prisma.PolicyScalarRelationFilter, Prisma.PolicyWhereInput>
   signatures?: Prisma.PolicySignatureListRelationFilter
+  attempts?: Prisma.PolicyQuizAttemptListRelationFilter
 }, "id" | "policyId_version">
 
 export type PolicyVersionOrderByWithAggregationInput = {
@@ -332,6 +385,11 @@ export type PolicyVersionOrderByWithAggregationInput = {
   sha256?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   publishedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  effectiveOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  quiz?: Prisma.SortOrderInput | Prisma.SortOrder
+  passMark?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifyBy?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PolicyVersionCountOrderByAggregateInput
   _avg?: Prisma.PolicyVersionAvgOrderByAggregateInput
   _max?: Prisma.PolicyVersionMaxOrderByAggregateInput
@@ -355,6 +413,11 @@ export type PolicyVersionScalarWhereWithAggregatesInput = {
   sha256?: Prisma.StringWithAggregatesFilter<"PolicyVersion"> | string
   publishedAt?: Prisma.DateTimeWithAggregatesFilter<"PolicyVersion"> | Date | string
   publishedByUserId?: Prisma.StringNullableWithAggregatesFilter<"PolicyVersion"> | string | null
+  mode?: Prisma.StringWithAggregatesFilter<"PolicyVersion"> | string
+  effectiveOn?: Prisma.DateTimeNullableWithAggregatesFilter<"PolicyVersion"> | Date | string | null
+  quiz?: Prisma.JsonNullableWithAggregatesFilter<"PolicyVersion">
+  passMark?: Prisma.IntNullableWithAggregatesFilter<"PolicyVersion"> | number | null
+  verifyBy?: Prisma.StringNullableWithAggregatesFilter<"PolicyVersion"> | string | null
 }
 
 export type PolicyVersionCreateInput = {
@@ -369,8 +432,14 @@ export type PolicyVersionCreateInput = {
   sha256: string
   publishedAt?: Date | string
   publishedByUserId?: string | null
+  mode?: string
+  effectiveOn?: Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: number | null
+  verifyBy?: string | null
   policy: Prisma.PolicyCreateNestedOneWithoutVersionsInput
   signatures?: Prisma.PolicySignatureCreateNestedManyWithoutPolicyVersionInput
+  attempts?: Prisma.PolicyQuizAttemptCreateNestedManyWithoutPolicyVersionInput
 }
 
 export type PolicyVersionUncheckedCreateInput = {
@@ -386,7 +455,13 @@ export type PolicyVersionUncheckedCreateInput = {
   sha256: string
   publishedAt?: Date | string
   publishedByUserId?: string | null
+  mode?: string
+  effectiveOn?: Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: number | null
+  verifyBy?: string | null
   signatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutPolicyVersionInput
+  attempts?: Prisma.PolicyQuizAttemptUncheckedCreateNestedManyWithoutPolicyVersionInput
 }
 
 export type PolicyVersionUpdateInput = {
@@ -401,8 +476,14 @@ export type PolicyVersionUpdateInput = {
   sha256?: Prisma.StringFieldUpdateOperationsInput | string
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   policy?: Prisma.PolicyUpdateOneRequiredWithoutVersionsNestedInput
   signatures?: Prisma.PolicySignatureUpdateManyWithoutPolicyVersionNestedInput
+  attempts?: Prisma.PolicyQuizAttemptUpdateManyWithoutPolicyVersionNestedInput
 }
 
 export type PolicyVersionUncheckedUpdateInput = {
@@ -418,7 +499,13 @@ export type PolicyVersionUncheckedUpdateInput = {
   sha256?: Prisma.StringFieldUpdateOperationsInput | string
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutPolicyVersionNestedInput
+  attempts?: Prisma.PolicyQuizAttemptUncheckedUpdateManyWithoutPolicyVersionNestedInput
 }
 
 export type PolicyVersionCreateManyInput = {
@@ -434,6 +521,11 @@ export type PolicyVersionCreateManyInput = {
   sha256: string
   publishedAt?: Date | string
   publishedByUserId?: string | null
+  mode?: string
+  effectiveOn?: Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: number | null
+  verifyBy?: string | null
 }
 
 export type PolicyVersionUpdateManyMutationInput = {
@@ -448,6 +540,11 @@ export type PolicyVersionUpdateManyMutationInput = {
   sha256?: Prisma.StringFieldUpdateOperationsInput | string
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PolicyVersionUncheckedUpdateManyInput = {
@@ -463,6 +560,11 @@ export type PolicyVersionUncheckedUpdateManyInput = {
   sha256?: Prisma.StringFieldUpdateOperationsInput | string
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PolicyVersionListRelationFilter = {
@@ -493,11 +595,17 @@ export type PolicyVersionCountOrderByAggregateInput = {
   sha256?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   publishedByUserId?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  effectiveOn?: Prisma.SortOrder
+  quiz?: Prisma.SortOrder
+  passMark?: Prisma.SortOrder
+  verifyBy?: Prisma.SortOrder
 }
 
 export type PolicyVersionAvgOrderByAggregateInput = {
   version?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  passMark?: Prisma.SortOrder
 }
 
 export type PolicyVersionMaxOrderByAggregateInput = {
@@ -513,6 +621,10 @@ export type PolicyVersionMaxOrderByAggregateInput = {
   sha256?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   publishedByUserId?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  effectiveOn?: Prisma.SortOrder
+  passMark?: Prisma.SortOrder
+  verifyBy?: Prisma.SortOrder
 }
 
 export type PolicyVersionMinOrderByAggregateInput = {
@@ -528,11 +640,16 @@ export type PolicyVersionMinOrderByAggregateInput = {
   sha256?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   publishedByUserId?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  effectiveOn?: Prisma.SortOrder
+  passMark?: Prisma.SortOrder
+  verifyBy?: Prisma.SortOrder
 }
 
 export type PolicyVersionSumOrderByAggregateInput = {
   version?: Prisma.SortOrder
   fileSize?: Prisma.SortOrder
+  passMark?: Prisma.SortOrder
 }
 
 export type PolicyVersionScalarRelationFilter = {
@@ -596,6 +713,20 @@ export type PolicyVersionUpdateOneRequiredWithoutSignaturesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PolicyVersionUpdateToOneWithWhereWithoutSignaturesInput, Prisma.PolicyVersionUpdateWithoutSignaturesInput>, Prisma.PolicyVersionUncheckedUpdateWithoutSignaturesInput>
 }
 
+export type PolicyVersionCreateNestedOneWithoutAttemptsInput = {
+  create?: Prisma.XOR<Prisma.PolicyVersionCreateWithoutAttemptsInput, Prisma.PolicyVersionUncheckedCreateWithoutAttemptsInput>
+  connectOrCreate?: Prisma.PolicyVersionCreateOrConnectWithoutAttemptsInput
+  connect?: Prisma.PolicyVersionWhereUniqueInput
+}
+
+export type PolicyVersionUpdateOneRequiredWithoutAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.PolicyVersionCreateWithoutAttemptsInput, Prisma.PolicyVersionUncheckedCreateWithoutAttemptsInput>
+  connectOrCreate?: Prisma.PolicyVersionCreateOrConnectWithoutAttemptsInput
+  upsert?: Prisma.PolicyVersionUpsertWithoutAttemptsInput
+  connect?: Prisma.PolicyVersionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PolicyVersionUpdateToOneWithWhereWithoutAttemptsInput, Prisma.PolicyVersionUpdateWithoutAttemptsInput>, Prisma.PolicyVersionUncheckedUpdateWithoutAttemptsInput>
+}
+
 export type PolicyVersionCreateWithoutPolicyInput = {
   id?: string
   version: number
@@ -608,7 +739,13 @@ export type PolicyVersionCreateWithoutPolicyInput = {
   sha256: string
   publishedAt?: Date | string
   publishedByUserId?: string | null
+  mode?: string
+  effectiveOn?: Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: number | null
+  verifyBy?: string | null
   signatures?: Prisma.PolicySignatureCreateNestedManyWithoutPolicyVersionInput
+  attempts?: Prisma.PolicyQuizAttemptCreateNestedManyWithoutPolicyVersionInput
 }
 
 export type PolicyVersionUncheckedCreateWithoutPolicyInput = {
@@ -623,7 +760,13 @@ export type PolicyVersionUncheckedCreateWithoutPolicyInput = {
   sha256: string
   publishedAt?: Date | string
   publishedByUserId?: string | null
+  mode?: string
+  effectiveOn?: Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: number | null
+  verifyBy?: string | null
   signatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutPolicyVersionInput
+  attempts?: Prisma.PolicyQuizAttemptUncheckedCreateNestedManyWithoutPolicyVersionInput
 }
 
 export type PolicyVersionCreateOrConnectWithoutPolicyInput = {
@@ -668,6 +811,11 @@ export type PolicyVersionScalarWhereInput = {
   sha256?: Prisma.StringFilter<"PolicyVersion"> | string
   publishedAt?: Prisma.DateTimeFilter<"PolicyVersion"> | Date | string
   publishedByUserId?: Prisma.StringNullableFilter<"PolicyVersion"> | string | null
+  mode?: Prisma.StringFilter<"PolicyVersion"> | string
+  effectiveOn?: Prisma.DateTimeNullableFilter<"PolicyVersion"> | Date | string | null
+  quiz?: Prisma.JsonNullableFilter<"PolicyVersion">
+  passMark?: Prisma.IntNullableFilter<"PolicyVersion"> | number | null
+  verifyBy?: Prisma.StringNullableFilter<"PolicyVersion"> | string | null
 }
 
 export type PolicyVersionCreateWithoutSignaturesInput = {
@@ -682,7 +830,13 @@ export type PolicyVersionCreateWithoutSignaturesInput = {
   sha256: string
   publishedAt?: Date | string
   publishedByUserId?: string | null
+  mode?: string
+  effectiveOn?: Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: number | null
+  verifyBy?: string | null
   policy: Prisma.PolicyCreateNestedOneWithoutVersionsInput
+  attempts?: Prisma.PolicyQuizAttemptCreateNestedManyWithoutPolicyVersionInput
 }
 
 export type PolicyVersionUncheckedCreateWithoutSignaturesInput = {
@@ -698,6 +852,12 @@ export type PolicyVersionUncheckedCreateWithoutSignaturesInput = {
   sha256: string
   publishedAt?: Date | string
   publishedByUserId?: string | null
+  mode?: string
+  effectiveOn?: Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: number | null
+  verifyBy?: string | null
+  attempts?: Prisma.PolicyQuizAttemptUncheckedCreateNestedManyWithoutPolicyVersionInput
 }
 
 export type PolicyVersionCreateOrConnectWithoutSignaturesInput = {
@@ -728,7 +888,13 @@ export type PolicyVersionUpdateWithoutSignaturesInput = {
   sha256?: Prisma.StringFieldUpdateOperationsInput | string
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   policy?: Prisma.PolicyUpdateOneRequiredWithoutVersionsNestedInput
+  attempts?: Prisma.PolicyQuizAttemptUpdateManyWithoutPolicyVersionNestedInput
 }
 
 export type PolicyVersionUncheckedUpdateWithoutSignaturesInput = {
@@ -744,6 +910,112 @@ export type PolicyVersionUncheckedUpdateWithoutSignaturesInput = {
   sha256?: Prisma.StringFieldUpdateOperationsInput | string
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.PolicyQuizAttemptUncheckedUpdateManyWithoutPolicyVersionNestedInput
+}
+
+export type PolicyVersionCreateWithoutAttemptsInput = {
+  id?: string
+  version: number
+  changeNote?: string | null
+  asksAgain?: boolean
+  fileStorageKey: string
+  fileName: string
+  mimeType: string
+  fileSize: number
+  sha256: string
+  publishedAt?: Date | string
+  publishedByUserId?: string | null
+  mode?: string
+  effectiveOn?: Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: number | null
+  verifyBy?: string | null
+  policy: Prisma.PolicyCreateNestedOneWithoutVersionsInput
+  signatures?: Prisma.PolicySignatureCreateNestedManyWithoutPolicyVersionInput
+}
+
+export type PolicyVersionUncheckedCreateWithoutAttemptsInput = {
+  id?: string
+  policyId: string
+  version: number
+  changeNote?: string | null
+  asksAgain?: boolean
+  fileStorageKey: string
+  fileName: string
+  mimeType: string
+  fileSize: number
+  sha256: string
+  publishedAt?: Date | string
+  publishedByUserId?: string | null
+  mode?: string
+  effectiveOn?: Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: number | null
+  verifyBy?: string | null
+  signatures?: Prisma.PolicySignatureUncheckedCreateNestedManyWithoutPolicyVersionInput
+}
+
+export type PolicyVersionCreateOrConnectWithoutAttemptsInput = {
+  where: Prisma.PolicyVersionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PolicyVersionCreateWithoutAttemptsInput, Prisma.PolicyVersionUncheckedCreateWithoutAttemptsInput>
+}
+
+export type PolicyVersionUpsertWithoutAttemptsInput = {
+  update: Prisma.XOR<Prisma.PolicyVersionUpdateWithoutAttemptsInput, Prisma.PolicyVersionUncheckedUpdateWithoutAttemptsInput>
+  create: Prisma.XOR<Prisma.PolicyVersionCreateWithoutAttemptsInput, Prisma.PolicyVersionUncheckedCreateWithoutAttemptsInput>
+  where?: Prisma.PolicyVersionWhereInput
+}
+
+export type PolicyVersionUpdateToOneWithWhereWithoutAttemptsInput = {
+  where?: Prisma.PolicyVersionWhereInput
+  data: Prisma.XOR<Prisma.PolicyVersionUpdateWithoutAttemptsInput, Prisma.PolicyVersionUncheckedUpdateWithoutAttemptsInput>
+}
+
+export type PolicyVersionUpdateWithoutAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  asksAgain?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileStorageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  sha256?: Prisma.StringFieldUpdateOperationsInput | string
+  publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  policy?: Prisma.PolicyUpdateOneRequiredWithoutVersionsNestedInput
+  signatures?: Prisma.PolicySignatureUpdateManyWithoutPolicyVersionNestedInput
+}
+
+export type PolicyVersionUncheckedUpdateWithoutAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  policyId?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  changeNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  asksAgain?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileStorageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  fileSize?: Prisma.IntFieldUpdateOperationsInput | number
+  sha256?: Prisma.StringFieldUpdateOperationsInput | string
+  publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  signatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutPolicyVersionNestedInput
 }
 
 export type PolicyVersionCreateManyPolicyInput = {
@@ -758,6 +1030,11 @@ export type PolicyVersionCreateManyPolicyInput = {
   sha256: string
   publishedAt?: Date | string
   publishedByUserId?: string | null
+  mode?: string
+  effectiveOn?: Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: number | null
+  verifyBy?: string | null
 }
 
 export type PolicyVersionUpdateWithoutPolicyInput = {
@@ -772,7 +1049,13 @@ export type PolicyVersionUpdateWithoutPolicyInput = {
   sha256?: Prisma.StringFieldUpdateOperationsInput | string
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatures?: Prisma.PolicySignatureUpdateManyWithoutPolicyVersionNestedInput
+  attempts?: Prisma.PolicyQuizAttemptUpdateManyWithoutPolicyVersionNestedInput
 }
 
 export type PolicyVersionUncheckedUpdateWithoutPolicyInput = {
@@ -787,7 +1070,13 @@ export type PolicyVersionUncheckedUpdateWithoutPolicyInput = {
   sha256?: Prisma.StringFieldUpdateOperationsInput | string
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   signatures?: Prisma.PolicySignatureUncheckedUpdateManyWithoutPolicyVersionNestedInput
+  attempts?: Prisma.PolicyQuizAttemptUncheckedUpdateManyWithoutPolicyVersionNestedInput
 }
 
 export type PolicyVersionUncheckedUpdateManyWithoutPolicyInput = {
@@ -802,6 +1091,11 @@ export type PolicyVersionUncheckedUpdateManyWithoutPolicyInput = {
   sha256?: Prisma.StringFieldUpdateOperationsInput | string
   publishedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   publishedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  effectiveOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  quiz?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  passMark?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -811,10 +1105,12 @@ export type PolicyVersionUncheckedUpdateManyWithoutPolicyInput = {
 
 export type PolicyVersionCountOutputType = {
   signatures: number
+  attempts: number
 }
 
 export type PolicyVersionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   signatures?: boolean | PolicyVersionCountOutputTypeCountSignaturesArgs
+  attempts?: boolean | PolicyVersionCountOutputTypeCountAttemptsArgs
 }
 
 /**
@@ -834,6 +1130,13 @@ export type PolicyVersionCountOutputTypeCountSignaturesArgs<ExtArgs extends runt
   where?: Prisma.PolicySignatureWhereInput
 }
 
+/**
+ * PolicyVersionCountOutputType without action
+ */
+export type PolicyVersionCountOutputTypeCountAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PolicyQuizAttemptWhereInput
+}
+
 
 export type PolicyVersionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -848,8 +1151,14 @@ export type PolicyVersionSelect<ExtArgs extends runtime.Types.Extensions.Interna
   sha256?: boolean
   publishedAt?: boolean
   publishedByUserId?: boolean
+  mode?: boolean
+  effectiveOn?: boolean
+  quiz?: boolean
+  passMark?: boolean
+  verifyBy?: boolean
   policy?: boolean | Prisma.PolicyDefaultArgs<ExtArgs>
   signatures?: boolean | Prisma.PolicyVersion$signaturesArgs<ExtArgs>
+  attempts?: boolean | Prisma.PolicyVersion$attemptsArgs<ExtArgs>
   _count?: boolean | Prisma.PolicyVersionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["policyVersion"]>
 
@@ -866,6 +1175,11 @@ export type PolicyVersionSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   sha256?: boolean
   publishedAt?: boolean
   publishedByUserId?: boolean
+  mode?: boolean
+  effectiveOn?: boolean
+  quiz?: boolean
+  passMark?: boolean
+  verifyBy?: boolean
   policy?: boolean | Prisma.PolicyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["policyVersion"]>
 
@@ -882,6 +1196,11 @@ export type PolicyVersionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   sha256?: boolean
   publishedAt?: boolean
   publishedByUserId?: boolean
+  mode?: boolean
+  effectiveOn?: boolean
+  quiz?: boolean
+  passMark?: boolean
+  verifyBy?: boolean
   policy?: boolean | Prisma.PolicyDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["policyVersion"]>
 
@@ -898,12 +1217,18 @@ export type PolicyVersionSelectScalar = {
   sha256?: boolean
   publishedAt?: boolean
   publishedByUserId?: boolean
+  mode?: boolean
+  effectiveOn?: boolean
+  quiz?: boolean
+  passMark?: boolean
+  verifyBy?: boolean
 }
 
-export type PolicyVersionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "policyId" | "version" | "changeNote" | "asksAgain" | "fileStorageKey" | "fileName" | "mimeType" | "fileSize" | "sha256" | "publishedAt" | "publishedByUserId", ExtArgs["result"]["policyVersion"]>
+export type PolicyVersionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "policyId" | "version" | "changeNote" | "asksAgain" | "fileStorageKey" | "fileName" | "mimeType" | "fileSize" | "sha256" | "publishedAt" | "publishedByUserId" | "mode" | "effectiveOn" | "quiz" | "passMark" | "verifyBy", ExtArgs["result"]["policyVersion"]>
 export type PolicyVersionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   policy?: boolean | Prisma.PolicyDefaultArgs<ExtArgs>
   signatures?: boolean | Prisma.PolicyVersion$signaturesArgs<ExtArgs>
+  attempts?: boolean | Prisma.PolicyVersion$attemptsArgs<ExtArgs>
   _count?: boolean | Prisma.PolicyVersionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PolicyVersionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -918,6 +1243,7 @@ export type $PolicyVersionPayload<ExtArgs extends runtime.Types.Extensions.Inter
   objects: {
     policy: Prisma.$PolicyPayload<ExtArgs>
     signatures: Prisma.$PolicySignaturePayload<ExtArgs>[]
+    attempts: Prisma.$PolicyQuizAttemptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -935,6 +1261,20 @@ export type $PolicyVersionPayload<ExtArgs extends runtime.Types.Extensions.Inter
     sha256: string
     publishedAt: Date
     publishedByUserId: string | null
+    mode: string
+    effectiveOn: Date | null
+    /**
+     * QUIZ: [{ text, options: string[], answer: number }]. Answers never go to the reader's browser.
+     */
+    quiz: runtime.JsonValue | null
+    /**
+     * QUIZ: how many must be right.
+     */
+    passMark: number | null
+    /**
+     * VERIFY: who checks afterwards, MANAGER or HR.
+     */
+    verifyBy: string | null
   }, ExtArgs["result"]["policyVersion"]>
   composites: {}
 }
@@ -1331,6 +1671,7 @@ export interface Prisma__PolicyVersionClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   policy<T extends Prisma.PolicyDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PolicyDefaultArgs<ExtArgs>>): Prisma.Prisma__PolicyClient<runtime.Types.Result.GetResult<Prisma.$PolicyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   signatures<T extends Prisma.PolicyVersion$signaturesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PolicyVersion$signaturesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PolicySignaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  attempts<T extends Prisma.PolicyVersion$attemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PolicyVersion$attemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PolicyQuizAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1372,6 +1713,11 @@ export interface PolicyVersionFieldRefs {
   readonly sha256: Prisma.FieldRef<"PolicyVersion", 'String'>
   readonly publishedAt: Prisma.FieldRef<"PolicyVersion", 'DateTime'>
   readonly publishedByUserId: Prisma.FieldRef<"PolicyVersion", 'String'>
+  readonly mode: Prisma.FieldRef<"PolicyVersion", 'String'>
+  readonly effectiveOn: Prisma.FieldRef<"PolicyVersion", 'DateTime'>
+  readonly quiz: Prisma.FieldRef<"PolicyVersion", 'Json'>
+  readonly passMark: Prisma.FieldRef<"PolicyVersion", 'Int'>
+  readonly verifyBy: Prisma.FieldRef<"PolicyVersion", 'String'>
 }
     
 
@@ -1794,6 +2140,30 @@ export type PolicyVersion$signaturesArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.PolicySignatureScalarFieldEnum | Prisma.PolicySignatureScalarFieldEnum[]
+}
+
+/**
+ * PolicyVersion.attempts
+ */
+export type PolicyVersion$attemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PolicyQuizAttempt
+   */
+  select?: Prisma.PolicyQuizAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PolicyQuizAttempt
+   */
+  omit?: Prisma.PolicyQuizAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PolicyQuizAttemptInclude<ExtArgs> | null
+  where?: Prisma.PolicyQuizAttemptWhereInput
+  orderBy?: Prisma.PolicyQuizAttemptOrderByWithRelationInput | Prisma.PolicyQuizAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.PolicyQuizAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PolicyQuizAttemptScalarFieldEnum | Prisma.PolicyQuizAttemptScalarFieldEnum[]
 }
 
 /**

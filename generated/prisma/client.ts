@@ -344,11 +344,36 @@ export type PerformanceAppraisalCriterion = Prisma.PerformanceAppraisalCriterion
  */
 export type EmploymentContract = Prisma.EmploymentContractModel
 /**
- * Model EmploymentProbationDecision
+ * Model ContractSalaryStep
+ * The salary on one contract from a day. Most contracts have none: their
+ * salary is the same from the first day. Rows appear when payroll enters a
+ * salary later or changes it from a day.
+ */
+export type ContractSalaryStep = Prisma.ContractSalaryStepModel
+/**
+ * Model EmployeeJobChange
  * Per-anniversary-year leave entitlements for one employment contract.
  * What was decided when a probation period was ending: confirm, extend or do
  * not continue, with the authority for it. Rows are never deleted: a mistake
  * is withdrawn (voidedAt) and a new decision recorded.
+ * A change of position that is proposed, approved by someone else, and takes
+ * effect on its own day. Nothing about the person moves before that day.
+ */
+export type EmployeeJobChange = Prisma.EmployeeJobChangeModel
+/**
+ * Model ProbationPlan
+ * How one probation is followed. The contract keeps the last day and the
+ * decision. Only ever made by HR; no plan means nothing is asked.
+ */
+export type ProbationPlan = Prisma.ProbationPlanModel
+/**
+ * Model ProbationReview
+ * 
+ */
+export type ProbationReview = Prisma.ProbationReviewModel
+/**
+ * Model EmploymentProbationDecision
+ * 
  */
 export type EmploymentProbationDecision = Prisma.EmploymentProbationDecisionModel
 /**
@@ -405,10 +430,32 @@ export type EmployeeFilePackItem = Prisma.EmployeeFilePackItemModel
  */
 export type EmployeeLifecycleTemplate = Prisma.EmployeeLifecycleTemplateModel
 /**
+ * Model EmployeeLifecycleTemplateVersion
+ * What a template said at each version. Written once, never changed.
+ */
+export type EmployeeLifecycleTemplateVersion = Prisma.EmployeeLifecycleTemplateVersionModel
+/**
+ * Model LifecycleDocument
+ * A document issued from a person's record. `content` is what it said on the
+ * day, so printing it again never shows something newer.
+ */
+export type LifecycleDocument = Prisma.LifecycleDocumentModel
+/**
  * Model EmployeeLifecycleTemplateTask
  * 
  */
 export type EmployeeLifecycleTemplateTask = Prisma.EmployeeLifecycleTemplateTaskModel
+/**
+ * Model EmployeeRegistration
+ * How someone was added, and what HR says about their onboarding. People added
+ * before this existed have no row: they read as "Not assessed".
+ */
+export type EmployeeRegistration = Prisma.EmployeeRegistrationModel
+/**
+ * Model EmployeePreviousPeriod
+ * An earlier time someone worked here, written when they come back.
+ */
+export type EmployeePreviousPeriod = Prisma.EmployeePreviousPeriodModel
 /**
  * Model EmployeeOnboardingCase
  * 
@@ -424,6 +471,13 @@ export type EmployeeOnboardingTask = Prisma.EmployeeOnboardingTaskModel
  * 
  */
 export type EmployeeOffboardingCase = Prisma.EmployeeOffboardingCaseModel
+/**
+ * Model ExitAssetItem
+ * One piece of equipment on a leaver's list. The Asset Register decides
+ * whether it is back; this keeps what they held when the exit started, what
+ * was added since, how each was settled, and any exception allowed.
+ */
+export type ExitAssetItem = Prisma.ExitAssetItemModel
 /**
  * Model EmployeeOffboardingTask
  * 
@@ -610,6 +664,18 @@ export type Payslip = Prisma.PayslipModel
  * Manual draft-run additions/deductions such as correction deltas, overtime, bonuses, and commissions.
  */
 export type PayrollLineItem = Prisma.PayrollLineItemModel
+/**
+ * Model EmployeePayrollStanding
+ * Someone this payroll does not pay, e.g. seconded and paid elsewhere. No row
+ * means they are paid here, as for everybody before this existed.
+ */
+export type EmployeePayrollStanding = Prisma.EmployeePayrollStandingModel
+/**
+ * Model BackPayDecision
+ * What payroll decided about a past month somebody has no payslip for, when
+ * no pay run is needed. Taken back, it stays with who and when.
+ */
+export type BackPayDecision = Prisma.BackPayDecisionModel
 /**
  * Model Td4EmployeeYear
  * TD4: per employee and income year, whether this employer paid them before
@@ -912,7 +978,8 @@ export type AssetCountSnapshot = Prisma.AssetCountSnapshotModel
 export type SystemHealthCheck = Prisma.SystemHealthCheckModel
 /**
  * Model Policy
- * A policy staff must read and sign (handbook, code of conduct, IT use…).
+ * A policy for staff (handbook, code of conduct, IT use…). What each person
+ * is asked to do is its mode, see policy-modes.ts.
  * Who must sign is worked out from the audience each time, so new starters
  * are asked too.
  */
@@ -925,9 +992,29 @@ export type Policy = Prisma.PolicyModel
 export type PolicyVersion = Prisma.PolicyVersionModel
 /**
  * Model PolicySignature
- * An employee's electronic signature of one policy version.
+ * One person's signature or acknowledgement of one policy version.
  */
 export type PolicySignature = Prisma.PolicySignatureModel
+/**
+ * Model PolicyQuizAttempt
+ * A try at a policy's questions that did not pass.
+ */
+export type PolicyQuizAttempt = Prisma.PolicyQuizAttemptModel
+/**
+ * Model PolicyQuestion
+ * Someone asking what a policy means. While open they can't acknowledge it.
+ */
+export type PolicyQuestion = Prisma.PolicyQuestionModel
+/**
+ * Model PolicyCampaign
+ * Policies sent to chosen people at one time, apart from each policy's own audience.
+ */
+export type PolicyCampaign = Prisma.PolicyCampaignModel
+/**
+ * Model PolicyRequest
+ * One person asked for one policy, by a campaign or directly.
+ */
+export type PolicyRequest = Prisma.PolicyRequestModel
 /**
  * Model EmploymentContractSignature
  * Evidence for a contract signature (who, typed name, when, from where,

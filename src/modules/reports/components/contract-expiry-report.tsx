@@ -173,7 +173,7 @@ export function ContractExpiryReportView({
               </ReportTableCell>
               {data.salaryVisible ? (
                 <ReportTableCell className="tabular-nums text-xs">
-                  {row.baseSalary} {row.currency}
+                  {row.baseSalary === "" ? "Not known yet" : `${row.baseSalary} ${row.currency}`}
                 </ReportTableCell>
               ) : null}
             </ReportTableRow>

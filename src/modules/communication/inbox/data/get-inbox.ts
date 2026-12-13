@@ -14,7 +14,8 @@ import { listAnnouncementsForReader } from "@/src/modules/communication/announce
 import { getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
 import { getMyAppraisals } from "@/src/modules/appraisals/data/get-appraisals";
 import { ACTION_LABEL, TODO_ACTIONS } from "@/src/modules/appraisals/lib/appraisal-flow";
-import { getSignOffPage } from "@/src/modules/signoff/data/get-sign-off";
+import { askLabel } from "@/src/modules/signoff/lib/policy-modes";
+import { getSignOffPage, listPolicyDuties } from "@/src/modules/signoff/data/get-sign-off";
 import { deskInboxItems } from "@/src/modules/communication/helpdesk/data/desk-inbox-items";
 import {
   applyInboxState,
@@ -23,7 +24,13 @@ import {
   type InboxCounts,
   type InboxItem,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
+import { listWaitingJobChanges } from "@/src/modules/hr/data/get-job-changes";
+import { listMyProbationReviews } from "@/src/modules/hr/data/get-probation-plan";
+import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
+import { lifecycleItemKey } from "@/src/modules/hr/lib/lifecycle-task-links";
+import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { listPayrollToSettle } from "@/src/modules/payroll/data/get-back-pay";
 import { LEAVE_SUBJECT_TYPE } from "@/src/modules/workflow/leave/leave-definitions";
 import { getLeaveApprovalsQueue } from "@/src/modules/workflow/data/get-leave-approvals-queue";
 
@@ -457,17 +464,32 @@ async function signatureItems(): Promise<InboxItem[]> {
   if (!capabilities) return [];
   const page = await getSignOffPage(capabilities);
   if (!page) return [];
-  const today = todayIsoDate() + "T00:00:00.000Z";
-  const mine: InboxItem[] = page.waiting.map((item) => ({
-    key: `sign:${item.kind}:${item.id}`,
+  const { organizationId } = await requireCurrentUser();
+  const duties: InboxItem[] = (await listPolicyDuties(organizationId, capabilities)).map((d) => ({
+    key: `policy-${d.kind}:${d.id}`,
     type: "signature" as const,
     tab: "todo" as const,
-    title: item.kind === "policy" ? `Policy to sign · ${item.title}` : item.title,
-    subtitle: item.signBy ? `Sign by ${formatDisplayDate(item.signBy)}` : item.kind === "policy" ? "Read it, then sign" : "Read it, then sign",
+    title: d.kind === "question" ? `Question about a policy · ${d.name}` : `Policy to check · ${d.name}`,
+    subtitle: d.title,
+    at: d.at,
+    href: `/announcements/policies/${d.policyId}`,
+    urgency: "medium" as const,
+    badge: { label: d.kind === "question" ? "Answer" : "Check", tone: "info" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { policyId: d.policyId },
+  }));
+  const today = todayIsoDate() + "T00:00:00.000Z";
+  const mine: InboxItem[] = page.waiting.filter((item) => !item.optional).map((item) => ({
+    key: `sign:${item.kind}:${item.id}`,
+    type: "signature" as const,
+    tab: item.asked ? ("waiting" as const) : ("todo" as const),
+    title: item.kind === "policy" ? `Policy · ${item.title}` : item.title,
+    subtitle: item.asked ? "You asked a question and wait for the answer" : item.signBy ? `${askLabel(item.mode)} by ${formatDisplayDate(item.signBy)}` : askLabel(item.mode),
     at: today,
     href: item.kind === "policy" ? item.href : "/me/contracts",
     urgency: item.state === "overdue" ? ("high" as const) : ("medium" as const),
-    badge: item.state === "overdue" ? { label: "Overdue", tone: "warning" as const } : { label: "Sign", tone: "info" as const },
+    badge: item.state === "overdue" ? { label: "Overdue", tone: "warning" as const } : { label: item.mode === "SIGN" ? "Sign" : "Read", tone: "info" as const },
     unread: true,
     canMarkDone: false,
     ref: { [item.kind === "policy" ? "policyId" : "contractId"]: item.id },
@@ -488,7 +510,64 @@ async function signatureItems(): Promise<InboxItem[]> {
       canMarkDone: false,
       ref: { contractId: c.id, employeeId: c.employeeId },
     }));
-  return [...mine, ...forOrganisation];
+  return [...duties, ...mine, ...forOrganisation];
+}
+
+/** Salaries nobody has entered, and months owed because one came late. No amounts. */
+async function salaryItems(organizationId: string, permissions: readonly string[]): Promise<InboxItem[]> {
+  if (!permissions.includes("payroll.manage")) return [];
+  return (await listPayrollToSettle(organizationId)).map((item) => ({
+    key: `salary:${item.what}:${item.employeeId}`,
+    type: "salary" as const,
+    tab: "todo" as const,
+    title: `${item.what === "SALARY" ? "Salary needed" : "Back pay to settle"} · ${item.name}`,
+    subtitle: item.what === "SALARY" ? `${item.number} · They can't be paid until it is entered` : `${item.number} · ${item.months} ${item.months === 1 ? "month" : "months"}`,
+    at: item.at.toISOString(),
+    href: `/payroll/employees/${item.employeeId}#${item.what === "SALARY" ? "salary" : "back-pay"}`,
+    urgency: "medium" as const,
+    badge: { label: item.what === "SALARY" ? "Enter" : "Settle", tone: "warning" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { employeeId: item.employeeId },
+  }));
+}
+
+/** A change of position to approve, or one that could not take effect. */
+async function jobChangeItems(organizationId: string, user: { id: string; employeeId: string | null }, permissions: readonly string[]): Promise<InboxItem[]> {
+  if (!permissions.includes("people.manage")) return [];
+  return (await listWaitingJobChanges(organizationId, { userId: user.id, employeeId: user.employeeId })).map((c) => ({
+    key: `jobchange:${c.id}:${c.status}`,
+    type: "jobchange" as const,
+    tab: c.mine ? ("waiting" as const) : ("todo" as const),
+    title: `${c.kind} · ${c.name}`,
+    subtitle: `${c.number} · ${c.place} · from ${formatDisplayDate(c.from)}`,
+    at: c.at.toISOString(),
+    href: `/people/employees/${c.employeeId}/job-changes/${c.id}`,
+    urgency: c.status === "STOPPED" || c.from <= todayIsoDate() ? ("high" as const) : ("medium" as const),
+    badge: c.status === "STOPPED" ? { label: "Could not take effect", tone: "destructive" as const } : c.mine ? { label: "With HR", tone: "secondary" as const } : { label: "Approve", tone: "warning" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { jobChangeId: c.id, employeeId: c.employeeId },
+  }));
+}
+
+/** Probation reviews the viewer is asked to do. */
+async function probationReviewItems(organizationId: string, userId: string): Promise<InboxItem[]> {
+  const today = todayIsoDate();
+  return (await listMyProbationReviews(organizationId, userId)).map((r) => ({
+    key: `probation-review:${r.id}`,
+    type: "probation" as const,
+    tab: "todo" as const,
+    title: `${r.label} · ${r.name}`,
+    subtitle: `Probation review · due ${formatDisplayDate(r.dueOn)}`,
+    at: r.at.toISOString(),
+    href: `/me/probation-reviews/${r.id}`,
+    urgency: r.dueOn < today ? ("high" as const) : ("medium" as const),
+    badge: r.dueOn < today ? { label: "Overdue", tone: "warning" as const } : null,
+    unread: true,
+    canMarkDone: false,
+    ref: { reviewId: r.id },
+  }));
 }
 
 /** Round appraisals waiting for the viewer's step (rating, review, signing, approval). */
@@ -540,6 +619,40 @@ async function requisitionItems(): Promise<InboxItem[]> {
   }));
 }
 
+const LIFECYCLE_BADGE: Partial<Record<MyLifecycleTask["state"], NonNullable<InboxItem["badge"]>>> = {
+  CHECK: { label: "To check", tone: "info" },
+  HR_BLOCKED: { label: "Blocked", tone: "destructive" },
+  WAITING: { label: "With HR to check", tone: "info" },
+  BLOCKED: { label: "HR has been told", tone: "secondary" },
+  PUT_OFF: { label: "Put off", tone: "secondary" },
+  EARLIER_STEP: { label: "After an earlier step", tone: "secondary" },
+  DONE: { label: "Done", tone: "success" },
+};
+
+/** Onboarding and exit tasks: the viewer's own, their department's or role's, and HR's checks. */
+async function lifecycleItems(): Promise<InboxItem[]> {
+  const today = todayIsoDate();
+  return (await getMyLifecycleTasks()).map((t) => {
+    const todo = asksSomething(t.state);
+    const due = t.dueAt?.slice(0, 10) ?? null;
+    const overdue = t.state === "TODO" && due != null && due < today;
+    return {
+      key: lifecycleItemKey(t.kind, t.id),
+      type: "lifecycle" as const,
+      tab: t.state === "DONE" ? ("done" as const) : todo ? ("todo" as const) : ("waiting" as const),
+      title: t.employeeName ? `${t.label} · ${t.employeeName}` : t.label,
+      subtitle: `${t.kind === "onboarding" ? "Joining" : "Leaving"}${due && t.state !== "DONE" ? ` · due ${formatDisplayDate(due)}` : ""}`,
+      at: t.at,
+      href: t.href,
+      urgency: overdue || t.state === "HR_BLOCKED" ? ("high" as const) : ("medium" as const),
+      badge: overdue ? { label: "Overdue", tone: "warning" as const } : (LIFECYCLE_BADGE[t.state] ?? null),
+      unread: true,
+      canMarkDone: false,
+      ref: { taskId: t.id, kind: t.kind },
+    };
+  });
+}
+
 export type InboxData = {
   userId: string;
   items: InboxItem[];
@@ -566,6 +679,10 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
     signatureItems(),
     appraisalItems(),
     requisitionItems(),
+    lifecycleItems(),
+    salaryItems(organizationId, permissions),
+    jobChangeItems(organizationId, user, permissions),
+    probationReviewItems(organizationId, user.id),
   ]);
   const raw: InboxItem[] = [];
   for (const result of settled) {

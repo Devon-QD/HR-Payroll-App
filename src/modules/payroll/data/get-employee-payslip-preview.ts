@@ -44,6 +44,8 @@ import {
   storedTreatmentFromFields,
 } from "@/src/modules/payroll/lib/allowance-classification";
 import { roundToCents } from "@/src/modules/payroll/lib/money";
+import { formatDisplayDate } from "@/src/lib/format";
+import { SALARY_UNKNOWN } from "@/src/modules/payroll/lib/payroll-readiness";
 import type { PayslipStatutorySnapshot } from "@/src/modules/payroll/lib/payslip-snapshot";
 import {
   buildPayslipContractPeriodBreakdowns,
@@ -55,6 +57,7 @@ import {
 } from "@/src/modules/payroll/lib/payslip-contract-periods";
 import {
   calculateCalendarOverlapDays,
+  toSalarySteps,
   employmentContractsOverlappingPeriodWhere,
   resolveContractPaySegments,
 } from "@/src/modules/payroll/lib/payroll-period-adjustments";
@@ -311,6 +314,7 @@ const previewContractSelect = {
   endDate: true,
   terminationDate: true,
   baseSalary: true,
+  salarySteps: { select: { effectiveFrom: true, baseSalary: true } },
   jobTitle: true,
   currency: true,
   jobDescription: {
@@ -643,7 +647,8 @@ function buildEmployeePayslipPreview(
         endDate: contract.endDate,
         terminationDate:
           options?.hidePlannedLastDay && contract.status === "ACTIVE" ? null : contract.terminationDate,
-        baseSalary: Number(contract.baseSalary.toString()),
+        baseSalary: contract.baseSalary == null ? null : Number(contract.baseSalary.toString()),
+        salarySteps: toSalarySteps(contract.salarySteps),
         jobTitle: displayTitle,
         currency: contract.currency,
         allowances: contract.allowances.map((allowance) => ({
@@ -666,7 +671,7 @@ function buildEmployeePayslipPreview(
   for (const segment of coverage.segments) {
     const prorated = prorateContractSegment(segment);
     const salaryAmount = prorated.baseSalary;
-    earnings.push({
+    if (!segment.salaryUnknown) earnings.push({
       label: formatContractPeriodSalaryLabel({
         jobTitle: segment.jobTitle,
       }),
@@ -717,6 +722,14 @@ function buildEmployeePayslipPreview(
       ? Number(setup.currentContract.baseSalary)
       : 0);
 
+  // A salary that changed from a day: leave costs what that day was paid at.
+  const changesMidContract = contracts.some((contract) => contract.salarySteps.length > 1);
+  const unpaidLeaveRate = (leaveStart: Date) => {
+    if (!changesMidContract) return unpaidLeaveDailyRateBase;
+    const day = (leaveStart < periodStart ? periodStart : leaveStart).toISOString().slice(0, 10);
+    return coverage.segments.find((segment) => segment.startDate <= day && segment.endDate >= day)?.baseSalary ?? unpaidLeaveDailyRateBase;
+  };
+
   const unpaidLeaveDeductions =
     employeeExtras?.leaveRequests.map((request) => {
       const days = calculateCalendarOverlapDays({
@@ -727,7 +740,7 @@ function buildEmployeePayslipPreview(
       });
       const dailyRate =
         coverage.periodDays > 0
-          ? unpaidLeaveDailyRateBase / coverage.periodDays
+          ? unpaidLeaveRate(request.startDate) / coverage.periodDays
           : 0;
       return {
         label: `Unpaid leave — ${request.leaveType.name}`,
@@ -759,8 +772,25 @@ function buildEmployeePayslipPreview(
       : []),
   ];
 
+  const salaryUnknown = coverage.segments.filter((segment) => segment.salaryUnknown);
+
   const readiness =
-    coverage.segments.length === 0
+    salaryUnknown.length > 0
+      ? {
+          isReady: false,
+          blockingIssues: [
+            ...setup.readiness.blockingIssues.filter((issue) => issue !== SALARY_UNKNOWN),
+            ...salaryUnknown.map(
+              (segment) =>
+                `Salary not known for ${formatDisplayDate(segment.startDate)} to ${formatDisplayDate(segment.endDate)}.`,
+            ),
+          ],
+          softWarnings: [
+            ...(setup.readiness.softWarnings ?? []),
+            ...coverageSoftWarnings,
+          ],
+        }
+      : coverage.segments.length === 0
       ? {
           isReady: false,
           blockingIssues: [

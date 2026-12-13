@@ -107,6 +107,10 @@ export const ModelName = {
   PerformanceAppraisal: 'PerformanceAppraisal',
   PerformanceAppraisalCriterion: 'PerformanceAppraisalCriterion',
   EmploymentContract: 'EmploymentContract',
+  ContractSalaryStep: 'ContractSalaryStep',
+  EmployeeJobChange: 'EmployeeJobChange',
+  ProbationPlan: 'ProbationPlan',
+  ProbationReview: 'ProbationReview',
   EmploymentProbationDecision: 'EmploymentProbationDecision',
   EmploymentContractLeaveYear: 'EmploymentContractLeaveYear',
   EmploymentContractApprovalStep: 'EmploymentContractApprovalStep',
@@ -118,10 +122,15 @@ export const ModelName = {
   EmployeeFilePack: 'EmployeeFilePack',
   EmployeeFilePackItem: 'EmployeeFilePackItem',
   EmployeeLifecycleTemplate: 'EmployeeLifecycleTemplate',
+  EmployeeLifecycleTemplateVersion: 'EmployeeLifecycleTemplateVersion',
+  LifecycleDocument: 'LifecycleDocument',
   EmployeeLifecycleTemplateTask: 'EmployeeLifecycleTemplateTask',
+  EmployeeRegistration: 'EmployeeRegistration',
+  EmployeePreviousPeriod: 'EmployeePreviousPeriod',
   EmployeeOnboardingCase: 'EmployeeOnboardingCase',
   EmployeeOnboardingTask: 'EmployeeOnboardingTask',
   EmployeeOffboardingCase: 'EmployeeOffboardingCase',
+  ExitAssetItem: 'ExitAssetItem',
   EmployeeOffboardingTask: 'EmployeeOffboardingTask',
   EmployeeTaxProfile: 'EmployeeTaxProfile',
   EmployeeTd1Revision: 'EmployeeTd1Revision',
@@ -157,6 +166,8 @@ export const ModelName = {
   PayRun: 'PayRun',
   Payslip: 'Payslip',
   PayrollLineItem: 'PayrollLineItem',
+  EmployeePayrollStanding: 'EmployeePayrollStanding',
+  BackPayDecision: 'BackPayDecision',
   Td4EmployeeYear: 'Td4EmployeeYear',
   Td4Certificate: 'Td4Certificate',
   Td4EmployerFiling: 'Td4EmployerFiling',
@@ -211,6 +222,10 @@ export const ModelName = {
   Policy: 'Policy',
   PolicyVersion: 'PolicyVersion',
   PolicySignature: 'PolicySignature',
+  PolicyQuizAttempt: 'PolicyQuizAttempt',
+  PolicyQuestion: 'PolicyQuestion',
+  PolicyCampaign: 'PolicyCampaign',
+  PolicyRequest: 'PolicyRequest',
   EmploymentContractSignature: 'EmploymentContractSignature',
   EmployeeCase: 'EmployeeCase',
   EmployeeCaseEntry: 'EmployeeCaseEntry',
@@ -1482,6 +1497,99 @@ export const EmploymentContractScalarFieldEnum = {
 export type EmploymentContractScalarFieldEnum = (typeof EmploymentContractScalarFieldEnum)[keyof typeof EmploymentContractScalarFieldEnum]
 
 
+export const ContractSalaryStepScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  contractId: 'contractId',
+  effectiveFrom: 'effectiveFrom',
+  baseSalary: 'baseSalary',
+  kind: 'kind',
+  approvedOn: 'approvedOn',
+  reference: 'reference',
+  enteredByUserId: 'enteredByUserId',
+  enteredAt: 'enteredAt'
+} as const
+
+export type ContractSalaryStepScalarFieldEnum = (typeof ContractSalaryStepScalarFieldEnum)[keyof typeof ContractSalaryStepScalarFieldEnum]
+
+
+export const EmployeeJobChangeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  placement: 'placement',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  fromDepartmentId: 'fromDepartmentId',
+  fromPositionId: 'fromPositionId',
+  toDepartmentId: 'toDepartmentId',
+  toPositionId: 'toPositionId',
+  reportsToPositionId: 'reportsToPositionId',
+  referenceNumber: 'referenceNumber',
+  reason: 'reason',
+  notes: 'notes',
+  status: 'status',
+  problem: 'problem',
+  impact: 'impact',
+  proposedByUserId: 'proposedByUserId',
+  proposedAt: 'proposedAt',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  decisionNote: 'decisionNote',
+  appliedAt: 'appliedAt',
+  appliedAssignmentId: 'appliedAssignmentId',
+  cancelledByUserId: 'cancelledByUserId',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeJobChangeScalarFieldEnum = (typeof EmployeeJobChangeScalarFieldEnum)[keyof typeof EmployeeJobChangeScalarFieldEnum]
+
+
+export const ProbationPlanScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  contractId: 'contractId',
+  startsOn: 'startsOn',
+  reviewerUserId: 'reviewerUserId',
+  objectives: 'objectives',
+  secondPerson: 'secondPerson',
+  notes: 'notes',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedByUserId: 'updatedByUserId',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProbationPlanScalarFieldEnum = (typeof ProbationPlanScalarFieldEnum)[keyof typeof ProbationPlanScalarFieldEnum]
+
+
+export const ProbationReviewScalarFieldEnum = {
+  id: 'id',
+  planId: 'planId',
+  label: 'label',
+  dueOn: 'dueOn',
+  needsAppraisal: 'needsAppraisal',
+  appraisalId: 'appraisalId',
+  decisionId: 'decisionId',
+  result: 'result',
+  objectiveResults: 'objectiveResults',
+  comments: 'comments',
+  recommendation: 'recommendation',
+  reference: 'reference',
+  completedAt: 'completedAt',
+  completedByUserId: 'completedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProbationReviewScalarFieldEnum = (typeof ProbationReviewScalarFieldEnum)[keyof typeof ProbationReviewScalarFieldEnum]
+
+
 export const EmploymentProbationDecisionScalarFieldEnum = {
   id: 'id',
   contractId: 'contractId',
@@ -1677,11 +1785,42 @@ export const EmployeeLifecycleTemplateScalarFieldEnum = {
   isActive: 'isActive',
   matchCaseType: 'matchCaseType',
   matchReasonCode: 'matchReasonCode',
+  version: 'version',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type EmployeeLifecycleTemplateScalarFieldEnum = (typeof EmployeeLifecycleTemplateScalarFieldEnum)[keyof typeof EmployeeLifecycleTemplateScalarFieldEnum]
+
+
+export const EmployeeLifecycleTemplateVersionScalarFieldEnum = {
+  id: 'id',
+  templateId: 'templateId',
+  version: 'version',
+  name: 'name',
+  tasks: 'tasks',
+  publishedAt: 'publishedAt',
+  publishedByUserId: 'publishedByUserId'
+} as const
+
+export type EmployeeLifecycleTemplateVersionScalarFieldEnum = (typeof EmployeeLifecycleTemplateVersionScalarFieldEnum)[keyof typeof EmployeeLifecycleTemplateVersionScalarFieldEnum]
+
+
+export const LifecycleDocumentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  reference: 'reference',
+  content: 'content',
+  issuedByUserId: 'issuedByUserId',
+  issuedAt: 'issuedAt',
+  cancelledAt: 'cancelledAt',
+  cancelledByUserId: 'cancelledByUserId',
+  cancelReason: 'cancelReason'
+} as const
+
+export type LifecycleDocumentScalarFieldEnum = (typeof LifecycleDocumentScalarFieldEnum)[keyof typeof LifecycleDocumentScalarFieldEnum]
 
 
 export const EmployeeLifecycleTemplateTaskScalarFieldEnum = {
@@ -1692,10 +1831,57 @@ export const EmployeeLifecycleTemplateTaskScalarFieldEnum = {
   sortOrder: 'sortOrder',
   mandatory: 'mandatory',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  taskKey: 'taskKey',
+  instructions: 'instructions',
+  neededBy: 'neededBy',
+  ownerKind: 'ownerKind',
+  ownerId: 'ownerId',
+  requirementKeys: 'requirementKeys',
+  dependsOn: 'dependsOn',
+  needsCheck: 'needsCheck',
+  waivable: 'waivable',
+  dueAnchor: 'dueAnchor',
+  dueOffsetDays: 'dueOffsetDays',
+  onlyWhen: 'onlyWhen'
 } as const
 
 export type EmployeeLifecycleTemplateTaskScalarFieldEnum = (typeof EmployeeLifecycleTemplateTaskScalarFieldEnum)[keyof typeof EmployeeLifecycleTemplateTaskScalarFieldEnum]
+
+
+export const EmployeeRegistrationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  method: 'method',
+  enteredByUserId: 'enteredByUserId',
+  approvedByUserId: 'approvedByUserId',
+  standing: 'standing',
+  standingNote: 'standingNote',
+  standingByUserId: 'standingByUserId',
+  standingAt: 'standingAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeeRegistrationScalarFieldEnum = (typeof EmployeeRegistrationScalarFieldEnum)[keyof typeof EmployeeRegistrationScalarFieldEnum]
+
+
+export const EmployeePreviousPeriodScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  leftAs: 'leftAs',
+  employmentType: 'employmentType',
+  jobTitle: 'jobTitle',
+  departmentName: 'departmentName',
+  recordedByUserId: 'recordedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type EmployeePreviousPeriodScalarFieldEnum = (typeof EmployeePreviousPeriodScalarFieldEnum)[keyof typeof EmployeePreviousPeriodScalarFieldEnum]
 
 
 export const EmployeeOnboardingCaseScalarFieldEnum = {
@@ -1714,6 +1900,8 @@ export const EmployeeOnboardingCaseScalarFieldEnum = {
   completedAt: 'completedAt',
   cancelledAt: 'cancelledAt',
   cancelledReason: 'cancelledReason',
+  templateId: 'templateId',
+  templateVersion: 'templateVersion',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1737,7 +1925,29 @@ export const EmployeeOnboardingTaskScalarFieldEnum = {
   relatedEntityId: 'relatedEntityId',
   notes: 'notes',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  taskKey: 'taskKey',
+  instructions: 'instructions',
+  mandatory: 'mandatory',
+  neededBy: 'neededBy',
+  ownerKind: 'ownerKind',
+  ownerId: 'ownerId',
+  requirementKeys: 'requirementKeys',
+  dependsOn: 'dependsOn',
+  needsCheck: 'needsCheck',
+  waivable: 'waivable',
+  dueAnchor: 'dueAnchor',
+  dueOffsetDays: 'dueOffsetDays',
+  submittedAt: 'submittedAt',
+  submittedByUserId: 'submittedByUserId',
+  deferredUntil: 'deferredUntil',
+  deferredReason: 'deferredReason',
+  deferredAt: 'deferredAt',
+  deferredByUserId: 'deferredByUserId',
+  waivedAt: 'waivedAt',
+  waivedByUserId: 'waivedByUserId',
+  waivedReason: 'waivedReason',
+  settledBySystem: 'settledBySystem'
 } as const
 
 export type EmployeeOnboardingTaskScalarFieldEnum = (typeof EmployeeOnboardingTaskScalarFieldEnum)[keyof typeof EmployeeOnboardingTaskScalarFieldEnum]
@@ -1760,12 +1970,47 @@ export const EmployeeOffboardingCaseScalarFieldEnum = {
   completedAt: 'completedAt',
   cancelledAt: 'cancelledAt',
   cancelledReason: 'cancelledReason',
+  templateId: 'templateId',
+  templateVersion: 'templateVersion',
   notes: 'notes',
+  noticeDate: 'noticeDate',
+  sharedWithEmployee: 'sharedWithEmployee',
+  accessEndsOn: 'accessEndsOn',
+  accessFollowsLastDay: 'accessFollowsLastDay',
+  accessSetByUserId: 'accessSetByUserId',
+  accessSetAt: 'accessSetAt',
+  accessClosedAt: 'accessClosedAt',
+  accessProblem: 'accessProblem',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type EmployeeOffboardingCaseScalarFieldEnum = (typeof EmployeeOffboardingCaseScalarFieldEnum)[keyof typeof EmployeeOffboardingCaseScalarFieldEnum]
+
+
+export const ExitAssetItemScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  assetId: 'assetId',
+  assetNumber: 'assetNumber',
+  name: 'name',
+  category: 'category',
+  conditionAtStart: 'conditionAtStart',
+  atStart: 'atStart',
+  heldSince: 'heldSince',
+  addedAt: 'addedAt',
+  state: 'state',
+  outcome: 'outcome',
+  clearedAt: 'clearedAt',
+  timesReopened: 'timesReopened',
+  announcedAt: 'announcedAt',
+  exceptionKind: 'exceptionKind',
+  exceptionReason: 'exceptionReason',
+  exceptionByUserId: 'exceptionByUserId',
+  exceptionAt: 'exceptionAt'
+} as const
+
+export type ExitAssetItemScalarFieldEnum = (typeof ExitAssetItemScalarFieldEnum)[keyof typeof ExitAssetItemScalarFieldEnum]
 
 
 export const EmployeeOffboardingTaskScalarFieldEnum = {
@@ -1783,7 +2028,29 @@ export const EmployeeOffboardingTaskScalarFieldEnum = {
   relatedEntityId: 'relatedEntityId',
   notes: 'notes',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  taskKey: 'taskKey',
+  instructions: 'instructions',
+  mandatory: 'mandatory',
+  neededBy: 'neededBy',
+  ownerKind: 'ownerKind',
+  ownerId: 'ownerId',
+  requirementKeys: 'requirementKeys',
+  dependsOn: 'dependsOn',
+  needsCheck: 'needsCheck',
+  waivable: 'waivable',
+  dueAnchor: 'dueAnchor',
+  dueOffsetDays: 'dueOffsetDays',
+  submittedAt: 'submittedAt',
+  submittedByUserId: 'submittedByUserId',
+  deferredUntil: 'deferredUntil',
+  deferredReason: 'deferredReason',
+  deferredAt: 'deferredAt',
+  deferredByUserId: 'deferredByUserId',
+  waivedAt: 'waivedAt',
+  waivedByUserId: 'waivedByUserId',
+  waivedReason: 'waivedReason',
+  settledBySystem: 'settledBySystem'
 } as const
 
 export type EmployeeOffboardingTaskScalarFieldEnum = (typeof EmployeeOffboardingTaskScalarFieldEnum)[keyof typeof EmployeeOffboardingTaskScalarFieldEnum]
@@ -2704,6 +2971,38 @@ export const PayrollLineItemScalarFieldEnum = {
 export type PayrollLineItemScalarFieldEnum = (typeof PayrollLineItemScalarFieldEnum)[keyof typeof PayrollLineItemScalarFieldEnum]
 
 
+export const EmployeePayrollStandingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  paidHere: 'paidHere',
+  note: 'note',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeePayrollStandingScalarFieldEnum = (typeof EmployeePayrollStandingScalarFieldEnum)[keyof typeof EmployeePayrollStandingScalarFieldEnum]
+
+
+export const BackPayDecisionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  payrollPeriodId: 'payrollPeriodId',
+  outcome: 'outcome',
+  amount: 'amount',
+  paidOn: 'paidOn',
+  note: 'note',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  withdrawnAt: 'withdrawnAt',
+  withdrawnByUserId: 'withdrawnByUserId'
+} as const
+
+export type BackPayDecisionScalarFieldEnum = (typeof BackPayDecisionScalarFieldEnum)[keyof typeof BackPayDecisionScalarFieldEnum]
+
+
 export const Td4EmployeeYearScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -3608,6 +3907,8 @@ export const RecordDraftScalarFieldEnum = {
   decidedAt: 'decidedAt',
   returnNote: 'returnNote',
   resultId: 'resultId',
+  batchId: 'batchId',
+  batchName: 'batchName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3701,6 +4002,13 @@ export const PolicyScalarFieldEnum = {
   signBy: 'signBy',
   currentVersion: 'currentVersion',
   signBaselineVersion: 'signBaselineVersion',
+  mode: 'mode',
+  required: 'required',
+  reference: 'reference',
+  category: 'category',
+  departmentId: 'departmentId',
+  contactUserId: 'contactUserId',
+  reviewOn: 'reviewOn',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -3726,7 +4034,12 @@ export const PolicyVersionScalarFieldEnum = {
   fileSize: 'fileSize',
   sha256: 'sha256',
   publishedAt: 'publishedAt',
-  publishedByUserId: 'publishedByUserId'
+  publishedByUserId: 'publishedByUserId',
+  mode: 'mode',
+  effectiveOn: 'effectiveOn',
+  quiz: 'quiz',
+  passMark: 'passMark',
+  verifyBy: 'verifyBy'
 } as const
 
 export type PolicyVersionScalarFieldEnum = (typeof PolicyVersionScalarFieldEnum)[keyof typeof PolicyVersionScalarFieldEnum]
@@ -3743,10 +4056,85 @@ export const PolicySignatureScalarFieldEnum = {
   signedAt: 'signedAt',
   documentSha256: 'documentSha256',
   ipAddress: 'ipAddress',
-  userAgent: 'userAgent'
+  userAgent: 'userAgent',
+  mode: 'mode',
+  statement: 'statement',
+  round: 'round',
+  score: 'score',
+  scoreOutOf: 'scoreOutOf',
+  onboardingCaseId: 'onboardingCaseId',
+  verifyBy: 'verifyBy',
+  verifiedAt: 'verifiedAt',
+  verifiedByUserId: 'verifiedByUserId',
+  returnedAt: 'returnedAt',
+  returnedByUserId: 'returnedByUserId',
+  returnNote: 'returnNote'
 } as const
 
 export type PolicySignatureScalarFieldEnum = (typeof PolicySignatureScalarFieldEnum)[keyof typeof PolicySignatureScalarFieldEnum]
+
+
+export const PolicyQuizAttemptScalarFieldEnum = {
+  id: 'id',
+  policyVersionId: 'policyVersionId',
+  employeeId: 'employeeId',
+  score: 'score',
+  outOf: 'outOf',
+  at: 'at'
+} as const
+
+export type PolicyQuizAttemptScalarFieldEnum = (typeof PolicyQuizAttemptScalarFieldEnum)[keyof typeof PolicyQuizAttemptScalarFieldEnum]
+
+
+export const PolicyQuestionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  policyId: 'policyId',
+  version: 'version',
+  employeeId: 'employeeId',
+  askedByUserId: 'askedByUserId',
+  text: 'text',
+  status: 'status',
+  answer: 'answer',
+  answeredByUserId: 'answeredByUserId',
+  answeredAt: 'answeredAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PolicyQuestionScalarFieldEnum = (typeof PolicyQuestionScalarFieldEnum)[keyof typeof PolicyQuestionScalarFieldEnum]
+
+
+export const PolicyCampaignScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  audience: 'audience',
+  dueOn: 'dueOn',
+  renew: 'renew',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  closedAt: 'closedAt',
+  closedByUserId: 'closedByUserId'
+} as const
+
+export type PolicyCampaignScalarFieldEnum = (typeof PolicyCampaignScalarFieldEnum)[keyof typeof PolicyCampaignScalarFieldEnum]
+
+
+export const PolicyRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  policyId: 'policyId',
+  employeeId: 'employeeId',
+  campaignId: 'campaignId',
+  dueOn: 'dueOn',
+  sinceVersion: 'sinceVersion',
+  countsFrom: 'countsFrom',
+  requestedByUserId: 'requestedByUserId',
+  createdAt: 'createdAt',
+  withdrawnAt: 'withdrawnAt'
+} as const
+
+export type PolicyRequestScalarFieldEnum = (typeof PolicyRequestScalarFieldEnum)[keyof typeof PolicyRequestScalarFieldEnum]
 
 
 export const EmploymentContractSignatureScalarFieldEnum = {

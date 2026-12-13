@@ -28,10 +28,12 @@ export type AggregateEmployeeLifecycleTemplateTask = {
 
 export type EmployeeLifecycleTemplateTaskAvgAggregateOutputType = {
   sortOrder: number | null
+  dueOffsetDays: number | null
 }
 
 export type EmployeeLifecycleTemplateTaskSumAggregateOutputType = {
   sortOrder: number | null
+  dueOffsetDays: number | null
 }
 
 export type EmployeeLifecycleTemplateTaskMinAggregateOutputType = {
@@ -43,6 +45,15 @@ export type EmployeeLifecycleTemplateTaskMinAggregateOutputType = {
   mandatory: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  taskKey: string | null
+  instructions: string | null
+  neededBy: string | null
+  ownerKind: string | null
+  ownerId: string | null
+  needsCheck: boolean | null
+  waivable: boolean | null
+  dueAnchor: string | null
+  dueOffsetDays: number | null
 }
 
 export type EmployeeLifecycleTemplateTaskMaxAggregateOutputType = {
@@ -54,6 +65,15 @@ export type EmployeeLifecycleTemplateTaskMaxAggregateOutputType = {
   mandatory: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  taskKey: string | null
+  instructions: string | null
+  neededBy: string | null
+  ownerKind: string | null
+  ownerId: string | null
+  needsCheck: boolean | null
+  waivable: boolean | null
+  dueAnchor: string | null
+  dueOffsetDays: number | null
 }
 
 export type EmployeeLifecycleTemplateTaskCountAggregateOutputType = {
@@ -65,16 +85,30 @@ export type EmployeeLifecycleTemplateTaskCountAggregateOutputType = {
   mandatory: number
   createdAt: number
   updatedAt: number
+  taskKey: number
+  instructions: number
+  neededBy: number
+  ownerKind: number
+  ownerId: number
+  requirementKeys: number
+  dependsOn: number
+  needsCheck: number
+  waivable: number
+  dueAnchor: number
+  dueOffsetDays: number
+  onlyWhen: number
   _all: number
 }
 
 
 export type EmployeeLifecycleTemplateTaskAvgAggregateInputType = {
   sortOrder?: true
+  dueOffsetDays?: true
 }
 
 export type EmployeeLifecycleTemplateTaskSumAggregateInputType = {
   sortOrder?: true
+  dueOffsetDays?: true
 }
 
 export type EmployeeLifecycleTemplateTaskMinAggregateInputType = {
@@ -86,6 +120,15 @@ export type EmployeeLifecycleTemplateTaskMinAggregateInputType = {
   mandatory?: true
   createdAt?: true
   updatedAt?: true
+  taskKey?: true
+  instructions?: true
+  neededBy?: true
+  ownerKind?: true
+  ownerId?: true
+  needsCheck?: true
+  waivable?: true
+  dueAnchor?: true
+  dueOffsetDays?: true
 }
 
 export type EmployeeLifecycleTemplateTaskMaxAggregateInputType = {
@@ -97,6 +140,15 @@ export type EmployeeLifecycleTemplateTaskMaxAggregateInputType = {
   mandatory?: true
   createdAt?: true
   updatedAt?: true
+  taskKey?: true
+  instructions?: true
+  neededBy?: true
+  ownerKind?: true
+  ownerId?: true
+  needsCheck?: true
+  waivable?: true
+  dueAnchor?: true
+  dueOffsetDays?: true
 }
 
 export type EmployeeLifecycleTemplateTaskCountAggregateInputType = {
@@ -108,6 +160,18 @@ export type EmployeeLifecycleTemplateTaskCountAggregateInputType = {
   mandatory?: true
   createdAt?: true
   updatedAt?: true
+  taskKey?: true
+  instructions?: true
+  neededBy?: true
+  ownerKind?: true
+  ownerId?: true
+  requirementKeys?: true
+  dependsOn?: true
+  needsCheck?: true
+  waivable?: true
+  dueAnchor?: true
+  dueOffsetDays?: true
+  onlyWhen?: true
   _all?: true
 }
 
@@ -200,12 +264,24 @@ export type EmployeeLifecycleTemplateTaskGroupByArgs<ExtArgs extends runtime.Typ
 export type EmployeeLifecycleTemplateTaskGroupByOutputType = {
   id: string
   templateId: string
-  code: $Enums.LifecycleTaskCode
+  code: $Enums.LifecycleTaskCode | null
   label: string
   sortOrder: number
   mandatory: boolean
   createdAt: Date
   updatedAt: Date
+  taskKey: string | null
+  instructions: string | null
+  neededBy: string | null
+  ownerKind: string | null
+  ownerId: string | null
+  requirementKeys: string[]
+  dependsOn: string[]
+  needsCheck: boolean
+  waivable: boolean
+  dueAnchor: string | null
+  dueOffsetDays: number | null
+  onlyWhen: runtime.JsonValue | null
   _count: EmployeeLifecycleTemplateTaskCountAggregateOutputType | null
   _avg: EmployeeLifecycleTemplateTaskAvgAggregateOutputType | null
   _sum: EmployeeLifecycleTemplateTaskSumAggregateOutputType | null
@@ -234,52 +310,101 @@ export type EmployeeLifecycleTemplateTaskWhereInput = {
   NOT?: Prisma.EmployeeLifecycleTemplateTaskWhereInput | Prisma.EmployeeLifecycleTemplateTaskWhereInput[]
   id?: Prisma.StringFilter<"EmployeeLifecycleTemplateTask"> | string
   templateId?: Prisma.StringFilter<"EmployeeLifecycleTemplateTask"> | string
-  code?: Prisma.EnumLifecycleTaskCodeFilter<"EmployeeLifecycleTemplateTask"> | $Enums.LifecycleTaskCode
+  code?: Prisma.EnumLifecycleTaskCodeNullableFilter<"EmployeeLifecycleTemplateTask"> | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFilter<"EmployeeLifecycleTemplateTask"> | string
   sortOrder?: Prisma.IntFilter<"EmployeeLifecycleTemplateTask"> | number
   mandatory?: Prisma.BoolFilter<"EmployeeLifecycleTemplateTask"> | boolean
   createdAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplateTask"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplateTask"> | Date | string
+  taskKey?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  instructions?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  neededBy?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  ownerKind?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  ownerId?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  requirementKeys?: Prisma.StringNullableListFilter<"EmployeeLifecycleTemplateTask">
+  dependsOn?: Prisma.StringNullableListFilter<"EmployeeLifecycleTemplateTask">
+  needsCheck?: Prisma.BoolFilter<"EmployeeLifecycleTemplateTask"> | boolean
+  waivable?: Prisma.BoolFilter<"EmployeeLifecycleTemplateTask"> | boolean
+  dueAnchor?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  dueOffsetDays?: Prisma.IntNullableFilter<"EmployeeLifecycleTemplateTask"> | number | null
+  onlyWhen?: Prisma.JsonNullableFilter<"EmployeeLifecycleTemplateTask">
   template?: Prisma.XOR<Prisma.EmployeeLifecycleTemplateScalarRelationFilter, Prisma.EmployeeLifecycleTemplateWhereInput>
 }
 
 export type EmployeeLifecycleTemplateTaskOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  code?: Prisma.SortOrder
+  code?: Prisma.SortOrderInput | Prisma.SortOrder
   label?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   mandatory?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  taskKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  instructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  neededBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerKind?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requirementKeys?: Prisma.SortOrder
+  dependsOn?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  waivable?: Prisma.SortOrder
+  dueAnchor?: Prisma.SortOrderInput | Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  onlyWhen?: Prisma.SortOrderInput | Prisma.SortOrder
   template?: Prisma.EmployeeLifecycleTemplateOrderByWithRelationInput
 }
 
 export type EmployeeLifecycleTemplateTaskWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   templateId_code?: Prisma.EmployeeLifecycleTemplateTaskTemplateIdCodeCompoundUniqueInput
+  templateId_taskKey?: Prisma.EmployeeLifecycleTemplateTaskTemplateIdTaskKeyCompoundUniqueInput
   AND?: Prisma.EmployeeLifecycleTemplateTaskWhereInput | Prisma.EmployeeLifecycleTemplateTaskWhereInput[]
   OR?: Prisma.EmployeeLifecycleTemplateTaskWhereInput[]
   NOT?: Prisma.EmployeeLifecycleTemplateTaskWhereInput | Prisma.EmployeeLifecycleTemplateTaskWhereInput[]
   templateId?: Prisma.StringFilter<"EmployeeLifecycleTemplateTask"> | string
-  code?: Prisma.EnumLifecycleTaskCodeFilter<"EmployeeLifecycleTemplateTask"> | $Enums.LifecycleTaskCode
+  code?: Prisma.EnumLifecycleTaskCodeNullableFilter<"EmployeeLifecycleTemplateTask"> | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFilter<"EmployeeLifecycleTemplateTask"> | string
   sortOrder?: Prisma.IntFilter<"EmployeeLifecycleTemplateTask"> | number
   mandatory?: Prisma.BoolFilter<"EmployeeLifecycleTemplateTask"> | boolean
   createdAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplateTask"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplateTask"> | Date | string
+  taskKey?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  instructions?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  neededBy?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  ownerKind?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  ownerId?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  requirementKeys?: Prisma.StringNullableListFilter<"EmployeeLifecycleTemplateTask">
+  dependsOn?: Prisma.StringNullableListFilter<"EmployeeLifecycleTemplateTask">
+  needsCheck?: Prisma.BoolFilter<"EmployeeLifecycleTemplateTask"> | boolean
+  waivable?: Prisma.BoolFilter<"EmployeeLifecycleTemplateTask"> | boolean
+  dueAnchor?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  dueOffsetDays?: Prisma.IntNullableFilter<"EmployeeLifecycleTemplateTask"> | number | null
+  onlyWhen?: Prisma.JsonNullableFilter<"EmployeeLifecycleTemplateTask">
   template?: Prisma.XOR<Prisma.EmployeeLifecycleTemplateScalarRelationFilter, Prisma.EmployeeLifecycleTemplateWhereInput>
-}, "id" | "templateId_code">
+}, "id" | "templateId_code" | "templateId_taskKey">
 
 export type EmployeeLifecycleTemplateTaskOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
-  code?: Prisma.SortOrder
+  code?: Prisma.SortOrderInput | Prisma.SortOrder
   label?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   mandatory?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  taskKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  instructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  neededBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerKind?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requirementKeys?: Prisma.SortOrder
+  dependsOn?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  waivable?: Prisma.SortOrder
+  dueAnchor?: Prisma.SortOrderInput | Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  onlyWhen?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.EmployeeLifecycleTemplateTaskCountOrderByAggregateInput
   _avg?: Prisma.EmployeeLifecycleTemplateTaskAvgOrderByAggregateInput
   _max?: Prisma.EmployeeLifecycleTemplateTaskMaxOrderByAggregateInput
@@ -293,88 +418,184 @@ export type EmployeeLifecycleTemplateTaskScalarWhereWithAggregatesInput = {
   NOT?: Prisma.EmployeeLifecycleTemplateTaskScalarWhereWithAggregatesInput | Prisma.EmployeeLifecycleTemplateTaskScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | string
   templateId?: Prisma.StringWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | string
-  code?: Prisma.EnumLifecycleTaskCodeWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | $Enums.LifecycleTaskCode
+  code?: Prisma.EnumLifecycleTaskCodeNullableWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | string
   sortOrder?: Prisma.IntWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | number
   mandatory?: Prisma.BoolWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | Date | string
+  taskKey?: Prisma.StringNullableWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  instructions?: Prisma.StringNullableWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  neededBy?: Prisma.StringNullableWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  ownerKind?: Prisma.StringNullableWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  ownerId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  requirementKeys?: Prisma.StringNullableListFilter<"EmployeeLifecycleTemplateTask">
+  dependsOn?: Prisma.StringNullableListFilter<"EmployeeLifecycleTemplateTask">
+  needsCheck?: Prisma.BoolWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | boolean
+  waivable?: Prisma.BoolWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | boolean
+  dueAnchor?: Prisma.StringNullableWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  dueOffsetDays?: Prisma.IntNullableWithAggregatesFilter<"EmployeeLifecycleTemplateTask"> | number | null
+  onlyWhen?: Prisma.JsonNullableWithAggregatesFilter<"EmployeeLifecycleTemplateTask">
 }
 
 export type EmployeeLifecycleTemplateTaskCreateInput = {
   id?: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   sortOrder?: number
   mandatory?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   template: Prisma.EmployeeLifecycleTemplateCreateNestedOneWithoutTasksInput
 }
 
 export type EmployeeLifecycleTemplateTaskUncheckedCreateInput = {
   id?: string
   templateId: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   sortOrder?: number
   mandatory?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type EmployeeLifecycleTemplateTaskUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   template?: Prisma.EmployeeLifecycleTemplateUpdateOneRequiredWithoutTasksNestedInput
 }
 
 export type EmployeeLifecycleTemplateTaskUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type EmployeeLifecycleTemplateTaskCreateManyInput = {
   id?: string
   templateId: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   sortOrder?: number
   mandatory?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type EmployeeLifecycleTemplateTaskUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type EmployeeLifecycleTemplateTaskUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   templateId?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type EmployeeLifecycleTemplateTaskListRelationFilter = {
@@ -392,6 +613,11 @@ export type EmployeeLifecycleTemplateTaskTemplateIdCodeCompoundUniqueInput = {
   code: $Enums.LifecycleTaskCode
 }
 
+export type EmployeeLifecycleTemplateTaskTemplateIdTaskKeyCompoundUniqueInput = {
+  templateId: string
+  taskKey: string
+}
+
 export type EmployeeLifecycleTemplateTaskCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   templateId?: Prisma.SortOrder
@@ -401,10 +627,23 @@ export type EmployeeLifecycleTemplateTaskCountOrderByAggregateInput = {
   mandatory?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  taskKey?: Prisma.SortOrder
+  instructions?: Prisma.SortOrder
+  neededBy?: Prisma.SortOrder
+  ownerKind?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
+  requirementKeys?: Prisma.SortOrder
+  dependsOn?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  waivable?: Prisma.SortOrder
+  dueAnchor?: Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrder
+  onlyWhen?: Prisma.SortOrder
 }
 
 export type EmployeeLifecycleTemplateTaskAvgOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrder
 }
 
 export type EmployeeLifecycleTemplateTaskMaxOrderByAggregateInput = {
@@ -416,6 +655,15 @@ export type EmployeeLifecycleTemplateTaskMaxOrderByAggregateInput = {
   mandatory?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  taskKey?: Prisma.SortOrder
+  instructions?: Prisma.SortOrder
+  neededBy?: Prisma.SortOrder
+  ownerKind?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  waivable?: Prisma.SortOrder
+  dueAnchor?: Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrder
 }
 
 export type EmployeeLifecycleTemplateTaskMinOrderByAggregateInput = {
@@ -427,10 +675,20 @@ export type EmployeeLifecycleTemplateTaskMinOrderByAggregateInput = {
   mandatory?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  taskKey?: Prisma.SortOrder
+  instructions?: Prisma.SortOrder
+  neededBy?: Prisma.SortOrder
+  ownerKind?: Prisma.SortOrder
+  ownerId?: Prisma.SortOrder
+  needsCheck?: Prisma.SortOrder
+  waivable?: Prisma.SortOrder
+  dueAnchor?: Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrder
 }
 
 export type EmployeeLifecycleTemplateTaskSumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
+  dueOffsetDays?: Prisma.SortOrder
 }
 
 export type EmployeeLifecycleTemplateTaskCreateNestedManyWithoutTemplateInput = {
@@ -475,28 +733,70 @@ export type EmployeeLifecycleTemplateTaskUncheckedUpdateManyWithoutTemplateNeste
   deleteMany?: Prisma.EmployeeLifecycleTemplateTaskScalarWhereInput | Prisma.EmployeeLifecycleTemplateTaskScalarWhereInput[]
 }
 
-export type EnumLifecycleTaskCodeFieldUpdateOperationsInput = {
-  set?: $Enums.LifecycleTaskCode
+export type EmployeeLifecycleTemplateTaskCreaterequirementKeysInput = {
+  set: string[]
+}
+
+export type EmployeeLifecycleTemplateTaskCreatedependsOnInput = {
+  set: string[]
+}
+
+export type NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput = {
+  set?: $Enums.LifecycleTaskCode | null
+}
+
+export type EmployeeLifecycleTemplateTaskUpdaterequirementKeysInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type EmployeeLifecycleTemplateTaskUpdatedependsOnInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type EmployeeLifecycleTemplateTaskCreateWithoutTemplateInput = {
   id?: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   sortOrder?: number
   mandatory?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type EmployeeLifecycleTemplateTaskUncheckedCreateWithoutTemplateInput = {
   id?: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   sortOrder?: number
   mandatory?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type EmployeeLifecycleTemplateTaskCreateOrConnectWithoutTemplateInput = {
@@ -531,52 +831,112 @@ export type EmployeeLifecycleTemplateTaskScalarWhereInput = {
   NOT?: Prisma.EmployeeLifecycleTemplateTaskScalarWhereInput | Prisma.EmployeeLifecycleTemplateTaskScalarWhereInput[]
   id?: Prisma.StringFilter<"EmployeeLifecycleTemplateTask"> | string
   templateId?: Prisma.StringFilter<"EmployeeLifecycleTemplateTask"> | string
-  code?: Prisma.EnumLifecycleTaskCodeFilter<"EmployeeLifecycleTemplateTask"> | $Enums.LifecycleTaskCode
+  code?: Prisma.EnumLifecycleTaskCodeNullableFilter<"EmployeeLifecycleTemplateTask"> | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFilter<"EmployeeLifecycleTemplateTask"> | string
   sortOrder?: Prisma.IntFilter<"EmployeeLifecycleTemplateTask"> | number
   mandatory?: Prisma.BoolFilter<"EmployeeLifecycleTemplateTask"> | boolean
   createdAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplateTask"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplateTask"> | Date | string
+  taskKey?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  instructions?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  neededBy?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  ownerKind?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  ownerId?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  requirementKeys?: Prisma.StringNullableListFilter<"EmployeeLifecycleTemplateTask">
+  dependsOn?: Prisma.StringNullableListFilter<"EmployeeLifecycleTemplateTask">
+  needsCheck?: Prisma.BoolFilter<"EmployeeLifecycleTemplateTask"> | boolean
+  waivable?: Prisma.BoolFilter<"EmployeeLifecycleTemplateTask"> | boolean
+  dueAnchor?: Prisma.StringNullableFilter<"EmployeeLifecycleTemplateTask"> | string | null
+  dueOffsetDays?: Prisma.IntNullableFilter<"EmployeeLifecycleTemplateTask"> | number | null
+  onlyWhen?: Prisma.JsonNullableFilter<"EmployeeLifecycleTemplateTask">
 }
 
 export type EmployeeLifecycleTemplateTaskCreateManyTemplateInput = {
   id?: string
-  code: $Enums.LifecycleTaskCode
+  code?: $Enums.LifecycleTaskCode | null
   label: string
   sortOrder?: number
   mandatory?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  taskKey?: string | null
+  instructions?: string | null
+  neededBy?: string | null
+  ownerKind?: string | null
+  ownerId?: string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskCreaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskCreatedependsOnInput | string[]
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: string | null
+  dueOffsetDays?: number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type EmployeeLifecycleTemplateTaskUpdateWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type EmployeeLifecycleTemplateTaskUncheckedUpdateWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type EmployeeLifecycleTemplateTaskUncheckedUpdateManyWithoutTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.EnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode
+  code?: Prisma.NullableEnumLifecycleTaskCodeFieldUpdateOperationsInput | $Enums.LifecycleTaskCode | null
   label?: Prisma.StringFieldUpdateOperationsInput | string
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   mandatory?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  taskKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neededBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requirementKeys?: Prisma.EmployeeLifecycleTemplateTaskUpdaterequirementKeysInput | string[]
+  dependsOn?: Prisma.EmployeeLifecycleTemplateTaskUpdatedependsOnInput | string[]
+  needsCheck?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  waivable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueAnchor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueOffsetDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onlyWhen?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 
@@ -590,6 +950,18 @@ export type EmployeeLifecycleTemplateTaskSelect<ExtArgs extends runtime.Types.Ex
   mandatory?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  taskKey?: boolean
+  instructions?: boolean
+  neededBy?: boolean
+  ownerKind?: boolean
+  ownerId?: boolean
+  requirementKeys?: boolean
+  dependsOn?: boolean
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: boolean
+  dueOffsetDays?: boolean
+  onlyWhen?: boolean
   template?: boolean | Prisma.EmployeeLifecycleTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeLifecycleTemplateTask"]>
 
@@ -602,6 +974,18 @@ export type EmployeeLifecycleTemplateTaskSelectCreateManyAndReturn<ExtArgs exten
   mandatory?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  taskKey?: boolean
+  instructions?: boolean
+  neededBy?: boolean
+  ownerKind?: boolean
+  ownerId?: boolean
+  requirementKeys?: boolean
+  dependsOn?: boolean
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: boolean
+  dueOffsetDays?: boolean
+  onlyWhen?: boolean
   template?: boolean | Prisma.EmployeeLifecycleTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeLifecycleTemplateTask"]>
 
@@ -614,6 +998,18 @@ export type EmployeeLifecycleTemplateTaskSelectUpdateManyAndReturn<ExtArgs exten
   mandatory?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  taskKey?: boolean
+  instructions?: boolean
+  neededBy?: boolean
+  ownerKind?: boolean
+  ownerId?: boolean
+  requirementKeys?: boolean
+  dependsOn?: boolean
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: boolean
+  dueOffsetDays?: boolean
+  onlyWhen?: boolean
   template?: boolean | Prisma.EmployeeLifecycleTemplateDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeLifecycleTemplateTask"]>
 
@@ -626,9 +1022,21 @@ export type EmployeeLifecycleTemplateTaskSelectScalar = {
   mandatory?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  taskKey?: boolean
+  instructions?: boolean
+  neededBy?: boolean
+  ownerKind?: boolean
+  ownerId?: boolean
+  requirementKeys?: boolean
+  dependsOn?: boolean
+  needsCheck?: boolean
+  waivable?: boolean
+  dueAnchor?: boolean
+  dueOffsetDays?: boolean
+  onlyWhen?: boolean
 }
 
-export type EmployeeLifecycleTemplateTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "templateId" | "code" | "label" | "sortOrder" | "mandatory" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeLifecycleTemplateTask"]>
+export type EmployeeLifecycleTemplateTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "templateId" | "code" | "label" | "sortOrder" | "mandatory" | "createdAt" | "updatedAt" | "taskKey" | "instructions" | "neededBy" | "ownerKind" | "ownerId" | "requirementKeys" | "dependsOn" | "needsCheck" | "waivable" | "dueAnchor" | "dueOffsetDays" | "onlyWhen", ExtArgs["result"]["employeeLifecycleTemplateTask"]>
 export type EmployeeLifecycleTemplateTaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   template?: boolean | Prisma.EmployeeLifecycleTemplateDefaultArgs<ExtArgs>
 }
@@ -647,12 +1055,54 @@ export type $EmployeeLifecycleTemplateTaskPayload<ExtArgs extends runtime.Types.
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     templateId: string
-    code: $Enums.LifecycleTaskCode
+    code: $Enums.LifecycleTaskCode | null
     label: string
     sortOrder: number
     mandatory: boolean
     createdAt: Date
     updatedAt: Date
+    /**
+     * Stable name inside the case, for dependencies. Null on tasks made before
+     * this column; their `code` stands in.
+     */
+    taskKey: string | null
+    instructions: string | null
+    /**
+     * MILESTONE = before they start work (or are cleared), COMPLETION = before
+     * the case closes. Null = decided by `code`, as before.
+     */
+    neededBy: string | null
+    /**
+     * EMPLOYEE | DEPARTMENT | ROLE. Null = the person in assigneeUserId.
+     */
+    ownerKind: string | null
+    /**
+     * Department or role id.
+     */
+    ownerId: string | null
+    /**
+     * Lifecycle requirements (see src/core/lifecycle) that settle this task.
+     */
+    requirementKeys: string[]
+    /**
+     * Task keys that must be done first.
+     */
+    dependsOn: string[]
+    /**
+     * A second person confirms it after it is done.
+     */
+    needsCheck: boolean
+    waivable: boolean
+    /**
+     * OPENED | START. Null = the due date was set by hand.
+     */
+    dueAnchor: string | null
+    dueOffsetDays: number | null
+    /**
+     * Who it is for: { employmentTypes, departmentIds, positionIds, locationIds }.
+     * Null = everyone. Read when a case opens, never afterwards.
+     */
+    onlyWhen: runtime.JsonValue | null
   }, ExtArgs["result"]["employeeLifecycleTemplateTask"]>
   composites: {}
 }
@@ -1085,6 +1535,18 @@ export interface EmployeeLifecycleTemplateTaskFieldRefs {
   readonly mandatory: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'DateTime'>
+  readonly taskKey: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'String'>
+  readonly instructions: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'String'>
+  readonly neededBy: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'String'>
+  readonly ownerKind: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'String'>
+  readonly ownerId: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'String'>
+  readonly requirementKeys: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'String[]'>
+  readonly dependsOn: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'String[]'>
+  readonly needsCheck: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'Boolean'>
+  readonly waivable: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'Boolean'>
+  readonly dueAnchor: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'String'>
+  readonly dueOffsetDays: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'Int'>
+  readonly onlyWhen: Prisma.FieldRef<"EmployeeLifecycleTemplateTask", 'Json'>
 }
     
 

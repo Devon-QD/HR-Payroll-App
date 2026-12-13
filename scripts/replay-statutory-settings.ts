@@ -197,7 +197,7 @@ async function main() {
       ? await (mod.getGratuityFallbackPolicyInput as () => Promise<unknown>)()
       : (mod.defaultTtGratuityPolicyInput as () => unknown)();
   const contracts = await prisma.employmentContract.findMany({
-    where: { gratuityEligible: true, endDate: { not: null } },
+    where: { gratuityEligible: true, endDate: { not: null }, baseSalary: { not: null } },
     select: { id: true, startDate: true, endDate: true, baseSalary: true, gratuityRate: true },
   });
   const gratuity: Record<string, unknown> = {};
@@ -213,7 +213,7 @@ async function main() {
       estimate: calculateContractGratuity({
         startDate: contract.startDate,
         endDate: contract.endDate!,
-        baseSalary: contract.baseSalary.toString(),
+        baseSalary: contract.baseSalary!.toString(),
         ratePercent: contract.gratuityRate?.toString() ?? null,
         policy: input,
       }),

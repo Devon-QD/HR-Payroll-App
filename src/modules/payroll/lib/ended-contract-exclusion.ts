@@ -10,7 +10,8 @@ import {
  * They have nothing to be paid for that month, so a regular run leaves them
  * out (payslip created EXCLUDED with this reason) instead of refusing the
  * whole group. Someone whose contract covers even one day of the period is
- * paid as usual, and someone with no contract at all still stops the run.
+ * paid as usual, and someone with no contract or no known salary is left off
+ * the run and named on it (see left-out.ts).
  */
 export const ENDED_CONTRACT_REASON_PREFIX = "Contract ended";
 

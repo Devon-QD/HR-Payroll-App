@@ -4,16 +4,16 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
-import {
-  countEmployeeOpenCustody,
-  hasOffboardingAssetExceptionReason,
-  offboardingOpenWithAssetsBlockMessage,
-  openCustodyOffboardingBlockMessage,
-  requiresOffboardingAssetException,
-  shouldBlockOffboardingReturnAssets,
-} from "@/src/modules/assets/lib/employee-open-custody";
+import { todayIsoDate } from "@/src/lib/today";
+import { isOutstanding } from "@/src/modules/assets/lib/exit-assets";
+import { readExitAssets } from "@/src/modules/assets/services/exit-assets";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { isExitReason } from "@/src/modules/hr/lib/exit-reasons";
+import { countHandover } from "@/src/modules/hr/services/exit-handover";
+import { findLogin, loginProblem } from "@/src/modules/hr/services/exit-login";
 import {
+  AccessRevocationDenied,
   assignLifecycleTask,
   blockLifecycleTask,
   completeOffboardingTask,
@@ -24,6 +24,7 @@ import {
   openEmployeeOnboardingCase,
   setLifecycleTaskDueAt,
 } from "@/src/modules/hr/services/employee-lifecycle-cases";
+import { beforeManualCompletion, reconcileCase } from "@/src/modules/hr/services/lifecycle-tasks";
 import { isBoardMember } from "@/src/modules/hr/lib/staff-only";
 import { BOARD_NOT_HR_MANAGED_MESSAGE } from "@/src/modules/hr/lib/hr-managed-workforce";
 
@@ -32,9 +33,29 @@ export type LifecycleActionState = {
   message: string;
 };
 
+const TASK_NOT_OPEN_MESSAGE =
+  "This task is already settled, or its case is closed. Refresh the page to see where it stands.";
+
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
+}
+
+const TEMPLATE_GONE: LifecycleActionState = {
+  status: "error",
+  message: "That template is no longer in use. Choose another.",
+};
+const templateGone = (error: unknown) =>
+  error instanceof Error && error.message === "LIFECYCLE_TEMPLATE_NOT_FOUND";
+
+/** Some of it may already be in place, for example an active contract. */
+async function settleWhatIsDone(kind: "onboarding" | "offboarding", caseId: string) {
+  try {
+    await reconcileCase(kind, caseId);
+  } catch (error) {
+    // The case is open; the scheduled pass tries again.
+    console.error("[lifecycle] new case not brought up to date yet:", error);
+  }
 }
 
 function revalidateEmployeeLifecycle(employeeId: string) {
@@ -53,8 +74,8 @@ export async function startEmployeeOnboarding(
   }
 
   const employeeId = textValue(formData, "employeeId");
-  const employee = await prisma.employee.findUnique({
-    where: { id: employeeId },
+  const employee = await prisma.employee.findFirst({
+    where: { id: employeeId, organizationId: await requireSessionOrganizationId() },
     select: {
       id: true,
       organizationId: true,
@@ -81,7 +102,10 @@ export async function startEmployeeOnboarding(
   const proposedStartRaw = textValue(formData, "proposedStartDate");
   const caseTypeRaw = textValue(formData, "caseType");
   const contractStart = employee.contracts[0]?.startDate ?? null;
-  const opened = await openEmployeeOnboardingCase({
+  let opened: { id: string };
+  try {
+    opened = await openEmployeeOnboardingCase({
+    templateId: textValue(formData, "templateId") || null,
     organizationId: employee.organizationId,
     employeeId,
     openedByUserId: actor.actor.userId,
@@ -97,7 +121,11 @@ export async function startEmployeeOnboarding(
     proposedStartDate: proposedStartRaw
       ? new Date(`${proposedStartRaw}T00:00:00.000Z`)
       : (contractStart ?? employee.hireDate),
-  });
+    });
+  } catch (error) {
+    if (templateGone(error)) return TEMPLATE_GONE;
+    throw error;
+  }
 
   await prisma.auditEvent.create({
     data: {
@@ -113,6 +141,7 @@ export async function startEmployeeOnboarding(
     },
   });
 
+  await settleWhatIsDone("onboarding", opened.id);
   revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Onboarding case opened." };
 }
@@ -127,8 +156,8 @@ export async function startEmployeeOffboarding(
   }
 
   const employeeId = textValue(formData, "employeeId");
-  const employee = await prisma.employee.findUnique({
-    where: { id: employeeId },
+  const employee = await prisma.employee.findFirst({
+    where: { id: employeeId, organizationId: await requireSessionOrganizationId() },
     select: { id: true, organizationId: true, workforceCategory: true },
   });
 
@@ -142,66 +171,74 @@ export async function startEmployeeOffboarding(
 
   const metadata = await getAuditRequestMetadata(formData);
   const reasonCodeRaw = textValue(formData, "reasonCode");
-  const lastWorkingRaw = textValue(formData, "lastWorkingDate");
-  const separationRaw = textValue(formData, "separationDate");
-  const assetExceptionReason =
-    textValue(formData, "assetExceptionReason") || null;
-  const reasonCodes = [
-    "RESIGNATION",
-    "RETIREMENT",
-    "END_OF_CONTRACT",
-    "TERMINATION",
-    "REDUNDANCY",
-    "TRANSFER",
-    "OTHER",
-  ] as const;
-  const reasonCode = reasonCodes.includes(
-    reasonCodeRaw as (typeof reasonCodes)[number],
-  )
-    ? (reasonCodeRaw as (typeof reasonCodes)[number])
-    : null;
+  const reasonCode = isExitReason(reasonCodeRaw) ? reasonCodeRaw : null;
 
-  const openCustodyCount = await countEmployeeOpenCustody(
-    employeeId,
-    employee.organizationId,
-  );
-  if (
-    requiresOffboardingAssetException(openCustodyCount) &&
-    !hasOffboardingAssetExceptionReason(assetExceptionReason)
-  ) {
-    return {
-      status: "error",
-      message: offboardingOpenWithAssetsBlockMessage(openCustodyCount),
-    };
+  const dates: Record<string, Date | null> = {};
+  for (const key of ["noticeDate", "lastWorkingDate", "separationDate", "accessEndsOn"]) {
+    const raw = textValue(formData, key);
+    if (raw && (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw)))) {
+      return { status: "error", message: "Check the dates." };
+    }
+    dates[key] = raw ? new Date(`${raw}T00:00:00.000Z`) : null;
   }
+  const { noticeDate, lastWorkingDate, separationDate } = dates;
+  if (noticeDate && lastWorkingDate && lastWorkingDate < noticeDate) {
+    return { status: "error", message: "The last working day can't be before notice was given." };
+  }
+
+  // LAST_DAY, DAY, or by hand.
+  const loginChoice = textValue(formData, "loginCloses");
+  let accessEndsOn: Date | null = null;
+  if (loginChoice === "LAST_DAY" || loginChoice === "DAY") {
+    const login = await findLogin(prisma, { organizationId: employee.organizationId, employeeId });
+    if (login?.isActive) {
+      accessEndsOn = loginChoice === "LAST_DAY" ? lastWorkingDate : dates.accessEndsOn;
+      if (!accessEndsOn) {
+        return {
+          status: "error",
+          message:
+            loginChoice === "LAST_DAY"
+              ? "Enter their last working day, or choose another time for their login to close."
+              : "Choose the day their login closes.",
+        };
+      }
+      if (loginChoice === "DAY" && accessEndsOn.toISOString().slice(0, 10) < todayIsoDate()) {
+        return { status: "error", message: "Their login can't close on a day that has passed." };
+      }
+      const problem = await loginProblem(actor.actor.userId, login, prisma);
+      if (problem) {
+        return { status: "error", message: `${problem} Choose to close their login by hand.` };
+      }
+    }
+  }
+
+  const alreadyOpen = await prisma.employeeOffboardingCase.count({
+    where: { employeeId, status: { in: ["OPEN", "CLEARED"] } },
+  });
+  if (alreadyOpen > 0) {
+    return { status: "error", message: "An exit is already open for this person." };
+  }
+  const toHandOver = await countHandover(employee.organizationId, employeeId);
 
   let opened: { id: string };
   try {
     opened = await openEmployeeOffboardingCase({
+      templateId: textValue(formData, "templateId") || null,
       organizationId: employee.organizationId,
       employeeId,
       openedByUserId: actor.actor.userId,
       reason: textValue(formData, "reason") || null,
       reasonCode,
       notes: textValue(formData, "notes") || null,
-      assetExceptionReason,
-      lastWorkingDate: lastWorkingRaw
-        ? new Date(`${lastWorkingRaw}T00:00:00.000Z`)
-        : null,
-      separationDate: separationRaw
-        ? new Date(`${separationRaw}T00:00:00.000Z`)
-        : null,
+      noticeDate,
+      lastWorkingDate,
+      separationDate,
+      accessEndsOn,
+      accessFollowsLastDay: loginChoice === "LAST_DAY",
+      holdsResponsibilities: toHandOver > 0,
     });
   } catch (error) {
-    if (
-      error instanceof Error &&
-      error.message === "OFFBOARDING_ASSETS_EXCEPTION_REQUIRED"
-    ) {
-      return {
-        status: "error",
-        message: offboardingOpenWithAssetsBlockMessage(openCustodyCount),
-      };
-    }
+    if (templateGone(error)) return TEMPLATE_GONE;
     throw error;
   }
 
@@ -219,6 +256,7 @@ export async function startEmployeeOffboarding(
     },
   });
 
+  await settleWhatIsDone("offboarding", opened.id);
   revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Offboarding case opened." };
 }
@@ -235,8 +273,11 @@ export async function markOnboardingTaskComplete(
   const taskId = textValue(formData, "taskId");
   const employeeId = textValue(formData, "employeeId");
 
-  const task = await prisma.employeeOnboardingTask.findUnique({
-    where: { id: taskId },
+  const task = await prisma.employeeOnboardingTask.findFirst({
+    where: {
+      id: taskId,
+      case: { organizationId: await requireSessionOrganizationId() },
+    },
     select: {
       id: true,
       code: true,
@@ -250,6 +291,25 @@ export async function markOnboardingTaskComplete(
 
   if (!task || task.case.employeeId !== employeeId) {
     return { status: "error", message: "Onboarding task not found." };
+  }
+
+  const manual = await beforeManualCompletion(
+    "onboarding",
+    {
+      userId: actor.actor.userId,
+      employeeId: actor.actor.employeeId,
+      organizationId: await requireSessionOrganizationId(),
+      audit: await getAuditRequestMetadata(formData),
+    },
+    taskId,
+    textValue(formData, "notes") || null,
+  );
+  if (manual.next === "STOP") {
+    if (manual.result.ok) revalidateEmployeeLifecycle(employeeId);
+    return {
+      status: manual.result.ok ? "success" : "error",
+      message: manual.result.message,
+    };
   }
 
   if (task.code === "CREATE_DRAFT_CONTRACT") {
@@ -292,19 +352,15 @@ export async function markOnboardingTaskComplete(
   }
 
   if (task.code === "PAYROLL_READINESS") {
-    const { getEmployeePayrollSetup } = await import(
-      "@/src/modules/payroll/data/get-employee-payroll-setup"
+    const { payrollProblems } = await import(
+      "@/src/modules/payroll/data/payroll-lifecycle-facts"
     );
-    const setup = await getEmployeePayrollSetup(employeeId);
-    const ready = setup?.readiness?.isReady === true;
+    const problems = await payrollProblems(employeeId);
 
-    if (!ready) {
-      const issues =
-        setup?.readiness?.blockingIssues?.slice(0, 3).join("; ") ||
-        "Payroll setup is not ready.";
+    if (problems.length > 0) {
       return {
         status: "error",
-        message: `Payroll is not ready yet: ${issues}`,
+        message: `Payroll is not ready yet: ${problems.slice(0, 3).join(" ")}`,
       };
     }
   }
@@ -327,11 +383,14 @@ export async function markOnboardingTaskComplete(
     }
   }
 
-  await completeOnboardingTask({
+  const completed = await completeOnboardingTask({
     taskId,
     completedByUserId: actor.actor.userId,
     notes: textValue(formData, "notes") || null,
   });
+  if (!completed) {
+    return { status: "error", message: TASK_NOT_OPEN_MESSAGE };
+  }
 
   revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Onboarding task completed." };
@@ -350,13 +409,19 @@ export async function markOffboardingTaskComplete(
   const employeeId = textValue(formData, "employeeId");
   const notes = textValue(formData, "notes");
 
-  const task = await prisma.employeeOffboardingTask.findUnique({
-    where: { id: taskId },
+  const task = await prisma.employeeOffboardingTask.findFirst({
+    where: {
+      id: taskId,
+      case: { organizationId: await requireSessionOrganizationId() },
+    },
     select: {
       id: true,
       code: true,
       case: {
         select: {
+          id: true,
+          organizationId: true,
+          openedAt: true,
           employeeId: true,
           tasks: { select: { code: true, status: true } },
         },
@@ -366,6 +431,25 @@ export async function markOffboardingTaskComplete(
 
   if (!task || task.case.employeeId !== employeeId) {
     return { status: "error", message: "Offboarding task not found." };
+  }
+
+  const manual = await beforeManualCompletion(
+    "offboarding",
+    {
+      userId: actor.actor.userId,
+      employeeId: actor.actor.employeeId,
+      organizationId: await requireSessionOrganizationId(),
+      audit: await getAuditRequestMetadata(formData),
+    },
+    taskId,
+    textValue(formData, "notes") || null,
+  );
+  if (manual.next === "STOP") {
+    if (manual.result.ok) revalidateEmployeeLifecycle(employeeId);
+    return {
+      status: manual.result.ok ? "success" : "error",
+      message: manual.result.message,
+    };
   }
 
   if (task.code === "CLOSE_CONTRACT") {
@@ -419,37 +503,36 @@ export async function markOffboardingTaskComplete(
     }
   }
 
-  if (task.code === "REVOKE_ACCESS") {
-    const fileFrozen = task.case.tasks.some(
-      (row) =>
-        row.code === "FREEZE_EMPLOYEE_FILE" && row.status === "COMPLETED",
-    );
-    if (!fileFrozen) {
-      return {
-        status: "error",
-        message: "Freeze the employee file before revoking system access.",
-      };
-    }
-  }
-
   if (task.code === "RETURN_ASSETS") {
-    const openCount = await countEmployeeOpenCustody(employeeId);
-    if (shouldBlockOffboardingReturnAssets(openCount)) {
+    const open = (await readExitAssets(prisma, task.case)).filter((item) =>
+      isOutstanding(item.state),
+    );
+    if (open.length > 0) {
       return {
         status: "error",
-        message: openCustodyOffboardingBlockMessage({
-          employeeId,
-          openCount,
-        }),
+        message: `Not yet: ${open.map((item) => item.assetNumber).join(", ")}. Return each item, or allow an exception for it, under Equipment.`,
       };
     }
   }
 
-  await completeOffboardingTask({
-    taskId,
-    completedByUserId: actor.actor.userId,
-    notes: notes || null,
-  });
+  try {
+    const completed = await completeOffboardingTask({
+      taskId,
+      completedByUserId: actor.actor.userId,
+      notes: notes || null,
+      // The same protections as the Access page.
+      checkAccountChange: (user, tx) =>
+        loginProblem(actor.actor.userId, user, tx),
+    });
+    if (!completed) {
+      return { status: "error", message: TASK_NOT_OPEN_MESSAGE };
+    }
+  } catch (error) {
+    if (error instanceof AccessRevocationDenied) {
+      return { status: "error", message: error.message };
+    }
+    throw error;
+  }
 
   revalidateEmployeeLifecycle(employeeId);
   revalidatePath(`/people/employees/${employeeId}/assets`);
@@ -473,6 +556,7 @@ export async function cancelEmployeeOnboarding(
   try {
     const result = await cancelEmployeeOnboardingCase({
       caseId,
+      organizationId: await requireSessionOrganizationId(),
       cancelledByUserId: actor.actor.userId,
       notes,
     });
@@ -523,6 +607,7 @@ export async function cancelEmployeeOffboarding(
   try {
     const result = await cancelEmployeeOffboardingCase({
       caseId,
+      organizationId: await requireSessionOrganizationId(),
       cancelledByUserId: actor.actor.userId,
       notes,
     });
@@ -610,6 +695,7 @@ export async function assignEmployeeLifecycleTask(
       kind,
       taskId,
       employeeId,
+      organizationId: await requireSessionOrganizationId(),
       assigneeUserId,
     });
   } catch (error) {
@@ -658,6 +744,7 @@ export async function setEmployeeLifecycleTaskDueDate(
       kind,
       taskId,
       employeeId,
+      organizationId: await requireSessionOrganizationId(),
       dueAt,
     });
   } catch (error) {
@@ -701,6 +788,7 @@ export async function blockEmployeeLifecycleTask(
       kind,
       taskId,
       employeeId,
+      organizationId: await requireSessionOrganizationId(),
       reason,
     });
   } catch (error) {

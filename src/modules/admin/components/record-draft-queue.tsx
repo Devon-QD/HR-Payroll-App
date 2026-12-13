@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +12,9 @@ import { CalmCard } from "@/src/components/record/detail";
 import { formatDisplayDate } from "@/src/lib/format";
 import { useToastAction } from "@/src/lib/use-toast-action";
 import {
+  approveDraftBatch,
   approveRecordDraft,
+  discardDraftBatch,
   discardRecordDraft,
   type DraftFormState,
   removeDuplicateDraft,
@@ -116,8 +119,93 @@ function ReviewActions({ row, canApprove, viewerUserId }: { row: DraftRow; canAp
   );
 }
 
+/** Everyone from one file, reviewed together or one at a time. */
+function ImportBatch({ rows, canApprove, viewerUserId }: { rows: DraftRow[]; canApprove: boolean; viewerUserId: string }) {
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  const [done, setDone] = useState(0);
+  const [failed, setFailed] = useState<{ id: string; title: string; message: string }[]>([]);
+  const [total] = useState(rows.length);
+  const { id, name } = rows[0]!.batch!;
+  const mine = rows[0]!.createdByUserId === viewerUserId;
+  const approveAll = () =>
+    start(async () => {
+      let approved = 0;
+      let problems: typeof failed = [];
+      setDone(0);
+      setFailed([]);
+      try {
+        for (;;) {
+          const step = await approveDraftBatch(id, problems.map((p) => p.id));
+          if (!step.ok) { toast.error(step.message); break; }
+          approved += step.approved;
+          problems = [...problems, ...step.failed];
+          setDone(approved);
+          setFailed(problems);
+          if (step.left === 0 || step.approved + step.failed.length === 0) break;
+        }
+        if (approved) toast.success(`${approved} ${approved === 1 ? "person" : "people"} added.`);
+      } catch {
+        toast.error("It stopped part way. Those already added stay; press Approve all to go on.");
+      }
+      router.refresh();
+    });
+  return (
+    <li className="py-3" data-testid="draft-batch">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="font-medium">{rows.length} {rows.length === 1 ? "person" : "people"} from {name}</p>
+          <p className="text-xs text-muted-foreground">Sent by {rows[0]!.createdByName} · {formatDisplayDate(rows[0]!.submittedAt)}</p>
+        </div>
+        {mine ? (
+          <div className="flex flex-col items-end gap-1">
+            <p className="text-xs text-muted-foreground">Waiting for someone else to approve.</p>
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => start(async () => { const r = await discardDraftBatch(id); if (r.ok) toast.success(r.message); else toast.error(r.message); router.refresh(); })}>Discard all</Button>
+          </div>
+        ) : canApprove ? (
+          <Button size="sm" disabled={busy} onClick={approveAll}>{busy ? `Adding… ${done} of ${total}` : `Approve all ${rows.length}`}</Button>
+        ) : null}
+      </div>
+      {failed.length ? (
+        <ul role="alert" className="mt-2 text-sm text-destructive">{failed.map((f) => <li key={f.id}>{f.title}: {f.message}</li>)}</ul>
+      ) : null}
+      <details className="mt-2">
+        <summary className="cursor-pointer text-sm font-medium text-primary">See everyone</summary>
+        <ul className="mt-1 flex flex-col divide-y border-l border-border pl-4">
+          {rows.map((row) => <WaitingRow key={row.id} row={row} canApprove={canApprove} viewerUserId={viewerUserId} />)}
+        </ul>
+      </details>
+    </li>
+  );
+}
+
+function WaitingRow({ row, canApprove, viewerUserId }: { row: DraftRow; canApprove: boolean; viewerUserId: string }) {
+  return (
+    <li className="flex flex-wrap items-start justify-between gap-4 py-3" data-testid="draft-row">
+      <div className="min-w-0 space-y-1.5">
+        <p className="font-medium">{row.title}</p>
+        <p className="text-xs text-muted-foreground">
+          Entered by {row.createdByName} · {formatDisplayDate(row.submittedAt)}
+        </p>
+        {row.onFile ? (
+          <p className="text-sm" data-testid="draft-on-file">
+            Already on file as{" "}
+            <Link href={row.onFile.href} className="font-medium underline">
+              {row.onFile.employeeNumber}
+            </Link>
+            . Nothing to approve.
+          </p>
+        ) : null}
+        <Details row={row} />
+      </div>
+      <ReviewActions row={row} canApprove={canApprove} viewerUserId={viewerUserId} />
+    </li>
+  );
+}
+
 export function RecordDraftQueue({
   kind,
+  unsent,
   waiting,
   returned,
   decided,
@@ -126,6 +214,7 @@ export function RecordDraftQueue({
   justSubmitted,
 }: {
   kind: "EMPLOYEE" | "ASSET";
+  unsent: DraftRow[];
   waiting: DraftRow[];
   returned: DraftRow[];
   decided: DraftRow[];
@@ -133,6 +222,8 @@ export function RecordDraftQueue({
   viewerUserId: string;
   justSubmitted: boolean;
 }) {
+  const batches = new Map<string, DraftRow[]>();
+  for (const row of waiting) if (row.batch) batches.set(row.batch.id, [...(batches.get(row.batch.id) ?? []), row]);
   const noun = kind === "EMPLOYEE" ? "person" : "asset";
   return (
     <div className="flex flex-col gap-3.5" data-testid={`draft-queue-${kind.toLowerCase()}`}>
@@ -140,6 +231,26 @@ export function RecordDraftQueue({
         <p className="rounded-lg border bg-muted/40 p-3 text-sm" data-testid="draft-submitted">
           Sent for review. Someone else on the team approves it, and you&apos;ll get a notice when they do.
         </p>
+      ) : null}
+      {unsent.length > 0 ? (
+        <CalmCard title="Not sent yet">
+          <ul className="flex flex-col divide-y">
+            {unsent.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3" data-testid="unsent-row">
+                <div className="min-w-0">
+                  <p className="font-medium">{row.title}</p>
+                  <p className="text-xs text-muted-foreground">Only you can see this.</p>
+                </div>
+                <div className="flex gap-2">
+                  <DiscardButton id={row.id} />
+                  <Button variant="outline" size="sm" nativeButton={false} render={<Link href={row.editHref} />}>
+                    Continue
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </CalmCard>
       ) : null}
       {returned.length > 0 ? (
         <CalmCard title="Returned to you">
@@ -168,26 +279,11 @@ export function RecordDraftQueue({
           <p className="text-sm text-muted-foreground">Nothing waiting.</p>
         ) : (
           <ul className="flex flex-col divide-y">
-            {waiting.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-start justify-between gap-4 py-3" data-testid="draft-row">
-                <div className="min-w-0 space-y-1.5">
-                  <p className="font-medium">{row.title}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Entered by {row.createdByName} · {formatDisplayDate(row.submittedAt)}
-                  </p>
-                  {row.onFile ? (
-                    <p className="text-sm" data-testid="draft-on-file">
-                      Already on file as{" "}
-                      <Link href={row.onFile.href} className="font-medium underline">
-                        {row.onFile.employeeNumber}
-                      </Link>
-                      . Nothing to approve.
-                    </p>
-                  ) : null}
-                  <Details row={row} />
-                </div>
-                <ReviewActions row={row} canApprove={canApprove} viewerUserId={viewerUserId} />
-              </li>
+            {[...batches].map(([id, rows]) => (
+              <ImportBatch key={id} rows={rows} canApprove={canApprove} viewerUserId={viewerUserId} />
+            ))}
+            {waiting.filter((row) => !row.batch).map((row) => (
+              <WaitingRow key={row.id} row={row} canApprove={canApprove} viewerUserId={viewerUserId} />
             ))}
           </ul>
         )}

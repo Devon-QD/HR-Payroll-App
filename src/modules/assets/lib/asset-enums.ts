@@ -7,6 +7,7 @@ export const ASSET_STATUSES = [
   "AVAILABLE",
   "ASSIGNED",
   "IN_REPAIR",
+  "AWAITING_CHECK",
   "RETIRED",
   "LOST",
   "STOLEN",

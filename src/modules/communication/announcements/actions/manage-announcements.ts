@@ -21,7 +21,7 @@ import {
   ANNOUNCEMENT_ATTACHMENT_MAX_BYTES,
   ANNOUNCEMENT_ATTACHMENT_MIME_TYPES,
   ANNOUNCEMENT_ATTACHMENTS_MAX,
-  type AudienceKind,
+  type AnnouncementKind,
 } from "@/src/modules/communication/announcements/lib/announcement-rules";
 import {
   acknowledgeAnnouncement as acknowledgeService,
@@ -61,8 +61,8 @@ function parseDraft(formData: FormData): AnnouncementDraftInput | string {
   const title = text(formData, "title");
   const body = (formData.get("body") as string | null)?.replace(/\r\n?/g, "\n") ?? "";
   const kindRaw = text(formData, "audienceKind");
-  const audienceKind: AudienceKind = (["ALL", "DEPARTMENT", "LOCATION", "ROLE"] as const).includes(kindRaw as AudienceKind)
-    ? (kindRaw as AudienceKind)
+  const audienceKind: AnnouncementKind = (["ALL", "DEPARTMENT", "LOCATION", "ROLE"] as const).includes(kindRaw as AnnouncementKind)
+    ? (kindRaw as AnnouncementKind)
     : "ALL";
   const audienceIds = [...new Set(formData.getAll("audienceIds").filter((v): v is string => typeof v === "string" && v.length > 0))];
   const requiresAcknowledgement = formData.get("requiresAcknowledgement") === "on";
@@ -411,8 +411,8 @@ export async function previewAnnouncementAudience(kind: string, ids: string[]): 
   const auth = await requireActor(MANAGE);
   if (!auth.ok) return null;
   const user = await requireCurrentUser();
-  const audienceKind = (["ALL", "DEPARTMENT", "LOCATION", "ROLE"] as const).includes(kind as AudienceKind)
-    ? (kind as AudienceKind)
+  const audienceKind = (["ALL", "DEPARTMENT", "LOCATION", "ROLE"] as const).includes(kind as AnnouncementKind)
+    ? (kind as AnnouncementKind)
     : "ALL";
   const audience = await resolveAnnouncementAudience({
     organizationId: user.organizationId,

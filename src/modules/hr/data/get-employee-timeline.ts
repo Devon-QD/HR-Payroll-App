@@ -96,6 +96,7 @@ async function loadEmployeeTimeline(
       id: true,
       hireDate: true,
       terminationDate: true,
+      previousPeriods: { orderBy: { startDate: "asc" }, select: { id: true, startDate: true, endDate: true, jobTitle: true, departmentName: true } },
       contracts: {
         orderBy: { startDate: "desc" },
         take: 30,
@@ -208,8 +209,9 @@ async function loadEmployeeTimeline(
   const firstTerm = terms[0] ?? null;
   const hireDate = isoDay(employee.hireDate);
   // Joined: the hire date, or the first contract if it started earlier.
+  const firstHire = isoDay(employee.previousPeriods[0]?.startDate ?? null) ?? hireDate;
   const startDate =
-    hireDate && firstTerm ? (hireDate < firstTerm.startDate ? hireDate : firstTerm.startDate) : hireDate ?? firstTerm?.startDate ?? null;
+    firstHire && firstTerm ? (firstHire < firstTerm.startDate ? firstHire : firstTerm.startDate) : firstHire ?? firstTerm?.startDate ?? null;
 
   // Joining: one entry for the hire and the first contract.
   if (startDate) {
@@ -266,6 +268,13 @@ async function loadEmployeeTimeline(
     }
     push({ id: `contract-${row.id}`, at: row.startDate, kind: "contract", title, detail, href: links.contract(row.id) });
   }
+
+  // Someone who left and came back: each time they left, and each return.
+  employee.previousPeriods.forEach((period, i) => {
+    push({ id: `left-${period.id}`, at: isoDay(period.endDate)!, kind: "termination", title: "Left the organisation", detail: [period.jobTitle, period.departmentName].filter(Boolean).join(" · ") || "Last day of employment", href: links.profile });
+    const again = isoDay(employee.previousPeriods[i + 1]?.startDate ?? employee.hireDate);
+    if (again) push({ id: `back-${period.id}`, at: again, kind: "hire", title: "Came back", detail: "Started again on the same record", href: links.profile });
+  });
 
   const terminationDate = isoDay(employee.terminationDate);
   if (terminationDate) {

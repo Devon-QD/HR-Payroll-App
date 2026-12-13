@@ -229,7 +229,8 @@ export type EmployeeProfileRecord = EmployeeFormRecord & {
     endDate: string | null;
     probationEndDate: string | null;
     probationConfirmedOn: string | null;
-    baseSalary: string;
+    /** Null when it is not known yet. */
+    baseSalary: string | null;
     currency: string;
     allowances: {
       id: string;
@@ -486,7 +487,7 @@ export async function getEmployeeProfile(
             null,
           probationConfirmedOn:
             currentContract.probationDecisions[0]?.decidedOn.toISOString().slice(0, 10) ?? null,
-          baseSalary: currentContract.baseSalary.toString(),
+          baseSalary: currentContract.baseSalary?.toString() ?? null,
           currency: currentContract.currency,
           allowances: currentContract.allowances.map((allowance) => ({
             id: allowance.id,

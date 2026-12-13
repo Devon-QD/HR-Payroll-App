@@ -1,5 +1,231 @@
 [
   {
+    "version": "v0.121.0",
+    "title": "One Organisation page, and workflows you can edit and delete",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "One Organisation page, under People"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "People, Organisation now has the newer chart, the departments and positions, and what needs attention, in three tabs. It replaces Organisation chart and Structure under Governance; their old links open this page.",
+                "children": []
+              },
+              {
+                "text": "Change who a position reports to and see whose approvals would change before you save.",
+                "children": []
+              },
+              {
+                "text": "Open a position to assign someone, set its manager, classification and location, and upload its job description.",
+                "children": []
+              },
+              {
+                "text": "Needs attention lists empty positions, missing managers, reporting circles and people without a backup approver.",
+                "children": []
+              },
+              {
+                "text": "Print the chart, or download it as a picture.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Workflow Studio"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Edit the name and description of a workflow, or delete one you no longer need, from its three dots.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Fixes"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The Vacant count no longer includes Board seats, so it matches the list it opens.",
+                "children": []
+              },
+              {
+                "text": "Text on the printed and downloaded chart fits its cards.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
+    "version": "v0.120.0",
+    "title": "People lifecycle: joining, changing jobs and leaving, in one place",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "**People lifecycle** (was the Hire / exit queue, same place in the menu)"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "See who is joining, changing jobs or leaving, and what is still open for everyone else. Each item opens the page where it is settled.",
+                "children": []
+              },
+              {
+                "text": "Each person's Hire / exit page shows where things stand with their contract, leave approval, payroll, login, documents, policies and equipment.",
+                "children": []
+              },
+              {
+                "text": "Tasks go to the person, department or role that has to do them, in To do and on Home. Many close by themselves once the work is done.",
+                "children": []
+              },
+              {
+                "text": "Templates: start from a ready-made list, put tasks in order, limit a task to some people, and try it on one person before you publish.",
+                "children": []
+              },
+              {
+                "text": "Documents: issue numbered records such as an onboarding summary, equipment forms, a clearance certificate and an exit summary.",
+                "children": []
+              },
+              {
+                "text": "A new report, Outstanding lifecycle requirements, with print and Excel.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Adding people"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Choose whether someone is new, already works here or is coming back. Someone returning keeps their record and number.",
+                "children": []
+              },
+              {
+                "text": "Add up to 500 people from an Excel or CSV file. Every problem is shown before anything is sent.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Changing jobs and probation"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Plan a promotion, transfer or acting appointment. See what it affects, have it approved, and it takes effect on its day.",
+                "children": []
+              },
+              {
+                "text": "Plan probation reviews, with reminders for the reviewer.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Leaving"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Equipment is checked against the Asset Register. Returned computers and phones wait to be checked before they can be given out again.",
+                "children": []
+              },
+              {
+                "text": "Choose the day a login closes, and hand over what the person approves and looks after.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Policies"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Each policy says what it asks: sign, acknowledge, confirm, read, or answer questions. Staff can ask a question before they finish.",
+                "children": []
+              },
+              {
+                "text": "Ask a group to read a policy by a date, and follow who has done it.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Payroll"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A contract can say its salary is not known yet. Pay runs leave that person out and name them.",
+                "children": []
+              },
+              {
+                "text": "Change a salary from a past date and settle the back pay in a normal pay run, which a second person approves.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Messages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Writing to someone who deletes the conversation at that moment now starts a new one instead of showing an error.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
     "version": "v0.119.0",
     "title": "Governance: who signs for whom, and workflows you design",
     "sections": [

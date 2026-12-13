@@ -1,7 +1,6 @@
 "use client";
 
 import { todayIsoDate } from "@/src/lib/today";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -23,7 +22,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import type { OverflowMenuItem } from "@/src/components/overflow-menu";
 import { FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
@@ -31,29 +29,18 @@ import {
   type ReturnEmployeeAssetState,
 } from "@/src/modules/assets/actions/manage-asset";
 import type { EmployeeAssignedAsset } from "@/src/modules/assets/data/get-employee-assigned-assets";
-import { employeeAssetsReturnHref } from "@/src/modules/assets/lib/employee-open-custody-policy";
 import { labelAssetEnum } from "@/src/modules/assets/lib/asset-enums";
 import {
   startEmployeeOffboarding,
   type LifecycleActionState,
 } from "@/src/modules/hr/actions/manage-employee-lifecycle";
 import { loadOffboardingStartAssets } from "@/src/modules/hr/actions/load-offboarding-start-assets";
-import { canProceedOffboarding } from "@/src/modules/hr/lib/can-proceed-offboarding";
+import { EXIT_REASONS } from "@/src/modules/hr/lib/exit-reasons";
 import { employeeLifecycleHref } from "@/src/modules/hr/lib/employee-lifecycle-href";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
 /** Stable id for the offboarding start dialog host. */
 export const OFFBOARDING_START_DIALOG_ID = "offboarding-start-dialog";
-
-const OFFBOARDING_REASONS = [
-  { value: "RESIGNATION", label: "Resignation" },
-  { value: "RETIREMENT", label: "Retirement" },
-  { value: "END_OF_CONTRACT", label: "End of contract" },
-  { value: "TERMINATION", label: "Termination" },
-  { value: "REDUNDANCY", label: "Redundancy" },
-  { value: "TRANSFER", label: "Transfer" },
-  { value: "OTHER", label: "Other" },
-] as const;
 
 const idleLifecycle: LifecycleActionState = { status: "idle", message: "" };
 const idleReturn: ReturnEmployeeAssetState = { status: "idle", message: "" };
@@ -69,6 +56,8 @@ export type OffboardingStartDialogProps = {
   openCustodyCount?: number;
   /** When true (default), navigate to lifecycle#offboarding on success. */
   navigateOnSuccess?: boolean;
+  /** Exit templates to choose from. Without them the matching one is used. */
+  templates?: { id: string; name: string }[];
 };
 
 function todayInputValue(): string {
@@ -130,7 +119,9 @@ function OffboardingStartForm({
   assetsLoading,
   onAssetsRefresh,
   onSuccess,
+  templates,
 }: {
+  templates: { id: string; name: string }[];
   employeeId: string;
   assets: EmployeeAssignedAsset[];
   assetsLoading: boolean;
@@ -139,18 +130,16 @@ function OffboardingStartForm({
 }) {
   const formId = useId();
   const [reasonCode, setReasonCode] = useState<string>("RESIGNATION");
-  const [assetExceptionReason, setAssetExceptionReason] = useState("");
+  const [lastDay, setLastDay] = useState("");
+  const [loginCloses, setLoginCloses] = useState("LAST_DAY");
   const [state, formAction, pending] = useKeepValuesFormAction(
     startEmployeeOffboarding,
     idleLifecycle,
   );
 
   const assetCount = assets.length;
-  const canConfirm = canProceedOffboarding({
-    assetCount,
-    reason: reasonCode,
-    assetExceptionReason,
-  });
+  const canConfirm =
+    Boolean(reasonCode) && (loginCloses !== "LAST_DAY" || Boolean(lastDay));
 
   useEffect(() => {
     if (state.status === "success") {
@@ -192,7 +181,7 @@ function OffboardingStartForm({
               className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
               required
             >
-              {OFFBOARDING_REASONS.map((reason) => (
+              {EXIT_REASONS.map((reason) => (
                 <option key={reason.value} value={reason.value}>
                   {reason.label}
                 </option>
@@ -208,9 +197,89 @@ function OffboardingStartForm({
               name="lastWorkingDate"
               type="date"
               className="mt-2"
+              value={lastDay}
+              onChange={(event) => setLastDay(event.target.value)}
             />
           </div>
+          <div>
+            <FieldLabel htmlFor={`${formId}-noticeDate`}>
+              Notice given on
+            </FieldLabel>
+            <Input
+              id={`${formId}-noticeDate`}
+              name="noticeDate"
+              type="date"
+              className="mt-2"
+            />
+          </div>
+          <div>
+            <FieldLabel htmlFor={`${formId}-separationDate`}>
+              Employment ends on
+            </FieldLabel>
+            <Input
+              id={`${formId}-separationDate`}
+              name="separationDate"
+              type="date"
+              className="mt-2"
+            />
+          </div>
+          <div>
+            <FieldLabel htmlFor={`${formId}-loginCloses`}>
+              Their login closes
+            </FieldLabel>
+            <select
+              id={`${formId}-loginCloses`}
+              name="loginCloses"
+              value={loginCloses}
+              onChange={(event) => setLoginCloses(event.target.value)}
+              className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
+            >
+              <option value="LAST_DAY">After their last working day</option>
+              <option value="DAY">After another day</option>
+              <option value="BY_HAND">When somebody closes it</option>
+            </select>
+          </div>
+          {loginCloses === "DAY" ? (
+            <div>
+              <FieldLabel htmlFor={`${formId}-accessEndsOn`}>
+                Last day it works
+              </FieldLabel>
+              <Input
+                id={`${formId}-accessEndsOn`}
+                name="accessEndsOn"
+                type="date"
+                min={todayInputValue()}
+                className="mt-2"
+                required
+              />
+            </div>
+          ) : null}
+          {templates.length > 0 ? (
+            <div>
+              <FieldLabel htmlFor={`${formId}-templateId`}>Template</FieldLabel>
+              <select
+                id={`${formId}-templateId`}
+                name="templateId"
+                defaultValue=""
+                className="mt-2 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-sm"
+              >
+                <option value="">The one that matches</option>
+                {templates.map((template) => (
+                  <option key={template.id} value={template.id}>
+                    {template.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
         </div>
+        <FieldHint>
+          {loginCloses === "LAST_DAY" && !lastDay
+            ? "Enter their last working day, or choose another time for their login to close."
+            : loginCloses === "BY_HAND"
+              ? "Their login stays open until somebody closes it."
+              : "Their login closes at the end of that day, even if equipment is still out. People with no login are not affected."}
+        </FieldHint>
       </form>
 
       <section className="space-y-2" aria-labelledby={assetsHeadingId}>
@@ -231,8 +300,7 @@ function OffboardingStartForm({
           <p className="text-sm text-muted-foreground">Loading assets…</p>
         ) : assetCount === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No assets currently assigned. You can open offboarding with the
-            reason above.
+            No assets currently assigned.
           </p>
         ) : (
           <>
@@ -247,42 +315,12 @@ function OffboardingStartForm({
               ))}
             </ul>
             <p className="text-xs text-muted-foreground">
-              Return assets here to clear custody on the register, or{" "}
-              <Link
-                href={employeeAssetsReturnHref(employeeId)}
-                className="underline underline-offset-2 hover:text-foreground"
-              >
-                open the assets tab
-              </Link>
-              . To proceed while items remain assigned, add an exception reason
-              below.
+              These go on their exit list. You can start now and settle each one
+              later.
             </p>
           </>
         )}
       </section>
-
-      {assetCount > 0 ? (
-        <div>
-          <FieldLabel htmlFor={`${formId}-assetExceptionReason`}>
-            Asset exception reason
-          </FieldLabel>
-          <Textarea
-            id={`${formId}-assetExceptionReason`}
-            form={formId}
-            name="assetExceptionReason"
-            rows={2}
-            className="mt-2"
-            value={assetExceptionReason}
-            onChange={(event) => setAssetExceptionReason(event.target.value)}
-            placeholder="Why offboarding may start while assets remain assigned…"
-            required
-          />
-          <FieldHint>
-            Required while any assets are still assigned. Confirm stays disabled
-            until this is filled in (or all assets are returned).
-          </FieldHint>
-        </div>
-      ) : null}
 
       <DialogFooter className="-mx-6 -mb-6 mt-1">
         <DialogClose render={<Button type="button" variant="outline" />}>
@@ -302,9 +340,8 @@ function OffboardingStartForm({
 
 /**
  * Host for starting employee offboarding from identity-row More.
- * Loads assigned assets, allows inline return via `returnEmployeeAsset`,
- * gates confirm with `canProceedOffboarding`, then calls
- * `startEmployeeOffboarding`.
+ * Loads assigned assets, allows inline return via `returnEmployeeAsset`, then
+ * calls `startEmployeeOffboarding`.
  */
 export function OffboardingStartDialog({
   employeeId,
@@ -312,6 +349,7 @@ export function OffboardingStartDialog({
   onOpenChange,
   openCustodyCount = 0,
   navigateOnSuccess = true,
+  templates = [],
 }: OffboardingStartDialogProps) {
   const router = useRouter();
   const [assets, setAssets] = useState<EmployeeAssignedAsset[]>([]);
@@ -338,6 +376,7 @@ export function OffboardingStartDialog({
 
   function handleSuccess() {
     onOpenChange(false);
+    router.refresh();
     if (navigateOnSuccess) {
       router.push(employeeLifecycleHref(employeeId, "offboarding"));
     }
@@ -358,8 +397,8 @@ export function OffboardingStartDialog({
         <DialogHeader>
           <DialogTitle className="text-lg">Start offboarding</DialogTitle>
           <DialogDescription>
-            Choose a reason and clear assigned assets, or record an exception if
-            custody must remain open.
+            Their tasks, equipment, login and hand-over are then listed on Hire /
+            exit. Pay and leave do not change.
           </DialogDescription>
         </DialogHeader>
 
@@ -380,6 +419,7 @@ export function OffboardingStartDialog({
             assetsLoading={loading && assets.length === 0}
             onAssetsRefresh={() => setRefreshKey((value) => value + 1)}
             onSuccess={handleSuccess}
+            templates={templates}
           />
         ) : null}
       </DialogContent>

@@ -6,8 +6,11 @@ export const LIFECYCLE_TASK_REMINDER_WINDOW_DAYS = 2;
 
 const DONE_STATUSES = new Set(["COMPLETED", "SKIPPED"]);
 
-/** Progress for hire/exit lifecycle task lists. */
-export function lifecycleTaskProgress(tasks: { status: string }[]): number {
+/** Progress for hire/exit lifecycle task lists. Optional tasks don't count. */
+export function lifecycleTaskProgress(
+  all: { status: string; mandatory?: boolean }[],
+): number {
+  const tasks = all.filter((task) => task.mandatory !== false);
   if (tasks.length === 0) {
     return 0;
   }
@@ -42,13 +45,6 @@ export function isLifecycleTaskOverdue(
   return task.dueAt.getTime() < now.getTime();
 }
 
-/** Case is at risk when any open task is past its due date. */
-export function isLifecycleCaseAtRisk(
-  tasks: { status: string; dueAt?: Date | null }[],
-  now: Date = new Date(),
-): boolean {
-  return tasks.some((task) => isLifecycleTaskOverdue(task, now));
-}
 
 /**
  * Open tasks whose due date is overdue or falls within the reminder window

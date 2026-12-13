@@ -3,15 +3,36 @@ import type {
   OffboardingCaseReason,
   OnboardingCaseType,
 } from "@/generated/prisma/client";
+import type { TemplateTaskInput } from "@/src/modules/hr/lib/lifecycle-task-rules";
 
 export type LifecycleTemplateTaskSpec = {
-  code: LifecycleTaskCode;
+  /** Null for a task the organisation wrote itself. */
+  code: LifecycleTaskCode | null;
   label: string;
   sortOrder: number;
   mandatory?: boolean;
-};
+} & Partial<
+  Pick<
+    TemplateTaskInput,
+    | "instructions"
+    | "requirementKeys"
+    | "dependsOn"
+    | "needsCheck"
+    | "waivable"
+    | "ownerId"
+    | "dueOffsetDays"
+  >
+> & {
+    taskKey?: string | null;
+    neededBy?: string | null;
+    ownerKind?: string | null;
+    dueAnchor?: string | null;
+    /** As stored; read with `tasksFor`. */
+    onlyWhen?: unknown;
+  };
 
 export type LifecycleTemplateCandidate = {
+  version?: number;
   id: string;
   code: string;
   isDefault: boolean;
@@ -94,49 +115,53 @@ function normalizeTasks(
   return [...tasks]
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((task) => ({
-      code: task.code,
-      label: task.label,
-      sortOrder: task.sortOrder,
+      ...task,
       mandatory: task.mandatory ?? true,
     }));
 }
 
-/**
- * Pick onboarding tasks: matchCaseType → isDefault → hardcoded fallback.
- */
-export function resolveOnboardingTemplateTasks(
+/** matchCaseType → isDefault → none (the fallback list is used). */
+export function pickOnboardingTemplate(
   templates: LifecycleTemplateCandidate[],
   caseType: OnboardingCaseType,
-): LifecycleTemplateTaskSpec[] {
-  const matched =
+): LifecycleTemplateCandidate | null {
+  return (
     templates.find((row) => row.matchCaseType === caseType) ??
     templates.find((row) => row.isDefault) ??
-    null;
-
-  if (!matched || matched.tasks.length === 0) {
-    return normalizeTasks(FALLBACK_ONBOARDING_TASKS);
-  }
-
-  return normalizeTasks(matched.tasks);
+    null
+  );
 }
 
-/**
- * Pick offboarding tasks: matchReasonCode → isDefault → hardcoded fallback.
- */
-export function resolveOffboardingTemplateTasks(
+/** matchReasonCode → isDefault → none (the fallback list is used). */
+export function pickOffboardingTemplate(
   templates: LifecycleTemplateCandidate[],
   reasonCode: OffboardingCaseReason | null | undefined,
-): LifecycleTemplateTaskSpec[] {
-  const matched =
+): LifecycleTemplateCandidate | null {
+  return (
     (reasonCode
       ? templates.find((row) => row.matchReasonCode === reasonCode)
       : null) ??
     templates.find((row) => row.isDefault) ??
-    null;
+    null
+  );
+}
 
-  if (!matched || matched.tasks.length === 0) {
-    return normalizeTasks(FALLBACK_OFFBOARDING_TASKS);
-  }
+export function resolveOnboardingTemplateTasks(
+  templates: LifecycleTemplateCandidate[],
+  caseType: OnboardingCaseType,
+): LifecycleTemplateTaskSpec[] {
+  const matched = pickOnboardingTemplate(templates, caseType);
+  return normalizeTasks(
+    matched?.tasks.length ? matched.tasks : FALLBACK_ONBOARDING_TASKS,
+  );
+}
 
-  return normalizeTasks(matched.tasks);
+export function resolveOffboardingTemplateTasks(
+  templates: LifecycleTemplateCandidate[],
+  reasonCode: OffboardingCaseReason | null | undefined,
+): LifecycleTemplateTaskSpec[] {
+  const matched = pickOffboardingTemplate(templates, reasonCode);
+  return normalizeTasks(
+    matched?.tasks.length ? matched.tasks : FALLBACK_OFFBOARDING_TASKS,
+  );
 }

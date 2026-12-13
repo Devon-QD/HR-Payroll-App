@@ -1,4 +1,6 @@
 import { formatMoney } from "@/src/lib/format";
+import type { OutstandingRow } from "@/src/modules/hr/data/get-lifecycle-overview-page";
+import type { PolicyComplianceRow } from "@/src/modules/signoff/data/get-policy-compliance";
 import type { EmployeeFileCompletenessRow } from "@/src/modules/hr/data/get-org-employee-file-completeness";
 import type { MonthlyPayrollReportData } from "@/src/modules/payroll/data/get-monthly-payroll-summary";
 import type { PayRunPaysheetData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
@@ -831,7 +833,63 @@ export function buildContractExpiryExportTable(
       contractType: row.contractType.replaceAll("_", " "),
       endDate: row.endDate ?? "",
       expiryLabel: expiryLabel(row.expiryCategory),
-      ...(data.salaryVisible ? { baseSalary: Number(row.baseSalary), currency: row.currency } : {}),
+      ...(data.salaryVisible ? { baseSalary: row.baseSalary === "" ? "Not known yet" : Number(row.baseSalary), currency: row.currency } : {}),
+    })),
+  };
+}
+
+export function buildLifecycleOutstandingExportTable(rows: OutstandingRow[]): ReportExportTable {
+  return {
+    title: "Outstanding lifecycle requirements",
+    sheetName: "Outstanding",
+    groups: { employeeNumber: "Employee information", kind: "What is open", who: "Who and when" },
+    emptyMessage: "Nothing is outstanding here.",
+    metadata: [
+      { label: "People", value: String(new Set(rows.map((r) => r.employeeId)).size) },
+      { label: "Open items", value: String(rows.length) },
+      { label: "Overdue", value: String(rows.filter((r) => r.overdue).length) },
+    ],
+    columns: [
+      { header: "Employee #", key: "employeeNumber", width: 12 },
+      { header: "Employee", key: "name", width: 24 },
+      { header: "Department", key: "department", width: 18 },
+      { header: "Stage", key: "stage", width: 16 },
+      { header: "Kind", key: "kind", width: 24 },
+      { header: "What is open", key: "label", width: 34 },
+      { header: "Detail", key: "detail", width: 40 },
+      { header: "Who", key: "who", width: 22 },
+      { header: "Due", key: "due", kind: "date", width: 12 },
+      { header: "Overdue", key: "overdue", width: 10 },
+    ],
+    rows: rows.map((r) => ({ employeeNumber: r.number, name: r.name, department: r.department, stage: r.stage, kind: r.kind, label: r.label, detail: r.detail, who: r.who, due: r.due ?? "", overdue: r.overdue ? "Yes" : "" })),
+  };
+}
+
+export function buildPolicyComplianceExportTable(rows: PolicyComplianceRow[]): ReportExportTable {
+  return {
+    title: "Policy acknowledgements",
+    sheetName: "Policies",
+    groups: { employeeNumber: "Employee information", policy: "Policy", status: "Acknowledgement" },
+    emptyMessage: "Nobody is asked for a policy here.",
+    metadata: [
+      { label: "Done", value: String(rows.filter((r) => r.state === "signed").length) },
+      { label: "Still to do", value: String(rows.filter((r) => r.state !== "signed").length) },
+    ],
+    columns: [
+      { header: "Employee #", key: "employeeNumber", width: 12 },
+      { header: "Employee", key: "name", width: 24 },
+      { header: "Department", key: "department", width: 18 },
+      { header: "Policy", key: "policy", width: 30 },
+      { header: "What is asked", key: "asked", width: 24 },
+      { header: "Version now", key: "version", kind: "integer", width: 10 },
+      { header: "Status", key: "status", width: 16 },
+      { header: "Finish by", key: "due", kind: "date", width: 12 },
+      { header: "Last version done", key: "doneVersion", kind: "integer", width: 12 },
+      { header: "Last done on", key: "doneOn", kind: "date", width: 12 },
+    ],
+    rows: rows.map((r) => ({
+      employeeNumber: r.employeeNumber, name: r.name, department: r.department ?? "", policy: r.policy, asked: r.asked, version: r.version,
+      status: r.status, due: r.due ?? "", doneVersion: r.doneVersion ?? "", doneOn: r.doneOn?.slice(0, 10) ?? "",
     })),
   };
 }

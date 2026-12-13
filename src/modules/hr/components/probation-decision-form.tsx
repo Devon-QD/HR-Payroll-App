@@ -34,7 +34,10 @@ export function ProbationDecisionForm({
   probationText,
   canUseRegistry,
   today,
+  reviews,
 }: {
+  /** What the probation plan found, when there is one. */
+  reviews?: React.ReactNode;
   contract: {
     id: string;
     employeeId: string;
@@ -87,6 +90,8 @@ export function ProbationDecisionForm({
             {state.message}
           </p>
         ) : null}
+
+        {reviews}
 
         <fieldset>
           <legend className="mb-3 text-[0.9375rem] font-semibold text-heading">What was decided?</legend>

@@ -3,60 +3,63 @@ import { notFound, redirect } from "next/navigation";
 
 import { DraftPrefill } from "@/src/modules/admin/components/draft-prefill";
 import { getReturnedDraftForEdit } from "@/src/modules/admin/data/get-record-drafts";
-import { DRAFT_PERMISSIONS } from "@/src/modules/admin/lib/record-drafts";
+import { DRAFT_PERMISSIONS, draftValue, type DraftPayload } from "@/src/modules/admin/lib/record-drafts";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
-import { EmployeeForm } from "@/src/modules/hr/components/employee-form";
+import { RegisterPersonForm } from "@/src/modules/hr/components/register-person-form";
 import { getEmployeeFormOptions } from "@/src/modules/hr/data/get-employee-form-data";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
+import { REGISTRATION_METHODS } from "@/src/modules/hr/lib/registration";
 import { WORKFORCE_CATEGORY_OPTIONS } from "@/src/modules/hr/lib/workforce-category";
+import { listTemplates } from "@/src/modules/hr/services/lifecycle-template-admin";
+import { getReturningPerson, listLeavers } from "@/src/modules/hr/services/returning-people";
 
 export const metadata: Metadata = {
-  title: "New person",
+  title: "Add a person",
 };
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{
-  category?: string;
-  draft?: string;
-}>;
+type SearchParams = Promise<{ category?: string; draft?: string; method?: string; returning?: string }>;
 
 /** HR and intake clerks enter new people as drafts; a second HR person approves. */
-export default async function NewEmployeePage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
+export default async function NewEmployeePage({ searchParams }: { searchParams: SearchParams }) {
   const capabilities = await requireAuthenticatedCapabilities();
-  if (!capabilities.canAny(...DRAFT_PERMISSIONS.EMPLOYEE.submit)) {
-    notFound();
-  }
-
+  if (!capabilities.canAny(...DRAFT_PERMISSIONS.EMPLOYEE.submit)) notFound();
   const [params, organizationId] = await Promise.all([searchParams, getSessionOrganizationId()]);
-  const initialWorkforceCategory = WORKFORCE_CATEGORY_OPTIONS.some(
-    (option) => option.value === params.category,
-  )
-    ? params.category
-    : undefined;
-  const draft =
-    params.draft && organizationId
-      ? await getReturnedDraftForEdit(organizationId, "EMPLOYEE", params.draft, capabilities.userId)
-      : null;
+  if (!organizationId) notFound();
+  const canManage = capabilities.can("people.manage");
+  const draft = params.draft ? await getReturnedDraftForEdit(organizationId, "EMPLOYEE", params.draft, capabilities.userId) : null;
+  // Entered before the choice existed: a new person, who was always invited.
+  const payload: DraftPayload | null =
+    draft && (draft.payload.registrationMethod ? draft.payload : { ...draft.payload, registrationMethod: "NEW", sendInvite: "on" });
 
-  const departments = await getEmployeeFormOptions();
+  const returningId = canManage ? (payload ? draftValue(payload, "returningEmployeeId") : params.returning) : undefined;
+  const [departments, templates, leavers, returning] = await Promise.all([
+    getEmployeeFormOptions(),
+    canManage ? listTemplates(organizationId) : [],
+    canManage ? listLeavers(organizationId) : [],
+    returningId ? getReturningPerson(organizationId, returningId) : null,
+  ]);
+  if (departments.length === 0) redirect("/people/structure");
 
-  if (departments.length === 0) {
-    redirect("/people/structure");
-  }
+  const category = WORKFORCE_CATEGORY_OPTIONS.find((o) => o.value === (payload ? draftValue(payload, "workforceCategory") : params.category))?.value ?? "EMPLOYEE";
+  const wanted = payload ? draftValue(payload, "registrationMethod") : params.method;
+  const method = REGISTRATION_METHODS.find((m) => m === wanted && m !== "BULK") ?? "NEW";
 
   return (
     <>
-      <EmployeeForm
+      <RegisterPersonForm
+        key={`${draft?.id ?? ""}:${returning?.id ?? ""}:${method}`}
         departments={departments}
-        initialWorkforceCategory={initialWorkforceCategory}
-        draftId={draft?.id}
+        templates={templates.filter((t) => t.kind === "onboarding").map(({ id, name }) => ({ id, name }))}
+        leavers={leavers}
+        returning={returning}
+        canManage={canManage}
+        initialMethod={method}
+        initialCategory={category}
+        draft={draft ? { id: draft.id, returnNote: draft.returnNote } : null}
       />
-      {draft ? <DraftPrefill formTestId="employee-form" payload={draft.payload} /> : null}
+      {payload ? <DraftPrefill formTestId="employee-form" payload={payload} /> : null}
     </>
   );
 }

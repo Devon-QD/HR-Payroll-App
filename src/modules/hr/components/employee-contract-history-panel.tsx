@@ -136,7 +136,7 @@ export function EmployeeContractHistoryPanel({
               meta={
                 showPay
                   ? [
-                      `${money(contract.baseSalary, contract.currency)} base`,
+                      contract.baseSalary === "" ? "Salary not known yet" : `${money(contract.baseSalary, contract.currency)} base`,
                       ...contract.allowanceItems.map(
                         (allowance) =>
                           `${allowance.categoryName} ${money(allowance.amount, contract.currency)}`,
@@ -206,6 +206,7 @@ export function EmployeeContractHistoryPanel({
                       <td className="px-3 py-4">
                         <MoneyAmount
                           value={contract.baseSalary}
+                          fallback="Not known yet"
                           currency={contract.currency}
                           size="sm"
                         />

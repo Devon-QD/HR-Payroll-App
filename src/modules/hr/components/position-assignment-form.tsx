@@ -15,6 +15,7 @@ import {
   type EmployeeAssignmentFormState,
 } from "@/src/modules/hr/actions/create-employee-assignment";
 import { AssignmentStartDateField } from "@/src/modules/hr/components/assignment-start-date-field";
+import { PlanMoveNotice } from "@/src/modules/hr/components/plan-move-notice";
 import type { PositionAssignmentFormData } from "@/src/modules/hr/data/get-employee-assignments";
 import { useKeepValuesFormAction } from "@/src/lib/use-keep-values-form-action";
 
@@ -79,7 +80,7 @@ export function PositionAssignmentForm({
           >
             <Button
               type="submit"
-              disabled={pending || data.employees.length === 0}
+              disabled={pending || data.employees.length === 0 || Boolean(selectedEmployee?.positionTitle)}
             >
               <Save />
               {pending ? "Saving…" : "Assign employee"}
@@ -153,6 +154,12 @@ export function PositionAssignmentForm({
               )}
             </div>
 
+            {selectedEmployee?.positionTitle ? (
+              <div className="md:col-span-2">
+                <PlanMoveNotice employee={selectedEmployee} positionId={data.position.id} />
+              </div>
+            ) : (
+              <>
             <div>
               <label htmlFor="assignmentType" className="text-sm font-medium">
                 Assignment type
@@ -235,6 +242,8 @@ export function PositionAssignmentForm({
 
               <Textarea id="notes" name="notes" rows={3} className="mt-2" />
             </div>
+              </>
+            )}
           </div>
         </section>
       )}

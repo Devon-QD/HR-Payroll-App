@@ -70,6 +70,7 @@ async function main() {
   for (const openCase of openCases) {
     await cancelEmployeeOnboardingCase({
       caseId: openCase.id,
+      organizationId: org.id,
       cancelledByUserId: actor.id,
       notes: "smoke reset",
     });
@@ -352,6 +353,7 @@ async function main() {
 
   await cancelEmployeeOnboardingCase({
     caseId: onboarding.id,
+    organizationId: org.id,
     cancelledByUserId: actor.id,
     notes: "smoke cancel",
   });

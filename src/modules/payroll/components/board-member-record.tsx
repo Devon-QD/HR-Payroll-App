@@ -226,7 +226,7 @@ export function BoardMemberPayrollTab({ record }: { record: BoardMemberRecord })
           <DetailList>
             <DetailItem
               label="Fee"
-              value={<MoneyAmount value={engagement.fee} currency={engagement.currency} size="sm" />}
+              value={<MoneyAmount value={engagement.fee} fallback="Not known yet" currency={engagement.currency} size="sm" />}
             />
             <DetailItem label="Engagement" value={engagement.contractNumber} />
             <DetailItem

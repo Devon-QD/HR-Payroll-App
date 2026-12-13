@@ -251,7 +251,8 @@ export type EmployeePayrollSetup = {
   currentContract: {
     id: string;
     positionTitle: string;
-    baseSalary: string;
+    /** Null when it is not known yet. */
+    baseSalary: string | null;
     currency: string;
     startDate: string;
     endDate: string | null;

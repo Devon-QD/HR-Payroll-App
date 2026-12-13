@@ -585,18 +585,19 @@ async function buildEmployeePayrollSetup(
   let monthlyTaxableEarnings = 0;
 
   if (contract) {
-    const baseSalary = Number(contract.baseSalary.toString());
-    monthlyTaxableEarnings += baseSalary;
+    if (contract.baseSalary) {
+      monthlyTaxableEarnings += Number(contract.baseSalary.toString());
 
-    payElements.push({
-      label: `Base salary — ${positionTitle ?? contract.jobTitle}`,
-      amount: contract.baseSalary.toString(),
-      currency: contract.currency,
-      frequency: "Monthly",
-      source: "CONTRACT_SALARY",
-      isTaxable: true,
-      contractAllowanceId: null,
-    });
+      payElements.push({
+        label: `Base salary — ${positionTitle ?? contract.jobTitle}`,
+        amount: contract.baseSalary.toString(),
+        currency: contract.currency,
+        frequency: "Monthly",
+        source: "CONTRACT_SALARY",
+        isTaxable: true,
+        contractAllowanceId: null,
+      });
+    }
 
     for (const allowance of contract.allowances) {
       const amount = Number(allowance.amount.toString());
@@ -620,7 +621,7 @@ async function buildEmployeePayrollSetup(
 
   const readiness = evaluatePayrollReadiness({
     hasCurrentContract: contract != null,
-    baseSalary: contract ? Number(contract.baseSalary.toString()) : null,
+    baseSalary: contract?.baseSalary ? Number(contract.baseSalary.toString()) : null,
     nisNumber: effectiveNis,
     birNumber: effectiveBir,
     paymentMethod: profile?.paymentMethod ?? "BANK_TRANSFER",
@@ -842,7 +843,7 @@ async function buildEmployeePayrollSetup(
       ? {
           id: contract.id,
           positionTitle: positionTitle ?? contract.jobTitle,
-          baseSalary: contract.baseSalary.toString(),
+          baseSalary: contract.baseSalary?.toString() ?? null,
           currency: contract.currency,
           startDate: contract.startDate.toISOString().slice(0, 10),
           endDate: contract.endDate?.toISOString().slice(0, 10) ?? null,

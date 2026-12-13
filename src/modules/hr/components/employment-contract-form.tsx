@@ -431,6 +431,9 @@ export function EmploymentContractForm({
   const [baseSalary, setBaseSalary] = useState(
     sourceContract?.baseSalary ?? "",
   );
+  const [salaryUnknown, setSalaryUnknown] = useState(
+    sourceContract?.baseSalary === "",
+  );
   const [gratuityRate, setGratuityRate] = useState(
     sourceContract?.gratuityRate ??
       String(gratuityPolicy.defaultRatePercent ?? ""),
@@ -1843,8 +1846,35 @@ export function EmploymentContractForm({
               value={baseSalary}
               onChange={(event) => setBaseSalary(event.target.value)}
               className="mt-2"
-              required
+              required={!salaryUnknown}
+              disabled={salaryUnknown}
             />
+            {sourceContract?.baseSalary && isInPlaceEdit ? null : (
+              <label className="mt-2 flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="salaryUnknown"
+                  checked={salaryUnknown}
+                  onChange={(event) => {
+                    setSalaryUnknown(event.target.checked);
+                    if (event.target.checked) setBaseSalary("");
+                  }}
+                  className="mt-0.5 size-4"
+                />
+                <span>
+                  Not known yet
+                  <span className="block text-xs text-muted-foreground">
+                    Leave and everything else still works. Payroll is asked to
+                    enter it, and nobody is paid until then.
+                  </span>
+                </span>
+              </label>
+            )}
+            {state.fieldErrors?.baseSalary ? (
+              <p className="mt-1 text-xs text-destructive">
+                {state.fieldErrors.baseSalary}
+              </p>
+            ) : null}
           </div>
 
           <div>

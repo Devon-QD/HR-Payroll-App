@@ -93,10 +93,12 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   documents: "Document",
   employees: "Employee",
   credentials: "Credential",
+  "job-changes": "Job change",
   "job-descriptions": "Job description",
   leave: "Request",
   absences: "Absence notice",
   positions: "Position",
+  "probation-reviews": "Probation review",
   policies: "Policy",
   cases: "Case",
   qualifications: "Qualification",
@@ -104,6 +106,7 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   r: "Request",
   roles: "Role",
   runs: "Pay run",
+  templates: "Template",
   training: "Training record",
   types: "Leave type",
   users: "User",
@@ -114,7 +117,7 @@ const NEW_LABEL_BY_PARENT: Record<string, string> = {
   allowances: "New allowance",
   appraisals: "New appraisal",
   assets: "New asset",
-  assignments: "New assignment",
+  assignments: "Change position",
   contracts: "New contract",
   credentials: "New credential",
   departments: "New department",
@@ -129,6 +132,7 @@ const NEW_LABEL_BY_PARENT: Record<string, string> = {
   r: "Request help",
   roles: "New role",
   runs: "New period",
+  templates: "New template",
   training: "New training record",
 };
 
@@ -150,6 +154,9 @@ const PATH_LABELS: Record<string, string> = {
   "/governance/people": "People and access",
   "/governance/settings": "Approval policy",
   "/people/leave/types": "Leave types",
+  "/people/employees/import": "Import people",
+  "/people/lifecycle": "People lifecycle",
+  "/people/lifecycle/templates": "Templates",
   "/people/leave/absences": "Absence notices",
   "/me/leave/absent": "Report an absence",
   "/people/leave/holidays": "Public holidays",
@@ -180,6 +187,12 @@ const PATH_LABELS: Record<string, string> = {
 
 /** Intermediate paths with no page of their own. */
 const HIDDEN_PATHS = new Set(["/administration/notifications", "/announcements/policies"]);
+const isHiddenPath = (href: string) =>
+  HIDDEN_PATHS.has(href) ||
+  /^\/announcements\/policies\/[^/]+\/record$/.test(href) ||
+  // No list page of their own: the record they belong to comes before them.
+  /^\/people\/employees\/[^/]+\/job-changes$/.test(href) ||
+  href === "/me/probation-reviews";
 
 /**
  * People-module section hubs — AppHeader crumbs stay off; PeoplePageHeader
@@ -458,7 +471,7 @@ export function resolveBreadcrumb(
     const href = `/${segments.slice(0, index + 1).join("/")}`;
     const isLast = index === segments.length - 1;
 
-    if ((HIDDEN_SEGMENTS.has(segment) || HIDDEN_PATHS.has(href)) && !isLast) {
+    if ((HIDDEN_SEGMENTS.has(segment) || isHiddenPath(href)) && !isLast) {
       index += 1;
       continue;
     }

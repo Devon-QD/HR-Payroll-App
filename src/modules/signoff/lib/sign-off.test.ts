@@ -3,10 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   expectedSignature,
   normaliseName,
-  signatureCounts,
   signatureMatches,
   signedPercent,
-  signOffState,
   validatePolicy,
   validateSignature,
 } from "@/src/modules/signoff/lib/sign-off";
@@ -43,21 +41,7 @@ describe("typed signatures", () => {
   });
 });
 
-describe("policy sign-off state", () => {
-  it("counts signatures at or after the baseline", () => {
-    expect(signatureCounts(2, 2)).toBe(true);
-    expect(signatureCounts(3, 2)).toBe(true);
-    expect(signatureCounts(1, 2)).toBe(false);
-  });
-
-  it("is signed, waiting or overdue", () => {
-    const base = { baselineVersion: 2, today: "2026-12-10" };
-    expect(signOffState({ ...base, signedVersion: 2, signBy: "2026-12-01" })).toBe("signed");
-    expect(signOffState({ ...base, signedVersion: 1, signBy: null })).toBe("waiting");
-    expect(signOffState({ ...base, signedVersion: null, signBy: "2026-12-10" })).toBe("waiting");
-    expect(signOffState({ ...base, signedVersion: null, signBy: "2026-12-09" })).toBe("overdue");
-  });
-
+describe("policy progress", () => {
   it("shows 100% only when everyone has signed", () => {
     expect(signedPercent(0, 0)).toBe(0);
     expect(signedPercent(199, 200)).toBe(99);

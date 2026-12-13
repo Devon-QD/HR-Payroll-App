@@ -42,10 +42,33 @@ function decimalNumber(value: DecimalLike): number {
   return Number(value.toString());
 }
 
+/** Of these people, those this run gives their first full payslip for the period. */
+async function firstFullPayslips(
+  transaction: Prisma.TransactionClient,
+  payRun: { id: string; payrollPeriodId: string },
+  employeeIds: string[],
+): Promise<string[]> {
+  const full = await transaction.payslip.findMany({
+    where: {
+      payrollPeriodId: payRun.payrollPeriodId,
+      employeeId: { in: employeeIds },
+      status: "POSTED",
+      // A slip for gratuity or a bonus alone carries no salary.
+      baseSalary: { gt: 0 },
+      payRun: { runKind: { in: ["REGULAR", "OFF_CYCLE"] } },
+    },
+    select: { employeeId: true, payRunId: true },
+  });
+  const here = new Set(full.filter((slip) => slip.payRunId === payRun.id).map((slip) => slip.employeeId));
+  const before = new Set(full.filter((slip) => slip.payRunId !== payRun.id).map((slip) => slip.employeeId));
+  return employeeIds.filter((id) => here.has(id) && !before.has(id));
+}
+
 /**
  * Freeze a draft pay run: mark slips POSTED, close the period, audit.
- * On REGULAR runs, also decrement balance-tracked recurring items that
- * applied in the period.
+ * Also decrement balance-tracked recurring items that applied in the period,
+ * once per person: on a REGULAR run, or on the OFF_CYCLE run that pays a month
+ * they were never on.
  *
  * Single writer for posted snapshot immutability — draft calc paths
  * (`toPayslipCreateData` / `toPayslipRecalcUpdateData`) own column+JSON
@@ -107,18 +130,21 @@ export async function postPayRunInTransaction(
     data: { status: "CLOSED" },
   });
 
-  // Balance-tracked recurring items decrement only on REGULAR posts.
+  // Once per person and period. A CORRECTION only pays a difference.
   const runKind = input.payRun.runKind ?? "REGULAR";
   const periodStart = input.payRun.payrollPeriod.periodStart;
   const periodEnd = input.payRun.payrollPeriod.periodEnd;
   if (
-    runKind === "REGULAR" &&
+    runKind !== "CORRECTION" &&
     periodStart != null &&
     periodEnd != null
   ) {
-    const employeeIds = includedPayslips
+    let employeeIds = includedPayslips
       .map((slip) => slip.employeeId)
       .filter((id): id is string => Boolean(id));
+    if (runKind === "OFF_CYCLE") {
+      employeeIds = await firstFullPayslips(transaction, input.payRun, employeeIds);
+    }
     await decrementRecurringBalancesForPayRun(transaction, {
       employeeIds,
       periodStart,

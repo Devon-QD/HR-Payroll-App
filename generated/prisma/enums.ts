@@ -545,7 +545,8 @@ export const OffboardingCaseReason = {
   TERMINATION: 'TERMINATION',
   REDUNDANCY: 'REDUNDANCY',
   TRANSFER: 'TRANSFER',
-  OTHER: 'OTHER'
+  OTHER: 'OTHER',
+  DEATH_IN_SERVICE: 'DEATH_IN_SERVICE'
 } as const
 
 export type OffboardingCaseReason = (typeof OffboardingCaseReason)[keyof typeof OffboardingCaseReason]
@@ -1275,7 +1276,8 @@ export const AssetStatus = {
   IN_REPAIR: 'IN_REPAIR',
   RETIRED: 'RETIRED',
   LOST: 'LOST',
-  STOLEN: 'STOLEN'
+  STOLEN: 'STOLEN',
+  AWAITING_CHECK: 'AWAITING_CHECK'
 } as const
 
 export type AssetStatus = (typeof AssetStatus)[keyof typeof AssetStatus]
@@ -1495,7 +1497,8 @@ export const AnnouncementAudienceKind = {
   ALL: 'ALL',
   DEPARTMENT: 'DEPARTMENT',
   LOCATION: 'LOCATION',
-  ROLE: 'ROLE'
+  ROLE: 'ROLE',
+  POSITION: 'POSITION'
 } as const
 
 export type AnnouncementAudienceKind = (typeof AnnouncementAudienceKind)[keyof typeof AnnouncementAudienceKind]
@@ -1593,6 +1596,7 @@ export type RecordDraftKind = (typeof RecordDraftKind)[keyof typeof RecordDraftK
 
 
 export const RecordDraftStatus = {
+  DRAFT: 'DRAFT',
   SUBMITTED: 'SUBMITTED',
   RETURNED: 'RETURNED',
   APPROVED: 'APPROVED',

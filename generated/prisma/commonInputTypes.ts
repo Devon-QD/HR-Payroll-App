@@ -1347,21 +1347,21 @@ export type EnumOffboardingCaseReasonNullableWithAggregatesFilter<$PrismaModel =
   _max?: Prisma.NestedEnumOffboardingCaseReasonNullableFilter<$PrismaModel>
 }
 
-export type EnumLifecycleTaskCodeFilter<$PrismaModel = never> = {
-  equals?: $Enums.LifecycleTaskCode | Prisma.EnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  in?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumLifecycleTaskCodeFilter<$PrismaModel> | $Enums.LifecycleTaskCode
+export type EnumLifecycleTaskCodeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifecycleTaskCode | Prisma.EnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLifecycleTaskCodeNullableFilter<$PrismaModel> | $Enums.LifecycleTaskCode | null
 }
 
-export type EnumLifecycleTaskCodeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.LifecycleTaskCode | Prisma.EnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  in?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumLifecycleTaskCodeWithAggregatesFilter<$PrismaModel> | $Enums.LifecycleTaskCode
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumLifecycleTaskCodeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumLifecycleTaskCodeFilter<$PrismaModel>
+export type EnumLifecycleTaskCodeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifecycleTaskCode | Prisma.EnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLifecycleTaskCodeNullableWithAggregatesFilter<$PrismaModel> | $Enums.LifecycleTaskCode | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLifecycleTaskCodeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLifecycleTaskCodeNullableFilter<$PrismaModel>
 }
 
 export type EnumOnboardingCaseTypeFilter<$PrismaModel = never> = {
@@ -4437,21 +4437,21 @@ export type NestedEnumOffboardingCaseReasonNullableWithAggregatesFilter<$PrismaM
   _max?: Prisma.NestedEnumOffboardingCaseReasonNullableFilter<$PrismaModel>
 }
 
-export type NestedEnumLifecycleTaskCodeFilter<$PrismaModel = never> = {
-  equals?: $Enums.LifecycleTaskCode | Prisma.EnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  in?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumLifecycleTaskCodeFilter<$PrismaModel> | $Enums.LifecycleTaskCode
+export type NestedEnumLifecycleTaskCodeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifecycleTaskCode | Prisma.EnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLifecycleTaskCodeNullableFilter<$PrismaModel> | $Enums.LifecycleTaskCode | null
 }
 
-export type NestedEnumLifecycleTaskCodeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.LifecycleTaskCode | Prisma.EnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  in?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumLifecycleTaskCodeWithAggregatesFilter<$PrismaModel> | $Enums.LifecycleTaskCode
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumLifecycleTaskCodeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumLifecycleTaskCodeFilter<$PrismaModel>
+export type NestedEnumLifecycleTaskCodeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifecycleTaskCode | Prisma.EnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.LifecycleTaskCode[] | Prisma.ListEnumLifecycleTaskCodeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumLifecycleTaskCodeNullableWithAggregatesFilter<$PrismaModel> | $Enums.LifecycleTaskCode | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLifecycleTaskCodeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLifecycleTaskCodeNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumOnboardingCaseTypeFilter<$PrismaModel = never> = {

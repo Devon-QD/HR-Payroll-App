@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "playwright/test";
 
+import { fillPersonEntry } from "./person-entry";
+
 /**
  * A person without an email, on STAGING (owner request, 4 Dec 2026):
  * HR enters them with no email, a second HR person approves; the record and
@@ -37,10 +39,7 @@ test("HR enters a new person with no email", async ({ page }) => {
   await page.goto("/people/employees/new");
   const form = page.getByTestId("employee-form");
   await expect(form.locator('input[name="personalEmail"]')).not.toHaveAttribute("required", /.*/);
-  await form.locator('input[name="firstName"]').fill("E2E");
-  await form.locator('input[name="lastName"]').fill(LAST);
-  await form.locator('input[name="hireDate"]').fill("2027-01-04");
-  await form.getByRole("button", { name: "Submit for review" }).first().click();
+  await (await fillPersonEntry(page, { first: "E2E", last: LAST, start: "2027-01-04" })).finish();
   await page.waitForURL(/\/people\/drafts\?submitted=1/, { timeout: 30_000 });
   await expect(page.getByTestId("draft-row").filter({ hasText: LAST, visible: true }).first()).toBeVisible();
 });

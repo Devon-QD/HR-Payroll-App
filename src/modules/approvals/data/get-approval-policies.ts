@@ -228,7 +228,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
   if (contract.mode === "FINAL_APPROVER_POSITION" && contract.finalApproverPositionId) {
     contractSteps.push({ kind: "APPROVE", label: finalPosition?.title ?? "Final approver", authority: "POSITION", positionId: contract.finalApproverPositionId });
   }
-  contractSteps.push({ kind: "SIGN", label: "Employee", authority: "SUBJECT", detail: "Typed-name signature" });
+  contractSteps.push({ kind: "SIGN", label: "Employee", authority: "SUBJECT", detail: "Signs, acknowledges, confirms or answers, as the policy asks" });
   if (contract.requireDualSignature) contractSteps.push({ kind: "SIGN", label: "Organisation", authority: "PERMISSION", permission: "contracts.manage", detail: "Typed-name signature" });
   const approvalWait = waiting(contractApproval);
   const signatureWait = waiting(contractSignature);
@@ -408,7 +408,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       ],
       source: "BUILT_IN",
       status: "ACTIVE",
-      rules: ["Each version can ask everyone to sign again."],
+      rules: ["Each version can ask everyone again.", "Where a policy is checked afterwards, the manager or HR confirms it. Nobody confirms their own."],
       editHref: "/announcements?view=policies",
       editLabel: "Policies in Announcements",
       pending: 0,

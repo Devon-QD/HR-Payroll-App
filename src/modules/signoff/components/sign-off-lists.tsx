@@ -14,11 +14,11 @@ import { signEmploymentContract } from "@/src/modules/hr/actions/manage-employme
 import { deletePolicy, remindPolicySigners, setPolicyArchived, type SignOffFormState } from "@/src/modules/signoff/actions/manage-policies";
 import { SignDialog } from "@/src/modules/signoff/components/sign-dialog";
 import type { ContractToSign, PolicySummary, SignedItem, WaitingItem } from "@/src/modules/signoff/data/get-sign-off";
+import { askLabel, doneLabel, MODE_LABEL } from "@/src/modules/signoff/lib/policy-modes";
 import { CONTRACT_AGREEMENT, ORG_AGREEMENT, SIGN_OFF_STATE_LABEL, signedPercent } from "@/src/modules/signoff/lib/sign-off";
 
 const idle: SignOffFormState = { status: "idle", message: "" };
-const STATE_BADGE = { signed: "success", waiting: "secondary", overdue: "destructive" } as const;
-
+export const STATE_BADGE = { signed: "success", checking: "warning", waiting: "secondary", overdue: "destructive" } as const;
 
 function KindIcon({ kind }: { kind: "policy" | "contract" }) {
   const Icon = kind === "policy" ? ScrollText : FileText;
@@ -43,7 +43,7 @@ export function WaitingList({
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="sign-off-nothing-waiting">
         <CheckCircle2 className="size-4 text-success" aria-hidden />
-        Nothing waiting for your signature.
+        Nothing waiting for you.
       </p>
     );
   }
@@ -56,13 +56,13 @@ export function WaitingList({
             <span className="block text-sm font-medium text-heading">{item.title}</span>
             <span className="block truncate text-xs text-muted-foreground">
               {item.detail}
-              {item.signBy ? ` · sign by ${formatDisplayDate(item.signBy)}` : ""}
+              {item.signBy ? ` · by ${formatDisplayDate(item.signBy)}` : ""}
             </span>
           </span>
-          <Badge variant={STATE_BADGE[item.state]}>{SIGN_OFF_STATE_LABEL[item.state]}</Badge>
+          <Badge variant={STATE_BADGE[item.state]}>{item.asked ? "Question asked" : item.optional ? "Optional" : SIGN_OFF_STATE_LABEL[item.state]}</Badge>
           {item.kind === "policy" ? (
             <Button nativeButton={false} size="sm" render={<Link href={item.href} />}>
-              Read and sign
+              {askLabel(item.mode)}
             </Button>
           ) : (
             <SignDialog
@@ -88,7 +88,7 @@ export function WaitingList({
 }
 
 export function SignedList({ items }: { items: SignedItem[] }) {
-  if (!items.length) return <p className="text-sm text-muted-foreground">You haven&apos;t signed anything here yet.</p>;
+  if (!items.length) return <p className="text-sm text-muted-foreground">Nothing here yet.</p>;
   return (
     <ul className="divide-y divide-border rounded-lg border border-border" data-testid="sign-off-signed">
       {items.map((item) => (
@@ -98,10 +98,10 @@ export function SignedList({ items }: { items: SignedItem[] }) {
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium text-heading">{item.title}</span>
               <span className="block truncate text-xs text-muted-foreground">
-                {item.detail} · signed “{item.signedName}” on {formatDisplayDate(item.signedAt)}
+                {item.detail} · {item.mode === "SIGN" ? `signed “${item.signedName}” on` : `${doneLabel(item.mode).toLowerCase()} on`} {formatDisplayDate(item.signedAt)}
               </span>
             </span>
-            <Badge variant="success">Signed</Badge>
+            <Badge variant={item.checking ? "warning" : "success"}>{item.checking ? "To be checked" : doneLabel(item.mode)}</Badge>
           </Link>
         </li>
       ))}
@@ -112,7 +112,7 @@ export function SignedList({ items }: { items: SignedItem[] }) {
 function Progress({ signed, total }: { signed: number; total: number }) {
   const percent = signedPercent(signed, total);
   return (
-    <span className="flex min-w-40 items-center gap-2" aria-label={`${signed} of ${total} signed`}>
+    <span className="flex min-w-40 items-center gap-2" aria-label={`${signed} of ${total} done`}>
       <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
         <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
       </span>
@@ -128,7 +128,7 @@ export function PolicyList({ policies }: { policies: PolicySummary[] }) {
   if (!policies.length) {
     return (
       <p className="text-sm text-muted-foreground">
-        No policies yet. Use New policy to upload one (for example the staff handbook or code of conduct) and choose who must sign it.
+        No policies yet. Use New policy to upload one (for example the staff handbook or code of conduct) and choose who it is for.
       </p>
     );
   }
@@ -146,12 +146,15 @@ export function PolicyList({ policies }: { policies: PolicySummary[] }) {
                 {policy.status === "ARCHIVED" ? <span className="font-normal text-muted-foreground"> · archived</span> : null}
               </span>
               <span className="block truncate text-xs text-muted-foreground">
-                Version {policy.version} · {policy.audience}
-                {policy.signBy ? ` · sign by ${formatDisplayDate(policy.signBy)}` : ""}
+                {MODE_LABEL[policy.mode]} · version {policy.version} · {policy.audience}
+                {policy.required ? "" : " · optional"}
+                {policy.signBy ? ` · by ${formatDisplayDate(policy.signBy)}` : ""}
               </span>
             </span>
+            {policy.questions ? <Badge variant="warning">{policy.questions} {policy.questions === 1 ? "question" : "questions"}</Badge> : null}
+            {policy.checking ? <Badge variant="warning">{policy.checking} to check</Badge> : null}
             {policy.overdue ? <Badge variant="destructive">{policy.overdue} overdue</Badge> : null}
-            <Progress signed={policy.signed} total={policy.total} />
+            {policy.mode === "INFO" ? null : <Progress signed={policy.signed} total={policy.total} />}
           </Link>
         </li>
       ))}
@@ -201,7 +204,7 @@ export function ContractsToSign({ contracts, signerName }: { contracts: Contract
   );
 }
 
-/** HR: remind people still to sign, archive or restore. */
+/** HR: remind people still to do it, archive or restore. */
 export function PolicyAdminButtons({ policyId, archived, waiting }: { policyId: string; archived: boolean; waiting: number }) {
   const router = useRouter();
   const [remind, reminding] = useToastAction(remindPolicySigners, idle, () => router.refresh());
@@ -248,8 +251,8 @@ export function DeletePolicyButton({ policyId, title, signed }: { policyId: stri
         Why delete {title}?
         <Textarea name="reason" required minLength={3} rows={2} className="mt-1.5" placeholder="Uploaded the wrong document" />
         <span className="mt-1 block text-xs font-normal text-muted-foreground">
-          It disappears from Sign-off and nobody is asked to sign it.
-          {signed ? ` The ${signed} ${signed === 1 ? "signature" : "signatures"} already given ${signed === 1 ? "is" : "are"} kept in the audit trail.` : ""} To keep it listed but stop asking, use Archive instead.
+          It disappears from Policies and nobody is asked to do it.
+          {signed ? ` The ${signed} ${signed === 1 ? "record" : "records"} already given ${signed === 1 ? "is" : "are"} kept in the audit trail.` : ""} To keep it listed but stop asking, use Archive instead.
         </span>
       </label>
       <div className="flex gap-2">

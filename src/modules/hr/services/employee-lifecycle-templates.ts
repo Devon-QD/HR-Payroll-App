@@ -9,6 +9,8 @@ import { dbOrDefault } from "@/src/lib/db-or-default";
 import {
   FALLBACK_OFFBOARDING_TASKS,
   FALLBACK_ONBOARDING_TASKS,
+  pickOffboardingTemplate,
+  pickOnboardingTemplate,
   resolveOffboardingTemplateTasks,
   resolveOnboardingTemplateTasks,
   type LifecycleTemplateCandidate,
@@ -129,6 +131,7 @@ async function loadActiveTemplates(
       isDefault: true,
       matchCaseType: true,
       matchReasonCode: true,
+      version: true,
       tasks: {
         orderBy: { sortOrder: "asc" },
         select: {
@@ -136,6 +139,18 @@ async function loadActiveTemplates(
           label: true,
           sortOrder: true,
           mandatory: true,
+          taskKey: true,
+          instructions: true,
+          neededBy: true,
+          ownerKind: true,
+          ownerId: true,
+          requirementKeys: true,
+          dependsOn: true,
+          needsCheck: true,
+          waivable: true,
+          dueAnchor: true,
+          dueOffsetDays: true,
+          onlyWhen: true,
         },
       },
     },
@@ -145,32 +160,64 @@ async function loadActiveTemplates(
   return rows;
 }
 
+export type ResolvedTemplate = {
+  templateId: string | null;
+  templateVersion: number | null;
+  tasks: LifecycleTemplateTaskSpec[];
+};
+
+/** The template HR chose, else the one that matches. */
+function resolved(
+  picked: LifecycleTemplateCandidate | null,
+  tasks: LifecycleTemplateTaskSpec[],
+): ResolvedTemplate {
+  return picked?.tasks.length
+    ? { templateId: picked.id, templateVersion: picked.version ?? 1, tasks }
+    : { templateId: null, templateVersion: null, tasks };
+}
+
+function chosen(
+  templates: LifecycleTemplateCandidate[],
+  templateId: string | null | undefined,
+): LifecycleTemplateCandidate[] {
+  if (!templateId) return templates;
+  const row = templates.find((template) => template.id === templateId);
+  if (!row) throw new Error("LIFECYCLE_TEMPLATE_NOT_FOUND");
+  return [{ ...row, isDefault: true, matchCaseType: null, matchReasonCode: null }];
+}
+
 export async function resolveTasksForOnboardingCase(input: {
   organizationId: string;
   caseType: OnboardingCaseType;
+  templateId?: string | null;
   client?: Tx;
-}): Promise<LifecycleTemplateTaskSpec[]> {
+}): Promise<ResolvedTemplate> {
   const client = dbOrDefault(input.client);
   await ensureDefaultLifecycleTemplates(input.organizationId, client);
-  const templates = await loadActiveTemplates(
-    input.organizationId,
-    "ONBOARDING",
-    client,
+  const templates = chosen(
+    await loadActiveTemplates(input.organizationId, "ONBOARDING", client),
+    input.templateId,
   );
-  return resolveOnboardingTemplateTasks(templates, input.caseType);
+  return resolved(
+    pickOnboardingTemplate(templates, input.caseType),
+    resolveOnboardingTemplateTasks(templates, input.caseType),
+  );
 }
 
 export async function resolveTasksForOffboardingCase(input: {
   organizationId: string;
   reasonCode?: OffboardingCaseReason | null;
+  templateId?: string | null;
   client?: Tx;
-}): Promise<LifecycleTemplateTaskSpec[]> {
+}): Promise<ResolvedTemplate> {
   const client = dbOrDefault(input.client);
   await ensureDefaultLifecycleTemplates(input.organizationId, client);
-  const templates = await loadActiveTemplates(
-    input.organizationId,
-    "OFFBOARDING",
-    client,
+  const templates = chosen(
+    await loadActiveTemplates(input.organizationId, "OFFBOARDING", client),
+    input.templateId,
   );
-  return resolveOffboardingTemplateTasks(templates, input.reasonCode);
+  return resolved(
+    pickOffboardingTemplate(templates, input.reasonCode),
+    resolveOffboardingTemplateTasks(templates, input.reasonCode),
+  );
 }

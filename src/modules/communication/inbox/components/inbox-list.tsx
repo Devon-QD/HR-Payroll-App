@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  ArrowRightLeft,
   BadgeCheck,
   CalendarCheck,
   ClipboardCheck,
@@ -7,11 +8,13 @@ import {
   CircleDollarSign,
   FileClock,
   Headset,
+  Banknote,
   Landmark,
   Megaphone,
   Receipt,
   Signature,
   UserRoundCheck,
+  UserPlus,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +35,9 @@ export const INBOX_TYPE_ICON: Record<InboxItemType, typeof CalendarCheck> = {
   signature: Signature,
   appraisal: ClipboardCheck,
   requisition: ClipboardList,
+  lifecycle: UserPlus,
+  salary: Banknote,
+  jobchange: ArrowRightLeft,
 };
 
 export function inboxHref(params: { tab: InboxTab; type: InboxItemType | null; item?: string | null }): string {
