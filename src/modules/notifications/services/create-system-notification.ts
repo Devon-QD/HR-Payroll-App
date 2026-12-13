@@ -13,6 +13,8 @@ export type SystemNotificationRecipient = {
 };
 
 export type CreateSystemNotificationInput = {
+  /** Fixed id: sending the same one again adds nothing that is already there. */
+  id?: string;
   title: string;
   message: string;
   severity?: NotificationSeverity;
@@ -61,8 +63,17 @@ export async function createSystemNotification(
     ).values(),
   ];
 
-  const notification = await prisma.notification.create({
+  const already = input.id
+    ? await prisma.notification.findUnique({
+        where: { id: input.id },
+        include: { emailDeliveries: { select: { recipientUserId: true } } },
+      })
+    : null;
+  const emailed = new Set(already?.emailDeliveries.map((d) => d.recipientUserId));
+
+  const notification = already ?? await prisma.notification.create({
     data: {
+      ...(input.id ? { id: input.id } : {}),
       title: input.title.trim(),
       message: input.message.trim(),
       severity: input.severity ?? NotificationSeverity.INFORMATION,
@@ -86,7 +97,7 @@ export async function createSystemNotification(
     const brandName = chrome.organizationName;
 
     for (const recipient of uniqueRecipients) {
-      if (recipient.sendEmail === false || !recipient.email) {
+      if (recipient.sendEmail === false || !recipient.email || emailed.has(recipient.userId)) {
         continue;
       }
 

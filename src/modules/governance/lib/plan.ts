@@ -1,0 +1,104 @@
+/**
+ * Moves a request on: which stages start, who gets them, what is passed
+ * over. Pure, and the only place this is decided: live requests and the
+ * simulator both call `runOn`.
+ */
+import { resolveStage, type Officer, type StageResolution, type TraceStep } from "./authority";
+import { advance, finalOutcome, initialState, type Outcome } from "./graph";
+import type { GraphState, OrgSnapshot, RequestContext, Stage, WorkflowGraph } from "./model";
+
+/** Someone who already has a part in this request. */
+export type Party = { userId: string; stageKey: string; decided: boolean };
+
+export type StagePlan =
+  | { kind: "ASSIGN"; stage: Stage; officers: Officer[]; required: number; trace: TraceStep[]; duplicateOf: string | null }
+  | { kind: "HOLD"; stage: Stage; reason: string; trace: TraceStep[] }
+  | { kind: "PASS_OVER"; stage: Stage; reason: string; trace: TraceStep[] }
+  /** The same officer already took the same action. Their earlier signature stands. */
+  | { kind: "CONSOLIDATE"; stage: Stage; officer: Officer; earlierStageKey: string; trace: TraceStep[] }
+  | { kind: "NOTIFY"; stage: Stage };
+
+export type RunResult = { state: GraphState; plans: StagePlan[]; outcome: Outcome | null };
+
+const stageOf = (graph: WorkflowGraph, key: string) => graph.stages.find((s) => s.key === key);
+
+/** People an independent review rules out, and who reviewed independently. */
+export function excludedFor(graph: WorkflowGraph, stage: Stage, parties: Party[]): Set<string> {
+  const others = parties.filter((p) => p.stageKey !== stage.key);
+  return new Set((stage.independent ? others : others.filter((p) => stageOf(graph, p.stageKey)?.independent)).map((p) => p.userId));
+}
+
+export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, request: RequestContext, parties: Party[]): StagePlan {
+  if (stage.action === "NOTIFY") return { kind: "NOTIFY", stage };
+  const excluded = excludedFor(graph, stage, parties);
+  const asPlan = (r: StageResolution, duplicateOf: string | null): StagePlan =>
+    r.status === "RESOLVED" ? { kind: "ASSIGN", stage, officers: r.officers, required: r.required, trace: r.trace, duplicateOf }
+    : { kind: r.status === "HELD" ? "HOLD" : "PASS_OVER", stage, reason: r.reason, trace: r.trace };
+
+  const first = resolveStage(org, stage, request, excluded);
+  if (first.status !== "RESOLVED" || first.officers.length !== 1) return asPlan(first, null);
+  const officer = first.officers[0]!;
+  const earlier = parties.find((p) => p.userId === officer.userId && p.stageKey !== stage.key);
+  if (!officer.userId || !earlier) return asPlan(first, null);
+
+  const policy = org.policy.duplicateOfficer;
+  if (policy === "HOLD") return { kind: "HOLD", stage, reason: `${officer.name} already has another stage of this request.`, trace: first.trace };
+  if (policy === "DIFFERENT_OFFICER") {
+    return asPlan(resolveStage(org, stage, request, new Set([...excluded, ...parties.filter((p) => p.stageKey !== stage.key).map((p) => p.userId)])), null);
+  }
+  const same = parties.find((p) => p.decided && p.userId === officer.userId && stageOf(graph, p.stageKey)?.action === stage.action);
+  // Two capacities are two signatures, so cover is never merged into it.
+  if (policy === "CONSOLIDATE" && same && officer.onBehalfOf == null) return { kind: "CONSOLIDATE", stage, officer, earlierStageKey: same.stageKey, trace: first.trace };
+  return asPlan(first, earlier.stageKey);
+}
+
+export function runOn(
+  org: OrgSnapshot,
+  graph: WorkflowGraph,
+  before: GraphState | null,
+  finished: { key: string; status: "DONE" | "SKIPPED" }[] | null,
+  request: RequestContext,
+  parties: Party[],
+): RunResult {
+  const plans: StagePlan[] = [];
+  const known = [...parties];
+  let step = advance(graph, before ?? initialState(graph), before ? finished : null, request.facts);
+  for (;;) {
+    const done: { key: string; status: "DONE" | "SKIPPED" }[] = [];
+    for (const stage of step.started) {
+      const plan = planStage(org, graph, stage, request, known);
+      plans.push(plan);
+      if (plan.kind === "ASSIGN") for (const o of plan.officers) if (o.userId) known.push({ userId: o.userId, stageKey: stage.key, decided: false });
+      if (plan.kind === "NOTIFY" || plan.kind === "CONSOLIDATE") done.push({ key: stage.key, status: "DONE" });
+      if (plan.kind === "PASS_OVER") done.push({ key: stage.key, status: "SKIPPED" });
+    }
+    if (done.length === 0) return { state: step.state, plans, outcome: step.state.ended ? finalOutcome(graph, step.state) : null };
+    step = advance(graph, step.state, done, request.facts);
+  }
+}
+
+export type SimulatedStage = StagePlan & { round: number };
+export type Simulation = { stages: SimulatedStage[]; skippedStageKeys: string[]; outcome: Outcome | null; held: boolean };
+
+/** Walk a whole request, assuming each stage is completed by its officers. */
+export function simulate(org: OrgSnapshot, graph: WorkflowGraph, request: RequestContext): Simulation {
+  const parties: Party[] = [];
+  const stages: SimulatedStage[] = [];
+  let run = runOn(org, graph, null, null, request, parties);
+  let round = 1;
+  for (; round <= graph.stages.length + 1; round += 1) {
+    stages.push(...run.plans.map((p) => ({ ...p, round })));
+    const assigned = run.plans.filter((p) => p.kind === "ASSIGN");
+    // A held stage is shown, then treated as settled so the rest can be seen.
+    const held = run.plans.filter((p) => p.kind === "HOLD");
+    if (run.outcome || assigned.length + held.length === 0) break;
+    for (const p of assigned) for (const o of p.officers.slice(0, p.required)) if (o.userId) parties.push({ userId: o.userId, stageKey: p.stage.key, decided: true });
+    run = runOn(org, graph, run.state, [...assigned, ...held].map((p) => ({ key: p.stage.key, status: "DONE" as const })), request, parties);
+  }
+  return {
+    stages,
+    skippedStageKeys: graph.stages.filter((s) => ["DEAD", "SKIPPED", "WAITING"].includes(run.state.stages[s.key]!) && !stages.some((p) => p.stage.key === s.key)).map((s) => s.key),
+    outcome: run.outcome,
+    held: stages.some((s) => s.kind === "HOLD"),
+  };
+}
