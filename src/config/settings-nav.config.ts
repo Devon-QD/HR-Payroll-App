@@ -23,6 +23,7 @@ import {
   Palette,
   Percent,
   Receipt,
+  RefreshCw,
   Route,
   Settings2,
   ShieldCheck,
@@ -455,6 +456,14 @@ export const settingsGroups: readonly SettingsGroup[] = [
           "Whether the app, virus scanner and storage are healthy, and when it was last down.",
         href: "/administration/health",
         icon: HeartPulse,
+        anyOf: ADMINISTRATION_VIEW,
+      },
+      {
+        label: "Updates",
+        description:
+          "Check whether a newer version of the app has been released, and what it brings.",
+        href: "/settings/updates",
+        icon: RefreshCw,
         anyOf: ADMINISTRATION_VIEW,
       },
       {
