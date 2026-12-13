@@ -1,5 +1,58 @@
 [
   {
+    "version": "v0.114.0",
+    "title": "Install updates from the app, and one sign-in layout",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Settings → Updates"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "When a newer version is out, **Install** puts it on from the app. The server makes a backup first, then installs the version and restarts the app.",
+                "children": []
+              },
+              {
+                "text": "The page shows each step and comes back by itself after the restart. If an update doesn't finish, it says why.",
+                "children": []
+              },
+              {
+                "text": "Only system administrators can install, with a two-step code from the last 15 minutes. Each request is in the audit trail.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Sign-in page"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Minimal is now the only sign-in layout. The other two are gone from **Settings → Branding & sign-in page**.",
+                "children": []
+              },
+              {
+                "text": "The image you upload there is now only for the Home header, with its own on and off switch.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
     "version": "v0.113.0",
     "title": "Check for updates, and a default sign-in for new installs",
     "sections": [

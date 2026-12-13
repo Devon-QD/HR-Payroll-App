@@ -130,7 +130,7 @@ function Underway({ run, runningVersion }: { run: UpdateRunView; runningVersion:
     let stopped = false;
     const timer = setInterval(async () => {
       try {
-        const response = await fetch("/settings/updates/status", { cache: "no-store" });
+        const response = await fetch("/api/app-update/status", { cache: "no-store" });
         if (!response.ok || response.redirected) throw new Error("not back yet");
         const now = (await response.json()) as { version: string; run: UpdateRunView | null };
         if (stopped) return;

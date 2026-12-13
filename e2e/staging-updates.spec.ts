@@ -23,3 +23,16 @@ test("Settings → Updates checks GitHub when asked, and never claims to be up t
   await expect(result).toContainText("Couldn't reach GitHub");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/settings-updates.png` });
 });
+
+test("the update's progress address answers administrators only", async ({ page, request }) => {
+  const stranger = await request.get("/api/app-update/status", { maxRedirects: 0 });
+  expect(stranger.status()).not.toBe(200);
+  await page.goto("/login");
+  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
+  const answer = await page.request.get("/api/app-update/status");
+  expect(answer.status()).toBe(200);
+  expect((await answer.json()).version).toMatch(/^v\d+\.\d+\.\d+$/);
+});
