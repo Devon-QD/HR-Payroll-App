@@ -1,5 +1,138 @@
 [
   {
+    "version": "v0.118.0",
+    "title": "Simpler Team availability, and approval tiles you can open",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Team availability on Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The card shows the graph and the totals. Names appear under the graph only for people who are away today, with the last day of their leave.",
+                "children": []
+              },
+              {
+                "text": "When everyone is in, no names are shown. The **Everyone below you** list and **Next away** are gone.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Approvals & authority on Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Awaiting action**, **Delegated to me** and **Cover needed** open what is in them when their number is above zero.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": true
+  },
+  {
+    "version": "v0.117.0",
+    "title": "Team availability shows everyone below a manager",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Team availability on Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The card now counts everyone below you, at every level, not only the people who report straight to you. A General Manager sees all staff.",
+                "children": []
+              },
+              {
+                "text": "A new list, **Everyone below you**, names each person under the person they report to, with their job title and whether they are available, on leave or otherwise absent today.",
+                "children": []
+              },
+              {
+                "text": "**Next away** looks at every level too.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": true
+  },
+  {
+    "version": "v0.116.0",
+    "title": "Home shows managers their approvals and who on their team is in",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Home, for anyone with people reporting straight to them"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Approvals & authority** shows how many approvals are waiting for you, how many were delegated to you, and where cover is needed in the next 30 days because someone will be away.",
+                "children": []
+              },
+              {
+                "text": "**Team availability** shows how many of your team are available, on leave or otherwise absent today, and who is away next.",
+                "children": []
+              },
+              {
+                "text": "Only people who report directly to you are counted, not the people below them. Someone who has not started yet is left out until their first day.",
+                "children": []
+              },
+              {
+                "text": "Like other Home cards, you can hide either one under Customise.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Leave waiting for you"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A manager with a leave request to decide now sees it counted on Home, even without the general leave approval permission.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": true
+  },
+  {
     "version": "v0.115.0",
     "title": "New installs: the default sign-in always works, and backups restore with a progress window",
     "sections": [
@@ -46,7 +179,7 @@
       }
     ],
     "deployedOn": "2026-12-13",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.114.1",

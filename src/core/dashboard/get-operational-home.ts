@@ -321,10 +321,8 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
       assetAttention = await getAssetAttentionMetrics();
     })(),
     (async () => {
-      if (!canApproveLeave) {
-        return;
-      }
-
+      // No permission check: being named as the approver is enough to decide,
+      // and without leave.manage only the viewer's own steps are read.
       const [rows, count] = await Promise.all([
         prisma.leaveRequest.findMany({
           where: pendingLeaveWhere,
@@ -569,7 +567,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     userId: user.id,
     userName: `${user.firstName} ${user.lastName}`,
     firstName: user.firstName,
-    canApproveLeave,
+    canApproveLeave: canApproveLeave || pendingLeaveCount > 0,
     canViewLeave,
     canViewContracts,
     canViewPeople,

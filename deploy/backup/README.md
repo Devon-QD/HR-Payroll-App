@@ -132,7 +132,7 @@ To free the space of an old pre-restore database once you're sure: `docker exec 
 ## Files
 
 - `~/backups/hr-payroll/{daily,weekly,monthly}/hr-payroll-<UTC>.tar.gpg` (+ `.sha256`)
-  - Retention is 14 daily, 8 weekly (Sundays) and 12 monthly (the 1st).
+  - Retention goes by date, not by number of files: the last backup of each of 14 days, 8 Sundays (`weekly/`) and 12 months (`monthly/`, made on the 1st). `daily/` also keeps the newest 14, so several releases in one day never push older days out. `KEEP_DAILY`, `KEEP_WEEKLY`, `KEEP_MONTHLY` and `KEEP_RECENT` in `backup.env` change this.
   - Weekly and monthly copies are hard links, so they take no extra space.
   - Pruning only removes `hr-payroll-*.tar.gpg` files inside those three folders. Other files in `~/backups` are never touched.
 - `~/backups/hr-payroll/last-status.json` holds the latest result. Logs are in `backup.log` and `drill.log`, and both scripts also write to syslog (tags `hr-backup` and `hr-restore-drill`).

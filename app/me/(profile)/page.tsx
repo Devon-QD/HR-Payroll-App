@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { getTeamCards } from "@/src/core/dashboard/get-team-cards";
+import { ApprovalsAuthorityCard, TeamAvailabilityCard } from "@/src/core/dashboard/team-cards";
 import { HubEmptyState } from "@/src/components/layout/hub-ui";
 import { EmployeeProfile } from "@/src/modules/hr/components/employee-profile";
 import { MyDetailsChanges } from "@/src/modules/hr/components/my-details-changes";
@@ -25,7 +27,8 @@ export const dynamic = "force-dynamic";
 /**
  * My Profile Overview (round 4, "every fact once"):
  * 1. Needs attention (letters to acknowledge, expiring items, forfeiture)
- * 2. Missing details line, Employment, Personal, Emergency contact,
+ * 2. For a manager without a Home: approvals and team availability
+ * 3. Missing details line, Employment, Personal, Emergency contact,
  *    Identity & statutory
  * Leave balances, manager and contact are in the quick facts rail; pay is
  * on Contracts / Payslips; the timeline is on History; "Need help?" and
@@ -46,13 +49,15 @@ export default async function MyProfilePage() {
 
   const employeeId = capabilities.employeeId;
 
-  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges] =
+  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards] =
     await Promise.all([
       getEmployeeProfile(employeeId),
       getSelfServiceProfileExtras(employeeId),
       countPendingCorrespondenceAcknowledgements(employeeId),
       countExpiringEmployeeFileItems(employeeId),
       getMyChangeRequests(employeeId),
+      // Managers with only the Employee role have no Home; their cards are here.
+      capabilities.isEmployeeOnly ? getTeamCards() : Promise.resolve(null),
     ]);
 
   if (!employee) {
@@ -80,6 +85,14 @@ export default async function MyProfilePage() {
   return (
     <>
       <MeOverviewAttention items={attentionItems} />
+      {teamCards ? (
+        <div className="nx-home-team">
+          <div className="nx-home-team-grid">
+            <ApprovalsAuthorityCard data={teamCards} />
+            <TeamAvailabilityCard data={teamCards} />
+          </div>
+        </div>
+      ) : null}
       <EmployeeProfile
         employee={employee}
         isSelfService

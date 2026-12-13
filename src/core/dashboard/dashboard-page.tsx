@@ -17,6 +17,8 @@ import { getDashboardSummary } from "@/src/core/dashboard/get-dashboard-summary"
 import { getDashboardSpotlight } from "@/src/core/dashboard/get-dashboard-spotlight";
 import { getHiddenHomeCards } from "@/src/core/dashboard/get-hidden-home-cards";
 import { HomeBoard } from "@/src/core/dashboard/home-board";
+import { getTeamCards } from "@/src/core/dashboard/get-team-cards";
+import { ApprovalsAuthorityCard, TeamAvailabilityCard } from "@/src/core/dashboard/team-cards";
 import { ComingUpCard } from "@/src/core/dashboard/coming-up-card";
 import { localDateLabel, localGreeting } from "@/src/core/dashboard/greeting";
 import { quietMorningLine } from "@/src/core/dashboard/spotlight-model";
@@ -82,7 +84,7 @@ export async function DashboardPage() {
   const spotlight = await getDashboardSpotlight(dashboard, summary);
   const organizationId = await getSessionOrganizationId();
   // Awaited here, not rendered in place, so the layout knows which have something to show.
-  const [actions, comingUp, backdropSetting, rotation, hiddenCards, announcements, help] = await Promise.all([
+  const [actions, comingUp, backdropSetting, rotation, hiddenCards, announcements, help, teamCards] = await Promise.all([
     attachPersonPhotos(needsYou.actions, capabilities),
     attachPersonPhotos(spotlight.comingUp, capabilities),
     organizationId ? loadLoginBackdropSetting(organizationId) : Promise.resolve(null),
@@ -90,6 +92,7 @@ export async function DashboardPage() {
     getHiddenHomeCards(dashboard.userId),
     AnnouncementsDashboardPanel(),
     ContactHelpCard(),
+    getTeamCards(),
   ]);
   const quietLine =
     needsYou.attentionTotal === 0 ? quietMorningLine(spotlight.comingUp, todayIsoDate()) : null;
@@ -262,6 +265,13 @@ export async function DashboardPage() {
               calendarHref={canOpenCalendar ? "/people/leave/calendar" : undefined}
             />
           ) : null,
+          // Only for people someone reports straight to.
+          ...(teamCards
+            ? {
+                approvals: <ApprovalsAuthorityCard data={teamCards} />,
+                team: <TeamAvailabilityCard data={teamCards} />,
+              }
+            : {}),
           ...(quickActions.length > 0 ? { "quick-actions": quickActionsStrip } : {}),
           ...(capabilities?.employeeId || forYou.length > 0 ? { "for-you": forYouCard } : {}),
           announcements,
