@@ -125,6 +125,8 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
   // The list already shows missing managers and managers not in use.
   const problems = w.problems.filter((p) => p.kind !== "NO_LINE" && p.kind !== "NOT_IN_USE");
   const attentionCount = organizationAttentionCount(health) + problems.length;
+  // Counted from the list it opens. Board seats are not vacancies.
+  const vacant = health.issues.filter((issue) => issue.kind === "VACANT_POSITION").length;
   const noManager = health.issues.filter((issue) => issue.kind === "MISSING_REPORTS_TO" || issue.kind === "BROKEN_REPORTS_TO").length;
 
   const tile = (label: string, value: number, icon: LucideIcon, target: OrganizationTab, more: { emphasize?: boolean; hint?: string } = {}) => (
@@ -189,7 +191,7 @@ export function PeopleOrganizationWorkspace({ workspace: w, departments, chartDa
         <HubMetricGrid columns={5}>
           {tile("Departments", chartData.totals.departments, Building2, "structure")}
           {tile("Positions", chartData.totals.positions, BriefcaseBusiness, "structure", { hint: `${w.people.length} people` })}
-          {tile("Vacant", chartData.totals.vacantPositions, UserX, "attention", { emphasize: true })}
+          {tile("Vacant", vacant, UserX, "attention", { emphasize: true })}
           {tile("No manager set", noManager, AlertTriangle, "attention", { emphasize: true })}
           {tile("No backup approver", withoutCover.length, ShieldCheck, "attention")}
         </HubMetricGrid>

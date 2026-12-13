@@ -1,0 +1,34 @@
+import { expect, test } from "playwright/test";
+
+/** Make, rename and delete a workflow on STAGING. Leaves no visible workflow behind. */
+const ADMIN = process.env.E2E_ADMIN_EMAIL ?? "";
+const PASSWORD = process.env.E2E_PASSWORD ?? "";
+test.skip(!/:3443\b/.test(process.env.PLAYWRIGHT_BASE_URL ?? "") || !ADMIN || !PASSWORD, "staging only");
+test.use({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
+
+test("a workflow can be made, renamed and deleted", async ({ page }) => {
+  page.setDefaultTimeout(30_000);
+  await page.goto("/login");
+  await page.locator('input[name="email"], input[type="email"], input[type="text"]').first().fill(ADMIN);
+  await page.locator('input[type="password"]').first().fill(PASSWORD);
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+
+  const first = `Trial ${Date.now()}`, second = `${first} renamed`;
+  await page.goto("/governance/studio");
+  await page.getByRole("button", { name: "New workflow" }).first().click();
+  await page.getByLabel("Name").fill(first);
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await page.waitForURL(/studio\/[a-z0-9]{10,}/);
+  await page.getByRole("button", { name: `Actions for ${first}`, exact: true }).click();
+  await page.getByRole("menuitem", { name: "Edit details" }).click();
+  await page.getByRole("dialog").getByLabel("Name", { exact: true }).fill(second);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("button", { name: `Actions for ${second}`, exact: true })).toBeVisible();
+
+  await page.goto("/governance/studio");
+  await page.getByRole("button", { name: `Actions for ${second}`, exact: true }).click();
+  await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Delete workflow" }).click();
+  await expect(page.locator("main")).not.toContainText(first);
+});

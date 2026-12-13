@@ -42,6 +42,10 @@ test("tabs, tiles and the position panel", async ({ page }) => {
   await page.getByRole("button", { name: /^No manager set:/ }).click();
   await expect(tab(page, "attention")).toHaveAttribute("aria-selected", "true");
   await expect(page).toHaveURL(/tab=attention/);
+  // The Vacant tile counts what the list shows.
+  const vacant = Number((await page.getByRole("button", { name: /^Vacant:/ }).getAttribute("aria-label"))!.match(/\d+/)![0]);
+  const heading = page.getByRole("heading", { name: /^Vacant positions/ });
+  if (vacant) await expect(heading).toContainText(`· ${vacant}`); else await expect(heading).toHaveCount(0);
   await shot(page, "org-attention");
 
   // A staff position, not a Board seat, opens its panel.

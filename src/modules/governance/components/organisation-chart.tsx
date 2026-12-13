@@ -306,7 +306,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
               >
                 <rect width={size.nodeWidth} height={size.nodeHeight} rx={10} className={cn(tone, (selected === n.id || drag?.over === n.id) && "stroke-primary", "gov-card")} strokeWidth={selected === n.id || drag?.over === n.id ? 2.5 : 1} />
                 <text x={12} y={compact ? 25 : 24} className="fill-foreground text-[13px] font-semibold">{cut(n.title, compact ? 21 : 27)}</text>
-                {compact ? null : <text x={12} y={42} className="fill-muted-foreground text-xs">{cut(n.subtitle, 33)}</text>}
+                {compact ? null : <text x={12} y={42} className="fill-muted-foreground text-xs">{cut(n.subtitle, 30)}</text>}
                 {compact ? null : <text x={12} y={58} className={cn("text-[11px]", tags.some((t) => t === "away" || t === "vacant" || t === "noAccount") ? "fill-warning-ink" : "fill-primary")}>{cut(tags.map((t) => TAG_TEXT[t]).join(" · "), 34)}</text>}
                 {compact && tags.some((t) => t === "away" || t === "vacant") ? <circle cx={size.nodeWidth - 12} cy={12} r={4} className="fill-warning" /> : null}
                 {n.children > 0 ? (
