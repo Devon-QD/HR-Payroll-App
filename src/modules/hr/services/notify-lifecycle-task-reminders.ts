@@ -4,6 +4,9 @@ import {
   isLifecycleTaskInReminderWindow,
   LIFECYCLE_TASK_REMINDER_WINDOW_DAYS,
 } from "@/src/modules/hr/lib/lifecycle-progress";
+import { lifecycleTodoHref } from "@/src/modules/hr/lib/lifecycle-task-links";
+import { waitingFor } from "@/src/modules/hr/lib/lifecycle-task-rules";
+import { resolveTaskUsers } from "@/src/modules/hr/services/lifecycle-task-owners";
 import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
@@ -13,240 +16,107 @@ function addUtcDays(value: Date, days: number): Date {
   return next;
 }
 
-const recipientSelect = {
-  id: true,
-  email: true,
-  firstName: true,
-  lastName: true,
-  isActive: true,
-} as const;
-
 export type LifecycleTaskReminderResult = {
   considered: number;
   notified: number;
   skipped: number;
 };
 
-type ReminderCandidate = {
-  relatedType: "EmployeeOnboardingTask" | "EmployeeOffboardingTask";
-  taskId: string;
-  label: string;
-  dueAt: Date;
-  assigneeUserId: string;
-  employeeId: string;
-  employeeNumber: string;
-  employeeName: string;
-  assignee: {
-    id: string;
-    email: string | null;
-    firstName: string;
-    lastName: string;
-  };
-};
-
 /**
- * Notifies task assignees when open lifecycle tasks are overdue or due within
- * {@link LIFECYCLE_TASK_REMINDER_WINDOW_DAYS} days. Deduplicates per task +
- * title within the last 3 days.
+ * Reminds whoever has an open lifecycle task that is overdue or due within
+ * {@link LIFECYCLE_TASK_REMINDER_WINDOW_DAYS} days: the person named, the
+ * employee, or everyone in the department or role. When none of them can sign
+ * in, HR's officer on the case is told instead. Tasks that wait for a check, a
+ * block to clear or an earlier step are nobody's to do yet, so they are left
+ * out. At most one per task and title every 3 days.
  */
 export async function notifyLifecycleTaskReminders(): Promise<LifecycleTaskReminderResult> {
   const now = new Date();
-  const windowEnd = addUtcDays(now, LIFECYCLE_TASK_REMINDER_WINDOW_DAYS);
-  const openStatuses = ["PENDING", "IN_PROGRESS", "BLOCKED"] as const;
-
-  const [onboardingTasks, offboardingTasks] = await Promise.all([
+  const where = {
+    status: { in: ["PENDING", "IN_PROGRESS"] as ("PENDING" | "IN_PROGRESS")[] },
+    submittedAt: null,
+    dueAt: { not: null, lte: addUtcDays(now, LIFECYCLE_TASK_REMINDER_WINDOW_DAYS) },
+    OR: [{ assigneeUserId: { not: null } }, { ownerKind: { not: null } }],
+  };
+  const person = {
+    select: { id: true, employeeNumber: true, firstName: true, lastName: true, preferredName: true },
+  } as const;
+  const caseSelect = {
+    organizationId: true,
+    ownerUserId: true,
+    owner: { select: { isActive: true } },
+    employee: person,
+    tasks: { select: { code: true, taskKey: true, status: true, label: true } },
+  } as const;
+  const employee = staffOnlyEmployeeWhere();
+  const [joining, leaving] = await Promise.all([
     prisma.employeeOnboardingTask.findMany({
-      where: {
-        status: { in: [...openStatuses] },
-        dueAt: { not: null, lte: windowEnd },
-        // A department's or role's task has nobody named: the case owner chases it.
-        OR: [
-          { assigneeUserId: { not: null } },
-          { ownerKind: { not: null }, case: { ownerUserId: { not: null } } },
-        ],
-        case: {
-          status: { in: ["OPEN", "READY"] },
-          employee: staffOnlyEmployeeWhere(),
-        },
-      },
-      select: {
-        id: true,
-        label: true,
-        status: true,
-        dueAt: true,
-        assigneeUserId: true,
-        assignee: {
-          select: recipientSelect,
-        },
-        case: {
-          select: {
-            owner: { select: recipientSelect },
-            employee: {
-              select: {
-                id: true,
-                employeeNumber: true,
-                firstName: true,
-                lastName: true,
-                preferredName: true,
-              },
-            },
-          },
-        },
-      },
+      where: { ...where, case: { status: { in: ["OPEN", "READY"] }, employee } },
+      include: { case: { select: caseSelect } },
     }),
     prisma.employeeOffboardingTask.findMany({
-      where: {
-        status: { in: [...openStatuses] },
-        dueAt: { not: null, lte: windowEnd },
-        // A department's or role's task has nobody named: the case owner chases it.
-        OR: [
-          { assigneeUserId: { not: null } },
-          { ownerKind: { not: null }, case: { ownerUserId: { not: null } } },
-        ],
-        case: {
-          status: { in: ["OPEN", "CLEARED"] },
-          employee: staffOnlyEmployeeWhere(),
-        },
-      },
-      select: {
-        id: true,
-        label: true,
-        status: true,
-        dueAt: true,
-        assigneeUserId: true,
-        assignee: {
-          select: recipientSelect,
-        },
-        case: {
-          select: {
-            owner: { select: recipientSelect },
-            employee: {
-              select: {
-                id: true,
-                employeeNumber: true,
-                firstName: true,
-                lastName: true,
-                preferredName: true,
-              },
-            },
-          },
-        },
-      },
+      where: { ...where, case: { status: { in: ["OPEN", "CLEARED"] }, employee } },
+      include: { case: { select: caseSelect } },
     }),
   ]);
+  const tasks = [
+    ...joining.map((t) => ({ ...t, kind: "onboarding" as const })),
+    ...leaving.map((t) => ({ ...t, kind: "offboarding" as const })),
+  ].filter(
+    (t) =>
+      isLifecycleTaskInReminderWindow(t, now) &&
+      waitingFor(t, t.case.tasks).length === 0,
+  );
 
-  const candidates: ReminderCandidate[] = [];
-
-  for (const task of onboardingTasks) {
-    const recipient = task.assignee ?? task.case.owner;
-    if (
-      !task.dueAt ||
-      !recipient?.isActive ||
-      !isLifecycleTaskInReminderWindow(task, now)
-    ) {
-      continue;
-    }
-    const employee = task.case.employee;
-    candidates.push({
-      relatedType: "EmployeeOnboardingTask",
-      taskId: task.id,
-      label: task.label,
-      dueAt: task.dueAt,
-      assigneeUserId: recipient.id,
-      employeeId: employee.id,
-      employeeNumber: employee.employeeNumber,
-      employeeName:
-        `${employee.preferredName ?? employee.firstName} ${employee.lastName}`.trim(),
-      assignee: {
-        id: recipient.id,
-        email: recipient.email,
-        firstName: recipient.firstName,
-        lastName: recipient.lastName,
-      },
-    });
+  const owners = new Map<string, string[]>();
+  for (const organizationId of new Set(tasks.map((t) => t.case.organizationId))) {
+    const rows = tasks
+      .filter((t) => t.case.organizationId === organizationId)
+      .map((t) => ({ ...t, employeeId: t.case.employee.id }));
+    for (const [id, users] of await resolveTaskUsers(organizationId, rows)) owners.set(id, users);
   }
 
-  for (const task of offboardingTasks) {
-    const recipient = task.assignee ?? task.case.owner;
-    if (
-      !task.dueAt ||
-      !recipient?.isActive ||
-      !isLifecycleTaskInReminderWindow(task, now)
-    ) {
-      continue;
-    }
-    const employee = task.case.employee;
-    candidates.push({
-      relatedType: "EmployeeOffboardingTask",
-      taskId: task.id,
-      label: task.label,
-      dueAt: task.dueAt,
-      assigneeUserId: recipient.id,
-      employeeId: employee.id,
-      employeeNumber: employee.employeeNumber,
-      employeeName:
-        `${employee.preferredName ?? employee.firstName} ${employee.lastName}`.trim(),
-      assignee: {
-        id: recipient.id,
-        email: recipient.email,
-        firstName: recipient.firstName,
-        lastName: recipient.lastName,
-      },
-    });
-  }
-
-  let notified = 0;
-  let skipped = 0;
-  const dedupeSince = addUtcDays(now, -3);
-
-  for (const candidate of candidates) {
-    const overdue = candidate.dueAt.getTime() < now.getTime();
-    const dueIso = candidate.dueAt.toISOString().slice(0, 10);
+  const result = { considered: 0, notified: 0, skipped: 0 };
+  for (const task of tasks) {
+    const own = owners.get(task.id) ?? [];
+    const recipients = own.length
+      ? own
+      : task.case.ownerUserId && task.case.owner?.isActive
+        ? [task.case.ownerUserId]
+        : [];
+    if (recipients.length === 0) continue;
+    result.considered += 1;
+    const overdue = task.dueAt!.getTime() < now.getTime();
     const title = overdue
-      ? `Lifecycle task overdue: ${candidate.label}`
-      : `Lifecycle task due soon: ${candidate.label}`;
+      ? `Lifecycle task overdue: ${task.label}`
+      : `Lifecycle task due soon: ${task.label}`;
+    const relatedType =
+      task.kind === "onboarding" ? "EmployeeOnboardingTask" : "EmployeeOffboardingTask";
 
     const existing = await prisma.notification.findFirst({
-      where: {
-        relatedType: candidate.relatedType,
-        relatedId: candidate.taskId,
-        title,
-        createdAt: { gte: dedupeSince },
-      },
+      where: { relatedType, relatedId: task.id, title, createdAt: { gte: addUtcDays(now, -3) } },
       select: { id: true },
     });
-
     if (existing) {
-      skipped += 1;
+      result.skipped += 1;
       continue;
     }
 
+    const who = task.case.employee;
     await createSystemNotification({
       title,
-      message: `${candidate.employeeNumber} · ${candidate.employeeName} — due ${dueIso}.`,
-      severity: overdue
-        ? NotificationSeverity.WARNING
-        : NotificationSeverity.INFORMATION,
+      message: `${who.employeeNumber} · ${`${who.preferredName ?? who.firstName} ${who.lastName}`.trim()} — due ${task.dueAt!.toISOString().slice(0, 10)}.`,
+      severity: overdue ? NotificationSeverity.WARNING : NotificationSeverity.INFORMATION,
       moduleKey: "hr",
-      actionUrl: `/people/employees/${candidate.employeeId}`,
-      relatedType: candidate.relatedType,
-      relatedId: candidate.taskId,
-      recipients: [
-        {
-          userId: candidate.assignee.id,
-          email: candidate.assignee.email,
-          name: `${candidate.assignee.firstName} ${candidate.assignee.lastName}`,
-          sendEmail: false,
-        },
-      ],
+      // An owner may not open the case; a stand-in from HR does not have it in To do.
+      actionUrl: own.length
+        ? lifecycleTodoHref(task.kind, task.id)
+        : `/people/employees/${who.id}/lifecycle`,
+      relatedType,
+      relatedId: task.id,
+      recipients: recipients.map((userId) => ({ userId, sendEmail: false })),
     });
-
-    notified += 1;
+    result.notified += 1;
   }
-
-  return {
-    considered: candidates.length,
-    notified,
-    skipped,
-  };
+  return result;
 }

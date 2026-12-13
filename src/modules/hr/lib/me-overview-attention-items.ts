@@ -18,6 +18,8 @@ export type MeOverviewAttentionItem = {
  */
 export function buildMeOverviewAttentionItems(input: {
   pendingCorrespondenceCount?: number;
+  /** Onboarding or exit tasks that are theirs to do. */
+  lifecycleTasks?: { label: string; href: string }[];
   expiringFileCount?: number;
   leaveBalances?: SelfServiceLeaveBalanceSummary[];
   vacationForfeitureWarning?: SelfServiceVacationForfeitureWarning | null;
@@ -36,6 +38,16 @@ export function buildMeOverviewAttentionItems(input: {
       label: `${pending} letter${pending === 1 ? "" : "s"} to acknowledge`,
       detail: "Review and acknowledge on your employee file",
       href: "/me/documents",
+    });
+  }
+
+  const tasks = input.lifecycleTasks ?? [];
+  if (tasks.length > 0) {
+    items.push({
+      key: "lifecycle-tasks",
+      label: tasks.length === 1 ? tasks[0]!.label : `${tasks.length} tasks for you`,
+      detail: "Waiting in your To do",
+      href: tasks.length === 1 ? tasks[0]!.href : "/notifications?type=lifecycle",
     });
   }
 

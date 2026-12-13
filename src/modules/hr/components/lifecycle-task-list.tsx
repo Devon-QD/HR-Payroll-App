@@ -121,6 +121,7 @@ function TaskItem({ kind, employeeId, task }: { kind: LifecycleCaseView["kind"];
                 {task.open ? (
                   <>
                     <DropdownMenuItem onClick={() => change.run(form(assignEmployeeLifecycleTask, { assigneeUserId: "me" }))}>Assign to me</DropdownMenuItem>
+                    {task.ownerName && task.assigneeName ? <DropdownMenuItem onClick={() => change.run(form(assignEmployeeLifecycleTask, { assigneeUserId: "clear" }))}>Give back to {task.ownerName === "The employee" ? "the employee" : task.ownerName}</DropdownMenuItem> : null}
                     <DropdownMenuItem onClick={() => open("due")}>Change due date</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => open("defer")}>Put off</DropdownMenuItem>
                     {task.status !== "BLOCKED" && !task.awaitingCheck ? <DropdownMenuItem onClick={() => open("block")}>Mark blocked</DropdownMenuItem> : null}

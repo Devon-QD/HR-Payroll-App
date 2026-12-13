@@ -1563,9 +1563,7 @@ model Position {
   authority                  PositionAuthority @default(NONE)
   code                       String?
   description                String?
-  /**
   /** Optional Role.code granted to the holder (allowlisted operational roles only — never SYSTEM_ADMINISTRATOR). */
-   */
   systemRoleCode             String?
   /// Optional default leave workflow profile for holders of this position.
   /// Employee.leaveWorkflowProfileId still wins when set.

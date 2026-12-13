@@ -49,7 +49,7 @@ Reported by the code survey, not fixed and not reproduced:
 5. Marking someone Terminated does not close their login or open an exit case.
 6. The contract edit page may show pay to a role without the pay permission.
 7. Editing an asset that is in repair sets it back to Assigned; marking one lost during a check does not take the custody lock.
-8. People asked to do an exit or onboarding task need `people.manage` to open it.
+8. People asked to do an exit or onboarding task need `people.manage` to open it. Fixed in step 4: they do it from To do.
 
 ## Phases
 
@@ -58,8 +58,8 @@ Reported by the code survey, not fixed and not reproduced:
 | 1 | Assessment, baseline, safe task completion | Done |
 | 2 | Shared contract, nine connections, readiness on the employee record | Done |
 | 3 | Task engine on the existing cases: own tasks, owners by role or department, dependencies, deferral with a reason, waivers, template versions; tasks that settle themselves from readiness | Done |
-| 4 | To do, Home and `/me` show lifecycle work to the employee and each department, with permissions for non-HR officers | Next |
-| 5 | Registration modes, guided entry, rehire, bulk import | |
+| 4 | To do, Home and `/me` show lifecycle work to the employee and each department, with permissions for non-HR officers | Done |
+| 5 | Registration modes, guided entry, rehire, bulk import | Next |
 | 6 | Policy acknowledgement modes, clarification, campaigns | |
 | 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | |
 | 8 | Unknown salary and retrospective salary through payroll's own approval | |
@@ -77,8 +77,17 @@ Every step is additive, changes no existing row, starts nobody on onboarding and
 - Nobody may waive or check a task on their own case, and nobody may check their own work. Closing a login cannot be waived.
 - Changing the start date or last working day moves only open tasks whose due date follows it.
 - Cases opened before this step have no requirements on their tasks, so nothing settles them automatically.
-- A task owned by a department, a role or the employee is shown with that owner, but reminders go to the case's HR officer until step 4.
 - Rollback: the migration only adds, but makes `code` optional. An older version of the app cannot read a task without a code, so going back after own tasks exist needs those tasks dealt with first.
+
+## Who sees a task (step 4)
+
+- `src/modules/hr/services/lifecycle-task-owners.ts` decides ownership; `get-my-lifecycle-tasks.ts` is the one list that To do, Home and Me read. No permission was added: having the task is the permission, and it covers that task only.
+- A named person comes first. Otherwise a department's live members, the current holders of a role, or the employee. Nobody gets a department's or role's task about themself.
+- An owner sees the task, the person's name and the date. Not the reason for leaving, other tasks, or what a module reported. Links appear only to pages they may already open.
+- An owner may mark their own kind of task done, or say why they can't; the HR officer on the case is told. Built-in steps are marked done by HR, and tied tasks close by themselves.
+- HR's To do also shows tasks to check, and blocked tasks on the cases they run.
+- Me shows someone who is joining only their own part, from the same readiness facts HR sees.
+- Reminders go to the owners. If none of them can sign in, the HR officer on the case is told, and Home counts the task as having nobody who can do it.
 
 ## Baseline
 

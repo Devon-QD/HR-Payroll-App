@@ -5055,8 +5055,7 @@ export type $PositionPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     code: string | null
     description: string | null
     /**
-     * *
-     *    * Optional Role.code granted to the holder (allowlisted operational roles only — never SYSTEM_ADMINISTRATOR).
+     * * Optional Role.code granted to the holder (allowlisted operational roles only — never SYSTEM_ADMINISTRATOR).
      */
     systemRoleCode: string | null
     /**

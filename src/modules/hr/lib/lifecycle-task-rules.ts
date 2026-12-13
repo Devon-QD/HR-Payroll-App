@@ -71,6 +71,25 @@ export function requirementState(keys: string[], facts: RequirementFact[]): { st
   return { state: "SETTLED", reasons: [], failed };
 }
 
+export type OwnedTaskState = "TODO" | "WAITING" | "DONE" | "CHECK" | "BLOCKED" | "PUT_OFF" | "HR_BLOCKED" | "EARLIER_STEP";
+
+/**
+ * How a task stands for one person. TODO, CHECK and HR_BLOCKED ask them to do
+ * something; the rest are waiting on somebody else, or on a date.
+ */
+export function ownedTaskState(
+  task: { status: string; submittedAt: Date | null; submittedByUserId: string | null; deferredUntil: Date | null },
+  viewer: { today: string; yours: boolean; userId: string; isHr: boolean; runsCase: boolean; waiting: boolean },
+): OwnedTaskState {
+  if (done(task)) return "DONE";
+  if (task.submittedAt) return viewer.isHr && task.submittedByUserId !== viewer.userId ? "CHECK" : "WAITING";
+  if (task.status === "BLOCKED") return viewer.isHr && viewer.runsCase ? "HR_BLOCKED" : "BLOCKED";
+  if (task.deferredUntil && task.deferredUntil.toISOString().slice(0, 10) > viewer.today) return "PUT_OFF";
+  return viewer.waiting ? "EARLIER_STEP" : "TODO";
+}
+
+export const asksSomething = (state: OwnedTaskState) => state === "TODO" || state === "CHECK" || state === "HR_BLOCKED";
+
 /** End of the due day. START is the first day of work, or the last one. */
 export function anchoredDueAt(task: { dueAnchor: string | null; dueOffsetDays: number | null }, dates: { openedAt: Date; start: Date | null }): Date | null {
   if (!task.dueAnchor || task.dueOffsetDays == null) return null;

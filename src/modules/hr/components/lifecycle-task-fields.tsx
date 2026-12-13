@@ -75,6 +75,14 @@ export function LifecycleTaskFields({ kind, task, others, owners, onCase = false
           </div>
         ) : null}
       </div>
+      {task.ownerKind ? (
+        <FieldHint className="mt-0">
+          {task.ownerKind === "EMPLOYEE"
+            ? "They see it in their To do and on Me."
+            : `Everyone in the ${task.ownerKind === "ROLE" ? "role" : "department"} sees it in their To do, with the person's name and date but not why they are leaving.`}
+          {task.code && !task.requirementKeys.length ? " HR marks this built-in step done." : ""}
+        </FieldHint>
+      ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <FieldLabel htmlFor={id("due")}>Due</FieldLabel>

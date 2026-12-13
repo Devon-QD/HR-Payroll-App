@@ -218,24 +218,23 @@ export async function getNeedsYouActions(
     const due = task.dueAt?.slice(0, 10) ?? null;
     actions.push({
       id: `lifecycle-${task.id}`,
-      title: `${task.label} · ${task.employeeName}`,
+      title: task.employeeName ? `${task.label} · ${task.employeeName}` : task.label,
       reason: `${task.kind === "onboarding" ? "Onboarding" : "Offboarding"} task${
         due ? (due < today ? ` · overdue since ${formatDisplayDate(due)}` : ` · due ${formatDisplayDate(due)}`) : ""
       }`,
-      href: `/people/employees/${task.employeeId}/lifecycle`,
+      href: task.href,
       urgency: due && due <= soon ? "high" : "medium",
       category: "lifecycle",
       ...(due ? { dueInDays: daysFromToday(due, today) } : {}),
       actionLabel: "Open",
-      employeeId: task.employeeId,
-      personName: task.employeeName,
+      ...(task.employeeName ? { employeeId: task.employeeId, personName: task.employeeName } : {}),
     });
   }
   if ((dashboard.unassignedLifecycleTaskCount ?? 0) > 0) {
     actions.push({
       id: "lifecycle-unassigned",
       title: "Hire / exit tasks with no one assigned",
-      reason: `${dashboard.unassignedLifecycleTaskCount} open task${dashboard.unassignedLifecycleTaskCount === 1 ? "" : "s"} need an owner`,
+      reason: `${dashboard.unassignedLifecycleTaskCount} open task${dashboard.unassignedLifecycleTaskCount === 1 ? " has" : "s have"} nobody who can do ${dashboard.unassignedLifecycleTaskCount === 1 ? "it" : "them"}`,
       href: "/people/lifecycle",
       urgency: "medium",
       category: "lifecycle",
@@ -452,7 +451,7 @@ export async function getNeedsYouActions(
       id: "lifecycle",
       label: "Hire / exit tasks",
       count: lifecycleCount,
-      href: "/people/lifecycle",
+      href: dashboard.unassignedLifecycleTaskCount ? "/people/lifecycle" : "/notifications?type=lifecycle",
     });
   }
 

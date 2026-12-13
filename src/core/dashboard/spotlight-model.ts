@@ -196,7 +196,7 @@ export function buildComingUp(input: {
   away?: { id: string; employeeId: string; name: string; date: string; detail: string; href: string }[];
   birthdays?: { id: string; name: string; date: string }[];
   anniversaries?: { id: string; name: string; date: string; years: number }[];
-  tasks: { id: string; label: string; employeeId: string; employeeName: string; dueAt: string | null; kind: "onboarding" | "offboarding" }[];
+  tasks: { id: string; label: string; employeeId: string; employeeName: string | null; dueAt: string | null; href: string; kind: "onboarding" | "offboarding" }[];
   payPeriod: { id: string; name: string; date: string } | null;
   limit?: number;
 }): ComingUpItem[] {
@@ -297,8 +297,8 @@ export function buildComingUp(input: {
       date,
       kind: "task",
       title: task.label,
-      detail: `${task.kind === "onboarding" ? "Onboarding" : "Offboarding"} · ${task.employeeName}`,
-      href: `/people/employees/${task.employeeId}/lifecycle`,
+      detail: `${task.kind === "onboarding" ? "Onboarding" : "Offboarding"} · ${task.employeeName ?? "for you"}`,
+      href: task.href,
     });
   }
   if (input.payPeriod && inWindow(input.payPeriod.date)) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RequirementFact } from "@/src/core/lifecycle/requirements";
-import { anchoredDueAt, caseStage, findCircle, requirementState, validateTemplate, waitingFor, type TemplateTaskInput } from "./lifecycle-task-rules";
+import { anchoredDueAt, caseStage, findCircle, ownedTaskState, requirementState, validateTemplate, waitingFor, type TemplateTaskInput } from "./lifecycle-task-rules";
 
 const t = (code: string | null, status = "COMPLETED", over = {}) => ({ code, status, ...over });
 const task = (taskKey: string, over: Partial<TemplateTaskInput> = {}): TemplateTaskInput => ({
@@ -80,4 +80,23 @@ describe("templates", () => {
 it("names what a task is waiting for", () => {
   const tasks = [{ ...t("ACTIVATE_CONTRACT", "PENDING"), label: "Contract" }, { ...t(null), taskKey: "x", label: "Done one" }];
   expect(waitingFor({ dependsOn: ["ACTIVATE_CONTRACT", "x"] }, tasks)).toEqual(["Contract"]);
+});
+
+describe("how a task stands for one person", () => {
+  const task = { status: "PENDING", submittedAt: null, submittedByUserId: null, deferredUntil: null };
+  const me = { today: "2026-12-13", yours: true, userId: "me", isHr: false, runsCase: false, waiting: false };
+  it.each([
+    ["is theirs to do", {}, {}, "TODO"],
+    ["waits for an earlier step", {}, { waiting: true }, "EARLIER_STEP"],
+    ["is put off", { deferredUntil: new Date("2026-12-14") }, {}, "PUT_OFF"],
+    ["comes back on the day", { deferredUntil: new Date("2026-12-13") }, {}, "TODO"],
+    ["waits for HR after they did it", { submittedAt: new Date(), submittedByUserId: "me" }, {}, "WAITING"],
+    ["is never for the person who did it to check", { submittedAt: new Date(), submittedByUserId: "me" }, { isHr: true }, "WAITING"],
+    ["is for HR to check", { submittedAt: new Date(), submittedByUserId: "you" }, { isHr: true }, "CHECK"],
+    ["is blocked, and HR knows", { status: "BLOCKED" }, {}, "BLOCKED"],
+    ["is blocked, for the officer on the case", { status: "BLOCKED" }, { isHr: true, runsCase: true }, "HR_BLOCKED"],
+    ["is over", { status: "SKIPPED" }, {}, "DONE"],
+  ])("%s", (_name, over, viewer, state) => {
+    expect(ownedTaskState({ ...task, ...over }, { ...me, ...viewer })).toBe(state);
+  });
 });

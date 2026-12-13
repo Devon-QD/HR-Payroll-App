@@ -23,6 +23,9 @@ import {
   type InboxCounts,
   type InboxItem,
 } from "@/src/modules/communication/inbox/lib/inbox-types";
+import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
+import { lifecycleItemKey } from "@/src/modules/hr/lib/lifecycle-task-links";
+import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { LEAVE_SUBJECT_TYPE } from "@/src/modules/workflow/leave/leave-definitions";
 import { getLeaveApprovalsQueue } from "@/src/modules/workflow/data/get-leave-approvals-queue";
@@ -540,6 +543,40 @@ async function requisitionItems(): Promise<InboxItem[]> {
   }));
 }
 
+const LIFECYCLE_BADGE: Partial<Record<MyLifecycleTask["state"], NonNullable<InboxItem["badge"]>>> = {
+  CHECK: { label: "To check", tone: "info" },
+  HR_BLOCKED: { label: "Blocked", tone: "destructive" },
+  WAITING: { label: "With HR to check", tone: "info" },
+  BLOCKED: { label: "HR has been told", tone: "secondary" },
+  PUT_OFF: { label: "Put off", tone: "secondary" },
+  EARLIER_STEP: { label: "After an earlier step", tone: "secondary" },
+  DONE: { label: "Done", tone: "success" },
+};
+
+/** Onboarding and exit tasks: the viewer's own, their department's or role's, and HR's checks. */
+async function lifecycleItems(): Promise<InboxItem[]> {
+  const today = todayIsoDate();
+  return (await getMyLifecycleTasks()).map((t) => {
+    const todo = asksSomething(t.state);
+    const due = t.dueAt?.slice(0, 10) ?? null;
+    const overdue = t.state === "TODO" && due != null && due < today;
+    return {
+      key: lifecycleItemKey(t.kind, t.id),
+      type: "lifecycle" as const,
+      tab: t.state === "DONE" ? ("done" as const) : todo ? ("todo" as const) : ("waiting" as const),
+      title: t.employeeName ? `${t.label} · ${t.employeeName}` : t.label,
+      subtitle: `${t.kind === "onboarding" ? "Joining" : "Leaving"}${due && t.state !== "DONE" ? ` · due ${formatDisplayDate(due)}` : ""}`,
+      at: t.at,
+      href: t.href,
+      urgency: overdue || t.state === "HR_BLOCKED" ? ("high" as const) : ("medium" as const),
+      badge: overdue ? { label: "Overdue", tone: "warning" as const } : (LIFECYCLE_BADGE[t.state] ?? null),
+      unread: true,
+      canMarkDone: false,
+      ref: { taskId: t.id, kind: t.kind },
+    };
+  });
+}
+
 export type InboxData = {
   userId: string;
   items: InboxItem[];
@@ -566,6 +603,7 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
     signatureItems(),
     appraisalItems(),
     requisitionItems(),
+    lifecycleItems(),
   ]);
   const raw: InboxItem[] = [];
   for (const result of settled) {

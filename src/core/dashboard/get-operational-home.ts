@@ -1,3 +1,5 @@
+import { countUnreachableLifecycleTasks, getMyLifecycleTasks } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
+import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { cache } from "react";
 
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
@@ -100,16 +102,19 @@ export type OperationalHomeDashboard = {
   accessReviewDue: boolean;
   /** New people / assets entered by someone else, waiting for this approver. */
   draftsWaiting: { employee: number; asset: number };
-  /** Open onboarding / offboarding tasks assigned to this user (earliest due first). */
+  /** Onboarding / exit tasks that ask this user to do something (earliest due first). */
   myLifecycleTasks: Array<{
     id: string;
     kind: "onboarding" | "offboarding";
     label: string;
     employeeId: string;
-    employeeName: string;
+    /** Null when the task is about the viewer. */
+    employeeName: string | null;
     dueAt: string | null;
+    /** The case for HR; To do for an owner who may not open it. */
+    href: string;
   }>;
-  /** HR: open tasks on open cases that nobody is assigned to. */
+  /** HR: open tasks on open cases that nobody can act on. */
   unassignedLifecycleTaskCount: number;
 };
 
@@ -479,48 +484,25 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     })(),
     (async () => {
       if (!organizationId) return;
-      // board-allowed: lifecycle cases are staff only; tasks are filtered by assignee and open case
-      const openTask = { status: { in: ["PENDING", "IN_PROGRESS", "BLOCKED"] as ("PENDING" | "IN_PROGRESS" | "BLOCKED")[] } };
-      const employeeSelect = { id: true, firstName: true, lastName: true, preferredName: true } as const;
-      const [onboarding, offboarding, unassignedOn, unassignedOff] = await Promise.all([
-        prisma.employeeOnboardingTask.findMany({
-          where: { ...openTask, assigneeUserId: user.id, case: { organizationId, status: { in: ["OPEN", "READY"] } } },
-          select: { id: true, label: true, dueAt: true, case: { select: { employee: { select: employeeSelect } } } },
-          take: 20,
-        }),
-        prisma.employeeOffboardingTask.findMany({
-          where: { ...openTask, assigneeUserId: user.id, case: { organizationId, status: { in: ["OPEN", "CLEARED"] } } },
-          select: { id: true, label: true, dueAt: true, case: { select: { employee: { select: employeeSelect } } } },
-          take: 20,
-        }),
-        capabilities.can("people.manage")
-          ? prisma.employeeOnboardingTask.count({
-              where: { ...openTask, assigneeUserId: null, case: { organizationId, status: { in: ["OPEN", "READY"] } } },
-            })
-          : 0,
-        capabilities.can("people.manage")
-          ? prisma.employeeOffboardingTask.count({
-              where: { ...openTask, assigneeUserId: null, case: { organizationId, status: { in: ["OPEN", "CLEARED"] } } },
-            })
-          : 0,
+      const [mine, unreachable] = await Promise.all([
+        getMyLifecycleTasks(),
+        capabilities.can("people.manage") ? countUnreachableLifecycleTasks(organizationId) : 0,
       ]);
-      const name = (person: { firstName: string; lastName: string; preferredName: string | null }) =>
-        `${person.preferredName?.trim() || person.firstName} ${person.lastName}`.trim();
-      myLifecycleTasks = [
-        ...onboarding.map((task) => ({ task, kind: "onboarding" as const })),
-        ...offboarding.map((task) => ({ task, kind: "offboarding" as const })),
-      ]
-        .map(({ task, kind }) => ({
+      myLifecycleTasks = mine
+        .filter((task) => asksSomething(task.state))
+        .map((task) => ({
           id: task.id,
-          kind,
-          label: task.label,
-          employeeId: task.case.employee.id,
-          employeeName: name(task.case.employee),
-          dueAt: task.dueAt?.toISOString() ?? null,
+          kind: task.kind,
+          label: task.state === "CHECK" ? `Check: ${task.label}` : task.state === "HR_BLOCKED" ? `Blocked: ${task.label}` : task.label,
+          employeeId: task.employeeId,
+          employeeName: task.employeeName,
+          dueAt: task.dueAt,
+          // HR works on the case itself; everyone else from To do.
+          href: capabilities.can("people.manage") && task.employeeName ? `/people/employees/${task.employeeId}/lifecycle` : task.href,
         }))
-        .sort((a, b) => (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999"))
+        .sort((x, y) => (x.dueAt ?? "9999").localeCompare(y.dueAt ?? "9999"))
         .slice(0, 12);
-      unassignedLifecycleTaskCount = unassignedOn + unassignedOff;
+      unassignedLifecycleTaskCount = unreachable;
     })(),
     (async () => {
       if (!organizationId) return;

@@ -6,9 +6,10 @@ import { revalidatePath } from "next/cache";
 import type { LifecycleKind } from "@/src/core/lifecycle/requirement-catalogue";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { todayIsoDate } from "@/src/lib/today";
-import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { getUserCapabilities, requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import type { DueAnchor, NeededBy, OwnerKind, TemplateTaskInput } from "@/src/modules/hr/lib/lifecycle-task-rules";
+import { finishOwnTask, reportOwnTask } from "@/src/modules/hr/services/lifecycle-task-owners";
 import * as tasks from "@/src/modules/hr/services/lifecycle-tasks";
 import { publishTemplate, retireTemplate, type SaveTemplateInput, type SaveTemplateResult } from "@/src/modules/hr/services/lifecycle-template-admin";
 
@@ -24,6 +25,7 @@ async function withActor<T extends { ok: boolean; message: string }>(work: (acto
   if (result.ok) {
     revalidatePath("/people/employees/[id]/lifecycle", "page");
     revalidatePath("/people/lifecycle", "layout");
+    revalidatePath("/notifications");
   }
   return result;
 }
@@ -78,6 +80,22 @@ export async function addLifecycleTask(kind: LifecycleKind, caseId: string, task
     if (result.ok) await tasks.reconcileCase(kind, id).catch((error) => console.error("[lifecycle] not brought up to date yet:", error));
     return result;
   });
+}
+
+/** For whoever has the task. No HR permission: the service checks it is theirs. */
+export async function answerOwnLifecycleTask(kind: LifecycleKind, answer: { do: "done" | "blocked"; taskId: string; note: string }): Promise<Result> {
+  const viewer = await getUserCapabilities();
+  if (!viewer) return { ok: false, message: "Sign in again to continue." };
+  const taskId = text(answer?.taskId, 60);
+  if (!isKind(kind) || !taskId) return { ok: false, message: "That task was not found." };
+  const actor = { userId: viewer.userId, employeeId: viewer.employeeId, organizationId: await requireSessionOrganizationId(), audit: await getAuditRequestMetadata() };
+  const note = text(answer.note);
+  const result = answer.do === "done" ? await finishOwnTask(kind, actor, { taskId, note }) : await reportOwnTask(kind, actor, { taskId, reason: note });
+  if (result.ok) {
+    for (const path of ["/notifications", "/", "/me"]) revalidatePath(path);
+    revalidatePath("/people/employees/[id]/lifecycle", "page");
+  }
+  return result;
 }
 
 export async function changeLifecycleDate(kind: LifecycleKind, caseId: string, date: string): Promise<Result> {

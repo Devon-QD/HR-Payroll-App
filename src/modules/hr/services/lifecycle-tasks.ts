@@ -149,6 +149,16 @@ export function deferTask(kind: LifecycleKind, actor: LifecycleActor, input: { t
   });
 }
 
+/** Whoever has the task cannot do it. It stays with them until HR opens it again. */
+export function reportTaskBlocked(kind: LifecycleKind, actor: LifecycleActor, input: { taskId: string; reason: string }): Promise<TaskResult> {
+  return changeTask(kind, actor, input.taskId, async (_tx, task) => {
+    if (!isOpen(task.status) || task.submittedAt) return CLOSED_MESSAGE;
+    if (task.status === "BLOCKED") return "HR has already been told.";
+    if (input.reason.length < 5) return "Say what is in the way.";
+    return { data: { status: "BLOCKED", notes: input.reason }, action: "BLOCK", description: `Could not do "${task.label}": ${input.reason}`, message: "HR has been told." };
+  });
+}
+
 /** A task put off, or blocked, is needed now. */
 export function resumeTask(kind: LifecycleKind, actor: LifecycleActor, taskId: string): Promise<TaskResult> {
   return changeTask(kind, actor, taskId, async (_tx, task) =>

@@ -9,6 +9,7 @@ import {
   parseNotificationPreferences,
 } from "@/src/modules/communication/inbox/lib/notification-preferences";
 import { governedLeaveIds } from "@/src/modules/governance/data/my-tasks";
+import { countOwnLifecycleTasks } from "@/src/modules/hr/services/lifecycle-task-owners";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
 import { queueEmail } from "@/src/modules/notifications/services/email-queue";
@@ -97,6 +98,7 @@ export async function summarizeInboxForDigest(user: {
     { label: "Pay runs ready for review", count: runs },
     { label: "Payment batches needing a second approval", count: batches },
     { label: "Announcements to acknowledge", count: toAcknowledge },
+    { label: "Joining and leaving tasks", count: await countOwnLifecycleTasks({ userId: user.id, employeeId: user.employeeId, organizationId: user.organizationId }) },
   ].filter((line) => line.count > 0);
 }
 
