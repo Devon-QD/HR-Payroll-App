@@ -9,7 +9,8 @@
 # Output: $BACKUP_ROOT/daily/hr-payroll-<UTC stamp>.tar.gpg (+ .sha256)
 #   - GPG symmetric AES-256 with the passphrase in $PASSPHRASE_FILE
 #   - Sunday runs are also kept in weekly/, the 1st of the month in monthly/
-#   - Retention: 14 daily, 8 weekly, 12 monthly. Pruning only ever touches
+#   - Retention: the last backup of each of 14 days, 8 Sundays and 12 months,
+#     plus the newest 14 of any day. Pruning only ever touches
 #     files this script created (hr-payroll-*.tar.gpg in those three folders);
 #     anything else under $BACKUP_ROOT is left alone.
 #   - Off-server copies: USB drive and/or a Windows share / NAS, as chosen in
@@ -35,9 +36,11 @@ UPLOADS_VOLUME="${UPLOADS_VOLUME:-turhc-connect-data}"
 HELPER_IMAGE="${HELPER_IMAGE:-alpine:latest}"
 BACKUP_ROOT="${BACKUP_ROOT:-$HOME/backups/hr-payroll}"
 PASSPHRASE_FILE="${PASSPHRASE_FILE:-$HOME/.config/hr-backup/passphrase}"
+# Days, Sundays and months (not numbers of files), plus the newest few.
 KEEP_DAILY="${KEEP_DAILY:-14}"
 KEEP_WEEKLY="${KEEP_WEEKLY:-8}"
 KEEP_MONTHLY="${KEEP_MONTHLY:-12}"
+KEEP_RECENT="${KEEP_RECENT:-14}"
 # Off-server copies (both optional):
 #   USB  — a drive labelled $USB_BACKUP_LABEL (default HRBACKUP), mounted on
 #          demand with udisksctl (no sudo) or already mounted at $USB_BACKUP_PATH.
@@ -171,9 +174,9 @@ if [ "$(date -u +%d)" = "01" ]; then ln -f "$OUT" "$BACKUP_ROOT/monthly/$NAME"; 
 # 7. Retention — only this script's files in these three folders.
 prune() {
   local dir="$1" keep="$2"
-  find "$dir" -maxdepth 1 -type f -name 'hr-payroll-*.tar.gpg' | sort -r | tail -n +"$((keep + 1))" | while read -r old; do
-    rm -f -- "$old" "$old.sha256"
-    log "pruned $(basename "$old") from $(basename "$dir")"
+  find "$dir" -maxdepth 1 -type f -name 'hr-payroll-*.tar.gpg' -printf '%f\n' | expired_backups "$(basename "$dir")" "$keep" | while read -r old; do
+    rm -f -- "$dir/$old" "$dir/$old.sha256"
+    log "pruned $old from $(basename "$dir")"
   done
 }
 prune "$BACKUP_ROOT/daily" "$KEEP_DAILY"

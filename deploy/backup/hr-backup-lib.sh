@@ -123,6 +123,22 @@ smb_mkdirs() {
   smb "$dir" "$cmds" >/dev/null || true
 }
 
+# expired_backups TIER KEEP : reads bundle names, prints the ones to delete.
+# KEEP counts dates, not files: the last backup of each of the newest KEEP days
+# (daily), Sundays (weekly) or months (monthly) stays, however many were made on
+# one day. In daily the newest KEEP_RECENT stay too, so the backups made just
+# before recent updates are still there. Other names are never printed.
+expired_backups() {
+  local len=8 recent=0
+  [ "$1" = "monthly" ] && len=6
+  [ "$1" = "daily" ] && recent="${KEEP_RECENT:-14}"
+  grep -xE 'hr-payroll-[0-9]{8}T[0-9]{6}Z\.tar\.gpg' | sort -ru \
+    | awk -v keep="$2" -v recent="$recent" -v len="$len" '
+        BEGIN { keep = int(keep); if (keep < 1) keep = 1 }
+        { date = substr($0, 12, len); last = !(date in seen); seen[date] = 1; if (last) dates++ }
+        !(last && dates <= keep) && NR > recent' || true
+}
+
 # copy_to_share FILE KEEP_DAILY KEEP_WEEKLY KEEP_MONTHLY IS_WEEKLY IS_MONTHLY
 # Copies FILE and FILE.sha256 to the share, reads it back to check the
 # checksum, then prunes only this script's own bundles beyond retention.
@@ -155,8 +171,8 @@ copy_to_share() {
   for t in daily:"$keep_d" weekly:"$keep_w" monthly:"$keep_m"; do
     keep="${t#*:}"; t="${t%%:*}"
     out="$(smb "$dir" "cd \"$NET_FOLDER/$t\"; ls hr-payroll-*.tar.gpg")" || continue
-    printf '%s\n' "$out" | grep -oE 'hr-payroll-[0-9]{8}T[0-9]{6}Z\.tar\.gpg' | sort -ru | tail -n +"$((keep + 1))" | while read -r old; do
-      smb "$dir" "cd \"$NET_FOLDER/$t\"; del \"$old\"; del \"$old.sha256\"" >/dev/null || true
+    printf '%s\n' "$out" | grep -oE 'hr-payroll-[0-9]{8}T[0-9]{6}Z\.tar\.gpg' | expired_backups "$t" "$keep" | while read -r old; do
+      smb "$dir" "cd \"$NET_FOLDER/$t\"; del \"$old\"; del \"$old.sha256\"" >/dev/null </dev/null || true
     done
   done
   rm -rf "$dir"
