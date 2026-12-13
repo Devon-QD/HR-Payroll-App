@@ -1,0 +1,73 @@
+# People Lifecycle Engine: assessment and plan
+
+Branch `claude/people-lifecycle`, from `claude/governance-engine` plus `release/v0.116.0`. Not pushed, not released. 13 December 2026.
+
+## The rule everything follows
+
+The lifecycle engine is the connection between EdgeConnect's modules, not another HR module. A module that owns a fact reports it; the engine never stores a copy, and every open item links to the screen that settles it. It works for anyone, with or without an onboarding case.
+
+## What exists and what happens to it
+
+| Brief | Already in EdgeConnect | Decision |
+|---|---|---|
+| Authority, delegation, leave routes, simulator (13–15, part of 20) | Governance engine (unreleased) | Reuse. No second authority or workflow engine |
+| Onboarding and offboarding cases, templates (6, 7, 19, 23) | 12 fixed task types, one list per template | Extend the same tables: own tasks, dependencies, owners, versions |
+| Policies, versions, typed signatures (9) | Sign-off module | Extend: acknowledgement modes, clarification, named people |
+| Asset Register, custody, receipts, returns (16, 17, 24, 25) | Complete | Reuse. The validated steps are form actions today; take out a shared service |
+| Payroll readiness, opening balances, prior employment, correction runs (12) | Complete, except arrears | Reuse. Arrears is new payroll work |
+| Contracts, probation decisions, job descriptions, appraisals (21, 22) | Complete | Reuse |
+| Employee file checklist and packs (9, 10) | Complete | Reuse |
+| Entry with second-person approval and duplicate check (4) | Complete for new people | Extend: registration modes, bulk import, rehire |
+| Outbox, notifications, jobs, audit (27, 32, 33) | Complete | Reuse |
+| To do, Home, `/me` (8, 30) | Three separate lists, no lifecycle source in To do | Add lifecycle as a source |
+
+## How a module connects
+
+`src/core/lifecycle/requirements.ts` is the contract. Each module has one `*-lifecycle-facts.ts` file, registered in `get-employee-readiness.ts`. A requirement is met, awaiting a check, outstanding, not applicable or unknown, and names what it holds back: starting work, its own area, final completion or final clearance. A module that fails to answer is unknown, which blocks.
+
+Connected: contracts, placement, leave routes, payroll, assets, login, documents, policies, probation. Not yet: authority held by the person, appraisals, training, job description.
+
+## Faults found
+
+Fixed on this branch:
+
+1. Tasks on closed or cancelled cases could still be completed, including switching off a login.
+2. The exit step "Revoke system access" skipped the Access page's protection of administrators and did not end open sessions.
+3. Completing a task left no audit entry.
+4. A leaver showed as cleared while still holding equipment.
+5. Onboarding never closed when its template had no contract or documents step, or one was skipped.
+6. An optional document held up onboarding.
+7. Onboarding could accept payroll as ready for someone with no payroll profile.
+8. Case actions did not check the organisation.
+
+Reported by the code survey, not fixed and not reproduced:
+
+1. Rehiring someone with their old email is refused at approval, because the old record still holds it.
+2. A regular pay run leaves out people who are not payroll-ready without naming them when it is created.
+3. `baseSalary` cannot be empty, so an unknown salary is stored as 0. The lifecycle engine words it as unknown.
+4. Last working day and separation date are stored but nothing acts on them.
+5. Marking someone Terminated does not close their login or open an exit case.
+6. The contract edit page may show pay to a role without the pay permission.
+7. Editing an asset that is in repair sets it back to Assigned; marking one lost during a check does not take the custody lock.
+8. People asked to do an exit or onboarding task need `people.manage` to open it.
+
+## Phases
+
+| Step | Delivers | State |
+|---|---|---|
+| 1 | Assessment, baseline, safe task completion | Done |
+| 2 | Shared contract, nine connections, readiness on the employee record | Done |
+| 3 | Task engine on the existing cases: own tasks, owners by role or department, dependencies, deferral with a reason, waivers, template versions; tasks that settle themselves from readiness | Next |
+| 4 | To do, Home and `/me` show lifecycle work to the employee and each department, with permissions for non-HR officers | |
+| 5 | Registration modes, guided entry, rehire, bulk import | |
+| 6 | Policy acknowledgement modes, clarification, campaigns | |
+| 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | |
+| 8 | Unknown salary and retrospective salary through payroll's own approval | |
+| 9 | Transfers, promotions, acting, renewals with an impact check; probation plans | |
+| 10 | Template designer, documents, reports, command centre, accessibility and performance | |
+
+Every step is additive, changes no existing row, starts nobody on onboarding and sends nothing about the past. Each ends with the full suites.
+
+## Baseline
+
+Before changes: 3,168 unit tests passed, 3 failed (two colour-style checks; one Messages test that depends on timing and fails about one run in three).

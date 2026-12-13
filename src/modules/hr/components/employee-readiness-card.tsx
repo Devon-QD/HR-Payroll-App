@@ -49,7 +49,7 @@ export function EmployeeReadinessCard({
   return (
     <CalmCard
       icon={Waypoints}
-      title={leaving ? "Before they can be cleared" : "Where things stand"}
+      title={leaving ? "Where things stand as they leave" : "Where things stand"}
       meta={
         <span className="text-sm text-muted-foreground">
           {open === 0 ? "Nothing outstanding" : `${open} outstanding`}
