@@ -1345,8 +1345,9 @@ model DomainSetting {
 model BackupRun {
   id                String    @id @default(cuid())
   /// BACKUP, TEST (check the USB drive and share), RESTORE (from an upload),
-  /// UPDATE (install a released version) or UPDATE_HELPER (one marker row: the
-  /// server can install updates; "updatedAt" is when it last said so).
+  /// UPDATE (install a released version), or a marker row the server keeps
+  /// fresh ("updatedAt" is when it last said so): BACKUP_HELPER (it picks up
+  /// requests) and UPDATE_HELPER (it can also install updates).
   kind              String    @default("BACKUP")
   /// SCHEDULED (nightly) or REQUESTED (from the settings page).
   trigger           String    @default("SCHEDULED")
@@ -1368,6 +1369,10 @@ model BackupRun {
   /// RESTORE only: the backup passphrase, encrypted (backup-secret-crypto);
   /// the server clears it as soon as it picks the request up.
   secretCipher      String?
+  /// RESTORE: the step the server is on (restore-progress.ts) and how far
+  /// along the whole restore is, 0-100.
+  stage             String?
+  progress          Int?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @default(now()) @updatedAt
 

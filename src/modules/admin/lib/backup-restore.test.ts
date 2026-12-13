@@ -52,7 +52,7 @@ describe("chunkFits", () => {
 });
 
 describe("restoreProgressLabel", () => {
-  const base = { id: "r1", requestedAt: "2026-12-10T00:00:00.000Z", finishedAt: null, detail: null };
+  const base = { id: "r1", requestedAt: "2026-12-10T00:00:00.000Z", finishedAt: null, detail: null, stage: null, progress: null };
   it("explains each state in plain words", () => {
     expect(restoreProgressLabel({ ...base, status: "REQUESTED" })).toMatch(/within 5 minutes/);
     expect(restoreProgressLabel({ ...base, status: "RUNNING", detail: "Loading the backup." })).toBe("Loading the backup.");

@@ -1,28 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_ADMIN_LOGIN, resolveInitialAdminPassword } from "./initial-admin";
+import { DEFAULT_ADMIN_LOGIN, DEFAULT_ADMIN_PASSWORD, isUnusedDefaultAdministrator } from "./initial-admin";
+
+const unused = { email: "administrator", mustChangePassword: true, lastLoginAt: null };
 
 describe("first sign-in of a new install", () => {
-  it("uses the default user name and password when nothing is set", () => {
+  it("is always the same user name and password", () => {
     expect(DEFAULT_ADMIN_LOGIN).toBe("administrator");
-    for (const unset of [undefined, "", "   "]) {
-      expect(resolveInitialAdminPassword(unset)).toEqual({ password: "Password123456", source: "default", warning: null });
-    }
+    expect(DEFAULT_ADMIN_PASSWORD).toBe("Password123456");
   });
 
-  it("uses the install's own password when one is set", () => {
-    expect(resolveInitialAdminPassword(" a-long-own-password ")).toEqual({
-      password: "a-long-own-password",
-      source: "environment",
-      warning: null,
-    });
+  it("corrects an install from an older version that nobody has signed in to", () => {
+    expect(isUnusedDefaultAdministrator([unused], true)).toBe(true);
   });
 
-  it("falls back to the default, with a warning that does not repeat it, when the set one is too short", () => {
-    const result = resolveInitialAdminPassword("short-one");
-    expect(result.password).toBe("Password123456");
-    expect(result.source).toBe("default");
-    expect(result.warning).toContain("shorter than 12 characters");
-    expect(result.warning).not.toContain("short-one");
+  it("never touches an install in use", () => {
+    expect(isUnusedDefaultAdministrator([unused], false)).toBe(false);
+    expect(isUnusedDefaultAdministrator([{ ...unused, lastLoginAt: new Date() }], true)).toBe(false);
+    expect(isUnusedDefaultAdministrator([{ ...unused, mustChangePassword: false }], true)).toBe(false);
+    expect(isUnusedDefaultAdministrator([{ ...unused, email: "admin@example.com" }], true)).toBe(false);
+    expect(isUnusedDefaultAdministrator([unused, { ...unused, email: "second@example.com" }], true)).toBe(false);
+    expect(isUnusedDefaultAdministrator([], true)).toBe(false);
   });
 });

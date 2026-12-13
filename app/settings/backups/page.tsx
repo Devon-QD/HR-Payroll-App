@@ -10,6 +10,7 @@ import { BackupRestorePanel } from "@/src/modules/admin/components/backup-restor
 import { SavedBackups } from "@/src/modules/admin/components/saved-backups";
 import { mergeSavedBackups } from "@/src/modules/admin/lib/saved-backups";
 import { listBackupFiles } from "@/src/modules/admin/data/backup-files";
+import { isServerBackupHelperReady } from "@/src/modules/admin/data/backup-helper";
 import { isRestoreIncomingAvailable } from "@/src/modules/admin/data/restore-uploads";
 import type { RestoreRunView } from "@/src/modules/admin/lib/backup-restore";
 import { getActiveOperationHolds } from "@/src/modules/admin/services/operation-holds";
@@ -28,12 +29,13 @@ export const dynamic = "force-dynamic";
  */
 /** Restore section (system administrators): last restore, pauses, readiness. */
 async function loadRestore(organizationId: string) {
-  const [available, run, holds, organization] = await Promise.all([
+  const [available, helperReady, run, holds, organization] = await Promise.all([
     isRestoreIncomingAvailable(),
+    isServerBackupHelperReady(),
     prisma.backupRun.findFirst({
       where: { kind: "RESTORE" },
       orderBy: { requestedAt: "desc" },
-      select: { id: true, status: true, requestedAt: true, finishedAt: true, detail: true },
+      select: { id: true, status: true, requestedAt: true, finishedAt: true, detail: true, stage: true, progress: true },
     }),
     getActiveOperationHolds(),
     prisma.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
@@ -46,9 +48,11 @@ async function loadRestore(organizationId: string) {
         requestedAt: run.requestedAt.toISOString(),
         finishedAt: run.finishedAt?.toISOString() ?? null,
         detail: run.detail,
+        stage: run.stage,
+        progress: run.progress,
       }
     : null;
-  return { available, latestRun, holds, organizationName: organization?.name ?? "" };
+  return { available, helperReady, latestRun, holds, organizationName: organization?.name ?? "" };
 }
 
 export default async function BackupsPage() {
@@ -107,6 +111,7 @@ export default async function BackupsPage() {
         {restore ? (
           <BackupRestorePanel
             available={restore.available}
+            helperReady={restore.helperReady}
             verifyHref={verifyHref}
             organizationName={restore.organizationName}
             inProgress={restoreBusy}

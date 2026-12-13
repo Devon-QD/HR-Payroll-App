@@ -606,6 +606,8 @@ export const BackupRunScalarFieldEnum = {
   detail: 'detail',
   uploadName: 'uploadName',
   secretCipher: 'secretCipher',
+  stage: 'stage',
+  progress: 'progress',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -1,5 +1,8 @@
 # Backups and restore drills
 
+> Installs made with `docker-compose.install.yml` run these scripts in their own
+> `helper` service and need none of the setup below (see `deploy/install/README.md`).
+
 Two scripts protect the production stack (`turhc-connect-postgres`, `turhc-connect-app`, volume `turhc-connect-data`). Both are **read-only against production**.
 
 | Script | What it does | Schedule (host cron, UTC) |

@@ -142,11 +142,15 @@ fi
 chmod 600 "$ROOT/stack.env"
 
 # --- Backups for this install ---------------------------------------------------
-# Settings for deploy/backup/hr-backup.sh, hr-backup-poll.sh and hr-restore.sh
-# (nightly backup, Settings → Backups → Back up now / Restore). Enable with the
-# cron lines in deploy/install/README.md → "Backups".
+# The stack's helper service makes the nightly backup and carries out
+# Settings → Backups by itself. backup.env is only for the optional cron line
+# that also switches on Settings → Updates → Install (deploy/install/README.md).
 openssl rand -base64 32 | tr -d '\n' > "$ROOT/backup-passphrase"
 chmod 600 "$ROOT/backup-passphrase"
+{
+  echo "# Opens this install's backups (the same as the backup-passphrase file)."
+  echo "BACKUP_PASSPHRASE=$(cat "$ROOT/backup-passphrase")"
+} >> "$ROOT/stack.env"
 cat > "$ROOT/backup.env" <<EOF
 # Backups for install "${INSTANCE}" (HR_BACKUP_CONFIG=${ROOT}/backup.env).
 DB_CONTAINER=hr-${INSTANCE}-postgres-1
@@ -158,6 +162,8 @@ RESTORE_VOLUME=hr-${INSTANCE}_restore
 BACKUP_ROOT=\$HOME/backups/hr-${INSTANCE}
 PASSPHRASE_FILE=${ROOT}/backup-passphrase
 USB_REQUIRED=false
+# The stack's helper does backups and restores; this only installs updates.
+POLL_KINDS=UPDATE
 # Settings → Updates → Install (deploy/backup/hr-update.sh). If this install is
 # a Portainer stack, put its webhook address in a file (mode 600) and set
 # UPDATE_WEBHOOK_FILE to that file instead of the two lines below.
@@ -184,6 +190,9 @@ Next (details in deploy/install/README.md):
      password "Password123456". Do this before sharing the address.
      You'll be asked to set a new password and name the organisation.
 
-Back up ${ROOT} (it holds the encryption keys): without it, bank details
-and messages in that install's backups cannot be read.
+To bring in the data of another install: sign in, then Settings → Backups →
+Restore from a file. You need the backup file and that install's passphrase.
+
+Back up ${ROOT} (it holds the encryption keys and this install's backup
+passphrase): without it, this install's backups cannot be opened.
 EOF

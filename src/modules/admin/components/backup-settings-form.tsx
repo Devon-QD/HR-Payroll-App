@@ -157,12 +157,14 @@ export function BackupRequestButtons({ pendingRun, canChange }: { pendingRun: Ba
   const router = useRouter();
   const [state, action, busy] = useActionState(requestBackupRun, idle);
   useResultToast(state, () => router.refresh());
-  // While the server hasn't finished, look again every 20 seconds.
+  // While the server hasn't finished, look again every 20 seconds. Not during a
+  // restore or update: the app goes away under the page, and those have their own progress.
+  const follow = pendingRun?.kind === "BACKUP" || pendingRun?.kind === "TEST";
   useEffect(() => {
-    if (!pendingRun) return;
+    if (!follow) return;
     const timer = setInterval(() => router.refresh(), 20_000);
     return () => clearInterval(timer);
-  }, [pendingRun, router]);
+  }, [follow, router]);
   const disabled = !canChange || busy || Boolean(pendingRun);
   return (
     <div className="flex flex-wrap items-center gap-2">

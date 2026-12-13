@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { ConfigurationStatus, SettingDataType } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { isServerBackupHelperReady } from "@/src/modules/admin/data/backup-helper";
+import { NO_BACKUP_HELPER_MESSAGE } from "@/src/modules/admin/lib/restore-progress";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -110,6 +112,7 @@ export async function requestBackupRun(_previous: BackupFormState, formData: For
   const kind = text(formData, "kind") === "TEST" ? "TEST" : "BACKUP";
   const waiting = await prisma.backupRun.findFirst({ where: { status: { in: ["REQUESTED", "RUNNING"] } }, select: { id: true } });
   if (waiting) return { status: "error", message: "A backup, test or update is already waiting for the server. Give it a few minutes." };
+  if (!(await isServerBackupHelperReady())) return { status: "error", message: NO_BACKUP_HELPER_MESSAGE };
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
     const run = await tx.backupRun.create({

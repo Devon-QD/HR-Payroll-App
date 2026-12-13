@@ -33,6 +33,10 @@ export default async function OrganizationSetupPage() {
             This is a new install. Enter your organisation&apos;s name; it appears on the sidebar, sign-in page,
             payslips and reports. You can change it later in Settings → Company profile.
           </p>
+          <p className="text-sm text-muted-foreground">
+            Bringing in a backup from another install? Enter the name here first, then go to Settings → Backups →
+            Restore from a file.
+          </p>
         </div>
         <OrganizationSetupForm />
       </div>

@@ -93,6 +93,11 @@ smb_auth_file() {
 # /work (read-write) and the auth file inside it. Prints smbclient output.
 smb() {
   local dir="$1" cmds="$2"
+  # In the helper container smbclient is installed, and DIR isn't on the host.
+  if [ "${SMB_LOCAL:-}" = "1" ]; then
+    smbclient "$NET_SHARE" -A "$dir/auth" -m SMB3 -t 60 -c "${cmds//\/work\//$dir/}" 2>&1
+    return
+  fi
   docker run --rm -v "$dir":/work "$SMB_IMAGE" \
     smbclient "$NET_SHARE" -A /work/auth -m SMB3 -t 60 -c "$cmds" 2>&1
 }
@@ -202,5 +207,23 @@ UPDATE core.backup_runs SET
   detail = COALESCE(NULLIF(:'detail', ''), detail),
   "updatedAt" = now()
 WHERE id = :'id';
+SQL
+}
+
+# record_stage ID STAGE PERCENT : where a restore has got to, for the progress
+# window. Ignored by a database without the columns (an older version).
+record_stage() {
+  db_sql -v id="$1" -v stage="$2" -v pct="$3" >/dev/null 2>&1 <<'SQL' || true
+UPDATE core.backup_runs SET stage = :'stage', progress = CAST(:'pct' AS integer), "updatedAt" = now() WHERE id = :'id';
+SQL
+}
+
+# mark_helper KIND : keep this server's marker row fresh, so the app knows
+# requests are picked up. Dated 2000 so it never shows among recent backups.
+mark_helper() {
+  db_sql -v id="$(echo "$1" | tr 'A-Z' 'a-z')" -v kind="$1" >/dev/null 2>&1 <<'SQL' || true
+INSERT INTO core.backup_runs (id, kind, trigger, status, "requestedAt", "createdAt", "updatedAt")
+VALUES (:'id', :'kind', 'SCHEDULED', 'OK', '2000-01-01', now(), now())
+ON CONFLICT (id) DO UPDATE SET "updatedAt" = now();
 SQL
 }

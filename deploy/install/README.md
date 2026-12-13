@@ -98,9 +98,9 @@ Database changes apply on start and only ever add to the data.
 
 **From the app:** Settings → Updates → **Check for updates**, then **Install**.
 The server backs up first, installs the new version and restarts the app. A
-system administrator with a recent two-step check can do this once the install's
-backups are switched on (below): the same five-minute helper does both. An
-install made in Portainer needs its webhook as well:
+system administrator with a recent two-step check can do this once the cron line
+under Backups (below) is in place. An install made in Portainer needs its webhook
+as well:
 1. In Portainer, open the stack, switch on **GitOps updates → Webhook** and copy the address.
 2. Put the address in a file only you can read, e.g. `~/hr-installs/acme/update-webhook` (`chmod 600`).
 3. In `~/hr-installs/acme/backup.env`, replace the two `UPDATE_` lines with
@@ -110,34 +110,61 @@ install made in Portainer needs its webhook as well:
 
 ## Backups
 
-`new-install.sh` also writes `backup.env` and `backup-passphrase` into
-`~/hr-installs/<id>/`. The same scripts as TURHC (`deploy/backup/`) then give
-the install nightly encrypted backups and make **Settings → Backups** work
-there: Back up now, Download, and **Restore from a backup**. They also make
-**Settings → Updates → Install** work. Turn them on once
-the stack is running (installed copies in `~/.local/lib/hr-backup/`, see
-`deploy/backup/README.md`):
+Nothing to set up. The stack's `helper` service makes an encrypted backup every
+night at 02:00 Trinidad time (`BACKUP_HOUR_UTC` changes the hour) and carries
+out what is asked for in **Settings → Backups**: Back up now, Test, Download and
+Restore. Backups are kept in the stack's `backups` volume, on this server, so
+also switch on a network folder in Settings → Backups, or download copies. (A
+USB drive needs the server's own scripts; see `deploy/backup/README.md`.)
+
+**The backup passphrase** opens the backups. It is in
+`~/hr-installs/<id>/backup-passphrase` (and `BACKUP_PASSPHRASE` in `stack.env`).
+Keep a copy of `~/hr-installs/<id>/` off the server: without the passphrase,
+that install's backups can't be opened by anyone. If `stack.env` has no
+`BACKUP_PASSPHRASE` (made by an older version), the helper makes one; read it with:
 
 ```bash
-( crontab -l; echo "15 6 * * * HR_BACKUP_CONFIG=$HOME/hr-installs/acme/backup.env $HOME/.local/lib/hr-backup/hr-backup.sh >> $HOME/backups/hr-acme.log 2>&1"; echo "*/5 * * * * HR_BACKUP_CONFIG=$HOME/hr-installs/acme/backup.env $HOME/.local/lib/hr-backup/hr-backup-poll.sh >> $HOME/backups/hr-acme-poll.log 2>&1" ) | crontab -
+docker exec hr-acme-helper-1 cat /state/passphrase
 ```
 
-Keep a copy of `~/hr-installs/<id>/` (keys and backup passphrase) off the
-server: without it, that install's backups can't be opened.
+The helper uses the server's Docker socket, because a restore has to stop and
+start the app. It has no ports, and the app itself has no access to the socket.
+
+**Settings → Updates → Install** is separate and optional. It builds the new
+version on the server, so it runs from the server's cron (installed copies in
+`~/.local/lib/hr-backup/`, see `deploy/backup/README.md`):
+
+```bash
+( crontab -l; echo "*/5 * * * * HR_BACKUP_CONFIG=$HOME/hr-installs/acme/backup.env $HOME/.local/lib/hr-backup/hr-backup-poll.sh >> $HOME/backups/hr-acme-poll.log 2>&1" ) | crontab -
+```
 
 ## Restoring a backup into a new install
 
+A backup holds **all** of an install's data: people, contracts, leave, payroll
+and payslips, assets, messages, documents and photos, sign-ins and roles, and
+everything set in Settings. It does not carry what belongs to the server: the
+address and HTTPS certificate, the backup passphrase, and mail server details
+that were typed into the stack's environment instead of Settings.
+
 Two ways:
 
-- **From the app** (v0.89.0): on an install whose backups are switched on
-  (above), a system administrator opens **Settings → Backups → Restore from a
-  backup**, chooses the backup file, types its passphrase and confirms. The
-  server backs up the install's current data first, then replaces it with the
-  backup's. A backup from another install works too: its encrypted details are
-  converted to this install's keys. To move to a new server this way: install
-  normally (Steps above), sign in as the first administrator, then restore.
-- **From the server**, as below. This also works when the new install has no
-  backups set up yet, and keeps the old install's keys.
+- **From the app** (the usual way):
+  1. Install normally (Steps above), at the same version as the old install or newer.
+  2. Sign in as `administrator`, set a password, name the organisation and set
+     up two-step verification.
+  3. **Settings → Backups → Restore from a file**: choose the
+     `hr-payroll-….tar.gpg` file, type the **old** install's backup passphrase
+     and the organisation's name.
+  4. A window shows each step and the percentage. It carries on by itself while
+     the app restarts.
+  5. Sign in with a user name and password **from the backup**. The new
+     install's `administrator` account is replaced along with everything else.
+  6. Check people, payroll and documents, then press **Resume jobs and email**
+     in Settings → Backups.
+
+  The new install's own data is backed up first, and is put back if anything
+  fails. Encrypted details are converted to the new install's keys.
+- **From the server**, as below. This keeps the old install's keys.
 
 Use this to move the app to another server, or to rebuild it after a failure.
 It takes a backup bundle (`hr-payroll-<stamp>.tar.gpg`) and builds a new
@@ -199,7 +226,6 @@ as private as the old server's settings.
   To turn it off entirely, set `FIRST_RUN_SETUP=false`.
 - The first password is the same on every new install, so anyone who can reach
   the address could use it. Sign in and change it as soon as the install is
-  up, before sharing the address. To start with a different one, add
-  `INITIAL_ADMIN_PASSWORD=` (12+ characters) to `stack.env` before the first
-  deploy.
+  up, before sharing the address. An `INITIAL_ADMIN_PASSWORD` line in an older
+  `stack.env` is ignored and can be deleted.
 - Never copy `stack.env` from one organisation to another.

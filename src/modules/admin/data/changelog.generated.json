@@ -1,5 +1,54 @@
 [
   {
+    "version": "v0.115.0",
+    "title": "New installs: the default sign-in always works, and backups restore with a progress window",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Restoring a backup"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A progress window shows each step and the percentage, and carries on by itself while the app restarts. When it finishes, it takes you to sign in; if something goes wrong, it says why.",
+                "children": []
+              },
+              {
+                "text": "If the server isn't able to carry out a restore or a backup, Settings → Backups now says so instead of waiting without an answer.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "New installs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Backups and restores work straight away, with nothing to set up on the server. Before, a restore on a new install waited forever.",
+                "children": []
+              },
+              {
+                "text": "The first sign-in is always `administrator` with the password `Password123456`, changed at first sign-in. A scrambled password left in an older install's settings file no longer replaces it.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
     "version": "v0.114.1",
     "title": "Install updates from the app, and one sign-in layout",
     "sections": [

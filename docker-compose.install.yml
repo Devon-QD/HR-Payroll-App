@@ -9,9 +9,14 @@
 # Step-by-step guide: deploy/install/README.md.
 #
 # On first start against an empty database the app creates the defaults and
-# a sign-in "administrator" with the password "Password123456", or with
-# INITIAL_ADMIN_PASSWORD (12+ characters) when the stack environment file sets
-# one; the first sign-in must change the password and name the organisation.
+# a sign-in "administrator" with the password "Password123456"; the first
+# sign-in must change the password and name the organisation.
+#
+# The "helper" service makes the nightly backup and carries out what is asked
+# for in Settings → Backups (back up now, test, restore). It needs the Docker
+# socket to copy this install's data and restart the app during a restore, so
+# it has no ports and is not on this stack's network; the app never gets the
+# socket.
 #
 # This file is NOT used by the TURHC production stack
 # (docker-compose.production.yml); changing it does not affect TURHC.
@@ -72,7 +77,6 @@ services:
       PAYROLL_RUN_APPROVAL_REQUIRED: ${PAYROLL_RUN_APPROVAL_REQUIRED:-true}
       ENABLE_BACKGROUND_JOBS: ${ENABLE_BACKGROUND_JOBS:-true}
       FIRST_RUN_SETUP: ${FIRST_RUN_SETUP:-true}
-      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
       SMTP_ENABLED: ${SMTP_ENABLED:-false}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -88,11 +92,13 @@ services:
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
       UPLOADS_DIR: /app/uploads
       RESTORE_INCOMING_DIR: /app/restore-incoming
+      BACKUP_FILES_DIR: /app/backups
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
     volumes:
       - uploads:/app/uploads
       - restore:/app/restore-incoming
+      - backups:/app/backups:ro
     networks:
       - internal
     shm_size: "256mb"
@@ -107,6 +113,37 @@ services:
         limits:
           cpus: "2.0"
           memory: 2048M
+
+  # Backups and restores for this install (deploy/backup/helper).
+  helper:
+    build:
+      context: .
+      dockerfile: deploy/backup/helper/Dockerfile
+    image: hr-helper-${INSTANCE_NAME}:local
+    pull_policy: build
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Opens this install's backups. new-install.sh sets it; without it the
+      # helper makes one on first start (deploy/install/README.md → Backups).
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      # Nightly backup hour, UTC. 6 = 02:00 in Trinidad.
+      BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-6}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - backups:/backups
+      - helper:/state
+    # Outbound only, for copies to a Windows share or NAS.
+    network_mode: bridge
+    # Let a restore that is under way finish instead of being cut off.
+    stop_grace_period: 10m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
 
   # Virus scanner for uploads. Needs outbound internet for daily definition
   # updates; first start downloads ~200 MB and takes a few minutes, and
@@ -178,3 +215,5 @@ volumes:
   uploads:
   clamav:
   restore:
+  backups:
+  helper:

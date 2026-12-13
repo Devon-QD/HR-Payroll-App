@@ -55,6 +55,8 @@ export type RestoreRunView = {
   requestedAt: string;
   finishedAt: string | null;
   detail: string | null;
+  stage: string | null;
+  progress: number | null;
 };
 
 /** Plain words for the page while a restore is waiting or running. */
