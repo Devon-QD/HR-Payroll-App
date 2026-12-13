@@ -140,6 +140,42 @@ export function layoutChart(nodes: ChartNode[], o: LayoutOptions): Layout {
   };
 }
 
+export type Camera = { x: number; y: number; k: number };
+/** The canvas. `top` is how much of it the toolbar covers. */
+export type ChartBox = { w: number; h: number; top?: number };
+const READABLE = 0.8, EDGE = 24;
+
+/** Everything in view, however small. */
+export function fitCamera(l: Layout, { w, h, top = 0 }: ChartBox): Camera {
+  const box = { w, h: h - top };
+  const k = Math.min(1.1, Math.max(0.12, Math.min((box.w - 2 * EDGE) / Math.max(l.width, 1), (box.h - 2 * EDGE) / Math.max(l.height, 1))));
+  return { k, x: (box.w - l.width * k) / 2, y: top + Math.max(EDGE, (box.h - l.height * k) / 2) };
+}
+
+/** First sight: all of it when that can be read, otherwise the person most people sit under, at a readable size. */
+export function openingCamera(l: Layout, view: ChartBox, o: Pick<LayoutOptions, "horizontal" | "nodeWidth" | "nodeHeight">): Camera {
+  const fit = fitCamera(l, view);
+  if (fit.k >= READABLE || !l.nodes.length) return fit;
+  const below = new Map(l.nodes.map((n) => [n.id, 1]));
+  for (const { from, to } of [...l.links].sort((a, b) => b.to.depth - a.to.depth)) below.set(from.id, below.get(from.id)! + below.get(to.id)!);
+  const most = (list: Placed[]) => list.reduce((a, b) => (below.get(b.id)! > below.get(a.id)! ? b : a));
+  const child = new Set(l.links.map((x) => x.to.id));
+  let hub = most(l.nodes.filter((n) => !child.has(n.id)));
+  for (;;) {
+    const kids = l.links.filter((x) => x.from.id === hub.id).map((x) => x.to);
+    const next = kids.length ? most(kids) : null;
+    if (!next || below.get(next.id)! * 2 <= below.get(hub.id)!) break;
+    hub = next;
+  }
+  const k = READABLE, top = view.top ?? 0;
+  const box = { w: view.w, h: view.h - top };
+  // Levels run away from the edge; people spread to both sides of the hub. Never past the ends of the chart.
+  const spread = (centre: number, room: number, length: number) => (length * k <= room - 2 * EDGE ? (room - length * k) / 2 : Math.max(room - EDGE - length * k, Math.min(EDGE, room / 2 - centre * k)));
+  const levels = (start: number, room: number) => Math.min(EDGE, room * 0.4 - start * k);
+  const cx = hub.x + o.nodeWidth / 2, cy = hub.y + o.nodeHeight / 2;
+  return o.horizontal ? { k, x: levels(hub.x, box.w), y: top + spread(cy, box.h, l.height) } : { k, x: spread(cx, box.w, l.width), y: top + levels(hub.y, box.h) };
+}
+
 export function linkPath(from: Placed, to: Placed, o: Pick<LayoutOptions, "horizontal" | "nodeWidth" | "nodeHeight">): string {
   if (o.horizontal) {
     const x1 = from.x + o.nodeWidth, y1 = from.y + o.nodeHeight / 2, x2 = to.x, y2 = to.y + o.nodeHeight / 2, m = (x1 + x2) / 2;

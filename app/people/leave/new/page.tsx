@@ -10,6 +10,7 @@ import {
 import { getNewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { getLeaveOnBehalfScope } from "@/src/modules/hr/data/leave-on-behalf-scope";
+import { leaveFormDates } from "@/src/modules/hr/lib/leave-form-dates";
 import { isLeaveOnBehalfTargetAllowed } from "@/src/modules/hr/lib/leave-request-mode";
 
 export const metadata: Metadata = {
@@ -21,6 +22,8 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<{
   query?: string;
   employeeId?: string;
+  from?: string;
+  to?: string;
 }>;
 
 export default async function NewOnBehalfLeaveRequestPage({
@@ -73,7 +76,7 @@ export default async function NewOnBehalfLeaveRequestPage({
       redirect("/me/leave/new");
     }
 
-    return <LeaveRequestForm data={data} allowHistoricalRecord={scope.kind === "all"} />;
+    return <LeaveRequestForm data={data} dates={leaveFormDates(params)} allowHistoricalRecord={scope.kind === "all"} />;
   }
 
   // Show people straight away; typing narrows the list.

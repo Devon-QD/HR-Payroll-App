@@ -81,7 +81,9 @@ async function main() {
   const everyone = await make("Vacation leave", "Officer recommends, next level approves, HR records.", starter("three"));
   const short = await make("Vacation leave, Accounts Officer AO-002", "One approval by the Finance Manager.", starter("one"));
   const sick = await make("Sick leave notice", "Acknowledged, then processed. Nobody approves.", starter("sick"));
+  const absent = await make("Absence notice", "The officer acknowledges that someone is absent.", { ...starter("one"), stages: starter("one").stages.map((s) => ({ ...s, name: "Officer acknowledgement", action: "ACKNOWLEDGE" as const })) });
   ok(await setRules(actor, [
+    { kind: "WORKFLOW", contextCode: "leave.notice", scopeType: "ORGANIZATION", scopeId: null, templateId: absent, effectiveFrom: today },
     { kind: "WORKFLOW", contextCode: "leave", scopeType: "ORGANIZATION", scopeId: null, templateId: everyone, effectiveFrom: today },
     { kind: "WORKFLOW", contextCode: "leave.sick", scopeType: "ORGANIZATION", scopeId: null, templateId: sick, effectiveFrom: today },
     { kind: "WORKFLOW", contextCode: "leave.vacation", scopeType: "POSITION", scopeId: seat.ben!, templateId: short, effectiveFrom: today },

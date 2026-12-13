@@ -18,12 +18,12 @@ Officers without any of these can still open **Authority**. They see only their 
 
 ## The pages
 
-- **Organisation chart**: people or positions. Choosing a new officer opens a review of every approval route that would change. Nothing saves before that review, and a circle is refused.
+- **Organisation chart**: people or positions. Choosing a new officer opens a review of every approval route that would change. Nothing saves before that review, and a circle is refused. A large chart opens on the person most people sit under; **Fit** shows all of it.
 - **Structure**: departments, positions, job classifications, extra positions. Several positions may share a title; each needs its own code (AO-001, AO-002). A position that a rule, authority, group, workflow or signature uses cannot be deleted. Deactivate it instead.
 - **People and access**: position, account, roles and signing power side by side. They are separate things.
 - **Relationships**: who answers for each person, for each kind of request. "Inherited" comes from a broader rule. "Set an exception" is for one person. "Reset to inherited" ends the exception and keeps it in history.
 - **Authority**: temporary cover, signing authorities, groups.
-- **Workflow Studio**: the stages of each workflow, its versions and a simulator.
+- **Workflow Studio**: the stages of each workflow, its versions and a simulator. "Published" means ready but not in use, because leave has not been switched over; "Live" means requests follow it.
 - **Approval policy**: what happens when someone is away, and the switch.
 
 ## Which rule wins
@@ -38,6 +38,7 @@ Two equally strong rules that disagree are a conflict. The system picks neither 
 
 | Event | What happens |
 |---|---|
+| Telling the office about an absence | Off until a workflow is set for "Absence notices". See below |
 | Application | The workflow for that leave type |
 | New dates, longer or shorter | Always needs agreement. Uses the workflow for "Leave changes and extensions" if there is one, otherwise the one for that leave type. The approved dates stay until then |
 | Cancelling approved leave | Immediate, as before, unless a workflow is set for "Cancelling approved leave" |
@@ -46,6 +47,18 @@ Two equally strong rules that disagree are a conflict. The system picks neither 
 Once leave has started, only its last day can change. Days are worked out when the change is asked for, and exactly those are applied. Changing dates does not correct a pay run that is already closed; check with payroll when the leave falls in a paid period.
 
 The employee is always told of the result. That notice is not a stage and cannot be removed.
+
+### Absence notices
+
+"I am absent today", sent before or without a leave application. It uses no leave days and does not replace applying for leave.
+
+To start using them: in **Workflow Studio**, make and publish a workflow (one stage that acknowledges is enough), then set it as the workflow for **Absence notices**. They also need leave to be switched to this process. Until both are done nobody sees the option. The officer is the one for "Absence notices" on the Relationships page, or the person's usual leave officer if none is set.
+
+- Employees: **My Profile, Leave, Report an absence**. The first day can be up to 14 days ago or 14 days ahead; the last day may be left open.
+- For someone who phoned in or has no account: **Leave approvals, Absence notices, Report for someone**. HR can report for anyone, a supervisor for people who report to them directly.
+- Officers find them on Home, To do and Leave approvals. **Apply for leave** on the notice opens the leave form with the dates filled in.
+
+The reason and note show only to the employee, the person who sent it, the officers on the route and leave managers. They are left out of notifications and emails. An absence notice does not mark anyone as away on Who's Out, and an officer who sends one still receives requests, until their leave itself is recorded.
 
 ## Temporary signing cover
 

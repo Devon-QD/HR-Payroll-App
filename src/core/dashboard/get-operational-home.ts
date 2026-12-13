@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { getAssetAccess } from "@/src/modules/assets/authz/get-asset-access";
 import { prisma } from "@/lib/prisma";
+import { noticesWaitingOn } from "@/src/modules/governance/data/absence-notices";
 import { governedLeaveIds } from "@/src/modules/governance/data/my-tasks";
 import { getLastAccessReview } from "@/src/modules/admin/data/get-access-review";
 import { countWaitingDrafts } from "@/src/modules/admin/data/get-record-drafts";
@@ -48,6 +49,8 @@ export type OperationalHomeDashboard = {
     endDate: string;
   }[];
   pendingLeaveCount: number;
+  /** Absences someone reported, waiting on the viewer. */
+  absenceNotices?: { id: string; employeeId: string; employeeName: string; from: string; reason: string }[];
   contractsExpiring: {
     id: string;
     employeeId: string;
@@ -235,6 +238,9 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
         { userId: capabilities.userId, organizationId, permissions: capabilities.permissions },
         capabilities.can("leave.manage") ? "all" : "mine",
       )
+    : [];
+  const absenceNotices = organizationId
+    ? await noticesWaitingOn({ userId: capabilities.userId, organizationId, permissions: capabilities.permissions })
     : [];
   const pendingLeaveWhere: Prisma.LeaveRequestWhereInput = {
     ...(organizationId ? { organizationId } : {}),
@@ -567,7 +573,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     userId: user.id,
     userName: `${user.firstName} ${user.lastName}`,
     firstName: user.firstName,
-    canApproveLeave: canApproveLeave || pendingLeaveCount > 0,
+    canApproveLeave: canApproveLeave || pendingLeaveCount > 0 || absenceNotices.length > 0,
     canViewLeave,
     canViewContracts,
     canViewPeople,
@@ -577,6 +583,7 @@ export const getOperationalHomeDashboard = cache(async function getOperationalHo
     assetAttention,
     currentlyOnLeaveCount,
     pendingLeaveCount,
+    absenceNotices: absenceNotices.map(({ id, employeeId, employeeName, from, reason }) => ({ id, employeeId, employeeName, from, reason })),
     pendingLeaveForMe: pendingLeaveForMe.map((request) => ({
       id: request.id,
       requestNumber: request.requestNumber,

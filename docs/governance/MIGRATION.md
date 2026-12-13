@@ -4,7 +4,7 @@ Installing changes nothing about how leave is approved. Switching on is a separa
 
 ## 1. Install
 
-Three migrations run at start-up: `20270201090000_governance_engine`, `20270201090100_governance_permissions`, `20270201090200_leave_changes`.
+Four migrations run at start-up: `20270201090000_governance_engine`, `20270201090100_governance_permissions`, `20270201090200_leave_changes`, `20270201090300_absence_notices`.
 
 They add tables and empty columns, four permissions, and a grant of those to System Administrator. They change no existing row. One rule is relaxed: two positions in a department may now share a title.
 

@@ -14,14 +14,18 @@ export type ApprovalsQueueView = "mine" | "all";
 
 export type ApprovalsQueueRow = {
   key: string;
-  leaveRequestId: string;
+  /** Null for an absence notice, which is not leave. */
+  leaveRequestId: string | null;
+  noticeId: string | null;
+  href: string;
   requestNumber: string | null;
   employeeName: string;
   employeeNumber: string;
   leaveTypeName: string;
   startDate: string;
-  endDate: string;
-  quantity: string;
+  /** Null when the last day of an absence is not known yet. */
+  endDate: string | null;
+  quantity: string | null;
   requestStatus: string;
   sequence: number;
   action: "APPROVE" | "ACKNOWLEDGE";
@@ -153,6 +157,8 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
     drafts.push({
       key: `${r.id}:${sequence}`,
       leaveRequestId: r.id,
+      noticeId: null,
+      href: `/people/leave/${r.id}`,
       requestNumber: r.requestNumber,
       employeeName: `${r.employee.firstName} ${r.employee.lastName}`,
       employeeNumber: r.employee.employeeNumber,
@@ -209,10 +215,14 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
   );
 
   // Requests on the governance engine carry their own tasks.
+  const notices = await prisma.absenceNotice.findMany({
+    where: { organizationId, status: "PENDING" },
+    select: { id: true, startDate: true, lastDate: true, employee: { select: { firstName: true, lastName: true, employeeNumber: true } } },
+  });
   const governed = await listGovernedTasks(
     { userId: user.id, organizationId, permissions },
     effectiveView,
-    requests.map((r) => r.id),
+    [...requests.map((r) => r.id), ...notices.map((n) => n.id)],
   );
   const governedNames = await prisma.user.findMany({
     where: { id: { in: governed.flatMap((t) => t.assigneeUserId ?? []) } },
@@ -220,21 +230,25 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
   });
   for (const t of governed) {
     const r = requests.find((x) => x.id === t.leaveRequestId);
-    if (!r) continue;
+    const n = r ? undefined : notices.find((x) => x.id === t.subjectId);
+    const about = r ?? n;
+    if (!about) continue;
     const holder = governedNames.find((u) => u.id === t.assigneeUserId);
     const waitingHours = Math.max(0, (now.getTime() - t.since.getTime()) / 3_600_000);
     const capacity: Capacity = t.mine === "cover" ? "TEMPORARY" : (t.capacity as Capacity);
     rows.push({
       key: t.taskId,
-      leaveRequestId: r.id,
-      requestNumber: r.requestNumber,
-      employeeName: `${r.employee.firstName} ${r.employee.lastName}`,
-      employeeNumber: r.employee.employeeNumber,
-      leaveTypeName: r.leaveType.name,
-      startDate: r.startDate.toISOString(),
-      endDate: r.endDate.toISOString(),
-      quantity: r.requestedQuantity.toString(),
-      requestStatus: r.status,
+      leaveRequestId: r?.id ?? null,
+      noticeId: n?.id ?? null,
+      href: r ? `/people/leave/${r.id}` : `/people/leave/absences/${n!.id}`,
+      requestNumber: r?.requestNumber ?? null,
+      employeeName: `${about.employee.firstName} ${about.employee.lastName}`,
+      employeeNumber: about.employee.employeeNumber,
+      leaveTypeName: r?.leaveType.name ?? "Absence notice",
+      startDate: about.startDate.toISOString(),
+      endDate: (r ? r.endDate : n!.lastDate)?.toISOString() ?? null,
+      quantity: r?.requestedQuantity.toString() ?? null,
+      requestStatus: r?.status ?? "PENDING",
       sequence: t.sequence,
       action: t.action === "ACKNOWLEDGE" ? "ACKNOWLEDGE" : "APPROVE",
       stepLabel: t.changeLabel ? `${t.changeLabel}: ${t.stageName}` : t.stageName,

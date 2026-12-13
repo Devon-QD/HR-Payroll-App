@@ -89,6 +89,21 @@ export async function getNeedsYouActions(
     });
   }
 
+  for (const notice of (dashboard.absenceNotices ?? []).slice(0, 8)) {
+    actions.push({
+      id: `absence-${notice.id}`,
+      title: `Absent · ${notice.employeeName}`,
+      reason: `${notice.reason} · from ${formatDisplayDate(notice.from)}`,
+      href: `/people/leave/absences/${notice.id}`,
+      urgency: "high",
+      category: "leave",
+      dueInDays: daysFromToday(notice.from, todayIsoDate()),
+      actionLabel: "Open",
+      employeeId: notice.employeeId,
+      personName: notice.employeeName,
+    });
+  }
+
   for (const contract of dashboard.contractsExpiring.slice(0, 8)) {
     actions.push({
       id: `contract-${contract.id}`,
@@ -395,12 +410,13 @@ export async function getNeedsYouActions(
 
   const categories: NeedsYouCategory[] = [];
 
-  if (dashboard.canApproveLeave && dashboard.pendingLeaveCount > 0) {
+  const leaveWaiting = dashboard.pendingLeaveCount + (dashboard.absenceNotices?.length ?? 0);
+  if (dashboard.canApproveLeave && leaveWaiting > 0) {
     categories.push({
       id: "leave",
       label: "Leave",
-      count: dashboard.pendingLeaveCount,
-      href: "/people/leave#approvals",
+      count: leaveWaiting,
+      href: dashboard.pendingLeaveCount > 0 ? "/people/leave#approvals" : "/people/leave/approvals",
     });
   }
 

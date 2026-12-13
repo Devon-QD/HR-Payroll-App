@@ -8,6 +8,7 @@ import {
   parseDigestSettings,
   parseNotificationPreferences,
 } from "@/src/modules/communication/inbox/lib/notification-preferences";
+import { noticesWaitingOn } from "@/src/modules/governance/data/absence-notices";
 import { governedLeaveIds } from "@/src/modules/governance/data/my-tasks";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { getApplicationChrome } from "@/src/modules/admin/data/get-application-chrome";
@@ -38,7 +39,7 @@ export async function summarizeInboxForDigest(user: {
 }): Promise<DigestLine[]> {
   const permissions = await permissionsOf(user.id);
   const notOwn = user.employeeId ? { NOT: { employeeId: user.employeeId } } : {};
-  const [leaveSteps, leaveAcks, governed, runs, batches, announcements] = await Promise.all([
+  const [leaveSteps, leaveAcks, governed, notices, runs, batches, announcements] = await Promise.all([
     prisma.leaveApprovalStep.count({
       where: {
         approverUserId: user.id,
@@ -64,6 +65,7 @@ export async function summarizeInboxForDigest(user: {
       },
     }),
     governedLeaveIds({ userId: user.id, organizationId: user.organizationId, permissions }, "mine"),
+    noticesWaitingOn({ userId: user.id, organizationId: user.organizationId, permissions }),
     canApprovePayroll(permissions, "payroll.pay_runs.approve")
       ? prisma.payRun.count({
           where: { organizationId: user.organizationId, status: "DRAFT", approvedAt: null, employeeCount: { gt: 0 }, NOT: { createdById: user.id } },
@@ -93,7 +95,7 @@ export async function summarizeInboxForDigest(user: {
   ).length;
 
   return [
-    { label: "Leave to approve or acknowledge", count: leaveSteps + leaveAcks + governed.length },
+    { label: "Leave to approve or acknowledge", count: leaveSteps + leaveAcks + governed.length + notices.length },
     { label: "Pay runs ready for review", count: runs },
     { label: "Payment batches needing a second approval", count: batches },
     { label: "Announcements to acknowledge", count: toAcknowledge },

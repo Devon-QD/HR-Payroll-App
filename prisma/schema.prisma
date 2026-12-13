@@ -1705,6 +1705,7 @@ model Employee {
   leaveTransactions LeaveBalanceTransaction[]
 
   leaveRequests LeaveRequest[] @relation("LeaveRequestEmployee")
+  absenceNotices AbsenceNotice[]
   /// Leave requests where this person covers the absent colleague.
   leaveCovers   LeaveRequest[] @relation("LeaveRequestCover")
   leaveAcknowledgements LeaveRequestAcknowledgement[]
@@ -2122,6 +2123,31 @@ model LeaveChangeRequest {
   @@index([leaveRequestId, status])
   @@index([organizationId, status])
   @@map("leave_change_requests")
+  @@schema("hr")
+}
+
+/// "I am absent today." Kept apart from leave: it never touches a balance.
+model AbsenceNotice {
+  id               String    @id @default(cuid())
+  organizationId   String
+  employeeId       String
+  /// SICK | FAMILY | OTHER
+  kind             String
+  /// PENDING | RECEIVED | REJECTED | RETURNED | CANCELLED
+  status           String    @default("PENDING")
+  startDate        DateTime
+  /// Null while the person does not know yet.
+  lastDate         DateTime?
+  note             String?
+  reportedByUserId String
+  createdAt        DateTime  @default(now())
+  closedAt         DateTime?
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([employeeId, startDate])
+  @@map("absence_notices")
   @@schema("hr")
 }
 

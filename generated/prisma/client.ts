@@ -251,6 +251,11 @@ export type LeaveRequest = Prisma.LeaveRequestModel
  */
 export type LeaveChangeRequest = Prisma.LeaveChangeRequestModel
 /**
+ * Model AbsenceNotice
+ * "I am absent today." Kept apart from leave: it never touches a balance.
+ */
+export type AbsenceNotice = Prisma.AbsenceNoticeModel
+/**
  * Model LeaveRequestDay
  * 
  */

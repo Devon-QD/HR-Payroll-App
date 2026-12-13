@@ -12,6 +12,7 @@ export const DEFAULT_CONTEXTS: readonly (ContextType & { description: string })[
   { code: "leave.sick", name: "Sick leave", parentCode: "leave", description: "" },
   { code: "leave.personal", name: "Personal leave", parentCode: "leave", description: "" },
   { code: "leave.other", name: "Other leave", parentCode: "leave", description: "" },
+  { code: "leave.notice", name: "Absence notices", parentCode: "leave", description: "Telling the office about an absence, before any leave is applied for." },
   { code: "leave.change", name: "Leave changes and extensions", parentCode: "leave", description: "Changing the dates of approved leave." },
   { code: "leave.cancellation", name: "Cancelling approved leave", parentCode: "leave", description: "" },
   { code: "leave.return", name: "Return to duty", parentCode: "leave", description: "" },

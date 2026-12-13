@@ -4,6 +4,7 @@ import { listRules } from "@/src/modules/governance/data/authority-view";
 import { isoDay } from "@/src/modules/governance/data/workspace";
 import { CONDITION_FIELDS } from "@/src/modules/governance/lib/contexts";
 import type { WorkflowGraph } from "@/src/modules/governance/lib/model";
+import { isGovernanceLive } from "@/src/modules/governance/services/upkeep";
 import { templateKey } from "@/src/modules/governance/services/templates";
 
 export async function listTemplates(organizationId: string) {
@@ -30,13 +31,16 @@ export type TemplateRow = Awaited<ReturnType<typeof listTemplates>>[number];
 export async function loadStudio(organizationId: string, templateId: string) {
   const template = await prisma.workflowTemplate.findFirst({ where: { id: templateId, organizationId } });
   if (!template) return null;
-  const [versions, org, rules, templates, permissions] = await Promise.all([
+  const [versions, org, rules, templates, permissions, inUse] = await Promise.all([
     prisma.approvalPolicyVersion.findMany({ where: { organizationId, processKey: templateKey(templateId) }, orderBy: { version: "desc" } }),
     loadOrgSnapshot(organizationId),
     listRules(organizationId, "WORKFLOW"),
     prisma.workflowTemplate.findMany({ where: { organizationId, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     prisma.permission.findMany({ where: { isActive: true }, orderBy: { code: "asc" }, select: { code: true, name: true } }),
+    isGovernanceLive(organizationId),
   ]);
+  // Published, but leave has not been switched to these workflows yet.
+  const liveName = inUse ? ("Live" as const) : ("Published" as const);
   const draft = versions.find((v) => v.status === "DRAFT");
   const live = versions.find((v) => v.status === "ACTIVE");
   const base = draft ?? versions.find((v) => v.status === "SCHEDULED") ?? live ?? versions[0];
@@ -45,8 +49,9 @@ export async function loadStudio(organizationId: string, templateId: string) {
   return {
     template: { id: template.id, name: template.name, description: template.description, family: template.family },
     graph: (base?.config ?? { version: 1, stages: [], transitions: [{ from: "start", to: "end", condition: null, otherwise: false }] }) as unknown as WorkflowGraph,
+    liveName,
     draftUpdatedAt: draft?.updatedAt.toISOString() ?? null,
-    status: draft ? ("Draft" as const) : versions.some((v) => v.status === "SCHEDULED") ? ("Scheduled" as const) : live ? ("Live" as const) : ("Draft" as const),
+    status: draft ? ("Draft" as const) : versions.some((v) => v.status === "SCHEDULED") ? ("Scheduled" as const) : live ? liveName : ("Draft" as const),
     versions: versions.map((v) => ({ id: v.id, version: v.version, status: v.status, note: v.changeNote, by: user(v.createdByUserId), at: v.createdAt.toISOString(), publishedBy: user(v.activatedByUserId), publishedAt: v.activatedAt?.toISOString() ?? null, from: isoDay(v.effectiveFrom), stages: (v.config as unknown as WorkflowGraph).stages?.map((s) => s.name) ?? [] })),
     rules: rules.filter((r) => r.templateId === templateId),
     templates,

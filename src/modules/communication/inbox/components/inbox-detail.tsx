@@ -5,6 +5,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDisplayDate, formatDisplayDateTime } from "@/src/lib/format";
+import { AbsenceNoticeView } from "@/src/modules/governance/components/absence-notice-view";
+import { getNotice } from "@/src/modules/governance/data/absence-notices";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -338,11 +340,22 @@ async function AnnouncementDetail({ item }: { item: InboxItem }) {
   );
 }
 
+async function NoticeDetail({ item }: { item: InboxItem }) {
+  const capabilities = await getUserCapabilities();
+  const notice = capabilities ? await getNotice(capabilities, await requireSessionOrganizationId(), item.ref.noticeId!) : null;
+  if (!notice) {
+    return <p className="text-sm text-muted-foreground">This absence notice is no longer available to you.</p>;
+  }
+  return <AbsenceNoticeView notice={notice} />;
+}
+
 export async function InboxDetail({ item }: { item: InboxItem }) {
   return (
     <div className="space-y-5" data-testid="inbox-detail" data-item-key={item.key}>
       <InboxMarkRead itemKey={item.key} unread={item.unread} />
-      {item.type === "leave" ? (
+      {item.ref.noticeId ? (
+        <NoticeDetail item={item} />
+      ) : item.type === "leave" ? (
         <LeaveDetail item={item} />
       ) : item.type === "payrun" || item.type === "ach" ? (
         <PayrollDetail item={item} />
