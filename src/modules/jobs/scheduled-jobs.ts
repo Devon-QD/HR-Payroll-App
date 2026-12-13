@@ -33,6 +33,7 @@ import { postMonthlyGratuityAccruals } from "@/src/modules/payroll/services/grat
 import { rerouteAwayApprovers } from "@/src/modules/workflow/services/reroute-away-approvers";
 import { runWorkflowReminders } from "@/src/modules/workflow/services/run-workflow-reminders";
 import { runScheduledPolicyVersions } from "@/src/modules/approvals/services/policy-versions";
+import { runGovernanceUpkeep } from "@/src/modules/governance/services/upkeep";
 import { runAnnouncementJobs } from "@/src/modules/communication/announcements/services/announcement-service";
 import { sendInboxDigests } from "@/src/modules/communication/inbox/services/send-inbox-digest";
 import { purgeExpiredMessages } from "@/src/modules/communication/messages/services/messages-service";
@@ -140,6 +141,12 @@ const jobs: ScheduledJob[] = [
   {
     name: "leave-carry-forward",
     run: () => postLeaveCarryForwards(),
+  },
+  {
+    // Governance engine: scheduled workflow versions, requests whose officer
+    // changed, signing cover for upcoming leave, reminders, unsent messages.
+    name: "governance-upkeep",
+    run: () => runGovernanceUpkeep(),
   },
   {
     // Waiting leave steps whose approver has since gone away move to the

@@ -31,7 +31,7 @@ export async function rerouteAwayApprovers(now = new Date()): Promise<AwayCoverR
     where: {
       status: "PENDING",
       assigneeUserId: { not: null },
-      instance: { mode: "AUTHORITATIVE", status: "ACTIVE", subjectType: LEAVE_SUBJECT_TYPE },
+      instance: { engineVersion: 1, mode: "AUTHORITATIVE", status: "ACTIVE", subjectType: LEAVE_SUBJECT_TYPE },
     },
     include: { instance: { select: { id: true, organizationId: true, subjectId: true, subjectEmployeeId: true } } },
   });
@@ -146,7 +146,7 @@ export async function rerouteAwayApprovers(now = new Date()): Promise<AwayCoverR
     await notifyLeaveStepAssignees({
       leaveRequestId: request.id,
       organizationId: request.organizationId,
-      stepKind: task.action,
+      stepKind: task.action === "ACKNOWLEDGE" ? "ACKNOWLEDGE" : "APPROVE",
       employeeDisplayName: `${request.employee.firstName} ${request.employee.lastName}`,
       leaveTypeName: request.leaveType.name,
       requestNumber: request.requestNumber,

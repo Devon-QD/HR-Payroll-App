@@ -48,6 +48,26 @@ export const permissions = [
     moduleKey: "leave",
   },
   {
+    code: "governance.view",
+    name: "See the organisation chart, relationships, authority and workflows",
+    moduleKey: "governance",
+  },
+  {
+    code: "governance.manage",
+    name: "Change relationships, positions and workflow rules",
+    moduleKey: "governance",
+  },
+  {
+    code: "governance.authority.manage",
+    name: "Grant and end signing authority",
+    moduleKey: "governance",
+  },
+  {
+    code: "governance.workflow.publish",
+    name: "Publish approval workflows and switch leave to them",
+    moduleKey: "governance",
+  },
+  {
     code: "contracts.view",
     name: "View contracts",
     moduleKey: "contracts",

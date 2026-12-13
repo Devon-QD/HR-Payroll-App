@@ -7,7 +7,7 @@
 
 export const WORKFLOW_ENGINE_SETTING_CODE = "workflow.engine";
 
-export const WORKFLOW_LEAVE_MODES = ["SHADOW", "AUTHORITATIVE"] as const;
+export const WORKFLOW_LEAVE_MODES = ["SHADOW", "AUTHORITATIVE", "GOVERNANCE"] as const;
 export type WorkflowLeaveMode = (typeof WORKFLOW_LEAVE_MODES)[number];
 
 export type WorkflowEngineSettings = {
@@ -46,7 +46,7 @@ export function parseWorkflowEngineSettings(value: unknown): WorkflowEngineSetti
     hours(record.escalateAfterHours, DEFAULT_WORKFLOW_ENGINE_SETTINGS.escalateAfterHours),
   );
   return {
-    leaveMode: record.leaveMode === "AUTHORITATIVE" ? "AUTHORITATIVE" : "SHADOW",
+    leaveMode: WORKFLOW_LEAVE_MODES.find((m) => m === record.leaveMode) ?? "SHADOW",
     remindersEnabled: record.remindersEnabled === true,
     escalationEnabled: record.escalationEnabled === true,
     reminderAfterHours,

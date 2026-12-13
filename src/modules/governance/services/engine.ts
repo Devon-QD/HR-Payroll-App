@@ -46,7 +46,7 @@ function capabilityCodes(graph: WorkflowGraph, subject: WorkflowSubject): string
 }
 
 function parties(tasks: WorkflowTask[]): Party[] {
-  return tasks.flatMap((t) => {
+  return tasks.flatMap((t): Party[] => {
     const userId = t.decidedByUserId ?? t.assigneeUserId;
     if (!userId || !t.stageKey) return [];
     if (t.status === "COMPLETED") return [{ userId, stageKey: t.stageKey, decided: true }];
@@ -436,11 +436,16 @@ export async function cancelWorkflow(tx: Tx, input: { subjectType: string; subje
   const row = await tx.workflowInstance.findFirst({ where: { subjectType: input.subjectType, subjectId: input.subjectId, engineVersion: 2 }, select: { id: true } });
   const run = row && (await open(tx, row.id, input.actorUserId, input.now ?? new Date()));
   if (!run) return false;
+  const wasOpen = !run.state.ended;
+  const officers = [...new Set(run.tasks.filter((t) => t.status === "PENDING" || t.status === "COMPLETED").flatMap((t) => t.decidedByUserId ?? t.assigneeUserId ?? []))].filter((id) => id !== input.actorUserId && id !== run.info.employeeUserId);
   for (const t of run.tasks.filter((t) => (OPEN_TASKS as readonly string[]).includes(t.status))) await setTask(run, t, { status: "CANCELLED", decidedAt: run.now });
   run.state = { ...run.state, ended: true };
+  if (officers.length) run.messages.push({ eventKey: `instance:${run.instance.id}:cancelled:officers`, topic: "TASK_ASSIGNED", title: `${wasOpen ? "Withdrawn" : "Cancelled"}: ${run.info.label}`, message: `${run.info.employeeName}, ${run.info.label}, ${run.info.detail}, was ${wasOpen ? "withdrawn" : "cancelled"}.${input.comment ? ` Reason: ${input.comment}` : ""}`, moduleKey: run.info.moduleKey, actionUrl: run.info.actionUrl, relatedType: run.instance.subjectType, relatedId: run.instance.subjectId, userIds: officers });
   tellEmployee(run, "cancelled", "EMPLOYEE_OUTCOME", input.message ?? { title: "Request cancelled", message: `Your ${run.info.label}, ${run.info.detail}, was cancelled.${input.comment ? ` Reason: ${input.comment}` : ""}`, severity: "INFORMATION" });
-  await event(run, "CANCELLED", { comment: input.comment });
-  await save(run, "CANCELLED");
+  await event(run, "CANCELLED", { comment: input.comment, data: { afterOutcome: !wasOpen } });
+  // A finished approval stays on record as approved; only the event is added.
+  if (wasOpen) await save(run, "CANCELLED");
+  else await enqueue(run.tx, run.instance.organizationId, run.messages);
   return true;
 }
 
@@ -489,7 +494,7 @@ export async function recheckWorkflow(instanceId: string, options: { reason?: st
   return prisma.$transaction(async (tx) => {
     const run = await open(tx, instanceId, options.actorUserId ?? null, options.now ?? new Date());
     if (!run || !isOpen(run)) return false;
-    const before = run.tasks.map((t) => `${t.id}:${t.status}`).join();
+    const before = run.tasks.map((t) => `${t.id}:${t.status}:${t.escalatedAt?.getTime()}`).join();
     const finished: { key: string; status: "DONE" | "SKIPPED" }[] = [];
     let needsReview = false;
     for (const stage of run.graph.stages.filter((s) => run.state.stages[s.key] === "ACTIVE")) {
@@ -500,6 +505,18 @@ export async function recheckWorkflow(instanceId: string, options: { reason?: st
         t.assigneeUserId
           ? checkActor(run.org, t.assigneeUserId, [], { assigneeUserId: t.assigneeUserId, capabilityCode: null, delegationId: t.delegationId, capacity: (t.capacity ?? "PRIMARY") as Capacity, onBehalfOfUserId: t.originalAssigneeUserId, authorityReference: t.authorityReference }, { action: stage.action as HumanAction, request: run.request }, excluded).ok
           : (run.org.capabilityHolders.get(t.capabilityCode ?? "") ?? []).some((id) => checkOfficer(run.org, id, run.request, excluded).ok));
+      // Waited too long: the next eligible officer gets it, once.
+      const late = usable && !options.force && stage.escalateAfterHours != null && pending.every((t) => t.assigneeUserId && !t.escalatedAt && t.dueAt && t.dueAt <= run.now);
+      if (late) {
+        const onward = planStage(run.org, run.graph, stage, run.request, parties(run.tasks), new Set(pending.map((t) => t.assigneeUserId!)));
+        if (onward.kind === "ASSIGN") {
+          await savePlan(run, onward, `No answer within ${stage.escalateAfterHours} hours.`);
+          for (const t of run.tasks.filter((t) => t.stageKey === stage.key && t.status === "PENDING")) await setTask(run, t, { escalatedAt: run.now });
+        } else for (const t of pending) await setTask(run, t, { escalatedAt: run.now });
+        await event(run, "ESCALATED", { comment: `No answer within ${stage.escalateAfterHours} hours.`, data: { moved: onward.kind === "ASSIGN" } });
+        continue;
+      }
+      if (usable && !options.force && pending.some((t) => t.escalatedAt)) continue;
       // Named by hand: stays until that officer can no longer act.
       if (usable && !options.force && pending.some((t) => t.capacity === "MANUAL")) continue;
       const plan = planStage(run.org, run.graph, stage, run.request, parties(run.tasks));
@@ -524,7 +541,7 @@ export async function recheckWorkflow(instanceId: string, options: { reason?: st
       await event(run, "REVIEW_NEEDED", { comment: options.reason ?? "The organisation changed while this was waiting." });
     }
     if (finished.length) { await carryOn(run, runOn(run.org, run.graph, run.state, finished, run.request, parties(run.tasks))); return true; }
-    if (run.tasks.map((t) => `${t.id}:${t.status}`).join() === before) return false;
+    if (run.tasks.map((t) => `${t.id}:${t.status}:${t.escalatedAt?.getTime()}`).join() === before) return false;
     await save(run, null);
     return true;
   }, TX);

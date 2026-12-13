@@ -3,6 +3,7 @@ import { LeaveRequestStatus } from "@/generated/prisma/client";
 import { formatDisplayDate } from "@/src/lib/format";
 import { leaveRequestType } from "@/src/modules/governance/lib/contexts";
 import { dayNumber } from "@/src/modules/governance/lib/model";
+import { leaveGate, staffingFor } from "@/src/modules/governance/services/leave-checks";
 import type { WorkflowSubject } from "@/src/modules/governance/services/subjects";
 import { settleLeaveBalance } from "@/src/modules/hr/services/settle-leave-balance";
 
@@ -31,6 +32,7 @@ export const leaveSubject: WorkflowSubject = {
         })
       : [];
     const days = Number(r.requestedQuantity);
+    const staffing = await staffingFor(tx, { departmentId: r.employee.departmentId, employeeId: r.employeeId, from: r.startDate, to: r.endDate });
     return {
       organizationId: r.organizationId,
       requestType: leaveRequestType(r.leaveType.category),
@@ -43,6 +45,7 @@ export const leaveSubject: WorkflowSubject = {
         hasDocument: r._count.attachments > 0 || r.physicalDocumentReceivedAt != null,
         isPaid: r.leaveType.isPaid,
         overlapping: colleagues.length,
+        belowMinimumStaffing: staffing.belowMinimum,
         noticeDays: dayNumber(r.startDate) - dayNumber(r.submittedAt ?? r.createdAt),
       },
       label: `${r.leaveType.name} ${r.requestNumber ?? "request"}`,
@@ -54,6 +57,8 @@ export const leaveSubject: WorkflowSubject = {
       open: OPEN.includes(r.status),
     };
   },
+
+  beforeFinal: (tx, id) => leaveGate(tx, id),
 
   async apply(tx, id, { outcome, actorUserId, comment, now }) {
     const request = await tx.leaveRequest.findUniqueOrThrow({

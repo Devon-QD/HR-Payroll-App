@@ -1,5 +1,5 @@
 /** Fictional organisation for tests. Not used by the application. */
-import { DEFAULT_POLICY, type Authority, type Coverage, type OrgSnapshot, type RequestContext, type Rule, type Stage } from "./model";
+import { DEFAULT_POLICY, type Authority, type Coverage, type OrgSnapshot, type RequestContext, type Rule, type SnapshotUser, type Stage } from "./model";
 
 export const d = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 export const TODAY = d("2026-12-14");
@@ -27,7 +27,7 @@ export function makeOrg(change: (org: OrgSnapshot) => void = () => {}): OrgSnaps
     organizationId: "org",
     positions: new Map([...positions].map(([k, v]) => [k, { ...v, holderIds: [...v.holderIds] }])),
     employees: new Map(Object.entries(names).map(([k, name]) => [`e-${k}`, { id: `e-${k}`, name, number: k, status: "ACTIVE", isBoard: k === "board", userId: `u-${k}`, positionId: k, departmentId: positions.get(k)!.departmentId, reportsToPositionId: null, isActing: false, secondaryPositionIds: [], employmentType: "PERMANENT" }])),
-    users: new Map([...Object.entries(names).map(([k, name]) => [`u-${k}`, { id: `u-${k}`, name, email: `${k}@example.test`, isActive: true, employeeId: `e-${k}` }] as const), ["u-ext", { id: "u-ext", name: "Erin External", email: null, isActive: true, employeeId: null }] as const]),
+    users: new Map<string, SnapshotUser>([...Object.entries(names).map(([k, name]) => [`u-${k}`, { id: `u-${k}`, name, email: `${k}@example.test`, isActive: true, employeeId: `e-${k}` }] as const), ["u-ext", { id: "u-ext", name: "Erin External", email: null, isActive: true, employeeId: null }] as const]),
     departments: new Map([
       ["exec", { id: "exec", name: "Executive", parentId: null, managerPositionId: "gm" }],
       ["finance", { id: "finance", name: "Finance", parentId: null, managerPositionId: "fin" }],

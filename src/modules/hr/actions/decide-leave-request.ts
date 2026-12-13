@@ -10,6 +10,7 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { afterLeaveChange, GOVERNED_MESSAGE, isGovernedLeave } from "@/src/modules/governance/services/leave-entry";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { assertSession } from "@/src/modules/auth/lib/assert-session";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -130,6 +131,10 @@ export async function decideLeaveRequest(
           ? error.message
           : "An active user account is required.",
     };
+  }
+
+  if (await isGovernedLeave(leaveRequestId)) {
+    return { status: "error", message: GOVERNED_MESSAGE };
   }
 
   const request = await prisma.leaveRequest.findUnique({
@@ -785,6 +790,7 @@ export async function decideLeaveRequest(
       onBehalfOfUserId: delegatedFor?.onBehalfOfUserId ?? null,
       delegationId: delegatedFor?.delegationId ?? null,
     });
+    await afterLeaveChange({ organizationId: request.organizationId, leaveRequestId: request.id, actorUserId: user.id, awayChanged: true });
 
     const employeeDisplayName = `${request.employee.firstName} ${request.employee.lastName}`;
     const stepNotifyBase = {

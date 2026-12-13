@@ -10,6 +10,8 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { afterLeaveChange, chooseLeaveWorkflow } from "@/src/modules/governance/services/leave-entry";
+import { startWorkflow } from "@/src/modules/governance/services/engine";
 import { resolveLeaveCover } from "@/src/modules/hr/data/leave-cover";
 import { ConcurrentChangeError, lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -429,9 +431,30 @@ export async function createLeaveRequest(
   let engineMode: "SHADOW" | "AUTHORITATIVE" = "SHADOW";
   let legacyAssignees: ResolvedPipelineAssignee[] = [];
   let legacyRouteError: string | null = null;
+  /** Set when the governance engine handles this request from start to end. */
+  let governedDefinitionId: string | null = null;
 
   if (historicalRecord) {
     initialStatus = LeaveRequestStatus.APPROVED;
+  } else if ((await getWorkflowEngineSettings(targetEmployee.organizationId)).leaveMode === "GOVERNANCE") {
+    const chosen = await chooseLeaveWorkflow({
+      organizationId: targetEmployee.organizationId,
+      employeeId: targetEmployee.id,
+      category: leaveTypeMeta.category,
+    });
+    if (!chosen.ok) return { status: "error", message: chosen.message };
+    governedDefinitionId = chosen.definitionId;
+    initialStatus = chosen.acknowledges
+      ? LeaveRequestStatus.AWAITING_ACKNOWLEDGEMENT
+      : LeaveRequestStatus.PENDING_APPROVAL;
+    // Kept for return-to-duty and the leave category. No earlier-style steps
+    // are written, so only one engine can ever act on the request.
+    ({ snapshot: pipelineSnapshot, resolution: pipelineResolution } =
+      await snapshotLeaveCategoryPipelineForEmployee({
+        organizationId: targetEmployee.organizationId,
+        employeeId: targetEmployee.id,
+        category: leaveTypeMeta.category,
+      }));
   } else {
     // employee profile → position default → org categoryPipelines
     const resolvedPipeline = await snapshotLeaveCategoryPipelineForEmployee({
@@ -459,7 +482,8 @@ export async function createLeaveRequest(
     const engineSettings = await getWorkflowEngineSettings(
       targetEmployee.organizationId,
     );
-    engineMode = engineSettings.leaveMode;
+    engineMode =
+      engineSettings.leaveMode === "AUTHORITATIVE" ? "AUTHORITATIVE" : "SHADOW";
     try {
       engineRoute = await resolveLeaveEngineRoute({
         organizationId: targetEmployee.organizationId,
@@ -832,8 +856,26 @@ export async function createLeaveRequest(
         },
       });
 
+      if (governedDefinitionId) {
+        await startWorkflow(transaction, {
+          subjectType: "LeaveRequest",
+          subjectId: created.id,
+          definitionId: governedDefinitionId,
+          startedByUserId: actorUser.id,
+          resubmissionOfSubjectId: resubmitOfLeaveRequestId,
+        });
+      }
+
       return created;
-    });
+    }, { maxWait: 10_000, timeout: 30_000 });
+
+    if (!historicalRecord) {
+      await afterLeaveChange({
+        organizationId: targetEmployee.organizationId,
+        leaveRequestId: leaveRequest.id,
+        actorUserId: actorUser.id,
+      });
+    }
 
     if (!historicalRecord && engineRoute && pipelineSnapshot) {
       // Never throws: a failure here leaves the legacy request intact.

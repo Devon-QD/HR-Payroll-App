@@ -90,6 +90,8 @@ export async function loadDelegateResolver(organizationId: string, asOf = new Da
       where: {
         organizationId,
         revokedAt: null,
+        // Scoped temporary signing authority never covers help-desk work.
+        reference: null,
         OR: [{ workflowKey: null }, { workflowKey: HELPDESK_WORKFLOW_KEY }],
         startsOn: { lte: asOf },
         AND: [{ OR: [{ endsOn: null }, { endsOn: { gte: day } }] }],

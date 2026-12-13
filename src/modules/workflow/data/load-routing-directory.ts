@@ -159,7 +159,8 @@ export async function loadRoutingDirectory(input: {
         select: { backupUserId: true },
       }),
       prisma.workflowDelegation.findMany({
-        where: { organizationId: input.organizationId, revokedAt: null },
+        // A scoped temporary authority (TAC-…) must never be read as general cover.
+        where: { organizationId: input.organizationId, revokedAt: null, reference: null },
         orderBy: { createdAt: "desc" },
       }),
       // People away today (approved / received leave covering today).

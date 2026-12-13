@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { previewGovernedLeave } from "@/src/modules/governance/data/preview-leave";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { snapshotLeaveCategoryPipelineForEmployee } from "@/src/modules/hr/data/leave-category-pipeline-server";
@@ -174,6 +175,9 @@ export async function previewLeaveRequestRoute(input: {
   // Engine-authoritative organisations preview the engine's route (it is
   // the one submit will use); otherwise the legacy route, as before.
   const engineSettings = await getWorkflowEngineSettings(employee.organizationId);
+  if (engineSettings.leaveMode === "GOVERNANCE") {
+    return previewGovernedLeave({ organizationId: employee.organizationId, employeeId: employee.id, category });
+  }
   const resolved =
     engineSettings.leaveMode === "AUTHORITATIVE"
       ? await (async () => {

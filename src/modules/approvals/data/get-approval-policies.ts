@@ -181,7 +181,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       appliesTo: `All staff${profileNote ? `.${profileNote}` : ""}`,
       steps: leaveSteps(pipeline),
       source: leave.categoryPipelinesSource === "default" ? "BUILT_IN" : "CONFIGURED",
-      status: engine.leaveMode === "AUTHORITATIVE" ? "ACTIVE" : "SHADOW",
+      status: engine.leaveMode !== "SHADOW" ? "ACTIVE" : "SHADOW",
       rules: [
         "Nobody approves their own leave.",
         "When the approver is away: their backup for this person, then their alternate, then the next person up.",
@@ -503,7 +503,7 @@ export async function getApprovalPolicies(): Promise<ApprovalPoliciesPage | null
       fixLabel: "Contract approval workflow",
     });
   }
-  if (engine.leaveMode !== "AUTHORITATIVE") {
+  if (engine.leaveMode === "SHADOW") {
     findings.push({
       id: "leave:shadow",
       severity: "info",

@@ -46,6 +46,7 @@ export async function runWorkflowReminders(now = new Date()): Promise<WorkflowRe
         status: "PENDING",
         instance: {
           organizationId: org.id,
+          engineVersion: 1,
           mode: "AUTHORITATIVE",
           status: "ACTIVE",
           subjectType: LEAVE_SUBJECT_TYPE,
@@ -110,7 +111,7 @@ export async function runWorkflowReminders(now = new Date()): Promise<WorkflowRe
       const notifyBase = {
         leaveRequestId: request.id,
         organizationId: request.organizationId,
-        stepKind: task.action,
+        stepKind: task.action === "ACKNOWLEDGE" ? ("ACKNOWLEDGE" as const) : ("APPROVE" as const),
         employeeDisplayName: `${request.employee.firstName} ${request.employee.lastName}`,
         leaveTypeName: request.leaveType.name,
         requestNumber: request.requestNumber,

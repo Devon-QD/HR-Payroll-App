@@ -47,6 +47,9 @@ const PRIVILEGED_PERMISSION_CODES = new Set<string>([
   "people.manage",
   "contracts.manage",
   "leave.manage",
+  "governance.manage",
+  "governance.authority.manage",
+  "governance.workflow.publish",
 ]);
 
 export function isPrivilegedPermission(code: string): boolean {

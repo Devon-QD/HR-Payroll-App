@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
+import { afterLeaveChange } from "@/src/modules/governance/services/leave-entry";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -112,6 +113,8 @@ export async function confirmReturnToDuty(
       ...metadata,
     });
   });
+
+  await afterLeaveChange({ organizationId: request.organizationId, leaveRequestId: request.id, actorUserId: user.id, awayChanged: true });
 
   revalidatePath(`/people/leave/${request.id}`);
   revalidatePath("/people/leave");

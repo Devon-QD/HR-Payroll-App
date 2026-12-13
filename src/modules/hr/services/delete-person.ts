@@ -204,13 +204,13 @@ export async function deletePerson(input: {
       }
 
       const openInstances = await tx.workflowInstance.findMany({
-        where: { subjectEmployeeId: employee.id, status: "ACTIVE" },
+        where: { subjectEmployeeId: employee.id, status: { in: ["ACTIVE", "HELD"] } },
         select: { id: true },
       });
       if (openInstances.length > 0) {
         const instanceIds = openInstances.map((row) => row.id);
         await tx.workflowTask.updateMany({
-          where: { instanceId: { in: instanceIds }, status: { in: ["WAITING", "PENDING"] } },
+          where: { instanceId: { in: instanceIds }, status: { in: ["WAITING", "PENDING", "HELD"] } },
           data: { status: "CANCELLED" },
         });
         await tx.workflowInstance.updateMany({

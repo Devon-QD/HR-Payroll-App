@@ -99,7 +99,7 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
       },
     }),
     prisma.workflowDelegation.findMany({
-      where: { organizationId, toUserId: user.id, revokedAt: null, kind: "DELEGATION" },
+      where: { organizationId, toUserId: user.id, revokedAt: null, kind: "DELEGATION", reference: null },
     }),
   ]);
   const activeDelegators = new Set(

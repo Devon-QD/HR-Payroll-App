@@ -11,6 +11,7 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { afterLeaveChange, cancelLeaveWorkflow } from "@/src/modules/governance/services/leave-entry";
 import {
   requireCurrentEmployeeUser,
   requireCurrentUser,
@@ -313,6 +314,7 @@ export async function withdrawLeaveRequest(
   const quantity = request.requestedQuantity.toString();
 
   try {
+    let governed = false;
     await prisma.$transaction(async (transaction) => {
       const requestResult = await transaction.leaveRequest.updateMany({
         where: {
@@ -464,7 +466,8 @@ export async function withdrawLeaveRequest(
           clientHostName: metadata.clientHostName,
         },
       });
-    });
+      governed = await cancelLeaveWorkflow(transaction, request.id, user.id, comment);
+    }, { maxWait: 10_000, timeout: 30_000 });
 
     await syncLeaveWorkflow(request.id, {
       eventType: "WITHDRAWN",
@@ -473,7 +476,8 @@ export async function withdrawLeaveRequest(
     });
 
     try {
-      await notifyApprovers({
+      // The governance engine tells the officers and the employee itself.
+      if (!governed) await notifyApprovers({
         requestId: request.id,
         requestNumber: request.requestNumber,
         leaveTypeName: request.leaveType.name,
@@ -492,6 +496,8 @@ export async function withdrawLeaveRequest(
         notificationError,
       );
     }
+
+    await afterLeaveChange({ organizationId: request.organizationId, leaveRequestId: request.id, actorUserId: user.id, awayChanged: true });
 
     revalidatePath("/people/leave");
     revalidatePath(`/people/leave/${request.id}`);
@@ -589,6 +595,7 @@ export async function cancelLeaveRequest(
   const quantity = request.requestedQuantity.toString();
 
   try {
+    let governed = false;
     await prisma.$transaction(async (transaction) => {
       const requestResult = await transaction.leaveRequest.updateMany({
         where: {
@@ -714,7 +721,8 @@ export async function cancelLeaveRequest(
           clientHostName: metadata.clientHostName,
         },
       });
-    });
+      governed = await cancelLeaveWorkflow(transaction, request.id, user.id, comment);
+    }, { maxWait: 10_000, timeout: 30_000 });
 
     await syncLeaveWorkflow(request.id, {
       eventType: "CANCELLED",
@@ -723,7 +731,8 @@ export async function cancelLeaveRequest(
     });
 
     try {
-      await notifyApprovers({
+      // The governance engine tells the officers and the employee itself.
+      if (!governed) await notifyApprovers({
         requestId: request.id,
         requestNumber: request.requestNumber,
         leaveTypeName: request.leaveType.name,
@@ -748,6 +757,8 @@ export async function cancelLeaveRequest(
         notificationError,
       );
     }
+
+    await afterLeaveChange({ organizationId: request.organizationId, leaveRequestId: request.id, actorUserId: user.id, awayChanged: true });
 
     revalidatePath("/people/leave");
     revalidatePath(`/people/leave/${request.id}`);
@@ -1014,6 +1025,7 @@ export async function deleteLeaveRequest(
         });
       }
 
+      await cancelLeaveWorkflow(transaction, request.id, actorUser.id, comment);
       await transaction.leaveRequest.delete({
         where: {
           id: request.id,

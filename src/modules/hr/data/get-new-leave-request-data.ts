@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { chooseLeaveWorkflow } from "@/src/modules/governance/services/leave-entry";
 import { getLeaveCoverOptions } from "@/src/modules/hr/data/leave-cover";
 import {
   getWorkflowEngineSettings,
@@ -418,10 +419,11 @@ export async function getNewLeaveRequestData(
 
   // Engine-authoritative organisations: the engine's fallbacks (department
   // head, then HR) can route even when no supervisor resolves.
+  const leaveMode = (await getWorkflowEngineSettings(employee.organizationId)).leaveMode;
   const engineCanRoute =
-    !supervisor?.supervisorUserId &&
-    (await getWorkflowEngineSettings(employee.organizationId)).leaveMode ===
-      "AUTHORITATIVE"
+    leaveMode === "GOVERNANCE"
+      ? (await chooseLeaveWorkflow({ organizationId: employee.organizationId, employeeId: employee.id, category: "VACATION" })).ok
+      : !supervisor?.supervisorUserId && leaveMode === "AUTHORITATIVE"
       ? (
           await resolveLeaveEngineRoute({
             organizationId: employee.organizationId,

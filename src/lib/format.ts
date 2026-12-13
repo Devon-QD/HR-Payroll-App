@@ -250,6 +250,7 @@ export function formatModuleSourceLabel(source: string): string {
     notifications: "Notifications",
     audit: "Audit",
     leave: "Leave",
+    governance: "Organisation & Governance",
   };
   return (
     labels[key] ??

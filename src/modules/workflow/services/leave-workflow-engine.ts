@@ -456,7 +456,8 @@ export async function syncLeaveWorkflow(
         },
       }),
       prisma.workflowInstance.findMany({
-        where: { subjectType: LEAVE_SUBJECT_TYPE, subjectId: leaveRequestId },
+        // Requests on the governance engine are never mirrored.
+        where: { engineVersion: 1, subjectType: LEAVE_SUBJECT_TYPE, subjectId: leaveRequestId },
         include: { tasks: true },
       }),
     ]);
@@ -628,9 +629,9 @@ export async function findLeaveDelegatedAuthority(input: {
         mode: "AUTHORITATIVE",
       },
     },
-    select: { id: true },
+    select: { id: true, engineVersion: true },
   });
-  if (!instance) return null;
+  if (!instance || instance.engineVersion !== 1) return null;
 
   const assignees = input.assigneeUserIds.filter((id): id is string => Boolean(id));
   if (assignees.length === 0) return null;
@@ -643,6 +644,8 @@ export async function findLeaveDelegatedAuthority(input: {
         toUserId: input.actorUserId,
         fromUserId: { in: assignees },
         revokedAt: null,
+        // Scoped temporary authority is only read by the governance engine.
+        reference: null,
       },
     }),
     prisma.leaveRequest.findMany({

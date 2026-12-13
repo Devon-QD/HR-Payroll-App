@@ -28,9 +28,9 @@ export function excludedFor(graph: WorkflowGraph, stage: Stage, parties: Party[]
   return new Set((stage.independent ? others : others.filter((p) => stageOf(graph, p.stageKey)?.independent)).map((p) => p.userId));
 }
 
-export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, request: RequestContext, parties: Party[]): StagePlan {
+export function planStage(org: OrgSnapshot, graph: WorkflowGraph, stage: Stage, request: RequestContext, parties: Party[], alsoExclude: ReadonlySet<string> = new Set()): StagePlan {
   if (stage.action === "NOTIFY") return { kind: "NOTIFY", stage };
-  const excluded = excludedFor(graph, stage, parties);
+  const excluded = new Set([...excludedFor(graph, stage, parties), ...alsoExclude]);
   const asPlan = (r: StageResolution, duplicateOf: string | null): StagePlan =>
     r.status === "RESOLVED" ? { kind: "ASSIGN", stage, officers: r.officers, required: r.required, trace: r.trace, duplicateOf }
     : { kind: r.status === "HELD" ? "HOLD" : "PASS_OVER", stage, reason: r.reason, trace: r.trace };

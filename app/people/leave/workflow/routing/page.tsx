@@ -38,6 +38,7 @@ export default async function LeaveRoutingPage() {
       where: {
         organizationId,
         revokedAt: null,
+        reference: null,
         OR: [{ endsOn: null }, { endsOn: { gte: new Date(`${todayIsoDate()}T00:00:00.000Z`) } }],
       },
       orderBy: { startsOn: "desc" },

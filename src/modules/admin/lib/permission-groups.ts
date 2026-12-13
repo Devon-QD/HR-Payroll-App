@@ -47,6 +47,7 @@ const MODULE_TO_GROUP: Record<string, PermissionGroupKey> = {
   administration: "admin",
   identity: "admin",
   audit: "admin",
+  governance: "admin",
 };
 
 export function permissionGroupKey(input: {

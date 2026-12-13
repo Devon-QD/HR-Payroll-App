@@ -10,6 +10,7 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { afterLeaveChange, GOVERNED_MESSAGE, isGovernedLeave } from "@/src/modules/governance/services/leave-entry";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { assertSession } from "@/src/modules/auth/lib/assert-session";
@@ -93,6 +94,10 @@ export async function acknowledgeLeaveRequest(
           ? error.message
           : "An active user account is required.",
     };
+  }
+
+  if (await isGovernedLeave(leaveRequestId)) {
+    return { status: "error", message: GOVERNED_MESSAGE };
   }
 
   const request = await prisma.leaveRequest.findUnique({
@@ -562,6 +567,7 @@ export async function acknowledgeLeaveRequest(
       onBehalfOfUserId: delegatedFor?.onBehalfOfUserId ?? null,
       delegationId: delegatedFor?.delegationId ?? null,
     });
+    await afterLeaveChange({ organizationId: request.organizationId, leaveRequestId: request.id, actorUserId: user.id, awayChanged: true });
 
     if (outcome.kind === "received") {
       await notifyLeavePipelineTerminalOutcome({

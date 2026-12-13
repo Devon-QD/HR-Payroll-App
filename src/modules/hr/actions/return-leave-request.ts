@@ -11,6 +11,7 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { GOVERNED_MESSAGE, isGovernedLeave } from "@/src/modules/governance/services/leave-entry";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
@@ -97,6 +98,10 @@ export async function returnLeaveRequest(
       status: "error",
       message: error instanceof Error ? error.message : "An active user account is required.",
     };
+  }
+
+  if (await isGovernedLeave(leaveRequestId)) {
+    return { status: "error", message: GOVERNED_MESSAGE };
   }
 
   const request = await prisma.leaveRequest.findUnique({
