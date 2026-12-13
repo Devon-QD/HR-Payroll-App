@@ -30,17 +30,18 @@ describe("home cards", () => {
   it("keeps Needs you and Coming up together, and moves Coming up down on its own", () => {
     expect(arrangeHomeCards(["help", "coming-up", "needs-you"])).toEqual({
       lead: ["needs-you", "coming-up"],
+      team: [],
       more: ["help"],
     });
-    expect(arrangeHomeCards(["help", "coming-up"])).toEqual({ lead: [], more: ["coming-up", "help"] });
+    expect(arrangeHomeCards(["help", "coming-up"])).toEqual({ lead: [], team: [], more: ["coming-up", "help"] });
   });
 
   it("places every visible card exactly once", () => {
-    const placed: HomeSlotId[] = ["needs-you", "coming-up", "for-you", "announcements", "help"];
+    const placed: HomeSlotId[] = ["needs-you", "coming-up", "approvals", "team", "for-you", "announcements", "help"];
     for (let mask = 0; mask < 2 ** placed.length; mask += 1) {
       const visible = placed.filter((_, index) => mask & (1 << index));
-      const { lead, more } = arrangeHomeCards(visible);
-      expect([...lead, ...more].sort()).toEqual([...visible].sort());
+      const { lead, team, more } = arrangeHomeCards(visible);
+      expect([...lead, ...team, ...more].sort()).toEqual([...visible].sort());
     }
   });
 });

@@ -1,0 +1,160 @@
+import { cache } from "react";
+
+import { prisma } from "@/lib/prisma";
+import {
+  approvalsWaiting,
+  coverageGaps,
+  teamAvailability,
+  type ApprovalsWaiting,
+  type CoverageGap,
+  type TeamAvailability,
+} from "@/src/core/dashboard/team-cards-model";
+import { todayIsoDate } from "@/src/lib/today";
+import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { getInbox } from "@/src/modules/communication/inbox/data/get-inbox";
+import { getReportingRows } from "@/src/modules/hr/data/get-team-documents";
+import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { addIsoDays } from "@/src/modules/hr/lib/whos-out-live";
+
+/** How far ahead the cards look. */
+const LOOK_AHEAD_DAYS = 30;
+
+export type TeamCardsData = {
+  viewerEmployeeId: string;
+  today: string;
+  approvals: ApprovalsWaiting;
+  gaps: CoverageGap[];
+  availability: TeamAvailability;
+  links: { team: string | null; calendar: string | null; cover: string | null };
+};
+
+const iso = (value: Date) => value.toISOString().slice(0, 10);
+
+/**
+ * The manager cards on Home. Null unless someone reports straight to the
+ * viewer (owner decision, 13 Dec 2026: one step up, whatever their role).
+ * Same people as My team; names and dates only, never the kind of leave.
+ */
+export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCardsData | null> {
+  const [user, capabilities] = await Promise.all([getCurrentUser(), getUserCapabilities()]);
+  if (!user?.employeeId || !capabilities) return null;
+  const viewerEmployeeId = user.employeeId;
+  const organizationId = user.organizationId;
+
+  const rows = await getReportingRows();
+  const reportsOf = (employeeId: string) =>
+    rows
+      .filter((row) => row.supervisorEmployeeId === employeeId && row.candidate.id !== employeeId)
+      .map((row) => row.candidate.id);
+  const teamIds = reportsOf(viewerEmployeeId);
+  if (teamIds.length === 0) return null;
+
+  const today = todayIsoDate();
+  const until = addIsoDays(today, LOOK_AHEAD_DAYS);
+  const [inbox, employees, leaveRows, users, delegations, backupRows] = await Promise.all([
+    getInbox(),
+    prisma.employee.findMany({
+      where: { organizationId, id: { in: [viewerEmployeeId, ...teamIds] }, ...staffOnlyEmployeeWhere() },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        preferredName: true,
+        employmentStatus: true,
+        hireDate: true,
+      },
+      orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
+    }),
+    prisma.leaveRequest.findMany({
+      where: {
+        organizationId,
+        employee: staffOnlyEmployeeWhere(),
+        status: { in: ["APPROVED", "RECEIVED"] },
+        startDate: { lte: new Date(`${until}T00:00:00.000Z`) },
+        endDate: { gte: new Date(`${today}T00:00:00.000Z`) },
+      },
+      select: { employeeId: true, startDate: true, endDate: true },
+    }),
+    prisma.user.findMany({
+      where: {
+        organizationId,
+        isActive: true,
+        OR: [{ employee: null }, { employee: staffOnlyEmployeeWhere() }],
+      },
+      select: { id: true, employeeId: true },
+    }),
+    prisma.workflowDelegation.findMany({
+      where: { organizationId, revokedAt: null, OR: [{ workflowKey: null }, { workflowKey: "leave" }] },
+      select: { fromUserId: true, toUserId: true, startsOn: true, endsOn: true },
+    }),
+    prisma.workflowBackupApprover.findMany({
+      where: { organizationId, revokedAt: null, OR: [{ workflowKey: null }, { workflowKey: "leave" }] },
+      orderBy: { createdAt: "desc" },
+      select: { subjectEmployeeId: true, backupUserId: true },
+    }),
+  ]);
+
+  const leave = leaveRows.map((row) => ({
+    employeeId: row.employeeId,
+    startDate: iso(row.startDate),
+    endDate: iso(row.endDate),
+  }));
+  const people = employees.map((employee) => ({
+    id: employee.id,
+    name: `${employee.preferredName?.trim() || employee.firstName} ${employee.lastName}`.trim(),
+    markedOnLeave: employee.employmentStatus === "ON_LEAVE",
+    started: iso(employee.hireDate) <= today,
+  }));
+  const userIdOf = new Map(users.flatMap((row) => (row.employeeId ? [[row.employeeId, row.id] as const] : [])));
+  // One backup per person: the newest wins, as in the engine.
+  const backups = new Map<string, string>();
+  for (const row of backupRows) {
+    if (!backups.has(row.subjectEmployeeId)) backups.set(row.subjectEmployeeId, row.backupUserId);
+  }
+
+  return {
+    viewerEmployeeId,
+    today,
+    approvals: approvalsWaiting(inbox.items),
+    gaps: coverageGaps({
+      today,
+      until,
+      approvers: people.flatMap((person) => {
+        const userId = userIdOf.get(person.id);
+        return userId
+          ? [{ employeeId: person.id, userId, name: person.name, reportIds: reportsOf(person.id) }]
+          : [];
+      }),
+      leave,
+      employeeIdByUserId: new Map(users.map((row) => [row.id, row.employeeId])),
+      delegations: delegations.map((row) => ({
+        fromUserId: row.fromUserId,
+        toUserId: row.toUserId,
+        startsOn: iso(row.startsOn),
+        endsOn: row.endsOn ? iso(row.endsOn) : null,
+      })),
+      backups,
+    }),
+    availability: teamAvailability({
+      today,
+      until,
+      members: people.filter((person) => person.id !== viewerEmployeeId && person.started),
+      leave,
+    }),
+    links: {
+      team: capabilities.can("people.profile.view_own") ? "/me/team" : null,
+      calendar: capabilities.canAny(
+        "leave.manage",
+        "people.manage",
+        "leave.approve",
+        "people.directory.view",
+        "leave.request",
+      )
+        ? "/people/leave/calendar"
+        : null,
+      // Where backup approvers are chosen.
+      cover: capabilities.can("people.manage") ? "/people/structure?tab=attention" : null,
+    },
+  };
+});

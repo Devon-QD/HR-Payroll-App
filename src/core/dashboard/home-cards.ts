@@ -14,6 +14,8 @@ export const HOME_CARDS = {
   "needs-you-focus": { label: "Needs you", about: "One decision at a time. They all stay in Notifications.", group: "cards" },
   "needs-you-queue": { label: "Up next", about: "The short list of what else is waiting", group: "cards" },
   "coming-up": { label: "Coming up", about: "Dates in the next 30 days", group: "cards" },
+  approvals: { label: "Approvals & authority", about: "Decisions waiting for you, and approvals with no cover", group: "cards" },
+  team: { label: "Team availability", about: "Who reporting to you is in, and who is away next", group: "cards" },
   "quick-actions": { label: "Quick actions", about: "Shortcuts to common tasks", group: "cards" },
   "for-you": { label: "For you", about: "Your own leave, payslip and policies", group: "cards" },
   announcements: { label: "Announcements", about: "News from your organisation", group: "cards" },
@@ -56,18 +58,21 @@ export type HomeSlotId =
 /**
  * Where the visible cards go, so no row is left with a gap: Needs you and
  * Coming up share the top row; Coming up joins the lower row when Needs you
- * is hidden, rather than stretching across the page alone.
+ * is hidden, rather than stretching across the page alone. The two manager
+ * cards have a row to themselves, and one alone fills it.
  */
 export function arrangeHomeCards(visible: readonly HomeSlotId[]): {
   lead: HomeSlotId[];
+  team: HomeSlotId[];
   more: HomeSlotId[];
 } {
   const has = (id: HomeSlotId) => visible.includes(id);
   const lead: HomeSlotId[] = has("needs-you")
     ? (["needs-you", "coming-up"] as const).filter(has)
     : [];
+  const team = (["approvals", "team"] as const).filter(has);
   const more = (["coming-up", "for-you", "announcements", "help"] as const).filter(
     (id) => has(id) && !lead.includes(id),
   );
-  return { lead, more };
+  return { lead, team, more };
 }

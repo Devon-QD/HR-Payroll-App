@@ -71,7 +71,13 @@ async function leaveToDo(): Promise<InboxItem[]> {
             : null,
     unread: true,
     canMarkDone: false,
-    ref: { leaveRequestId: row.leaveRequestId, sequence: String(row.sequence), reason: row.reason ?? "" },
+    ref: {
+      leaveRequestId: row.leaveRequestId,
+      sequence: String(row.sequence),
+      reason: row.reason ?? "",
+      // With the viewer on someone else's behalf (Home counts these apart).
+      ...(row.reason === "delegated" || row.delegatedFromName ? { delegated: "1" } : {}),
+    },
   }));
 }
 
@@ -492,7 +498,7 @@ async function appraisalItems(): Promise<InboxItem[]> {
       badge: overdue ? { label: "Overdue", tone: "warning" as const } : { label: ACTION_LABEL[action], tone: "info" as const },
       unread: true,
       canMarkDone: false,
-      ref: { appraisalId: a.id },
+      ref: { appraisalId: a.id, ...(a.roles.includes("employee") ? { own: "1" } : {}) },
     });
   }
   return items;

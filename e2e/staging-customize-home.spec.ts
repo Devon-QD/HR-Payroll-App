@@ -62,7 +62,7 @@ async function showAll(page: Page) {
 async function expectBalanced(page: Page) {
   const problems = await page.evaluate(() => {
     const found: string[] = [];
-    for (const selector of [".nx-spot-tiles", ".nx-home-lead", ".nx-home-more"]) {
+    for (const selector of [".nx-spot-tiles", ".nx-home-lead", ".nx-home-team-grid", ".nx-home-more"]) {
       const grid = document.querySelector(selector);
       if (!grid) continue;
       const edge = grid.getBoundingClientRect();

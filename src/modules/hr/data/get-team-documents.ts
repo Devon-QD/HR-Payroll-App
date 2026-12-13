@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { prisma } from "@/lib/prisma";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
@@ -26,18 +28,15 @@ function pickSupervisorEmployeeId(holders: SupervisorHolder[]): string | null {
 }
 
 /**
- * Employees for whom `supervisorEmployeeId` is the resolved reporting officer.
+ * Every working employee with their resolved reporting officer (one step up).
  * Uses the same supervisor resolution rules as leave / correspondence access,
  * but resolves the org graph in bulk (no per-employee N+1).
  */
-export async function getDirectReportsForSupervisor(
-  supervisorEmployeeId: string,
-): Promise<DirectReportSummary[]> {
+export const getReportingRows = cache(async function getReportingRows() {
   const candidates = await prisma.employee.findMany({
     where: {
       isArchived: false,
       employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },
-      id: { not: supervisorEmployeeId },
       ...staffOnlyEmployeeWhere(),
     },
     select: {
@@ -152,15 +151,23 @@ export async function getDirectReportsForSupervisor(
     );
   }
 
-  const reportRows = candidatePositions.filter((row) => {
-    if (!row.reportsToPositionId) {
-      return false;
-    }
-    return (
-      supervisorByPositionId.get(row.reportsToPositionId) ===
-      supervisorEmployeeId
-    );
-  });
+  return candidatePositions.map(({ candidate, positionTitle, reportsToPositionId }) => ({
+    candidate,
+    positionTitle,
+    supervisorEmployeeId: reportsToPositionId
+      ? (supervisorByPositionId.get(reportsToPositionId) ?? null)
+      : null,
+  }));
+});
+
+/** Employees for whom `supervisorEmployeeId` is the resolved reporting officer. */
+export async function getDirectReportsForSupervisor(
+  supervisorEmployeeId: string,
+): Promise<DirectReportSummary[]> {
+  const reportRows = (await getReportingRows()).filter(
+    (row) =>
+      row.supervisorEmployeeId === supervisorEmployeeId && row.candidate.id !== supervisorEmployeeId,
+  );
 
   if (reportRows.length === 0) {
     return [];
