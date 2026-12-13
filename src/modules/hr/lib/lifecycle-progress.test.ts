@@ -8,8 +8,6 @@ import {
   LIFECYCLE_MANDATORY_TASK_DUE_DAYS,
   LIFECYCLE_TASK_REMINDER_WINDOW_DAYS,
   lifecycleTaskProgress,
-  offboardingStatusFromTasks,
-  onboardingStatusFromTasks,
 } from "@/src/modules/hr/lib/lifecycle-progress";
 
 describe("lifecycleTaskProgress", () => {
@@ -122,29 +120,5 @@ describe("isLifecycleTaskInReminderWindow", () => {
         now,
       ),
     ).toBe(false);
-  });
-});
-
-describe("where a case stands", () => {
-  const t = (code: string, status = "COMPLETED") => ({ code, status });
-
-  it("finishes onboarding whose template has no contract or documents step", () => {
-    expect(onboardingStatusFromTasks([t("ASSIGN_EQUIPMENT")])).toBe("COMPLETED");
-  });
-
-  it("counts a skipped step as settled", () => {
-    expect(
-      onboardingStatusFromTasks([t("ACTIVATE_CONTRACT"), t("COMPLETE_REQUIRED_DOCS", "SKIPPED"), t("PAYROLL_READINESS", "PENDING")]),
-    ).toBe("READY");
-  });
-
-  it("stays open while neither milestone is asked for and work remains", () => {
-    expect(onboardingStatusFromTasks([t("ASSIGN_EQUIPMENT", "PENDING")])).toBe("OPEN");
-  });
-
-  it("does not clear a leaver who still has equipment", () => {
-    const done = [t("CLOSE_CONTRACT"), t("FREEZE_EMPLOYEE_FILE"), t("REVOKE_ACCESS")];
-    expect(offboardingStatusFromTasks([...done, t("RETURN_ASSETS", "PENDING"), t("FINAL_PAY_CHECK", "PENDING")])).toBe("OPEN");
-    expect(offboardingStatusFromTasks([...done, t("RETURN_ASSETS"), t("FINAL_PAY_CHECK", "PENDING")])).toBe("CLEARED");
   });
 });

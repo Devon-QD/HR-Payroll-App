@@ -1563,7 +1563,9 @@ model Position {
   authority                  PositionAuthority @default(NONE)
   code                       String?
   description                String?
+  /**
   /** Optional Role.code granted to the holder (allowlisted operational roles only — never SYSTEM_ADMINISTRATOR). */
+   */
   systemRoleCode             String?
   /// Optional default leave workflow profile for holders of this position.
   /// Employee.leaveWorkflowProfileId still wins when set.
@@ -3136,11 +3138,14 @@ model EmployeeLifecycleTemplate {
   isActive         Boolean                @default(true)
   matchCaseType    OnboardingCaseType?
   matchReasonCode  OffboardingCaseReason?
+  /// Goes up each time it is published.
+  version         Int                    @default(1)
   createdAt        DateTime               @default(now())
   updatedAt        DateTime               @updatedAt
 
   organization Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   tasks        EmployeeLifecycleTemplateTask[]
+  versions     EmployeeLifecycleTemplateVersion[]
 
   @@unique([organizationId, code])
   @@index([organizationId, kind, isActive])
@@ -3149,19 +3154,59 @@ model EmployeeLifecycleTemplate {
   @@schema("hr")
 }
 
+/// What a template said at each version. Written once, never changed.
+model EmployeeLifecycleTemplateVersion {
+  id                String   @id @default(cuid())
+  templateId        String
+  version           Int
+  name              String
+  tasks             Json
+  publishedAt       DateTime @default(now())
+  publishedByUserId String?
+
+  template EmployeeLifecycleTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, version])
+  @@map("employee_lifecycle_template_versions")
+  @@schema("hr")
+}
+
 model EmployeeLifecycleTemplateTask {
   id         String            @id @default(cuid())
   templateId String
-  code       LifecycleTaskCode
+  code       LifecycleTaskCode?
   label      String
   sortOrder  Int               @default(0)
   mandatory  Boolean           @default(true)
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
 
+  /// Stable name inside the case, for dependencies. Null on tasks made before
+  /// this column; their `code` stands in.
+  taskKey         String?
+  instructions    String?
+  /// MILESTONE = before they start work (or are cleared), COMPLETION = before
+  /// the case closes. Null = decided by `code`, as before.
+  neededBy        String?
+  /// EMPLOYEE | DEPARTMENT | ROLE. Null = the person in assigneeUserId.
+  ownerKind       String?
+  /// Department or role id.
+  ownerId         String?
+  /// Lifecycle requirements (see src/core/lifecycle) that settle this task.
+  requirementKeys String[] @default([])
+  /// Task keys that must be done first.
+  dependsOn       String[] @default([])
+  /// A second person confirms it after it is done.
+  needsCheck      Boolean  @default(false)
+  waivable        Boolean  @default(true)
+  /// OPENED | START. Null = the due date was set by hand.
+  dueAnchor       String?
+  dueOffsetDays   Int?
+
   template EmployeeLifecycleTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
 
   @@unique([templateId, code])
+  @@unique([templateId, taskKey])
   @@index([templateId, sortOrder])
   @@map("employee_lifecycle_template_tasks")
   @@schema("hr")
@@ -3183,6 +3228,10 @@ model EmployeeOnboardingCase {
   completedAt        DateTime?
   cancelledAt        DateTime?
   cancelledReason    String?
+  /// The template it was opened from. Its tasks were copied, so later edits
+  /// to the template never change this case.
+  templateId         String?
+  templateVersion    Int?
   notes              String?
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
@@ -3205,7 +3254,7 @@ model EmployeeOnboardingCase {
 model EmployeeOnboardingTask {
   id                String            @id @default(cuid())
   caseId            String
-  code              LifecycleTaskCode
+  code              LifecycleTaskCode?
   label             String
   status            LifecycleTaskStatus @default(PENDING)
   sortOrder         Int               @default(0)
@@ -3219,11 +3268,47 @@ model EmployeeOnboardingTask {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
+  /// Stable name inside the case, for dependencies. Null on tasks made before
+  /// this column; their `code` stands in.
+  taskKey           String?
+  instructions      String?
+  mandatory         Boolean   @default(true)
+  /// MILESTONE = before they start work (or are cleared), COMPLETION = before
+  /// the case closes. Null = decided by `code`, as before.
+  neededBy          String?
+  /// EMPLOYEE | DEPARTMENT | ROLE. Null = the person in assigneeUserId.
+  ownerKind         String?
+  /// Department or role id.
+  ownerId           String?
+  /// Lifecycle requirements (see src/core/lifecycle) that settle this task.
+  requirementKeys   String[]  @default([])
+  /// Task keys that must be done first.
+  dependsOn         String[]  @default([])
+  /// A second person confirms it after it is done.
+  needsCheck        Boolean   @default(false)
+  waivable          Boolean   @default(true)
+  /// OPENED | START. Null = the due date was set by hand.
+  dueAnchor         String?
+  dueOffsetDays     Int?
+  submittedAt       DateTime?
+  submittedByUserId String?
+  deferredUntil     DateTime? @db.Date
+  deferredReason    String?
+  deferredAt        DateTime?
+  deferredByUserId  String?
+  waivedAt          DateTime?
+  waivedByUserId    String?
+  waivedReason      String?
+  /// Completed because the owning module reported it, not by hand.
+  settledBySystem   Boolean   @default(false)
+
   case        EmployeeOnboardingCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
   assignee    User?                  @relation("OnboardingTaskAssignee", fields: [assigneeUserId], references: [id], onDelete: SetNull)
   completedBy User?                  @relation("OnboardingTaskCompleter", fields: [completedByUserId], references: [id], onDelete: SetNull)
 
   @@unique([caseId, code])
+  @@unique([caseId, taskKey])
+  @@index([ownerKind, ownerId])
   @@index([caseId, status])
   @@index([assigneeUserId])
   @@index([dueAt])
@@ -3249,6 +3334,10 @@ model EmployeeOffboardingCase {
   completedAt     DateTime?
   cancelledAt     DateTime?
   cancelledReason String?
+  /// The template it was opened from. Its tasks were copied, so later edits
+  /// to the template never change this case.
+  templateId      String?
+  templateVersion Int?
   notes           String?
   createdAt       DateTime               @default(now())
   updatedAt       DateTime               @updatedAt
@@ -3271,7 +3360,7 @@ model EmployeeOffboardingCase {
 model EmployeeOffboardingTask {
   id                String              @id @default(cuid())
   caseId            String
-  code              LifecycleTaskCode
+  code              LifecycleTaskCode?
   label             String
   status            LifecycleTaskStatus @default(PENDING)
   sortOrder         Int                 @default(0)
@@ -3285,11 +3374,47 @@ model EmployeeOffboardingTask {
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
 
+  /// Stable name inside the case, for dependencies. Null on tasks made before
+  /// this column; their `code` stands in.
+  taskKey           String?
+  instructions      String?
+  mandatory         Boolean   @default(true)
+  /// MILESTONE = before they start work (or are cleared), COMPLETION = before
+  /// the case closes. Null = decided by `code`, as before.
+  neededBy          String?
+  /// EMPLOYEE | DEPARTMENT | ROLE. Null = the person in assigneeUserId.
+  ownerKind         String?
+  /// Department or role id.
+  ownerId           String?
+  /// Lifecycle requirements (see src/core/lifecycle) that settle this task.
+  requirementKeys   String[]  @default([])
+  /// Task keys that must be done first.
+  dependsOn         String[]  @default([])
+  /// A second person confirms it after it is done.
+  needsCheck        Boolean   @default(false)
+  waivable          Boolean   @default(true)
+  /// OPENED | START. Null = the due date was set by hand.
+  dueAnchor         String?
+  dueOffsetDays     Int?
+  submittedAt       DateTime?
+  submittedByUserId String?
+  deferredUntil     DateTime? @db.Date
+  deferredReason    String?
+  deferredAt        DateTime?
+  deferredByUserId  String?
+  waivedAt          DateTime?
+  waivedByUserId    String?
+  waivedReason      String?
+  /// Completed because the owning module reported it, not by hand.
+  settledBySystem   Boolean   @default(false)
+
   case        EmployeeOffboardingCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
   assignee    User?                   @relation("OffboardingTaskAssignee", fields: [assigneeUserId], references: [id], onDelete: SetNull)
   completedBy User?                   @relation("OffboardingTaskCompleter", fields: [completedByUserId], references: [id], onDelete: SetNull)
 
   @@unique([caseId, code])
+  @@unique([caseId, taskKey])
+  @@index([ownerKind, ownerId])
   @@index([caseId, status])
   @@index([assigneeUserId])
   @@index([dueAt])

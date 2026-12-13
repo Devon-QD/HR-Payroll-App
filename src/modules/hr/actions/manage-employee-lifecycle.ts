@@ -28,6 +28,7 @@ import {
   openEmployeeOnboardingCase,
   setLifecycleTaskDueAt,
 } from "@/src/modules/hr/services/employee-lifecycle-cases";
+import { beforeManualCompletion, reconcileCase } from "@/src/modules/hr/services/lifecycle-tasks";
 import { isBoardMember } from "@/src/modules/hr/lib/staff-only";
 import { BOARD_NOT_HR_MANAGED_MESSAGE } from "@/src/modules/hr/lib/hr-managed-workforce";
 
@@ -42,6 +43,23 @@ const TASK_NOT_OPEN_MESSAGE =
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
+}
+
+const TEMPLATE_GONE: LifecycleActionState = {
+  status: "error",
+  message: "That template is no longer in use. Choose another.",
+};
+const templateGone = (error: unknown) =>
+  error instanceof Error && error.message === "LIFECYCLE_TEMPLATE_NOT_FOUND";
+
+/** Some of it may already be in place, for example an active contract. */
+async function settleWhatIsDone(kind: "onboarding" | "offboarding", caseId: string) {
+  try {
+    await reconcileCase(kind, caseId);
+  } catch (error) {
+    // The case is open; the scheduled pass tries again.
+    console.error("[lifecycle] new case not brought up to date yet:", error);
+  }
 }
 
 function revalidateEmployeeLifecycle(employeeId: string) {
@@ -88,7 +106,10 @@ export async function startEmployeeOnboarding(
   const proposedStartRaw = textValue(formData, "proposedStartDate");
   const caseTypeRaw = textValue(formData, "caseType");
   const contractStart = employee.contracts[0]?.startDate ?? null;
-  const opened = await openEmployeeOnboardingCase({
+  let opened: { id: string };
+  try {
+    opened = await openEmployeeOnboardingCase({
+    templateId: textValue(formData, "templateId") || null,
     organizationId: employee.organizationId,
     employeeId,
     openedByUserId: actor.actor.userId,
@@ -104,7 +125,11 @@ export async function startEmployeeOnboarding(
     proposedStartDate: proposedStartRaw
       ? new Date(`${proposedStartRaw}T00:00:00.000Z`)
       : (contractStart ?? employee.hireDate),
-  });
+    });
+  } catch (error) {
+    if (templateGone(error)) return TEMPLATE_GONE;
+    throw error;
+  }
 
   await prisma.auditEvent.create({
     data: {
@@ -120,6 +145,7 @@ export async function startEmployeeOnboarding(
     },
   });
 
+  await settleWhatIsDone("onboarding", opened.id);
   revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Onboarding case opened." };
 }
@@ -185,6 +211,7 @@ export async function startEmployeeOffboarding(
   let opened: { id: string };
   try {
     opened = await openEmployeeOffboardingCase({
+      templateId: textValue(formData, "templateId") || null,
       organizationId: employee.organizationId,
       employeeId,
       openedByUserId: actor.actor.userId,
@@ -200,6 +227,7 @@ export async function startEmployeeOffboarding(
         : null,
     });
   } catch (error) {
+    if (templateGone(error)) return TEMPLATE_GONE;
     if (
       error instanceof Error &&
       error.message === "OFFBOARDING_ASSETS_EXCEPTION_REQUIRED"
@@ -226,6 +254,7 @@ export async function startEmployeeOffboarding(
     },
   });
 
+  await settleWhatIsDone("offboarding", opened.id);
   revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Offboarding case opened." };
 }
@@ -260,6 +289,25 @@ export async function markOnboardingTaskComplete(
 
   if (!task || task.case.employeeId !== employeeId) {
     return { status: "error", message: "Onboarding task not found." };
+  }
+
+  const manual = await beforeManualCompletion(
+    "onboarding",
+    {
+      userId: actor.actor.userId,
+      employeeId: actor.actor.employeeId,
+      organizationId: await requireSessionOrganizationId(),
+      audit: await getAuditRequestMetadata(formData),
+    },
+    taskId,
+    textValue(formData, "notes") || null,
+  );
+  if (manual.next === "STOP") {
+    if (manual.result.ok) revalidateEmployeeLifecycle(employeeId);
+    return {
+      status: manual.result.ok ? "success" : "error",
+      message: manual.result.message,
+    };
   }
 
   if (task.code === "CREATE_DRAFT_CONTRACT") {
@@ -378,6 +426,25 @@ export async function markOffboardingTaskComplete(
 
   if (!task || task.case.employeeId !== employeeId) {
     return { status: "error", message: "Offboarding task not found." };
+  }
+
+  const manual = await beforeManualCompletion(
+    "offboarding",
+    {
+      userId: actor.actor.userId,
+      employeeId: actor.actor.employeeId,
+      organizationId: await requireSessionOrganizationId(),
+      audit: await getAuditRequestMetadata(formData),
+    },
+    taskId,
+    textValue(formData, "notes") || null,
+  );
+  if (manual.next === "STOP") {
+    if (manual.result.ok) revalidateEmployeeLifecycle(employeeId);
+    return {
+      status: manual.result.ok ? "success" : "error",
+      message: manual.result.message,
+    };
   }
 
   if (task.code === "CLOSE_CONTRACT") {

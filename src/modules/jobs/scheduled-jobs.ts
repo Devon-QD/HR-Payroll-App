@@ -11,6 +11,7 @@ import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire
 import { commenceScheduledEmploymentContracts } from "@/src/modules/hr/services/commence-scheduled-employment-contracts";
 import { notifyContractExpiryReminders } from "@/src/modules/hr/services/notify-contract-expiry";
 import { notifyCorrespondenceAcknowledgementReminders } from "@/src/modules/hr/services/notify-correspondence-acknowledgement";
+import { reconcileOpenCases } from "@/src/modules/hr/services/lifecycle-tasks";
 import { notifyLifecycleTaskReminders } from "@/src/modules/hr/services/notify-lifecycle-task-reminders";
 import { closeEndedProbationContracts } from "@/src/modules/hr/services/probation-decisions";
 import { notifyProbationEndingReminders } from "@/src/modules/hr/services/notify-probation-ending";
@@ -190,6 +191,13 @@ const jobs: ScheduledJob[] = [
     // Resolved help-desk requests close after the organisation's auto-close days.
     name: "helpdesk-auto-close",
     run: () => autoCloseResolvedTickets(),
+  },
+  {
+    // Settles tasks whose module now reports them done, and reopens exit
+    // tasks that are needed again. Before reminders, so nobody is chased for
+    // something already done.
+    name: "lifecycle-settle-tasks",
+    run: () => reconcileOpenCases(),
   },
   {
     name: "lifecycle-task-reminders",

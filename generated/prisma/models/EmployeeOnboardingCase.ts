@@ -20,8 +20,18 @@ export type EmployeeOnboardingCaseModel = runtime.Types.Result.DefaultSelection<
 
 export type AggregateEmployeeOnboardingCase = {
   _count: EmployeeOnboardingCaseCountAggregateOutputType | null
+  _avg: EmployeeOnboardingCaseAvgAggregateOutputType | null
+  _sum: EmployeeOnboardingCaseSumAggregateOutputType | null
   _min: EmployeeOnboardingCaseMinAggregateOutputType | null
   _max: EmployeeOnboardingCaseMaxAggregateOutputType | null
+}
+
+export type EmployeeOnboardingCaseAvgAggregateOutputType = {
+  templateVersion: number | null
+}
+
+export type EmployeeOnboardingCaseSumAggregateOutputType = {
+  templateVersion: number | null
 }
 
 export type EmployeeOnboardingCaseMinAggregateOutputType = {
@@ -40,6 +50,8 @@ export type EmployeeOnboardingCaseMinAggregateOutputType = {
   completedAt: Date | null
   cancelledAt: Date | null
   cancelledReason: string | null
+  templateId: string | null
+  templateVersion: number | null
   notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,6 +73,8 @@ export type EmployeeOnboardingCaseMaxAggregateOutputType = {
   completedAt: Date | null
   cancelledAt: Date | null
   cancelledReason: string | null
+  templateId: string | null
+  templateVersion: number | null
   notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -82,12 +96,22 @@ export type EmployeeOnboardingCaseCountAggregateOutputType = {
   completedAt: number
   cancelledAt: number
   cancelledReason: number
+  templateId: number
+  templateVersion: number
   notes: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type EmployeeOnboardingCaseAvgAggregateInputType = {
+  templateVersion?: true
+}
+
+export type EmployeeOnboardingCaseSumAggregateInputType = {
+  templateVersion?: true
+}
 
 export type EmployeeOnboardingCaseMinAggregateInputType = {
   id?: true
@@ -105,6 +129,8 @@ export type EmployeeOnboardingCaseMinAggregateInputType = {
   completedAt?: true
   cancelledAt?: true
   cancelledReason?: true
+  templateId?: true
+  templateVersion?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -126,6 +152,8 @@ export type EmployeeOnboardingCaseMaxAggregateInputType = {
   completedAt?: true
   cancelledAt?: true
   cancelledReason?: true
+  templateId?: true
+  templateVersion?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -147,6 +175,8 @@ export type EmployeeOnboardingCaseCountAggregateInputType = {
   completedAt?: true
   cancelledAt?: true
   cancelledReason?: true
+  templateId?: true
+  templateVersion?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -191,6 +221,18 @@ export type EmployeeOnboardingCaseAggregateArgs<ExtArgs extends runtime.Types.Ex
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: EmployeeOnboardingCaseAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: EmployeeOnboardingCaseSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: EmployeeOnboardingCaseMinAggregateInputType
@@ -221,6 +263,8 @@ export type EmployeeOnboardingCaseGroupByArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   _count?: EmployeeOnboardingCaseCountAggregateInputType | true
+  _avg?: EmployeeOnboardingCaseAvgAggregateInputType
+  _sum?: EmployeeOnboardingCaseSumAggregateInputType
   _min?: EmployeeOnboardingCaseMinAggregateInputType
   _max?: EmployeeOnboardingCaseMaxAggregateInputType
 }
@@ -241,10 +285,14 @@ export type EmployeeOnboardingCaseGroupByOutputType = {
   completedAt: Date | null
   cancelledAt: Date | null
   cancelledReason: string | null
+  templateId: string | null
+  templateVersion: number | null
   notes: string | null
   createdAt: Date
   updatedAt: Date
   _count: EmployeeOnboardingCaseCountAggregateOutputType | null
+  _avg: EmployeeOnboardingCaseAvgAggregateOutputType | null
+  _sum: EmployeeOnboardingCaseSumAggregateOutputType | null
   _min: EmployeeOnboardingCaseMinAggregateOutputType | null
   _max: EmployeeOnboardingCaseMaxAggregateOutputType | null
 }
@@ -283,6 +331,8 @@ export type EmployeeOnboardingCaseWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"EmployeeOnboardingCase"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"EmployeeOnboardingCase"> | Date | string | null
   cancelledReason?: Prisma.StringNullableFilter<"EmployeeOnboardingCase"> | string | null
+  templateId?: Prisma.StringNullableFilter<"EmployeeOnboardingCase"> | string | null
+  templateVersion?: Prisma.IntNullableFilter<"EmployeeOnboardingCase"> | number | null
   notes?: Prisma.StringNullableFilter<"EmployeeOnboardingCase"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeOnboardingCase"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeOnboardingCase"> | Date | string
@@ -309,6 +359,8 @@ export type EmployeeOnboardingCaseOrderByWithRelationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -339,6 +391,8 @@ export type EmployeeOnboardingCaseWhereUniqueInput = Prisma.AtLeast<{
   completedAt?: Prisma.DateTimeNullableFilter<"EmployeeOnboardingCase"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"EmployeeOnboardingCase"> | Date | string | null
   cancelledReason?: Prisma.StringNullableFilter<"EmployeeOnboardingCase"> | string | null
+  templateId?: Prisma.StringNullableFilter<"EmployeeOnboardingCase"> | string | null
+  templateVersion?: Prisma.IntNullableFilter<"EmployeeOnboardingCase"> | number | null
   notes?: Prisma.StringNullableFilter<"EmployeeOnboardingCase"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeOnboardingCase"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeOnboardingCase"> | Date | string
@@ -365,12 +419,16 @@ export type EmployeeOnboardingCaseOrderByWithAggregationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   cancelledReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EmployeeOnboardingCaseCountOrderByAggregateInput
+  _avg?: Prisma.EmployeeOnboardingCaseAvgOrderByAggregateInput
   _max?: Prisma.EmployeeOnboardingCaseMaxOrderByAggregateInput
   _min?: Prisma.EmployeeOnboardingCaseMinOrderByAggregateInput
+  _sum?: Prisma.EmployeeOnboardingCaseSumOrderByAggregateInput
 }
 
 export type EmployeeOnboardingCaseScalarWhereWithAggregatesInput = {
@@ -392,6 +450,8 @@ export type EmployeeOnboardingCaseScalarWhereWithAggregatesInput = {
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOnboardingCase"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeOnboardingCase"> | Date | string | null
   cancelledReason?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOnboardingCase"> | string | null
+  templateId?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOnboardingCase"> | string | null
+  templateVersion?: Prisma.IntNullableWithAggregatesFilter<"EmployeeOnboardingCase"> | number | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"EmployeeOnboardingCase"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeOnboardingCase"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeOnboardingCase"> | Date | string
@@ -409,6 +469,8 @@ export type EmployeeOnboardingCaseCreateInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -435,6 +497,8 @@ export type EmployeeOnboardingCaseUncheckedCreateInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -453,6 +517,8 @@ export type EmployeeOnboardingCaseUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -479,6 +545,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -501,6 +569,8 @@ export type EmployeeOnboardingCaseCreateManyInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -518,6 +588,8 @@ export type EmployeeOnboardingCaseUpdateManyMutationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -539,6 +611,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateManyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -575,9 +649,15 @@ export type EmployeeOnboardingCaseCountOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   cancelledReason?: Prisma.SortOrder
+  templateId?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EmployeeOnboardingCaseAvgOrderByAggregateInput = {
+  templateVersion?: Prisma.SortOrder
 }
 
 export type EmployeeOnboardingCaseMaxOrderByAggregateInput = {
@@ -596,6 +676,8 @@ export type EmployeeOnboardingCaseMaxOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   cancelledReason?: Prisma.SortOrder
+  templateId?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -617,9 +699,15 @@ export type EmployeeOnboardingCaseMinOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   cancelledAt?: Prisma.SortOrder
   cancelledReason?: Prisma.SortOrder
+  templateId?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EmployeeOnboardingCaseSumOrderByAggregateInput = {
+  templateVersion?: Prisma.SortOrder
 }
 
 export type EmployeeOnboardingCaseScalarRelationFilter = {
@@ -829,6 +917,8 @@ export type EmployeeOnboardingCaseCreateWithoutOrganizationInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -853,6 +943,8 @@ export type EmployeeOnboardingCaseUncheckedCreateWithoutOrganizationInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -904,6 +996,8 @@ export type EmployeeOnboardingCaseScalarWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"EmployeeOnboardingCase"> | Date | string | null
   cancelledAt?: Prisma.DateTimeNullableFilter<"EmployeeOnboardingCase"> | Date | string | null
   cancelledReason?: Prisma.StringNullableFilter<"EmployeeOnboardingCase"> | string | null
+  templateId?: Prisma.StringNullableFilter<"EmployeeOnboardingCase"> | string | null
+  templateVersion?: Prisma.IntNullableFilter<"EmployeeOnboardingCase"> | number | null
   notes?: Prisma.StringNullableFilter<"EmployeeOnboardingCase"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmployeeOnboardingCase"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeOnboardingCase"> | Date | string
@@ -921,6 +1015,8 @@ export type EmployeeOnboardingCaseCreateWithoutOpenedByInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -945,6 +1041,8 @@ export type EmployeeOnboardingCaseUncheckedCreateWithoutOpenedByInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -973,6 +1071,8 @@ export type EmployeeOnboardingCaseCreateWithoutOwnerInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -997,6 +1097,8 @@ export type EmployeeOnboardingCaseUncheckedCreateWithoutOwnerInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1057,6 +1159,8 @@ export type EmployeeOnboardingCaseCreateWithoutEmployeeInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1081,6 +1185,8 @@ export type EmployeeOnboardingCaseUncheckedCreateWithoutEmployeeInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1125,6 +1231,8 @@ export type EmployeeOnboardingCaseCreateWithoutTasksInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1150,6 +1258,8 @@ export type EmployeeOnboardingCaseUncheckedCreateWithoutTasksInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1183,6 +1293,8 @@ export type EmployeeOnboardingCaseUpdateWithoutTasksInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1208,6 +1320,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateWithoutTasksInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1228,6 +1342,8 @@ export type EmployeeOnboardingCaseCreateManyOrganizationInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1245,6 +1361,8 @@ export type EmployeeOnboardingCaseUpdateWithoutOrganizationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1269,6 +1387,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateWithoutOrganizationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1290,6 +1410,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateManyWithoutOrganizationInput = 
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1310,6 +1432,8 @@ export type EmployeeOnboardingCaseCreateManyOpenedByInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1330,6 +1454,8 @@ export type EmployeeOnboardingCaseCreateManyOwnerInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1347,6 +1473,8 @@ export type EmployeeOnboardingCaseUpdateWithoutOpenedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1371,6 +1499,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateWithoutOpenedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1392,6 +1522,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateManyWithoutOpenedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1409,6 +1541,8 @@ export type EmployeeOnboardingCaseUpdateWithoutOwnerInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1433,6 +1567,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateWithoutOwnerInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1454,6 +1590,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateManyWithoutOwnerInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1474,6 +1612,8 @@ export type EmployeeOnboardingCaseCreateManyEmployeeInput = {
   completedAt?: Date | string | null
   cancelledAt?: Date | string | null
   cancelledReason?: string | null
+  templateId?: string | null
+  templateVersion?: number | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1491,6 +1631,8 @@ export type EmployeeOnboardingCaseUpdateWithoutEmployeeInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1515,6 +1657,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateWithoutEmployeeInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1536,6 +1680,8 @@ export type EmployeeOnboardingCaseUncheckedUpdateManyWithoutEmployeeInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   cancelledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1588,6 +1734,8 @@ export type EmployeeOnboardingCaseSelect<ExtArgs extends runtime.Types.Extension
   completedAt?: boolean
   cancelledAt?: boolean
   cancelledReason?: boolean
+  templateId?: boolean
+  templateVersion?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1615,6 +1763,8 @@ export type EmployeeOnboardingCaseSelectCreateManyAndReturn<ExtArgs extends runt
   completedAt?: boolean
   cancelledAt?: boolean
   cancelledReason?: boolean
+  templateId?: boolean
+  templateVersion?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1640,6 +1790,8 @@ export type EmployeeOnboardingCaseSelectUpdateManyAndReturn<ExtArgs extends runt
   completedAt?: boolean
   cancelledAt?: boolean
   cancelledReason?: boolean
+  templateId?: boolean
+  templateVersion?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1665,12 +1817,14 @@ export type EmployeeOnboardingCaseSelectScalar = {
   completedAt?: boolean
   cancelledAt?: boolean
   cancelledReason?: boolean
+  templateId?: boolean
+  templateVersion?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeOnboardingCaseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "caseNumber" | "caseType" | "status" | "openedByUserId" | "ownerUserId" | "proposedStartDate" | "confirmedStartDate" | "openedAt" | "readyAt" | "completedAt" | "cancelledAt" | "cancelledReason" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeOnboardingCase"]>
+export type EmployeeOnboardingCaseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "caseNumber" | "caseType" | "status" | "openedByUserId" | "ownerUserId" | "proposedStartDate" | "confirmedStartDate" | "openedAt" | "readyAt" | "completedAt" | "cancelledAt" | "cancelledReason" | "templateId" | "templateVersion" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeOnboardingCase"]>
 export type EmployeeOnboardingCaseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -1717,6 +1871,12 @@ export type $EmployeeOnboardingCasePayload<ExtArgs extends runtime.Types.Extensi
     completedAt: Date | null
     cancelledAt: Date | null
     cancelledReason: string | null
+    /**
+     * The template it was opened from. Its tasks were copied, so later edits
+     * to the template never change this case.
+     */
+    templateId: string | null
+    templateVersion: number | null
     notes: string | null
     createdAt: Date
     updatedAt: Date
@@ -2163,6 +2323,8 @@ export interface EmployeeOnboardingCaseFieldRefs {
   readonly completedAt: Prisma.FieldRef<"EmployeeOnboardingCase", 'DateTime'>
   readonly cancelledAt: Prisma.FieldRef<"EmployeeOnboardingCase", 'DateTime'>
   readonly cancelledReason: Prisma.FieldRef<"EmployeeOnboardingCase", 'String'>
+  readonly templateId: Prisma.FieldRef<"EmployeeOnboardingCase", 'String'>
+  readonly templateVersion: Prisma.FieldRef<"EmployeeOnboardingCase", 'Int'>
   readonly notes: Prisma.FieldRef<"EmployeeOnboardingCase", 'String'>
   readonly createdAt: Prisma.FieldRef<"EmployeeOnboardingCase", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeOnboardingCase", 'DateTime'>

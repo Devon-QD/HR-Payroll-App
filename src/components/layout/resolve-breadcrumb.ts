@@ -103,6 +103,7 @@ const ENTITY_LABEL_BY_PARENT: Record<string, string> = {
   r: "Request",
   roles: "Role",
   runs: "Pay run",
+  templates: "Template",
   training: "Training record",
   types: "Leave type",
   users: "User",
@@ -127,6 +128,7 @@ const NEW_LABEL_BY_PARENT: Record<string, string> = {
   r: "Request help",
   roles: "New role",
   runs: "New period",
+  templates: "New template",
   training: "New training record",
 };
 
@@ -150,6 +152,8 @@ const PATH_LABELS: Record<string, string> = {
   "/governance/people": "People and access",
   "/governance/settings": "Approval policy",
   "/people/leave/types": "Leave types",
+  "/people/lifecycle": "Hire / exit queue",
+  "/people/lifecycle/templates": "Templates",
   "/people/leave/holidays": "Public holidays",
   "/people/leave/year": "Leave year",
   "/people/leave/visibility": "Who sees whose leave",

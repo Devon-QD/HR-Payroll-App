@@ -117,6 +117,7 @@ export const ModelName = {
   EmployeeFilePack: 'EmployeeFilePack',
   EmployeeFilePackItem: 'EmployeeFilePackItem',
   EmployeeLifecycleTemplate: 'EmployeeLifecycleTemplate',
+  EmployeeLifecycleTemplateVersion: 'EmployeeLifecycleTemplateVersion',
   EmployeeLifecycleTemplateTask: 'EmployeeLifecycleTemplateTask',
   EmployeeOnboardingCase: 'EmployeeOnboardingCase',
   EmployeeOnboardingTask: 'EmployeeOnboardingTask',
@@ -1659,11 +1660,25 @@ export const EmployeeLifecycleTemplateScalarFieldEnum = {
   isActive: 'isActive',
   matchCaseType: 'matchCaseType',
   matchReasonCode: 'matchReasonCode',
+  version: 'version',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type EmployeeLifecycleTemplateScalarFieldEnum = (typeof EmployeeLifecycleTemplateScalarFieldEnum)[keyof typeof EmployeeLifecycleTemplateScalarFieldEnum]
+
+
+export const EmployeeLifecycleTemplateVersionScalarFieldEnum = {
+  id: 'id',
+  templateId: 'templateId',
+  version: 'version',
+  name: 'name',
+  tasks: 'tasks',
+  publishedAt: 'publishedAt',
+  publishedByUserId: 'publishedByUserId'
+} as const
+
+export type EmployeeLifecycleTemplateVersionScalarFieldEnum = (typeof EmployeeLifecycleTemplateVersionScalarFieldEnum)[keyof typeof EmployeeLifecycleTemplateVersionScalarFieldEnum]
 
 
 export const EmployeeLifecycleTemplateTaskScalarFieldEnum = {
@@ -1674,7 +1689,18 @@ export const EmployeeLifecycleTemplateTaskScalarFieldEnum = {
   sortOrder: 'sortOrder',
   mandatory: 'mandatory',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  taskKey: 'taskKey',
+  instructions: 'instructions',
+  neededBy: 'neededBy',
+  ownerKind: 'ownerKind',
+  ownerId: 'ownerId',
+  requirementKeys: 'requirementKeys',
+  dependsOn: 'dependsOn',
+  needsCheck: 'needsCheck',
+  waivable: 'waivable',
+  dueAnchor: 'dueAnchor',
+  dueOffsetDays: 'dueOffsetDays'
 } as const
 
 export type EmployeeLifecycleTemplateTaskScalarFieldEnum = (typeof EmployeeLifecycleTemplateTaskScalarFieldEnum)[keyof typeof EmployeeLifecycleTemplateTaskScalarFieldEnum]
@@ -1696,6 +1722,8 @@ export const EmployeeOnboardingCaseScalarFieldEnum = {
   completedAt: 'completedAt',
   cancelledAt: 'cancelledAt',
   cancelledReason: 'cancelledReason',
+  templateId: 'templateId',
+  templateVersion: 'templateVersion',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1719,7 +1747,29 @@ export const EmployeeOnboardingTaskScalarFieldEnum = {
   relatedEntityId: 'relatedEntityId',
   notes: 'notes',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  taskKey: 'taskKey',
+  instructions: 'instructions',
+  mandatory: 'mandatory',
+  neededBy: 'neededBy',
+  ownerKind: 'ownerKind',
+  ownerId: 'ownerId',
+  requirementKeys: 'requirementKeys',
+  dependsOn: 'dependsOn',
+  needsCheck: 'needsCheck',
+  waivable: 'waivable',
+  dueAnchor: 'dueAnchor',
+  dueOffsetDays: 'dueOffsetDays',
+  submittedAt: 'submittedAt',
+  submittedByUserId: 'submittedByUserId',
+  deferredUntil: 'deferredUntil',
+  deferredReason: 'deferredReason',
+  deferredAt: 'deferredAt',
+  deferredByUserId: 'deferredByUserId',
+  waivedAt: 'waivedAt',
+  waivedByUserId: 'waivedByUserId',
+  waivedReason: 'waivedReason',
+  settledBySystem: 'settledBySystem'
 } as const
 
 export type EmployeeOnboardingTaskScalarFieldEnum = (typeof EmployeeOnboardingTaskScalarFieldEnum)[keyof typeof EmployeeOnboardingTaskScalarFieldEnum]
@@ -1742,6 +1792,8 @@ export const EmployeeOffboardingCaseScalarFieldEnum = {
   completedAt: 'completedAt',
   cancelledAt: 'cancelledAt',
   cancelledReason: 'cancelledReason',
+  templateId: 'templateId',
+  templateVersion: 'templateVersion',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1765,7 +1817,29 @@ export const EmployeeOffboardingTaskScalarFieldEnum = {
   relatedEntityId: 'relatedEntityId',
   notes: 'notes',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  taskKey: 'taskKey',
+  instructions: 'instructions',
+  mandatory: 'mandatory',
+  neededBy: 'neededBy',
+  ownerKind: 'ownerKind',
+  ownerId: 'ownerId',
+  requirementKeys: 'requirementKeys',
+  dependsOn: 'dependsOn',
+  needsCheck: 'needsCheck',
+  waivable: 'waivable',
+  dueAnchor: 'dueAnchor',
+  dueOffsetDays: 'dueOffsetDays',
+  submittedAt: 'submittedAt',
+  submittedByUserId: 'submittedByUserId',
+  deferredUntil: 'deferredUntil',
+  deferredReason: 'deferredReason',
+  deferredAt: 'deferredAt',
+  deferredByUserId: 'deferredByUserId',
+  waivedAt: 'waivedAt',
+  waivedByUserId: 'waivedByUserId',
+  waivedReason: 'waivedReason',
+  settledBySystem: 'settledBySystem'
 } as const
 
 export type EmployeeOffboardingTaskScalarFieldEnum = (typeof EmployeeOffboardingTaskScalarFieldEnum)[keyof typeof EmployeeOffboardingTaskScalarFieldEnum]

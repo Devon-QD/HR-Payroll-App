@@ -20,8 +20,18 @@ export type EmployeeLifecycleTemplateModel = runtime.Types.Result.DefaultSelecti
 
 export type AggregateEmployeeLifecycleTemplate = {
   _count: EmployeeLifecycleTemplateCountAggregateOutputType | null
+  _avg: EmployeeLifecycleTemplateAvgAggregateOutputType | null
+  _sum: EmployeeLifecycleTemplateSumAggregateOutputType | null
   _min: EmployeeLifecycleTemplateMinAggregateOutputType | null
   _max: EmployeeLifecycleTemplateMaxAggregateOutputType | null
+}
+
+export type EmployeeLifecycleTemplateAvgAggregateOutputType = {
+  version: number | null
+}
+
+export type EmployeeLifecycleTemplateSumAggregateOutputType = {
+  version: number | null
 }
 
 export type EmployeeLifecycleTemplateMinAggregateOutputType = {
@@ -34,6 +44,7 @@ export type EmployeeLifecycleTemplateMinAggregateOutputType = {
   isActive: boolean | null
   matchCaseType: $Enums.OnboardingCaseType | null
   matchReasonCode: $Enums.OffboardingCaseReason | null
+  version: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +59,7 @@ export type EmployeeLifecycleTemplateMaxAggregateOutputType = {
   isActive: boolean | null
   matchCaseType: $Enums.OnboardingCaseType | null
   matchReasonCode: $Enums.OffboardingCaseReason | null
+  version: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,11 +74,20 @@ export type EmployeeLifecycleTemplateCountAggregateOutputType = {
   isActive: number
   matchCaseType: number
   matchReasonCode: number
+  version: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type EmployeeLifecycleTemplateAvgAggregateInputType = {
+  version?: true
+}
+
+export type EmployeeLifecycleTemplateSumAggregateInputType = {
+  version?: true
+}
 
 export type EmployeeLifecycleTemplateMinAggregateInputType = {
   id?: true
@@ -78,6 +99,7 @@ export type EmployeeLifecycleTemplateMinAggregateInputType = {
   isActive?: true
   matchCaseType?: true
   matchReasonCode?: true
+  version?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -92,6 +114,7 @@ export type EmployeeLifecycleTemplateMaxAggregateInputType = {
   isActive?: true
   matchCaseType?: true
   matchReasonCode?: true
+  version?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +129,7 @@ export type EmployeeLifecycleTemplateCountAggregateInputType = {
   isActive?: true
   matchCaseType?: true
   matchReasonCode?: true
+  version?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -149,6 +173,18 @@ export type EmployeeLifecycleTemplateAggregateArgs<ExtArgs extends runtime.Types
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: EmployeeLifecycleTemplateAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: EmployeeLifecycleTemplateSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: EmployeeLifecycleTemplateMinAggregateInputType
@@ -179,6 +215,8 @@ export type EmployeeLifecycleTemplateGroupByArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   _count?: EmployeeLifecycleTemplateCountAggregateInputType | true
+  _avg?: EmployeeLifecycleTemplateAvgAggregateInputType
+  _sum?: EmployeeLifecycleTemplateSumAggregateInputType
   _min?: EmployeeLifecycleTemplateMinAggregateInputType
   _max?: EmployeeLifecycleTemplateMaxAggregateInputType
 }
@@ -193,9 +231,12 @@ export type EmployeeLifecycleTemplateGroupByOutputType = {
   isActive: boolean
   matchCaseType: $Enums.OnboardingCaseType | null
   matchReasonCode: $Enums.OffboardingCaseReason | null
+  version: number
   createdAt: Date
   updatedAt: Date
   _count: EmployeeLifecycleTemplateCountAggregateOutputType | null
+  _avg: EmployeeLifecycleTemplateAvgAggregateOutputType | null
+  _sum: EmployeeLifecycleTemplateSumAggregateOutputType | null
   _min: EmployeeLifecycleTemplateMinAggregateOutputType | null
   _max: EmployeeLifecycleTemplateMaxAggregateOutputType | null
 }
@@ -228,10 +269,12 @@ export type EmployeeLifecycleTemplateWhereInput = {
   isActive?: Prisma.BoolFilter<"EmployeeLifecycleTemplate"> | boolean
   matchCaseType?: Prisma.EnumOnboardingCaseTypeNullableFilter<"EmployeeLifecycleTemplate"> | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.EnumOffboardingCaseReasonNullableFilter<"EmployeeLifecycleTemplate"> | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFilter<"EmployeeLifecycleTemplate"> | number
   createdAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplate"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   tasks?: Prisma.EmployeeLifecycleTemplateTaskListRelationFilter
+  versions?: Prisma.EmployeeLifecycleTemplateVersionListRelationFilter
 }
 
 export type EmployeeLifecycleTemplateOrderByWithRelationInput = {
@@ -244,10 +287,12 @@ export type EmployeeLifecycleTemplateOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   matchCaseType?: Prisma.SortOrderInput | Prisma.SortOrder
   matchReasonCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   tasks?: Prisma.EmployeeLifecycleTemplateTaskOrderByRelationAggregateInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionOrderByRelationAggregateInput
 }
 
 export type EmployeeLifecycleTemplateWhereUniqueInput = Prisma.AtLeast<{
@@ -264,10 +309,12 @@ export type EmployeeLifecycleTemplateWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"EmployeeLifecycleTemplate"> | boolean
   matchCaseType?: Prisma.EnumOnboardingCaseTypeNullableFilter<"EmployeeLifecycleTemplate"> | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.EnumOffboardingCaseReasonNullableFilter<"EmployeeLifecycleTemplate"> | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFilter<"EmployeeLifecycleTemplate"> | number
   createdAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplate"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   tasks?: Prisma.EmployeeLifecycleTemplateTaskListRelationFilter
+  versions?: Prisma.EmployeeLifecycleTemplateVersionListRelationFilter
 }, "id" | "organizationId_code">
 
 export type EmployeeLifecycleTemplateOrderByWithAggregationInput = {
@@ -280,11 +327,14 @@ export type EmployeeLifecycleTemplateOrderByWithAggregationInput = {
   isActive?: Prisma.SortOrder
   matchCaseType?: Prisma.SortOrderInput | Prisma.SortOrder
   matchReasonCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EmployeeLifecycleTemplateCountOrderByAggregateInput
+  _avg?: Prisma.EmployeeLifecycleTemplateAvgOrderByAggregateInput
   _max?: Prisma.EmployeeLifecycleTemplateMaxOrderByAggregateInput
   _min?: Prisma.EmployeeLifecycleTemplateMinOrderByAggregateInput
+  _sum?: Prisma.EmployeeLifecycleTemplateSumOrderByAggregateInput
 }
 
 export type EmployeeLifecycleTemplateScalarWhereWithAggregatesInput = {
@@ -300,6 +350,7 @@ export type EmployeeLifecycleTemplateScalarWhereWithAggregatesInput = {
   isActive?: Prisma.BoolWithAggregatesFilter<"EmployeeLifecycleTemplate"> | boolean
   matchCaseType?: Prisma.EnumOnboardingCaseTypeNullableWithAggregatesFilter<"EmployeeLifecycleTemplate"> | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.EnumOffboardingCaseReasonNullableWithAggregatesFilter<"EmployeeLifecycleTemplate"> | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntWithAggregatesFilter<"EmployeeLifecycleTemplate"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeLifecycleTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmployeeLifecycleTemplate"> | Date | string
 }
@@ -313,10 +364,12 @@ export type EmployeeLifecycleTemplateCreateInput = {
   isActive?: boolean
   matchCaseType?: $Enums.OnboardingCaseType | null
   matchReasonCode?: $Enums.OffboardingCaseReason | null
+  version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeLifecycleTemplatesInput
   tasks?: Prisma.EmployeeLifecycleTemplateTaskCreateNestedManyWithoutTemplateInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionCreateNestedManyWithoutTemplateInput
 }
 
 export type EmployeeLifecycleTemplateUncheckedCreateInput = {
@@ -329,9 +382,11 @@ export type EmployeeLifecycleTemplateUncheckedCreateInput = {
   isActive?: boolean
   matchCaseType?: $Enums.OnboardingCaseType | null
   matchReasonCode?: $Enums.OffboardingCaseReason | null
+  version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.EmployeeLifecycleTemplateTaskUncheckedCreateNestedManyWithoutTemplateInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type EmployeeLifecycleTemplateUpdateInput = {
@@ -343,10 +398,12 @@ export type EmployeeLifecycleTemplateUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeLifecycleTemplatesNestedInput
   tasks?: Prisma.EmployeeLifecycleTemplateTaskUpdateManyWithoutTemplateNestedInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionUpdateManyWithoutTemplateNestedInput
 }
 
 export type EmployeeLifecycleTemplateUncheckedUpdateInput = {
@@ -359,9 +416,11 @@ export type EmployeeLifecycleTemplateUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.EmployeeLifecycleTemplateTaskUncheckedUpdateManyWithoutTemplateNestedInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type EmployeeLifecycleTemplateCreateManyInput = {
@@ -374,6 +433,7 @@ export type EmployeeLifecycleTemplateCreateManyInput = {
   isActive?: boolean
   matchCaseType?: $Enums.OnboardingCaseType | null
   matchReasonCode?: $Enums.OffboardingCaseReason | null
+  version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -387,6 +447,7 @@ export type EmployeeLifecycleTemplateUpdateManyMutationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -401,6 +462,7 @@ export type EmployeeLifecycleTemplateUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -430,8 +492,13 @@ export type EmployeeLifecycleTemplateCountOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   matchCaseType?: Prisma.SortOrder
   matchReasonCode?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EmployeeLifecycleTemplateAvgOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type EmployeeLifecycleTemplateMaxOrderByAggregateInput = {
@@ -444,6 +511,7 @@ export type EmployeeLifecycleTemplateMaxOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   matchCaseType?: Prisma.SortOrder
   matchReasonCode?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -458,8 +526,13 @@ export type EmployeeLifecycleTemplateMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   matchCaseType?: Prisma.SortOrder
   matchReasonCode?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type EmployeeLifecycleTemplateSumOrderByAggregateInput = {
+  version?: Prisma.SortOrder
 }
 
 export type EmployeeLifecycleTemplateScalarRelationFilter = {
@@ -521,6 +594,20 @@ export type NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput = {
   set?: $Enums.OffboardingCaseReason | null
 }
 
+export type EmployeeLifecycleTemplateCreateNestedOneWithoutVersionsInput = {
+  create?: Prisma.XOR<Prisma.EmployeeLifecycleTemplateCreateWithoutVersionsInput, Prisma.EmployeeLifecycleTemplateUncheckedCreateWithoutVersionsInput>
+  connectOrCreate?: Prisma.EmployeeLifecycleTemplateCreateOrConnectWithoutVersionsInput
+  connect?: Prisma.EmployeeLifecycleTemplateWhereUniqueInput
+}
+
+export type EmployeeLifecycleTemplateUpdateOneRequiredWithoutVersionsNestedInput = {
+  create?: Prisma.XOR<Prisma.EmployeeLifecycleTemplateCreateWithoutVersionsInput, Prisma.EmployeeLifecycleTemplateUncheckedCreateWithoutVersionsInput>
+  connectOrCreate?: Prisma.EmployeeLifecycleTemplateCreateOrConnectWithoutVersionsInput
+  upsert?: Prisma.EmployeeLifecycleTemplateUpsertWithoutVersionsInput
+  connect?: Prisma.EmployeeLifecycleTemplateWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmployeeLifecycleTemplateUpdateToOneWithWhereWithoutVersionsInput, Prisma.EmployeeLifecycleTemplateUpdateWithoutVersionsInput>, Prisma.EmployeeLifecycleTemplateUncheckedUpdateWithoutVersionsInput>
+}
+
 export type EmployeeLifecycleTemplateCreateNestedOneWithoutTasksInput = {
   create?: Prisma.XOR<Prisma.EmployeeLifecycleTemplateCreateWithoutTasksInput, Prisma.EmployeeLifecycleTemplateUncheckedCreateWithoutTasksInput>
   connectOrCreate?: Prisma.EmployeeLifecycleTemplateCreateOrConnectWithoutTasksInput
@@ -544,9 +631,11 @@ export type EmployeeLifecycleTemplateCreateWithoutOrganizationInput = {
   isActive?: boolean
   matchCaseType?: $Enums.OnboardingCaseType | null
   matchReasonCode?: $Enums.OffboardingCaseReason | null
+  version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.EmployeeLifecycleTemplateTaskCreateNestedManyWithoutTemplateInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionCreateNestedManyWithoutTemplateInput
 }
 
 export type EmployeeLifecycleTemplateUncheckedCreateWithoutOrganizationInput = {
@@ -558,9 +647,11 @@ export type EmployeeLifecycleTemplateUncheckedCreateWithoutOrganizationInput = {
   isActive?: boolean
   matchCaseType?: $Enums.OnboardingCaseType | null
   matchReasonCode?: $Enums.OffboardingCaseReason | null
+  version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.EmployeeLifecycleTemplateTaskUncheckedCreateNestedManyWithoutTemplateInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type EmployeeLifecycleTemplateCreateOrConnectWithoutOrganizationInput = {
@@ -602,8 +693,89 @@ export type EmployeeLifecycleTemplateScalarWhereInput = {
   isActive?: Prisma.BoolFilter<"EmployeeLifecycleTemplate"> | boolean
   matchCaseType?: Prisma.EnumOnboardingCaseTypeNullableFilter<"EmployeeLifecycleTemplate"> | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.EnumOffboardingCaseReasonNullableFilter<"EmployeeLifecycleTemplate"> | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFilter<"EmployeeLifecycleTemplate"> | number
   createdAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmployeeLifecycleTemplate"> | Date | string
+}
+
+export type EmployeeLifecycleTemplateCreateWithoutVersionsInput = {
+  id?: string
+  kind: $Enums.LifecycleTemplateKind
+  code: string
+  name: string
+  isDefault?: boolean
+  isActive?: boolean
+  matchCaseType?: $Enums.OnboardingCaseType | null
+  matchReasonCode?: $Enums.OffboardingCaseReason | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeLifecycleTemplatesInput
+  tasks?: Prisma.EmployeeLifecycleTemplateTaskCreateNestedManyWithoutTemplateInput
+}
+
+export type EmployeeLifecycleTemplateUncheckedCreateWithoutVersionsInput = {
+  id?: string
+  organizationId: string
+  kind: $Enums.LifecycleTemplateKind
+  code: string
+  name: string
+  isDefault?: boolean
+  isActive?: boolean
+  matchCaseType?: $Enums.OnboardingCaseType | null
+  matchReasonCode?: $Enums.OffboardingCaseReason | null
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.EmployeeLifecycleTemplateTaskUncheckedCreateNestedManyWithoutTemplateInput
+}
+
+export type EmployeeLifecycleTemplateCreateOrConnectWithoutVersionsInput = {
+  where: Prisma.EmployeeLifecycleTemplateWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmployeeLifecycleTemplateCreateWithoutVersionsInput, Prisma.EmployeeLifecycleTemplateUncheckedCreateWithoutVersionsInput>
+}
+
+export type EmployeeLifecycleTemplateUpsertWithoutVersionsInput = {
+  update: Prisma.XOR<Prisma.EmployeeLifecycleTemplateUpdateWithoutVersionsInput, Prisma.EmployeeLifecycleTemplateUncheckedUpdateWithoutVersionsInput>
+  create: Prisma.XOR<Prisma.EmployeeLifecycleTemplateCreateWithoutVersionsInput, Prisma.EmployeeLifecycleTemplateUncheckedCreateWithoutVersionsInput>
+  where?: Prisma.EmployeeLifecycleTemplateWhereInput
+}
+
+export type EmployeeLifecycleTemplateUpdateToOneWithWhereWithoutVersionsInput = {
+  where?: Prisma.EmployeeLifecycleTemplateWhereInput
+  data: Prisma.XOR<Prisma.EmployeeLifecycleTemplateUpdateWithoutVersionsInput, Prisma.EmployeeLifecycleTemplateUncheckedUpdateWithoutVersionsInput>
+}
+
+export type EmployeeLifecycleTemplateUpdateWithoutVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumLifecycleTemplateKindFieldUpdateOperationsInput | $Enums.LifecycleTemplateKind
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
+  matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeLifecycleTemplatesNestedInput
+  tasks?: Prisma.EmployeeLifecycleTemplateTaskUpdateManyWithoutTemplateNestedInput
+}
+
+export type EmployeeLifecycleTemplateUncheckedUpdateWithoutVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumLifecycleTemplateKindFieldUpdateOperationsInput | $Enums.LifecycleTemplateKind
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
+  matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.EmployeeLifecycleTemplateTaskUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type EmployeeLifecycleTemplateCreateWithoutTasksInput = {
@@ -615,9 +787,11 @@ export type EmployeeLifecycleTemplateCreateWithoutTasksInput = {
   isActive?: boolean
   matchCaseType?: $Enums.OnboardingCaseType | null
   matchReasonCode?: $Enums.OffboardingCaseReason | null
+  version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEmployeeLifecycleTemplatesInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionCreateNestedManyWithoutTemplateInput
 }
 
 export type EmployeeLifecycleTemplateUncheckedCreateWithoutTasksInput = {
@@ -630,8 +804,10 @@ export type EmployeeLifecycleTemplateUncheckedCreateWithoutTasksInput = {
   isActive?: boolean
   matchCaseType?: $Enums.OnboardingCaseType | null
   matchReasonCode?: $Enums.OffboardingCaseReason | null
+  version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  versions?: Prisma.EmployeeLifecycleTemplateVersionUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type EmployeeLifecycleTemplateCreateOrConnectWithoutTasksInput = {
@@ -659,9 +835,11 @@ export type EmployeeLifecycleTemplateUpdateWithoutTasksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEmployeeLifecycleTemplatesNestedInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionUpdateManyWithoutTemplateNestedInput
 }
 
 export type EmployeeLifecycleTemplateUncheckedUpdateWithoutTasksInput = {
@@ -674,8 +852,10 @@ export type EmployeeLifecycleTemplateUncheckedUpdateWithoutTasksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  versions?: Prisma.EmployeeLifecycleTemplateVersionUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type EmployeeLifecycleTemplateCreateManyOrganizationInput = {
@@ -687,6 +867,7 @@ export type EmployeeLifecycleTemplateCreateManyOrganizationInput = {
   isActive?: boolean
   matchCaseType?: $Enums.OnboardingCaseType | null
   matchReasonCode?: $Enums.OffboardingCaseReason | null
+  version?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -700,9 +881,11 @@ export type EmployeeLifecycleTemplateUpdateWithoutOrganizationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.EmployeeLifecycleTemplateTaskUpdateManyWithoutTemplateNestedInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionUpdateManyWithoutTemplateNestedInput
 }
 
 export type EmployeeLifecycleTemplateUncheckedUpdateWithoutOrganizationInput = {
@@ -714,9 +897,11 @@ export type EmployeeLifecycleTemplateUncheckedUpdateWithoutOrganizationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.EmployeeLifecycleTemplateTaskUncheckedUpdateManyWithoutTemplateNestedInput
+  versions?: Prisma.EmployeeLifecycleTemplateVersionUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type EmployeeLifecycleTemplateUncheckedUpdateManyWithoutOrganizationInput = {
@@ -728,6 +913,7 @@ export type EmployeeLifecycleTemplateUncheckedUpdateManyWithoutOrganizationInput
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   matchCaseType?: Prisma.NullableEnumOnboardingCaseTypeFieldUpdateOperationsInput | $Enums.OnboardingCaseType | null
   matchReasonCode?: Prisma.NullableEnumOffboardingCaseReasonFieldUpdateOperationsInput | $Enums.OffboardingCaseReason | null
+  version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -739,10 +925,12 @@ export type EmployeeLifecycleTemplateUncheckedUpdateManyWithoutOrganizationInput
 
 export type EmployeeLifecycleTemplateCountOutputType = {
   tasks: number
+  versions: number
 }
 
 export type EmployeeLifecycleTemplateCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tasks?: boolean | EmployeeLifecycleTemplateCountOutputTypeCountTasksArgs
+  versions?: boolean | EmployeeLifecycleTemplateCountOutputTypeCountVersionsArgs
 }
 
 /**
@@ -762,6 +950,13 @@ export type EmployeeLifecycleTemplateCountOutputTypeCountTasksArgs<ExtArgs exten
   where?: Prisma.EmployeeLifecycleTemplateTaskWhereInput
 }
 
+/**
+ * EmployeeLifecycleTemplateCountOutputType without action
+ */
+export type EmployeeLifecycleTemplateCountOutputTypeCountVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmployeeLifecycleTemplateVersionWhereInput
+}
+
 
 export type EmployeeLifecycleTemplateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -773,10 +968,12 @@ export type EmployeeLifecycleTemplateSelect<ExtArgs extends runtime.Types.Extens
   isActive?: boolean
   matchCaseType?: boolean
   matchReasonCode?: boolean
+  version?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   tasks?: boolean | Prisma.EmployeeLifecycleTemplate$tasksArgs<ExtArgs>
+  versions?: boolean | Prisma.EmployeeLifecycleTemplate$versionsArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeLifecycleTemplateCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["employeeLifecycleTemplate"]>
 
@@ -790,6 +987,7 @@ export type EmployeeLifecycleTemplateSelectCreateManyAndReturn<ExtArgs extends r
   isActive?: boolean
   matchCaseType?: boolean
   matchReasonCode?: boolean
+  version?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -805,6 +1003,7 @@ export type EmployeeLifecycleTemplateSelectUpdateManyAndReturn<ExtArgs extends r
   isActive?: boolean
   matchCaseType?: boolean
   matchReasonCode?: boolean
+  version?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -820,14 +1019,16 @@ export type EmployeeLifecycleTemplateSelectScalar = {
   isActive?: boolean
   matchCaseType?: boolean
   matchReasonCode?: boolean
+  version?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmployeeLifecycleTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "code" | "name" | "isDefault" | "isActive" | "matchCaseType" | "matchReasonCode" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeLifecycleTemplate"]>
+export type EmployeeLifecycleTemplateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "code" | "name" | "isDefault" | "isActive" | "matchCaseType" | "matchReasonCode" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeLifecycleTemplate"]>
 export type EmployeeLifecycleTemplateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   tasks?: boolean | Prisma.EmployeeLifecycleTemplate$tasksArgs<ExtArgs>
+  versions?: boolean | Prisma.EmployeeLifecycleTemplate$versionsArgs<ExtArgs>
   _count?: boolean | Prisma.EmployeeLifecycleTemplateCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EmployeeLifecycleTemplateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -842,6 +1043,7 @@ export type $EmployeeLifecycleTemplatePayload<ExtArgs extends runtime.Types.Exte
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     tasks: Prisma.$EmployeeLifecycleTemplateTaskPayload<ExtArgs>[]
+    versions: Prisma.$EmployeeLifecycleTemplateVersionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -853,6 +1055,10 @@ export type $EmployeeLifecycleTemplatePayload<ExtArgs extends runtime.Types.Exte
     isActive: boolean
     matchCaseType: $Enums.OnboardingCaseType | null
     matchReasonCode: $Enums.OffboardingCaseReason | null
+    /**
+     * Goes up each time it is published.
+     */
+    version: number
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["employeeLifecycleTemplate"]>
@@ -1251,6 +1457,7 @@ export interface Prisma__EmployeeLifecycleTemplateClient<T, Null = never, ExtArg
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   tasks<T extends Prisma.EmployeeLifecycleTemplate$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeLifecycleTemplate$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeLifecycleTemplateTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  versions<T extends Prisma.EmployeeLifecycleTemplate$versionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmployeeLifecycleTemplate$versionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmployeeLifecycleTemplateVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1289,6 +1496,7 @@ export interface EmployeeLifecycleTemplateFieldRefs {
   readonly isActive: Prisma.FieldRef<"EmployeeLifecycleTemplate", 'Boolean'>
   readonly matchCaseType: Prisma.FieldRef<"EmployeeLifecycleTemplate", 'OnboardingCaseType'>
   readonly matchReasonCode: Prisma.FieldRef<"EmployeeLifecycleTemplate", 'OffboardingCaseReason'>
+  readonly version: Prisma.FieldRef<"EmployeeLifecycleTemplate", 'Int'>
   readonly createdAt: Prisma.FieldRef<"EmployeeLifecycleTemplate", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmployeeLifecycleTemplate", 'DateTime'>
 }
@@ -1713,6 +1921,30 @@ export type EmployeeLifecycleTemplate$tasksArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.EmployeeLifecycleTemplateTaskScalarFieldEnum | Prisma.EmployeeLifecycleTemplateTaskScalarFieldEnum[]
+}
+
+/**
+ * EmployeeLifecycleTemplate.versions
+ */
+export type EmployeeLifecycleTemplate$versionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmployeeLifecycleTemplateVersion
+   */
+  select?: Prisma.EmployeeLifecycleTemplateVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmployeeLifecycleTemplateVersion
+   */
+  omit?: Prisma.EmployeeLifecycleTemplateVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmployeeLifecycleTemplateVersionInclude<ExtArgs> | null
+  where?: Prisma.EmployeeLifecycleTemplateVersionWhereInput
+  orderBy?: Prisma.EmployeeLifecycleTemplateVersionOrderByWithRelationInput | Prisma.EmployeeLifecycleTemplateVersionOrderByWithRelationInput[]
+  cursor?: Prisma.EmployeeLifecycleTemplateVersionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmployeeLifecycleTemplateVersionScalarFieldEnum | Prisma.EmployeeLifecycleTemplateVersionScalarFieldEnum[]
 }
 
 /**

@@ -1198,23 +1198,9 @@ export async function markGratuitySettlementsPaidForPayRun(
     });
 
     for (const task of tasks) {
-      if (!actorUserId) {
-        await prisma.employeeOffboardingTask.update({
-          where: { id: task.id },
-          data: {
-            status: "COMPLETED",
-            completedAt: now,
-            relatedEntityType: "EmployeeGratuitySettlement",
-            relatedEntityId: settlement.id,
-            notes: `Auto-completed: gratuity settlement paid on pay run ${payRun?.runNumber ?? payRunId} (net ${settlement.netAmount.toString()} ${settlement.currency}).`,
-          },
-        });
-        continue;
-      }
-
       await completeOffboardingTask({
         taskId: task.id,
-        completedByUserId: actorUserId,
+        completedByUserId: actorUserId ?? null,
         relatedEntityType: "EmployeeGratuitySettlement",
         relatedEntityId: settlement.id,
         notes: `Auto-completed: gratuity settlement paid on pay run ${payRun?.runNumber ?? payRunId} (net ${settlement.netAmount.toString()} ${settlement.currency}).`,

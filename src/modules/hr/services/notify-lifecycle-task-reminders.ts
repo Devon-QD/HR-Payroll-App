@@ -13,6 +13,14 @@ function addUtcDays(value: Date, days: number): Date {
   return next;
 }
 
+const recipientSelect = {
+  id: true,
+  email: true,
+  firstName: true,
+  lastName: true,
+  isActive: true,
+} as const;
+
 export type LifecycleTaskReminderResult = {
   considered: number;
   notified: number;
@@ -51,7 +59,11 @@ export async function notifyLifecycleTaskReminders(): Promise<LifecycleTaskRemin
       where: {
         status: { in: [...openStatuses] },
         dueAt: { not: null, lte: windowEnd },
-        assigneeUserId: { not: null },
+        // A department's or role's task has nobody named: the case owner chases it.
+        OR: [
+          { assigneeUserId: { not: null } },
+          { ownerKind: { not: null }, case: { ownerUserId: { not: null } } },
+        ],
         case: {
           status: { in: ["OPEN", "READY"] },
           employee: staffOnlyEmployeeWhere(),
@@ -64,16 +76,11 @@ export async function notifyLifecycleTaskReminders(): Promise<LifecycleTaskRemin
         dueAt: true,
         assigneeUserId: true,
         assignee: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true,
-            isActive: true,
-          },
+          select: recipientSelect,
         },
         case: {
           select: {
+            owner: { select: recipientSelect },
             employee: {
               select: {
                 id: true,
@@ -91,7 +98,11 @@ export async function notifyLifecycleTaskReminders(): Promise<LifecycleTaskRemin
       where: {
         status: { in: [...openStatuses] },
         dueAt: { not: null, lte: windowEnd },
-        assigneeUserId: { not: null },
+        // A department's or role's task has nobody named: the case owner chases it.
+        OR: [
+          { assigneeUserId: { not: null } },
+          { ownerKind: { not: null }, case: { ownerUserId: { not: null } } },
+        ],
         case: {
           status: { in: ["OPEN", "CLEARED"] },
           employee: staffOnlyEmployeeWhere(),
@@ -104,16 +115,11 @@ export async function notifyLifecycleTaskReminders(): Promise<LifecycleTaskRemin
         dueAt: true,
         assigneeUserId: true,
         assignee: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true,
-            isActive: true,
-          },
+          select: recipientSelect,
         },
         case: {
           select: {
+            owner: { select: recipientSelect },
             employee: {
               select: {
                 id: true,
@@ -132,10 +138,10 @@ export async function notifyLifecycleTaskReminders(): Promise<LifecycleTaskRemin
   const candidates: ReminderCandidate[] = [];
 
   for (const task of onboardingTasks) {
+    const recipient = task.assignee ?? task.case.owner;
     if (
       !task.dueAt ||
-      !task.assigneeUserId ||
-      !task.assignee?.isActive ||
+      !recipient?.isActive ||
       !isLifecycleTaskInReminderWindow(task, now)
     ) {
       continue;
@@ -146,25 +152,25 @@ export async function notifyLifecycleTaskReminders(): Promise<LifecycleTaskRemin
       taskId: task.id,
       label: task.label,
       dueAt: task.dueAt,
-      assigneeUserId: task.assigneeUserId,
+      assigneeUserId: recipient.id,
       employeeId: employee.id,
       employeeNumber: employee.employeeNumber,
       employeeName:
         `${employee.preferredName ?? employee.firstName} ${employee.lastName}`.trim(),
       assignee: {
-        id: task.assignee.id,
-        email: task.assignee.email,
-        firstName: task.assignee.firstName,
-        lastName: task.assignee.lastName,
+        id: recipient.id,
+        email: recipient.email,
+        firstName: recipient.firstName,
+        lastName: recipient.lastName,
       },
     });
   }
 
   for (const task of offboardingTasks) {
+    const recipient = task.assignee ?? task.case.owner;
     if (
       !task.dueAt ||
-      !task.assigneeUserId ||
-      !task.assignee?.isActive ||
+      !recipient?.isActive ||
       !isLifecycleTaskInReminderWindow(task, now)
     ) {
       continue;
@@ -175,16 +181,16 @@ export async function notifyLifecycleTaskReminders(): Promise<LifecycleTaskRemin
       taskId: task.id,
       label: task.label,
       dueAt: task.dueAt,
-      assigneeUserId: task.assigneeUserId,
+      assigneeUserId: recipient.id,
       employeeId: employee.id,
       employeeNumber: employee.employeeNumber,
       employeeName:
         `${employee.preferredName ?? employee.firstName} ${employee.lastName}`.trim(),
       assignee: {
-        id: task.assignee.id,
-        email: task.assignee.email,
-        firstName: task.assignee.firstName,
-        lastName: task.assignee.lastName,
+        id: recipient.id,
+        email: recipient.email,
+        firstName: recipient.firstName,
+        lastName: recipient.lastName,
       },
     });
   }

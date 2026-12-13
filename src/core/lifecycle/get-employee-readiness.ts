@@ -35,7 +35,7 @@ const PROVIDERS: FactProvider<LifecycleSubject>[] = [
  * onboarding case. Null when they are not staff of this organisation; the
  * caller checks who may look.
  */
-export const getEmployeeReadiness = cache(async function getEmployeeReadiness(
+export async function loadEmployeeReadiness(
   organizationId: string,
   employeeId: string,
 ): Promise<{ leaving: boolean; facts: RequirementFact[] } | null> {
@@ -53,4 +53,7 @@ export const getEmployeeReadiness = cache(async function getEmployeeReadiness(
     (area, error) => console.error(`[lifecycle] ${area} could not report for employee ${employeeId}:`, error),
   );
   return { leaving, facts };
-});
+}
+
+/** The same, once per page. Use the uncached one after a change. */
+export const getEmployeeReadiness = cache(loadEmployeeReadiness);

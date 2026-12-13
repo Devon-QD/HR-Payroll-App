@@ -13,7 +13,11 @@ import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-enti
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
 import { requirePeopleManageAccess } from "@/src/modules/hr/data/require-people-access";
 import { resolveEmploymentStartDate } from "@/src/modules/hr/lib/employee-lifecycle-href";
-import { getEmployeeLifecycleCases } from "@/src/modules/hr/services/employee-lifecycle-cases";
+import {
+  getLifecycleCaseViews,
+  getOwnerOptions,
+} from "@/src/modules/hr/data/get-lifecycle-case-views";
+import { listTemplates } from "@/src/modules/hr/services/lifecycle-template-admin";
 import { redirectBoardMemberRecord } from "@/src/modules/hr/data/redirect-board-member-record";
 
 export const metadata: Metadata = {
@@ -26,52 +30,18 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-function mapLifecycleTasks(
-  tasks: {
-    id: string;
-    code: string;
-    label: string;
-    status: string;
-    dueAt: Date | null;
-    assigneeUserId: string | null;
-    assignee: { firstName: string; lastName: string } | null;
-    notes: string | null;
-  }[],
-) {
-  return tasks.map((task) => ({
-    id: task.id,
-    code: task.code,
-    label: task.label,
-    status: task.status,
-    dueAt: task.dueAt?.toISOString() ?? null,
-    assigneeUserId: task.assigneeUserId,
-    assigneeName: task.assignee
-      ? `${task.assignee.firstName} ${task.assignee.lastName}`.trim()
-      : null,
-    notes: task.notes,
-  }));
-}
-
-function progressPercent(tasks: { status: string }[]): number {
-  return Math.round(
-    (tasks.filter(
-      (task) => task.status === "COMPLETED" || task.status === "SKIPPED",
-    ).length /
-      Math.max(tasks.length, 1)) *
-      100,
-  );
-}
-
 export default async function EmployeeLifecyclePage({ params }: PageProps) {
-  await requirePeopleManageAccess();
+  const viewer = await requirePeopleManageAccess();
   const { id } = await params;
   await redirectBoardMemberRecord(id);
+  const organizationId = await requireSessionOrganizationId();
 
-  const [employee, chrome, lifecycle, contracts, assetsEnabled, readiness] =
+  const [employee, chrome, owners, templates, contracts, assetsEnabled, readiness] =
     await Promise.all([
       getEmployeeProfile(id),
       getEmployeeEntityChrome(id),
-      getEmployeeLifecycleCases(id),
+      getOwnerOptions(organizationId),
+      listTemplates(organizationId),
       prisma.employmentContract.findMany({
         where: { employeeId: id },
         orderBy: [{ isCurrent: "desc" }, { updatedAt: "desc" }],
@@ -82,9 +52,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
         },
       }),
       isFeatureEnabled("assets"),
-      requireSessionOrganizationId().then((organizationId) =>
-        getEmployeeReadiness(organizationId, id),
-      ),
+      getEmployeeReadiness(organizationId, id),
     ]);
 
   if (!employee || !chrome) {
@@ -106,6 +74,15 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
     employee.currentContract?.id ??
     null;
 
+  const cases = await getLifecycleCaseViews({
+    organizationId,
+    employeeId: id,
+    viewer: { userId: viewer.userId, employeeId: viewer.employeeId },
+    readiness,
+    owners,
+    contracts: { activatableContractId, currentContractId },
+  });
+
   const contractStartIso = employee.currentContract?.startDate ?? null;
   const defaultStartDate = resolveEmploymentStartDate({
     hireDate: employee.hireDate,
@@ -123,29 +100,12 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
       ) : null}
       <EmployeeLifecyclePanel
         employeeId={id}
-        canManage
-        activatableContractId={activatableContractId}
-        currentContractId={currentContractId}
+        cases={cases}
+        templates={templates.map(({ id, kind, name }) => ({ id, kind, name }))}
+        owners={owners}
         openCustodyCount={openCustodyCount}
         defaultStartDate={defaultStartDate}
         startDateFromContract={Boolean(contractStartIso)}
-        onboarding={lifecycle.onboarding.map((row) => ({
-          id: row.id,
-          status: row.status,
-          caseNumber: row.caseNumber,
-          caseType: row.caseType,
-          progressPercent: progressPercent(row.tasks),
-          tasks: mapLifecycleTasks(row.tasks),
-        }))}
-        offboarding={lifecycle.offboarding.map((row) => ({
-          id: row.id,
-          status: row.status,
-          caseNumber: row.caseNumber,
-          reasonCode: row.reasonCode,
-          reason: row.reason,
-          progressPercent: progressPercent(row.tasks),
-          tasks: mapLifecycleTasks(row.tasks),
-        }))}
       />
     </EmployeeSectionChrome>
   );

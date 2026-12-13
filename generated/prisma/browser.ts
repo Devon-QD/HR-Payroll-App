@@ -376,6 +376,11 @@ export type EmployeeFilePackItem = Prisma.EmployeeFilePackItemModel
  */
 export type EmployeeLifecycleTemplate = Prisma.EmployeeLifecycleTemplateModel
 /**
+ * Model EmployeeLifecycleTemplateVersion
+ * What a template said at each version. Written once, never changed.
+ */
+export type EmployeeLifecycleTemplateVersion = Prisma.EmployeeLifecycleTemplateVersionModel
+/**
  * Model EmployeeLifecycleTemplateTask
  * 
  */

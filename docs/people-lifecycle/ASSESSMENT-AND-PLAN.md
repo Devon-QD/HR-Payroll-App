@@ -57,8 +57,8 @@ Reported by the code survey, not fixed and not reproduced:
 |---|---|---|
 | 1 | Assessment, baseline, safe task completion | Done |
 | 2 | Shared contract, nine connections, readiness on the employee record | Done |
-| 3 | Task engine on the existing cases: own tasks, owners by role or department, dependencies, deferral with a reason, waivers, template versions; tasks that settle themselves from readiness | Next |
-| 4 | To do, Home and `/me` show lifecycle work to the employee and each department, with permissions for non-HR officers | |
+| 3 | Task engine on the existing cases: own tasks, owners by role or department, dependencies, deferral with a reason, waivers, template versions; tasks that settle themselves from readiness | Done |
+| 4 | To do, Home and `/me` show lifecycle work to the employee and each department, with permissions for non-HR officers | Next |
 | 5 | Registration modes, guided entry, rehire, bulk import | |
 | 6 | Policy acknowledgement modes, clarification, campaigns | |
 | 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | |
@@ -67,6 +67,18 @@ Reported by the code survey, not fixed and not reproduced:
 | 10 | Template designer, documents, reports, command centre, accessibility and performance | |
 
 Every step is additive, changes no existing row, starts nobody on onboarding and sends nothing about the past. Each ends with the full suites.
+
+## How the task engine works (step 3)
+
+- Rules: `src/modules/hr/lib/lifecycle-task-rules.ts`. Changes: `src/modules/hr/services/lifecycle-tasks.ts`. Templates: `lifecycle-template-admin.ts`, edited at `/people/lifecycle/templates`.
+- A case copies its template's tasks when it opens and records the template and version. Publishing never changes an open case.
+- A task tied to a requirement settles when the owning module reports it met, when a case opens and then in the job `lifecycle-settle-tasks` (every 15 minutes). It reopens if that stops being true. A module that cannot answer changes nothing.
+- A task put off does not stop someone starting work, never clears a leaver, and keeps the case open.
+- Nobody may waive or check a task on their own case, and nobody may check their own work. Closing a login cannot be waived.
+- Changing the start date or last working day moves only open tasks whose due date follows it.
+- Cases opened before this step have no requirements on their tasks, so nothing settles them automatically.
+- A task owned by a department, a role or the employee is shown with that owner, but reminders go to the case's HR officer until step 4.
+- Rollback: the migration only adds, but makes `code` optional. An older version of the app cannot read a task without a code, so going back after own tasks exist needs those tasks dealt with first.
 
 ## Baseline
 

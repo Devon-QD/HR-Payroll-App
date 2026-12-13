@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/src/components/app/collection";
 import {
@@ -60,6 +63,15 @@ export default async function PeopleLifecycleQueuePage({
       <PeoplePageHeader
         title="Hire / exit queue"
         description="Open onboarding and offboarding cases across the organization."
+        actions={
+          <Button
+            nativeButton={false}
+            variant="outline"
+            render={<Link href="/people/lifecycle/templates" />}
+          >
+            Templates
+          </Button>
+        }
       />
 
       <DataTable
