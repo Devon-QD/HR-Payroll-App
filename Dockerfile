@@ -49,6 +49,9 @@ RUN apt-get update \
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Portainer leaves files a release deleted in its folder; take them out, or they
+# can break the build or keep a deleted page working (npm run changelog lists them).
+RUN tr -d '\r' < deploy/removed-files.txt | while IFS= read -r file; do [ -z "$file" ] || rm -f -- "./$file"; done
 
 # Prisma client is generated into ./generated/prisma (see prisma/schema.prisma).
 RUN npx prisma generate

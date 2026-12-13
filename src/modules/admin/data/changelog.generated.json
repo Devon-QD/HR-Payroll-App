@@ -1,6 +1,6 @@
 [
   {
-    "version": "v0.114.0",
+    "version": "v0.114.1",
     "title": "Install updates from the app, and one sign-in layout",
     "sections": [
       {
@@ -42,6 +42,20 @@
               },
               {
                 "text": "The image you upload there is now only for the Home header, with its own on and off switch.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "How updates build"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "An update first removes files that earlier versions deleted. Portainer leaves them in its folder, and they stopped v0.114.0 from installing.",
                 "children": []
               }
             ]
