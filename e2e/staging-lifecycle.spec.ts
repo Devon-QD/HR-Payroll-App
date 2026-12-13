@@ -102,6 +102,13 @@ test("a job change shows what it affects, is sent for approval, and is cancelled
   await page.goto(`/people/employees/${EMPLOYEE_ID}/assignments/new`);
   const form = page.locator('form:has([name="departmentId"])');
   const day = new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10);
+  // Typed before the page is ready, the date would be lost: choosing a kind
+  // changes the form only once it is.
+  await expect(async () => {
+    await form.locator('[name="kind"]').selectOption("ACTING_APPOINTMENT");
+    await expect(form.locator('[name="effectiveTo"]')).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await form.locator('[name="kind"]').selectOption("TRANSFER");
   await form.locator('[name="effectiveFrom"]').fill(day);
   // The first department and position they do not hold already.
   const impact = page.getByTestId("job-change-impact");
