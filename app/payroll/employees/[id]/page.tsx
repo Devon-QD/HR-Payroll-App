@@ -13,6 +13,8 @@ import { EmployeePriorEmploymentForm } from "@/src/modules/payroll/components/em
 import { EmployeeRecurringItemsManager } from "@/src/modules/payroll/components/employee-recurring-items-manager";
 import { EmployeeTaxProfileForm } from "@/src/modules/payroll/components/employee-tax-profile-form";
 import { PayrollProfileForm } from "@/src/modules/payroll/components/payroll-profile-form";
+import { PersonPayCards } from "@/src/modules/payroll/components/person-pay-cards";
+import { getPersonPayView } from "@/src/modules/payroll/data/get-person-pay-view";
 import { PayrollSuspensionPanel } from "@/src/modules/payroll/components/payroll-suspension-panel";
 import { getEmployeePayrollSuspensions } from "@/src/modules/payroll/data/get-payroll-suspensions";
 import { defaultMonthlyPeriodKey } from "@/src/modules/payroll/lib/pay-period";
@@ -82,6 +84,7 @@ export default async function EmployeePayrollPage({
     assetsEnabled,
     boardRecord,
     suspensions,
+    payView,
   ] = await Promise.all([
       getEmployeeRecurringItems(id),
       getActivePayrollComponentDefinitions(setup.employee.organizationId),
@@ -91,6 +94,7 @@ export default async function EmployeePayrollPage({
       // not the HR employee tabs.
       getBoardMemberRecord(id),
       getEmployeePayrollSuspensions(setup.employee.organizationId, id),
+      getPersonPayView(setup.employee.organizationId, id, capabilities.userId),
     ]);
 
   const canManage =
@@ -140,6 +144,7 @@ export default async function EmployeePayrollPage({
     >
       {entityBand}
       <PageShell size="lg" className="min-w-0 pb-0 sm:pb-0 md:pb-0 lg:pb-0">
+        {payView ? <PersonPayCards view={payView} canManage={capabilities.can("payroll.manage")} /> : null}
         <PayrollSuspensionPanel
           employeeId={id}
           defaultMonth={defaultMonthlyPeriodKey()}

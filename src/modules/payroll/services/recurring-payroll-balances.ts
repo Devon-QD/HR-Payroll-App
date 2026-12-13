@@ -91,8 +91,8 @@ export async function loadEmployeesRecurringItems(
 
 /**
  * Decrement remainingBalance for balance-tracked recurring items that applied
- * to included employees in a REGULAR posted pay run. Deactivates when balance
- * hits zero. Correction / off-cycle posts skip this to avoid double-decrement.
+ * to these employees in a posted pay run. Deactivates when balance hits zero.
+ * The caller passes each person once per period, to avoid double-decrement.
  */
 export async function decrementRecurringBalancesForPayRun(
   transaction: Prisma.TransactionClient,

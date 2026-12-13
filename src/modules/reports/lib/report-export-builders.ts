@@ -832,7 +832,7 @@ export function buildContractExpiryExportTable(
       contractType: row.contractType.replaceAll("_", " "),
       endDate: row.endDate ?? "",
       expiryLabel: expiryLabel(row.expiryCategory),
-      ...(data.salaryVisible ? { baseSalary: Number(row.baseSalary), currency: row.currency } : {}),
+      ...(data.salaryVisible ? { baseSalary: row.baseSalary === "" ? "Not known yet" : Number(row.baseSalary), currency: row.currency } : {}),
     })),
   };
 }

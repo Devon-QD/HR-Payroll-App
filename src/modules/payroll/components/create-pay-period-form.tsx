@@ -16,6 +16,8 @@ import {
   createMonthlyPayPeriod,
   type PayRunFormState,
 } from "@/src/modules/payroll/actions/manage-pay-run";
+import { LeftOutNotice } from "@/src/modules/payroll/components/left-out-notice";
+import type { LeftOutPerson } from "@/src/modules/payroll/lib/left-out";
 import {
   PAY_RUN_PAYEE_GROUP_OPTIONS,
   type PayRunPayeeGroupValue,
@@ -29,9 +31,11 @@ const initialState: PayRunFormState = {
 export function CreatePayPeriodForm({
   defaultPeriodKey,
   readyCounts,
+  leftOut,
 }: {
   defaultPeriodKey: string;
   readyCounts: Record<PayRunPayeeGroupValue, number>;
+  leftOut: (LeftOutPerson & { group: string })[];
 }) {
   const [state, formAction, pending] = useActionState(
     createMonthlyPayPeriod,
@@ -159,6 +163,11 @@ export function CreatePayPeriodForm({
               </p>
             ) : null}
           </div>
+
+          <LeftOutNotice
+            upcoming
+            people={leftOut.filter((person) => person.group === payeeGroup)}
+          />
 
           <div className="mt-5 space-y-2">
             <label className="text-sm font-medium" htmlFor="notes">

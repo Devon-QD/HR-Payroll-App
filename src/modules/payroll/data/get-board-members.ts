@@ -159,7 +159,7 @@ export async function getBoardMembers(): Promise<BoardMembersData> {
       employeeId: employee.id,
       displayName: displayName(employee),
       employmentStatus: employee.employmentStatus,
-      fee: contract ? Number(contract.baseSalary.toString()) : null,
+      fee: contract?.baseSalary ? Number(contract.baseSalary.toString()) : null,
       currency: contract?.currency ?? null,
       payFrequency: employee.payrollProfile?.payFrequency ?? null,
       payeStatus: payeStatusOf(employee.payrollProfile),
@@ -217,7 +217,7 @@ export type BoardMemberRecord = {
   engagement: {
     id: string;
     contractNumber: string | null;
-    fee: number;
+    fee: number | null;
     currency: string;
     startDate: string;
     endDate: string | null;
@@ -326,7 +326,7 @@ export async function getBoardMemberRecord(
       ? {
           id: contract.id,
           contractNumber: contract.contractNumber,
-          fee: Number(contract.baseSalary.toString()),
+          fee: contract.baseSalary ? Number(contract.baseSalary.toString()) : null,
           currency: contract.currency,
           startDate: contract.startDate.toISOString().slice(0, 10),
           endDate: isoDate(contract.endDate),

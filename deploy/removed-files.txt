@@ -87,6 +87,8 @@ src/modules/appearance/components/login-layout-form.tsx
 src/modules/appearance/lib/login-layout.test.ts
 src/modules/appearance/lib/login-layout.ts
 src/modules/assets/components/asset-register-breakdown.tsx
+src/modules/assets/lib/employee-open-custody-policy.ts
+src/modules/assets/lib/employee-open-custody.test.ts
 src/modules/auth/components/login-illustration.tsx
 src/modules/auth/components/sign-in-backdrop-art.tsx
 src/modules/hr/actions/attach-job-description-to-contract.ts
@@ -118,6 +120,8 @@ src/modules/hr/components/people-structure-workspace.tsx
 src/modules/hr/components/position-reporting-form.tsx
 src/modules/hr/data/get-job-descriptions.ts
 src/modules/hr/lib/apply-job-description-org-placement.ts
+src/modules/hr/lib/can-proceed-offboarding.test.ts
+src/modules/hr/lib/can-proceed-offboarding.ts
 src/modules/hr/lib/find-or-create-job-description-stub.ts
 src/modules/hr/lib/hydrate-stub-job-descriptions.ts
 src/modules/hr/lib/job-description-document.test.ts

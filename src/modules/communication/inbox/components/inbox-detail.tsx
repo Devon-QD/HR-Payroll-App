@@ -266,13 +266,17 @@ function OpenDetail({ item }: { item: InboxItem }) {
                 ? "Open the appraisal"
                 : item.type === "requisition"
                   ? "Open the requisition"
-                  : "Read and sign"}
+                  : item.type === "salary"
+                    ? "Open their payroll page"
+                    : "Read and sign"}
             <ArrowUpRight />
           </Button>
         }
       />
       <Fact label="What to do">
-        {item.type === "expense"
+        {item.type === "salary"
+          ? "Enter the salary, or settle the months owed. It leaves the list once that is done."
+          : item.type === "expense"
           ? "Approve it, return it for changes, or reject it with a reason. It leaves your list once decided."
           : item.type === "appraisal"
             ? "Open the appraisal and do your step. It leaves your list once you have done it."
@@ -408,7 +412,7 @@ export async function InboxDetail({ item }: { item: InboxItem }) {
         <LifecycleInboxDetail item={item} />
       ) : item.type === "desk" ? (
         <DeskInboxDetail ticketId={item.ref.ticketId!} />
-      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" ? (
+      ) : item.type === "expense" || item.type === "signature" || item.type === "appraisal" || item.type === "requisition" || item.type === "salary" ? (
         <OpenDetail item={item} />
       ) : (
         <ReminderDetail item={item} />

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { EmploymentType, UserAuthTokenPurpose, type Prisma } from "@/generated/prisma/client";
+import { EmploymentType, NotificationSeverity, UserAuthTokenPurpose, type Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
@@ -18,6 +18,7 @@ import {
   alreadyWorksHere,
   chosenRequirements,
   hasLeft,
+  parsePayrollChoice,
   parseStanding,
   registrationMethod,
   registrationProblems,
@@ -30,6 +31,8 @@ import { mapEmployeeWriteError, parseDate, validateEmployee, validateStructureSe
 import { openEmployeeOnboardingCase } from "@/src/modules/hr/services/employee-lifecycle-cases";
 import { reconcileCase } from "@/src/modules/hr/services/lifecycle-tasks";
 import { syncHireAccessRoles } from "@/src/modules/hr/services/sync-hire-access-roles";
+import { resolveRecipientsByPermissions } from "@/src/modules/notifications/lib/resolve-notification-recipients";
+import { createSystemNotification } from "@/src/modules/notifications/services/create-system-notification";
 import { allocateSystemSequenceValue } from "@/src/modules/numbering/services/numbering-service";
 
 export type RegisterActor = {
@@ -87,6 +90,9 @@ export async function registerPerson(actor: RegisterActor, payload: DraftPayload
     await sendAccountLinkEmail({ ...saved.invite, purpose: UserAuthTokenPurpose.INVITE }).catch((error: unknown) => {
       console.error("Employee invite email failed:", error);
     });
+  }
+  if (method && parsePayrollChoice(draftValue(payload, "payrollChoice")) === "NOW") {
+    await askPayroll(actor, saved.employeeId, values).catch((error: unknown) => console.error("[registration] Payroll not told:", error));
   }
   const notice = await startOnboarding(actor, saved.employeeId, method, payload, values);
   return { ok: true, employeeId: saved.employeeId, workforceCategory: values.workforceCategory, notice };
@@ -164,6 +170,7 @@ async function create(tx: Tx, actor: RegisterActor, { values, departmentId, posi
     if (login.inviteToken) invite = { userId: login.userId, email: login.email, firstName: login.firstName ?? employee.firstName, rawToken: login.inviteToken };
   }
   await recordRegistration(tx, actor, employee.id, method, payload);
+  if (method) await recordPayrollChoice(tx, actor, employee.id, payload);
   await recordAuditEvent(tx, {
     userId: actor.userId,
     organizationId,
@@ -247,6 +254,38 @@ async function recordRegistration(tx: Tx, actor: RegisterActor, employeeId: stri
     where: { employeeId },
     create: { organizationId: actor.organizationId, employeeId, ...data },
     update: data,
+  });
+}
+
+/** Only what HR said. Payroll can change it on the person's payroll page. */
+async function recordPayrollChoice(tx: Tx, actor: RegisterActor, employeeId: string, payload: DraftPayload) {
+  const choice = parsePayrollChoice(draftValue(payload, "payrollChoice"));
+  if (!choice) return;
+  const data = {
+    paidHere: choice !== "NOT_HERE",
+    note: choice === "NOT_HERE" ? draftValue(payload, "payrollNote").slice(0, 300) : null,
+    decidedByUserId: actor.enteredByUserId ?? actor.userId,
+    decidedAt: new Date(),
+  };
+  // Somebody coming back may have been paid elsewhere before.
+  if (choice === "NOT_HERE") {
+    await tx.employeePayrollStanding.upsert({ where: { employeeId }, create: { organizationId: actor.organizationId, employeeId, ...data }, update: data });
+  } else await tx.employeePayrollStanding.updateMany({ where: { employeeId }, data });
+}
+
+async function askPayroll(actor: RegisterActor, employeeId: string, values: Values) {
+  const recipients = await resolveRecipientsByPermissions(actor.organizationId, ["payroll.setup", "payroll.manage"], { sendEmail: true });
+  if (recipients.length === 0) return;
+  await createSystemNotification({
+    title: "Payroll to set up",
+    message: `${values.firstName} ${values.lastName} was added. HR asked for their payroll to be set up now.`,
+    severity: NotificationSeverity.INFORMATION,
+    moduleKey: "payroll",
+    actionUrl: `/payroll/employees/${employeeId}`,
+    relatedType: "Employee",
+    relatedId: employeeId,
+    recipients,
+    email: { subject: "Payroll to set up", actionLabel: "Open payroll setup" },
   });
 }
 
@@ -353,6 +392,7 @@ async function bringBack(tx: Tx, actor: RegisterActor, { values, departmentId, p
     if (login.inviteToken) invite = { userId: login.userId, email: login.email, firstName: after.firstName, rawToken: login.inviteToken };
   }
   await recordRegistration(tx, actor, employeeId, "RETURNING", payload);
+  await recordPayrollChoice(tx, actor, employeeId, payload);
   const shown = (row: typeof after) => ({
     employmentStatus: row.employmentStatus,
     employmentType: row.employmentType,

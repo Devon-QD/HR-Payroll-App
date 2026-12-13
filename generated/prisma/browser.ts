@@ -315,6 +315,13 @@ export type PerformanceAppraisalCriterion = Prisma.PerformanceAppraisalCriterion
  */
 export type EmploymentContract = Prisma.EmploymentContractModel
 /**
+ * Model ContractSalaryStep
+ * The salary on one contract from a day. Most contracts have none: their
+ * salary is the same from the first day. Rows appear when payroll enters a
+ * salary later or changes it from a day.
+ */
+export type ContractSalaryStep = Prisma.ContractSalaryStepModel
+/**
  * Model EmploymentProbationDecision
  * Per-anniversary-year leave entitlements for one employment contract.
  * What was decided when a probation period was ending: confirm, extend or do
@@ -604,6 +611,18 @@ export type Payslip = Prisma.PayslipModel
  * Manual draft-run additions/deductions such as correction deltas, overtime, bonuses, and commissions.
  */
 export type PayrollLineItem = Prisma.PayrollLineItemModel
+/**
+ * Model EmployeePayrollStanding
+ * Someone this payroll does not pay, e.g. seconded and paid elsewhere. No row
+ * means they are paid here, as for everybody before this existed.
+ */
+export type EmployeePayrollStanding = Prisma.EmployeePayrollStandingModel
+/**
+ * Model BackPayDecision
+ * What payroll decided about a past month somebody has no payslip for, when
+ * no pay run is needed. Taken back, it stays with who and when.
+ */
+export type BackPayDecision = Prisma.BackPayDecisionModel
 /**
  * Model Td4EmployeeYear
  * TD4: per employee and income year, whether this employer paid them before

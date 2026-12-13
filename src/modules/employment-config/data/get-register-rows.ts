@@ -180,7 +180,7 @@ export async function getRegisterRows(input: {
         contract.daysUntilExpiry === null ? null : contract.daysUntilExpiry < 0 ? "Expired" : `${contract.daysUntilExpiry} days`,
       next_milestone: milestone ? `${milestone.label} · ${milestone.detail}` : null,
       probation_end_date: contract.probationEndDate ? formatDisplayDate(contract.probationEndDate) : null,
-      base_salary: formatMoney(contract.baseSalary, { currency: contract.currency }),
+      base_salary: contract.baseSalary === "" ? "Not known yet" : formatMoney(contract.baseSalary, { currency: contract.currency }),
       net_gratuity: contract.estimatedNetGratuity ? formatMoney(contract.estimatedNetGratuity, { currency: contract.currency }) : null,
       gratuity_eligible: contract.gratuityEligible ? "Yes" : "No",
     };
@@ -197,7 +197,7 @@ export async function getRegisterRows(input: {
       remaining_period: contract.daysUntilExpiry,
       next_milestone: milestone?.date ?? null,
       probation_end_date: contract.probationEndDate,
-      base_salary: Number(contract.baseSalary),
+      base_salary: contract.baseSalary === "" ? null : Number(contract.baseSalary),
       net_gratuity: contract.estimatedNetGratuity ? Number(contract.estimatedNetGratuity) : null,
     };
     applyCustom(values, sortValues, record?.id ?? null, contract.currency);

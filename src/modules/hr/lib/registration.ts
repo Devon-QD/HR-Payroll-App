@@ -26,6 +26,11 @@ export const STANDING_LABEL: Record<Standing, string> = {
   BYPASSED: "No onboarding needed",
   RETROSPECTIVE_REQUIRED: "Onboarding still needed",
 };
+/** When payroll is set up. Leaving it never holds up anything else. */
+export const PAYROLL_CHOICES = { LATER: "Later", NOW: "Now, let Payroll know", NOT_HERE: "Not paid through this payroll" } as const;
+export type PayrollChoice = keyof typeof PAYROLL_CHOICES;
+export const parsePayrollChoice = (value: string): PayrollChoice | null => (Object.hasOwn(PAYROLL_CHOICES, value) ? (value as PayrollChoice) : null);
+
 export const NOT_ASSESSED_LABEL = "Not assessed";
 
 const oneOf = <T extends string>(list: readonly T[], value: string | null | undefined): T | null =>
@@ -98,6 +103,9 @@ export function registrationProblems(payload: DraftPayload, today: string): Reco
   if (method === "RETURNING" && !draftValue(payload, "returningEmployeeId")) {
     errors.returningEmployeeId = "Choose who is coming back.";
   }
+  const payroll = draftValue(payload, "payrollChoice");
+  if (payroll && !parsePayrollChoice(payroll)) errors.payrollChoice = "Choose one of the options.";
+  if (payroll === "NOT_HERE" && !draftValue(payload, "payrollNote")) errors.payrollNote = "Say who pays them.";
   if (hasLeft(draftValue(payload, "employmentStatus"))) {
     errors.employmentStatus = "Only someone who works here can be added.";
   }

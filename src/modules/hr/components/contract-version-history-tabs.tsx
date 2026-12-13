@@ -125,6 +125,7 @@ export function ContractVersionHistoryTabs({
                   <div className="mt-1.5">
                     <MoneyAmount
                       value={version.baseSalary}
+                      fallback="Not known yet"
                       currency={version.currency}
                       size="card"
                     />

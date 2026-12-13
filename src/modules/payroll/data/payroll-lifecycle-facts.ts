@@ -1,19 +1,28 @@
+import { prisma } from "@/lib/prisma";
 import type { LifecycleSubject } from "@/src/core/lifecycle/subject";
 import { blockersFor, type RequirementFact } from "@/src/core/lifecycle/requirements";
+import { SALARY_UNKNOWN, SALARY_ZERO } from "@/src/modules/payroll/lib/payroll-readiness";
 import { getEmployeePayrollSetup } from "@/src/modules/payroll/data/get-employee-payroll-setup";
 
-const NO_SALARY = "Current contract has no base salary.";
+const NO_SALARY: string[] = [SALARY_UNKNOWN, SALARY_ZERO];
 
 /** What stops payroll for this person, worded without any amounts. */
 export function payrollFacts(
   employeeId: string,
-  setup: { hasContract: boolean; hasProfile: boolean; blockingIssues: string[] },
+  setup: { hasContract: boolean; hasProfile: boolean; blockingIssues: string[]; notPaidHere?: boolean },
 ): RequirementFact[] {
   const href = `/payroll/employees/${employeeId}`;
-  const noSalary = setup.blockingIssues.includes(NO_SALARY);
+  if (setup.notPaidHere) {
+    const settled = { area: "PAYROLL", state: "NOT_APPLICABLE", reason: "They are not paid through this payroll.", gates: ["AREA", "FINAL_COMPLETION"], waitingOn: null, href } as const;
+    return [
+      { ...settled, gates: [...settled.gates], key: "payroll:salary", label: "Salary" },
+      { ...settled, gates: [...settled.gates], key: "payroll:setup", label: "Payroll details" },
+    ];
+  }
+  const noSalary = setup.blockingIssues.some((issue) => NO_SALARY.includes(issue));
   const others = [
     ...(setup.hasProfile ? [] : ["Payroll profile not set up."]),
-    ...setup.blockingIssues.filter((issue) => issue !== NO_SALARY),
+    ...setup.blockingIssues.filter((issue) => !NO_SALARY.includes(issue)),
   ];
   return [
     {
@@ -45,12 +54,16 @@ export function payrollFacts(
 }
 
 async function readSetup(employeeId: string) {
-  const setup = await getEmployeePayrollSetup(employeeId, {
-    includeStatutoryPreview: false,
-    includeFinancialInstitutions: false,
-    includePriorDocuments: false,
-  });
+  const [setup, standing] = await Promise.all([
+    getEmployeePayrollSetup(employeeId, {
+      includeStatutoryPreview: false,
+      includeFinancialInstitutions: false,
+      includePriorDocuments: false,
+    }),
+    prisma.employeePayrollStanding.findUnique({ where: { employeeId }, select: { paidHere: true } }),
+  ]);
   return setup && {
+    notPaidHere: standing?.paidHere === false,
     hasContract: setup.currentContract != null,
     hasProfile: setup.profile != null,
     blockingIssues: setup.readiness.blockingIssues,

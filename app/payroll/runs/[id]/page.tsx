@@ -10,6 +10,8 @@ import { isRecordDeletionAllowed } from "@/src/modules/admin/data/record-deletio
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { canApprovePayroll } from "@/src/modules/auth/lib/capability-check";
 import { RegistryReferencesCard } from "@/src/modules/registry/components/registry-references-card";
+import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
+import { effectivePayRunPayeeGroup } from "@/src/modules/payroll/lib/pay-run-payee-group";
 import { requirePayrollViewAccess } from "@/src/modules/payroll/data/require-payroll-access";
 
 export const metadata: Metadata = {
@@ -49,8 +51,20 @@ export default async function PayRunPage({ params }: PayRunPageProps) {
     ? await isRecordDeletionAllowed(organizationId)
     : false;
 
+  const leftOut =
+    organizationId && run.runKind === "REGULAR" && (run.status === "DRAFT" || run.status === "APPROVED")
+      ? await findLeftOutPeople({
+          organizationId,
+          payeeGroup: effectivePayRunPayeeGroup(run.payeeGroup),
+          periodStart: new Date(run.period.periodStart),
+          periodEnd: new Date(run.period.periodEnd),
+          onRun: run.payslips.map((slip) => slip.employeeId),
+        })
+      : [];
+
   return (
     <PayRunDetailView
+      leftOut={leftOut}
       run={run}
       canManage={capabilities.can("payroll.manage")}
       canApproveRun={canApprovePayroll(

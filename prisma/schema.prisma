@@ -1675,6 +1675,8 @@ model Employee {
   employmentRecords EmploymentRecord[]
   assignments    EmployeeAssignment[]
   appraisals     PerformanceAppraisal[]
+  payrollStanding EmployeePayrollStanding?
+  backPayDecisions BackPayDecision[]
   payrollProfile PayrollProfile?
   taxProfiles    EmployeeTaxProfile[]
   td1Revisions   EmployeeTd1Revision[]
@@ -2715,7 +2717,9 @@ model EmploymentContract {
   startDate         DateTime
   endDate           DateTime?
   jobTitle          String
-  baseSalary        Decimal                  @db.Decimal(14, 2)
+  /// Null = not known yet. Never read it as zero: payroll can't pay a day it
+  /// has no salary for. Zero means a contract that pays nothing.
+  baseSalary        Decimal?                 @db.Decimal(14, 2)
   currency          String                   @default("TTD")
   gratuityEligible  Boolean                  @default(false)
   gratuityRate      Decimal?                 @db.Decimal(5, 2)
@@ -2780,6 +2784,7 @@ model EmploymentContract {
   signatures     EmploymentContractSignature[]
   employmentRecord EmploymentRecord?
   probationDecisions EmploymentProbationDecision[]
+  salarySteps    ContractSalaryStep[]
 
   @@index([employeeId, isCurrent])
   @@index([status])
@@ -2794,6 +2799,33 @@ model EmploymentContract {
   @@index([approvedByUserId])
   @@index([storedFileId])
   @@map("employment_contracts")
+  @@schema("hr")
+}
+
+/// The salary on one contract from a day. Most contracts have none: their
+/// salary is the same from the first day. Rows appear when payroll enters a
+/// salary later or changes it from a day.
+model ContractSalaryStep {
+  id              String    @id @default(cuid())
+  organizationId  String
+  employeeId      String
+  contractId      String
+  effectiveFrom   DateTime  @db.Date
+  baseSalary      Decimal   @db.Decimal(14, 2)
+  /// ENTERED: it was not known before. CHANGED: from one salary to another.
+  /// CARRIED: what the contract said before the first change, kept as a step.
+  kind            String
+  /// The day it was approved and the paper that says so, when known.
+  approvedOn      DateTime? @db.Date
+  reference       String?
+  enteredByUserId String?
+  enteredAt       DateTime  @default(now())
+
+  contract EmploymentContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@unique([contractId, effectiveFrom])
+  @@index([organizationId, employeeId])
+  @@map("contract_salary_steps")
   @@schema("hr")
 }
 
@@ -5198,6 +5230,7 @@ model PayrollPeriod {
   updatedAt      DateTime            @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  backPayDecisions BackPayDecision[]
   payRuns      PayRun[]
   payslips     Payslip[]
   remittanceLedgerEntries StatutoryRemittanceLedgerEntry[]
@@ -5421,6 +5454,52 @@ model PayrollLineItem {
   @@index([organizationId, createdAt])
   @@index([createdById])
   @@map("payroll_line_items")
+  @@schema("payroll")
+}
+
+/// Someone this payroll does not pay, e.g. seconded and paid elsewhere. No row
+/// means they are paid here, as for everybody before this existed.
+model EmployeePayrollStanding {
+  id              String   @id @default(cuid())
+  organizationId  String
+  employeeId      String   @unique
+  paidHere        Boolean
+  note            String?
+  decidedByUserId String?
+  decidedAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, paidHere])
+  @@map("employee_payroll_standings")
+  @@schema("payroll")
+}
+
+/// What payroll decided about a past month somebody has no payslip for, when
+/// no pay run is needed. Taken back, it stays with who and when.
+model BackPayDecision {
+  id                String    @id @default(cuid())
+  organizationId    String
+  employeeId        String
+  payrollPeriodId   String
+  /// PAID_OUTSIDE | NOT_OWED
+  outcome           String
+  /// What was paid outside, when known. Never added to any payslip.
+  amount            Decimal?  @db.Decimal(14, 2)
+  paidOn            DateTime? @db.Date
+  note              String
+  decidedByUserId   String?
+  decidedAt         DateTime  @default(now())
+  withdrawnAt       DateTime?
+  withdrawnByUserId String?
+
+  employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  payrollPeriod PayrollPeriod @relation(fields: [payrollPeriodId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, employeeId])
+  @@index([payrollPeriodId])
+  @@map("back_pay_decisions")
   @@schema("payroll")
 }
 

@@ -106,6 +106,7 @@ export const ModelName = {
   PerformanceAppraisal: 'PerformanceAppraisal',
   PerformanceAppraisalCriterion: 'PerformanceAppraisalCriterion',
   EmploymentContract: 'EmploymentContract',
+  ContractSalaryStep: 'ContractSalaryStep',
   EmploymentProbationDecision: 'EmploymentProbationDecision',
   EmploymentContractLeaveYear: 'EmploymentContractLeaveYear',
   EmploymentContractApprovalStep: 'EmploymentContractApprovalStep',
@@ -160,6 +161,8 @@ export const ModelName = {
   PayRun: 'PayRun',
   Payslip: 'Payslip',
   PayrollLineItem: 'PayrollLineItem',
+  EmployeePayrollStanding: 'EmployeePayrollStanding',
+  BackPayDecision: 'BackPayDecision',
   Td4EmployeeYear: 'Td4EmployeeYear',
   Td4Certificate: 'Td4Certificate',
   Td4EmployerFiling: 'Td4EmployerFiling',
@@ -1470,6 +1473,23 @@ export const EmploymentContractScalarFieldEnum = {
 } as const
 
 export type EmploymentContractScalarFieldEnum = (typeof EmploymentContractScalarFieldEnum)[keyof typeof EmploymentContractScalarFieldEnum]
+
+
+export const ContractSalaryStepScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  contractId: 'contractId',
+  effectiveFrom: 'effectiveFrom',
+  baseSalary: 'baseSalary',
+  kind: 'kind',
+  approvedOn: 'approvedOn',
+  reference: 'reference',
+  enteredByUserId: 'enteredByUserId',
+  enteredAt: 'enteredAt'
+} as const
+
+export type ContractSalaryStepScalarFieldEnum = (typeof ContractSalaryStepScalarFieldEnum)[keyof typeof ContractSalaryStepScalarFieldEnum]
 
 
 export const EmploymentProbationDecisionScalarFieldEnum = {
@@ -2833,6 +2853,38 @@ export const PayrollLineItemScalarFieldEnum = {
 } as const
 
 export type PayrollLineItemScalarFieldEnum = (typeof PayrollLineItemScalarFieldEnum)[keyof typeof PayrollLineItemScalarFieldEnum]
+
+
+export const EmployeePayrollStandingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  paidHere: 'paidHere',
+  note: 'note',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmployeePayrollStandingScalarFieldEnum = (typeof EmployeePayrollStandingScalarFieldEnum)[keyof typeof EmployeePayrollStandingScalarFieldEnum]
+
+
+export const BackPayDecisionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  payrollPeriodId: 'payrollPeriodId',
+  outcome: 'outcome',
+  amount: 'amount',
+  paidOn: 'paidOn',
+  note: 'note',
+  decidedByUserId: 'decidedByUserId',
+  decidedAt: 'decidedAt',
+  withdrawnAt: 'withdrawnAt',
+  withdrawnByUserId: 'withdrawnByUserId'
+} as const
+
+export type BackPayDecisionScalarFieldEnum = (typeof BackPayDecisionScalarFieldEnum)[keyof typeof BackPayDecisionScalarFieldEnum]
 
 
 export const Td4EmployeeYearScalarFieldEnum = {

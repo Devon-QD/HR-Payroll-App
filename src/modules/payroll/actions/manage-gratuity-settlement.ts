@@ -144,6 +144,11 @@ export async function recalculateGratuitySettlement(
     };
   }
 
+  const baseSalary = contract.baseSalary?.toString();
+  if (baseSalary === undefined) {
+    return { status: "error", message: "This contract has no salary yet. Enter it first; gratuity is worked out from it." };
+  }
+
   if (
     contract.gratuitySettlement &&
     (contract.gratuitySettlement.status === "PAID" ||
@@ -210,7 +215,7 @@ export async function recalculateGratuitySettlement(
         startDate: contract.startDate,
         endDate: contract.endDate,
         terminationDate: contract.terminationDate,
-        baseSalary: contract.baseSalary.toString(),
+        baseSalary,
         allowances: contract.allowances.map((row) => ({
           amount: row.amount.toString(),
           frequency: row.frequency,
@@ -259,7 +264,7 @@ export async function recalculateGratuitySettlement(
     contract: {
       startDate: contract.startDate.toISOString().slice(0, 10),
       endDate: endDate.toISOString().slice(0, 10),
-      baseSalary: contract.baseSalary.toString(),
+      baseSalary,
       gratuityRate: contract.gratuityRate?.toString() ?? null,
       allowances: contract.allowances.map((row) => ({
         amount: row.amount.toString(),

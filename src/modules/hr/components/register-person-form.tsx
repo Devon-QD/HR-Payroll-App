@@ -22,7 +22,7 @@ import { EmergencyContactsFieldset } from "@/src/modules/hr/components/emergency
 import { PeoplePageHeader } from "@/src/modules/hr/components/people-page-header";
 import { RequirementPicker } from "@/src/modules/hr/components/requirement-picker";
 import type { EmployeeFormDepartment } from "@/src/modules/hr/data/get-employee-form-data";
-import { alreadyWorksHere, LEFT_FOR_LATER, METHOD_LABEL, STANDING_LABEL, STANDINGS, type RegistrationMethod } from "@/src/modules/hr/lib/registration";
+import { alreadyWorksHere, LEFT_FOR_LATER, METHOD_LABEL, PAYROLL_CHOICES, STANDING_LABEL, STANDINGS, type RegistrationMethod } from "@/src/modules/hr/lib/registration";
 import { isFullEmployee, WORKFORCE_CATEGORY_OPTIONS } from "@/src/modules/hr/lib/workforce-category";
 import type { ReturningPerson } from "@/src/modules/hr/services/returning-people";
 
@@ -108,6 +108,7 @@ export function RegisterPersonForm({
   const [method, setMethod] = useState<RegistrationMethod>(returning ? "RETURNING" : initialMethod);
   const [category, setCategory] = useState(returning?.fields.workforceCategory ?? initialCategory);
   const [departmentId, setDepartmentId] = useState("");
+  const [payroll, setPayroll] = useState("LATER");
   const [standing, setStanding] = useState("");
   const [stage, setStage] = useState<Stage>("how");
   const [reached, setReached] = useState(draft ? 99 : 0);
@@ -427,6 +428,14 @@ export function RegisterPersonForm({
                 {standing ? <Field name="standingNote" label="Note"><Input id="standingNote" name="standingNote" maxLength={500} className="mt-2" /></Field> : null}
               </div>
             ) : null}
+            <div className="grid max-w-2xl gap-5 md:grid-cols-2">
+              <Field name="payrollChoice" label="Set up payroll" error={err("payrollChoice")} hint="They are added either way. A missing salary stays unknown, never zero.">
+                <select id="payrollChoice" name="payrollChoice" value={payroll} onChange={(e) => setPayroll(e.target.value)} className={SELECT}>
+                  {Object.entries(PAYROLL_CHOICES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </Field>
+              {payroll === "NOT_HERE" ? <Field name="payrollNote" label="Who pays them?" error={err("payrollNote")}><Input id="payrollNote" name="payrollNote" maxLength={300} required className="mt-2" /></Field> : null}
+            </div>
             {returning?.login ? (
               <p className="text-sm text-muted-foreground">
                 {returning.login === "CLOSED" ? "Their old sign-in is closed and stays closed. Open it again from Settings, Access, and check their roles there." : "Their old sign-in is still open. Check their roles in Settings, Access."}

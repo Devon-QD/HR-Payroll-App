@@ -19,6 +19,8 @@ import { requireRecentMfa } from "@/src/modules/auth/data/require-recent-mfa";
 import { getPayrollReadiness } from "@/src/modules/payroll/data/get-payroll-readiness";
 import { buildMonthlyPeriodBounds } from "@/src/modules/payroll/lib/pay-period";
 import { suspensionExclusionReason } from "@/src/modules/payroll/lib/payroll-suspension";
+import { findLeftOutPeople } from "@/src/modules/payroll/data/get-left-out-people";
+import { waitsForContractOrSalary, type LeftOutPerson } from "@/src/modules/payroll/lib/left-out";
 import { loadSuspendedEmployeesForPeriod } from "@/src/modules/payroll/services/payroll-suspensions";
 import { endedContractReason } from "@/src/modules/payroll/lib/ended-contract-exclusion";
 import {
@@ -76,11 +78,10 @@ import {
   recalculateDraftPayRunCore,
   rebuildDraftPayslipFromLineItems,
 } from "@/src/modules/payroll/services/recalculate-draft-pay-run";
+import { createSupplementalRun } from "@/src/modules/payroll/services/create-supplemental-run";
 import { releasePayRunPayslipsCore } from "@/src/modules/payroll/services/release-pay-run-payslips";
 import { retryPayRunPayslipEmailDeliveryCore } from "@/src/modules/payroll/services/retry-payslip-email-delivery";
 import {
-  loadPayrollOrganizationName,
-  planCorrectionDeltaForEmployee,
 } from "@/src/modules/payroll/services/sync-correction-delta-lines";
 import {
   findEmployeesBlockedFromPayRun,
@@ -289,6 +290,7 @@ async function collectReadyEmployeeSnapshots(
   periodStart?: Date,
   periodEnd?: Date,
   options?: {
+    organizationId: string;
     payeeGroup?: "EMPLOYEE" | "BOARD" | "AGENT" | "CONTRACTOR";
     /** employeeId → reason: "No pay" months — payslip created EXCLUDED. */
     suspendedEmployees?: ReadonlyMap<string, string>;
@@ -300,6 +302,8 @@ async function collectReadyEmployeeSnapshots(
       suspendedRows: Array<{ row: PayRunEmployeeSnapshot; reason: string }>;
       /** Contract ended before the period: payslip created EXCLUDED. */
       endedRows: Array<{ row: PayRunEmployeeSnapshot; reason: string }>;
+      /** Can't be paid for the period yet, so named instead of paid wrongly. */
+      leftOut: LeftOutPerson[];
     }
   | { ok: false; message: string }
 > {
@@ -367,6 +371,12 @@ async function collectReadyEmployeeSnapshots(
       continue;
     }
 
+    // No salary or no contract for these days: a wait for them, not a fault
+    // that should hold up everyone else's pay.
+    if (!snapshot.isReady && waitsForContractOrSalary(snapshot.blockingIssues)) {
+      continue;
+    }
+
     if (!snapshot.isReady) {
       notReadyAtCalc.push(
         `${snapshot.employeeName} (${snapshot.employeeNumber}): ${
@@ -401,7 +411,18 @@ async function collectReadyEmployeeSnapshots(
     };
   }
 
-  return { ok: true, rows: snapshots, suspendedRows, endedRows };
+  const onRun = [...snapshots, ...suspendedRows.map((s) => s.row), ...endedRows.map((s) => s.row)].map((row) => row.employeeId);
+  const leftOut =
+    periodStart && periodEnd && options?.payeeGroup
+      ? await findLeftOutPeople({
+          organizationId: options.organizationId,
+          payeeGroup: options.payeeGroup,
+          periodStart,
+          periodEnd,
+          onRun,
+        })
+      : [];
+  return { ok: true, rows: snapshots, suspendedRows, endedRows, leftOut };
 }
 
 export async function createMonthlyPayPeriod(
@@ -490,7 +511,7 @@ export async function createMonthlyPayPeriod(
     bounds.asOf,
     bounds.periodStart,
     bounds.periodEnd,
-    { payeeGroup, suspendedEmployees },
+    { organizationId: organization.id, payeeGroup, suspendedEmployees },
   );
 
   if (!collected.ok) {
@@ -657,9 +678,16 @@ export async function createMonthlyPayPeriod(
                   .map(({ row }) => `${row.employeeName} (${row.employeeNumber})`)
                   .join(", ")})`
               : ""
+          }${
+            collected.leftOut.length > 0
+              ? ` (not on it: ${collected.leftOut
+                  .map((person) => `${person.name} (${person.number}), ${person.reason.replace(/\.$/, "")}`)
+                  .join("; ")})`
+              : ""
           }.`,
           newValues: {
             runNumber,
+            leftOutCount: collected.leftOut.length,
             suspendedExcludedCount: collected.suspendedRows.length,
             endedContractExcludedCount: collected.endedRows.length,
             periodKey: bounds.periodKey,
@@ -756,297 +784,23 @@ export async function createSupplementalPayRun(
     actorUserId: actor.actor.userId,
   });
 
-  const source = await prisma.payRun.findUnique({
-    where: { id: sourcePayRunId, organizationId: organization.id },
-    include: {
-      payrollPeriod: {
-        select: {
-          id: true,
-          name: true,
-          periodKey: true,
-          periodStart: true,
-          periodEnd: true,
-          status: true,
-        },
-      },
-    },
+  const created = await createSupplementalRun({
+    organization,
+    actorUserId: actor.actor.userId,
+    audit: await getAuditRequestMetadata(formData),
+    sourcePayRunId,
+    runKind,
+    employeeIds,
+    notes,
   });
-
-  if (!source) {
-    return { status: "error", message: "Source pay run not found." };
-  }
-
-  if (!isPayRunPosted(source.status)) {
-    return {
-      status: "error",
-      message:
-        "Correction and off-cycle runs can only be created from a posted pay run.",
-    };
-  }
-
-  const uniqueEmployeeIds = [...new Set(employeeIds)];
-  const readiness = await getPayrollReadiness({ taxYearAsOf: false });
-  const readyById = new Map(
-    readiness.rows.map((row) => [row.employeeId, row]),
-  );
-
-  const snapshots: PayRunEmployeeSnapshot[] = [];
-  const correctionPlans: Array<{
-    employeeId: string;
-    snapshot: PayRunEmployeeSnapshot;
-    suggestedLines: Awaited<
-      ReturnType<typeof planCorrectionDeltaForEmployee>
-    >["suggestedLines"];
-  }> = [];
-  const blocked: string[] = [];
-
-  const organizationName =
-    runKind === "CORRECTION"
-      ? await loadPayrollOrganizationName(organization.id)
-      : "";
-
-  const sourceSlipsByEmployee =
-    runKind === "CORRECTION"
-      ? new Map(
-          (
-            await prisma.payslip.findMany({
-              where: {
-                payRunId: source.id,
-                employeeId: { in: uniqueEmployeeIds },
-                status: "POSTED",
-              },
-              select: { employeeId: true, snapshot: true },
-            })
-          ).map((slip) => [slip.employeeId, slip.snapshot] as const),
-        )
-      : new Map<string, unknown>();
-
-  for (const employeeId of uniqueEmployeeIds) {
-    const ready = readyById.get(employeeId);
-
-    if (!ready?.isReady) {
-      blocked.push(
-        ready
-          ? `${ready.displayName} (${ready.employeeNumber}): ${
-              ready.blockingIssues.join(" ") || "Not payroll-ready."
-            }`
-          : `Unknown employee (${employeeId}).`,
-      );
-      continue;
-    }
-
-    if (runKind === "CORRECTION") {
-      const planned = await planCorrectionDeltaForEmployee({
-        employeeId,
-        periodStart: source.payrollPeriod.periodStart,
-        periodEnd: source.payrollPeriod.periodEnd,
-        organizationName,
-        sourceSnapshotRaw: sourceSlipsByEmployee.get(employeeId) ?? null,
-        manualLines: [],
-      });
-
-      if (!planned.snapshot) {
-        blocked.push(
-          `${ready.displayName} (${ready.employeeNumber}): ${
-            planned.message || "Could not calculate correction delta."
-          }`,
-        );
-        continue;
-      }
-
-      snapshots.push(planned.snapshot);
-      correctionPlans.push({
-        employeeId,
-        snapshot: planned.snapshot,
-        suggestedLines: planned.suggestedLines,
-      });
-      continue;
-    }
-
-    const snapshot = await buildEmployeePayRunSnapshot(
-      employeeId,
-      source.payrollPeriod.periodEnd,
-      {
-        periodStart: source.payrollPeriod.periodStart,
-        periodEnd: source.payrollPeriod.periodEnd,
-      },
-    );
-
-    if (!snapshot || !snapshot.isReady) {
-      blocked.push(
-        `${ready.displayName} (${ready.employeeNumber}): ${
-          snapshot?.blockingIssues.join(" ") ||
-          "Could not calculate payslip snapshot."
-        }`,
-      );
-      continue;
-    }
-
-    snapshots.push(snapshot);
-  }
-
-  if (blocked.length > 0) {
-    return {
-      status: "error",
-      message: formatBlockedEmployees(
-        blocked,
-        "Cannot include employees who are not payroll-ready:",
-      ),
-    };
-  }
-
-  if (snapshots.length === 0) {
-    return {
-      status: "error",
-      message: "No valid employee snapshots for this supplemental run.",
-    };
-  }
-
-  const totals = aggregatePayRunTotals(snapshots);
-  const metadata = await getAuditRequestMetadata(formData);
-  const kindLabel = runKind === "CORRECTION" ? "correction" : "off-cycle";
-
-  let payRunId = "";
-
-  try {
-    payRunId = await prisma.$transaction(async (transaction) => {
-      const runNumber = await allocatePayRunNumber(
-        transaction,
-        organization.id,
-      );
-
-      const payRun = await transaction.payRun.create({
-        data: {
-          organizationId: organization.id,
-          payrollPeriodId: source.payrollPeriodId,
-          runNumber,
-          status: "DRAFT",
-          runKind,
-          payeeGroup: source.payeeGroup,
-          sourcePayRunId: source.id,
-          currency: source.currency || organization.defaultCurrency || "TTD",
-          employeeCount: totals.employeeCount,
-          totalGross: new Prisma.Decimal(totals.totalGross),
-          totalDeductions: new Prisma.Decimal(totals.totalDeductions),
-          totalNet: new Prisma.Decimal(totals.totalNet),
-          notes,
-          createdById: actor.actor.userId,
-        },
-      });
-
-      await transaction.payslip.createMany({
-        data: snapshots.map((row) =>
-          toPayslipCreateData({
-            organizationId: organization.id,
-            payRunId: payRun.id,
-            payrollPeriodId: source.payrollPeriodId,
-            row,
-            status: "DRAFT",
-          }),
-        ),
-      });
-
-      if (runKind === "CORRECTION" && correctionPlans.length > 0) {
-        const createdSlips = await transaction.payslip.findMany({
-          where: { payRunId: payRun.id },
-          select: { id: true, employeeId: true },
-        });
-        const payslipIdByEmployee = new Map(
-          createdSlips.map((slip) => [slip.employeeId, slip.id]),
-        );
-
-        const autoLineRows = correctionPlans.flatMap((plan) => {
-          const payslipId = payslipIdByEmployee.get(plan.employeeId);
-          if (!payslipId || plan.suggestedLines.length === 0) {
-            return [];
-          }
-          return plan.suggestedLines.map((line) => ({
-            organizationId: organization.id,
-            payRunId: payRun.id,
-            payslipId,
-            employeeId: plan.employeeId,
-            lineType: line.lineType,
-            code: line.code,
-            label: line.label,
-            amount: new Prisma.Decimal(line.amount),
-            isTaxable: line.isTaxable,
-            notes: line.notes,
-            createdById: actor.actor.userId,
-          }));
-        });
-
-        if (autoLineRows.length > 0) {
-          await transaction.payrollLineItem.createMany({ data: autoLineRows });
-        }
-      }
-
-      const autoLineCount = correctionPlans.reduce(
-        (sum, plan) => sum + plan.suggestedLines.length,
-        0,
-      );
-
-      await transaction.auditEvent.create({
-        data: {
-          userId: actor.actor.userId,
-          moduleKey: "payroll",
-          action: "CREATE",
-          entityType: "PayRun",
-          entityId: payRun.id,
-          description: `Created ${kindLabel} draft pay run ${runNumber} for ${source.payrollPeriod.name} (${totals.employeeCount} employees), sourced from ${source.runNumber}.${
-            runKind === "CORRECTION"
-              ? ` Auto-suggested ${autoLineCount} correction delta line${autoLineCount === 1 ? "" : "s"}.`
-              : ""
-          }`,
-          newValues: {
-            runNumber,
-            runKind,
-            payeeGroup: source.payeeGroup,
-            sourcePayRunId: source.id,
-            periodKey: source.payrollPeriod.periodKey,
-            employeeCount: totals.employeeCount,
-            totalNet: totals.totalNet,
-            ...(runKind === "CORRECTION"
-              ? { autoCorrectionLineCount: autoLineCount }
-              : {}),
-          },
-          ipAddress: metadata.ipAddress,
-          userAgent: metadata.userAgent,
-          clientHostName: metadata.clientHostName,
-        },
-      });
-
-      return payRun.id;
-    });
-  } catch (error) {
-    console.error("createSupplementalPayRun failed:", error);
-    return {
-      status: "error",
-      message:
-        error instanceof Error
-          ? error.message
-          : "Could not create the supplemental pay run.",
-    };
-  }
-
-  const createdRun = await prisma.payRun.findUnique({
-    where: { id: payRunId },
-    select: { runNumber: true },
-  });
-  if (createdRun) {
-    await notifyPayRunReadyForReview({
-      organizationId: organization.id,
-      payRunId,
-      runNumber: createdRun.runNumber,
-      periodName: source.payrollPeriod.name,
-      actorUserId: actor.actor.userId,
-      reason: "created",
-    });
+  if (!created.ok) {
+    return { status: "error", message: created.message };
   }
 
   revalidatePath("/payroll");
   revalidatePath("/payroll/runs");
-  revalidatePath(`/payroll/runs/${source.id}`);
-  redirect(`/payroll/runs/${payRunId}`);
+  revalidatePath(`/payroll/runs/${sourcePayRunId}`);
+  redirect(`/payroll/runs/${created.payRunId}`);
 }
 
 export async function excludePayslipFromPayRun(

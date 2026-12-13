@@ -827,7 +827,7 @@ export function ContractExpiryPrintContent({
           <ReportPrintTableCell>{expiryLabel(row.expiryCategory)}</ReportPrintTableCell>
           {data.salaryVisible ? (
             <ReportPrintTableCell align="right">
-              {row.baseSalary} {row.currency}
+              {row.baseSalary === "" ? "Not known yet" : `${row.baseSalary} ${row.currency}`}
             </ReportPrintTableCell>
           ) : null}
         </ReportPrintTableRow>

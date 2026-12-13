@@ -28,6 +28,7 @@ import { getMyLifecycleTasks, type MyLifecycleTask } from "@/src/modules/hr/data
 import { lifecycleItemKey } from "@/src/modules/hr/lib/lifecycle-task-links";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { listPayrollToSettle } from "@/src/modules/payroll/data/get-back-pay";
 import { LEAVE_SUBJECT_TYPE } from "@/src/modules/workflow/leave/leave-definitions";
 import { getLeaveApprovalsQueue } from "@/src/modules/workflow/data/get-leave-approvals-queue";
 
@@ -510,6 +511,25 @@ async function signatureItems(): Promise<InboxItem[]> {
   return [...duties, ...mine, ...forOrganisation];
 }
 
+/** Salaries nobody has entered, and months owed because one came late. No amounts. */
+async function salaryItems(organizationId: string, permissions: readonly string[]): Promise<InboxItem[]> {
+  if (!permissions.includes("payroll.manage")) return [];
+  return (await listPayrollToSettle(organizationId)).map((item) => ({
+    key: `salary:${item.what}:${item.employeeId}`,
+    type: "salary" as const,
+    tab: "todo" as const,
+    title: `${item.what === "SALARY" ? "Salary needed" : "Back pay to settle"} · ${item.name}`,
+    subtitle: item.what === "SALARY" ? `${item.number} · They can't be paid until it is entered` : `${item.number} · ${item.months} ${item.months === 1 ? "month" : "months"}`,
+    at: item.at.toISOString(),
+    href: `/payroll/employees/${item.employeeId}#${item.what === "SALARY" ? "salary" : "back-pay"}`,
+    urgency: "medium" as const,
+    badge: { label: item.what === "SALARY" ? "Enter" : "Settle", tone: "warning" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { employeeId: item.employeeId },
+  }));
+}
+
 /** Round appraisals waiting for the viewer's step (rating, review, signing, approval). */
 async function appraisalItems(): Promise<InboxItem[]> {
   const data = await getMyAppraisals();
@@ -620,6 +640,7 @@ export const getInbox = cache(async function getInbox(): Promise<InboxData> {
     appraisalItems(),
     requisitionItems(),
     lifecycleItems(),
+    salaryItems(organizationId, permissions),
   ]);
   const raw: InboxItem[] = [];
   for (const result of settled) {

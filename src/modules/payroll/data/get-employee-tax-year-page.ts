@@ -345,7 +345,7 @@ export async function getEmployeeTaxYearPage(
     employee.contracts.at(-1) ??
     null;
   const monthlyBasicSalary =
-    currentContract != null
+    currentContract?.baseSalary != null
       ? Number(currentContract.baseSalary.toString())
       : null;
   const allowanceAsOf = asOfDate.toISOString().slice(0, 10);

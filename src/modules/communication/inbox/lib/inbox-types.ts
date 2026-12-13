@@ -26,7 +26,8 @@ export type InboxItemType =
   | "signature"
   | "appraisal"
   | "requisition"
-  | "lifecycle";
+  | "lifecycle"
+  | "salary";
 
 export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   leave: "Leave",
@@ -41,6 +42,7 @@ export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   appraisal: "Appraisals",
   requisition: "Requisitions",
   lifecycle: "Joining & leaving",
+  salary: "Salaries and back pay",
 };
 
 export type InboxUrgency = "high" | "medium" | "low";

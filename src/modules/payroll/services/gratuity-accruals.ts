@@ -101,6 +101,13 @@ export async function postMonthlyGratuityAccruals(input?: {
       continue;
     }
 
+    // No salary yet: nothing can be worked out, and zero would be wrong.
+    const baseSalary = contract.baseSalary?.toString();
+    if (baseSalary === undefined) {
+      skipped += 1;
+      continue;
+    }
+
     const policy = await getGratuityPolicyAsOf(gratuityEnd(contract).end ?? asOf);
     const policyInput = policy
       ? toGratuityPolicyInput(policy)
@@ -111,7 +118,7 @@ export async function postMonthlyGratuityAccruals(input?: {
         startDate: contract.startDate,
         endDate: contract.endDate,
         terminationDate: contract.terminationDate,
-        baseSalary: contract.baseSalary.toString(),
+        baseSalary,
         allowances: contract.allowances.map((row) => ({
           amount: row.amount.toString(),
           frequency: row.frequency,

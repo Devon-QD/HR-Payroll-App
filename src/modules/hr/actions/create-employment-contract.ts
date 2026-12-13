@@ -20,8 +20,10 @@ import {
   ConcurrentChangeError,
   STALE_EDIT_MESSAGE,
   assertClaimed,
+  lockAdvisoryXact,
   parseExpectedUpdatedAt,
 } from "@/src/lib/db-concurrency";
+import { isPayEligibleContractStatus } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 import { formatSequenceReference } from "@/src/modules/admin/lib/numbering-sequence";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -359,8 +361,12 @@ export async function createEmploymentContract(
       "Probation end cannot be after the contract end date.";
   }
 
-  if (baseSalary === null || baseSalary < 0) {
-    fieldErrors.baseSalary = "Enter a valid salary.";
+  // Not known yet is said, never assumed: an empty box alone is an error.
+  const salaryUnknown = formData.get("salaryUnknown") === "on";
+  if (salaryUnknown ? textValue(formData, "baseSalary") !== "" : baseSalary === null || baseSalary < 0) {
+    fieldErrors.baseSalary = salaryUnknown
+      ? "Enter the salary or say it is not known yet, not both."
+      : "Enter a valid salary.";
   }
 
   if (!/^[A-Z]{3}$/.test(currency)) {
@@ -813,7 +819,7 @@ export async function createEmploymentContract(
             startDate: startDate!,
             endDate: endDate,
             jobTitle: jobTitle!,
-            baseSalary: baseSalary!,
+            baseSalary,
             currency,
             gratuityEligible,
             gratuityRate: gratuityEligible ? gratuityRate : null,
@@ -842,6 +848,32 @@ export async function createEmploymentContract(
               milestones.leaveMilestoneAdditionalDays,
           };
 
+          await lockAdvisoryXact(transaction, "contract-salary", sourceContractId);
+          const before = await transaction.employmentContract.findUniqueOrThrow({
+            where: { id: sourceContractId },
+            select: {
+              baseSalary: true,
+              status: true,
+              salarySteps: { select: { id: true }, take: 1 },
+            },
+          });
+          const salaryMoves =
+            (before.baseSalary === null ? null : Number(before.baseSalary)) !==
+            baseSalary;
+          if (salaryMoves && before.baseSalary !== null) {
+            if (baseSalary === null) {
+              throw new ConcurrentChangeError(
+                "This contract already has a salary. Enter the right one instead.",
+              );
+            }
+            // Payroll has given it dates; overwriting the figure would lose them.
+            if (before.salarySteps.length > 0) {
+              throw new ConcurrentChangeError(
+                "This salary has dates set by Payroll. Change it on their payroll page, from the day it applies.",
+              );
+            }
+          }
+
           let updated;
           if (expectedUpdatedAt) {
             const claimed = await transaction.employmentContract.updateMany({
@@ -859,6 +891,26 @@ export async function createEmploymentContract(
             updated = await transaction.employmentContract.update({
               where: { id: sourceContractId },
               data: contractUpdateData,
+            });
+          }
+
+          // Entered after the contract was already running: keep when, so
+          // months that went unpaid can be found.
+          if (
+            before.baseSalary === null &&
+            baseSalary !== null &&
+            isPayEligibleContractStatus(before.status)
+          ) {
+            await transaction.contractSalaryStep.create({
+              data: {
+                organizationId: employee.organizationId,
+                employeeId,
+                contractId: updated.id,
+                effectiveFrom: updated.startDate,
+                baseSalary,
+                kind: "ENTERED",
+                enteredByUserId: actor.actor.userId,
+              },
             });
           }
 
@@ -1011,7 +1063,7 @@ export async function createEmploymentContract(
                 startDate: updated.startDate,
                 endDate: updated.endDate,
                 jobTitle,
-                baseSalary: baseSalary!.toString(),
+                baseSalary: baseSalary?.toString() ?? null,
                 currency,
                 vacationLeaveDaysOverride:
                   vacationLeaveDays?.toString() ?? null,
@@ -1186,7 +1238,7 @@ export async function createEmploymentContract(
             startDate: startDate!,
             endDate: endDate,
             jobTitle: jobTitle!,
-            baseSalary: baseSalary!,
+            baseSalary,
             currency,
             gratuityEligible,
             gratuityRate: gratuityEligible ? gratuityRate : null,
@@ -1407,7 +1459,7 @@ export async function createEmploymentContract(
               startDate: created.startDate,
               endDate: created.endDate,
               jobTitle: created.jobTitle,
-              baseSalary: created.baseSalary.toString(),
+              baseSalary: created.baseSalary?.toString() ?? null,
               currency: created.currency,
               isCurrent: false,
               vacationLeaveDays,

@@ -189,6 +189,29 @@ export function isPayEligibleContractStatus(status: string): boolean {
   return PAY_SEGMENT_STATUSES.has(status);
 }
 
+export type SalaryStep = { from: string; baseSalary: number };
+
+export const toSalarySteps = (
+  rows: readonly { effectiveFrom: Date; baseSalary: { toString(): string } }[],
+): SalaryStep[] =>
+  rows.map((row) => ({ from: isoDay(row.effectiveFrom), baseSalary: Number(row.baseSalary.toString()) }));
+
+/** The salary on a day ("YYYY-MM-DD"), or null when nobody has said. */
+export function salaryOn(
+  contract: { baseSalary: number | null; salarySteps?: readonly SalaryStep[] },
+  day: string,
+): number | null {
+  const steps = contract.salarySteps ?? [];
+  if (steps.length === 0) {
+    return contract.baseSalary;
+  }
+  const latest = steps
+    .filter((step) => step.from <= day)
+    .sort((a, b) => a.from.localeCompare(b.from))
+    .at(-1);
+  return latest?.baseSalary ?? null;
+}
+
 export type ContractPaySegmentInput = {
   id: string;
   isCurrent: boolean;
@@ -196,7 +219,10 @@ export type ContractPaySegmentInput = {
   startDate: DateLike;
   endDate?: DateLike;
   terminationDate?: DateLike;
-  baseSalary: number;
+  /** Null when it is not known yet. Days it covers can't be paid. */
+  baseSalary: number | null;
+  /** The salary from a day, when it was entered late or changed. Any order. */
+  salarySteps?: SalaryStep[];
   jobTitle: string;
   currency: string;
   contractNumber?: string | null;
@@ -218,6 +244,8 @@ export type ContractPaySegment = {
   jobTitle: string;
   currency: string;
   baseSalary: number;
+  /** True when nobody has said what the salary is: baseSalary is then not a figure to pay. */
+  salaryUnknown?: boolean;
   allowances: ContractPaySegmentInput["allowances"];
   startDate: string;
   endDate: string;
@@ -393,6 +421,7 @@ export function resolveContractPaySegments(input: {
 
   type Range = {
     contractId: string;
+    salary: number | null;
     start: Date;
     end: Date;
   };
@@ -402,10 +431,12 @@ export function resolveContractPaySegments(input: {
     if (!assignment.contractId) {
       continue;
     }
+    const salary = salaryOn(byId.get(assignment.contractId)!, isoDay(assignment.day));
     const last = ranges[ranges.length - 1];
     if (
       last &&
       last.contractId === assignment.contractId &&
+      last.salary === salary &&
       addUtcDays(last.end, 1).getTime() === assignment.day.getTime()
     ) {
       last.end = assignment.day;
@@ -413,6 +444,7 @@ export function resolveContractPaySegments(input: {
     }
     ranges.push({
       contractId: assignment.contractId,
+      salary,
       start: assignment.day,
       end: assignment.day,
     });
@@ -431,7 +463,8 @@ export function resolveContractPaySegments(input: {
       contractNumber,
       jobTitle: contract.jobTitle,
       currency: contract.currency,
-      baseSalary: contract.baseSalary,
+      baseSalary: range.salary ?? 0,
+      ...(range.salary == null ? { salaryUnknown: true } : {}),
       allowances: contract.allowances,
       startDate,
       endDate,

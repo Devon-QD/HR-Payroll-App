@@ -31,10 +31,22 @@ export default async function NewPayPeriodPage() {
     ]),
   ) as Record<PayRunPayeeGroupValue, number>;
 
+  const leftOut = readiness.rows
+    .filter((row) => !row.isReady)
+    .map((row) => ({
+      group: row.workforceCategory,
+      employeeId: row.employeeId,
+      name: row.displayName,
+      number: row.employeeNumber,
+      reason: row.blockingIssues.join(" "),
+      ready: false,
+    }));
+
   return (
     <CreatePayPeriodForm
       defaultPeriodKey={defaultMonthlyPeriodKey()}
       readyCounts={readyCounts}
+      leftOut={leftOut}
     />
   );
 }

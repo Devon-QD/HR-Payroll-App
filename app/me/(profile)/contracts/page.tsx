@@ -83,7 +83,7 @@ export default async function MyContractsPage() {
                       })}
                     </p>
                     <p className="mt-1 text-sm">
-                      {formatMoney(contract.baseSalary.toString(), {
+                      {contract.baseSalary == null ? "Salary to be confirmed" : formatMoney(contract.baseSalary.toString(), {
                         currency: contract.currency,
                       })}
                     </p>

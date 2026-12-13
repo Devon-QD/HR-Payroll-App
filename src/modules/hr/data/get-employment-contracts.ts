@@ -46,6 +46,7 @@ export type EmploymentContractListRecord = {
   /** Day the appointment was confirmed after probation. */
   probationConfirmedOn: string | null;
   jobTitle: string;
+  /** Empty when it is not known yet, or hidden from the viewer. Never zero for either. */
   baseSalary: string;
   allowanceTotal: string;
   allowanceItems: EmploymentContractListAllowance[];
@@ -114,7 +115,7 @@ function mapContract(contract: {
   probationDecisions?: { decidedOn: Date }[];
   jobTitle: string;
   jobDescription?: { title: string } | null;
-  baseSalary: { toString(): string };
+  baseSalary: { toString(): string } | null;
   currency: string;
   gratuityEligible: boolean;
   gratuityRate: { toString(): string } | null;
@@ -149,7 +150,7 @@ function mapContract(contract: {
     probationConfirmedOn:
       contract.probationDecisions?.[0]?.decidedOn.toISOString().slice(0, 10) ?? null,
     jobTitle: contract.jobDescription?.title?.trim() || contract.jobTitle,
-    baseSalary: contract.baseSalary.toString(),
+    baseSalary: contract.baseSalary?.toString() ?? "",
     allowanceTotal: monthlyAllowanceTotal(allowances),
     allowanceItems: allowances.map((allowance) => ({
       categoryName: allowance.category?.name ?? "Allowance",
@@ -622,7 +623,7 @@ export async function getEmploymentContractProfile(
       startDate: previous.startDate.toISOString().slice(0, 10),
       endDate: previous.endDate?.toISOString().slice(0, 10) ?? null,
       collectedAt: previous.collectedAt?.toISOString() ?? null,
-      baseSalary: previous.baseSalary.toString(),
+      baseSalary: previous.baseSalary?.toString() ?? "",
       currency: previous.currency,
       isCurrent: previous.isCurrent,
     });
@@ -698,7 +699,7 @@ export async function getEmploymentContractProfile(
             contract.sourceContract.endDate?.toISOString().slice(0, 10) ?? null,
           collectedAt:
             contract.sourceContract.collectedAt?.toISOString() ?? null,
-          baseSalary: contract.sourceContract.baseSalary.toString(),
+          baseSalary: contract.sourceContract.baseSalary?.toString() ?? "",
           currency: contract.sourceContract.currency,
         }
       : null,
@@ -976,7 +977,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
     const gratuityTo = gratuityEnd(contract);
     const noGratuity =
       gratuityTo.early && contract.gratuitySettlement?.earlyExitGratuity === "NONE";
-    if (contract.gratuityEligible && contract.endDate && gratuityTo.end && !noGratuity) {
+    if (contract.gratuityEligible && contract.baseSalary && contract.endDate && gratuityTo.end && !noGratuity) {
       const policyRecord = await policyAsOfCached(gratuityTo.end);
       const policy = policyRecord
         ? toGratuityPolicyInput(policyRecord)
@@ -1033,7 +1034,7 @@ export async function getContractMonitoringDashboard(): Promise<ContractMonitori
         contract.probationEndDate?.toISOString().slice(0, 10) ?? null,
       probationConfirmedOn:
         contract.probationDecisions[0]?.decidedOn.toISOString().slice(0, 10) ?? null,
-      baseSalary: contract.baseSalary.toString(),
+      baseSalary: contract.baseSalary?.toString() ?? "",
       currency: contract.currency,
       isCurrent: contract.isCurrent,
       daysUntilExpiry,
@@ -1140,12 +1141,13 @@ export async function getAllowanceCategories(): Promise<
 }
 
 export type ContractCompensationSummary = {
-  monthlyBaseSalary: string;
+  /** Null with the totals below when the salary is not known yet. */
+  monthlyBaseSalary: string | null;
   monthlyRecurringAllowances: string;
   annualRecurringAllowances: string;
   oneTimeAllowances: string;
-  monthlyGrossCompensation: string;
-  annualGrossCompensation: string;
+  monthlyGrossCompensation: string | null;
+  annualGrossCompensation: string | null;
   taxableAllowanceAnnualTotal: string;
   nonTaxableAllowanceAnnualTotal: string;
   /**
@@ -1153,7 +1155,7 @@ export type ContractCompensationSummary = {
    * (monthly eligible × inclusive months). Otherwise annualized monthly
    * eligible (× 12) as a provisional base.
    */
-  gratuityEligibleAnnualEarnings: string;
+  gratuityEligibleAnnualEarnings: string | null;
   contractMonths: string | null;
   estimatedGrossEarnings: string | null;
   estimatedGrossGratuity: string | null;
@@ -1195,6 +1197,7 @@ export async function calculateContractCompensation(contract: {
     categoryTreatment?: StoredAllowanceCategoryTreatment | null;
   }[];
 }): Promise<ContractCompensationSummary> {
+  const salaryKnown = contract.baseSalary !== "";
   const monthlyBaseSalary = Number(contract.baseSalary);
 
   let annualRecurringAllowances = 0;
@@ -1258,7 +1261,7 @@ export async function calculateContractCompensation(contract: {
   let estimatedTax: string | null = null;
   let estimatedNetGratuity: string | null = null;
 
-  if (contract.endDate) {
+  if (contract.endDate && salaryKnown) {
     const startDate = new Date(`${contract.startDate}T00:00:00.000Z`);
     const fullTerm = new Date(`${contract.endDate}T00:00:00.000Z`);
     const { end, early } = gratuityEnd({
@@ -1295,15 +1298,15 @@ export async function calculateContractCompensation(contract: {
   }
 
   return {
-    monthlyBaseSalary: monthlyBaseSalary.toFixed(2),
+    monthlyBaseSalary: salaryKnown ? monthlyBaseSalary.toFixed(2) : null,
     monthlyRecurringAllowances: monthlyRecurringAllowances.toFixed(2),
     annualRecurringAllowances: annualRecurringAllowances.toFixed(2),
     oneTimeAllowances: oneTimeAllowances.toFixed(2),
-    monthlyGrossCompensation: monthlyGrossCompensation.toFixed(2),
-    annualGrossCompensation: annualGrossCompensation.toFixed(2),
+    monthlyGrossCompensation: salaryKnown ? monthlyGrossCompensation.toFixed(2) : null,
+    annualGrossCompensation: salaryKnown ? annualGrossCompensation.toFixed(2) : null,
     taxableAllowanceAnnualTotal: taxableAllowanceAnnualTotal.toFixed(2),
     nonTaxableAllowanceAnnualTotal: nonTaxableAllowanceAnnualTotal.toFixed(2),
-    gratuityEligibleAnnualEarnings: gratuityEligibleAnnualEarnings.toFixed(2),
+    gratuityEligibleAnnualEarnings: salaryKnown ? gratuityEligibleAnnualEarnings.toFixed(2) : null,
     contractMonths,
     estimatedGrossEarnings,
     estimatedGrossGratuity,

@@ -103,6 +103,8 @@ import {
 } from "@/src/modules/payroll/lib/payroll-adjustment-line";
 import { MoneyAmount } from "@/src/components/money-amount";
 import { PageAlert } from "@/src/components/ui/page-alert";
+import { LeftOutNotice } from "@/src/modules/payroll/components/left-out-notice";
+import type { LeftOutPerson } from "@/src/modules/payroll/lib/left-out";
 import { isEndedContractReason } from "@/src/modules/payroll/lib/ended-contract-exclusion";
 import {
   formatDisplayDateTime,
@@ -1713,8 +1715,11 @@ export function PayRunDetailView({
   remittanceComplete = false,
   pendingExpenseCount = 0,
   references = null,
+  leftOut = [],
 }: {
   run: PayRunDetail;
+  /** People in the group who work here and are not on the run. */
+  leftOut?: LeftOutPerson[];
   /** Registry references card (server-rendered). */
   references?: React.ReactNode;
   /** Approved expense claims for people on this draft run. */
@@ -2032,6 +2037,7 @@ export function PayRunDetailView({
       <PayRunCloseStatusRail steps={closeSteps} />
 
       {!isPosted ? <EndedContractNotice runId={run.id} payslips={run.payslips} /> : null}
+      {!isPosted ? <LeftOutNotice people={leftOut} runId={run.id} canAdd={canManage && run.status === "DRAFT"} /> : null}
 
       {isPosted ? (
         <HubPanel className="mt-4">

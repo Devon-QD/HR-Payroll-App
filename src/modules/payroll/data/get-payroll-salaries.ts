@@ -16,7 +16,7 @@ import {
   taxableSplitAmount,
 } from "@/src/modules/payroll/lib/allowance-classification";
 import { addCents, fromCents, toCents } from "@/src/modules/payroll/lib/money";
-import { resolveContractPaySegments } from "@/src/modules/payroll/lib/payroll-period-adjustments";
+import { resolveContractPaySegments, toSalarySteps } from "@/src/modules/payroll/lib/payroll-period-adjustments";
 import { prorateContractSegment } from "@/src/modules/payroll/lib/payslip-contract-periods";
 import {
   PAY_RUN_PAYEE_GROUP_OPTIONS,
@@ -243,6 +243,7 @@ export async function getPayrollSalaries(
             endDate: true,
             terminationDate: true,
             baseSalary: true,
+            salarySteps: { select: { effectiveFrom: true, baseSalary: true } },
             jobTitle: true,
             currency: true,
             jobDescription: { select: { title: true } },
@@ -299,7 +300,8 @@ export async function getPayrollSalaries(
         startDate: contract.startDate,
         endDate: contract.endDate,
         terminationDate: contract.terminationDate,
-        baseSalary: Number(contract.baseSalary.toString()),
+        baseSalary: contract.baseSalary == null ? null : Number(contract.baseSalary.toString()),
+        salarySteps: toSalarySteps(contract.salarySteps),
         jobTitle: contract.jobTitle,
         currency: contract.currency,
         allowances: contract.allowances.map((allowance) => ({
@@ -339,10 +341,10 @@ export async function getPayrollSalaries(
     }
 
     if (currentContract) {
-      baseSalary = Number(currentContract.baseSalary.toString());
+      baseSalary = currentContract.baseSalary == null ? null : Number(currentContract.baseSalary.toString());
       currency = currentContract.currency;
     } else if (coverage.segments[0]) {
-      baseSalary = coverage.segments[0].baseSalary;
+      baseSalary = coverage.segments[0].salaryUnknown ? null : coverage.segments[0].baseSalary;
       currency = coverage.segments[0].currency;
     }
 
@@ -363,10 +365,13 @@ export async function getPayrollSalaries(
         }
       }
       monthlyAllowances = fromCents(allowancesCents);
-      grossPay = fromCents(addCents(baseCents, allowancesCents));
-      monthlyTaxableEarnings = fromCents(
-        addCents(baseCents, taxableAllowancesCents),
-      );
+      // Part of the month has no salary yet, so there is no total to show.
+      if (!coverage.segments.some((segment) => segment.salaryUnknown)) {
+        grossPay = fromCents(addCents(baseCents, allowancesCents));
+        monthlyTaxableEarnings = fromCents(
+          addCents(baseCents, taxableAllowancesCents),
+        );
+      }
       currency = currency ?? coverage.segments[0]?.currency ?? null;
     }
 

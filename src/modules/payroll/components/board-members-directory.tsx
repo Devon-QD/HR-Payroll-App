@@ -112,7 +112,9 @@ export function BoardMembersDirectory({
             align: "end",
             cell: (row) =>
               row.fee == null ? (
-                <span className="text-muted-foreground">No engagement</span>
+                <span className="text-muted-foreground">
+                  {row.currency == null ? "No engagement" : "Not known yet"}
+                </span>
               ) : (
                 <MoneyAmount
                   value={row.fee}

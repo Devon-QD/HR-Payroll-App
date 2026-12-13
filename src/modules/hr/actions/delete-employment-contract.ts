@@ -200,7 +200,7 @@ async function deleteContractRowsTipFirst(input: {
           startDate: contract.startDate,
           endDate: contract.endDate,
           jobTitle: contract.jobTitle,
-          baseSalary: contract.baseSalary.toString(),
+          baseSalary: contract.baseSalary?.toString() ?? null,
           sourceContractId: contract.sourceContractId,
           restoredSourceContractId: shouldRestoreSource
             ? contract.sourceContractId

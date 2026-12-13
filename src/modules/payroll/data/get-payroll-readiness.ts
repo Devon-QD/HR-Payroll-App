@@ -127,6 +127,8 @@ export async function getPayrollReadiness(options?: {
     employmentStatus: {
       in: [EmploymentStatus.ACTIVE, EmploymentStatus.ON_LEAVE],
     },
+    // Somebody said this payroll doesn't pay them, so nothing expects them.
+    NOT: { payrollStanding: { is: { paidHere: false } } },
   } satisfies Prisma.EmployeeWhereInput;
 
   const [employees, categoryGroups] = await Promise.all([
@@ -311,7 +313,7 @@ export async function getPayrollReadiness(options?: {
 
     const readiness = evaluatePayrollReadiness({
       hasCurrentContract: contract != null,
-      baseSalary: contract ? Number(contract.baseSalary.toString()) : null,
+      baseSalary: contract?.baseSalary ? Number(contract.baseSalary.toString()) : null,
       nisNumber: employee.nisNumber?.trim() || null,
       birNumber: employee.birNumber?.trim() || null,
       paymentMethod: profile?.paymentMethod ?? "BANK_TRANSFER",

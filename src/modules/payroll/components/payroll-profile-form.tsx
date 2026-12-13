@@ -1418,8 +1418,9 @@ export function PayrollProfileForm({
 
           {setup.payElements.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No current active contract — pay elements will appear when a
-              contract with a base salary is in place.
+              {setup.currentContract
+                ? "The salary is not known yet. Pay elements appear once it is entered."
+                : "No current active contract — pay elements will appear when a contract with a base salary is in place."}
             </p>
           ) : (
             <>

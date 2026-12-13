@@ -62,8 +62,8 @@ Reported by the code survey, not fixed and not reproduced:
 | 5 | Registration modes, guided entry, rehire, bulk import | Done |
 | 6 | Policy acknowledgement modes, clarification, campaigns | Done |
 | 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | Done |
-| 8 | Unknown salary and retrospective salary through payroll's own approval | Next |
-| 9 | Transfers, promotions, acting, renewals with an impact check; probation plans | |
+| 8 | Unknown salary and retrospective salary through payroll's own approval | Done |
+| 9 | Transfers, promotions, acting, renewals with an impact check; probation plans | Next |
 | 10 | Template designer, documents, reports, command centre, accessibility and performance | |
 
 Every step is additive, changes no existing row, starts nobody on onboarding and sends nothing about the past. Each ends with the full suites.
@@ -131,6 +131,28 @@ Existing exits: no closing day is set, so nobody's login closes because of the u
 Limits: a hand-over happens now, not on a future date. A leaver whose login is closed has no restricted access afterwards; HR finishes their tasks for them. Leaving the organisation's email or other systems is still a task for a person.
 
 Going back: the migration only adds. Do not run an older version once an asset is "Awaiting check" or an exit has the reason "Death in service", because it does not know those values; change them first.
+
+## How unknown and back-dated salary works (step 8)
+
+- **Not known yet.** A contract can be saved without a salary by ticking "Not known yet". It is stored empty, never as zero; an empty box alone is still an error. Leave, equipment, documents and tasks work as usual.
+- **Registration.** Payroll is set up later, now (Payroll is told), or not here, with who pays them. Someone not paid here is not expected on any run.
+- **Pay runs** leave out anyone without a contract or a salary for the month and name them with the reason, when the run is created and on the draft. Other missing details still stop the run, as before. Once ready, they can be added to that draft.
+- **To do.** People who manage payroll see "Salary needed" and "Back pay to settle", without amounts. Others see only that payroll is not set up.
+- **Dates.** The payroll page shows separately when the contract was signed and started, when work started, and when the salary applies from, was approved and was entered.
+- **Changing a salary** is done on the payroll page from the day it applies. The earlier figure is kept for the days before it. Nobody can enter or change their own.
+- **Back pay.** For each posted month the app compares what was paid with what the dated salary gives. Payroll prepares a draft run for the month, which then needs the usual second person to approve and post. Tax, NIS and health surcharge use that month's rates. The posted run is never changed. A month can instead be recorded as settled another way, and that can be taken back.
+
+Limits:
+
+- It looks back 24 months, and only at months with a posted regular run.
+- People who have left can't go on a prepared run. Settle those by hand.
+- A second change after a correction, or more than one full payslip in a month, is settled by hand.
+- An overpayment is shown but never taken back automatically.
+- Pay recorded as made outside the app is not added to their year. Enter it in Opening balances so the TD4 is right.
+- When HR edits a known salary that has no dates from Payroll, it is overwritten as before and no back pay is worked out. Once Payroll has set dates, HR's edit is refused.
+- A change from a future day goes through a contract change in HR.
+
+Going back: the migration only adds, and makes the salary optional. Do not run an older version while any contract has an unknown salary, because it can't read one. Enter those salaries first.
 
 ## Baseline
 
