@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.112.0",
+    "title": "Deleting conversations at the same moment",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Messages"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "Fixed: when everyone deleted a conversation at the same moment, it could stay stored. The last person out now always erases it.",
+                "children": []
+              },
+              {
+                "text": "Fixed: a message could be lost if it was sent just as the other person deleted the conversation. It is now kept.",
+                "children": []
+              },
+              {
+                "text": "Clicking delete twice on a group no longer shows \"left the conversation\" twice.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
     "version": "v0.111.0",
     "title": "Messages no longer fail to send",
     "sections": [
