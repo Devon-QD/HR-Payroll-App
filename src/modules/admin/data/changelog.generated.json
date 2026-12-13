@@ -1,5 +1,50 @@
 [
   {
+    "version": "v0.113.0",
+    "title": "Check for updates, and a default sign-in for new installs",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Settings"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "New page: **Settings → System → Updates**. **Check for updates** compares this app with the latest release on GitHub and lists the versions you don't have yet.",
+                "children": []
+              },
+              {
+                "text": "It only checks. To install an update, make a backup, then choose **Pull and redeploy** in Portainer. The page shows the steps.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "New installs"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A new install starts with the user name `administrator` and the password `Password123456`. The first sign-in must choose a different password, then name the organisation.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
     "version": "v0.112.0",
     "title": "Deleting conversations at the same moment",
     "sections": [
