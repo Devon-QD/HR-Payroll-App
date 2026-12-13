@@ -271,6 +271,7 @@ export function assetStatusBadgeVariant(status: string): BadgeVariant {
     case "ASSIGNED":
       return "default";
     case "IN_REPAIR":
+    case "AWAITING_CHECK":
       return "warning";
     case "RETIRED":
       return "secondary";

@@ -2,7 +2,7 @@
 
 import { humanizeEnum } from "@/src/lib/format";
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,10 +10,10 @@ import { Input } from "@/components/ui/input";
 import {
   cancelEmployeeOffboarding,
   cancelEmployeeOnboarding,
-  startEmployeeOffboarding,
   startEmployeeOnboarding,
   type LifecycleActionState,
 } from "@/src/modules/hr/actions/manage-employee-lifecycle";
+import { OffboardingStartDialog } from "@/src/modules/hr/components/offboarding-start-dialog";
 import { LifecycleTaskList } from "@/src/modules/hr/components/lifecycle-task-list";
 import type {
   LifecycleCaseView,
@@ -23,22 +23,11 @@ import { RemoveRecordButton } from "@/src/modules/admin/components/remove-record
 
 const idle: LifecycleActionState = { status: "idle", message: "" };
 
-const OFFBOARDING_REASONS = [
-  { value: "RESIGNATION", label: "Resignation" },
-  { value: "RETIREMENT", label: "Retirement" },
-  { value: "END_OF_CONTRACT", label: "End of contract" },
-  { value: "TERMINATION", label: "Termination" },
-  { value: "REDUNDANCY", label: "Redundancy" },
-  { value: "TRANSFER", label: "Transfer" },
-  { value: "OTHER", label: "Other" },
-] as const;
-
 export function EmployeeLifecyclePanel({
   employeeId,
   cases,
   templates,
   owners,
-  openCustodyCount = 0,
   defaultStartDate = null,
   startDateFromContract = false,
 }: {
@@ -47,8 +36,6 @@ export function EmployeeLifecyclePanel({
   cases: LifecycleCaseView[];
   templates: { id: string; kind: LifecycleCaseView["kind"]; name: string }[];
   owners: OwnerOptions;
-  /** Equipment still held. Starting an exit then needs a reason. */
-  openCustodyCount?: number;
   /** Prefills onboarding start — contract start SoT, else hire date. */
   defaultStartDate?: string | null;
   startDateFromContract?: boolean;
@@ -57,10 +44,7 @@ export function EmployeeLifecyclePanel({
     startEmployeeOnboarding,
     idle,
   );
-  const [startOffState, startOffAction, startOffPending] = useActionState(
-    startEmployeeOffboarding,
-    idle,
-  );
+  const [startingExit, setStartingExit] = useState(false);
   const [cancelOnState, cancelOnAction, cancelOnPending] = useActionState(
     cancelEmployeeOnboarding,
     idle,
@@ -73,7 +57,6 @@ export function EmployeeLifecyclePanel({
   useEffect(() => {
     for (const state of [
       startOnState,
-      startOffState,
       cancelOnState,
       cancelOffState,
     ]) {
@@ -82,7 +65,6 @@ export function EmployeeLifecyclePanel({
     }
   }, [
     startOnState,
-    startOffState,
     cancelOnState,
     cancelOffState,
   ]);
@@ -151,47 +133,22 @@ export function EmployeeLifecyclePanel({
           </form>
         ) : null}
         {!openOffboarding ? (
-          <form
-            id="offboarding"
-            action={startOffAction}
-            className="scroll-mt-24 flex flex-wrap items-end gap-2"
-          >
-            <input type="hidden" name="employeeId" value={employeeId} />
-            <label className="space-y-1 text-xs">
-              <span className="block text-muted-foreground">Reason</span>
-              <select
-                name="reasonCode"
-                defaultValue="RESIGNATION"
-                className="flex h-8 rounded-md border border-input bg-transparent px-2 text-sm"
-              >
-                {OFFBOARDING_REASONS.map((reason) => (
-                  <option key={reason.value} value={reason.value}>
-                    {reason.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="space-y-1 text-xs">
-              <span className="block text-muted-foreground">Last working day</span>
-              <Input type="date" name="lastWorkingDate" className="h-8 w-40" />
-            </label>
-            {templatePicker("offboarding")}
-            {openCustodyCount > 0 ? (
-              <label className="space-y-1 text-xs">
-                <span className="block text-muted-foreground">
-                  Why start while they still hold equipment
-                </span>
-                <Input
-                  name="assetExceptionReason"
-                  className="h-8 w-64"
-                  required
-                />
-              </label>
-            ) : null}
-            <Button type="submit" variant="outline" disabled={startOffPending}>
-              {startOffPending ? "Opening…" : "Start offboarding"}
+          <div id="offboarding" className="flex scroll-mt-24 items-end">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setStartingExit(true)}
+            >
+              Start offboarding
             </Button>
-          </form>
+            <OffboardingStartDialog
+              employeeId={employeeId}
+              open={startingExit}
+              onOpenChange={setStartingExit}
+              navigateOnSuccess={false}
+              templates={templates.filter((row) => row.kind === "offboarding")}
+            />
+          </div>
         ) : null}
       </div>
 
@@ -242,19 +199,6 @@ export function EmployeeLifecyclePanel({
                 />
               </div>
             </div>
-            {!joining && openCustodyCount > 0 ? (
-              <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-                {openCustodyCount} open{" "}
-                {openCustodyCount === 1 ? "asset" : "assets"} still assigned.
-                Return or transfer them before completing Return assets.{" "}
-                <Link
-                  href={`/people/employees/${employeeId}/assets`}
-                  className="font-medium underline underline-offset-2"
-                >
-                  Open employee assets
-                </Link>
-              </p>
-            ) : null}
             <LifecycleTaskList
               key={row.date ?? "none"}
               view={row}

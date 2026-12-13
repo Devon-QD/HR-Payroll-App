@@ -4,18 +4,14 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
-import {
-  countEmployeeOpenCustody,
-  hasOffboardingAssetExceptionReason,
-  offboardingOpenWithAssetsBlockMessage,
-  openCustodyOffboardingBlockMessage,
-  requiresOffboardingAssetException,
-  shouldBlockOffboardingReturnAssets,
-} from "@/src/modules/assets/lib/employee-open-custody";
+import { todayIsoDate } from "@/src/lib/today";
+import { isOutstanding } from "@/src/modules/assets/lib/exit-assets";
+import { readExitAssets } from "@/src/modules/assets/services/exit-assets";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
-import { assertCanManageUserAccount } from "@/src/modules/admin/lib/privilege-ceiling";
-import { isDefaultAdministratorUser } from "@/src/modules/admin/lib/protected-administrator";
+import { isExitReason } from "@/src/modules/hr/lib/exit-reasons";
+import { countHandover } from "@/src/modules/hr/services/exit-handover";
+import { findLogin, loginProblem } from "@/src/modules/hr/services/exit-login";
 import {
   AccessRevocationDenied,
   assignLifecycleTask,
@@ -175,38 +171,54 @@ export async function startEmployeeOffboarding(
 
   const metadata = await getAuditRequestMetadata(formData);
   const reasonCodeRaw = textValue(formData, "reasonCode");
-  const lastWorkingRaw = textValue(formData, "lastWorkingDate");
-  const separationRaw = textValue(formData, "separationDate");
-  const assetExceptionReason =
-    textValue(formData, "assetExceptionReason") || null;
-  const reasonCodes = [
-    "RESIGNATION",
-    "RETIREMENT",
-    "END_OF_CONTRACT",
-    "TERMINATION",
-    "REDUNDANCY",
-    "TRANSFER",
-    "OTHER",
-  ] as const;
-  const reasonCode = reasonCodes.includes(
-    reasonCodeRaw as (typeof reasonCodes)[number],
-  )
-    ? (reasonCodeRaw as (typeof reasonCodes)[number])
-    : null;
+  const reasonCode = isExitReason(reasonCodeRaw) ? reasonCodeRaw : null;
 
-  const openCustodyCount = await countEmployeeOpenCustody(
-    employeeId,
-    employee.organizationId,
-  );
-  if (
-    requiresOffboardingAssetException(openCustodyCount) &&
-    !hasOffboardingAssetExceptionReason(assetExceptionReason)
-  ) {
-    return {
-      status: "error",
-      message: offboardingOpenWithAssetsBlockMessage(openCustodyCount),
-    };
+  const dates: Record<string, Date | null> = {};
+  for (const key of ["noticeDate", "lastWorkingDate", "separationDate", "accessEndsOn"]) {
+    const raw = textValue(formData, key);
+    if (raw && (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw)))) {
+      return { status: "error", message: "Check the dates." };
+    }
+    dates[key] = raw ? new Date(`${raw}T00:00:00.000Z`) : null;
   }
+  const { noticeDate, lastWorkingDate, separationDate } = dates;
+  if (noticeDate && lastWorkingDate && lastWorkingDate < noticeDate) {
+    return { status: "error", message: "The last working day can't be before notice was given." };
+  }
+
+  // LAST_DAY, DAY, or by hand.
+  const loginChoice = textValue(formData, "loginCloses");
+  let accessEndsOn: Date | null = null;
+  if (loginChoice === "LAST_DAY" || loginChoice === "DAY") {
+    const login = await findLogin(prisma, { organizationId: employee.organizationId, employeeId });
+    if (login?.isActive) {
+      accessEndsOn = loginChoice === "LAST_DAY" ? lastWorkingDate : dates.accessEndsOn;
+      if (!accessEndsOn) {
+        return {
+          status: "error",
+          message:
+            loginChoice === "LAST_DAY"
+              ? "Enter their last working day, or choose another time for their login to close."
+              : "Choose the day their login closes.",
+        };
+      }
+      if (loginChoice === "DAY" && accessEndsOn.toISOString().slice(0, 10) < todayIsoDate()) {
+        return { status: "error", message: "Their login can't close on a day that has passed." };
+      }
+      const problem = await loginProblem(actor.actor.userId, login, prisma);
+      if (problem) {
+        return { status: "error", message: `${problem} Choose to close their login by hand.` };
+      }
+    }
+  }
+
+  const alreadyOpen = await prisma.employeeOffboardingCase.count({
+    where: { employeeId, status: { in: ["OPEN", "CLEARED"] } },
+  });
+  if (alreadyOpen > 0) {
+    return { status: "error", message: "An exit is already open for this person." };
+  }
+  const toHandOver = await countHandover(employee.organizationId, employeeId);
 
   let opened: { id: string };
   try {
@@ -218,25 +230,15 @@ export async function startEmployeeOffboarding(
       reason: textValue(formData, "reason") || null,
       reasonCode,
       notes: textValue(formData, "notes") || null,
-      assetExceptionReason,
-      lastWorkingDate: lastWorkingRaw
-        ? new Date(`${lastWorkingRaw}T00:00:00.000Z`)
-        : null,
-      separationDate: separationRaw
-        ? new Date(`${separationRaw}T00:00:00.000Z`)
-        : null,
+      noticeDate,
+      lastWorkingDate,
+      separationDate,
+      accessEndsOn,
+      accessFollowsLastDay: loginChoice === "LAST_DAY",
+      holdsResponsibilities: toHandOver > 0,
     });
   } catch (error) {
     if (templateGone(error)) return TEMPLATE_GONE;
-    if (
-      error instanceof Error &&
-      error.message === "OFFBOARDING_ASSETS_EXCEPTION_REQUIRED"
-    ) {
-      return {
-        status: "error",
-        message: offboardingOpenWithAssetsBlockMessage(openCustodyCount),
-      };
-    }
     throw error;
   }
 
@@ -417,6 +419,9 @@ export async function markOffboardingTaskComplete(
       code: true,
       case: {
         select: {
+          id: true,
+          organizationId: true,
+          openedAt: true,
           employeeId: true,
           tasks: { select: { code: true, status: true } },
         },
@@ -498,28 +503,14 @@ export async function markOffboardingTaskComplete(
     }
   }
 
-  if (task.code === "REVOKE_ACCESS") {
-    const fileFrozen = task.case.tasks.some(
-      (row) =>
-        row.code === "FREEZE_EMPLOYEE_FILE" && row.status === "COMPLETED",
-    );
-    if (!fileFrozen) {
-      return {
-        status: "error",
-        message: "Freeze the employee file before revoking system access.",
-      };
-    }
-  }
-
   if (task.code === "RETURN_ASSETS") {
-    const openCount = await countEmployeeOpenCustody(employeeId);
-    if (shouldBlockOffboardingReturnAssets(openCount)) {
+    const open = (await readExitAssets(prisma, task.case)).filter((item) =>
+      isOutstanding(item.state),
+    );
+    if (open.length > 0) {
       return {
         status: "error",
-        message: openCustodyOffboardingBlockMessage({
-          employeeId,
-          openCount,
-        }),
+        message: `Not yet: ${open.map((item) => item.assetNumber).join(", ")}. Return each item, or allow an exception for it, under Equipment.`,
       };
     }
   }
@@ -530,15 +521,8 @@ export async function markOffboardingTaskComplete(
       completedByUserId: actor.actor.userId,
       notes: notes || null,
       // The same protections as the Access page.
-      checkAccountChange: async (user, tx) => {
-        if (user.id === actor.actor.userId) {
-          return "You can't switch off your own account. Ask another administrator to do this step.";
-        }
-        if (isDefaultAdministratorUser(user)) {
-          return "The main administrator account can't be switched off.";
-        }
-        return assertCanManageUserAccount(actor.actor, user.id, tx);
-      },
+      checkAccountChange: (user, tx) =>
+        loginProblem(actor.actor.userId, user, tx),
     });
     if (!completed) {
       return { status: "error", message: TASK_NOT_OPEN_MESSAGE };

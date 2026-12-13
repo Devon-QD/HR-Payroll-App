@@ -523,6 +523,7 @@ enum OffboardingCaseReason {
   REDUNDANCY
   TRANSFER
   OTHER
+  DEATH_IN_SERVICE
 
   @@schema("hr")
 }
@@ -3390,6 +3391,18 @@ model EmployeeOffboardingCase {
   templateId      String?
   templateVersion Int?
   notes           String?
+  noticeDate      DateTime?              @db.Date
+  /// The leaver sees their last day, login closing day and equipment on Me.
+  sharedWithEmployee   Boolean   @default(false)
+  /// Their login closes by itself after this day. Null = closed by hand.
+  accessEndsOn         DateTime? @db.Date
+  /// accessEndsOn moves with lastWorkingDate.
+  accessFollowsLastDay Boolean   @default(false)
+  accessSetByUserId    String?
+  accessSetAt          DateTime?
+  accessClosedAt       DateTime?
+  /// Why it could not be closed on the day. HR was told.
+  accessProblem        String?
   createdAt       DateTime               @default(now())
   updatedAt       DateTime               @updatedAt
 
@@ -3398,13 +3411,53 @@ model EmployeeOffboardingCase {
   openedBy     User?                    @relation("OffboardingCaseOpener", fields: [openedByUserId], references: [id], onDelete: SetNull)
   owner        User?                    @relation("OffboardingCaseOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
   tasks        EmployeeOffboardingTask[]
+  equipment    ExitAssetItem[]
 
   @@unique([organizationId, caseNumber])
   @@index([organizationId, status])
   @@index([employeeId])
   @@index([openedByUserId])
   @@index([ownerUserId])
+  @@index([accessEndsOn, accessClosedAt])
   @@map("employee_offboarding_cases")
+  @@schema("hr")
+}
+
+/// One piece of equipment on a leaver's list. The Asset Register decides
+/// whether it is back; this keeps what they held when the exit started, what
+/// was added since, how each was settled, and any exception allowed.
+model ExitAssetItem {
+  id                String    @id @default(cuid())
+  caseId            String
+  /// Not a relation: the list must outlive an asset that is deleted.
+  assetId           String
+  assetNumber       String
+  name              String
+  category          String
+  conditionAtStart  String
+  /// Held when the exit started, not given to them since.
+  atStart           Boolean
+  /// When the Asset Register recorded that they hold it.
+  heldSince         DateTime
+  addedAt           DateTime  @default(now())
+  /// OPEN | CHECKING | MISSING | CLEARED | EXCEPTION
+  state             String    @default("OPEN")
+  outcome           String?
+  clearedAt         DateTime?
+  timesReopened     Int       @default(0)
+  /// HR was told it was added, or needed again.
+  announcedAt       DateTime?
+  /// KEEPS | MISSING | DAMAGED | DISPUTED | OTHER
+  exceptionKind     String?
+  exceptionReason   String?
+  exceptionByUserId String?
+  exceptionAt       DateTime?
+
+  case EmployeeOffboardingCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@unique([caseId, assetId])
+  @@index([assetId])
+  @@map("exit_asset_items")
   @@schema("hr")
 }
 
@@ -5700,6 +5753,8 @@ enum AssetStatus {
   RETIRED
   LOST
   STOLEN
+  /// Returned, but not to be issued again until it is inspected or wiped.
+  AWAITING_CHECK
 
   @@schema("assets")
 }

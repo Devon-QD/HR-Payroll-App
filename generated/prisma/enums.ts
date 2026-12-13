@@ -545,7 +545,8 @@ export const OffboardingCaseReason = {
   TERMINATION: 'TERMINATION',
   REDUNDANCY: 'REDUNDANCY',
   TRANSFER: 'TRANSFER',
-  OTHER: 'OTHER'
+  OTHER: 'OTHER',
+  DEATH_IN_SERVICE: 'DEATH_IN_SERVICE'
 } as const
 
 export type OffboardingCaseReason = (typeof OffboardingCaseReason)[keyof typeof OffboardingCaseReason]
@@ -1275,7 +1276,8 @@ export const AssetStatus = {
   IN_REPAIR: 'IN_REPAIR',
   RETIRED: 'RETIRED',
   LOST: 'LOST',
-  STOLEN: 'STOLEN'
+  STOLEN: 'STOLEN',
+  AWAITING_CHECK: 'AWAITING_CHECK'
 } as const
 
 export type AssetStatus = (typeof AssetStatus)[keyof typeof AssetStatus]

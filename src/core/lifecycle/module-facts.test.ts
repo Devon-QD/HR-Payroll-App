@@ -30,9 +30,9 @@ describe("what each module reports", () => {
   });
 
   it("assets: equipment is only asked back from someone leaving", () => {
-    expect(blockersFor(assetFacts("e", { held: 2, unconfirmed: 0, leaving: false }), "FINAL_CLEARANCE")).toEqual([]);
-    expect(blockersFor(assetFacts("e", { held: 2, unconfirmed: 0, leaving: true }), "FINAL_CLEARANCE")).toHaveLength(1);
-    expect(blockersFor(assetFacts("e", { held: 0, unconfirmed: 0, leaving: true }), "FINAL_CLEARANCE")).toEqual([]);
+    expect(blockersFor(assetFacts("e", { held: 2, unconfirmed: 0, exit: null }), "FINAL_CLEARANCE")).toEqual([]);
+    expect(blockersFor(assetFacts("e", { held: 2, unconfirmed: 0, exit: [{ state: "OPEN" }, { state: "CLEARED" }] }), "FINAL_CLEARANCE")).toHaveLength(1);
+    expect(blockersFor(assetFacts("e", { held: 1, unconfirmed: 0, exit: [{ state: "EXCEPTION" }] }), "FINAL_CLEARANCE")).toEqual([]);
   });
 
   it("policies: someone who can't sign is not reported as having signed", () => {

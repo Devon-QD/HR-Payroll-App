@@ -11,6 +11,8 @@ import { expireEndedEmploymentContracts } from "@/src/modules/hr/services/expire
 import { commenceScheduledEmploymentContracts } from "@/src/modules/hr/services/commence-scheduled-employment-contracts";
 import { notifyContractExpiryReminders } from "@/src/modules/hr/services/notify-contract-expiry";
 import { notifyCorrespondenceAcknowledgementReminders } from "@/src/modules/hr/services/notify-correspondence-acknowledgement";
+import { closeDueLogins } from "@/src/modules/hr/services/exit-access";
+import { tellExitNews } from "@/src/modules/hr/services/exit-news";
 import { reconcileOpenCases } from "@/src/modules/hr/services/lifecycle-tasks";
 import { notifyLifecycleTaskReminders } from "@/src/modules/hr/services/notify-lifecycle-task-reminders";
 import { closeEndedProbationContracts } from "@/src/modules/hr/services/probation-decisions";
@@ -193,11 +195,20 @@ const jobs: ScheduledJob[] = [
     run: () => autoCloseResolvedTickets(),
   },
   {
+    // Never waits for equipment, pay or any other part of an exit.
+    name: "close-due-logins",
+    run: () => closeDueLogins(),
+  },
+  {
     // Settles tasks whose module now reports them done, and reopens exit
     // tasks that are needed again. Before reminders, so nobody is chased for
     // something already done.
     name: "lifecycle-settle-tasks",
     run: () => reconcileOpenCases(),
+  },
+  {
+    name: "exit-news",
+    run: () => tellExitNews(),
   },
   {
     name: "lifecycle-task-reminders",

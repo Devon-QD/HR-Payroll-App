@@ -436,6 +436,13 @@ export type EmployeeOnboardingTask = Prisma.EmployeeOnboardingTaskModel
  */
 export type EmployeeOffboardingCase = Prisma.EmployeeOffboardingCaseModel
 /**
+ * Model ExitAssetItem
+ * One piece of equipment on a leaver's list. The Asset Register decides
+ * whether it is back; this keeps what they held when the exit started, what
+ * was added since, how each was settled, and any exception allowed.
+ */
+export type ExitAssetItem = Prisma.ExitAssetItemModel
+/**
  * Model EmployeeOffboardingTask
  * 
  */

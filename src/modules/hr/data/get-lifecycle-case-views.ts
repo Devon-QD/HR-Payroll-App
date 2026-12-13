@@ -116,7 +116,9 @@ export async function getLifecycleCaseViews(input: {
           awaitingCheck: open && t.submittedAt != null,
           needsCheck: t.needsCheck,
           canCheck: open && t.submittedAt != null && !ownCase && t.submittedByUserId !== input.viewer.userId,
-          canWaive: open && t.waivable && t.code !== "REVOKE_ACCESS" && !ownCase,
+          canWaive: open && t.waivable && t.code !== "REVOKE_ACCESS" && !ownCase
+            // Each item has its own exception instead.
+            && !(row.kind === "offboarding" && t.requirementKeys.includes("assets:return") && live?.state === "UNSETTLED"),
           canReopen: !open && (!t.code || t.waivedAt != null),
           steps: didSteps(names, [
             { action: "Put off", userId: open ? t.deferredByUserId : null, at: open ? t.deferredAt : null },

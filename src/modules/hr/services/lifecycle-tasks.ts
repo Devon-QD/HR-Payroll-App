@@ -13,6 +13,8 @@ import type { LifecycleKind } from "@/src/core/lifecycle/requirement-catalogue";
 import type { RequirementFact } from "@/src/core/lifecycle/requirements";
 import type { AuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
+import { isOutstanding } from "@/src/modules/assets/lib/exit-assets";
+import { syncExitAssets } from "@/src/modules/assets/services/exit-assets";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import {
   anchoredDueAt,
@@ -23,6 +25,7 @@ import {
   type TemplateTaskInput,
 } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
+import { findLogin, loginProblem } from "@/src/modules/hr/services/exit-login";
 
 type Tx = Prisma.TransactionClient;
 /** `employeeId` is the person signed in, so nobody settles their own case. */
@@ -65,6 +68,7 @@ export async function lockCase(tx: Tx, caseId: string): Promise<void> {
 export async function recomputeCase(tx: Tx, kind: LifecycleKind, caseId: string): Promise<string> {
   const row = await readCase(tx, kind, caseId);
   if (!row || !caseIsOpen(row.status)) return row?.status ?? "CANCELLED";
+  if (kind === "offboarding") await holdForEquipment(tx, row);
   const tasks = await taskTable(tx, kind).findMany({ where: { caseId }, select: { code: true, status: true, mandatory: true, neededBy: true, deferredAt: true } });
   const stage = caseStage(kind, tasks);
   const now = new Date();
@@ -78,6 +82,43 @@ export async function recomputeCase(tx: Tx, kind: LifecycleKind, caseId: string)
   const status = stage === "MILESTONE" ? "CLEARED" : stage;
   await tx.employeeOffboardingCase.update({ where: { id: caseId }, data: { status, clearedAt: milestoneAt, completedAt } });
   return status;
+}
+
+const returnsEquipment = (task: { code: string | null; requirementKeys: string[] }) => task.code === "RETURN_ASSETS" || task.requirementKeys.includes("assets:return");
+
+/**
+ * The final check on equipment, read from the register under the lock that
+ * giving somebody equipment also takes. While anything is outstanding, a
+ * return task that was done is needed again. One that was waived stays waived
+ * unless something was given to them since. If the template has no such task,
+ * one is added. Returns whether a task changed.
+ */
+async function holdForEquipment(tx: Tx, row: CaseRow): Promise<boolean> {
+  const open = (await syncExitAssets(tx, row)).filter((item) => isOutstanding(item.state));
+  if (open.length === 0) return false;
+  const table = taskTable(tx, "offboarding");
+  const all = await table.findMany({ where: { caseId: row.id } });
+  const tied = all.filter(returnsEquipment);
+  const list = open.map((item) => item.assetNumber).join(", ");
+  if (tied.length === 0) {
+    const created = await table.create({
+      data: {
+        caseId: row.id, code: "RETURN_ASSETS", taskKey: "RETURN_ASSETS", label: "Return or settle their equipment", mandatory: true, neededBy: "MILESTONE",
+        requirementKeys: ["assets:return"], sortOrder: Math.max(0, ...all.map((t) => t.sortOrder)) + 10,
+      },
+    });
+    await auditTask(tx, "offboarding", { actor: null, organizationId: row.organizationId, taskId: created.id, action: "CREATE", description: `They hold equipment, so it has to be returned or settled: ${list}.` });
+    return true;
+  }
+  let changed = false;
+  for (const task of tied) {
+    const settledAt = task.waivedAt ?? (task.status === "SKIPPED" ? task.completedAt : null);
+    if (isOpen(task.status) || (settledAt && !open.some((item) => item.heldSince > settledAt))) continue;
+    await table.update({ where: { id: task.id }, data: { ...CLEARED_TASK } });
+    await auditTask(tx, "offboarding", { actor: null, organizationId: row.organizationId, taskId: task.id, action: "REOPEN", description: `"${task.label}" is needed again: ${list}.` });
+    changed = true;
+  }
+  return changed;
 }
 
 export async function auditTask(
@@ -172,9 +213,12 @@ export function resumeTask(kind: LifecycleKind, actor: LifecycleActor, taskId: s
 }
 
 export function waiveTask(kind: LifecycleKind, actor: LifecycleActor, input: { taskId: string; reason: string }): Promise<TaskResult> {
-  return changeTask(kind, actor, input.taskId, async (_tx, task, row) => {
+  return changeTask(kind, actor, input.taskId, async (tx, task, row) => {
     if (!isOpen(task.status)) return CLOSED_MESSAGE;
     if (row.employeeId === actor.employeeId) return OWN_CASE;
+    if (kind === "offboarding" && returnsEquipment(task) && (await syncExitAssets(tx, row)).some((item) => isOutstanding(item.state))) {
+      return "They still have equipment to settle. Return each item, or allow an exception for it, under Equipment.";
+    }
     // A login left open is a security matter, not a formality.
     if (task.code === "REVOKE_ACCESS") return "Closing their login can't be waived.";
     if (!task.waivable) return "Your organisation has set this task as one that can't be waived.";
@@ -226,7 +270,8 @@ export async function beforeManualCompletion(kind: LifecycleKind, actor: Lifecyc
   if (!task || !isOpen(task.status)) return stop(refuse(CLOSED_MESSAGE));
   if (task.submittedAt) return stop(refuse("This is waiting for someone to check it."));
   const first = waitingFor(task, task.case.tasks);
-  if (first.length) return stop(refuse(`Do this first: ${first.join(", ")}.`));
+  // A login is closed when it has to be, not after the rest.
+  if (first.length && task.code !== "REVOKE_ACCESS") return stop(refuse(`Do this first: ${first.join(", ")}.`));
   // Built-in steps have their own checks in the action.
   if (!task.code && task.requirementKeys.length) {
     const readiness = await loadEmployeeReadiness(actor.organizationId, task.case.employeeId);
@@ -291,7 +336,7 @@ export async function changeCaseDate(kind: LifecycleKind, actor: LifecycleActor,
     if (!row || row.organizationId !== actor.organizationId) return refuse("That case was not found.");
     if (!caseIsOpen(row.status)) return refuse("That case is closed.");
     if (kind === "onboarding") await tx.employeeOnboardingCase.update({ where: { id: row.id }, data: { confirmedStartDate: start } });
-    else await tx.employeeOffboardingCase.update({ where: { id: row.id }, data: { lastWorkingDate: start } });
+    const login = kind === "offboarding" ? await moveAccessEnd(tx, actor, row, start) : "";
     const table = taskTable(tx, kind);
     const open = await table.findMany({ where: { caseId: row.id, status: { in: [...OPEN_TASK_STATUSES] }, dueAnchor: "START" } });
     for (const task of open) await table.update({ where: { id: task.id }, data: { dueAt: anchoredDueAt(task, { ...row, start }) } });
@@ -301,8 +346,20 @@ export async function changeCaseDate(kind: LifecycleKind, actor: LifecycleActor,
       description: `${kind === "onboarding" ? "Start date" : "Last working day"} set to ${input.date}; ${open.length} due dates moved.`,
       oldValues: { date: row.start?.toISOString().slice(0, 10) ?? null }, newValues: { date: input.date, tasksMoved: open.length }, ...actor.audit,
     });
-    return { ok: true, message: open.length ? `Saved. ${open.length} due ${open.length === 1 ? "date" : "dates"} moved with it.` : "Saved." };
+    return { ok: true, message: `Saved.${open.length ? ` ${open.length} due ${open.length === 1 ? "date" : "dates"} moved with it.` : ""}${login}` };
   });
+}
+
+/** The last day moved. The login's closing day follows it if it was set to; a login already closed stays closed. */
+async function moveAccessEnd(tx: Tx, actor: LifecycleActor, row: CaseRow, lastWorkingDate: Date): Promise<string> {
+  const before = await tx.employeeOffboardingCase.findUniqueOrThrow({ where: { id: row.id }, select: { accessEndsOn: true, accessFollowsLastDay: true, accessClosedAt: true } });
+  const follows = before.accessFollowsLastDay && before.accessEndsOn != null && before.accessClosedAt == null;
+  const user = follows ? await findLogin(tx, row) : null;
+  const allowed = follows && (!user || (await loginProblem(actor.userId, user, tx)) == null);
+  await tx.employeeOffboardingCase.update({ where: { id: row.id }, data: { lastWorkingDate, ...(allowed ? { accessEndsOn: lastWorkingDate } : {}) } });
+  if (allowed) return " Their login now closes after that day.";
+  if (follows) return ` Their login still closes after ${before.accessEndsOn!.toISOString().slice(0, 10)}: you may not change this account, so ask an administrator.`;
+  return before.accessClosedAt && row.start && lastWorkingDate > row.start ? " Their login is already closed. Open it again under Access if they need it." : "";
 }
 
 /**
@@ -315,6 +372,16 @@ export async function reconcileCase(kind: LifecycleKind, caseId: string, known?:
   const result = { settled: 0, reopened: 0 };
   const before = await readCase(prisma, kind, caseId);
   if (!before || !caseIsOpen(before.status)) return result;
+  if (kind === "offboarding") {
+    await prisma.$transaction(async (tx) => {
+      await lockCase(tx, caseId);
+      const row = await readCase(tx, kind, caseId);
+      if (row && caseIsOpen(row.status) && (await holdForEquipment(tx, row))) {
+        result.reopened += 1;
+        await recomputeCase(tx, kind, caseId);
+      }
+    });
+  }
   if ((await taskTable(prisma, kind).count({ where: { caseId, requirementKeys: { isEmpty: false } } })) === 0) return result;
   const readiness = known ?? (await loadEmployeeReadiness(before.organizationId, before.employeeId));
   // Someone leaving is asked different questions, so joining tasks wait.
@@ -353,7 +420,8 @@ export async function reconcileOpenCases(): Promise<{ cases: number; settled: nu
   const tied = { tasks: { some: { requirementKeys: { isEmpty: false } } }, employee: staffOnlyEmployeeWhere() };
   const [joining, leaving] = await Promise.all([
     prisma.employeeOnboardingCase.findMany({ where: { status: { in: ["OPEN", "READY"] }, ...tied }, select: { id: true } }),
-    prisma.employeeOffboardingCase.findMany({ where: { status: { in: ["OPEN", "CLEARED"] }, ...tied }, select: { id: true } }),
+    // Every exit: equipment counts whether or not a task is tied to it.
+    prisma.employeeOffboardingCase.findMany({ where: { status: { in: ["OPEN", "CLEARED"] }, employee: tied.employee }, select: { id: true } }),
   ]);
   const total = { cases: 0, settled: 0, reopened: 0, failed: 0 };
   for (const [kind, id] of [...joining.map((c) => ["onboarding", c.id] as const), ...leaving.map((c) => ["offboarding", c.id] as const)]) {

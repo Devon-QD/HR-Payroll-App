@@ -7,11 +7,6 @@ import { prisma } from "@/lib/prisma";
 import { dbOrDefault } from "@/src/lib/db-or-default";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import {
-  hasOffboardingAssetExceptionReason,
-  mergeAssetExceptionIntoOffboardingNotes,
-  requiresOffboardingAssetException,
-} from "@/src/modules/assets/lib/employee-open-custody-policy";
-import {
   defaultLifecycleTaskDueAt,
   isLifecycleCaseAtRisk,
   lifecycleTaskProgress,
@@ -32,7 +27,7 @@ import {
   resolveTasksForOffboardingCase,
   resolveTasksForOnboardingCase,
 } from "@/src/modules/hr/services/employee-lifecycle-templates";
-import { revokeAllUserSessions } from "@/src/modules/auth/services/user-sessions";
+import { closeLogin } from "@/src/modules/hr/services/exit-login";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export { lifecycleTaskProgress };
@@ -384,10 +379,14 @@ export async function openEmployeeOffboardingCase(input: {
   reason?: string | null;
   reasonCode?: OffboardingCaseReason | null;
   notes?: string | null;
-  /** Required when the employee still has assigned assets (open custody). */
-  assetExceptionReason?: string | null;
+  noticeDate?: Date | null;
   lastWorkingDate?: Date | null;
   separationDate?: Date | null;
+  /** The last day their login works. The caller has checked the account. Null = closed by hand. */
+  accessEndsOn?: Date | null;
+  accessFollowsLastDay?: boolean;
+  /** They approve or look after something, so it has to be handed over. */
+  holdsResponsibilities?: boolean;
   ownerUserId?: string | null;
   /** A template HR chose; otherwise the one that matches. */
   templateId?: string | null;
@@ -407,27 +406,6 @@ export async function openEmployeeOffboardingCase(input: {
     return existing;
   }
 
-  const assetCount = await client.asset.count({
-    where: {
-      organizationId: input.organizationId,
-      archivedAt: null,
-      assignedEmployeeId: input.employeeId,
-    },
-  });
-
-  if (requiresOffboardingAssetException(assetCount)) {
-    if (!hasOffboardingAssetExceptionReason(input.assetExceptionReason)) {
-      throw new Error("OFFBOARDING_ASSETS_EXCEPTION_REQUIRED");
-    }
-  }
-
-  const notes = mergeAssetExceptionIntoOffboardingNotes({
-    notes: input.notes,
-    assetExceptionReason: requiresOffboardingAssetException(assetCount)
-      ? input.assetExceptionReason
-      : null,
-  });
-
   const template = await resolveTasksForOffboardingCase({
     templateId: input.templateId,
     organizationId: input.organizationId,
@@ -435,6 +413,28 @@ export async function openEmployeeOffboardingCase(input: {
     client,
   });
 
+  const handover: LifecycleTemplateTaskSpec[] =
+    input.holdsResponsibilities &&
+    !template.tasks.some((t) => t.requirementKeys?.includes("authority:handover"))
+      ? [
+          {
+            code: null,
+            taskKey: "hand_over",
+            label: "Hand over what they approve and look after",
+            sortOrder: Math.max(0, ...template.tasks.map((t) => t.sortOrder)) + 10,
+            neededBy: "COMPLETION",
+            requirementKeys: ["authority:handover"],
+            dueAnchor: input.lastWorkingDate ? "START" : "OPENED",
+            dueOffsetDays: input.lastWorkingDate ? 0 : 7,
+          },
+        ]
+      : [];
+  // Nobody can ask the person themself after a death, so HR has those tasks.
+  const tasks = [...template.tasks, ...handover].map((task) =>
+    input.reasonCode === "DEATH_IN_SERVICE" && task.ownerKind === "EMPLOYEE"
+      ? { ...task, ownerKind: null, ownerId: null }
+      : task,
+  );
   const ownerUserId = input.ownerUserId ?? input.openedByUserId;
   const openedAt = new Date();
 
@@ -458,7 +458,7 @@ export async function openEmployeeOffboardingCase(input: {
         input.organizationId,
         "OFB",
       );
-      return tx.employeeOffboardingCase.create({
+      const opened = await tx.employeeOffboardingCase.create({
         data: {
           organizationId: input.organizationId,
           employeeId: input.employeeId,
@@ -469,12 +469,21 @@ export async function openEmployeeOffboardingCase(input: {
           reasonCode: input.reasonCode ?? null,
           lastWorkingDate: input.lastWorkingDate ?? null,
           separationDate: input.separationDate ?? null,
+          noticeDate: input.noticeDate ?? null,
+          ...(input.accessEndsOn
+            ? {
+                accessEndsOn: input.accessEndsOn,
+                accessFollowsLastDay: input.accessFollowsLastDay ?? false,
+                accessSetByUserId: input.openedByUserId,
+                accessSetAt: openedAt,
+              }
+            : {}),
           openedAt,
-          notes,
+          notes: input.notes ?? null,
           templateId: template.templateId,
           templateVersion: template.templateVersion,
           tasks: {
-            create: newCaseTasks(template.tasks, {
+            create: newCaseTasks(tasks, {
               openedAt,
               start: input.lastWorkingDate ?? null,
               ownerUserId: ownerUserId ?? null,
@@ -483,6 +492,9 @@ export async function openEmployeeOffboardingCase(input: {
         },
         select: { id: true },
       });
+      // What they hold now is kept as the starting list.
+      await recomputeCase(tx, "offboarding", opened.id);
+      return opened;
     },
   );
 }
@@ -654,19 +666,12 @@ export async function completeOffboardingTask(input: {
           ? await input.checkAccountChange(user, tx)
           : "This account's protection could not be checked.";
         if (denied) throw new AccessRevocationDenied(denied);
-        await tx.user.update({
-          where: { id: user.id },
-          data: {
-            isActive: false,
-            status: "DISABLED",
-            version: { increment: 1 },
-          },
-        });
-        await revokeAllUserSessions(user.id, "account_status_changed", {
-          db: tx,
-        });
-        revokedUserId = user.id;
       }
+      revokedUserId = await closeLogin(tx, {
+        caseId: task.caseId,
+        organizationId: task.case.organizationId,
+        employeeId: task.case.employeeId,
+      });
     }
 
     const status = await recomputeCase(tx, "offboarding", task.caseId);
@@ -803,6 +808,7 @@ export async function cancelEmployeeOffboardingCase(input: {
       id: true,
       status: true,
       employeeId: true,
+      accessClosedAt: true,
       tasks: {
         select: {
           code: true,
@@ -824,9 +830,12 @@ export async function cancelEmployeeOffboardingCase(input: {
     (task) =>
       task.code === "FREEZE_EMPLOYEE_FILE" && task.status === "COMPLETED",
   );
-  const accessRevoked = existing.tasks.some(
-    (task) => task.code === "REVOKE_ACCESS" && task.status === "COMPLETED",
-  );
+  // The closing day goes with the case. A login already closed stays closed.
+  const accessRevoked =
+    existing.accessClosedAt != null ||
+    existing.tasks.some(
+      (task) => task.code === "REVOKE_ACCESS" && task.status === "COMPLETED",
+    );
 
   await prisma.$transaction(async (transaction) => {
     await lockCase(transaction, input.caseId);

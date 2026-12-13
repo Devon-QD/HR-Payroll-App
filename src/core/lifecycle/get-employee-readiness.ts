@@ -13,6 +13,7 @@ import {
   loadPlacementFacts,
   loadProbationFacts,
 } from "@/src/modules/hr/data/hr-lifecycle-facts";
+import { loadHandoverFacts } from "@/src/modules/hr/services/exit-handover";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 import { loadPayrollFacts } from "@/src/modules/payroll/data/payroll-lifecycle-facts";
 import { loadPolicyFacts } from "@/src/modules/signoff/data/policy-lifecycle-facts";
@@ -22,6 +23,7 @@ const PROVIDERS: FactProvider<LifecycleSubject>[] = [
   { area: "EMPLOYMENT", label: "Employment contract", load: loadEmploymentFacts },
   { area: "PLACEMENT", label: "Department and position", load: loadPlacementFacts },
   { area: "LEAVE", label: "Leave approval", load: loadLeaveFacts },
+  { area: "AUTHORITY", label: "Approvals and responsibilities", load: loadHandoverFacts },
   { area: "PAYROLL", label: "Payroll", load: loadPayrollFacts },
   { area: "ASSETS", label: "Equipment", load: loadAssetFacts },
   { area: "ACCESS", label: "Login", load: loadAccessFacts },

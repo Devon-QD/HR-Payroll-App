@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { refreshExits } from "@/src/modules/hr/services/refresh-exits";
+import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
 import { requireAssetActor } from "@/src/modules/assets/authz/get-asset-access";
 import { getDefaultOrganizationId } from "@/src/modules/assets/data/get-assets";
@@ -676,6 +678,7 @@ export async function reconcileVerificationLine(
         data: { condition: line.observedCondition },
       });
     } else if (action === "MARK_LOST") {
+      await lockAdvisoryXact(tx, "asset-custody", line.assetId);
       // Close open custody then mark LOST — mirror dispose lite path.
       const open = await tx.assetAssignment.findFirst({
         where: {
@@ -744,6 +747,7 @@ export async function reconcileVerificationLine(
     });
   });
 
+  await refreshExits(organizationId, { assetId: line.assetId, employeeIds: [line.asset.assignedEmployeeId] });
   revalidateVerificationPaths(line.campaign.id);
   revalidatePath(`/assets/${line.assetId}`);
   if (line.asset.assignedEmployeeId) {

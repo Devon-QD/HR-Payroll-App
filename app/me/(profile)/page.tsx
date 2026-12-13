@@ -9,8 +9,10 @@ import { MyDetailsChanges } from "@/src/modules/hr/components/my-details-changes
 import { RecordComments } from "@/src/modules/admin/components/record-comments";
 import { getRecordComments } from "@/src/modules/admin/data/get-record-comments";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { MyLeavingCard } from "@/src/modules/hr/components/my-leaving-card";
 import { MySetUpCard } from "@/src/modules/hr/components/my-set-up-card";
 import { getMyLifecycleTasks } from "@/src/modules/hr/data/get-my-lifecycle-tasks";
+import { getMyLeaving } from "@/src/modules/hr/data/get-my-leaving";
 import { getMySetUp } from "@/src/modules/hr/data/get-my-set-up";
 import { asksSomething } from "@/src/modules/hr/lib/lifecycle-task-rules";
 import { MeOverviewAttention } from "@/src/modules/hr/components/me-overview-attention";
@@ -54,7 +56,7 @@ export default async function MyProfilePage() {
 
   const employeeId = capabilities.employeeId;
 
-  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards, lifecycleTasks, setUp] =
+  const [employee, extras, pendingCorrespondenceCount, expiringFileCount, myChanges, teamCards, lifecycleTasks, setUp, leaving] =
     await Promise.all([
       getEmployeeProfile(employeeId),
       getSelfServiceProfileExtras(employeeId),
@@ -65,6 +67,7 @@ export default async function MyProfilePage() {
       capabilities.isEmployeeOnly ? getTeamCards() : Promise.resolve(null),
       getMyLifecycleTasks(),
       getMySetUp(employeeId),
+      getMyLeaving(employeeId),
     ]);
 
   if (!employee) {
@@ -97,6 +100,7 @@ export default async function MyProfilePage() {
     <>
       <MeOverviewAttention items={attentionItems} />
       {setUp ? <MySetUpCard data={setUp} /> : null}
+      {leaving ? <MyLeavingCard data={leaving} /> : null}
       {teamCards ? (
         <div className="nx-home-team">
           <div className="nx-home-team-grid">

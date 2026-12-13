@@ -61,8 +61,8 @@ Reported by the code survey, not fixed and not reproduced:
 | 4 | To do, Home and `/me` show lifecycle work to the employee and each department, with permissions for non-HR officers | Done |
 | 5 | Registration modes, guided entry, rehire, bulk import | Done |
 | 6 | Policy acknowledgement modes, clarification, campaigns | Done |
-| 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | Next |
-| 8 | Unknown salary and retrospective salary through payroll's own approval | |
+| 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | Done |
+| 8 | Unknown salary and retrospective salary through payroll's own approval | Next |
 | 9 | Transfers, promotions, acting, renewals with an impact check; probation plans | |
 | 10 | Template designer, documents, reports, command centre, accessibility and performance | |
 
@@ -113,6 +113,24 @@ Every step is additive, changes no existing row, starts nobody on onboarding and
 - People without an active login cannot be asked. Choosing a policy for one person keeps the request until they can sign in. The report leaves such people out and says so.
 - Policies are PDF only. Reminders are sent by HR with a button; there is no automatic policy reminder.
 - Rollback: an earlier version of the app does not know the audience "position", and allows one record per version, so policies for positions must be changed and second records considered first. It would also show every policy as one to sign.
+
+## How leaving works (step 7)
+
+An exit has four parts that do not wait for each other: the tasks, the equipment, the login and the hand-over. All four are on Hire / exit.
+
+- **Equipment.** The list comes from the Asset Register, never from what was issued at onboarding. What they held when the exit started is kept (`hr.exit_asset_items`). Anything given to them later is added and HR is told once. Each item is settled by the register: returned, given to someone else, retired, or removed. Lost, stolen or "awaiting check" is not settled. Furniture and office equipment is checked where it stands.
+- **The final check.** Giving somebody equipment and closing their exit take the same lock, and the register is read again under it. A return task that was done is needed again while anything is outstanding. If the template has no return task, one is added. Once an exit is finished, nothing can be assigned to that person until they are brought back.
+- **Exceptions.** One per item (they keep it, missing, damaged, disputed, other), by someone with the right to approve disposals, never for their own exit. The return task can't be waived while items are outstanding. An exception changes neither the register nor anybody's pay.
+- **Returned computers and phones** go to the new status "Awaiting check" unless the person recording it says they were checked and wiped. They can't be assigned until then.
+- **Login.** HR chooses: after the last working day, after another day, or by hand. The scheduler closes it after that day (Trinidad time, within 15 minutes), whatever else is outstanding. A day that follows the last working day moves with it. Administrator accounts are left open if whoever set the day may not change them, and HR is told. Nothing opens a login again: cancelling an exit stops the schedule only.
+- **Hand-over.** Lists what is in their name in 19 places, who reports to their position, and whose leave route changes once they are gone. Eight kinds can be moved from there, each through the owning module's permission: waiting requests, approval rules, signing authorities, groups, backup approvers, leave exceptions, cases and tasks. The others link to their own page. Confidential cases are only counted.
+- **On Me.** The leaver sees their last day, closing day and equipment only if HR turns it on. Never the reason.
+
+Existing exits: no closing day is set, so nobody's login closes because of the upgrade. Their equipment is listed from the register on the first pass, and old news is not sent.
+
+Limits: a hand-over happens now, not on a future date. A leaver whose login is closed has no restricted access afterwards; HR finishes their tasks for them. Leaving the organisation's email or other systems is still a task for a person.
+
+Going back: the migration only adds. Do not run an older version once an asset is "Awaiting check" or an exit has the reason "Death in service", because it does not know those values; change them first.
 
 ## Baseline
 

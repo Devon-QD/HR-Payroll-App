@@ -13,6 +13,8 @@ import {
   type ClassificationKind,
 } from "@/src/modules/assets/lib/asset-classification-lists";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { refreshExits } from "@/src/modules/hr/services/refresh-exits";
+import { receiveWhileLeaving } from "@/src/modules/assets/services/exit-assets";
 import {
   ConcurrentChangeError,
   STALE_EDIT_MESSAGE,
@@ -450,7 +452,7 @@ function revalidateAssetPaths(assetId?: string, employeeId?: string | null) {
   }
 }
 
-type AssetReturnNextStatus = "AVAILABLE" | "IN_REPAIR" | "RETIRED";
+type AssetReturnNextStatus = "AVAILABLE" | "AWAITING_CHECK" | "IN_REPAIR" | "RETIRED";
 
 type ExecuteAssetReturnInput = {
   organizationId: string;
@@ -988,6 +990,7 @@ export async function updateAsset(
     throw error;
   }
 
+  await refreshExits(organizationId, { assetId: id, employeeIds: [existing.assignedEmployeeId] });
   revalidateAssetPaths(id, existing.assignedEmployeeId);
   redirect(`/assets/${id}`);
 }
@@ -1100,6 +1103,14 @@ export async function assignAsset(
     return {
       status: "error",
       message: `This asset is ${asset.status.toLowerCase()} and cannot be assigned.`,
+    };
+  }
+
+  if (asset.status === "AWAITING_CHECK") {
+    return {
+      status: "error",
+      message:
+        "This asset is waiting to be checked. Edit it and set it to Available once it is ready to issue.",
     };
   }
 
@@ -1275,6 +1286,9 @@ export async function assignAsset(
           },
         });
       }
+      if (assigneeKind === "employee" && employeeId) {
+        await receiveWhileLeaving(tx, organizationId, employeeId);
+      }
 
       await tx.auditEvent.create({
         data: {
@@ -1334,6 +1348,7 @@ export async function assignAsset(
     throw error;
   }
 
+  await refreshExits(organizationId, { assetId, employeeIds: [previousEmployeeId, employeeId] });
   revalidateAssetPaths(assetId, previousEmployeeId);
   if (employeeId) {
     revalidateAssetPaths(assetId, employeeId);
@@ -1370,12 +1385,13 @@ function parseAssetReturnForm(formData: FormData):
     parseAssetStatus(textValue(formData, "nextStatus")) ?? "AVAILABLE";
   if (
     nextStatusRaw !== "AVAILABLE" &&
+    nextStatusRaw !== "AWAITING_CHECK" &&
     nextStatusRaw !== "IN_REPAIR" &&
     nextStatusRaw !== "RETIRED"
   ) {
     return {
       ok: false,
-      message: "After return, status must be Available, In repair, or Retired.",
+      message: "After return, status must be Available, Awaiting check, In repair, or Retired.",
     };
   }
 
@@ -1431,6 +1447,7 @@ export async function returnAsset(
     return { status: "error", message: result.message };
   }
 
+  await refreshExits(organizationId, { assetId: parsed.assetId, employeeIds: [result.previousEmployeeId] });
   revalidateAssetPaths(parsed.assetId, result.previousEmployeeId);
   redirect(`/assets/${parsed.assetId}`);
 }
@@ -1478,13 +1495,26 @@ export async function returnEmployeeAsset(
     return { status: "error", message: "No organization is configured." };
   }
 
+  // A leaver's computer or phone holds their work, so it is not ready to issue
+  // again until somebody says it was checked.
+  const unchecked =
+    parsed.nextStatus === "AVAILABLE" &&
+    textValue(formData, "checked") !== "yes" &&
+    (await prisma.asset.count({
+      where: {
+        id: parsed.assetId,
+        organizationId,
+        category: { in: ["COMPUTER_EQUIPMENT", "MOBILE_DEVICES"] },
+        assignedEmployee: { offboardingCases: { some: { status: { in: ["OPEN", "CLEARED"] } } } },
+      },
+    })) > 0;
   const result = await executeAssetReturn({
     organizationId,
     assetId: parsed.assetId,
     actorUserId: actor.actor.userId,
     returnedAt: parsed.returnedAt,
     conditionAtReturn: parsed.conditionAtReturn,
-    nextStatus: parsed.nextStatus,
+    nextStatus: unchecked ? "AWAITING_CHECK" : parsed.nextStatus,
     notes: parsed.notes,
     audit: await getAuditRequestMetadata(formData),
     access: actor.access,
@@ -1495,10 +1525,13 @@ export async function returnEmployeeAsset(
     return { status: "error", message: result.message };
   }
 
+  await refreshExits(organizationId, { assetId: parsed.assetId, employeeIds: [employeeId] });
   revalidateAssetPaths(parsed.assetId, employeeId);
   return {
     status: "success",
-    message: `Returned ${result.assetNumber}.`,
+    message: unchecked
+      ? `Returned ${result.assetNumber}. It has to be checked before it is issued again.`
+      : `Returned ${result.assetNumber}.`,
   };
 }
 
@@ -1672,6 +1705,9 @@ export async function updateAssetAssignment(
             status: "ASSIGNED",
           },
         });
+        if (assignment.employeeId) {
+          await receiveWhileLeaving(tx, organizationId, assignment.employeeId);
+        }
       }
 
       await tx.auditEvent.create({
@@ -1710,6 +1746,7 @@ export async function updateAssetAssignment(
     throw error;
   }
 
+  await refreshExits(organizationId, { assetId, employeeIds: [assignment.employeeId] });
   revalidateAssetPaths(assetId, assignment.employeeId);
   redirect(`/assets/${assetId}`);
 }
@@ -1891,6 +1928,7 @@ export async function disposeAsset(
     throw error;
   }
 
+  await refreshExits(organizationId, { assetId, employeeIds: [previousEmployeeId] });
   revalidateAssetPaths(assetId, previousEmployeeId);
   redirect(`/assets/${assetId}`);
 }

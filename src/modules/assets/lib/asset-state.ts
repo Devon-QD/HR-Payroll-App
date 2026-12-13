@@ -73,6 +73,8 @@ export function operationalStatus(status: string): OperationalStatus {
       return "IN_SERVICE";
     case "IN_REPAIR":
       return "UNDER_REPAIR";
+    // Back, but not to be issued until somebody has looked at it.
+    case "AWAITING_CHECK":
     case "RETIRED":
       return "OUT_OF_SERVICE";
     case "LOST":

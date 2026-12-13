@@ -489,6 +489,7 @@ export function AssetReturnForm({
           className="h-9 rounded-md border border-input bg-transparent px-3"
         >
           <option value="AVAILABLE">Available</option>
+          <option value="AWAITING_CHECK">Awaiting check or data removal</option>
           <option value="IN_REPAIR">In repair</option>
           <option value="RETIRED">Retired</option>
         </select>

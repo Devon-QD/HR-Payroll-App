@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { isFeatureEnabled } from "@/src/modules/admin/lib/feature-control";
-import { countEmployeeOpenCustody } from "@/src/modules/assets/lib/employee-open-custody";
 import { getEmployeeReadiness } from "@/src/core/lifecycle/get-employee-readiness";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { OnboardingStandingCard } from "@/src/modules/hr/components/onboarding-standing-card";
@@ -11,6 +9,10 @@ import { getOnboardingStanding } from "@/src/modules/hr/data/get-onboarding-stan
 import { PersonPoliciesCard } from "@/src/modules/signoff/components/person-policies-card";
 import { EmployeeReadinessCard } from "@/src/modules/hr/components/employee-readiness-card";
 import { EmployeeLifecyclePanel } from "@/src/modules/hr/components/employee-lifecycle-panel";
+import { ExitAccessCard } from "@/src/modules/hr/components/exit-access-card";
+import { ExitEquipmentCard } from "@/src/modules/hr/components/exit-equipment-card";
+import { ExitHandoverCard } from "@/src/modules/hr/components/exit-handover-card";
+import { getExitView } from "@/src/modules/hr/data/get-exit-view";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
 import { getEmployeeProfile } from "@/src/modules/hr/data/get-employee-form-data";
@@ -39,7 +41,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
   await redirectBoardMemberRecord(id);
   const organizationId = await requireSessionOrganizationId();
 
-  const [employee, chrome, owners, templates, contracts, assetsEnabled, readiness, standing] =
+  const [employee, chrome, owners, templates, contracts, readiness, standing] =
     await Promise.all([
       getEmployeeProfile(id),
       getEmployeeEntityChrome(id),
@@ -54,7 +56,6 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
           isCurrent: true,
         },
       }),
-      isFeatureEnabled("assets"),
       getEmployeeReadiness(organizationId, id),
       getOnboardingStanding(organizationId, id),
     ]);
@@ -62,10 +63,6 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
   if (!employee || !chrome) {
     notFound();
   }
-
-  const openCustodyCount = assetsEnabled
-    ? await countEmployeeOpenCustody(id)
-    : 0;
 
   const activatableContractId =
     contracts.find((row) =>
@@ -86,6 +83,10 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
     owners,
     contracts: { activatableContractId, currentContractId },
   });
+
+  const exit = readiness?.leaving
+    ? await getExitView(organizationId, id, viewer)
+    : null;
 
   const contractStartIso = employee.currentContract?.startDate ?? null;
   const defaultStartDate = resolveEmploymentStartDate({
@@ -116,10 +117,16 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
         cases={cases}
         templates={templates.map(({ id, kind, name }) => ({ id, kind, name }))}
         owners={owners}
-        openCustodyCount={openCustodyCount}
         defaultStartDate={defaultStartDate}
         startDateFromContract={Boolean(contractStartIso)}
       />
+      {exit ? (
+        <>
+          <ExitEquipmentCard view={exit} />
+          <ExitAccessCard key={exit.login.endsOn ?? "none"} view={exit} />
+          <ExitHandoverCard view={exit} />
+        </>
+      ) : null}
     </EmployeeSectionChrome>
   );
 }

@@ -72,7 +72,7 @@ function TaskItem({ kind, employeeId, task }: { kind: LifecycleCaseView["kind"];
   const done = form(kind === "onboarding" ? markOnboardingTaskComplete : markOffboardingTaskComplete, task.code === "FINAL_PAY_CHECK" ? { notes: payNote } : {});
   // This step does the work itself: it ends their sessions and closes the login.
   const closesLogin = task.code === "REVOKE_ACCESS" && task.live?.state === "UNSETTLED";
-  const canFinish = task.open && !task.awaitingCheck && task.status !== "BLOCKED" && task.waitsFor.length === 0 && (task.live?.state !== "UNSETTLED" || closesLogin);
+  const canFinish = task.open && !task.awaitingCheck && (closesLogin || (task.status !== "BLOCKED" && task.waitsFor.length === 0 && task.live?.state !== "UNSETTLED"));
   const asking = ask ? ASK[ask] : null;
   const error = change.error ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null;
 

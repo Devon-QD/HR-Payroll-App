@@ -18,7 +18,8 @@ export const REQUIREMENT_CATALOGUE: Record<LifecycleKind, { key: string; label: 
     { key: "policies:signatures", label: "Policies are acknowledged" },
   ],
   offboarding: [
-    { key: "assets:return", label: "All equipment is returned" },
+    { key: "assets:return", label: "All equipment is returned or settled" },
     { key: "access:closed", label: "Their login is closed" },
+    { key: "authority:handover", label: "What they approve and look after is handed over" },
   ],
 };

@@ -124,6 +124,7 @@ export const ModelName = {
   EmployeeOnboardingCase: 'EmployeeOnboardingCase',
   EmployeeOnboardingTask: 'EmployeeOnboardingTask',
   EmployeeOffboardingCase: 'EmployeeOffboardingCase',
+  ExitAssetItem: 'ExitAssetItem',
   EmployeeOffboardingTask: 'EmployeeOffboardingTask',
   EmployeeTaxProfile: 'EmployeeTaxProfile',
   EmployeeTd1Revision: 'EmployeeTd1Revision',
@@ -1836,11 +1837,44 @@ export const EmployeeOffboardingCaseScalarFieldEnum = {
   templateId: 'templateId',
   templateVersion: 'templateVersion',
   notes: 'notes',
+  noticeDate: 'noticeDate',
+  sharedWithEmployee: 'sharedWithEmployee',
+  accessEndsOn: 'accessEndsOn',
+  accessFollowsLastDay: 'accessFollowsLastDay',
+  accessSetByUserId: 'accessSetByUserId',
+  accessSetAt: 'accessSetAt',
+  accessClosedAt: 'accessClosedAt',
+  accessProblem: 'accessProblem',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type EmployeeOffboardingCaseScalarFieldEnum = (typeof EmployeeOffboardingCaseScalarFieldEnum)[keyof typeof EmployeeOffboardingCaseScalarFieldEnum]
+
+
+export const ExitAssetItemScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  assetId: 'assetId',
+  assetNumber: 'assetNumber',
+  name: 'name',
+  category: 'category',
+  conditionAtStart: 'conditionAtStart',
+  atStart: 'atStart',
+  heldSince: 'heldSince',
+  addedAt: 'addedAt',
+  state: 'state',
+  outcome: 'outcome',
+  clearedAt: 'clearedAt',
+  timesReopened: 'timesReopened',
+  announcedAt: 'announcedAt',
+  exceptionKind: 'exceptionKind',
+  exceptionReason: 'exceptionReason',
+  exceptionByUserId: 'exceptionByUserId',
+  exceptionAt: 'exceptionAt'
+} as const
+
+export type ExitAssetItemScalarFieldEnum = (typeof ExitAssetItemScalarFieldEnum)[keyof typeof ExitAssetItemScalarFieldEnum]
 
 
 export const EmployeeOffboardingTaskScalarFieldEnum = {

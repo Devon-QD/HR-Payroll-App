@@ -1,17 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 
-export {
-  ASSETS_RETAINED_NOTES_PREFIX,
-  employeeAssetsReturnHref,
-  hasOffboardingAssetExceptionReason,
-  mergeAssetExceptionIntoOffboardingNotes,
-  offboardingOpenWithAssetsBlockMessage,
-  openCustodyOffboardingBlockMessage,
-  requiresOffboardingAssetException,
-  shouldBlockOffboardingReturnAssets,
-} from "@/src/modules/assets/lib/employee-open-custody-policy";
-
 /** List + types for offboarding modal — same assignedEmployeeId custody filter. */
 export {
   getEmployeeAssignedAssets,
