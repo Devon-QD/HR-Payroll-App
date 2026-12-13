@@ -119,6 +119,7 @@ src/modules/hr/components/people-section-menu.tsx
 src/modules/hr/components/people-structure-workspace.tsx
 src/modules/hr/components/position-reporting-form.tsx
 src/modules/hr/data/get-job-descriptions.ts
+src/modules/hr/data/get-org-lifecycle-queue-page.ts
 src/modules/hr/lib/apply-job-description-org-placement.ts
 src/modules/hr/lib/can-proceed-offboarding.test.ts
 src/modules/hr/lib/can-proceed-offboarding.ts
