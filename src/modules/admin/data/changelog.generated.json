@@ -1,5 +1,50 @@
 [
   {
+    "version": "v0.118.0",
+    "title": "Simpler Team availability, and approval tiles you can open",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Team availability on Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The card shows the graph and the totals. Names appear under the graph only for people who are away today, with the last day of their leave.",
+                "children": []
+              },
+              {
+                "text": "When everyone is in, no names are shown. The **Everyone below you** list and **Next away** are gone.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Approvals & authority on Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Awaiting action**, **Delegated to me** and **Cover needed** open what is in them when their number is above zero.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
     "version": "v0.117.0",
     "title": "Team availability shows everyone below a manager",
     "sections": [
