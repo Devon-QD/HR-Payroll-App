@@ -7,11 +7,12 @@ import {
 import { hideDeletedEmployees } from "@/src/lib/prisma-soft-delete";
 
 /**
- * The same type Prisma gives a transaction. With the default one, every place
+ * The type Prisma builds a transaction from, by its own name: the defaults of
+ * plain PrismaClient change between versions. When the two differ, every place
  * that takes either makes the type checker compare all models in full, which
- * needs several GB.
+ * needs more memory than a build has.
  */
-type AppPrismaClient = PrismaClient<never, undefined>;
+type AppPrismaClient = Prisma.DefaultPrismaClient;
 
 const globalForPrisma = globalThis as unknown as {
   prisma: AppPrismaClient | undefined;
