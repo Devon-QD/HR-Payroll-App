@@ -89,6 +89,7 @@ export const ModelName = {
   LeaveBalanceTransaction: 'LeaveBalanceTransaction',
   LeaveRequest: 'LeaveRequest',
   LeaveChangeRequest: 'LeaveChangeRequest',
+  AbsenceNotice: 'AbsenceNotice',
   LeaveRequestDay: 'LeaveRequestDay',
   LeaveApprovalStep: 'LeaveApprovalStep',
   LeaveRequestAcknowledgement: 'LeaveRequestAcknowledgement',
@@ -1051,6 +1052,23 @@ export const LeaveChangeRequestScalarFieldEnum = {
 } as const
 
 export type LeaveChangeRequestScalarFieldEnum = (typeof LeaveChangeRequestScalarFieldEnum)[keyof typeof LeaveChangeRequestScalarFieldEnum]
+
+
+export const AbsenceNoticeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  status: 'status',
+  startDate: 'startDate',
+  lastDate: 'lastDate',
+  note: 'note',
+  reportedByUserId: 'reportedByUserId',
+  createdAt: 'createdAt',
+  closedAt: 'closedAt'
+} as const
+
+export type AbsenceNoticeScalarFieldEnum = (typeof AbsenceNoticeScalarFieldEnum)[keyof typeof AbsenceNoticeScalarFieldEnum]
 
 
 export const LeaveRequestDayScalarFieldEnum = {

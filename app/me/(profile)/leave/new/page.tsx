@@ -9,6 +9,7 @@ import {
 import { getSelfNewLeaveRequestData } from "@/src/modules/hr/data/get-new-leave-request-data";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
+import { leaveFormDates } from "@/src/modules/hr/lib/leave-form-dates";
 import { requiresEmployeeFile } from "@/src/modules/hr/lib/workforce-category";
 
 export const metadata: Metadata = {
@@ -56,9 +57,9 @@ async function loadCorrection(
 export default async function NewSelfLeaveRequestPage({
   searchParams,
 }: {
-  searchParams: Promise<{ correct?: string }>;
+  searchParams: Promise<{ correct?: string; from?: string; to?: string }>;
 }) {
-  const { correct } = await searchParams;
+  const { correct, ...days } = await searchParams;
   const capabilities = await requireAuthenticatedCapabilities();
 
   if (!capabilities.can("leave.request")) {
@@ -82,5 +83,5 @@ export default async function NewSelfLeaveRequestPage({
 
   const correction = await loadCorrection(correct, capabilities.employeeId);
 
-  return <LeaveRequestForm data={data} correction={correction} />;
+  return <LeaveRequestForm data={data} correction={correction} dates={leaveFormDates(days)} />;
 }

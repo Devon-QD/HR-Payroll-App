@@ -3,18 +3,27 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { todayIsoDate } from "@/src/lib/today";
 import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
+import type { OrgSnapshot } from "@/src/modules/governance/lib/model";
 import { leaveRequestType } from "@/src/modules/governance/lib/contexts";
 import { resolveRule, subjectScope } from "@/src/modules/governance/lib/rules";
 import { cancelWorkflow, startWorkflow, WorkflowRefusal } from "@/src/modules/governance/services/engine";
 import { afterLeaveChange } from "@/src/modules/governance/services/leave-entry";
 import { beforeOf, CHANGE_REQUEST_TYPE, LEAVE_CHANGE, overlapping, type ChangeKind, type ChangePlan } from "@/src/modules/governance/services/leave-change-subject";
 import { refuse, type Actor, type Result } from "@/src/modules/governance/services/shared";
-import { chooseWorkflow, loadPublished, type ChosenWorkflow } from "@/src/modules/governance/services/templates";
+import { chooseWorkflow, loadPublished, type ChosenWorkflow, type PublishedTemplates } from "@/src/modules/governance/services/templates";
 import { validateContractLeaveRequest } from "@/src/modules/hr/services/validate-contract-leave-request";
 import { getWorkflowEngineSettings } from "@/src/modules/workflow/services/leave-workflow-engine";
 
 /** `requestType` decides which officers answer: the leave type's own, unless changes have their own workflow. */
 export type ChangeWorkflow = ChosenWorkflow & { requestType: string };
+
+/** The workflow set for exactly this request type, never a wider one. Null = none is set. */
+export function ownWorkflow(org: OrgSnapshot, published: PublishedTemplates, employeeId: string, type: string, at: Date): ChosenWorkflow | null {
+  const only = { ...org, rules: org.rules.filter((r) => r.contextCode === type) };
+  // A rule that names an unpublished workflow is reported, never passed over.
+  const own = resolveRule(only, { kind: "WORKFLOW", contextCode: type, scope: subjectScope(org, employeeId), at });
+  return own.status === "NONE" ? null : chooseWorkflow(only, published, employeeId, type, at);
+}
 
 /**
  * The workflow for this kind of change. Null = the organisation set none, so
@@ -27,10 +36,8 @@ export async function changeWorkflow(input: { organizationId: string; employeeId
   const [org, published] = await Promise.all([loadOrgSnapshot(input.organizationId), loadPublished(input.organizationId)]);
   const at = input.now ?? new Date();
   const type = CHANGE_REQUEST_TYPE[input.kind];
-  const only = { ...org, rules: org.rules.filter((r) => r.contextCode === type) };
-  // A rule that names an unpublished workflow is reported, never passed over.
-  const own = resolveRule(only, { kind: "WORKFLOW", contextCode: type, scope: subjectScope(org, input.employeeId), at });
-  if (own.status !== "NONE") return { ...chooseWorkflow(only, published, input.employeeId, type, at), requestType: type };
+  const own = ownWorkflow(org, published, input.employeeId, type, at);
+  if (own) return { ...own, requestType: type };
   if (input.kind !== "DATES") return null;
   const usual = leaveRequestType(input.category);
   return { ...chooseWorkflow(org, published, input.employeeId, usual, at), requestType: usual };

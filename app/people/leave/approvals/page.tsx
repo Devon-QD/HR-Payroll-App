@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { CollectionTemplate, DataTable } from "@/src/components/app/collection";
 import { EmptyState } from "@/src/components/app/states/states";
 import { formatDisplayDate } from "@/src/lib/format";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { noticesOn } from "@/src/modules/governance/services/absence-notice";
 import { requireAuthenticatedCapabilities } from "@/src/modules/hr/data/require-people-access";
 import {
   getLeaveApprovalsQueue,
@@ -46,7 +48,8 @@ export default async function LeaveApprovalsPage({
 }: {
   searchParams: Promise<{ view?: string }>;
 }) {
-  const [, params] = await Promise.all([requireAuthenticatedCapabilities(), searchParams]);
+  const [viewer, params] = await Promise.all([requireAuthenticatedCapabilities(), searchParams]);
+  const notices = viewer.canAny("leave.manage", "leave.approve") && (await noticesOn(await requireSessionOrganizationId()));
   const queue = await getLeaveApprovalsQueue(params.view === "all" ? "all" : "mine");
 
   const tabs = (
@@ -91,6 +94,11 @@ export default async function LeaveApprovalsPage({
       }
       actions={
         <div className="flex flex-wrap items-center gap-2">
+          {notices ? (
+            <Button nativeButton={false} variant="outline" size="sm" render={<Link href="/people/leave/absences" />}>
+              Absence notices
+            </Button>
+          ) : null}
           <Button nativeButton={false} variant="outline" size="sm" render={<Link href="/people/leave" />}>
             All leave
           </Button>
@@ -103,8 +111,8 @@ export default async function LeaveApprovalsPage({
         caption="Leave requests waiting on a step"
         rows={queue.rows}
         getRowId={(row) => row.key}
-        rowHref={(row) => `/people/leave/${row.leaveRequestId}`}
-        rowLabel={(row) => `Open ${row.requestNumber ?? "leave request"} for ${row.employeeName}`}
+        rowHref={(row) => row.href}
+        rowLabel={(row) => `Open ${row.requestNumber ?? (row.noticeId ? "absence notice" : "leave request")} for ${row.employeeName}`}
         url={{ basePath: "/people/leave/approvals", params: { view: queue.view === "all" ? "all" : undefined } }}
         empty={
           <EmptyState
@@ -126,7 +134,7 @@ export default async function LeaveApprovalsPage({
               <div className="min-w-0">
                 <p className="font-medium">{row.employeeName}</p>
                 <p className="text-xs text-muted-foreground">
-                  {row.requestNumber ?? "—"} · {row.leaveTypeName}
+                  {row.noticeId ? row.leaveTypeName : `${row.requestNumber ?? "—"} · ${row.leaveTypeName}`}
                 </p>
               </div>
             ),
@@ -138,11 +146,13 @@ export default async function LeaveApprovalsPage({
             cell: (row) => (
               <div>
                 <p>
-                  {formatDisplayDate(row.startDate)} – {formatDisplayDate(row.endDate)}
+                  {formatDisplayDate(row.startDate)} – {row.endDate ? formatDisplayDate(row.endDate) : "not known yet"}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  {Number(row.quantity)} day{Number(row.quantity) === 1 ? "" : "s"}
-                </p>
+                {row.quantity != null ? (
+                  <p className="text-xs text-muted-foreground">
+                    {Number(row.quantity)} day{Number(row.quantity) === 1 ? "" : "s"}
+                  </p>
+                ) : null}
               </div>
             ),
           },

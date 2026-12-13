@@ -17,12 +17,11 @@ import { ImpactDialog } from "@/src/modules/governance/components/impact-dialog"
 import { RouteSteps } from "@/src/modules/governance/components/route-steps";
 import { useChange } from "@/src/modules/governance/components/use-change";
 import type { Workspace } from "@/src/modules/governance/data/workspace";
-import { buildChart, chartViews, layoutChart, linkPath, type Placed } from "@/src/modules/governance/lib/chart";
+import { buildChart, chartViews, fitCamera, layoutChart, linkPath, openingCamera, type Camera, type Placed } from "@/src/modules/governance/lib/chart";
 import type { ProposedChange, RouteView } from "@/src/modules/governance/services/impact";
 
 const TAG_TEXT = { away: "Away", acting: "Acting", vacant: "Vacant", head: "Head", board: "Board", noAccount: "No sign-in", exception: "Exception" } as const;
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
-type Camera = { x: number; y: number; k: number };
 type Proposal = { title: string; summary: string; change: ProposedChange; save: () => ReturnType<typeof changeReportingLine> };
 
 export function OrganisationChart({ workspace: w, canEditStructure, canEditRelationships, initialView, focus, historical }: { workspace: Workspace; canEditStructure: boolean; canEditRelationships: boolean; initialView: string; focus: string | null; historical: boolean }) {
@@ -38,10 +37,11 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [full, setFull] = useState(false);
   const [camera, setCamera] = useState<Camera>({ x: 24, y: 24, k: 1 });
-  const [box, setBox] = useState({ w: 900, h: 600 });
+  const [box, setBox] = useState({ w: 900, h: 600, top: 0 });
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; over: string | null } | null>(null);
   const [route, setRoute] = useState<{ employeeId: string; type: string; result: RouteView | null } | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const gesture = useRef<{ kind: "pan" | "node"; id: string; sx: number; sy: number; cam: Camera; moved: boolean } | null>(null);
   const change = useChange();
@@ -56,10 +56,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
     return q ? new Set(layout.nodes.filter((n) => `${n.title} ${n.subtitle}`.toLowerCase().includes(q)).map((n) => n.id)) : null;
   }, [query, layout]);
 
-  const fit = useCallback(() => {
-    const k = Math.min(1.1, Math.max(0.12, Math.min((box.w - 48) / Math.max(layout.width, 1), (box.h - 48) / Math.max(layout.height, 1))));
-    setCamera({ k, x: (box.w - layout.width * k) / 2, y: Math.max(24, (box.h - layout.height * k) / 2) });
-  }, [box, layout]);
+  const fit = useCallback(() => setCamera(fitCamera(layout, box)), [box, layout]);
   const centre = useCallback((n: Placed, k = 1) => setCamera({ k, x: box.w / 2 - (n.x + size.nodeWidth / 2) * k, y: box.h / 2 - (n.y + size.nodeHeight / 2) * k }), [box, size]);
   const zoom = useCallback((by: number, at?: { x: number; y: number }) => setCamera((c) => {
     const k = Math.min(2.5, Math.max(0.1, c.k * by));
@@ -70,8 +67,9 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const observer = new ResizeObserver(([entry]) => setBox({ w: entry!.contentRect.width, h: entry!.contentRect.height }));
+    const observer = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight, top: bar.current ? bar.current.offsetTop + bar.current.offsetHeight : 0 }));
     observer.observe(el);
+    if (bar.current) observer.observe(bar.current);
     const wheel = (e: WheelEvent) => {
       // Plain scrolling moves the page; Ctrl or a pinch zooms the chart.
       if (!e.ctrlKey && !e.metaKey) return;
@@ -83,17 +81,17 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
     return () => { observer.disconnect(); el.removeEventListener("wheel", wheel); };
   }, [zoom]);
 
-  // Fit when the picture changes, or bring the asked-for card into view.
-  const shown = `${view}|${horizontal}|${compact}|${Math.round(box.w)}x${Math.round(box.h)}`;
+  // Start at a readable size when the picture changes, or bring the asked-for card into view.
+  const shown = `${view}|${horizontal}|${compact}|${Math.round(box.w)}x${Math.round(box.h)}x${Math.round(box.top)}`;
   const last = useRef("");
   useEffect(() => {
     if (last.current === shown) return;
     const first = last.current === "";
     last.current = shown;
     const target = first && focus ? layout.nodes.find((n) => n.positionId === focus || n.employeeId === focus) : null;
-    const frame = requestAnimationFrame(() => { if (target) { centre(target); setSelected(target.id); } else fit(); });
+    const frame = requestAnimationFrame(() => { if (target) { centre(target); setSelected(target.id); } else setCamera(openingCamera(layout, box, { ...size, horizontal })); });
     return () => cancelAnimationFrame(frame);
-  }, [shown, focus, layout, fit, centre]);
+  }, [shown, focus, layout, box, size, horizontal, centre]);
 
   useEffect(() => {
     if (!menu) return;
@@ -224,7 +222,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
 
   return (
     <div ref={wrap} className={cn("relative isolate min-h-[34rem] flex-1 overflow-hidden rounded-xl border border-border bg-card", full ? "h-screen rounded-none" : "h-[calc(100dvh-17rem)]")} data-testid="organisation-chart">
-      <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-2 max-md:inset-x-0 max-md:top-0 max-md:border-b max-md:border-border max-md:bg-card max-md:p-3">
+      <div ref={bar} className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-2 max-md:inset-x-0 max-md:top-0 max-md:border-b max-md:border-border max-md:bg-card max-md:p-3">
         <select aria-label="Chart view" value={view} onChange={(e) => choose(e.target.value)} className="max-w-60">
           {(["Structure", "Relationships", "Approval paths", "Authority"] as const).map((g) => <optgroup key={g} label={g}>{views.filter((v) => v.group === g).map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}</optgroup>)}
         </select>

@@ -6,17 +6,26 @@ import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { assertSession } from "@/src/modules/auth/lib/assert-session";
 import { assignByHand, decideTask } from "@/src/modules/governance/services/engine";
+import { ABSENCE_NOTICE } from "@/src/modules/governance/services/absence-notice-subject";
 import { LEAVE_CHANGE } from "@/src/modules/governance/services/leave-change-subject";
 import { afterLeaveChange } from "@/src/modules/governance/services/leave-entry";
+import { deliverSoon } from "@/src/modules/governance/services/outbox";
 import { prisma } from "@/lib/prisma";
 
 export type DecisionState = { status: "idle" | "success" | "error"; message: string };
 const text = (f: FormData, k: string) => (typeof f.get(k) === "string" ? (f.get(k) as string).trim() : "");
 
-async function subjectOf(taskId: string, organizationId: string) {
+async function subjectOf(taskId: string, organizationId: string): Promise<{ noticeId: string } | { leaveRequestId: string } | null> {
   const row = await prisma.workflowTask.findFirst({ where: { id: taskId, instance: { organizationId } }, select: { instance: { select: { subjectType: true, subjectId: true } } } });
-  if (row?.instance.subjectType !== LEAVE_CHANGE) return row ? { leaveRequestId: row.instance.subjectId } : null;
+  if (!row) return null;
+  if (row.instance.subjectType === ABSENCE_NOTICE) return { noticeId: row.instance.subjectId };
+  if (row.instance.subjectType !== LEAVE_CHANGE) return { leaveRequestId: row.instance.subjectId };
   return prisma.leaveChangeRequest.findUnique({ where: { id: row.instance.subjectId }, select: { leaveRequestId: true } });
+}
+
+function refreshNotice(id: string) {
+  revalidatePath(`/people/leave/absences/${id}`);
+  revalidatePath("/people/leave/absences");
 }
 
 /** Sign, reject or return the task. The engine checks the right to act again. */
@@ -29,7 +38,10 @@ export async function decideGovernedTask(_previous: DecisionState, form: FormDat
   const result = await decideTask({ taskId, organizationId: user.organizationId, actorUserId: user.id, decision, comment: text(form, "comment").slice(0, 2000) || null, audit: await getAuditRequestMetadata(form) });
   if (!result.ok) return { status: "error", message: result.message };
   const row = await subjectOf(taskId, user.organizationId);
-  if (row) {
+  if (row && "noticeId" in row) {
+    await deliverSoon(user.organizationId);
+    refreshNotice(row.noticeId);
+  } else if (row) {
     if (result.outcome) await afterLeaveChange({ organizationId: user.organizationId, leaveRequestId: row.leaveRequestId, actorUserId: user.id, awayChanged: result.outcome === "APPROVED" || result.outcome === "ACKNOWLEDGED" });
     revalidatePath(`/people/leave/${row.leaveRequestId}`);
     revalidatePath("/people/leave");
@@ -46,7 +58,8 @@ export async function assignGovernedTask(_previous: DecisionState, form: FormDat
   const taskId = text(form, "taskId");
   const result = await assignByHand({ taskId, organizationId: user.organizationId, toUserId: text(form, "toUserId"), actorUserId: user.id, reason: text(form, "reason") });
   const row = await subjectOf(taskId, user.organizationId);
-  if (row) revalidatePath(`/people/leave/${row.leaveRequestId}`);
+  if (row && "noticeId" in row) refreshNotice(row.noticeId);
+  else if (row) revalidatePath(`/people/leave/${row.leaveRequestId}`);
   revalidatePath("/people/leave/approvals");
   return { status: result.ok ? "success" : "error", message: result.message };
 }

@@ -82,6 +82,7 @@ export const getReportingRows = cache(async function getReportingRows() {
     const position = candidate.assignments[0]?.position ?? candidate.position;
     return {
       candidate,
+      positionId: position?.id ?? null,
       positionTitle: position?.title ?? null,
       reportsToPositionId: position?.reportsToPositionId ?? null,
       ownReportsToPositionId: candidate.assignments[0]?.reportsToPositionId ?? null,
@@ -161,7 +162,10 @@ export const getReportingRows = cache(async function getReportingRows() {
     positionId ? (supervisorByPositionId.get(positionId) ?? null) : null;
   return candidatePositions.map((row) => ({
     candidate: row.candidate,
+    positionId: row.positionId,
     positionTitle: row.positionTitle,
+    /** The position reported to: the person's own line first, else their position's. */
+    managerPositionId: row.ownReportsToPositionId ?? row.reportsToPositionId,
     supervisorEmployeeId: holderOf(row.reportsToPositionId),
     managerEmployeeId: holderOf(row.ownReportsToPositionId ?? row.reportsToPositionId),
   }));

@@ -45,6 +45,7 @@ const NON_PERMISSION_KEYS = new Set([
   "leave.sick",
   "leave.personal",
   "leave.other",
+  "leave.notice",
   "leave.change",
   "leave.cancellation",
   "leave.return",

@@ -189,16 +189,21 @@ docker exec hr-staging-postgres psql -q -U turhc_staging -d turhc_staging -v ON_
   where action = 'EXPORT' and \"entityType\" = 'PayRun' and \"newValues\" is null
     and (description like 'Exported bank payment CSV%' or description like 'Exported payroll disbursement Excel%')"
 # Manager cards: every staff login that can sign in with a password alone, and how
-# many people who have started report straight to them (their own line first).
+# many people who have started are below them, at every level (own line first).
 team_expected="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
-  with seat as (
+  with recursive seat as (
     select e.id, e.\"hireDate\", coalesce(a.\"positionId\", e.\"positionId\") as pos, a.\"reportsToPositionId\" as own
     from hr.employees e
     left join lateral (select * from hr.employee_assignments x where x.\"employeeId\" = e.id and x.\"isCurrent\"
       and x.\"positionId\" is not null order by x.\"isActing\" desc, x.\"startDate\" desc limit 1) a on true
     where not e.\"isArchived\" and e.\"employmentStatus\" in ('ACTIVE', 'ON_LEAVE') and e.\"workforceCategory\" <> 'BOARD')
-  select string_agg(u.email || '=' || (select count(*) from seat s join hr.positions p on p.id = s.pos
-      where coalesce(s.own, p.\"reportsToPositionId\") = me.pos and s.id <> me.id
+  , up as (
+    select s.id, coalesce(s.own, p.\"reportsToPositionId\") as pos from seat s join hr.positions p on p.id = s.pos
+    union
+    select up.id, coalesce(h.own, p.\"reportsToPositionId\")
+    from up join hr.positions p on p.id = up.pos left join seat h on h.pos = up.pos)
+  select string_agg(u.email || '=' || (select count(*) from seat s
+      where s.id <> me.id and exists (select 1 from up where up.id = s.id and up.pos = me.pos)
         and s.\"hireDate\"::date <= (now() at time zone 'America/Port_of_Spain')::date), ',' order by u.email)
   from seat me join core.users u on u.\"employeeId\" = me.id and u.\"isActive\"
   where not exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE')")"

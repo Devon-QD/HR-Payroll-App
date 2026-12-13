@@ -27,7 +27,7 @@ const staff = (org: OrgSnapshot) => [...org.employees.values()].filter((e) => !e
 const run = (org: OrgSnapshot, graph: WorkflowGraph, employeeId: string, category: string, at: Date): Simulation =>
   simulate(org, graph, { requestType: leaveRequestType(category), subjectEmployeeId: employeeId, initiatorUserId: org.employees.get(employeeId)?.userId ?? null, days: 5, amount: null, facts: { days: 5, leaveCategory: category }, asOf: at });
 
-const hasLeaveRules = (org: OrgSnapshot) => org.rules.some((r) => r.kind === "WORKFLOW" && (r.contextCode === "leave" || r.contextCode.startsWith("leave.")));
+const hasLeaveRules = (org: OrgSnapshot) => org.rules.some((r) => r.kind === "WORKFLOW" && (r.contextCode === "leave" || LEAVE_CATEGORY_PIPELINE_KEYS.some((c) => r.contextCode === leaveRequestType(c))));
 
 export async function prepareFromToday(actor: Actor): Promise<Result<{ workflows: number; rules: number }>> {
   const { organizationId } = actor;

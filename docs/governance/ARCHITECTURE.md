@@ -89,7 +89,7 @@ Default order: primary → temporary authority → standing alternate → equiva
 - `core.governance_outbox` — unique event key
 - `hr.leave_change_requests` — cancel, new dates or return, asked for after approval; at most one open per request
 
-A module joins the engine by providing a `WorkflowSubject` (`services/subjects.ts`): load the facts, apply the outcome, say what to tell the employee. Two exist: `LeaveRequest` and `LeaveChange`.
+A module joins the engine by providing a `WorkflowSubject` (`services/subjects.ts`): load the facts, apply the outcome, say what to tell the employee. Three exist: `LeaveRequest`, `LeaveChange` and `AbsenceNotice`.
 
 ## 4. Migration and rollback
 
@@ -102,7 +102,7 @@ See [MIGRATION.md](MIGRATION.md). In short: install, prepare, compare, switch; e
 | **Replaced for new leave once switched on** | Leave category pipelines as the source of the route; version 1 routing, reminders and escalation; version 1 away cover |
 | **Kept and reused** | Departments, positions, assignments, users, roles; leave calculations, balances, ledger, calendar and staffing; alternates, backups and personal approvers; notifications and the email queue; audit; policy versions; the scheduler |
 | **Kept for requests already open** | Engine version 1 and its approval steps and acknowledgements |
-| **New** | `src/modules/governance`, the Governance pages, signing authorities and groups, scoped temporary cover, versioned workflow graphs, immutable signatures, changes after approval |
+| **New** | `src/modules/governance`, the Governance pages, signing authorities and groups, scoped temporary cover, versioned workflow graphs, immutable signatures, changes after approval, absence notices |
 
 ## 6. Known limits
 
@@ -110,3 +110,4 @@ See [MIGRATION.md](MIGRATION.md). In short: install, prepare, compare, switch; e
 - Overtime, appraisals, assets, procurement and finance can have relationships and authorities now, but their requests still run on their own processes. Each needs a `WorkflowSubject`.
 - A change made on the older structure pages rechecks open requests at the next 15-minute job. A change made in Governance does so at once. Either way the right to sign is checked again when someone signs.
 - Changing leave dates does not correct a closed pay run.
+- An absence notice does not mark the person as away, on Who's Out or when officers are chosen. Their leave does.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { approvalsWaiting, coverageGaps, teamAvailability } from "@/src/core/dashboard/team-cards-model";
+import { approvalsWaiting, coverageGaps, flattenPeople, peopleBelow, teamAvailability, type ReportingLine } from "@/src/core/dashboard/team-cards-model";
 import type { InboxItem } from "@/src/modules/communication/inbox/lib/inbox-types";
 
 const today = "2026-12-14";
@@ -14,28 +14,60 @@ describe("team availability", () => {
     { id: "c", name: "Cy", markedOnLeave: true },
   ];
 
-  it("counts each person once and ignores people outside the team", () => {
+  it("counts each person once, names only those away today, and ignores people outside the team", () => {
     const result = teamAvailability({
       today,
-      until,
       members,
       leave: [leave("b", "2026-12-10", today), leave("b", today, "2026-12-16"), leave("z", today, today)],
     });
-    expect(result).toMatchObject({ total: 3, available: 1, onLeave: 1, otherAbsence: 1, peopleAre: "out" });
-    expect(result.people.map((p) => p.name)).toEqual(["Ben"]);
+    expect(result).toEqual({
+      total: 3,
+      available: 1,
+      onLeave: 1,
+      otherAbsence: 1,
+      away: [
+        { employeeId: "b", name: "Ben", until: "2026-12-16" },
+        { employeeId: "c", name: "Cy", until: null },
+      ],
+    });
   });
 
-  it("names who goes next when everyone is in, within the window", () => {
+  it("names nobody for leave that is over or still to come", () => {
     const result = teamAvailability({
       today,
-      until,
       members: members.slice(0, 1),
-      leave: [leave("a", "2027-02-01", "2027-02-02"), leave("a", "2026-12-22", "2026-12-24")],
+      leave: [leave("a", "2026-12-15", "2026-12-18"), leave("a", "2026-12-01", "2026-12-13")],
     });
-    expect(result).toMatchObject({ available: 1, onLeave: 0, peopleAre: "next" });
-    expect(result.people).toEqual([
-      { employeeId: "a", name: "Ann", startDate: "2026-12-22", endDate: "2026-12-24" },
+    expect(result).toMatchObject({ available: 1, onLeave: 0, away: [] });
+  });
+});
+
+describe("people below a manager", () => {
+  const line = (id: string, managerId: string | null, managerPositionId: string | null = managerId && `p-${managerId}`): ReportingLine => ({
+    id,
+    managerId,
+    positionId: `p-${id}`,
+    managerPositionId,
+  });
+  const parents = new Map<string, string | null>([["p-vacant", "p-gm"], ["p-gm", null]]);
+
+  it("finds every level, each under their own manager", () => {
+    const lines = [line("gm", null), line("a", "gm"), line("b", "gm"), line("a1", "a"), line("a2", "a1"), line("other", null)];
+    expect(peopleBelow("gm", lines, parents)).toEqual([
+      { id: "a", children: [{ id: "a1", children: [{ id: "a2", children: [] }] }] },
+      { id: "b", children: [] },
     ]);
+    expect(flattenPeople(peopleBelow("a", lines, parents))).toEqual(["a1", "a2"]);
+    expect(peopleBelow("b", lines, parents)).toEqual([]);
+  });
+
+  it("moves people up past an empty position, or a manager who is not working", () => {
+    const lines = [line("gm", null), line("x", null, "p-vacant"), line("y", "left", "p-vacant")];
+    expect(flattenPeople(peopleBelow("gm", lines, parents))).toEqual(["x", "y"]);
+  });
+
+  it("lists nobody twice when the lines go round in a loop", () => {
+    expect(flattenPeople(peopleBelow("a", [line("a", "c"), line("b", "a"), line("c", "b")], parents))).toEqual(["b", "c"]);
   });
 });
 
@@ -99,7 +131,7 @@ describe("approvals waiting", () => {
       item("announcement"),
       item("appraisal", { own: "1" }),
     ]);
-    expect(result).toMatchObject({ waiting: 3, delegated: 1 });
+    expect(result).toMatchObject({ waiting: 3, delegated: 1, delegatedHref: "/leave" });
     expect(result.groups.map((g) => [g.label, g.href])).toEqual([
       ["2 leave requests", "/people/leave/approvals"],
       ["1 expense claim", "/expense"],

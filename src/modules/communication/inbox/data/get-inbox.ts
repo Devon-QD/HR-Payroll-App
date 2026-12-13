@@ -62,10 +62,10 @@ async function leaveToDo(): Promise<InboxItem[]> {
     key: row.governed ? `leave-task:${row.key}` : `leave:${row.leaveRequestId}:${row.sequence}`,
     type: "leave",
     tab: "todo",
-    title: `Leave · ${row.employeeName}`,
-    subtitle: `${row.leaveTypeName} · ${dateRange(row.startDate, row.endDate)} · ${row.stepLabel}`,
+    title: `${row.noticeId ? "Absence" : "Leave"} · ${row.employeeName}`,
+    subtitle: `${row.leaveTypeName} · ${row.endDate ? dateRange(row.startDate, row.endDate) : `from ${formatDisplayDate(row.startDate)}`} · ${row.stepLabel}`,
     at: row.since,
-    href: `/people/leave/${row.leaveRequestId}`,
+    href: row.href,
     urgency: row.overdue ? "high" : "medium",
     badge: row.overdue
       ? { label: "Overdue", tone: "warning" }
@@ -79,7 +79,7 @@ async function leaveToDo(): Promise<InboxItem[]> {
     unread: true,
     canMarkDone: false,
     ref: {
-      leaveRequestId: row.leaveRequestId,
+      ...(row.noticeId ? { noticeId: row.noticeId } : { leaveRequestId: row.leaveRequestId! }),
       sequence: String(row.sequence),
       reason: row.reason ?? "",
       // With the viewer on someone else's behalf (Home counts these apart).

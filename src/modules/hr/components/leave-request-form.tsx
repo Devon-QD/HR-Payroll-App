@@ -119,10 +119,13 @@ export type LeaveRequestCorrection = {
 export function LeaveRequestForm({
   data,
   correction = null,
+  dates = null,
   allowHistoricalRecord = true,
 }: {
   data: NewLeaveRequestData;
   correction?: LeaveRequestCorrection | null;
+  /** Days from an absence notice, to start from. */
+  dates?: { from: string; to: string } | null;
   /**
    * "Record as past approved leave" is for HR only. A supervisor applying
    * for a direct report is not offered it (the action refuses it too).
@@ -166,8 +169,8 @@ export function LeaveRequestForm({
       data.balances[0]?.id ??
       "",
   );
-  const [startDate, setStartDate] = useState(correction?.startDate ?? "");
-  const [endDate, setEndDate] = useState(correction?.endDate ?? "");
+  const [startDate, setStartDate] = useState(correction?.startDate ?? dates?.from ?? "");
+  const [endDate, setEndDate] = useState(correction?.endDate ?? dates?.to ?? "");
   const [reason, setReason] = useState(correction?.reason ?? "");
   const [employeeComment, setEmployeeComment] = useState(
     correction?.employeeComment ?? "",

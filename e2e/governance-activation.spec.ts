@@ -42,6 +42,14 @@ test("prepare, compare, switch on and go back", async ({ page, browser }) => {
   await expect(panel).toContainText(/\d+ of 48 routes are exactly the same/);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/gov-activation.png`, fullPage: true });
   console.log((await panel.innerText()).slice(0, 2500));
+  // Published, but nothing uses it yet, and the Studio says so.
+  await page.goto("/governance/studio");
+  await expect(page.getByTestId("studio-not-in-use")).toBeVisible();
+  await expect(page.locator("main")).toContainText("Published, version 1");
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/gov-studio-before.png` });
+  await page.goto("/governance/settings");
+  await panel.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(panel).toContainText(/\d+ of 48 routes are exactly the same/);
   await panel.getByLabel("Reason").fill("Trial on fictional data");
   await on.click();
   // The sample organisation has two-step verification on, and nobody enrolled.
@@ -62,6 +70,10 @@ test("prepare, compare, switch on and go back", async ({ page, browser }) => {
   await expect(sam.getByRole("button", { name: /^approve/i })).toHaveCount(0);
   await page.reload();
   await expect(panel).toContainText("1 on the earlier process, 1 on this one");
+  await page.goto("/governance/studio");
+  await expect(page.locator("main")).toContainText("Live, version 1");
+  await expect(page.getByTestId("studio-not-in-use")).toHaveCount(0);
+  await page.goto("/governance/settings");
   await panel.getByLabel("Reason").fill("End of the trial");
   await panel.getByRole("button", { name: "Go back to the earlier process" }).click();
   await expect(page.getByText("Move leave to these workflows")).toBeVisible();

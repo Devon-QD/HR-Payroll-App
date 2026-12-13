@@ -120,6 +120,99 @@ test("new dates on approved leave wait for agreement, then apply", async ({ brow
   await shot(ben, "change-done");
 });
 
+let noticeId = "";
+test("an absence is reported, acknowledged and turned into a leave application", async ({ browser }) => {
+  const maya = await as(browser, "maya");
+  await maya.goto("/me/leave");
+  await maya.getByRole("button", { name: "Report an absence" }).click();
+  const form = maya.getByTestId("absence-form");
+  await expect(async () => {
+    await form.getByLabel("Reason").selectOption("");
+    await form.getByLabel("Reason").selectOption("SICK");
+    await expect(form.getByRole("button", { name: "Send notice" })).toBeEnabled({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  const from = await form.getByLabel("First day absent").inputValue();
+  await form.getByLabel("Last day, if known").fill(from);
+  await shot(maya, "absence-form");
+  await form.getByRole("button", { name: "Send notice" }).click();
+  await maya.waitForURL(/\/people\/leave\/absences\/(?!new)[a-z0-9]{10,}/);
+  noticeId = new URL(maya.url()).pathname.split("/").pop()!;
+  await expect(maya.getByTestId("absence-notice")).toContainText("Sick");
+  await expect(maya.getByTestId("governed-decision")).toHaveCount(0);
+
+  const sam = await as(browser, "sam");
+  await sam.goto("/people/leave/approvals");
+  await expect(main(sam)).toContainText("Absence notice");
+  await shot(sam, "absence-approvals");
+  // The To do list opens it too.
+  await sam.goto("/notifications");
+  await main(sam).getByText("Absence · Maya James").filter({ visible: true }).first().click();
+  await expect(sam.getByTestId("absence-notice").filter({ visible: true }).first()).toContainText("Sick");
+  await sam.goto("/");
+  await expect(main(sam)).toContainText("Absent · Maya James");
+  await sam.goto(`/people/leave/absences/${noticeId}`);
+  const sign = sam.getByTestId("governed-decision").getByRole("button", { name: /^acknowledge/i });
+  await sign.click();
+  await expect(sign).toBeHidden({ timeout: 30_000 });
+  await expect(sam.getByTestId("absence-notice")).toBeVisible();
+  await expect(main(sam)).toContainText("Received");
+  await shot(sam, "absence-received");
+
+  await maya.goto("/me/leave");
+  await expect(main(maya)).toContainText("Absence notices");
+  await shot(maya, "absence-mine");
+  await maya.goto(`/people/leave/absences/${noticeId}`);
+  await maya.getByRole("button", { name: "Apply for leave" }).click();
+  await maya.waitForURL(/\/me\/leave\/new\?from=/);
+  await expect(main(maya)).not.toContainText("Page not found");
+});
+
+test("HR reports an absence for someone without an account, and others cannot see notices", async ({ browser }) => {
+  const hema = await as(browser, "hema");
+  await hema.goto("/people/leave/absences/new");
+  const form = hema.getByTestId("absence-form");
+  await expect(async () => {
+    await form.getByLabel("Who is absent").selectOption({ label: "Dev Maharaj" });
+    await form.getByLabel("Reason").selectOption("OTHER");
+    await expect(form.getByRole("button", { name: "Send notice" })).toBeEnabled({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  await form.getByRole("button", { name: "Send notice" }).click();
+  await hema.waitForURL(/\/people\/leave\/absences\/(?!new)[a-z0-9]{10,}/);
+  await expect(main(hema)).toContainText("return not known yet");
+  await hema.goto("/people/leave/absences");
+  await expect(main(hema)).toContainText("Maya James");
+  await shot(hema, "absence-list");
+  const kofi = await as(browser, "kofi");
+  for (const path of [`/${noticeId}`, "", "/new"]) {
+    await kofi.goto(`/people/leave/absences${path}`);
+    await expect(main(kofi)).toContainText("Page not found");
+  }
+});
+
+test("the chart opens at a size that can be read", async ({ browser }) => {
+  const page = await as(browser, "alicia");
+  await page.goto("/governance/chart");
+  for (const view of ["people", "context:leave.sick"]) {
+    await page.goto(`/governance/chart?view=${view}`);
+    await expect(async () => { expect(Number((await main(page).innerText()).match(/(\d+)%/)?.[1])).toBeGreaterThanOrEqual(80); }).toPass({ timeout: 15_000 });
+  }
+  // The person at the top is in sight, below the toolbar, on a computer and on a phone.
+  for (const [name, width] of [["chart-open", 1440], ["chart-open-phone", 390]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/governance/chart");
+    const chart = page.getByTestId("organisation-chart");
+    await expect(async () => {
+      const card = (await chart.locator("svg").getByText("Gita Moore").first().boundingBox())!;
+      const bar = (await chart.getByRole("button", { name: "Left to right" }).boundingBox())!;
+      const canvas = (await chart.boundingBox())!;
+      expect(card.y).toBeGreaterThan(bar.y + bar.height);
+      expect(card.x).toBeGreaterThanOrEqual(canvas.x);
+      expect(card.x + card.width).toBeLessThanOrEqual(canvas.x + canvas.width);
+    }).toPass({ timeout: 15_000 });
+    await shot(page, name);
+  }
+});
+
 test("nobody else can open or sign the request", async ({ browser }) => {
   const kofi = await as(browser, "kofi");
   await kofi.goto(`/people/leave/${leaveId}`);

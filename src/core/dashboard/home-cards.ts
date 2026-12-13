@@ -15,7 +15,7 @@ export const HOME_CARDS = {
   "needs-you-queue": { label: "Up next", about: "The short list of what else is waiting", group: "cards" },
   "coming-up": { label: "Coming up", about: "Dates in the next 30 days", group: "cards" },
   approvals: { label: "Approvals & authority", about: "Decisions waiting for you, and approvals with no cover", group: "cards" },
-  team: { label: "Team availability", about: "Who reporting to you is in, and who is away next", group: "cards" },
+  team: { label: "Team availability", about: "How many people below you are in, and who is away today", group: "cards" },
   "quick-actions": { label: "Quick actions", about: "Shortcuts to common tasks", group: "cards" },
   "for-you": { label: "For you", about: "Your own leave, payslip and policies", group: "cards" },
   announcements: { label: "Announcements", about: "News from your organisation", group: "cards" },

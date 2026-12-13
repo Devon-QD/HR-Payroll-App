@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import {
   approvalsWaiting,
   coverageGaps,
+  flattenPeople,
+  peopleBelow,
   teamAvailability,
   type ApprovalsWaiting,
   type CoverageGap,
@@ -32,8 +34,9 @@ export type TeamCardsData = {
 const iso = (value: Date) => value.toISOString().slice(0, 10);
 
 /**
- * The manager cards on Home. Null unless someone reports straight to the
- * viewer (owner decision, 13 Dec 2026: one step up, whatever their role).
+ * The manager cards on Home. Null unless someone is below the viewer, whatever
+ * the viewer's role. Approvals & authority looks one step down; Team
+ * availability covers every level below (owner decisions, 13 Dec 2026).
  * Follows the same line as leave approval: a person's own "reports to" first,
  * else their position's. Names and dates only, never the kind of leave.
  */
@@ -43,20 +46,32 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
   const viewerEmployeeId = user.employeeId;
   const organizationId = user.organizationId;
 
-  const rows = await getReportingRows();
+  const [rows, positions] = await Promise.all([
+    getReportingRows(),
+    prisma.position.findMany({ select: { id: true, reportsToPositionId: true } }),
+  ]);
   const reportsOf = (employeeId: string) =>
     rows
       .filter((row) => row.managerEmployeeId === employeeId && row.candidate.id !== employeeId)
       .map((row) => row.candidate.id);
-  const teamIds = reportsOf(viewerEmployeeId);
-  if (teamIds.length === 0) return null;
+  const belowIds = flattenPeople(peopleBelow(
+    viewerEmployeeId,
+    rows.map((row) => ({
+      id: row.candidate.id,
+      managerId: row.managerEmployeeId,
+      positionId: row.positionId,
+      managerPositionId: row.managerPositionId,
+    })),
+    new Map(positions.map((position) => [position.id, position.reportsToPositionId])),
+  ));
+  if (belowIds.length === 0) return null;
 
   const today = todayIsoDate();
   const until = addIsoDays(today, LOOK_AHEAD_DAYS);
   const [inbox, employees, leaveRows, users, delegations, backupRows] = await Promise.all([
     getInbox(),
     prisma.employee.findMany({
-      where: { organizationId, id: { in: [viewerEmployeeId, ...teamIds] }, ...staffOnlyEmployeeWhere() },
+      where: { organizationId, id: { in: [viewerEmployeeId, ...belowIds] }, ...staffOnlyEmployeeWhere() },
       select: {
         id: true,
         firstName: true,
@@ -111,6 +126,7 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
   }));
   const members = people.filter((person) => person.id !== viewerEmployeeId && person.started);
   if (members.length === 0) return null;
+  const direct = new Set([viewerEmployeeId, ...reportsOf(viewerEmployeeId)]);
   const userIdOf = new Map(users.flatMap((row) => (row.employeeId ? [[row.employeeId, row.id] as const] : [])));
   // One backup per person: the newest wins, as in the engine.
   const backups = new Map<string, string>();
@@ -125,7 +141,7 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
     gaps: coverageGaps({
       today,
       until,
-      approvers: people.flatMap((person) => {
+      approvers: people.filter((person) => direct.has(person.id)).flatMap((person) => {
         const userId = userIdOf.get(person.id);
         return userId
           ? [{ employeeId: person.id, userId, name: person.name, reportIds: reportsOf(person.id) }]
@@ -143,7 +159,6 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
     }),
     availability: teamAvailability({
       today,
-      until,
       members,
       leave,
     }),

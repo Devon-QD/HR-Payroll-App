@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarDays, ClipboardList, Hourglass, Plus } from "lucide-react";
+import { CalendarDays, ClipboardList, Hourglass, Plus, UserRoundX } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,9 @@ import {
   LeaveBalanceMeters,
 } from "@/src/modules/hr/components/leave-balance-card";
 import { formatDisplayDate } from "@/src/lib/format";
+import { MyNotices } from "@/src/modules/governance/components/absence-notice-view";
+import { myNotices } from "@/src/modules/governance/data/absence-notices";
+import { noticesOn } from "@/src/modules/governance/services/absence-notice";
 
 export const metadata: Metadata = {
   title: "My Leave Requests",
@@ -153,6 +156,7 @@ export default async function MyLeavePage({
   }
 
   const params = await searchParams;
+  const organizationId = user?.organizationId ?? null;
   const focusForfeiture = params.focus === "forfeiture";
 
   const [
@@ -162,6 +166,8 @@ export default async function MyLeavePage({
     forfeitureWarning,
     yearUsage,
     yearEnd,
+    canReport,
+    notices,
   ] = await Promise.all([
     getMyLeaveRequests(),
     getContractLeaveBalances({ employeeId }),
@@ -169,6 +175,8 @@ export default async function MyLeavePage({
     getVacationForfeitureWarningForEmployee(employeeId),
     getMyLeaveYearUsage(employeeId),
     getYearEndLeavePreview(employeeId),
+    organizationId ? noticesOn(organizationId) : false,
+    organizationId ? myNotices(organizationId, employeeId) : [],
   ]);
 
   const leaveYears = entitlementData?.leaveYears ?? [];
@@ -218,6 +226,12 @@ export default async function MyLeavePage({
           <CalendarDays />
           Who’s Out
         </Button>
+        {canReport ? (
+          <Button nativeButton={false} variant="outline" render={<Link href="/me/leave/absent" />}>
+            <UserRoundX />
+            Report an absence
+          </Button>
+        ) : null}
         <Button nativeButton={false} render={<Link href="/me/leave/new" />}>
           <Plus />
           Request leave
@@ -389,6 +403,16 @@ export default async function MyLeavePage({
       {yearEnd.length > 0 ? <YearEndSection rows={yearEnd} /> : null}
 
       {laterYears.length > 0 ? <LaterYearsSection rows={laterYears} /> : null}
+
+      {notices.length > 0 ? (
+        <section className="mt-8">
+          <div className="mb-4 flex items-center gap-2">
+            <UserRoundX className="size-4 text-muted-foreground" />
+            <SectionHeading>Absence notices</SectionHeading>
+          </div>
+          <MyNotices notices={notices} />
+        </section>
+      ) : null}
 
       <section className="mt-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
