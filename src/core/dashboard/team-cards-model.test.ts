@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { approvalsWaiting, coverageGaps, teamAvailability } from "@/src/core/dashboard/team-cards-model";
+import { approvalsWaiting, coverageGaps, flattenPeople, peopleBelow, teamAvailability, type ReportingLine } from "@/src/core/dashboard/team-cards-model";
 import type { InboxItem } from "@/src/modules/communication/inbox/lib/inbox-types";
 
 const today = "2026-12-14";
@@ -36,6 +36,35 @@ describe("team availability", () => {
     expect(result.people).toEqual([
       { employeeId: "a", name: "Ann", startDate: "2026-12-22", endDate: "2026-12-24" },
     ]);
+  });
+});
+
+describe("people below a manager", () => {
+  const line = (id: string, managerId: string | null, managerPositionId: string | null = managerId && `p-${managerId}`): ReportingLine => ({
+    id,
+    managerId,
+    positionId: `p-${id}`,
+    managerPositionId,
+  });
+  const parents = new Map<string, string | null>([["p-vacant", "p-gm"], ["p-gm", null]]);
+
+  it("finds every level, each under their own manager", () => {
+    const lines = [line("gm", null), line("a", "gm"), line("b", "gm"), line("a1", "a"), line("a2", "a1"), line("other", null)];
+    expect(peopleBelow("gm", lines, parents)).toEqual([
+      { id: "a", children: [{ id: "a1", children: [{ id: "a2", children: [] }] }] },
+      { id: "b", children: [] },
+    ]);
+    expect(flattenPeople(peopleBelow("a", lines, parents))).toEqual(["a1", "a2"]);
+    expect(peopleBelow("b", lines, parents)).toEqual([]);
+  });
+
+  it("moves people up past an empty position, or a manager who is not working", () => {
+    const lines = [line("gm", null), line("x", null, "p-vacant"), line("y", "left", "p-vacant")];
+    expect(flattenPeople(peopleBelow("gm", lines, parents))).toEqual(["x", "y"]);
+  });
+
+  it("lists nobody twice when the lines go round in a loop", () => {
+    expect(flattenPeople(peopleBelow("a", [line("a", "c"), line("b", "a"), line("c", "b")], parents))).toEqual(["b", "c"]);
   });
 });
 

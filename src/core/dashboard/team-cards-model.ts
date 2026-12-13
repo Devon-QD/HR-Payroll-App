@@ -62,6 +62,66 @@ export function teamAvailability(input: {
   };
 }
 
+export type ReportingLine = {
+  id: string;
+  /** Whoever was picked as their manager, if anyone. */
+  managerId: string | null;
+  positionId: string | null;
+  managerPositionId: string | null;
+};
+
+export type ReportingNode = { id: string; children: ReportingNode[] };
+
+/**
+ * Everyone below the viewer, at every level, each under the person they report
+ * to. When a manager's position is empty (or its holder is not working), their
+ * people move up to the next position that is filled. `lines` is every working
+ * employee, in the order to show them.
+ */
+export function peopleBelow(
+  viewerId: string,
+  lines: readonly ReportingLine[],
+  /** positionId → the position it reports to. */
+  parentPositions: ReadonlyMap<string, string | null>,
+): ReportingNode[] {
+  const working = new Set([viewerId, ...lines.map((line) => line.id)]);
+  const holderOf = new Map<string, string>();
+  for (const line of lines) {
+    if (line.positionId && !holderOf.has(line.positionId)) holderOf.set(line.positionId, line.id);
+  }
+  const managerOf = (line: ReportingLine): string | null => {
+    if (line.managerId && line.managerId !== line.id && working.has(line.managerId)) return line.managerId;
+    const tried = new Set<string>();
+    let position = line.managerPositionId;
+    while (position && !tried.has(position)) {
+      tried.add(position);
+      const holder = holderOf.get(position);
+      if (holder && holder !== line.id) return holder;
+      position = parentPositions.get(position) ?? null;
+    }
+    return null;
+  };
+
+  const reports = new Map<string, string[]>();
+  for (const line of lines) {
+    const manager = managerOf(line);
+    if (manager) reports.set(manager, [...(reports.get(manager) ?? []), line.id]);
+  }
+  // Each person once, so a loop in the reporting lines cannot go round.
+  const seen = new Set([viewerId]);
+  const under = (id: string): ReportingNode[] => {
+    const fresh = (reports.get(id) ?? []).filter((report) => !seen.has(report));
+    fresh.forEach((report) => seen.add(report));
+    return fresh.map((report) => ({ id: report, children: under(report) }));
+  };
+  return under(viewerId);
+}
+
+/** The tree as one list, managers before their people. */
+export function flattenPeople(nodes: readonly ReportingNode[]): string[] {
+  return nodes.flatMap((node) => [node.id, ...flattenPeople(node.children)]);
+}
+
 export type Approver = { employeeId: string; userId: string; name: string; reportIds: readonly string[] };
 
 export type Delegation = { fromUserId: string; toUserId: string; startsOn: string; endsOn: string | null };

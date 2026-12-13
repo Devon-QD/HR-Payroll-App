@@ -2,13 +2,13 @@ import { expect, test, type Page } from "playwright/test";
 
 /**
  * The manager cards on STAGING (read-only): Approvals & authority and Team
- * availability show only to someone with people reporting straight to them,
- * and count those who have started. Checked for every staff login against the
+ * availability show only to someone with people below them. Team availability
+ * counts every level below, leaving out people who have not started. Checked for every staff login against the
  * reporting lines in the database. Everyone else sees neither card.
  */
 const PASSWORD = process.env.E2E_PASSWORD ?? "";
 const SHOTS = process.env.E2E_BASELINE_DIR ?? "";
-/** Every staff login, with how many started people report straight to them. */
+/** Every staff login, with how many started people are below them. */
 const PEOPLE = (process.env.E2E_TEAM_EXPECTED ?? "")
   .split(",")
   .filter(Boolean)
@@ -31,7 +31,7 @@ async function signIn(page: Page, email: string) {
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 }
 
-test("the cards follow who reports straight to each person", async ({ browser }) => {
+test("the cards follow who is below each person, at every level", async ({ browser }) => {
   test.setTimeout(300_000);
   let managers = 0;
   let others = 0;
@@ -45,7 +45,7 @@ test("the cards follow who reports straight to each person", async ({ browser })
     await page.waitForLoadState("networkidle");
     const approvals = page.getByTestId("dashboard-approvals");
     const team = page.getByTestId("dashboard-team");
-    console.log(`person ${index + 1}: ${reports} report(s), cards on ${new URL(page.url()).pathname}`);
+    console.log(`person ${index + 1}: ${reports} below, cards on ${new URL(page.url()).pathname}`);
     if (reports === 0) {
       others += 1;
       await expect(page.locator("h1").first()).toBeVisible();
@@ -57,8 +57,10 @@ test("the cards follow who reports straight to each person", async ({ browser })
       await expect(team.locator(".nx-team-ring strong")).toHaveText(String(reports));
       const parts = await team.locator(".nx-team-legend dd strong").allInnerTexts();
       expect(parts.map(Number).reduce((sum, n) => sum + n, 0)).toBe(reports);
+      // Everyone counted is named once; people still to start are listed as well.
+      await expect(team.locator('[data-testid="team-person"]:not([data-status="starts"])')).toHaveCount(reports);
       // The link must lead to the team, not back to My profile.
-      const link = team.getByRole("link", { name: "View team" });
+      const link = team.getByRole("link", { name: "My team" });
       if ((await link.count()) > 0) {
         await link.click();
         await page.waitForURL((url) => url.pathname === "/me/team", { timeout: 30_000 });

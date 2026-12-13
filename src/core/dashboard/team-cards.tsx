@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronRight, CircleCheck, ClipboardCheck, ShieldAlert, ShieldCheck, Users } from "lucide-react";
 
-import type { TeamCardsData } from "@/src/core/dashboard/get-team-cards";
+import type { TeamCardsData, TeamPerson } from "@/src/core/dashboard/get-team-cards";
 import type { AwayPerson } from "@/src/core/dashboard/team-cards-model";
 
 import "./team-cards.css";
@@ -144,10 +144,42 @@ export function ApprovalsAuthorityCard({ data }: { data: TeamCardsData }) {
   );
 }
 
+function statusText(person: TeamPerson): string {
+  if (person.status === "leave") return `On leave until ${shortDate(person.date!)}`;
+  if (person.status === "other") return "Other absence";
+  if (person.status === "starts") return `Starts ${shortDate(person.date!)}`;
+  return "Available";
+}
+
+/** People under their manager, one step in for each level. */
+function PeopleList({ people }: { people: readonly TeamPerson[] }) {
+  return (
+    <ul>
+      {people.map((person) => (
+        <li key={person.employeeId}>
+          <div className="nx-team-person" data-testid="team-person" data-status={person.status}>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-medium text-heading">{person.name}</span>
+              {person.positionTitle ? (
+                <span className="block truncate text-xs text-muted-foreground">{person.positionTitle}</span>
+              ) : null}
+            </span>
+            <span className="nx-team-status">
+              <span data-part={person.status} aria-hidden />
+              {statusText(person)}
+            </span>
+          </div>
+          {person.children.length > 0 ? <PeopleList people={person.children} /> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const RADIUS = 42;
 const AROUND = 2 * Math.PI * RADIUS;
 
-/** Home card for managers: which of the people reporting to them are in today. */
+/** Home card for managers: everyone below them, at every level, and who is in today. */
 export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
   const { availability: team, links } = data;
   const parts = [
@@ -168,7 +200,7 @@ export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
         link={
           links.team ? (
             <Link href={links.team} className={HEAD_LINK}>
-              View team
+              My team
             </Link>
           ) : null
         }
@@ -210,6 +242,13 @@ export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
             </div>
           ))}
         </dl>
+        <div className="nx-team-people">
+          <h3 id="dashboard-team-people">Everyone below you</h3>
+          {/* Scrolls inside the card, so it takes focus for the arrow keys. */}
+          <div className="nx-team-scroll" role="region" aria-labelledby="dashboard-team-people" tabIndex={0}>
+            <PeopleList people={data.team} />
+          </div>
+        </div>
         <div className="nx-team-away">
           <h3>{team.peopleAre === "out" ? "Out today" : "Next away"}</h3>
           {team.people.length > 0 ? (
