@@ -16,6 +16,12 @@ employee="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_stagi
   select u.email from core.users u join core.user_roles ur on ur.\"userId\"=u.id and ur.status='ACTIVE'
   join core.roles r on r.id=ur.\"roleId\" where u.\"isActive\" and u.\"employeeId\" is not null
   group by u.email having bool_and(r.code='EMPLOYEE') order by 1 limit 1")"
+# Settings → Backups refuses requests when no server helper answers. Staging has
+# none on purpose, so mark one as seen: the specs check that requests wait.
+docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -q -c "
+  insert into core.backup_runs (id, kind, trigger, status, \"requestedAt\", \"createdAt\", \"updatedAt\")
+  values ('backup_helper', 'BACKUP_HELPER', 'SCHEDULED', 'OK', '2000-01-01', now(), now() + interval '1 day')
+  on conflict (id) do update set \"updatedAt\" = excluded.\"updatedAt\""
 # The employee's reporting-line approver: walk reports-to from their seat
 # (assignment override first), skipping Board seats, to the first active
 # holder with an active user. The workflow spec checks this person is the

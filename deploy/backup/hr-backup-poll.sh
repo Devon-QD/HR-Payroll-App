@@ -7,8 +7,9 @@
 #   BACKUP: runs hr-backup.sh for that request (same as the nightly one).
 #   RESTORE: runs hr-restore.sh for an uploaded backup (Restore from a backup).
 #   UPDATE: runs hr-update.sh (Settings → Updates → Install).
-# When updates are set up here (hr-update.sh --ready) it also refreshes one
-# marker row, so the app knows it can offer the Install button.
+# It also keeps marker rows fresh, so the app knows requests are picked up
+# (BACKUP_HELPER) and that it can offer Install (UPDATE_HELPER, when updates
+# are set up here). POLL_KINDS limits which requests it carries out.
 set -uo pipefail
 umask 077
 
@@ -33,26 +34,37 @@ mkdir -p "$BACKUP_ROOT"
 exec 8>"$BACKUP_ROOT/.poll.lock"
 flock -n 8 || exit 0
 
-if "$HERE/hr-update.sh" --ready 2>/dev/null; then
-  # Dated 2000 so it never shows among recent backups; "updatedAt" is what counts.
-  db_sql >/dev/null 2>&1 <<'SQL' || true
-INSERT INTO core.backup_runs (id, kind, trigger, status, "requestedAt", "createdAt", "updatedAt")
-VALUES ('update_helper', 'UPDATE_HELPER', 'SCHEDULED', 'OK', '2000-01-01', now(), now())
-ON CONFLICT (id) DO UPDATE SET "updatedAt" = now();
+# Which requests this copy carries out. An install with the helper container
+# (docker-compose.install.yml) leaves only UPDATE to the server's cron.
+POLL_KINDS="${POLL_KINDS:-BACKUP TEST RESTORE UPDATE}"
+handles() { case " $POLL_KINDS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+
+if handles RESTORE; then
+  mark_helper BACKUP_HELPER
+  # Only one poller runs at a time (the lock above) and hr-restore.sh holds its
+  # own lock, so a restore still marked as running here was cut off.
+  if flock -n "$BACKUP_ROOT/.restore.lock" true; then
+    db_sql >/dev/null 2>&1 <<'SQL' || true
+UPDATE core.backup_runs SET status = 'FAILED', "finishedAt" = now(), detail = 'Not restored: the restore was interrupted on the server.', "updatedAt" = now()
+WHERE kind = 'RESTORE' AND status = 'RUNNING' AND "updatedAt" < now() - interval '2 minutes';
 SQL
+  fi
 fi
 
-# Only one poller runs at a time (the lock above), so an update still marked as
-# running here was cut off, e.g. by a server restart. Close it.
-db_sql >/dev/null 2>&1 <<'SQL' || true
+if handles UPDATE; then
+  if "$HERE/hr-update.sh" --ready 2>/dev/null; then mark_helper UPDATE_HELPER; fi
+  # An update still marked as running here was cut off the same way, e.g. by a
+  # server restart. Close it.
+  db_sql >/dev/null 2>&1 <<'SQL' || true
 UPDATE core.backup_runs SET status = 'FAILED', "finishedAt" = now(), detail = 'The update was interrupted. Check which version is running, then try again.', "updatedAt" = now()
 WHERE kind = 'UPDATE' AND status = 'RUNNING';
 SQL
+fi
 
 # Oldest waiting request (ids are app-generated cuids: letters and digits).
-REQ="$(db_sql <<'SQL' 2>/dev/null || true
+REQ="$(db_sql -v kinds="$POLL_KINDS" <<'SQL' 2>/dev/null || true
 SELECT id || '|' || kind FROM core.backup_runs
-WHERE status = 'REQUESTED' AND "requestedAt" > now() - interval '1 day'
+WHERE status = 'REQUESTED' AND kind = ANY (string_to_array(:'kinds', ' ')) AND "requestedAt" > now() - interval '1 day'
 ORDER BY "requestedAt" LIMIT 1;
 SQL
 )"

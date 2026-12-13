@@ -56,7 +56,9 @@ WORK=""
 
 log() { echo "[$(date -u +%FT%TZ)] $*"; logger -t hr-restore -- "$*" 2>/dev/null || true; }
 pg_admin() { docker exec -i "$DB_CONTAINER" psql -U "$DB_USER" -d postgres -At -q -v ON_ERROR_STOP=1 "$@"; }
-progress() { record_run "$RUN_ID" RUNNING "detail=$1"; log "$1"; }
+progress() { # progress STAGE PERCENT DETAIL (stages: src/modules/admin/lib/restore-progress.ts)
+  record_run "$RUN_ID" RUNNING "detail=$3"; record_stage "$RUN_ID" "$1" "$2"; log "$3"
+}
 
 app_healthy() {
   local health=""
@@ -121,17 +123,21 @@ exec 7>"$BACKUP_ROOT/.restore.lock"
 flock -n 7 || { log "another restore is running"; exit 0; }
 
 # --- 1. The request -------------------------------------------------------------
+# Claimed in one step, so two helpers can never both run it, and the passphrase
+# is cleared at the same time.
 REQ="$(db_sql -v id="$RUN_ID" <<'SQL'
-SELECT COALESCE("uploadName", '') || '|' || COALESCE("secretCipher", '') FROM core.backup_runs
-WHERE id = :'id' AND kind = 'RESTORE' AND status = 'REQUESTED';
+WITH asked AS (
+  SELECT id, "uploadName", "secretCipher" FROM core.backup_runs
+  WHERE id = :'id' AND kind = 'RESTORE' AND status = 'REQUESTED' FOR UPDATE
+)
+UPDATE core.backup_runs r SET status = 'RUNNING', "secretCipher" = NULL, "startedAt" = now(), "updatedAt" = now()
+FROM asked WHERE r.id = asked.id
+RETURNING COALESCE(asked."uploadName", '') || '|' || COALESCE(asked."secretCipher", '');
 SQL
 )"
 [ -n "$REQ" ] || { log "restore $RUN_ID is not waiting"; exit 0; }
 UPLOAD_NAME="${REQ%%|*}"; CIPHER="${REQ#*|}"
-db_sql -v id="$RUN_ID" >/dev/null <<'SQL'
-UPDATE core.backup_runs SET "secretCipher" = NULL, "updatedAt" = now() WHERE id = :'id';
-SQL
-record_run "$RUN_ID" RUNNING started=1 "detail=Checking the backup."
+progress CHECK 3 "Opening and checking the backup."
 log "restore $RUN_ID started ($UPLOAD_NAME)"
 # Either an upload in the restore volume, or a backup saved on this server
 # ("saved:<daily|weekly|monthly>/hr-payroll-<stamp>.tar.gpg", read from BACKUP_ROOT).
@@ -209,7 +215,7 @@ NEEDS_REKEY="$(python3 -I -c 'import json,sys; k=json.load(open(sys.argv[1])); p
 log "backup $BACKUP_STAMP verified (database $LATEST; other keys: $NEEDS_REKEY)"
 
 # --- 3. Back up the current data first ----------------------------------------------
-progress "Backing up the current data first."
+progress SAVE_CURRENT 12 "Backing up the current data first."
 HR_RESTORE_SAFETY_BACKUP=1 "$HERE/hr-backup.sh" >> "$BACKUP_ROOT/backup.log" 2>&1 || true
 SAFETY="$(python3 -I - "$BACKUP_ROOT/last-status.json" "$STARTED_EPOCH" <<'PY'
 import json, sys, datetime
@@ -226,13 +232,25 @@ PY
 log "current data saved in $SAFETY"
 
 # --- 4. Load the backup beside the live database --------------------------------------
-progress "Loading the backup (the app keeps running)."
+progress LOAD 25 "Loading the records (the app keeps running)."
 pg_admin -v r="$RESTORING_DB" -v owner="$DB_USER" >/dev/null <<'SQL'
 DROP DATABASE IF EXISTS :"r";
 CREATE DATABASE :"r" OWNER :"owner";
 SQL
-docker exec -i "$DB_CONTAINER" pg_restore -U "$DB_USER" -d "$RESTORING_DB" \
-  --no-owner --no-privileges --exit-on-error --single-transaction < "$WORK/x/db.dump" >/dev/null 2>&1 \
+# pg_restore names each table as it loads it: that moves the bar from 25 to 60.
+TABLES="$(docker exec -i "$DB_CONTAINER" pg_restore -l < "$WORK/x/db.dump" | grep -c ' TABLE DATA ' || true)"
+follow_load() {
+  local line loaded=0 pct shown=25
+  while IFS= read -r line; do
+    case "$line" in *"processing data for table"*) loaded=$((loaded + 1)) ;; *) continue ;; esac
+    [ "$TABLES" -gt 0 ] || continue
+    pct=$(( 25 + loaded * 35 / TABLES ))
+    if [ "$pct" -ge $((shown + 2)) ] && [ "$pct" -le 60 ]; then shown=$pct; record_stage "$RUN_ID" LOAD "$pct"; fi
+  done
+  return 0
+}
+docker exec -i "$DB_CONTAINER" pg_restore -U "$DB_USER" -d "$RESTORING_DB" --verbose \
+  --no-owner --no-privileges --exit-on-error --single-transaction < "$WORK/x/db.dump" 2>&1 >/dev/null | follow_load \
   || fail "the backup's database could not be loaded."
 PHASE="loaded"
 grep -v '^uploads.files=' "$WORK/x/counts.txt" | sort > "$WORK/expected.txt"
@@ -255,6 +273,7 @@ diff -q "$WORK/expected.txt" "$WORK/actual.txt" >/dev/null || fail "the loaded b
 EXPECTED_FILES="$(sed -n 's/^uploads.files=//p' "$WORK/x/counts.txt")"
 EMPLOYEES="$(sed -n 's/^hr.employees=//p' "$WORK/expected.txt")"
 
+progress FILES 62 "Copying documents and photos."
 # Files go into a side folder first, so the swap is quick.
 docker run --rm -i -v "$UPLOADS_VOLUME":/data "$HELPER_IMAGE" sh -c \
   'rm -rf /data/.restore-new && mkdir /data/.restore-new && tar -xzf - -C /data/.restore-new' < "$WORK/x/uploads.tgz" \
@@ -263,7 +282,7 @@ GOT_FILES="$(docker run --rm -v "$UPLOADS_VOLUME":/data:ro "$HELPER_IMAGE" sh -c
 [ "$GOT_FILES" = "$EXPECTED_FILES" ] || fail "the backup's file count doesn't match ($GOT_FILES of $EXPECTED_FILES)."
 
 # --- 5. Switch over (app offline) ----------------------------------------------------
-progress "Switching to the backup. The app is offline for a few minutes."
+progress SWITCH 75 "Switching to the backup. The app is offline for a few minutes."
 APP_IMAGE="$(docker inspect -f '{{.Image}}' "$APP_CONTAINER")"
 APP_NETWORK="$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$APP_CONTAINER" | awk '{print $1}')"
 docker stop "$APP_CONTAINER" >/dev/null
@@ -314,6 +333,7 @@ ON CONFLICT (id) DO NOTHING;
 SQL
 DETAIL="Restored backup $BACKUP_STAMP ($EMPLOYEES people, $EXPECTED_FILES files). Today's data was saved first in $SAFETY.${REKEY_NOTE} Background jobs and email are paused until you resume them."
 record_run "$RUN_ID" OK kind=RESTORE trigger=REQUESTED started=1 finished=1 "file=$SAFETY" "detail=$DETAIL"
+record_stage "$RUN_ID" DONE 100
 db_sql -v id="$RUN_ID" -v detail="$DETAIL" >/dev/null <<'SQL'
 INSERT INTO audit.audit_events (id, "moduleKey", action, "entityType", "entityId", description, "createdAt")
 VALUES ('restore_' || :'id', 'admin', 'RESTORE', 'BackupRun', :'id', :'detail', now())

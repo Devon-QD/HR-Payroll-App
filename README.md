@@ -19,7 +19,7 @@ npm run seed:access   # optional: access roles
 npm run dev
 ```
 
-Open [http://localhost:3100](http://localhost:3100). Default admin (new installs only): user name `administrator`; password `Password123456`, unless `INITIAL_ADMIN_PASSWORD` (12+ characters) is set in your `.env` before the seed. First sign-in forces a password change and then asks for your organisation's name; re-running the seed never recreates it or changes existing data. New employees get an emailed set-password link (needs `APP_BASE_URL` + SMTP); there is no shared default employee password.
+Open [http://localhost:3100](http://localhost:3100). Default admin (new installs only): user name `administrator`; password `Password123456`. First sign-in forces a password change and then asks for your organisation's name; re-running the seed never recreates it or changes existing data. New employees get an emailed set-password link (needs `APP_BASE_URL` + SMTP); there is no shared default employee password.
 
 ### Production (Ubuntu / Portainer)
 

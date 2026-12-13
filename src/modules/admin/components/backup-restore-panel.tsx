@@ -1,8 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { History, PauseCircle, ShieldCheck, Upload } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,8 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDisplayDate } from "@/src/lib/format";
-import { cancelRestore, requestRestore, resumeAfterRestore, type RestoreFormState } from "@/src/modules/admin/actions/backup-restore";
+import { requestRestore, resumeAfterRestore, type RestoreFormState } from "@/src/modules/admin/actions/backup-restore";
 import { RESTORE_CHUNK_BYTES, RESTORE_UPLOAD_HEADER, restoreProgressLabel, type RestoreRunView } from "@/src/modules/admin/lib/backup-restore";
+import { NO_BACKUP_HELPER_MESSAGE, toRestoreProgress } from "@/src/modules/admin/lib/restore-progress";
+import { RestoreProgressDialog } from "@/src/modules/admin/components/restore-progress-dialog";
 import type { ActiveOperationHold } from "@/src/modules/admin/services/operation-holds";
 
 const idle: RestoreFormState = { status: "idle", message: "" };
@@ -85,7 +86,7 @@ export function RestoreConfirmFields({ organizationName, requesting, idPrefix = 
           Backup passphrase
         </label>
         <Input id={`${idPrefix}Passphrase`} name="passphrase" type="password" autoComplete="off" required />
-        <p className="text-xs text-muted-foreground">The passphrase the backups are encrypted with (kept off the server by whoever looks after it). It&apos;s only used for this restore.</p>
+        <p className="text-xs text-muted-foreground">The passphrase of the install that made the backup (kept off the server by whoever looks after it). For a file from another install, use that install&apos;s passphrase.</p>
       </div>
       <div className="space-y-1.5">
         <label htmlFor={`${idPrefix}Confirmation`} className="text-sm font-medium">
@@ -109,17 +110,8 @@ export function RestoreConfirmFields({ organizationName, requesting, idPrefix = 
 
 /** Paused jobs/email after a restore, and the latest restore's progress. */
 export function RestoreStatus({ latestRun, holds }: { latestRun: RestoreRunView | null; holds: ActiveOperationHold[] }) {
-  const router = useRouter();
-  const [, cancel, cancelling] = useActionState(withToast(cancelRestore), idle);
   const [, resume, resuming] = useActionState(withToast(resumeAfterRestore), idle);
   const inProgress = restoreInProgress(latestRun);
-
-  // While the server works, check back every 15 seconds.
-  useEffect(() => {
-    if (!inProgress) return;
-    const timer = setInterval(() => router.refresh(), 15_000);
-    return () => clearInterval(timer);
-  }, [inProgress, router]);
 
   if (!holds.length && !latestRun) return null;
   return (
@@ -153,14 +145,7 @@ export function RestoreStatus({ latestRun, holds }: { latestRun: RestoreRunView 
             <span className="text-muted-foreground">Asked for {when(latestRun.requestedAt)}</span>
           </p>
           <p>{restoreProgressLabel(latestRun)}</p>
-          {latestRun.status === "REQUESTED" ? (
-            <form action={cancel}>
-              <input type="hidden" name="run" value={latestRun.id} />
-              <Button type="submit" variant="outline" size="sm" disabled={cancelling} data-testid="restore-cancel">
-                Cancel restore
-              </Button>
-            </form>
-          ) : null}
+          {inProgress ? <RestoreProgressDialog key={latestRun.id} runId={latestRun.id} requestedAt={latestRun.requestedAt} initial={toRestoreProgress(latestRun)} /> : null}
         </div>
       ) : null}
     </div>
@@ -186,6 +171,7 @@ export function RestoreVerifyPrompt({ verifyHref, what }: { verifyHref: string; 
  */
 export function BackupRestorePanel({
   available,
+  helperReady,
   verifyHref,
   organizationName,
   inProgress,
@@ -194,6 +180,8 @@ export function BackupRestorePanel({
   holds,
 }: {
   available: boolean;
+  /** Something on the server picks restores up; without it a request would wait forever. */
+  helperReady: boolean;
   verifyHref: string | null;
   organizationName: string;
   inProgress: boolean;
@@ -245,7 +233,11 @@ export function BackupRestorePanel({
         <p className="text-sm text-muted-foreground" data-testid="restore-unavailable">
           Restoring from a file isn&apos;t set up on this install yet (the server&apos;s restore folder isn&apos;t connected to the app).
         </p>
-      ) : inProgress ? null : verifyHref ? (
+      ) : inProgress ? null : !helperReady ? (
+        <p className="rounded-lg border border-warning/40 bg-warning-bg p-3 text-sm text-warning-ink" data-testid="restore-no-helper">
+          {NO_BACKUP_HELPER_MESSAGE}
+        </p>
+      ) : verifyHref ? (
         <RestoreVerifyPrompt verifyHref={verifyHref} what="Restoring a backup" />
       ) : (
         <div className="space-y-4">

@@ -30,10 +30,12 @@ export type AggregateBackupRun = {
 
 export type BackupRunAvgAggregateOutputType = {
   bytes: number | null
+  progress: number | null
 }
 
 export type BackupRunSumAggregateOutputType = {
   bytes: bigint | null
+  progress: number | null
 }
 
 export type BackupRunMinAggregateOutputType = {
@@ -52,6 +54,8 @@ export type BackupRunMinAggregateOutputType = {
   detail: string | null
   uploadName: string | null
   secretCipher: string | null
+  stage: string | null
+  progress: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +76,8 @@ export type BackupRunMaxAggregateOutputType = {
   detail: string | null
   uploadName: string | null
   secretCipher: string | null
+  stage: string | null
+  progress: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -92,6 +98,8 @@ export type BackupRunCountAggregateOutputType = {
   detail: number
   uploadName: number
   secretCipher: number
+  stage: number
+  progress: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -100,10 +108,12 @@ export type BackupRunCountAggregateOutputType = {
 
 export type BackupRunAvgAggregateInputType = {
   bytes?: true
+  progress?: true
 }
 
 export type BackupRunSumAggregateInputType = {
   bytes?: true
+  progress?: true
 }
 
 export type BackupRunMinAggregateInputType = {
@@ -122,6 +132,8 @@ export type BackupRunMinAggregateInputType = {
   detail?: true
   uploadName?: true
   secretCipher?: true
+  stage?: true
+  progress?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -142,6 +154,8 @@ export type BackupRunMaxAggregateInputType = {
   detail?: true
   uploadName?: true
   secretCipher?: true
+  stage?: true
+  progress?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -162,6 +176,8 @@ export type BackupRunCountAggregateInputType = {
   detail?: true
   uploadName?: true
   secretCipher?: true
+  stage?: true
+  progress?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -269,6 +285,8 @@ export type BackupRunGroupByOutputType = {
   detail: string | null
   uploadName: string | null
   secretCipher: string | null
+  stage: string | null
+  progress: number | null
   createdAt: Date
   updatedAt: Date
   _count: BackupRunCountAggregateOutputType | null
@@ -312,6 +330,8 @@ export type BackupRunWhereInput = {
   detail?: Prisma.StringNullableFilter<"BackupRun"> | string | null
   uploadName?: Prisma.StringNullableFilter<"BackupRun"> | string | null
   secretCipher?: Prisma.StringNullableFilter<"BackupRun"> | string | null
+  stage?: Prisma.StringNullableFilter<"BackupRun"> | string | null
+  progress?: Prisma.IntNullableFilter<"BackupRun"> | number | null
   createdAt?: Prisma.DateTimeFilter<"BackupRun"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BackupRun"> | Date | string
 }
@@ -332,6 +352,8 @@ export type BackupRunOrderByWithRelationInput = {
   detail?: Prisma.SortOrderInput | Prisma.SortOrder
   uploadName?: Prisma.SortOrderInput | Prisma.SortOrder
   secretCipher?: Prisma.SortOrderInput | Prisma.SortOrder
+  stage?: Prisma.SortOrderInput | Prisma.SortOrder
+  progress?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -355,6 +377,8 @@ export type BackupRunWhereUniqueInput = Prisma.AtLeast<{
   detail?: Prisma.StringNullableFilter<"BackupRun"> | string | null
   uploadName?: Prisma.StringNullableFilter<"BackupRun"> | string | null
   secretCipher?: Prisma.StringNullableFilter<"BackupRun"> | string | null
+  stage?: Prisma.StringNullableFilter<"BackupRun"> | string | null
+  progress?: Prisma.IntNullableFilter<"BackupRun"> | number | null
   createdAt?: Prisma.DateTimeFilter<"BackupRun"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BackupRun"> | Date | string
 }, "id">
@@ -375,6 +399,8 @@ export type BackupRunOrderByWithAggregationInput = {
   detail?: Prisma.SortOrderInput | Prisma.SortOrder
   uploadName?: Prisma.SortOrderInput | Prisma.SortOrder
   secretCipher?: Prisma.SortOrderInput | Prisma.SortOrder
+  stage?: Prisma.SortOrderInput | Prisma.SortOrder
+  progress?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BackupRunCountOrderByAggregateInput
@@ -403,6 +429,8 @@ export type BackupRunScalarWhereWithAggregatesInput = {
   detail?: Prisma.StringNullableWithAggregatesFilter<"BackupRun"> | string | null
   uploadName?: Prisma.StringNullableWithAggregatesFilter<"BackupRun"> | string | null
   secretCipher?: Prisma.StringNullableWithAggregatesFilter<"BackupRun"> | string | null
+  stage?: Prisma.StringNullableWithAggregatesFilter<"BackupRun"> | string | null
+  progress?: Prisma.IntNullableWithAggregatesFilter<"BackupRun"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"BackupRun"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"BackupRun"> | Date | string
 }
@@ -423,6 +451,8 @@ export type BackupRunCreateInput = {
   detail?: string | null
   uploadName?: string | null
   secretCipher?: string | null
+  stage?: string | null
+  progress?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -443,6 +473,8 @@ export type BackupRunUncheckedCreateInput = {
   detail?: string | null
   uploadName?: string | null
   secretCipher?: string | null
+  stage?: string | null
+  progress?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -463,6 +495,8 @@ export type BackupRunUpdateInput = {
   detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secretCipher?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  progress?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -483,6 +517,8 @@ export type BackupRunUncheckedUpdateInput = {
   detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secretCipher?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  progress?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -503,6 +539,8 @@ export type BackupRunCreateManyInput = {
   detail?: string | null
   uploadName?: string | null
   secretCipher?: string | null
+  stage?: string | null
+  progress?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -523,6 +561,8 @@ export type BackupRunUpdateManyMutationInput = {
   detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secretCipher?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  progress?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -543,6 +583,8 @@ export type BackupRunUncheckedUpdateManyInput = {
   detail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uploadName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   secretCipher?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  progress?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -563,12 +605,15 @@ export type BackupRunCountOrderByAggregateInput = {
   detail?: Prisma.SortOrder
   uploadName?: Prisma.SortOrder
   secretCipher?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  progress?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type BackupRunAvgOrderByAggregateInput = {
   bytes?: Prisma.SortOrder
+  progress?: Prisma.SortOrder
 }
 
 export type BackupRunMaxOrderByAggregateInput = {
@@ -587,6 +632,8 @@ export type BackupRunMaxOrderByAggregateInput = {
   detail?: Prisma.SortOrder
   uploadName?: Prisma.SortOrder
   secretCipher?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  progress?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -607,12 +654,23 @@ export type BackupRunMinOrderByAggregateInput = {
   detail?: Prisma.SortOrder
   uploadName?: Prisma.SortOrder
   secretCipher?: Prisma.SortOrder
+  stage?: Prisma.SortOrder
+  progress?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type BackupRunSumOrderByAggregateInput = {
   bytes?: Prisma.SortOrder
+  progress?: Prisma.SortOrder
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 
@@ -633,6 +691,8 @@ export type BackupRunSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   detail?: boolean
   uploadName?: boolean
   secretCipher?: boolean
+  stage?: boolean
+  progress?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["backupRun"]>
@@ -653,6 +713,8 @@ export type BackupRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   detail?: boolean
   uploadName?: boolean
   secretCipher?: boolean
+  stage?: boolean
+  progress?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["backupRun"]>
@@ -673,6 +735,8 @@ export type BackupRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   detail?: boolean
   uploadName?: boolean
   secretCipher?: boolean
+  stage?: boolean
+  progress?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["backupRun"]>
@@ -693,11 +757,13 @@ export type BackupRunSelectScalar = {
   detail?: boolean
   uploadName?: boolean
   secretCipher?: boolean
+  stage?: boolean
+  progress?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BackupRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kind" | "trigger" | "status" | "requestedByUserId" | "requestedAt" | "startedAt" | "finishedAt" | "fileName" | "bytes" | "usbState" | "networkState" | "detail" | "uploadName" | "secretCipher" | "createdAt" | "updatedAt", ExtArgs["result"]["backupRun"]>
+export type BackupRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "kind" | "trigger" | "status" | "requestedByUserId" | "requestedAt" | "startedAt" | "finishedAt" | "fileName" | "bytes" | "usbState" | "networkState" | "detail" | "uploadName" | "secretCipher" | "stage" | "progress" | "createdAt" | "updatedAt", ExtArgs["result"]["backupRun"]>
 
 export type $BackupRunPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BackupRun"
@@ -706,8 +772,9 @@ export type $BackupRunPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     id: string
     /**
      * BACKUP, TEST (check the USB drive and share), RESTORE (from an upload),
-     * UPDATE (install a released version) or UPDATE_HELPER (one marker row: the
-     * server can install updates; "updatedAt" is when it last said so).
+     * UPDATE (install a released version), or a marker row the server keeps
+     * fresh ("updatedAt" is when it last said so): BACKUP_HELPER (it picks up
+     * requests) and UPDATE_HELPER (it can also install updates).
      */
     kind: string
     /**
@@ -740,6 +807,12 @@ export type $BackupRunPayload<ExtArgs extends runtime.Types.Extensions.InternalA
      * the server clears it as soon as it picks the request up.
      */
     secretCipher: string | null
+    /**
+     * RESTORE: the step the server is on (restore-progress.ts) and how far
+     * along the whole restore is, 0-100.
+     */
+    stage: string | null
+    progress: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["backupRun"]>
@@ -1180,6 +1253,8 @@ export interface BackupRunFieldRefs {
   readonly detail: Prisma.FieldRef<"BackupRun", 'String'>
   readonly uploadName: Prisma.FieldRef<"BackupRun", 'String'>
   readonly secretCipher: Prisma.FieldRef<"BackupRun", 'String'>
+  readonly stage: Prisma.FieldRef<"BackupRun", 'String'>
+  readonly progress: Prisma.FieldRef<"BackupRun", 'Int'>
   readonly createdAt: Prisma.FieldRef<"BackupRun", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"BackupRun", 'DateTime'>
 }

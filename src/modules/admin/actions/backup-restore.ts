@@ -1,14 +1,18 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { readRestoreUploadStart, pruneStaleRestoreUploads, restoreUploadSize } from "@/src/modules/admin/data/restore-uploads";
+import { isServerBackupHelperReady } from "@/src/modules/admin/data/backup-helper";
 import { resolveBackupFile } from "@/src/modules/admin/data/backup-files";
 import { isBackupBundleName } from "@/src/modules/admin/lib/backup-files";
 import { isRestoreUploadId, looksLikeGpgBundle, restoreConfirmationMatches, restoreUploadFileName, savedRestoreName } from "@/src/modules/admin/lib/backup-restore";
 import { encryptBackupSecret } from "@/src/modules/admin/lib/backup-secret-crypto";
+import { NO_BACKUP_HELPER_MESSAGE } from "@/src/modules/admin/lib/restore-progress";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { getCurrentUser } from "@/src/modules/auth/data/get-current-user";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -80,10 +84,14 @@ export async function requestRestore(_previous: RestoreFormState, formData: Form
     return { status: "error", message: `A ${busy.kind === "RESTORE" ? "restore" : busy.kind === "UPDATE" ? "update" : "backup or test"} is already in progress. Try again when it has finished.` };
   }
 
+  if (!(await isServerBackupHelperReady())) return { status: "error", message: NO_BACKUP_HELPER_MESSAGE };
+
   const metadata = await getAuditRequestMetadata(formData);
   await prisma.$transaction(async (tx) => {
     const run = await tx.backupRun.create({
       data: {
+        // Random, not a cuid: it is the key to the public progress address.
+        id: randomBytes(16).toString("hex"),
         kind: "RESTORE",
         trigger: "REQUESTED",
         status: "REQUESTED",
@@ -109,7 +117,7 @@ export async function requestRestore(_previous: RestoreFormState, formData: Form
   // Uploads that never became a restore are removed after a day.
   await pruneStaleRestoreUploads(new Set(saved ? [] : [upload]));
   revalidatePath("/settings/backups");
-  return { status: "success", message: "Restore requested. The server starts within 5 minutes; the app is unavailable for a few minutes while it runs." };
+  return { status: "success", message: "Restore requested." };
 }
 
 /** Withdraw a restore the server hasn't started yet. */
