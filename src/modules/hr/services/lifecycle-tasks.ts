@@ -303,6 +303,8 @@ export async function ownerProblem(tx: Tx, organizationId: string, owners: Pick<
 /** Add a task to one person's case, without touching the template. */
 export async function addTask(kind: LifecycleKind, actor: LifecycleActor, input: { caseId: string; task: Omit<TemplateTaskInput, "taskKey" | "code" | "dependsOn"> }): Promise<TaskResult> {
   const task: TemplateTaskInput = { ...input.task, label: input.task.label.trim(), taskKey: `own_${randomUUID().slice(0, 12)}`, code: null, dependsOn: [] };
+  // It is for the one person whose case this is.
+  delete task.onlyWhen;
   const problems = validateTask(kind, task);
   if (problems.length) return refuse(problems.join(" "));
   return prisma.$transaction(async (tx) => {

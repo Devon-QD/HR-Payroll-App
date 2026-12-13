@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,17 +14,23 @@ import { humanizeEnum } from "@/src/lib/format";
 import { useChange } from "@/src/modules/governance/components/use-change";
 import { publishLifecycleTemplate, retireLifecycleTemplate } from "@/src/modules/hr/actions/manage-lifecycle-tasks";
 import { emptyTask, LifecycleTaskFields } from "@/src/modules/hr/components/lifecycle-task-fields";
+import { LifecycleTemplateTrial } from "@/src/modules/hr/components/lifecycle-template-trial";
 import type { OwnerOptions } from "@/src/modules/hr/data/get-lifecycle-case-views";
+import type { ConditionOptions } from "@/src/modules/hr/data/get-template-form-options";
+import { CONDITION_LISTS } from "@/src/modules/hr/lib/lifecycle-task-conditions";
 import { CODE_REQUIREMENTS, isMilestone, validateTemplate, type TemplateTaskInput } from "@/src/modules/hr/lib/lifecycle-task-rules";
 
 export type EditableTemplate = { id: string | null; kind: LifecycleKind; name: string; version: number; isDefault: boolean; match: string | null; tasks: TemplateTaskInput[] };
 
-export function LifecycleTemplateEditor({ template, steps, matches, owners }: {
+export function LifecycleTemplateEditor({ template, steps, matches, owners, conditions, people, today }: {
   template: EditableTemplate;
   /** Built-in steps this kind of template can use. */
   steps: { code: string; label: string }[];
   matches: readonly string[];
   owners: OwnerOptions;
+  conditions: ConditionOptions;
+  people: { id: string; name: string }[];
+  today: string;
 }) {
   const router = useRouter();
   const change = useChange();
@@ -34,12 +40,29 @@ export function LifecycleTemplateEditor({ template, steps, matches, owners }: {
   const [isDefault, setDefault] = useState(template.isDefault);
   const [tasks, setTasks] = useState(template.tasks);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const [dragged, setDragged] = useState<string | null>(null);
+  const [over, setOver] = useState<string | null>(null);
   const [retiring, setRetiring] = useState(false);
-  const changed = JSON.stringify([name, match, isDefault, tasks]) !== JSON.stringify([template.name, template.match, template.isDefault, template.tasks]);
+  // A new template may start from a copy, ready to publish as it is.
+  const changed = !template.id || JSON.stringify([name, match, isDefault, tasks]) !== JSON.stringify([template.name, template.match, template.isDefault, template.tasks]);
   const problems = [...new Set(validateTemplate(kind, name, tasks))];
   const unused = steps.filter((s) => !tasks.some((t) => t.code === s.code));
 
   const move = (i: number, by: number) => { const next = [...tasks]; [next[i], next[i + by]] = [next[i + by]!, next[i]!]; setTasks(next); };
+  const drop = (onto: string) => {
+    const from = tasks.findIndex((t) => t.taskKey === dragged);
+    const to = tasks.findIndex((t) => t.taskKey === onto);
+    setDragged(null);
+    setOver(null);
+    if (from < 0 || to < 0 || from === to) return;
+    const next = [...tasks];
+    next.splice(to, 0, ...next.splice(from, 1));
+    setTasks(next);
+  };
+  const forWhom = (t: TemplateTaskInput) => {
+    const names = CONDITION_LISTS.flatMap((list) => (t.onlyWhen?.[list] ?? []).map((id) => conditions[list].find((o) => o.id === id)?.name ?? "one no longer in use"));
+    return names.length ? `only for ${names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : names.join(", ")}` : null;
+  };
   const remove = (key: string) => setTasks(tasks.filter((t) => t.taskKey !== key).map((t) => ({ ...t, dependsOn: t.dependsOn.filter((k) => k !== key) })));
   const add = (code: string | null) => {
     const step = steps.find((s) => s.code === code);
@@ -72,13 +95,21 @@ export function LifecycleTemplateEditor({ template, steps, matches, owners }: {
           {tasks.map((t, i) => {
             const open = openKey === t.taskKey;
             return (
-              <li key={t.taskKey} className="rounded-lg border border-border px-3 py-2" data-testid="template-task">
+              <li
+                key={t.taskKey}
+                className={`rounded-lg border px-3 py-2 ${over === t.taskKey && dragged && dragged !== t.taskKey ? "border-primary" : "border-border"} ${dragged === t.taskKey ? "opacity-60" : ""}`}
+                data-testid="template-task"
+                onDragOver={(e) => { if (dragged) { e.preventDefault(); setOver(t.taskKey); } }}
+                onDrop={(e) => { e.preventDefault(); drop(t.taskKey); }}
+              >
                 <div className="flex flex-wrap items-center gap-2 text-sm">
+                  {/* For a mouse. The arrows do the same from the keyboard and on a phone. */}
+                  <span draggable={!change.pending} aria-hidden title="Drag to move" className="hidden cursor-grab text-muted-foreground sm:block" onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", t.taskKey); setDragged(t.taskKey); }} onDragEnd={() => { setDragged(null); setOver(null); }}><GripVertical className="size-4" /></span>
                   <span className="w-5 text-muted-foreground tabular-nums">{i + 1}</span>
                   <span className="min-w-0 flex-1 basis-48">
                     <span className="font-medium">{t.label || "New task"}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {[owner(t), t.requirementKeys.length ? "closes by itself" : null, t.needsCheck ? "checked by someone else" : null, t.dependsOn.length ? `waits for ${t.dependsOn.length}` : null].filter(Boolean).join(" · ")}
+                      {[owner(t), forWhom(t), t.requirementKeys.length ? "closes by itself" : null, t.needsCheck ? "checked by someone else" : null, t.dependsOn.length ? `waits for ${t.dependsOn.length}` : null].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   {!t.mandatory ? <Badge variant="outline">Optional</Badge> : null}
@@ -87,7 +118,7 @@ export function LifecycleTemplateEditor({ template, steps, matches, owners }: {
                   <Button type="button" size="sm" variant="ghost" aria-expanded={open} onClick={() => setOpenKey(open ? null : t.taskKey)}>{open ? "Close" : "Edit"}</Button>
                   <Button type="button" size="sm" variant="ghost" onClick={() => remove(t.taskKey)}>Remove</Button>
                 </div>
-                {open ? <div className="mt-3 border-t border-border pt-4 pb-2"><LifecycleTaskFields kind={kind} task={t} owners={owners} others={tasks.filter((o) => o.taskKey !== t.taskKey)} onChange={(next) => setTasks(tasks.map((o) => (o.taskKey === t.taskKey ? next : o)))} /></div> : null}
+                {open ? <div className="mt-3 border-t border-border pt-4 pb-2"><LifecycleTaskFields kind={kind} task={t} owners={owners} conditions={conditions} others={tasks.filter((o) => o.taskKey !== t.taskKey)} onChange={(next) => setTasks(tasks.map((o) => (o.taskKey === t.taskKey ? next : o)))} /></div> : null}
               </li>
             );
           })}
@@ -97,6 +128,7 @@ export function LifecycleTemplateEditor({ template, steps, matches, owners }: {
           {unused.map((s) => <Button key={s.code} type="button" size="sm" variant="ghost" onClick={() => add(s.code)}>Add “{s.label}”</Button>)}
         </div>
       </CalmCard>
+      <LifecycleTemplateTrial kind={kind} tasks={tasks} people={people} today={today} />
       <div className="space-y-3">
         {changed && problems.length ? <ul role="status" className="list-disc space-y-1 pl-5 text-sm text-destructive">{problems.slice(0, 5).map((p) => <li key={p}>{p}</li>)}</ul> : null}
         {change.error ? <p role="alert" className="text-sm text-destructive">{change.error}</p> : null}

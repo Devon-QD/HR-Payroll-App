@@ -5,13 +5,14 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type { LifecycleTaskCode, OffboardingCaseReason, OnboardingCaseType, Prisma } from "@/generated/prisma/client";
+import { EmploymentType, type LifecycleTaskCode, type OffboardingCaseReason, type OnboardingCaseType, type Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { LifecycleKind } from "@/src/core/lifecycle/requirement-catalogue";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import { recordAuditEvent } from "@/src/modules/audit/services/record-audit-event";
 import { FALLBACK_OFFBOARDING_TASKS, FALLBACK_ONBOARDING_TASKS } from "@/src/modules/hr/lib/lifecycle-templates";
 import { CODE_REQUIREMENTS, isMilestone, validateTemplate, type DueAnchor, type OwnerKind, type TemplateTaskInput } from "@/src/modules/hr/lib/lifecycle-task-rules";
+import { parseCondition, type ConditionList } from "@/src/modules/hr/lib/lifecycle-task-conditions";
 import { ensureDefaultLifecycleTemplates } from "@/src/modules/hr/services/employee-lifecycle-templates";
 import { ownerProblem, type LifecycleActor } from "@/src/modules/hr/services/lifecycle-tasks";
 
@@ -51,6 +52,7 @@ const toInput = (kind: LifecycleKind, t: TaskRow): TemplateTaskInput => ({
   waivable: t.waivable,
   dueAnchor: t.dueAnchor as DueAnchor | null,
   dueOffsetDays: t.dueOffsetDays,
+  onlyWhen: parseCondition(t.onlyWhen),
 });
 
 const include = { tasks: { orderBy: { sortOrder: "asc" } } } as const;
@@ -113,7 +115,7 @@ export async function publishTemplate(actor: LifecycleActor, input: SaveTemplate
     if (input.id && (!current || current.kind !== dbKind(kind))) return refuse("That template was not found.");
     if (current && current.version !== input.expectedVersion) return refuse("Someone else published this template after you opened it. Reload to see their changes, then make yours again.");
     if (current?.isDefault && !input.isDefault) return refuse("Choose another template as the standard one first.");
-    const owner = await ownerProblem(tx, organizationId, input.tasks);
+    const owner = (await ownerProblem(tx, organizationId, input.tasks)) ?? (await conditionProblem(tx, organizationId, input.tasks));
     if (owner) return refuse(owner);
     if (input.match) {
       const other = await tx.employeeLifecycleTemplate.findFirst({ where: { organizationId, kind: dbKind(kind), isActive: true, ...match, ...(current ? { id: { not: current.id } } : {}) }, select: { name: true } });
@@ -135,7 +137,7 @@ export async function publishTemplate(actor: LifecycleActor, input: SaveTemplate
       ? await tx.employeeLifecycleTemplate.update({ where: { id: current.id }, data: base, select: { id: true } })
       : await tx.employeeLifecycleTemplate.create({ data: { ...base, organizationId, kind: dbKind(kind), code: `OWN_${randomUUID().slice(0, 8).toUpperCase()}` }, select: { id: true } });
     const tasks = input.tasks.map((t) => ({ ...t, label: t.label.trim(), instructions: t.instructions?.trim() || null }));
-    await tx.employeeLifecycleTemplateTask.createMany({ data: tasks.map((t, i) => ({ ...t, code: t.code as LifecycleTaskCode | null, templateId: saved.id, sortOrder: (i + 1) * 10 })) });
+    await tx.employeeLifecycleTemplateTask.createMany({ data: tasks.map((t, i) => ({ ...t, onlyWhen: t.onlyWhen ?? undefined, code: t.code as LifecycleTaskCode | null, templateId: saved.id, sortOrder: (i + 1) * 10 })) });
     await tx.employeeLifecycleTemplateVersion.create({ data: { templateId: saved.id, version, name, tasks: tasks as unknown as Prisma.InputJsonValue, publishedByUserId: actor.userId } });
     if (input.isDefault) {
       await tx.employeeLifecycleTemplate.updateMany({ where: { organizationId, kind: dbKind(kind), isDefault: true, id: { not: saved.id } }, data: { isDefault: false } });
@@ -146,6 +148,20 @@ export async function publishTemplate(actor: LifecycleActor, input: SaveTemplate
     });
     return { ok: true, id: saved.id, message: `Published as version ${version}. Cases already open keep the tasks they have.` };
   });
+}
+
+/** A condition may only name things this organisation has. */
+async function conditionProblem(tx: Prisma.TransactionClient, organizationId: string, tasks: TemplateTaskInput[]): Promise<string | null> {
+  const conditions = tasks.flatMap((t) => parseCondition(t.onlyWhen) ?? []);
+  const ids = (list: ConditionList) => [...new Set(conditions.flatMap((c) => c[list]))];
+  const [departments, positions, locations, types] = [ids("departmentIds"), ids("positionIds"), ids("locationIds"), ids("employmentTypes")];
+  if (types.some((t) => !(t in EmploymentType))) return "Choose the employment types again.";
+  const [d, p, l] = await Promise.all([
+    departments.length ? tx.department.count({ where: { id: { in: departments }, organizationId } }) : 0,
+    positions.length ? tx.position.count({ where: { id: { in: positions }, department: { organizationId } } }) : 0,
+    locations.length ? tx.location.count({ where: { id: { in: locations }, organizationId } }) : 0,
+  ]);
+  return d !== departments.length || p !== positions.length || l !== locations.length ? "A task is for a department, position or location that is no longer there. Choose who it is for again." : null;
 }
 
 /** Stop offering a template. Its versions and the cases made from it stay. */

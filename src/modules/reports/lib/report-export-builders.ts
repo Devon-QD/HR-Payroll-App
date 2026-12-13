@@ -1,4 +1,5 @@
 import { formatMoney } from "@/src/lib/format";
+import type { OutstandingRow } from "@/src/modules/hr/data/get-lifecycle-overview-page";
 import type { PolicyComplianceRow } from "@/src/modules/signoff/data/get-policy-compliance";
 import type { EmployeeFileCompletenessRow } from "@/src/modules/hr/data/get-org-employee-file-completeness";
 import type { MonthlyPayrollReportData } from "@/src/modules/payroll/data/get-monthly-payroll-summary";
@@ -834,6 +835,33 @@ export function buildContractExpiryExportTable(
       expiryLabel: expiryLabel(row.expiryCategory),
       ...(data.salaryVisible ? { baseSalary: row.baseSalary === "" ? "Not known yet" : Number(row.baseSalary), currency: row.currency } : {}),
     })),
+  };
+}
+
+export function buildLifecycleOutstandingExportTable(rows: OutstandingRow[]): ReportExportTable {
+  return {
+    title: "Outstanding lifecycle requirements",
+    sheetName: "Outstanding",
+    groups: { employeeNumber: "Employee information", kind: "What is open", who: "Who and when" },
+    emptyMessage: "Nothing is outstanding here.",
+    metadata: [
+      { label: "People", value: String(new Set(rows.map((r) => r.employeeId)).size) },
+      { label: "Open items", value: String(rows.length) },
+      { label: "Overdue", value: String(rows.filter((r) => r.overdue).length) },
+    ],
+    columns: [
+      { header: "Employee #", key: "employeeNumber", width: 12 },
+      { header: "Employee", key: "name", width: 24 },
+      { header: "Department", key: "department", width: 18 },
+      { header: "Stage", key: "stage", width: 16 },
+      { header: "Kind", key: "kind", width: 24 },
+      { header: "What is open", key: "label", width: 34 },
+      { header: "Detail", key: "detail", width: 40 },
+      { header: "Who", key: "who", width: 22 },
+      { header: "Due", key: "due", kind: "date", width: 12 },
+      { header: "Overdue", key: "overdue", width: 10 },
+    ],
+    rows: rows.map((r) => ({ employeeNumber: r.number, name: r.name, department: r.department, stage: r.stage, kind: r.kind, label: r.label, detail: r.detail, who: r.who, due: r.due ?? "", overdue: r.overdue ? "Yes" : "" })),
   };
 }
 

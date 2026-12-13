@@ -1,6 +1,7 @@
 /** Lifecycle task rules (no Prisma). Client-safe. */
 import { isSettled, type RequirementFact } from "@/src/core/lifecycle/requirements";
 import { REQUIREMENT_CATALOGUE, type LifecycleKind } from "@/src/core/lifecycle/requirement-catalogue";
+import { parseCondition, type TaskCondition } from "@/src/modules/hr/lib/lifecycle-task-conditions";
 
 export const OWNER_KINDS = ["EMPLOYEE", "DEPARTMENT", "ROLE"] as const;
 export type OwnerKind = (typeof OWNER_KINDS)[number];
@@ -113,6 +114,8 @@ export type TemplateTaskInput = {
   waivable: boolean;
   dueAnchor: DueAnchor | null;
   dueOffsetDays: number | null;
+  /** Who it is for. Left out or null = everyone. */
+  onlyWhen?: TaskCondition | null;
 };
 
 /** The first circle of tasks waiting for each other, as labels, or null. */
@@ -146,6 +149,7 @@ export function validateTask(kind: LifecycleKind, task: TemplateTaskInput): stri
   if (!["MILESTONE", "COMPLETION"].includes(task.neededBy)) out.push(`${name}: choose when it is needed.`);
   if (task.requirementKeys.some((key) => !REQUIREMENT_CATALOGUE[kind].some((r) => r.key === key))) out.push(`${name}: that requirement can't be used here.`);
   if (task.dueAnchor && (!DUE_ANCHORS.includes(task.dueAnchor) || !Number.isInteger(task.dueOffsetDays) || Math.abs(task.dueOffsetDays!) > 730)) out.push(`${name}: enter a due time within 730 days.`);
+  if (task.code === "REVOKE_ACCESS" && parseCondition(task.onlyWhen)) out.push(`${name}: this step is for everyone who leaves.`);
   if (task.code && task.needsCheck) out.push(`${name}: a built-in step already has its own check.`);
   return out;
 }
@@ -156,6 +160,7 @@ export function validateTemplate(kind: LifecycleKind, name: string, tasks: Templ
   if (tasks.length === 0) out.push("Add at least one task.");
   if (tasks.length > 80) out.push("Keep a template to 80 tasks.");
   if (tasks.length > 0 && !tasks.some((t) => t.mandatory)) out.push("At least one task must be required, or the case could never finish.");
+  else if (tasks.length > 0 && !tasks.some((t) => t.mandatory && !parseCondition(t.onlyWhen))) out.push("At least one required task must be for everyone, or some people would get an empty case.");
   if (new Set(tasks.map((t) => t.taskKey)).size !== tasks.length) out.push("Two tasks are the same.");
   out.push(...tasks.flatMap((t) => validateTask(kind, t)));
   for (const task of tasks) {

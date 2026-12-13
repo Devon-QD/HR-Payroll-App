@@ -8,7 +8,6 @@ import { dbOrDefault } from "@/src/lib/db-or-default";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import {
   defaultLifecycleTaskDueAt,
-  isLifecycleCaseAtRisk,
   lifecycleTaskProgress,
 } from "@/src/modules/hr/lib/lifecycle-progress";
 import type { LifecycleTemplateTaskSpec } from "@/src/modules/hr/lib/lifecycle-templates";
@@ -27,8 +26,9 @@ import {
   resolveTasksForOffboardingCase,
   resolveTasksForOnboardingCase,
 } from "@/src/modules/hr/services/employee-lifecycle-templates";
+import { parseCondition, tasksFor } from "@/src/modules/hr/lib/lifecycle-task-conditions";
+import { conditionPerson } from "@/src/modules/hr/services/lifecycle-condition-person";
 import { closeLogin } from "@/src/modules/hr/services/exit-login";
-import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export { lifecycleTaskProgress };
 
@@ -68,6 +68,12 @@ async function allocateLifecycleCaseNumber(
         });
 
   return `${prefix}-${year}-${String(count + 1).padStart(4, "0")}`;
+}
+
+/** The tasks of a template that are for this person. Most templates have no conditions, so nothing is read. */
+async function tasksForPerson(client: Tx, employeeId: string, tasks: LifecycleTemplateTaskSpec[]): Promise<LifecycleTemplateTaskSpec[]> {
+  if (!tasks.some((t) => parseCondition(t.onlyWhen))) return tasks;
+  return tasksFor(tasks, await conditionPerson(client, employeeId));
 }
 
 /** A case's own copy of the template's tasks. */
@@ -201,6 +207,8 @@ export async function openEmployeeOnboardingCase(input: {
         client,
       });
 
+  const caseTasks = await tasksForPerson(client, input.employeeId, template.tasks);
+
   const ownerUserId = input.ownerUserId ?? input.openedByUserId;
   const openedAt = new Date();
 
@@ -239,7 +247,7 @@ export async function openEmployeeOnboardingCase(input: {
           templateId: template.templateId,
           templateVersion: template.templateVersion,
           tasks: {
-            create: newCaseTasks(template.tasks, {
+            create: newCaseTasks(caseTasks, {
               openedAt,
               start: input.confirmedStartDate ?? proposedStartDate,
               ownerUserId: ownerUserId ?? null,
@@ -413,9 +421,10 @@ export async function openEmployeeOffboardingCase(input: {
     client,
   });
 
+  const templateTasks = await tasksForPerson(client, input.employeeId, template.tasks);
   const handover: LifecycleTemplateTaskSpec[] =
     input.holdsResponsibilities &&
-    !template.tasks.some((t) => t.requirementKeys?.includes("authority:handover"))
+    !templateTasks.some((t) => t.requirementKeys?.includes("authority:handover"))
       ? [
           {
             code: null,
@@ -430,7 +439,7 @@ export async function openEmployeeOffboardingCase(input: {
         ]
       : [];
   // Nobody can ask the person themself after a death, so HR has those tasks.
-  const tasks = [...template.tasks, ...handover].map((task) =>
+  const tasks = [...templateTasks, ...handover].map((task) =>
     input.reasonCode === "DEATH_IN_SERVICE" && task.ownerKind === "EMPLOYEE"
       ? { ...task, ownerKind: null, ownerId: null }
       : task,
@@ -881,130 +890,6 @@ export async function cancelEmployeeOffboardingCase(input: {
     accessRevoked,
     fileUnfrozen: freezeDone,
   };
-}
-
-export type OrgLifecycleQueueItem = {
-  kind: "onboarding" | "offboarding";
-  caseId: string;
-  caseNumber: string | null;
-  status: string;
-  caseTypeOrReason: string | null;
-  progressPercent: number;
-  atRisk: boolean;
-  openedAt: Date;
-  employeeId: string;
-  employeeNumber: string;
-  employeeName: string;
-  ownerName: string | null;
-};
-
-export async function getOrgLifecycleQueue(
-  organizationId: string,
-  limit = 50,
-): Promise<OrgLifecycleQueueItem[]> {
-  const [onboarding, offboarding] = await Promise.all([
-    prisma.employeeOnboardingCase.findMany({
-      where: {
-        organizationId,
-        status: { in: ["OPEN", "READY"] },
-        // Board members have no onboarding/offboarding (payroll-only).
-        employee: staffOnlyEmployeeWhere(),
-      },
-      orderBy: { openedAt: "asc" },
-      take: limit,
-      select: {
-        id: true,
-        caseNumber: true,
-        caseType: true,
-        status: true,
-        openedAt: true,
-        employee: {
-          select: {
-            id: true,
-            employeeNumber: true,
-            firstName: true,
-            lastName: true,
-            preferredName: true,
-          },
-        },
-        owner: {
-          select: { firstName: true, lastName: true },
-        },
-        tasks: { select: { status: true, dueAt: true, mandatory: true } },
-      },
-    }),
-    prisma.employeeOffboardingCase.findMany({
-      where: {
-        organizationId,
-        status: { in: ["OPEN", "CLEARED"] },
-        employee: staffOnlyEmployeeWhere(),
-      },
-      orderBy: { openedAt: "asc" },
-      take: limit,
-      select: {
-        id: true,
-        caseNumber: true,
-        reasonCode: true,
-        reason: true,
-        status: true,
-        openedAt: true,
-        employee: {
-          select: {
-            id: true,
-            employeeNumber: true,
-            firstName: true,
-            lastName: true,
-            preferredName: true,
-          },
-        },
-        owner: {
-          select: { firstName: true, lastName: true },
-        },
-        tasks: { select: { status: true, dueAt: true, mandatory: true } },
-      },
-    }),
-  ]);
-
-  const now = new Date();
-  const items: OrgLifecycleQueueItem[] = [
-    ...onboarding.map((row) => ({
-      kind: "onboarding" as const,
-      caseId: row.id,
-      caseNumber: row.caseNumber,
-      status: row.status,
-      caseTypeOrReason: row.caseType,
-      progressPercent: lifecycleTaskProgress(row.tasks),
-      atRisk: isLifecycleCaseAtRisk(row.tasks, now),
-      openedAt: row.openedAt,
-      employeeId: row.employee.id,
-      employeeNumber: row.employee.employeeNumber,
-      employeeName:
-        `${row.employee.preferredName ?? row.employee.firstName} ${row.employee.lastName}`.trim(),
-      ownerName: row.owner
-        ? `${row.owner.firstName} ${row.owner.lastName}`.trim()
-        : null,
-    })),
-    ...offboarding.map((row) => ({
-      kind: "offboarding" as const,
-      caseId: row.id,
-      caseNumber: row.caseNumber,
-      status: row.status,
-      caseTypeOrReason: row.reasonCode ?? row.reason,
-      progressPercent: lifecycleTaskProgress(row.tasks),
-      atRisk: isLifecycleCaseAtRisk(row.tasks, now),
-      openedAt: row.openedAt,
-      employeeId: row.employee.id,
-      employeeNumber: row.employee.employeeNumber,
-      employeeName:
-        `${row.employee.preferredName ?? row.employee.firstName} ${row.employee.lastName}`.trim(),
-      ownerName: row.owner
-        ? `${row.owner.firstName} ${row.owner.lastName}`.trim()
-        : null,
-    })),
-  ];
-
-  items.sort((a, b) => a.openedAt.getTime() - b.openedAt.getTime());
-  return items.slice(0, limit);
 }
 
 type LifecycleTaskKind = "onboarding" | "offboarding";

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   defaultLifecycleTaskDueAt,
-  isLifecycleCaseAtRisk,
   isLifecycleTaskInReminderWindow,
   isLifecycleTaskOverdue,
   LIFECYCLE_MANDATORY_TASK_DUE_DAYS,
@@ -36,7 +35,7 @@ describe("defaultLifecycleTaskDueAt", () => {
   });
 });
 
-describe("isLifecycleTaskOverdue / isLifecycleCaseAtRisk", () => {
+describe("isLifecycleTaskOverdue", () => {
   const now = new Date("2026-07-19T12:00:00.000Z");
 
   it("treats open tasks past dueAt as overdue", () => {
@@ -64,27 +63,6 @@ describe("isLifecycleTaskOverdue / isLifecycleCaseAtRisk", () => {
     expect(isLifecycleTaskOverdue({ status: "PENDING", dueAt: null }, now)).toBe(
       false,
     );
-  });
-
-  it("flags a case at risk when any open task is overdue", () => {
-    expect(
-      isLifecycleCaseAtRisk(
-        [
-          { status: "COMPLETED", dueAt: new Date("2026-07-01T00:00:00.000Z") },
-          { status: "PENDING", dueAt: new Date("2026-07-20T00:00:00.000Z") },
-        ],
-        now,
-      ),
-    ).toBe(false);
-    expect(
-      isLifecycleCaseAtRisk(
-        [
-          { status: "PENDING", dueAt: new Date("2026-07-10T00:00:00.000Z") },
-          { status: "IN_PROGRESS", dueAt: new Date("2026-07-25T00:00:00.000Z") },
-        ],
-        now,
-      ),
-    ).toBe(true);
   });
 });
 

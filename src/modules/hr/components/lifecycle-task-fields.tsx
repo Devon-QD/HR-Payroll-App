@@ -5,6 +5,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { REQUIREMENT_CATALOGUE, type LifecycleKind } from "@/src/core/lifecycle/requirement-catalogue";
 import { FieldHint, FieldLabel } from "@/src/components/ui/field";
 import type { OwnerOptions } from "@/src/modules/hr/data/get-lifecycle-case-views";
+import type { ConditionOptions } from "@/src/modules/hr/data/get-template-form-options";
+import { CONDITION_LISTS, noCondition, parseCondition, type ConditionList } from "@/src/modules/hr/lib/lifecycle-task-conditions";
 import type { DueAnchor, TemplateTaskInput } from "@/src/modules/hr/lib/lifecycle-task-rules";
 
 export const emptyTask = (taskKey: string): TemplateTaskInput => ({
@@ -12,16 +14,20 @@ export const emptyTask = (taskKey: string): TemplateTaskInput => ({
   requirementKeys: [], dependsOn: [], needsCheck: false, waivable: true, dueAnchor: null, dueOffsetDays: null,
 });
 
+export const CONDITION_LABEL: Record<ConditionList, string> = { employmentTypes: "Employment type", departmentIds: "Department", positionIds: "Position", locationIds: "Location" };
+
 type DueWay = "NONE" | "OPENED" | "BEFORE" | "AFTER";
 const dueWay = (t: TemplateTaskInput): DueWay => (!t.dueAnchor ? "NONE" : t.dueAnchor === "OPENED" ? "OPENED" : (t.dueOffsetDays ?? 0) < 0 ? "BEFORE" : "AFTER");
 
 /** The details of one task, in the template editor and on a case. */
-export function LifecycleTaskFields({ kind, task, others, owners, onCase = false, onChange }: {
+export function LifecycleTaskFields({ kind, task, others, owners, conditions, onCase = false, onChange }: {
   kind: LifecycleKind;
   task: TemplateTaskInput;
   /** Tasks it can wait for. Empty on a case. */
   others: { taskKey: string; label: string }[];
   owners: OwnerOptions;
+  /** Who a task can be limited to. Not on a case. */
+  conditions?: ConditionOptions;
   /** Added to one open case, not a template. */
   onCase?: boolean;
   onChange: (task: TemplateTaskInput) => void;
@@ -123,6 +129,27 @@ export function LifecycleTaskFields({ kind, task, others, owners, onCase = false
           <legend className="mb-2 text-sm font-medium">Do these first</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {others.map((o) => tick(o.label || "A task with no name", task.dependsOn.includes(o.taskKey), (on) => set({ dependsOn: toggle(task.dependsOn, o.taskKey, on) })))}
+          </div>
+        </fieldset>
+      ) : null}
+      {conditions && task.code !== "REVOKE_ACCESS" ? (
+        <fieldset>
+          <legend className="text-sm font-medium">Only for some people</legend>
+          <FieldHint className="mt-0.5 mb-2">Leave empty for everyone. Where you fill in more than one, all of them have to match. Checked once, when the case opens.</FieldHint>
+          <div className="space-y-2">
+            {CONDITION_LISTS.filter((list) => conditions[list].length).map((list) => {
+              const chosen = task.onlyWhen?.[list] ?? [];
+              return (
+                <details key={list} open={chosen.length > 0 || undefined} className="rounded-lg border border-border px-3 py-2">
+                  <summary className="cursor-pointer text-sm">{CONDITION_LABEL[list]}{chosen.length ? ` (${chosen.length} chosen)` : ""}</summary>
+                  <div className="mt-2 grid max-h-56 gap-2 overflow-y-auto sm:grid-cols-2">
+                    {conditions[list].map((o) => tick(o.name, chosen.includes(o.id), (on) => set({ onlyWhen: parseCondition({ ...(task.onlyWhen ?? noCondition()), [list]: toggle(chosen, o.id, on) }) })))}
+                    {/* Chosen earlier, no longer in use. */}
+                    {chosen.filter((c) => !conditions[list].some((o) => o.id === c)).map((c) => <div key={c}>{tick("No longer in use", true, () => set({ onlyWhen: parseCondition({ ...(task.onlyWhen ?? noCondition()), [list]: toggle(chosen, c, false) }) }))}</div>)}
+                  </div>
+                </details>
+              );
+            })}
           </div>
         </fieldset>
       ) : null}

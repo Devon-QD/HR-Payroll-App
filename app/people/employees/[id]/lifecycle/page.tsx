@@ -12,6 +12,9 @@ import { EmployeeLifecyclePanel } from "@/src/modules/hr/components/employee-lif
 import { ExitAccessCard } from "@/src/modules/hr/components/exit-access-card";
 import { ExitEquipmentCard } from "@/src/modules/hr/components/exit-equipment-card";
 import { ExitHandoverCard } from "@/src/modules/hr/components/exit-handover-card";
+import { LifecycleDocumentsCard } from "@/src/modules/hr/components/lifecycle-documents-card";
+import { getAssetReach } from "@/src/modules/hr/data/get-asset-reach";
+import { listDocuments } from "@/src/modules/hr/services/lifecycle-documents";
 import { getExitView } from "@/src/modules/hr/data/get-exit-view";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
 import { getEmployeeEntityChrome } from "@/src/modules/hr/data/get-employee-entity-chrome";
@@ -41,7 +44,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
   await redirectBoardMemberRecord(id);
   const organizationId = await requireSessionOrganizationId();
 
-  const [employee, chrome, owners, templates, contracts, readiness, standing] =
+  const [employee, chrome, owners, templates, contracts, readiness, standing, reach] =
     await Promise.all([
       getEmployeeProfile(id),
       getEmployeeEntityChrome(id),
@@ -58,6 +61,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
       }),
       getEmployeeReadiness(organizationId, id),
       getOnboardingStanding(organizationId, id),
+      getAssetReach(),
     ]);
 
   if (!employee || !chrome) {
@@ -87,6 +91,8 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
   const exit = readiness?.leaving
     ? await getExitView(organizationId, id, viewer)
     : null;
+
+  const documents = await listDocuments(organizationId, id, viewer, reach);
 
   const contractStartIso = employee.currentContract?.startDate ?? null;
   const defaultStartDate = resolveEmploymentStartDate({
@@ -127,6 +133,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
           <ExitHandoverCard view={exit} />
         </>
       ) : null}
+      <LifecycleDocumentsCard employeeId={id} documents={documents} equipment={reach != null} mayIssue={viewer.employeeId !== id} />
     </EmployeeSectionChrome>
   );
 }

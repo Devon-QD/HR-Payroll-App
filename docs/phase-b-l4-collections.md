@@ -33,7 +33,7 @@ URL logic lives in `src/lib/collection-url.ts` (pure, unit-tested): `sortHref`, 
 | People | Directory `/people` (browse mode) | Server sort + paging kept; saved views added |
 | People | Directory live search | Same columns, no sorting (typeahead) |
 | People | My team `/me/team` (`/people/team` redirects) | Row menu kept |
-| People | Hire / exit queue `/people/lifecycle` | In-memory sort |
+| People | People lifecycle `/people/lifecycle` | In-memory sort |
 | People | Document search `/people/documents` | Same filters form |
 | Leave | Requests `/people/leave` — all requests | In-memory sort + paging (50) |
 | Leave | Requests — HR / manager / acknowledgement queues, currently on leave | Delete action kept |

@@ -123,6 +123,7 @@ export const ModelName = {
   EmployeeFilePackItem: 'EmployeeFilePackItem',
   EmployeeLifecycleTemplate: 'EmployeeLifecycleTemplate',
   EmployeeLifecycleTemplateVersion: 'EmployeeLifecycleTemplateVersion',
+  LifecycleDocument: 'LifecycleDocument',
   EmployeeLifecycleTemplateTask: 'EmployeeLifecycleTemplateTask',
   EmployeeRegistration: 'EmployeeRegistration',
   EmployeePreviousPeriod: 'EmployeePreviousPeriod',
@@ -1805,6 +1806,23 @@ export const EmployeeLifecycleTemplateVersionScalarFieldEnum = {
 export type EmployeeLifecycleTemplateVersionScalarFieldEnum = (typeof EmployeeLifecycleTemplateVersionScalarFieldEnum)[keyof typeof EmployeeLifecycleTemplateVersionScalarFieldEnum]
 
 
+export const LifecycleDocumentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  reference: 'reference',
+  content: 'content',
+  issuedByUserId: 'issuedByUserId',
+  issuedAt: 'issuedAt',
+  cancelledAt: 'cancelledAt',
+  cancelledByUserId: 'cancelledByUserId',
+  cancelReason: 'cancelReason'
+} as const
+
+export type LifecycleDocumentScalarFieldEnum = (typeof LifecycleDocumentScalarFieldEnum)[keyof typeof LifecycleDocumentScalarFieldEnum]
+
+
 export const EmployeeLifecycleTemplateTaskScalarFieldEnum = {
   id: 'id',
   templateId: 'templateId',
@@ -1824,7 +1842,8 @@ export const EmployeeLifecycleTemplateTaskScalarFieldEnum = {
   needsCheck: 'needsCheck',
   waivable: 'waivable',
   dueAnchor: 'dueAnchor',
-  dueOffsetDays: 'dueOffsetDays'
+  dueOffsetDays: 'dueOffsetDays',
+  onlyWhen: 'onlyWhen'
 } as const
 
 export type EmployeeLifecycleTemplateTaskScalarFieldEnum = (typeof EmployeeLifecycleTemplateTaskScalarFieldEnum)[keyof typeof EmployeeLifecycleTemplateTaskScalarFieldEnum]

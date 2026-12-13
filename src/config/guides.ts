@@ -135,7 +135,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
           "Tasks assigned to you show in To do, earliest due first.",
           "HR also sees how many open tasks have nobody assigned; give each an owner on the person's Hire / exit tab.",
         ],
-        link: { label: "Hire / exit queue", href: "/people/lifecycle" },
+        link: { label: "People lifecycle", href: "/people/lifecycle" },
       },
     ],
   },

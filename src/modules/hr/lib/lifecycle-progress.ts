@@ -45,13 +45,6 @@ export function isLifecycleTaskOverdue(
   return task.dueAt.getTime() < now.getTime();
 }
 
-/** Case is at risk when any open task is past its due date. */
-export function isLifecycleCaseAtRisk(
-  tasks: { status: string; dueAt?: Date | null }[],
-  now: Date = new Date(),
-): boolean {
-  return tasks.some((task) => isLifecycleTaskOverdue(task, now));
-}
 
 /**
  * Open tasks whose due date is overdue or falls within the reminder window

@@ -516,7 +516,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
           },
           {
             id: "people-lifecycle",
-            label: "Hire / exit queue",
+            label: "People lifecycle",
             href: "/people/lifecycle",
             icon: UserPlus,
             anyOf: ["people.manage"],

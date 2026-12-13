@@ -150,6 +150,7 @@ async function loadActiveTemplates(
           waivable: true,
           dueAnchor: true,
           dueOffsetDays: true,
+          onlyWhen: true,
         },
       },
     },

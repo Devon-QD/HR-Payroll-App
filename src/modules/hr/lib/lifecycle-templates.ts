@@ -27,6 +27,8 @@ export type LifecycleTemplateTaskSpec = {
     neededBy?: string | null;
     ownerKind?: string | null;
     dueAnchor?: string | null;
+    /** As stored; read with `tasksFor`. */
+    onlyWhen?: unknown;
   };
 
 export type LifecycleTemplateCandidate = {

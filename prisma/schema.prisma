@@ -757,6 +757,7 @@ model Organization {
   storedFiles              StoredFile[]
   employeeFilePacks            EmployeeFilePack[]
   employeeLifecycleTemplates   EmployeeLifecycleTemplate[]
+  lifecycleDocuments LifecycleDocument[]
   employeeOnboardingCases      EmployeeOnboardingCase[]
   employeeOffboardingCases     EmployeeOffboardingCase[]
 
@@ -1677,6 +1678,7 @@ model Employee {
   appraisals     PerformanceAppraisal[]
   payrollStanding EmployeePayrollStanding?
   jobChanges     EmployeeJobChange[]
+  lifecycleDocuments LifecycleDocument[]
   backPayDecisions BackPayDecision[]
   payrollProfile PayrollProfile?
   taxProfiles    EmployeeTaxProfile[]
@@ -3346,6 +3348,32 @@ model EmployeeLifecycleTemplateVersion {
   @@schema("hr")
 }
 
+/// A document issued from a person's record. `content` is what it said on the
+/// day, so printing it again never shows something newer.
+model LifecycleDocument {
+  id                String    @id @default(cuid())
+  organizationId    String
+  employeeId        String
+  kind              String
+  /// LD-2026-0001
+  reference         String
+  content           Json
+  issuedByUserId    String
+  issuedAt          DateTime  @default(now())
+  /// Issued by mistake. Kept, and printed as cancelled.
+  cancelledAt       DateTime?
+  cancelledByUserId String?
+  cancelReason      String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employee     Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, reference])
+  @@index([employeeId, issuedAt])
+  @@map("lifecycle_documents")
+  @@schema("hr")
+}
+
 model EmployeeLifecycleTemplateTask {
   id         String            @id @default(cuid())
   templateId String
@@ -3377,6 +3405,9 @@ model EmployeeLifecycleTemplateTask {
   /// OPENED | START. Null = the due date was set by hand.
   dueAnchor       String?
   dueOffsetDays   Int?
+  /// Who it is for: { employmentTypes, departmentIds, positionIds, locationIds }.
+  /// Null = everyone. Read when a case opens, never afterwards.
+  onlyWhen        Json?
 
   template EmployeeLifecycleTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
 

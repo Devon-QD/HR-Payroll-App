@@ -140,7 +140,7 @@ export async function listOpenJobChanges(organizationId: string) {
   });
   if (!rows.length) return [];
   const { place } = await seatTitles(rows);
-  return rows.map((r) => ({ id: r.id, href: jobChangeHref(r.employeeId, r.id), name: `${r.employee.preferredName?.trim() || r.employee.firstName} ${r.employee.lastName}`, kind: kindLabel(r.kind), place: place(r.toPositionId, r.toDepartmentId), from: iso(r.effectiveFrom)!, to: iso(r.effectiveTo), status: statusLabel({ ...r, effectiveFrom: iso(r.effectiveFrom)!, effectiveTo: iso(r.effectiveTo) }, todayIsoDate()) }));
+  return rows.map((r) => ({ id: r.id, employeeId: r.employeeId, href: jobChangeHref(r.employeeId, r.id), name: `${r.employee.preferredName?.trim() || r.employee.firstName} ${r.employee.lastName}`, kind: kindLabel(r.kind), place: place(r.toPositionId, r.toDepartmentId), from: iso(r.effectiveFrom)!, to: iso(r.effectiveTo), status: statusLabel({ ...r, effectiveFrom: iso(r.effectiveFrom)!, effectiveTo: iso(r.effectiveTo) }, todayIsoDate()) }));
 }
 
 /** Whether an acting appointment also has its position, and where to see or plan that. */

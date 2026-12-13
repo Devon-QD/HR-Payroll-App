@@ -93,13 +93,18 @@ export type SimulationInput = { employeeId: string; requestType: string; days?: 
 /** The simulator. It only reads, and uses the resolver live requests use. */
 export async function simulateRequest(organizationId: string, input: SimulationInput): Promise<RouteView> {
   const org = await loadOrgSnapshot(organizationId, { asOf: input.asOf ?? undefined, capabilityCodes: input.graph?.stages.flatMap((s) => (s.selector.kind === "CAPABILITY" ? [s.selector.capabilityCode] : [])) });
+  return simulateOn(org, input.graph || !org.employees.has(input.employeeId) ? new Map() : await loadPublished(organizationId), input);
+}
+
+/** The same on what is already loaded, so many people cost no more reading than one. */
+export function simulateOn(org: OrgSnapshot, published: PublishedTemplates, input: SimulationInput): RouteView {
   const at = dayFrom(dayNumber(input.asOf ?? new Date()));
   const employee = org.employees.get(input.employeeId);
   const none = { workflow: null, version: null, outcome: null, held: false, stages: [] };
   if (!employee) return { ...none, message: "That employee was not found." };
   let graph = input.graph ?? null, workflow: string | null = null, version: number | null = null;
   if (!graph) {
-    const chosen = chooseWorkflow(org, await loadPublished(organizationId), employee.id, input.requestType, at);
+    const chosen = chooseWorkflow(org, published, employee.id, input.requestType, at);
     if (chosen.status !== "FOUND") return { ...none, message: chosen.message };
     ({ graph, name: workflow, version } = chosen);
   }

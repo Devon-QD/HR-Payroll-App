@@ -150,7 +150,7 @@ Owns: `/people/…`, `/contracts/…`, `/cases/…`, `/appraisals/…`, `/docume
 | Leave | Who's out | `/people/leave/calendar` | `leave.manage`, `leave.approve`, `people.directory.view` |
 | Leave | Balances | `/people/leave/balances` | `leave.manage`, `people.manage`, `leave.approve` |
 | Records | Employee documents | `/people/documents` | `people.manage` |
-| Records | Hire / exit queue | `/people/lifecycle` | `people.manage` |
+| Records | People lifecycle | `/people/lifecycle` | `people.manage` |
 | Records | Change requests | `/people/change-requests` | `people.manage` |
 | Records | Drafts | `/people/drafts` | `people.manage`, `people.intake.submit` |
 | Records | Expense claims | `/payroll/expenses` | `people.manage`; hidden when the viewer also has `payroll.view`, `payroll.setup`, `payroll.manage` |

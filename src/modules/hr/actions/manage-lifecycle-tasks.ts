@@ -9,6 +9,8 @@ import { todayIsoDate } from "@/src/lib/today";
 import { getUserCapabilities, requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import type { DueAnchor, NeededBy, OwnerKind, TemplateTaskInput } from "@/src/modules/hr/lib/lifecycle-task-rules";
+import { parseCondition } from "@/src/modules/hr/lib/lifecycle-task-conditions";
+import { tryTemplate, type TrialResult } from "@/src/modules/hr/services/lifecycle-template-trial";
 import { finishOwnTask, reportOwnTask } from "@/src/modules/hr/services/lifecycle-task-owners";
 import * as tasks from "@/src/modules/hr/services/lifecycle-tasks";
 import { publishTemplate, retireTemplate, type SaveTemplateInput, type SaveTemplateResult } from "@/src/modules/hr/services/lifecycle-template-admin";
@@ -67,7 +69,7 @@ function cleanTask(raw: TemplateTaskInput): TemplateTaskInput {
     mandatory: raw?.mandatory !== false, neededBy: text(raw?.neededBy, 20) as NeededBy, ownerKind,
     ownerId: ownerKind === "DEPARTMENT" || ownerKind === "ROLE" ? text(raw.ownerId, 60) || null : null,
     requirementKeys: strings(raw?.requirementKeys), dependsOn: strings(raw?.dependsOn), needsCheck: raw?.needsCheck === true, waivable: raw?.waivable !== false,
-    dueAnchor, dueOffsetDays: dueAnchor ? Number(raw.dueOffsetDays) : null,
+    dueAnchor, dueOffsetDays: dueAnchor ? Number(raw.dueOffsetDays) : null, onlyWhen: parseCondition(raw?.onlyWhen),
   };
 }
 
@@ -110,6 +112,14 @@ export async function publishLifecycleTemplate(input: SaveTemplateInput): Promis
       match: text(input.match, 40) || null, tasks: input.tasks.map(cleanTask),
     });
   });
+}
+
+/** Try the tasks as they are on screen on one person. Saves nothing. */
+export async function tryLifecycleTemplate(input: { kind: LifecycleKind; tasks: TemplateTaskInput[]; employeeId: string; date: string }): Promise<TrialResult> {
+  const gate = await requireActor("people.manage");
+  if (!gate.ok) return { ok: false, message: gate.message };
+  if (!isKind(input?.kind) || !Array.isArray(input.tasks) || input.tasks.length > 80) return { ok: false, message: "Check the template and try again." };
+  return tryTemplate(await requireSessionOrganizationId(), { kind: input.kind, tasks: input.tasks.map(cleanTask), employeeId: text(input.employeeId, 60), date: text(input.date, 10) });
 }
 
 export async function retireLifecycleTemplate(id: string): Promise<SaveTemplateResult> {

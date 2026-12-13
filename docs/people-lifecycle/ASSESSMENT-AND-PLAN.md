@@ -64,7 +64,7 @@ Reported by the code survey, not fixed and not reproduced:
 | 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | Done |
 | 8 | Unknown salary and retrospective salary through payroll's own approval | Done |
 | 9 | Transfers, promotions, acting, renewals with an impact check; probation plans | Done |
-| 10 | Template designer, documents, reports, command centre, accessibility and performance | Next |
+| 10 | Template designer, documents, reports, command centre, accessibility and performance | Done |
 
 Every step is additive, changes no existing row, starts nobody on onboarding and sends nothing about the past. Each ends with the full suites.
 
@@ -174,9 +174,28 @@ Limits:
 - A review holds a reference, not an uploaded file.
 - The usual length and review dates are suggestions in the form, not a setting.
 - App roles, equipment and salary are listed for a person to change. They are not changed automatically.
-- The probation summary document is part of step 10.
 
 Going back: the migration only adds three tables. An older version ignores them, so changes approved but not yet started would not take effect. Cancel or record those by hand first.
+
+## How templates, documents and the People lifecycle page work (step 10)
+
+- **Templates.** The list editor stays the one way to change a template. Tasks can be dragged or moved with the arrows. A new one can start from three ready-made lists or a copy. A task can be limited to employment types, departments, positions or locations; where more than one is filled in, all must match. That is checked once, when the case opens. Something not known about a person never drops a task.
+- **Order and trial.** Below the list is a read-only picture of the order, worked out from "Do these first". "Try it" shows what one person would get, who would do each task and when it is due. It saves and sends nothing.
+- **Documents.** HR issues 15 kinds from a person's Hire / exit page. Each gets a number (LD-2026-0001) and keeps what it said that day. A mistake is cancelled with a reason, never changed or deleted. No pay amounts, no task notes; identity numbers show only the last three characters. Equipment documents also need access to the Asset Register, and can be opened later only by whoever issued them or somebody who may see every asset.
+- **People lifecycle page** (was the Hire / exit queue, same address and place in the menu). One line of stages, then people with what is open for each; every item opens the page where it is settled. A requirement that somebody already has a task for is shown as that task.
+- **Report.** Reports, People, Outstanding lifecycle requirements, with the same filters, print and Download Excel.
+
+A fault fixed on the way: writing in Messages while the other person erased the conversation could end in an error. It now starts a new conversation, as intended.
+
+Limits:
+
+- The order picture is for reading. Changes are made in the list.
+- Not built: templates that start on a future date, templates inside templates, cases that open by themselves on an event, and several stages of escalation.
+- Employees do not see issued documents in the app. HR gives them a copy.
+- With the older leave process, only people who are joining are checked for leave approval on the new page, because that process answers one person at a time. With the governance engine everybody is checked.
+- The app's green success message is slightly under the contrast guideline (4.25 against 4.5). It is shared by the whole app and was left alone.
+
+Going back: the migration adds one empty column and one table. An older version ignores both: it would give everybody every task of a template, and issued documents can't be opened until the newer version is back.
 
 ## Baseline
 

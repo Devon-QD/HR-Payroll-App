@@ -435,6 +435,12 @@ export type EmployeeLifecycleTemplate = Prisma.EmployeeLifecycleTemplateModel
  */
 export type EmployeeLifecycleTemplateVersion = Prisma.EmployeeLifecycleTemplateVersionModel
 /**
+ * Model LifecycleDocument
+ * A document issued from a person's record. `content` is what it said on the
+ * day, so printing it again never shows something newer.
+ */
+export type LifecycleDocument = Prisma.LifecycleDocumentModel
+/**
  * Model EmployeeLifecycleTemplateTask
  * 
  */
