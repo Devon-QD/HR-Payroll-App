@@ -66,3 +66,41 @@ export function isLifecycleTaskInReminderWindow(
   windowEnd.setUTCDate(windowEnd.getUTCDate() + windowDays);
   return task.dueAt.getTime() <= windowEnd.getTime();
 }
+
+type TaskState = { code: string; status: string };
+
+const isDone = (task: TaskState) => DONE_STATUSES.has(task.status);
+
+/** True when the template asks for at least one of these and all asked for are done. */
+function milestoneReached(tasks: TaskState[], codes: string[]): boolean {
+  const asked = tasks.filter((task) => codes.includes(task.code));
+  return asked.length > 0 && asked.every(isDone);
+}
+
+/**
+ * Where an onboarding case stands. A template may leave out or skip the
+ * contract or documents step, so only the steps it asks for count.
+ */
+export function onboardingStatusFromTasks(
+  tasks: TaskState[],
+): "OPEN" | "READY" | "COMPLETED" {
+  if (tasks.length > 0 && tasks.every(isDone)) return "COMPLETED";
+  return milestoneReached(tasks, ["ACTIVATE_CONTRACT", "COMPLETE_REQUIRED_DOCS"])
+    ? "READY"
+    : "OPEN";
+}
+
+export function offboardingStatusFromTasks(
+  tasks: TaskState[],
+): "OPEN" | "CLEARED" | "COMPLETED" {
+  if (tasks.length > 0 && tasks.every(isDone)) return "COMPLETED";
+  return milestoneReached(tasks, [
+    "CLOSE_CONTRACT",
+    "FREEZE_EMPLOYEE_FILE",
+    "REVOKE_ACCESS",
+    // Nobody is cleared while equipment is still to come back.
+    "RETURN_ASSETS",
+  ])
+    ? "CLEARED"
+    : "OPEN";
+}

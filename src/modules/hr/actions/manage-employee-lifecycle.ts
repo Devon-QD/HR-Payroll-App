@@ -12,8 +12,12 @@ import {
   requiresOffboardingAssetException,
   shouldBlockOffboardingReturnAssets,
 } from "@/src/modules/assets/lib/employee-open-custody";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { assertCanManageUserAccount } from "@/src/modules/admin/lib/privilege-ceiling";
+import { isDefaultAdministratorUser } from "@/src/modules/admin/lib/protected-administrator";
 import {
+  AccessRevocationDenied,
   assignLifecycleTask,
   blockLifecycleTask,
   completeOffboardingTask,
@@ -31,6 +35,9 @@ export type LifecycleActionState = {
   status: "idle" | "error" | "success";
   message: string;
 };
+
+const TASK_NOT_OPEN_MESSAGE =
+  "This task is already settled, or its case is closed. Refresh the page to see where it stands.";
 
 function textValue(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -53,8 +60,8 @@ export async function startEmployeeOnboarding(
   }
 
   const employeeId = textValue(formData, "employeeId");
-  const employee = await prisma.employee.findUnique({
-    where: { id: employeeId },
+  const employee = await prisma.employee.findFirst({
+    where: { id: employeeId, organizationId: await requireSessionOrganizationId() },
     select: {
       id: true,
       organizationId: true,
@@ -127,8 +134,8 @@ export async function startEmployeeOffboarding(
   }
 
   const employeeId = textValue(formData, "employeeId");
-  const employee = await prisma.employee.findUnique({
-    where: { id: employeeId },
+  const employee = await prisma.employee.findFirst({
+    where: { id: employeeId, organizationId: await requireSessionOrganizationId() },
     select: { id: true, organizationId: true, workforceCategory: true },
   });
 
@@ -235,8 +242,11 @@ export async function markOnboardingTaskComplete(
   const taskId = textValue(formData, "taskId");
   const employeeId = textValue(formData, "employeeId");
 
-  const task = await prisma.employeeOnboardingTask.findUnique({
-    where: { id: taskId },
+  const task = await prisma.employeeOnboardingTask.findFirst({
+    where: {
+      id: taskId,
+      case: { organizationId: await requireSessionOrganizationId() },
+    },
     select: {
       id: true,
       code: true,
@@ -327,11 +337,14 @@ export async function markOnboardingTaskComplete(
     }
   }
 
-  await completeOnboardingTask({
+  const completed = await completeOnboardingTask({
     taskId,
     completedByUserId: actor.actor.userId,
     notes: textValue(formData, "notes") || null,
   });
+  if (!completed) {
+    return { status: "error", message: TASK_NOT_OPEN_MESSAGE };
+  }
 
   revalidateEmployeeLifecycle(employeeId);
   return { status: "success", message: "Onboarding task completed." };
@@ -350,8 +363,11 @@ export async function markOffboardingTaskComplete(
   const employeeId = textValue(formData, "employeeId");
   const notes = textValue(formData, "notes");
 
-  const task = await prisma.employeeOffboardingTask.findUnique({
-    where: { id: taskId },
+  const task = await prisma.employeeOffboardingTask.findFirst({
+    where: {
+      id: taskId,
+      case: { organizationId: await requireSessionOrganizationId() },
+    },
     select: {
       id: true,
       code: true,
@@ -445,11 +461,31 @@ export async function markOffboardingTaskComplete(
     }
   }
 
-  await completeOffboardingTask({
-    taskId,
-    completedByUserId: actor.actor.userId,
-    notes: notes || null,
-  });
+  try {
+    const completed = await completeOffboardingTask({
+      taskId,
+      completedByUserId: actor.actor.userId,
+      notes: notes || null,
+      // The same protections as the Access page.
+      checkAccountChange: async (user, tx) => {
+        if (user.id === actor.actor.userId) {
+          return "You can't switch off your own account. Ask another administrator to do this step.";
+        }
+        if (isDefaultAdministratorUser(user)) {
+          return "The main administrator account can't be switched off.";
+        }
+        return assertCanManageUserAccount(actor.actor, user.id, tx);
+      },
+    });
+    if (!completed) {
+      return { status: "error", message: TASK_NOT_OPEN_MESSAGE };
+    }
+  } catch (error) {
+    if (error instanceof AccessRevocationDenied) {
+      return { status: "error", message: error.message };
+    }
+    throw error;
+  }
 
   revalidateEmployeeLifecycle(employeeId);
   revalidatePath(`/people/employees/${employeeId}/assets`);
@@ -473,6 +509,7 @@ export async function cancelEmployeeOnboarding(
   try {
     const result = await cancelEmployeeOnboardingCase({
       caseId,
+      organizationId: await requireSessionOrganizationId(),
       cancelledByUserId: actor.actor.userId,
       notes,
     });
@@ -523,6 +560,7 @@ export async function cancelEmployeeOffboarding(
   try {
     const result = await cancelEmployeeOffboardingCase({
       caseId,
+      organizationId: await requireSessionOrganizationId(),
       cancelledByUserId: actor.actor.userId,
       notes,
     });
@@ -610,6 +648,7 @@ export async function assignEmployeeLifecycleTask(
       kind,
       taskId,
       employeeId,
+      organizationId: await requireSessionOrganizationId(),
       assigneeUserId,
     });
   } catch (error) {
@@ -658,6 +697,7 @@ export async function setEmployeeLifecycleTaskDueDate(
       kind,
       taskId,
       employeeId,
+      organizationId: await requireSessionOrganizationId(),
       dueAt,
     });
   } catch (error) {
@@ -701,6 +741,7 @@ export async function blockEmployeeLifecycleTask(
       kind,
       taskId,
       employeeId,
+      organizationId: await requireSessionOrganizationId(),
       reason,
     });
   } catch (error) {

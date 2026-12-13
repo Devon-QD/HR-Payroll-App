@@ -15,11 +15,14 @@ import {
   defaultLifecycleTaskDueAt,
   isLifecycleCaseAtRisk,
   lifecycleTaskProgress,
+  offboardingStatusFromTasks,
+  onboardingStatusFromTasks,
 } from "@/src/modules/hr/lib/lifecycle-progress";
 import {
   resolveTasksForOffboardingCase,
   resolveTasksForOnboardingCase,
 } from "@/src/modules/hr/services/employee-lifecycle-templates";
+import { revokeAllUserSessions } from "@/src/modules/auth/services/user-sessions";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
 export { lifecycleTaskProgress };
@@ -428,6 +431,42 @@ export async function openEmployeeOffboardingCase(input: {
   );
 }
 
+const OPEN_TASK_STATUSES = ["PENDING", "IN_PROGRESS", "BLOCKED"] as const;
+
+/** Finishing, changing and cancelling one case wait for each other. */
+async function lockCase(tx: Prisma.TransactionClient, caseId: string) {
+  await lockAdvisoryXact(tx, "lifecycle-case-tasks", caseId);
+}
+
+async function auditTaskCompletion(
+  tx: Prisma.TransactionClient,
+  input: {
+    entityType: "EmployeeOnboardingTask" | "EmployeeOffboardingTask";
+    taskId: string;
+    organizationId: string;
+    userId: string;
+    label: string;
+    newValues: Prisma.InputJsonObject;
+  },
+) {
+  await tx.auditEvent.create({
+    data: {
+      userId: input.userId,
+      organizationId: input.organizationId,
+      moduleKey: "hr",
+      action: "COMPLETE",
+      entityType: input.entityType,
+      entityId: input.taskId,
+      description: `Completed "${input.label}".`,
+      newValues: input.newValues,
+    },
+  });
+}
+
+/**
+ * Completes a task. Returns null, changing nothing, when the task is already
+ * settled or its case is closed.
+ */
 export async function completeOnboardingTask(input: {
   taskId: string;
   completedByUserId: string;
@@ -435,35 +474,73 @@ export async function completeOnboardingTask(input: {
   relatedEntityId?: string | null;
   notes?: string | null;
 }) {
-  const task = await prisma.employeeOnboardingTask.update({
+  const found = await prisma.employeeOnboardingTask.findUnique({
     where: { id: input.taskId },
-    data: {
-      status: "COMPLETED",
-      completedAt: new Date(),
-      completedByUserId: input.completedByUserId,
-      relatedEntityType: input.relatedEntityType ?? null,
-      relatedEntityId: input.relatedEntityId ?? null,
-      notes: input.notes ?? null,
-    },
-    select: {
-      code: true,
-      caseId: true,
-      case: {
-        select: {
-          employeeId: true,
-          organizationId: true,
-          tasks: { select: { status: true, code: true } },
-          employee: {
-            select: {
-              workforceCategory: true,
-            },
+    select: { caseId: true },
+  });
+  if (!found) return null;
+
+  const task = await prisma.$transaction(async (tx) => {
+    await lockCase(tx, found.caseId);
+    const now = new Date();
+    const claimed = await tx.employeeOnboardingTask.updateMany({
+      where: {
+        id: input.taskId,
+        status: { in: [...OPEN_TASK_STATUSES] },
+        case: { status: { in: ["OPEN", "READY"] } },
+      },
+      data: {
+        status: "COMPLETED",
+        completedAt: now,
+        completedByUserId: input.completedByUserId,
+        relatedEntityType: input.relatedEntityType ?? null,
+        relatedEntityId: input.relatedEntityId ?? null,
+        notes: input.notes ?? null,
+      },
+    });
+    if (claimed.count !== 1) return null;
+
+    const done = await tx.employeeOnboardingTask.findUniqueOrThrow({
+      where: { id: input.taskId },
+      select: {
+        code: true,
+        label: true,
+        caseId: true,
+        case: {
+          select: {
+            employeeId: true,
+            organizationId: true,
+            readyAt: true,
+            tasks: { select: { status: true, code: true } },
+            employee: { select: { workforceCategory: true } },
           },
         },
       },
-    },
+    });
+
+    const status = onboardingStatusFromTasks(done.case.tasks);
+    if (status !== "OPEN") {
+      await tx.employeeOnboardingCase.update({
+        where: { id: done.caseId },
+        data: {
+          status,
+          readyAt: done.case.readyAt ?? now,
+          completedAt: status === "COMPLETED" ? now : null,
+        },
+      });
+    }
+    await auditTaskCompletion(tx, {
+      entityType: "EmployeeOnboardingTask",
+      taskId: input.taskId,
+      organizationId: done.case.organizationId,
+      userId: input.completedByUserId,
+      label: done.label,
+      newValues: { code: done.code, caseId: done.caseId, caseStatus: status },
+    });
+    return done;
   });
 
-  if (task.code === "SEED_FILE_CHECKLIST") {
+  if (task?.code === "SEED_FILE_CHECKLIST") {
     const { seedChecklistFromPack } = await import(
       "@/src/modules/hr/services/employee-file-packs"
     );
@@ -474,109 +551,136 @@ export async function completeOnboardingTask(input: {
     });
   }
 
-  const taskStatuses = task.case.tasks.map((row) =>
-    row.code === task.code ? { ...row, status: "COMPLETED" as const } : row,
-  );
-
-  const allDone = taskStatuses.every(
-    (row) => row.status === "COMPLETED" || row.status === "SKIPPED",
-  );
-  const contractActive = taskStatuses.some(
-    (row) => row.code === "ACTIVATE_CONTRACT" && row.status === "COMPLETED",
-  );
-  const docsDone = taskStatuses.some(
-    (row) =>
-      row.code === "COMPLETE_REQUIRED_DOCS" && row.status === "COMPLETED",
-  );
-
-  if (contractActive && docsDone) {
-    await prisma.employeeOnboardingCase.update({
-      where: { id: task.caseId },
-      data: {
-        status: allDone ? "COMPLETED" : "READY",
-        readyAt: new Date(),
-        completedAt: allDone ? new Date() : null,
-      },
-    });
-  }
-
   return task;
 }
 
+/** Why this account may not be switched off, or null when it may. */
+export type AccountChangeCheck = (
+  user: { id: string; email: string | null },
+  tx: Prisma.TransactionClient,
+) => Promise<string | null>;
+
+export class AccessRevocationDenied extends Error {}
+
+/**
+ * Completes a task. Returns null, changing nothing, when the task is already
+ * settled or its case is closed. REVOKE_ACCESS needs `checkAccountChange`, so
+ * offboarding cannot switch off an account the Access page would protect;
+ * a refusal throws AccessRevocationDenied and rolls everything back.
+ */
 export async function completeOffboardingTask(input: {
   taskId: string;
   completedByUserId: string;
   relatedEntityType?: string | null;
   relatedEntityId?: string | null;
   notes?: string | null;
+  checkAccountChange?: AccountChangeCheck;
 }) {
-  const task = await prisma.employeeOffboardingTask.update({
+  const found = await prisma.employeeOffboardingTask.findUnique({
     where: { id: input.taskId },
-    data: {
-      status: "COMPLETED",
-      completedAt: new Date(),
-      completedByUserId: input.completedByUserId,
-      relatedEntityType: input.relatedEntityType ?? null,
-      relatedEntityId: input.relatedEntityId ?? null,
-      notes: input.notes ?? null,
-    },
-    select: {
-      code: true,
-      caseId: true,
-      case: {
-        select: {
-          employeeId: true,
-          tasks: { select: { status: true, code: true } },
-        },
-      },
-    },
+    select: { caseId: true },
   });
+  if (!found) return null;
 
-  if (task.code === "FREEZE_EMPLOYEE_FILE") {
-    await prisma.employee.update({
-      where: { id: task.case.employeeId },
-      data: { fileFrozenAt: new Date() },
-    });
-  }
-
-  if (task.code === "REVOKE_ACCESS") {
-    await prisma.user.updateMany({
-      where: { employeeId: task.case.employeeId },
-      data: { isActive: false, status: "DISABLED" },
-    });
-  }
-
-  const allDone = task.case.tasks.every(
-    (row) => row.status === "COMPLETED" || row.status === "SKIPPED",
-  );
-
-  if (allDone) {
-    await prisma.employeeOffboardingCase.update({
-      where: { id: task.caseId },
+  return prisma.$transaction(async (tx) => {
+    await lockCase(tx, found.caseId);
+    const now = new Date();
+    const claimed = await tx.employeeOffboardingTask.updateMany({
+      where: {
+        id: input.taskId,
+        status: { in: [...OPEN_TASK_STATUSES] },
+        case: { status: { in: ["OPEN", "CLEARED"] } },
+      },
       data: {
         status: "COMPLETED",
-        clearedAt: new Date(),
-        completedAt: new Date(),
+        completedAt: now,
+        completedByUserId: input.completedByUserId,
+        relatedEntityType: input.relatedEntityType ?? null,
+        relatedEntityId: input.relatedEntityId ?? null,
+        notes: input.notes ?? null,
       },
     });
-  } else {
-    const criticalDone = task.case.tasks
-      .filter((row) =>
-        ["CLOSE_CONTRACT", "FREEZE_EMPLOYEE_FILE", "REVOKE_ACCESS"].includes(
-          row.code,
-        ),
-      )
-      .every((row) => row.status === "COMPLETED" || row.status === "SKIPPED");
+    if (claimed.count !== 1) return null;
 
-    if (criticalDone) {
-      await prisma.employeeOffboardingCase.update({
-        where: { id: task.caseId },
-        data: { status: "CLEARED", clearedAt: new Date() },
+    const task = await tx.employeeOffboardingTask.findUniqueOrThrow({
+      where: { id: input.taskId },
+      select: {
+        code: true,
+        label: true,
+        caseId: true,
+        case: {
+          select: {
+            employeeId: true,
+            organizationId: true,
+            clearedAt: true,
+            tasks: { select: { status: true, code: true } },
+          },
+        },
+      },
+    });
+
+    if (task.code === "FREEZE_EMPLOYEE_FILE") {
+      await tx.employee.update({
+        where: { id: task.case.employeeId },
+        data: { fileFrozenAt: now },
       });
     }
-  }
 
-  return task;
+    let revokedUserId: string | null = null;
+    if (task.code === "REVOKE_ACCESS") {
+      const user = await tx.user.findFirst({
+        where: {
+          employeeId: task.case.employeeId,
+          organizationId: task.case.organizationId,
+        },
+        select: { id: true, email: true },
+      });
+      if (user) {
+        const denied = input.checkAccountChange
+          ? await input.checkAccountChange(user, tx)
+          : "This account's protection could not be checked.";
+        if (denied) throw new AccessRevocationDenied(denied);
+        await tx.user.update({
+          where: { id: user.id },
+          data: {
+            isActive: false,
+            status: "DISABLED",
+            version: { increment: 1 },
+          },
+        });
+        await revokeAllUserSessions(user.id, "account_status_changed", {
+          db: tx,
+        });
+        revokedUserId = user.id;
+      }
+    }
+
+    const status = offboardingStatusFromTasks(task.case.tasks);
+    if (status !== "OPEN") {
+      await tx.employeeOffboardingCase.update({
+        where: { id: task.caseId },
+        data: {
+          status,
+          clearedAt: task.case.clearedAt ?? now,
+          ...(status === "COMPLETED" ? { completedAt: now } : {}),
+        },
+      });
+    }
+    await auditTaskCompletion(tx, {
+      entityType: "EmployeeOffboardingTask",
+      taskId: input.taskId,
+      organizationId: task.case.organizationId,
+      userId: input.completedByUserId,
+      label: task.label,
+      newValues: {
+        code: task.code,
+        caseId: task.caseId,
+        caseStatus: status,
+        ...(revokedUserId ? { revokedUserId } : {}),
+      },
+    });
+    return task;
+  });
 }
 
 export async function getEmployeeLifecycleCases(employeeId: string) {
@@ -620,11 +724,12 @@ export async function getEmployeeLifecycleCases(employeeId: string) {
  */
 export async function cancelEmployeeOnboardingCase(input: {
   caseId: string;
+  organizationId: string;
   cancelledByUserId: string;
   notes?: string | null;
 }) {
-  const existing = await prisma.employeeOnboardingCase.findUnique({
-    where: { id: input.caseId },
+  const existing = await prisma.employeeOnboardingCase.findFirst({
+    where: { id: input.caseId, organizationId: input.organizationId },
     select: {
       id: true,
       status: true,
@@ -641,6 +746,13 @@ export async function cancelEmployeeOnboardingCase(input: {
   }
 
   await prisma.$transaction(async (transaction) => {
+    await lockCase(transaction, input.caseId);
+    const stillOpen = await transaction.employeeOnboardingCase.count({
+      where: { id: input.caseId, status: { in: ["OPEN", "READY"] } },
+    });
+    if (stillOpen !== 1) {
+      throw new Error("ONBOARDING_CASE_NOT_CANCELLABLE");
+    }
     await transaction.employeeOnboardingTask.updateMany({
       where: {
         caseId: input.caseId,
@@ -675,11 +787,12 @@ export async function cancelEmployeeOnboardingCase(input: {
  */
 export async function cancelEmployeeOffboardingCase(input: {
   caseId: string;
+  organizationId: string;
   cancelledByUserId: string;
   notes?: string | null;
 }) {
-  const existing = await prisma.employeeOffboardingCase.findUnique({
-    where: { id: input.caseId },
+  const existing = await prisma.employeeOffboardingCase.findFirst({
+    where: { id: input.caseId, organizationId: input.organizationId },
     select: {
       id: true,
       status: true,
@@ -710,6 +823,13 @@ export async function cancelEmployeeOffboardingCase(input: {
   );
 
   await prisma.$transaction(async (transaction) => {
+    await lockCase(transaction, input.caseId);
+    const stillOpen = await transaction.employeeOffboardingCase.count({
+      where: { id: input.caseId, status: { in: ["OPEN", "CLEARED"] } },
+    });
+    if (stillOpen !== 1) {
+      throw new Error("OFFBOARDING_CASE_NOT_CANCELLABLE");
+    }
     await transaction.employeeOffboardingTask.updateMany({
       where: {
         caseId: input.caseId,
@@ -878,54 +998,50 @@ async function findLifecycleTaskForEmployee(
   kind: LifecycleTaskKind,
   taskId: string,
   employeeId: string,
+  organizationId: string,
 ) {
   if (kind === "onboarding") {
-    const task = await prisma.employeeOnboardingTask.findUnique({
-      where: { id: taskId },
-      select: {
-        id: true,
-        status: true,
-        case: { select: { employeeId: true } },
+    return prisma.employeeOnboardingTask.findFirst({
+      where: {
+        id: taskId,
+        case: { employeeId, organizationId, status: { in: ["OPEN", "READY"] } },
       },
+      select: { id: true, status: true },
     });
-    if (!task || task.case.employeeId !== employeeId) {
-      return null;
-    }
-    return task;
   }
 
-  const task = await prisma.employeeOffboardingTask.findUnique({
-    where: { id: taskId },
-    select: {
-      id: true,
-      status: true,
-      case: { select: { employeeId: true } },
+  return prisma.employeeOffboardingTask.findFirst({
+    where: {
+      id: taskId,
+      case: { employeeId, organizationId, status: { in: ["OPEN", "CLEARED"] } },
     },
+    select: { id: true, status: true },
   });
-  if (!task || task.case.employeeId !== employeeId) {
-    return null;
-  }
-  return task;
 }
 
 export async function assignLifecycleTask(input: {
   kind: LifecycleTaskKind;
   taskId: string;
   employeeId: string;
+  organizationId: string;
   assigneeUserId: string | null;
 }) {
   const existing = await findLifecycleTaskForEmployee(
     input.kind,
     input.taskId,
     input.employeeId,
+    input.organizationId,
   );
   if (!existing) {
     throw new Error("LIFECYCLE_TASK_NOT_FOUND");
   }
 
   if (input.assigneeUserId) {
-    const user = await prisma.user.findUnique({
-      where: { id: input.assigneeUserId },
+    const user = await prisma.user.findFirst({
+      where: {
+        id: input.assigneeUserId,
+        organizationId: input.organizationId,
+      },
       select: { id: true, isActive: true },
     });
     if (!user?.isActive) {
@@ -953,12 +1069,14 @@ export async function setLifecycleTaskDueAt(input: {
   kind: LifecycleTaskKind;
   taskId: string;
   employeeId: string;
+  organizationId: string;
   dueAt: Date | null;
 }) {
   const existing = await findLifecycleTaskForEmployee(
     input.kind,
     input.taskId,
     input.employeeId,
+    input.organizationId,
   );
   if (!existing) {
     throw new Error("LIFECYCLE_TASK_NOT_FOUND");
@@ -984,6 +1102,7 @@ export async function blockLifecycleTask(input: {
   kind: LifecycleTaskKind;
   taskId: string;
   employeeId: string;
+  organizationId: string;
   reason: string;
 }) {
   const reason = input.reason.trim();
@@ -995,6 +1114,7 @@ export async function blockLifecycleTask(input: {
     input.kind,
     input.taskId,
     input.employeeId,
+    input.organizationId,
   );
   if (!existing) {
     throw new Error("LIFECYCLE_TASK_NOT_FOUND");
