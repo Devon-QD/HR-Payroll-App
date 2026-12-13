@@ -213,6 +213,10 @@ export const ModelName = {
   Policy: 'Policy',
   PolicyVersion: 'PolicyVersion',
   PolicySignature: 'PolicySignature',
+  PolicyQuizAttempt: 'PolicyQuizAttempt',
+  PolicyQuestion: 'PolicyQuestion',
+  PolicyCampaign: 'PolicyCampaign',
+  PolicyRequest: 'PolicyRequest',
   EmploymentContractSignature: 'EmploymentContractSignature',
   EmployeeCase: 'EmployeeCase',
   EmployeeCaseEntry: 'EmployeeCaseEntry',
@@ -3796,6 +3800,13 @@ export const PolicyScalarFieldEnum = {
   signBy: 'signBy',
   currentVersion: 'currentVersion',
   signBaselineVersion: 'signBaselineVersion',
+  mode: 'mode',
+  required: 'required',
+  reference: 'reference',
+  category: 'category',
+  departmentId: 'departmentId',
+  contactUserId: 'contactUserId',
+  reviewOn: 'reviewOn',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -3821,7 +3832,12 @@ export const PolicyVersionScalarFieldEnum = {
   fileSize: 'fileSize',
   sha256: 'sha256',
   publishedAt: 'publishedAt',
-  publishedByUserId: 'publishedByUserId'
+  publishedByUserId: 'publishedByUserId',
+  mode: 'mode',
+  effectiveOn: 'effectiveOn',
+  quiz: 'quiz',
+  passMark: 'passMark',
+  verifyBy: 'verifyBy'
 } as const
 
 export type PolicyVersionScalarFieldEnum = (typeof PolicyVersionScalarFieldEnum)[keyof typeof PolicyVersionScalarFieldEnum]
@@ -3838,10 +3854,85 @@ export const PolicySignatureScalarFieldEnum = {
   signedAt: 'signedAt',
   documentSha256: 'documentSha256',
   ipAddress: 'ipAddress',
-  userAgent: 'userAgent'
+  userAgent: 'userAgent',
+  mode: 'mode',
+  statement: 'statement',
+  round: 'round',
+  score: 'score',
+  scoreOutOf: 'scoreOutOf',
+  onboardingCaseId: 'onboardingCaseId',
+  verifyBy: 'verifyBy',
+  verifiedAt: 'verifiedAt',
+  verifiedByUserId: 'verifiedByUserId',
+  returnedAt: 'returnedAt',
+  returnedByUserId: 'returnedByUserId',
+  returnNote: 'returnNote'
 } as const
 
 export type PolicySignatureScalarFieldEnum = (typeof PolicySignatureScalarFieldEnum)[keyof typeof PolicySignatureScalarFieldEnum]
+
+
+export const PolicyQuizAttemptScalarFieldEnum = {
+  id: 'id',
+  policyVersionId: 'policyVersionId',
+  employeeId: 'employeeId',
+  score: 'score',
+  outOf: 'outOf',
+  at: 'at'
+} as const
+
+export type PolicyQuizAttemptScalarFieldEnum = (typeof PolicyQuizAttemptScalarFieldEnum)[keyof typeof PolicyQuizAttemptScalarFieldEnum]
+
+
+export const PolicyQuestionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  policyId: 'policyId',
+  version: 'version',
+  employeeId: 'employeeId',
+  askedByUserId: 'askedByUserId',
+  text: 'text',
+  status: 'status',
+  answer: 'answer',
+  answeredByUserId: 'answeredByUserId',
+  answeredAt: 'answeredAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PolicyQuestionScalarFieldEnum = (typeof PolicyQuestionScalarFieldEnum)[keyof typeof PolicyQuestionScalarFieldEnum]
+
+
+export const PolicyCampaignScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  audience: 'audience',
+  dueOn: 'dueOn',
+  renew: 'renew',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  closedAt: 'closedAt',
+  closedByUserId: 'closedByUserId'
+} as const
+
+export type PolicyCampaignScalarFieldEnum = (typeof PolicyCampaignScalarFieldEnum)[keyof typeof PolicyCampaignScalarFieldEnum]
+
+
+export const PolicyRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  policyId: 'policyId',
+  employeeId: 'employeeId',
+  campaignId: 'campaignId',
+  dueOn: 'dueOn',
+  sinceVersion: 'sinceVersion',
+  countsFrom: 'countsFrom',
+  requestedByUserId: 'requestedByUserId',
+  createdAt: 'createdAt',
+  withdrawnAt: 'withdrawnAt'
+} as const
+
+export type PolicyRequestScalarFieldEnum = (typeof PolicyRequestScalarFieldEnum)[keyof typeof PolicyRequestScalarFieldEnum]
 
 
 export const EmploymentContractSignatureScalarFieldEnum = {

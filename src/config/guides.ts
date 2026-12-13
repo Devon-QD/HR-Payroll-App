@@ -101,6 +101,17 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
         link: { label: "New people to review", href: "/people/drafts" },
       },
       {
+        id: "policies",
+        title: "Policies: what people are asked to do",
+        steps: [
+          "When you publish a policy you choose what it asks: only read it, confirm, acknowledge, sign, answer questions, or have a manager or HR check. Information only asks nothing.",
+          "If something is not clear, people ask a question instead of agreeing. It comes to the person you named for the policy, or to HR, in To do.",
+          "Send to people asks a chosen group for one or more policies, for example once a year. You see how many will be asked before it goes out.",
+          "A new version can ask everyone again. What people did before is kept with the exact version.",
+        ],
+        link: { label: "Policies", href: "/announcements?view=policies" },
+      },
+      {
         id: "change-requests",
         title: "Employees' change requests",
         steps: [

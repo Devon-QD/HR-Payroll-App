@@ -39,7 +39,7 @@ describe("what each module reports", () => {
     expect(policyFacts({ canSign: false, policiesForEveryone: 1, waiting: [], today: TODAY })[0].state).toBe("OUTSTANDING");
     expect(policyFacts({ canSign: true, policiesForEveryone: 1, waiting: [{ title: "Conduct", signBy: "2026-12-01" }], today: TODAY })[0]).toMatchObject({
       waitingOn: "EMPLOYEE",
-      reason: "Still to sign: Conduct. 1 overdue.",
+      reason: "Still to do: Conduct. 1 overdue.",
     });
   });
 

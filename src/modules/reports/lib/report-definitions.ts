@@ -257,6 +257,16 @@ export const REPORT_DEFINITIONS: ReportDefinition[] = [
     permissions: ["people.manage"],
   },
   {
+    id: "policy-compliance",
+    title: "Policy acknowledgements",
+    description:
+      "Who has read, signed or acknowledged each policy, and who still has to.",
+    href: "/reports/people/policies",
+    category: "people",
+    icon: FileWarning,
+    permissions: ["people.manage"],
+  },
+  {
     id: "asset-register",
     title: "Asset register",
     description:

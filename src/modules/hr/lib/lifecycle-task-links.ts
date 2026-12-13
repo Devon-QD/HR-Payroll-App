@@ -17,7 +17,7 @@ export function requirementLabels(kind: LifecycleKind, keys: string[]): string[]
 /** The page the employee uses for a requirement about themself. */
 export function selfServiceLink(key: string): TaskLink | null {
   if (key === "documents:required") return { label: "Open my file", href: "/me/documents" };
-  if (key === "policies:signatures") return { label: "Read and sign", href: "/announcements?view=policies" };
+  if (key === "policies:signatures") return { label: "Read policies", href: "/announcements?view=policies" };
   if (key.startsWith("assets:")) return { label: "Open my equipment", href: "/me/assets" };
   return null;
 }

@@ -22,7 +22,7 @@ import {
   ANNOUNCEMENT_TITLE_MAX_LENGTH,
   renderAnnouncementMarkdown,
 } from "@/src/modules/communication/announcements/lib/announcement-markdown";
-import { AUDIENCE_KIND_LABEL, type AudienceKind } from "@/src/modules/communication/announcements/lib/announcement-rules";
+import { AUDIENCE_KIND_LABEL, type AnnouncementKind } from "@/src/modules/communication/announcements/lib/announcement-rules";
 
 const idle: AnnouncementFormState = { status: "idle", message: "" };
 
@@ -32,7 +32,7 @@ export type EditorInitial = {
   id: string | null;
   title: string;
   body: string;
-  audienceKind: AudienceKind;
+  audienceKind: AnnouncementKind;
   audienceIds: string[];
   requiresAcknowledgement: boolean;
   acknowledgeBy: string | null;
@@ -83,7 +83,7 @@ export function AnnouncementEditor({
   const [title, setTitle] = useState(initial.title);
   const [body, setBody] = useState(initial.body);
   const [preview, setPreview] = useState(false);
-  const [kind, setKind] = useState<AudienceKind>(initial.audienceKind);
+  const [kind, setKind] = useState<AnnouncementKind>(initial.audienceKind);
   const [ids, setIds] = useState<string[]>(initial.audienceIds);
   const [requiresAck, setRequiresAck] = useState(initial.requiresAcknowledgement);
   const [when, setWhen] = useState<"now" | "schedule">("now");
@@ -245,7 +245,7 @@ export function AnnouncementEditor({
             name="audienceKind"
             value={kind}
             onChange={(e) => {
-              setKind(e.target.value as AudienceKind);
+              setKind(e.target.value as AnnouncementKind);
               setIds([]);
             }}
             className={selectClass}

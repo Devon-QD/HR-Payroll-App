@@ -1690,6 +1690,9 @@ model Employee {
   payslips       Payslip[]
   expenseClaims    ExpenseClaim[]
   policySignatures PolicySignature[]
+  policyQuizAttempts        PolicyQuizAttempt[]
+  policyQuestions           PolicyQuestion[]
+  policyRequests            PolicyRequest[]
   cases            EmployeeCase[] @relation("CaseEmployee")
   casesAgainst     EmployeeCase[] @relation("CaseRespondent")
   payrollLineItems PayrollLineItem[]
@@ -6566,6 +6569,8 @@ enum AnnouncementAudienceKind {
   DEPARTMENT
   LOCATION
   ROLE
+  /// Policies only.
+  POSITION
 
   @@schema("core")
 }
@@ -7314,7 +7319,8 @@ enum ContractSignatureParty {
   @@schema("hr")
 }
 
-/// A policy staff must read and sign (handbook, code of conduct, IT use…).
+/// A policy for staff (handbook, code of conduct, IT use…). What each person
+/// is asked to do is its mode, see policy-modes.ts.
 /// Who must sign is worked out from the audience each time, so new starters
 /// are asked too.
 model Policy {
@@ -7332,6 +7338,17 @@ model Policy {
   currentVersion      Int                      @default(1)
   /// Signatures of this version or later count (raised when a new version asks everyone again).
   signBaselineVersion Int                      @default(1)
+  /// Mode of the current version: INFO, READ, CONFIRM, ACKNOWLEDGE, SIGN, QUIZ or VERIFY.
+  mode                String                   @default("SIGN")
+  /// False: people are invited to, but it is never overdue and holds nothing up.
+  required            Boolean                  @default(true)
+  reference           String?
+  category            String?
+  /// Responsible department (information only).
+  departmentId        String?
+  /// Who answers questions about it. Null = HR.
+  contactUserId       String?
+  reviewOn            DateTime?                @db.Date
   createdByUserId     String?
   createdAt           DateTime                 @default(now())
   updatedAt           DateTime                 @default(now()) @updatedAt
@@ -7344,6 +7361,8 @@ model Policy {
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   versions     PolicyVersion[]
   signatures   PolicySignature[]
+  questions    PolicyQuestion[]
+  requests     PolicyRequest[]
 
   @@index([organizationId, status])
   @@map("policies")
@@ -7366,38 +7385,154 @@ model PolicyVersion {
   sha256            String
   publishedAt       DateTime  @default(now())
   publishedByUserId String?
+  mode              String    @default("SIGN")
+  effectiveOn       DateTime? @db.Date
+  /// QUIZ: [{ text, options: string[], answer: number }]. Answers never go to the reader's browser.
+  quiz              Json?
+  /// QUIZ: how many must be right.
+  passMark          Int?
+  /// VERIFY: who checks afterwards, MANAGER or HR.
+  verifyBy          String?
 
-  policy     Policy            @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  policy     Policy              @relation(fields: [policyId], references: [id], onDelete: Cascade)
   signatures PolicySignature[]
+  attempts   PolicyQuizAttempt[]
 
   @@unique([policyId, version])
   @@map("policy_versions")
   @@schema("hr")
 }
 
-/// An employee's electronic signature of one policy version.
+/// One person's signature or acknowledgement of one policy version.
 model PolicySignature {
-  id              String   @id @default(cuid())
-  policyId        String
-  policyVersionId String
-  version         Int
-  employeeId      String
-  userId          String?
-  /// The name the employee typed to sign.
-  signedName      String
-  signedAt        DateTime @default(now())
-  documentSha256  String
-  ipAddress       String?
-  userAgent       String?
+  id               String    @id @default(cuid())
+  policyId         String
+  policyVersionId  String
+  version          Int
+  employeeId       String
+  userId           String?
+  /// SIGN: the name the employee typed. Otherwise the name on their record then.
+  signedName       String
+  signedAt         DateTime  @default(now())
+  documentSha256   String
+  ipAddress        String?
+  userAgent        String?
+  mode             String    @default("SIGN")
+  /// The exact words they agreed to. Null = recorded before this was kept.
+  statement        String?
+  /// 2 and up: asked to do the same version again.
+  round            Int       @default(1)
+  score            Int?
+  scoreOutOf       Int?
+  /// Onboarding that was open at the time.
+  onboardingCaseId String?
+  /// Set when someone has to check it: MANAGER or HR.
+  verifyBy         String?
+  verifiedAt       DateTime?
+  verifiedByUserId String?
+  /// Sent back by the checker: no longer counts.
+  returnedAt       DateTime?
+  returnedByUserId String?
+  returnNote       String?
 
   policy        Policy        @relation(fields: [policyId], references: [id], onDelete: Cascade)
   policyVersion PolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Cascade)
   employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
-  @@unique([policyVersionId, employeeId])
+  @@unique([policyVersionId, employeeId, round])
   @@index([policyId, employeeId])
   @@index([employeeId])
   @@map("policy_signatures")
+  @@schema("hr")
+}
+
+/// A try at a policy's questions that did not pass.
+model PolicyQuizAttempt {
+  id              String   @id @default(cuid())
+  policyVersionId String
+  employeeId      String
+  score           Int
+  outOf           Int
+  at              DateTime @default(now())
+
+  policyVersion PolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Cascade)
+  employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([policyVersionId, employeeId])
+  @@map("policy_quiz_attempts")
+  @@schema("hr")
+}
+
+/// Someone asking what a policy means. While open they can't acknowledge it.
+model PolicyQuestion {
+  id               String    @id @default(cuid())
+  organizationId   String
+  policyId         String
+  version          Int
+  employeeId       String
+  askedByUserId    String
+  text             String
+  /// OPEN, ANSWERED or WITHDRAWN
+  status           String    @default("OPEN")
+  answer           String?
+  answeredByUserId String?
+  answeredAt       DateTime?
+  createdAt        DateTime  @default(now())
+
+  policy   Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([policyId, employeeId])
+  @@map("policy_questions")
+  @@schema("hr")
+}
+
+/// Policies sent to chosen people at one time, apart from each policy's own audience.
+model PolicyCampaign {
+  id              String    @id @default(cuid())
+  organizationId  String
+  name            String
+  audience        String
+  dueOn           DateTime? @db.Date
+  /// People who already acknowledged do it again.
+  renew           Boolean   @default(false)
+  createdByUserId String
+  createdAt       DateTime  @default(now())
+  /// Nobody is asked through it any more. What was acknowledged is kept.
+  closedAt        DateTime?
+  closedByUserId  String?
+
+  requests PolicyRequest[]
+
+  @@index([organizationId, createdAt])
+  @@map("policy_campaigns")
+  @@schema("hr")
+}
+
+/// One person asked for one policy, by a campaign or directly.
+model PolicyRequest {
+  id                String    @id @default(cuid())
+  organizationId    String
+  policyId          String
+  employeeId        String
+  campaignId        String?
+  dueOn             DateTime? @db.Date
+  sinceVersion      Int
+  /// Only an acknowledgement after this moment counts. Null = an earlier one will do.
+  countsFrom        DateTime?
+  requestedByUserId String
+  createdAt         DateTime  @default(now())
+  withdrawnAt       DateTime?
+
+  policy   Policy          @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  employee Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  campaign PolicyCampaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, policyId, employeeId])
+  @@index([organizationId, employeeId])
+  @@index([policyId])
+  @@map("policy_requests")
   @@schema("hr")
 }
 

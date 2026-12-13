@@ -1,4 +1,5 @@
 import { formatMoney } from "@/src/lib/format";
+import type { PolicyComplianceRow } from "@/src/modules/signoff/data/get-policy-compliance";
 import type { EmployeeFileCompletenessRow } from "@/src/modules/hr/data/get-org-employee-file-completeness";
 import type { MonthlyPayrollReportData } from "@/src/modules/payroll/data/get-monthly-payroll-summary";
 import type { PayRunPaysheetData } from "@/src/modules/payroll/data/get-pay-run-paysheet";
@@ -832,6 +833,35 @@ export function buildContractExpiryExportTable(
       endDate: row.endDate ?? "",
       expiryLabel: expiryLabel(row.expiryCategory),
       ...(data.salaryVisible ? { baseSalary: Number(row.baseSalary), currency: row.currency } : {}),
+    })),
+  };
+}
+
+export function buildPolicyComplianceExportTable(rows: PolicyComplianceRow[]): ReportExportTable {
+  return {
+    title: "Policy acknowledgements",
+    sheetName: "Policies",
+    groups: { employeeNumber: "Employee information", policy: "Policy", status: "Acknowledgement" },
+    emptyMessage: "Nobody is asked for a policy here.",
+    metadata: [
+      { label: "Done", value: String(rows.filter((r) => r.state === "signed").length) },
+      { label: "Still to do", value: String(rows.filter((r) => r.state !== "signed").length) },
+    ],
+    columns: [
+      { header: "Employee #", key: "employeeNumber", width: 12 },
+      { header: "Employee", key: "name", width: 24 },
+      { header: "Department", key: "department", width: 18 },
+      { header: "Policy", key: "policy", width: 30 },
+      { header: "What is asked", key: "asked", width: 24 },
+      { header: "Version now", key: "version", kind: "integer", width: 10 },
+      { header: "Status", key: "status", width: 16 },
+      { header: "Finish by", key: "due", kind: "date", width: 12 },
+      { header: "Last version done", key: "doneVersion", kind: "integer", width: 12 },
+      { header: "Last done on", key: "doneOn", kind: "date", width: 12 },
+    ],
+    rows: rows.map((r) => ({
+      employeeNumber: r.employeeNumber, name: r.name, department: r.department ?? "", policy: r.policy, asked: r.asked, version: r.version,
+      status: r.status, due: r.due ?? "", doneVersion: r.doneVersion ?? "", doneOn: r.doneOn?.slice(0, 10) ?? "",
     })),
   };
 }

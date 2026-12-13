@@ -8,6 +8,7 @@ import { getEmployeeReadiness } from "@/src/core/lifecycle/get-employee-readines
 import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { OnboardingStandingCard } from "@/src/modules/hr/components/onboarding-standing-card";
 import { getOnboardingStanding } from "@/src/modules/hr/data/get-onboarding-standing";
+import { PersonPoliciesCard } from "@/src/modules/signoff/components/person-policies-card";
 import { EmployeeReadinessCard } from "@/src/modules/hr/components/employee-readiness-card";
 import { EmployeeLifecyclePanel } from "@/src/modules/hr/components/employee-lifecycle-panel";
 import { EmployeeSectionChrome } from "@/src/modules/hr/components/employee-section-chrome";
@@ -109,6 +110,7 @@ export default async function EmployeeLifecyclePage({ params }: PageProps) {
           leaving={readiness?.leaving ?? false}
         />
       ) : null}
+      {standing?.left ? null : <PersonPoliciesCard organizationId={organizationId} employeeId={id} />}
       <EmployeeLifecyclePanel
         employeeId={id}
         cases={cases}

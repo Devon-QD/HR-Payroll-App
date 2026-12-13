@@ -27,6 +27,7 @@ import {
 } from "@/src/modules/communication/announcements/data/get-announcements";
 import { renderAnnouncementMarkdown } from "@/src/modules/communication/announcements/lib/announcement-markdown";
 import {
+  type AnnouncementKind,
   announcementStatusLabel,
   announcementStatusVariant,
 } from "@/src/modules/communication/announcements/lib/announcement-rules";
@@ -157,7 +158,7 @@ export default async function AnnouncementPage({
                   id,
                   title: a.draft.title,
                   body: a.draft.body,
-                  audienceKind: a.draft.audienceKind,
+                  audienceKind: a.draft.audienceKind as AnnouncementKind,
                   audienceIds: a.draft.audienceIds,
                   requiresAcknowledgement: a.draft.requiresAcknowledgement,
                   acknowledgeBy: a.draft.acknowledgeBy,

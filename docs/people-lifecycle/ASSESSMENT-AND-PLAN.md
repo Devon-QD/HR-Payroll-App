@@ -60,8 +60,8 @@ Reported by the code survey, not fixed and not reproduced:
 | 3 | Task engine on the existing cases: own tasks, owners by role or department, dependencies, deferral with a reason, waivers, template versions; tasks that settle themselves from readiness | Done |
 | 4 | To do, Home and `/me` show lifecycle work to the employee and each department, with permissions for non-HR officers | Done |
 | 5 | Registration modes, guided entry, rehire, bulk import | Done |
-| 6 | Policy acknowledgement modes, clarification, campaigns | Next |
-| 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | |
+| 6 | Policy acknowledgement modes, clarification, campaigns | Done |
+| 7 | Exit: live equipment reconciliation, scheduled access closure, handing over approvals | Next |
 | 8 | Unknown salary and retrospective salary through payroll's own approval | |
 | 9 | Transfers, promotions, acting, renewals with an impact check; probation plans | |
 | 10 | Template designer, documents, reports, command centre, accessibility and performance | |
@@ -100,6 +100,19 @@ Every step is additive, changes no existing row, starts nobody on onboarding and
 - Import takes Excel or CSV, up to 500 people, shows every problem by line before anything is sent, and sends one batch for review. It does not bring in contracts, pay or leave balances.
 - Changing job inside the organisation is step 9; the form only points to the person's record.
 - Going back to an earlier version: the old code does not know the entry status `DRAFT`. Unsent entries must be sent or discarded first. Nothing else needs undoing.
+
+## How policies work (step 6)
+
+- Rules: `src/modules/signoff/lib/policy-modes.ts`. Who is asked and what counts: `services/policy-standing.ts`, read by the Policies page, To do, Home, readiness and the report. Changes: `services/policy-actions.ts`.
+- Each version says what it asks: sign, acknowledge, confirm, read, answer questions, be checked afterwards, or information only. Policies that existed before keep asking for a signature, and their records are unchanged. Their wording was not stored at the time, and the record says so.
+- Opening or downloading a policy records nothing. An acknowledgement keeps the exact version, document fingerprint, words shown, time, way of doing it, score, open onboarding case and who checked it. It shows what someone confirmed, not that they understood.
+- A question holds the policy open. It goes to the policy's contact, otherwise to HR, and never to the person who asked. The policy can be finished once it is answered or taken back.
+- A check is done by the person's manager or HR, never by the person. Sent back means doing it again; the earlier one stays on file.
+- A new version counts earlier acknowledgements unless HR asks everyone again. Changing what is asked always asks again, except to information only.
+- A campaign asks the people in the group on the day it starts; later joiners are not added. "Do it again" counts only what is done after the start. Stopping it keeps every record.
+- People without an active login cannot be asked. Choosing a policy for one person keeps the request until they can sign in. The report leaves such people out and says so.
+- Policies are PDF only. Reminders are sent by HR with a button; there is no automatic policy reminder.
+- Rollback: an earlier version of the app does not know the audience "position", and allows one record per version, so policies for positions must be changed and second records considered first. It would also show every policy as one to sign.
 
 ## Baseline
 

@@ -15,7 +15,7 @@ export const REQUIREMENT_CATALOGUE: Record<LifecycleKind, { key: string; label: 
     { key: "assets:receipt", label: "Equipment is confirmed as received" },
     { key: "access:login", label: "They have an active login" },
     { key: "documents:required", label: "Required documents are on file" },
-    { key: "policies:signatures", label: "Policies are signed" },
+    { key: "policies:signatures", label: "Policies are acknowledged" },
   ],
   offboarding: [
     { key: "assets:return", label: "All equipment is returned" },

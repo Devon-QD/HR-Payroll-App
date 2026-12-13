@@ -75,7 +75,7 @@ export default async function AnnouncementsPage({
     return (
       <CollectionTemplate
         title="Announcements"
-        description="Policies to read and sign. Your typed name is your signature, kept with the date, time and the exact document."
+        description="Policies for you to read, sign or acknowledge. A record is kept with the date, time and the exact document."
         above={tabs}
       >
         <PoliciesTab capabilities={capabilities} />

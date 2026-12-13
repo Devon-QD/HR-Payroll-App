@@ -24,6 +24,7 @@ export async function loadAudienceCandidates(organizationId: string): Promise<Au
             employmentStatus: true,
             isArchived: true,
             departmentId: true,
+            positionId: true,
           },
         },
         roles: { where: { status: "ACTIVE" }, select: { roleId: true } },
@@ -45,6 +46,7 @@ export async function loadAudienceCandidates(organizationId: string): Promise<Au
     isArchived: u.employee?.isArchived ?? false,
     departmentId: u.employee?.departmentId ?? null,
     locationId: u.employeeId ? (locationOf.get(u.employeeId) ?? null) : null,
+    positionId: u.employee?.positionId ?? null,
     roleIds: u.roles.map((r) => r.roleId),
   }));
 }

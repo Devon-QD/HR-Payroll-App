@@ -38,6 +38,7 @@ const REPORTS: Array<{ page: string; file?: string; csv?: false }> = [
   { page: "/reports/people/leave-register" },
   { page: "/reports/people/contract-expiry" },
   { page: "/reports/people/missing-documents" },
+  { page: "/reports/people/policies" },
   { page: "/reports/assets/register" },
   { page: "/reports/assets/unassigned" },
   { page: "/reports/assets/warranty" },

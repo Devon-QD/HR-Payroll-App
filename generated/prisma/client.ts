@@ -923,7 +923,8 @@ export type AssetCountSnapshot = Prisma.AssetCountSnapshotModel
 export type SystemHealthCheck = Prisma.SystemHealthCheckModel
 /**
  * Model Policy
- * A policy staff must read and sign (handbook, code of conduct, IT use…).
+ * A policy for staff (handbook, code of conduct, IT use…). What each person
+ * is asked to do is its mode, see policy-modes.ts.
  * Who must sign is worked out from the audience each time, so new starters
  * are asked too.
  */
@@ -936,9 +937,29 @@ export type Policy = Prisma.PolicyModel
 export type PolicyVersion = Prisma.PolicyVersionModel
 /**
  * Model PolicySignature
- * An employee's electronic signature of one policy version.
+ * One person's signature or acknowledgement of one policy version.
  */
 export type PolicySignature = Prisma.PolicySignatureModel
+/**
+ * Model PolicyQuizAttempt
+ * A try at a policy's questions that did not pass.
+ */
+export type PolicyQuizAttempt = Prisma.PolicyQuizAttemptModel
+/**
+ * Model PolicyQuestion
+ * Someone asking what a policy means. While open they can't acknowledge it.
+ */
+export type PolicyQuestion = Prisma.PolicyQuestionModel
+/**
+ * Model PolicyCampaign
+ * Policies sent to chosen people at one time, apart from each policy's own audience.
+ */
+export type PolicyCampaign = Prisma.PolicyCampaignModel
+/**
+ * Model PolicyRequest
+ * One person asked for one policy, by a campaign or directly.
+ */
+export type PolicyRequest = Prisma.PolicyRequestModel
 /**
  * Model EmploymentContractSignature
  * Evidence for a contract signature (who, typed name, when, from where,

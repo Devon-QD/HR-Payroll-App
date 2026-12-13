@@ -209,8 +209,8 @@ export async function getHomeSignals(): Promise<HomeSignals> {
       if (policies > 0) {
         signals.forYou.push({
           id: "policies",
-          title: policies === 1 ? "1 policy to sign" : `${policies} policies to sign`,
-          detail: "Waiting for your signature",
+          title: policies === 1 ? "1 policy to read" : `${policies} policies to read`,
+          detail: "Waiting for you",
           href: "/sign-off",
         });
       }

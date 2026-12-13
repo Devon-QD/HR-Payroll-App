@@ -134,6 +134,41 @@ test("HR deletes the policy; it disappears from Policies", async ({ browser }) =
   expect((await page.request.get(`${policyUrl}/file`)).status()).toBe(404);
 });
 
+test("a question holds a policy open until HR answers, then it can be acknowledged", async ({ browser }) => {
+  const title = `${TITLE} question`;
+  const hr = await signIn(browser, ADMIN);
+  await hr.goto("/announcements?view=policies");
+  await hr.getByTestId("new-policy").filter({ visible: true }).first().click();
+  await hr.getByLabel("Title").fill(title);
+  await hr.locator('select[name="mode"]').selectOption("ACKNOWLEDGE");
+  await hr.getByTestId("policy-file").setInputFiles({ name: "gifts.pdf", mimeType: "application/pdf", buffer: pdf("Gifts") });
+  await hr.getByTestId("save-policy").click();
+  await hr.waitForURL(/\/announcements\/policies\/[^/]+$/, { timeout: SETTLE });
+  const url = new URL(hr.url()).pathname;
+
+  const employee = await signIn(browser, EMPLOYEE);
+  await employee.goto(url);
+  await expect(employee.getByTestId("acknowledge-submit")).toBeDisabled({ timeout: SETTLE });
+  await employee.getByTestId("ask-question").click();
+  await employee.getByLabel("What would you like explained?").fill("What counts as a gift?");
+  await employee.getByRole("button", { name: "Send question" }).click();
+  await expect(employee.getByText("Waiting for an answer")).toBeVisible({ timeout: SETTLE });
+  await expect(employee.getByTestId("acknowledge-form")).toHaveCount(0);
+
+  await hr.reload();
+  await hr.getByLabel(/^Answer /).first().fill("Anything worth more than a coffee.");
+  await hr.getByRole("button", { name: "Send answer" }).click();
+  await expect(hr.getByRole("button", { name: "Send answer" })).toHaveCount(0, { timeout: SETTLE });
+
+  await employee.reload();
+  await employee.getByTestId("acknowledge-agree").check();
+  await employee.getByTestId("acknowledge-submit").click();
+  await expect(employee.getByTestId("policy-signed-note")).toContainText("version 1", { timeout: SETTLE });
+  await hr.reload();
+  await hr.getByRole("button", { name: "Archive" }).click();
+  await expect(hr.getByText(/Policy archived/)).toBeVisible({ timeout: SETTLE });
+});
+
 test("the old Sign-off address opens Announcements → Policies, and the sidebar has no Sign-off", async ({ browser }) => {
   const page = await signIn(browser, EMPLOYEE);
   await page.goto("/sign-off");

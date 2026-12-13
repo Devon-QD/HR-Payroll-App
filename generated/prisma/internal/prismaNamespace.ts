@@ -546,6 +546,10 @@ export const ModelName = {
   Policy: 'Policy',
   PolicyVersion: 'PolicyVersion',
   PolicySignature: 'PolicySignature',
+  PolicyQuizAttempt: 'PolicyQuizAttempt',
+  PolicyQuestion: 'PolicyQuestion',
+  PolicyCampaign: 'PolicyCampaign',
+  PolicyRequest: 'PolicyRequest',
   EmploymentContractSignature: 'EmploymentContractSignature',
   EmployeeCase: 'EmployeeCase',
   EmployeeCaseEntry: 'EmployeeCaseEntry',
@@ -616,7 +620,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveChangeRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "governanceOutbox"
+    modelProps: "organization" | "organizationHoliday" | "user" | "userHomeLayout" | "userSession" | "userMfaFactor" | "userMfaRecoveryCode" | "userAuthToken" | "authRateLimit" | "role" | "userRole" | "permission" | "rolePermission" | "businessUnit" | "location" | "referenceDataSet" | "referenceDataValue" | "featureControl" | "domainSetting" | "backupRun" | "operationHold" | "numberingSequence" | "moduleStatus" | "department" | "departmentName" | "departmentAssetRole" | "position" | "employee" | "leaveWorkflowProfile" | "positionJobDescription" | "jobDescriptionCriterion" | "employeeAssignment" | "leaveType" | "leaveEntitlementRule" | "employeeLeaveBalance" | "leaveBalanceTransaction" | "leaveRequest" | "leaveChangeRequest" | "leaveRequestDay" | "leaveApprovalStep" | "leaveRequestAcknowledgement" | "leaveAttachment" | "employeeCorrespondence" | "correspondenceTemplate" | "employeeCredential" | "employeeTrainingRecord" | "employeeQualificationDocument" | "employeeQualificationEntry" | "employeeFileChecklistItem" | "employeeFileUpdateRequest" | "employeeCorrespondenceAttachment" | "employeeCorrespondenceResponse" | "performanceAppraisal" | "performanceAppraisalCriterion" | "employmentContract" | "employmentProbationDecision" | "employmentContractLeaveYear" | "employmentContractApprovalStep" | "allowanceCategory" | "allowanceCategoryTaxRevision" | "employmentContractAllowance" | "storedFile" | "employeeProfilePhoto" | "employeeFilePack" | "employeeFilePackItem" | "employeeLifecycleTemplate" | "employeeLifecycleTemplateVersion" | "employeeLifecycleTemplateTask" | "employeeRegistration" | "employeePreviousPeriod" | "employeeOnboardingCase" | "employeeOnboardingTask" | "employeeOffboardingCase" | "employeeOffboardingTask" | "employeeTaxProfile" | "employeeTd1Revision" | "employeePriorEmploymentYtd" | "employeeOpeningYtdBalance" | "employeePriorEmploymentDocument" | "employeePayrollStatutoryOverride" | "employeeAnnualPayrollProjection" | "employeeTaxYearAdjustment" | "employeeEarningTreatmentOverride" | "payrollProfile" | "financialInstitution" | "employeeBankAccount" | "payrollSuspension" | "employeePayrollAllocation" | "payrollPayment" | "payrollPaymentAllocation" | "bankExportProfile" | "achPaymentBatch" | "achPaymentBatchDetail" | "nisEarningsClass" | "nisClassZRate" | "nisEligibilityConfig" | "payeTaxConfig" | "payeTaxBracket" | "healthSurchargeConfig" | "gratuityPolicy" | "gratuityTaxBand" | "employeeGratuitySettlement" | "gratuityAccrualEntry" | "payrollPeriod" | "statutoryRemittanceLedgerEntry" | "payRun" | "payslip" | "payrollLineItem" | "td4EmployeeYear" | "td4Certificate" | "td4EmployerFiling" | "payrollComponentDefinition" | "employeePayrollRecurringItem" | "notification" | "notificationRecipient" | "emailDelivery" | "emailDeliveryAttempt" | "auditEvent" | "asset" | "assetAssignment" | "assetEssReport" | "assetDocument" | "assetVerificationCampaign" | "assetVerificationLine" | "workflowDefinition" | "workflowDefinitionStep" | "workflowInstance" | "workflowTask" | "workflowEvent" | "workflowDelegation" | "workflowApproverOverride" | "workflowBackupApprover" | "expenseCategory" | "expenseClaim" | "announcement" | "announcementVersion" | "announcementAttachment" | "announcementRecipient" | "announcementAcknowledgement" | "announcementReminder" | "employeeWorkLocation" | "inboxItemState" | "userNotificationPreference" | "helpDeskTicket" | "helpDeskMessage" | "helpDeskTicketRead" | "messageConversation" | "messageConversationKey" | "messageParticipant" | "userArchive" | "userDeletedItem" | "directMessage" | "employeeEmergencyContact" | "employeeChangeRequest" | "recordDraft" | "recordComment" | "assetAccessGrant" | "assetCountSnapshot" | "systemHealthCheck" | "policy" | "policyVersion" | "policySignature" | "policyQuizAttempt" | "policyQuestion" | "policyCampaign" | "policyRequest" | "employmentContractSignature" | "employeeCase" | "employeeCaseEntry" | "approvalPolicyVersion" | "appraisalTemplate" | "appraisalTemplateSection" | "appraisalTemplateQuestion" | "appraisalRound" | "positionJobDescriptionFile" | "assetManagementGroup" | "assetGroupMember" | "assetCategoryDefinition" | "assetFieldDefinition" | "assetClassification" | "locationName" | "locationAlias" | "locationRedirect" | "employmentModel" | "employmentFieldDefinition" | "employmentRecord" | "employmentFieldValue" | "employmentConfigVersion" | "employmentRegisterUserView" | "numberingSchemeVersion" | "numberingCounter" | "numberIssuance" | "registryReferenceType" | "registryDestination" | "registryCategory" | "registryRecord" | "registryImportBatch" | "registryExpenditure" | "registryDocumentTemplate" | "registryApiKey" | "registrySavedView" | "registryCorrespondence" | "registryMeeting" | "registryDecision" | "registryRequisition" | "registryRequisitionLine" | "registryApprovalStep" | "registryAction" | "registryLink" | "registryRecordActivity" | "registryRecordAttachment" | "jobClassification" | "relationshipType" | "governanceRule" | "signingAuthority" | "authorityGroup" | "authorityGroupMember" | "authorityCoverageRequirement" | "workflowTemplate" | "workflowDecision" | "governanceOutbox"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -12608,6 +12612,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PolicyQuizAttempt: {
+      payload: Prisma.$PolicyQuizAttemptPayload<ExtArgs>
+      fields: Prisma.PolicyQuizAttemptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PolicyQuizAttemptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PolicyQuizAttemptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload>
+        }
+        findFirst: {
+          args: Prisma.PolicyQuizAttemptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PolicyQuizAttemptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload>
+        }
+        findMany: {
+          args: Prisma.PolicyQuizAttemptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload>[]
+        }
+        create: {
+          args: Prisma.PolicyQuizAttemptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload>
+        }
+        createMany: {
+          args: Prisma.PolicyQuizAttemptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PolicyQuizAttemptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload>[]
+        }
+        delete: {
+          args: Prisma.PolicyQuizAttemptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload>
+        }
+        update: {
+          args: Prisma.PolicyQuizAttemptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload>
+        }
+        deleteMany: {
+          args: Prisma.PolicyQuizAttemptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PolicyQuizAttemptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PolicyQuizAttemptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload>[]
+        }
+        upsert: {
+          args: Prisma.PolicyQuizAttemptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuizAttemptPayload>
+        }
+        aggregate: {
+          args: Prisma.PolicyQuizAttemptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePolicyQuizAttempt>
+        }
+        groupBy: {
+          args: Prisma.PolicyQuizAttemptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PolicyQuizAttemptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PolicyQuizAttemptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PolicyQuizAttemptCountAggregateOutputType> | number
+        }
+      }
+    }
+    PolicyQuestion: {
+      payload: Prisma.$PolicyQuestionPayload<ExtArgs>
+      fields: Prisma.PolicyQuestionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PolicyQuestionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PolicyQuestionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload>
+        }
+        findFirst: {
+          args: Prisma.PolicyQuestionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PolicyQuestionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload>
+        }
+        findMany: {
+          args: Prisma.PolicyQuestionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload>[]
+        }
+        create: {
+          args: Prisma.PolicyQuestionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload>
+        }
+        createMany: {
+          args: Prisma.PolicyQuestionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PolicyQuestionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload>[]
+        }
+        delete: {
+          args: Prisma.PolicyQuestionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload>
+        }
+        update: {
+          args: Prisma.PolicyQuestionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PolicyQuestionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PolicyQuestionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PolicyQuestionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload>[]
+        }
+        upsert: {
+          args: Prisma.PolicyQuestionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyQuestionPayload>
+        }
+        aggregate: {
+          args: Prisma.PolicyQuestionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePolicyQuestion>
+        }
+        groupBy: {
+          args: Prisma.PolicyQuestionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PolicyQuestionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PolicyQuestionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PolicyQuestionCountAggregateOutputType> | number
+        }
+      }
+    }
+    PolicyCampaign: {
+      payload: Prisma.$PolicyCampaignPayload<ExtArgs>
+      fields: Prisma.PolicyCampaignFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PolicyCampaignFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PolicyCampaignFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload>
+        }
+        findFirst: {
+          args: Prisma.PolicyCampaignFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PolicyCampaignFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload>
+        }
+        findMany: {
+          args: Prisma.PolicyCampaignFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload>[]
+        }
+        create: {
+          args: Prisma.PolicyCampaignCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload>
+        }
+        createMany: {
+          args: Prisma.PolicyCampaignCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PolicyCampaignCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload>[]
+        }
+        delete: {
+          args: Prisma.PolicyCampaignDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload>
+        }
+        update: {
+          args: Prisma.PolicyCampaignUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload>
+        }
+        deleteMany: {
+          args: Prisma.PolicyCampaignDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PolicyCampaignUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PolicyCampaignUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload>[]
+        }
+        upsert: {
+          args: Prisma.PolicyCampaignUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyCampaignPayload>
+        }
+        aggregate: {
+          args: Prisma.PolicyCampaignAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePolicyCampaign>
+        }
+        groupBy: {
+          args: Prisma.PolicyCampaignGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PolicyCampaignGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PolicyCampaignCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PolicyCampaignCountAggregateOutputType> | number
+        }
+      }
+    }
+    PolicyRequest: {
+      payload: Prisma.$PolicyRequestPayload<ExtArgs>
+      fields: Prisma.PolicyRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PolicyRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PolicyRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.PolicyRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PolicyRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload>
+        }
+        findMany: {
+          args: Prisma.PolicyRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload>[]
+        }
+        create: {
+          args: Prisma.PolicyRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload>
+        }
+        createMany: {
+          args: Prisma.PolicyRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PolicyRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.PolicyRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload>
+        }
+        update: {
+          args: Prisma.PolicyRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.PolicyRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PolicyRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PolicyRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.PolicyRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PolicyRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.PolicyRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePolicyRequest>
+        }
+        groupBy: {
+          args: Prisma.PolicyRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PolicyRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PolicyRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PolicyRequestCountAggregateOutputType> | number
+        }
+      }
+    }
     EmploymentContractSignature: {
       payload: Prisma.$EmploymentContractSignaturePayload<ExtArgs>
       fields: Prisma.EmploymentContractSignatureFieldRefs
@@ -20227,6 +20527,13 @@ export const PolicyScalarFieldEnum = {
   signBy: 'signBy',
   currentVersion: 'currentVersion',
   signBaselineVersion: 'signBaselineVersion',
+  mode: 'mode',
+  required: 'required',
+  reference: 'reference',
+  category: 'category',
+  departmentId: 'departmentId',
+  contactUserId: 'contactUserId',
+  reviewOn: 'reviewOn',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -20252,7 +20559,12 @@ export const PolicyVersionScalarFieldEnum = {
   fileSize: 'fileSize',
   sha256: 'sha256',
   publishedAt: 'publishedAt',
-  publishedByUserId: 'publishedByUserId'
+  publishedByUserId: 'publishedByUserId',
+  mode: 'mode',
+  effectiveOn: 'effectiveOn',
+  quiz: 'quiz',
+  passMark: 'passMark',
+  verifyBy: 'verifyBy'
 } as const
 
 export type PolicyVersionScalarFieldEnum = (typeof PolicyVersionScalarFieldEnum)[keyof typeof PolicyVersionScalarFieldEnum]
@@ -20269,10 +20581,85 @@ export const PolicySignatureScalarFieldEnum = {
   signedAt: 'signedAt',
   documentSha256: 'documentSha256',
   ipAddress: 'ipAddress',
-  userAgent: 'userAgent'
+  userAgent: 'userAgent',
+  mode: 'mode',
+  statement: 'statement',
+  round: 'round',
+  score: 'score',
+  scoreOutOf: 'scoreOutOf',
+  onboardingCaseId: 'onboardingCaseId',
+  verifyBy: 'verifyBy',
+  verifiedAt: 'verifiedAt',
+  verifiedByUserId: 'verifiedByUserId',
+  returnedAt: 'returnedAt',
+  returnedByUserId: 'returnedByUserId',
+  returnNote: 'returnNote'
 } as const
 
 export type PolicySignatureScalarFieldEnum = (typeof PolicySignatureScalarFieldEnum)[keyof typeof PolicySignatureScalarFieldEnum]
+
+
+export const PolicyQuizAttemptScalarFieldEnum = {
+  id: 'id',
+  policyVersionId: 'policyVersionId',
+  employeeId: 'employeeId',
+  score: 'score',
+  outOf: 'outOf',
+  at: 'at'
+} as const
+
+export type PolicyQuizAttemptScalarFieldEnum = (typeof PolicyQuizAttemptScalarFieldEnum)[keyof typeof PolicyQuizAttemptScalarFieldEnum]
+
+
+export const PolicyQuestionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  policyId: 'policyId',
+  version: 'version',
+  employeeId: 'employeeId',
+  askedByUserId: 'askedByUserId',
+  text: 'text',
+  status: 'status',
+  answer: 'answer',
+  answeredByUserId: 'answeredByUserId',
+  answeredAt: 'answeredAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PolicyQuestionScalarFieldEnum = (typeof PolicyQuestionScalarFieldEnum)[keyof typeof PolicyQuestionScalarFieldEnum]
+
+
+export const PolicyCampaignScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  audience: 'audience',
+  dueOn: 'dueOn',
+  renew: 'renew',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  closedAt: 'closedAt',
+  closedByUserId: 'closedByUserId'
+} as const
+
+export type PolicyCampaignScalarFieldEnum = (typeof PolicyCampaignScalarFieldEnum)[keyof typeof PolicyCampaignScalarFieldEnum]
+
+
+export const PolicyRequestScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  policyId: 'policyId',
+  employeeId: 'employeeId',
+  campaignId: 'campaignId',
+  dueOn: 'dueOn',
+  sinceVersion: 'sinceVersion',
+  countsFrom: 'countsFrom',
+  requestedByUserId: 'requestedByUserId',
+  createdAt: 'createdAt',
+  withdrawnAt: 'withdrawnAt'
+} as const
+
+export type PolicyRequestScalarFieldEnum = (typeof PolicyRequestScalarFieldEnum)[keyof typeof PolicyRequestScalarFieldEnum]
 
 
 export const EmploymentContractSignatureScalarFieldEnum = {
@@ -23911,6 +24298,10 @@ export type GlobalOmitConfig = {
   policy?: Prisma.PolicyOmit
   policyVersion?: Prisma.PolicyVersionOmit
   policySignature?: Prisma.PolicySignatureOmit
+  policyQuizAttempt?: Prisma.PolicyQuizAttemptOmit
+  policyQuestion?: Prisma.PolicyQuestionOmit
+  policyCampaign?: Prisma.PolicyCampaignOmit
+  policyRequest?: Prisma.PolicyRequestOmit
   employmentContractSignature?: Prisma.EmploymentContractSignatureOmit
   employeeCase?: Prisma.EmployeeCaseOmit
   employeeCaseEntry?: Prisma.EmployeeCaseEntryOmit

@@ -167,6 +167,11 @@ export const getReportingRows = cache(async function getReportingRows() {
   }));
 });
 
+/** Who each person reports to (an employee id), for those who report to somebody. */
+export async function getSupervisors(): Promise<Map<string, string>> {
+  return new Map((await getReportingRows()).flatMap((row) => (row.supervisorEmployeeId && row.supervisorEmployeeId !== row.candidate.id ? [[row.candidate.id, row.supervisorEmployeeId] as const] : [])));
+}
+
 /** Employees for whom `supervisorEmployeeId` is the resolved reporting officer. */
 export async function getDirectReportsForSupervisor(
   supervisorEmployeeId: string,

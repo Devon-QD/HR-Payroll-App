@@ -14,7 +14,8 @@ import { listAnnouncementsForReader } from "@/src/modules/communication/announce
 import { getExpensesPage } from "@/src/modules/expenses/data/get-expenses";
 import { getMyAppraisals } from "@/src/modules/appraisals/data/get-appraisals";
 import { ACTION_LABEL, TODO_ACTIONS } from "@/src/modules/appraisals/lib/appraisal-flow";
-import { getSignOffPage } from "@/src/modules/signoff/data/get-sign-off";
+import { askLabel } from "@/src/modules/signoff/lib/policy-modes";
+import { getSignOffPage, listPolicyDuties } from "@/src/modules/signoff/data/get-sign-off";
 import { deskInboxItems } from "@/src/modules/communication/helpdesk/data/desk-inbox-items";
 import {
   applyInboxState,
@@ -460,17 +461,32 @@ async function signatureItems(): Promise<InboxItem[]> {
   if (!capabilities) return [];
   const page = await getSignOffPage(capabilities);
   if (!page) return [];
-  const today = todayIsoDate() + "T00:00:00.000Z";
-  const mine: InboxItem[] = page.waiting.map((item) => ({
-    key: `sign:${item.kind}:${item.id}`,
+  const { organizationId } = await requireCurrentUser();
+  const duties: InboxItem[] = (await listPolicyDuties(organizationId, capabilities)).map((d) => ({
+    key: `policy-${d.kind}:${d.id}`,
     type: "signature" as const,
     tab: "todo" as const,
-    title: item.kind === "policy" ? `Policy to sign · ${item.title}` : item.title,
-    subtitle: item.signBy ? `Sign by ${formatDisplayDate(item.signBy)}` : item.kind === "policy" ? "Read it, then sign" : "Read it, then sign",
+    title: d.kind === "question" ? `Question about a policy · ${d.name}` : `Policy to check · ${d.name}`,
+    subtitle: d.title,
+    at: d.at,
+    href: `/announcements/policies/${d.policyId}`,
+    urgency: "medium" as const,
+    badge: { label: d.kind === "question" ? "Answer" : "Check", tone: "info" as const },
+    unread: true,
+    canMarkDone: false,
+    ref: { policyId: d.policyId },
+  }));
+  const today = todayIsoDate() + "T00:00:00.000Z";
+  const mine: InboxItem[] = page.waiting.filter((item) => !item.optional).map((item) => ({
+    key: `sign:${item.kind}:${item.id}`,
+    type: "signature" as const,
+    tab: item.asked ? ("waiting" as const) : ("todo" as const),
+    title: item.kind === "policy" ? `Policy · ${item.title}` : item.title,
+    subtitle: item.asked ? "You asked a question and wait for the answer" : item.signBy ? `${askLabel(item.mode)} by ${formatDisplayDate(item.signBy)}` : askLabel(item.mode),
     at: today,
     href: item.kind === "policy" ? item.href : "/me/contracts",
     urgency: item.state === "overdue" ? ("high" as const) : ("medium" as const),
-    badge: item.state === "overdue" ? { label: "Overdue", tone: "warning" as const } : { label: "Sign", tone: "info" as const },
+    badge: item.state === "overdue" ? { label: "Overdue", tone: "warning" as const } : { label: item.mode === "SIGN" ? "Sign" : "Read", tone: "info" as const },
     unread: true,
     canMarkDone: false,
     ref: { [item.kind === "policy" ? "policyId" : "contractId"]: item.id },
@@ -491,7 +507,7 @@ async function signatureItems(): Promise<InboxItem[]> {
       canMarkDone: false,
       ref: { contractId: c.id, employeeId: c.employeeId },
     }));
-  return [...mine, ...forOrganisation];
+  return [...duties, ...mine, ...forOrganisation];
 }
 
 /** Round appraisals waiting for the viewer's step (rating, review, signing, approval). */

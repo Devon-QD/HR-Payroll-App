@@ -37,7 +37,7 @@ export const INBOX_TYPE_LABEL: Record<InboxItemType, string> = {
   announcement: "Announcements",
   desk: "Help desk",
   expense: "Expense claims",
-  signature: "To sign",
+  signature: "Policies and signatures",
   appraisal: "Appraisals",
   requisition: "Requisitions",
   lifecycle: "Joining & leaving",

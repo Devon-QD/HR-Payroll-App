@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model PolicySignature
- * An employee's electronic signature of one policy version.
+ * One person's signature or acknowledgement of one policy version.
  */
 export type PolicySignatureModel = runtime.Types.Result.DefaultSelection<Prisma.$PolicySignaturePayload>
 
@@ -28,10 +28,16 @@ export type AggregatePolicySignature = {
 
 export type PolicySignatureAvgAggregateOutputType = {
   version: number | null
+  round: number | null
+  score: number | null
+  scoreOutOf: number | null
 }
 
 export type PolicySignatureSumAggregateOutputType = {
   version: number | null
+  round: number | null
+  score: number | null
+  scoreOutOf: number | null
 }
 
 export type PolicySignatureMinAggregateOutputType = {
@@ -46,6 +52,18 @@ export type PolicySignatureMinAggregateOutputType = {
   documentSha256: string | null
   ipAddress: string | null
   userAgent: string | null
+  mode: string | null
+  statement: string | null
+  round: number | null
+  score: number | null
+  scoreOutOf: number | null
+  onboardingCaseId: string | null
+  verifyBy: string | null
+  verifiedAt: Date | null
+  verifiedByUserId: string | null
+  returnedAt: Date | null
+  returnedByUserId: string | null
+  returnNote: string | null
 }
 
 export type PolicySignatureMaxAggregateOutputType = {
@@ -60,6 +78,18 @@ export type PolicySignatureMaxAggregateOutputType = {
   documentSha256: string | null
   ipAddress: string | null
   userAgent: string | null
+  mode: string | null
+  statement: string | null
+  round: number | null
+  score: number | null
+  scoreOutOf: number | null
+  onboardingCaseId: string | null
+  verifyBy: string | null
+  verifiedAt: Date | null
+  verifiedByUserId: string | null
+  returnedAt: Date | null
+  returnedByUserId: string | null
+  returnNote: string | null
 }
 
 export type PolicySignatureCountAggregateOutputType = {
@@ -74,16 +104,34 @@ export type PolicySignatureCountAggregateOutputType = {
   documentSha256: number
   ipAddress: number
   userAgent: number
+  mode: number
+  statement: number
+  round: number
+  score: number
+  scoreOutOf: number
+  onboardingCaseId: number
+  verifyBy: number
+  verifiedAt: number
+  verifiedByUserId: number
+  returnedAt: number
+  returnedByUserId: number
+  returnNote: number
   _all: number
 }
 
 
 export type PolicySignatureAvgAggregateInputType = {
   version?: true
+  round?: true
+  score?: true
+  scoreOutOf?: true
 }
 
 export type PolicySignatureSumAggregateInputType = {
   version?: true
+  round?: true
+  score?: true
+  scoreOutOf?: true
 }
 
 export type PolicySignatureMinAggregateInputType = {
@@ -98,6 +146,18 @@ export type PolicySignatureMinAggregateInputType = {
   documentSha256?: true
   ipAddress?: true
   userAgent?: true
+  mode?: true
+  statement?: true
+  round?: true
+  score?: true
+  scoreOutOf?: true
+  onboardingCaseId?: true
+  verifyBy?: true
+  verifiedAt?: true
+  verifiedByUserId?: true
+  returnedAt?: true
+  returnedByUserId?: true
+  returnNote?: true
 }
 
 export type PolicySignatureMaxAggregateInputType = {
@@ -112,6 +172,18 @@ export type PolicySignatureMaxAggregateInputType = {
   documentSha256?: true
   ipAddress?: true
   userAgent?: true
+  mode?: true
+  statement?: true
+  round?: true
+  score?: true
+  scoreOutOf?: true
+  onboardingCaseId?: true
+  verifyBy?: true
+  verifiedAt?: true
+  verifiedByUserId?: true
+  returnedAt?: true
+  returnedByUserId?: true
+  returnNote?: true
 }
 
 export type PolicySignatureCountAggregateInputType = {
@@ -126,6 +198,18 @@ export type PolicySignatureCountAggregateInputType = {
   documentSha256?: true
   ipAddress?: true
   userAgent?: true
+  mode?: true
+  statement?: true
+  round?: true
+  score?: true
+  scoreOutOf?: true
+  onboardingCaseId?: true
+  verifyBy?: true
+  verifiedAt?: true
+  verifiedByUserId?: true
+  returnedAt?: true
+  returnedByUserId?: true
+  returnNote?: true
   _all?: true
 }
 
@@ -227,6 +311,18 @@ export type PolicySignatureGroupByOutputType = {
   documentSha256: string
   ipAddress: string | null
   userAgent: string | null
+  mode: string
+  statement: string | null
+  round: number
+  score: number | null
+  scoreOutOf: number | null
+  onboardingCaseId: string | null
+  verifyBy: string | null
+  verifiedAt: Date | null
+  verifiedByUserId: string | null
+  returnedAt: Date | null
+  returnedByUserId: string | null
+  returnNote: string | null
   _count: PolicySignatureCountAggregateOutputType | null
   _avg: PolicySignatureAvgAggregateOutputType | null
   _sum: PolicySignatureSumAggregateOutputType | null
@@ -264,6 +360,18 @@ export type PolicySignatureWhereInput = {
   documentSha256?: Prisma.StringFilter<"PolicySignature"> | string
   ipAddress?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
   userAgent?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  mode?: Prisma.StringFilter<"PolicySignature"> | string
+  statement?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  round?: Prisma.IntFilter<"PolicySignature"> | number
+  score?: Prisma.IntNullableFilter<"PolicySignature"> | number | null
+  scoreOutOf?: Prisma.IntNullableFilter<"PolicySignature"> | number | null
+  onboardingCaseId?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  verifyBy?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"PolicySignature"> | Date | string | null
+  verifiedByUserId?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  returnedAt?: Prisma.DateTimeNullableFilter<"PolicySignature"> | Date | string | null
+  returnedByUserId?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  returnNote?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
   policy?: Prisma.XOR<Prisma.PolicyScalarRelationFilter, Prisma.PolicyWhereInput>
   policyVersion?: Prisma.XOR<Prisma.PolicyVersionScalarRelationFilter, Prisma.PolicyVersionWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
@@ -281,6 +389,18 @@ export type PolicySignatureOrderByWithRelationInput = {
   documentSha256?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  statement?: Prisma.SortOrderInput | Prisma.SortOrder
+  round?: Prisma.SortOrder
+  score?: Prisma.SortOrderInput | Prisma.SortOrder
+  scoreOutOf?: Prisma.SortOrderInput | Prisma.SortOrder
+  onboardingCaseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifyBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnNote?: Prisma.SortOrderInput | Prisma.SortOrder
   policy?: Prisma.PolicyOrderByWithRelationInput
   policyVersion?: Prisma.PolicyVersionOrderByWithRelationInput
   employee?: Prisma.EmployeeOrderByWithRelationInput
@@ -288,7 +408,7 @@ export type PolicySignatureOrderByWithRelationInput = {
 
 export type PolicySignatureWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  policyVersionId_employeeId?: Prisma.PolicySignaturePolicyVersionIdEmployeeIdCompoundUniqueInput
+  policyVersionId_employeeId_round?: Prisma.PolicySignaturePolicyVersionIdEmployeeIdRoundCompoundUniqueInput
   AND?: Prisma.PolicySignatureWhereInput | Prisma.PolicySignatureWhereInput[]
   OR?: Prisma.PolicySignatureWhereInput[]
   NOT?: Prisma.PolicySignatureWhereInput | Prisma.PolicySignatureWhereInput[]
@@ -302,10 +422,22 @@ export type PolicySignatureWhereUniqueInput = Prisma.AtLeast<{
   documentSha256?: Prisma.StringFilter<"PolicySignature"> | string
   ipAddress?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
   userAgent?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  mode?: Prisma.StringFilter<"PolicySignature"> | string
+  statement?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  round?: Prisma.IntFilter<"PolicySignature"> | number
+  score?: Prisma.IntNullableFilter<"PolicySignature"> | number | null
+  scoreOutOf?: Prisma.IntNullableFilter<"PolicySignature"> | number | null
+  onboardingCaseId?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  verifyBy?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"PolicySignature"> | Date | string | null
+  verifiedByUserId?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  returnedAt?: Prisma.DateTimeNullableFilter<"PolicySignature"> | Date | string | null
+  returnedByUserId?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  returnNote?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
   policy?: Prisma.XOR<Prisma.PolicyScalarRelationFilter, Prisma.PolicyWhereInput>
   policyVersion?: Prisma.XOR<Prisma.PolicyVersionScalarRelationFilter, Prisma.PolicyVersionWhereInput>
   employee?: Prisma.XOR<Prisma.EmployeeScalarRelationFilter, Prisma.EmployeeWhereInput>
-}, "id" | "policyVersionId_employeeId">
+}, "id" | "policyVersionId_employeeId_round">
 
 export type PolicySignatureOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -319,6 +451,18 @@ export type PolicySignatureOrderByWithAggregationInput = {
   documentSha256?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  statement?: Prisma.SortOrderInput | Prisma.SortOrder
+  round?: Prisma.SortOrder
+  score?: Prisma.SortOrderInput | Prisma.SortOrder
+  scoreOutOf?: Prisma.SortOrderInput | Prisma.SortOrder
+  onboardingCaseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifyBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnNote?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PolicySignatureCountOrderByAggregateInput
   _avg?: Prisma.PolicySignatureAvgOrderByAggregateInput
   _max?: Prisma.PolicySignatureMaxOrderByAggregateInput
@@ -341,6 +485,18 @@ export type PolicySignatureScalarWhereWithAggregatesInput = {
   documentSha256?: Prisma.StringWithAggregatesFilter<"PolicySignature"> | string
   ipAddress?: Prisma.StringNullableWithAggregatesFilter<"PolicySignature"> | string | null
   userAgent?: Prisma.StringNullableWithAggregatesFilter<"PolicySignature"> | string | null
+  mode?: Prisma.StringWithAggregatesFilter<"PolicySignature"> | string
+  statement?: Prisma.StringNullableWithAggregatesFilter<"PolicySignature"> | string | null
+  round?: Prisma.IntWithAggregatesFilter<"PolicySignature"> | number
+  score?: Prisma.IntNullableWithAggregatesFilter<"PolicySignature"> | number | null
+  scoreOutOf?: Prisma.IntNullableWithAggregatesFilter<"PolicySignature"> | number | null
+  onboardingCaseId?: Prisma.StringNullableWithAggregatesFilter<"PolicySignature"> | string | null
+  verifyBy?: Prisma.StringNullableWithAggregatesFilter<"PolicySignature"> | string | null
+  verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PolicySignature"> | Date | string | null
+  verifiedByUserId?: Prisma.StringNullableWithAggregatesFilter<"PolicySignature"> | string | null
+  returnedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PolicySignature"> | Date | string | null
+  returnedByUserId?: Prisma.StringNullableWithAggregatesFilter<"PolicySignature"> | string | null
+  returnNote?: Prisma.StringNullableWithAggregatesFilter<"PolicySignature"> | string | null
 }
 
 export type PolicySignatureCreateInput = {
@@ -352,6 +508,18 @@ export type PolicySignatureCreateInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
   policy: Prisma.PolicyCreateNestedOneWithoutSignaturesInput
   policyVersion: Prisma.PolicyVersionCreateNestedOneWithoutSignaturesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPolicySignaturesInput
@@ -369,6 +537,18 @@ export type PolicySignatureUncheckedCreateInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
 }
 
 export type PolicySignatureUpdateInput = {
@@ -380,6 +560,18 @@ export type PolicySignatureUpdateInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   policy?: Prisma.PolicyUpdateOneRequiredWithoutSignaturesNestedInput
   policyVersion?: Prisma.PolicyVersionUpdateOneRequiredWithoutSignaturesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPolicySignaturesNestedInput
@@ -397,6 +589,18 @@ export type PolicySignatureUncheckedUpdateInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PolicySignatureCreateManyInput = {
@@ -411,6 +615,18 @@ export type PolicySignatureCreateManyInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
 }
 
 export type PolicySignatureUpdateManyMutationInput = {
@@ -422,6 +638,18 @@ export type PolicySignatureUpdateManyMutationInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PolicySignatureUncheckedUpdateManyInput = {
@@ -436,6 +664,18 @@ export type PolicySignatureUncheckedUpdateManyInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PolicySignatureListRelationFilter = {
@@ -448,9 +688,10 @@ export type PolicySignatureOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type PolicySignaturePolicyVersionIdEmployeeIdCompoundUniqueInput = {
+export type PolicySignaturePolicyVersionIdEmployeeIdRoundCompoundUniqueInput = {
   policyVersionId: string
   employeeId: string
+  round: number
 }
 
 export type PolicySignatureCountOrderByAggregateInput = {
@@ -465,10 +706,25 @@ export type PolicySignatureCountOrderByAggregateInput = {
   documentSha256?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  score?: Prisma.SortOrder
+  scoreOutOf?: Prisma.SortOrder
+  onboardingCaseId?: Prisma.SortOrder
+  verifyBy?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  verifiedByUserId?: Prisma.SortOrder
+  returnedAt?: Prisma.SortOrder
+  returnedByUserId?: Prisma.SortOrder
+  returnNote?: Prisma.SortOrder
 }
 
 export type PolicySignatureAvgOrderByAggregateInput = {
   version?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  score?: Prisma.SortOrder
+  scoreOutOf?: Prisma.SortOrder
 }
 
 export type PolicySignatureMaxOrderByAggregateInput = {
@@ -483,6 +739,18 @@ export type PolicySignatureMaxOrderByAggregateInput = {
   documentSha256?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  score?: Prisma.SortOrder
+  scoreOutOf?: Prisma.SortOrder
+  onboardingCaseId?: Prisma.SortOrder
+  verifyBy?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  verifiedByUserId?: Prisma.SortOrder
+  returnedAt?: Prisma.SortOrder
+  returnedByUserId?: Prisma.SortOrder
+  returnNote?: Prisma.SortOrder
 }
 
 export type PolicySignatureMinOrderByAggregateInput = {
@@ -497,10 +765,25 @@ export type PolicySignatureMinOrderByAggregateInput = {
   documentSha256?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  score?: Prisma.SortOrder
+  scoreOutOf?: Prisma.SortOrder
+  onboardingCaseId?: Prisma.SortOrder
+  verifyBy?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  verifiedByUserId?: Prisma.SortOrder
+  returnedAt?: Prisma.SortOrder
+  returnedByUserId?: Prisma.SortOrder
+  returnNote?: Prisma.SortOrder
 }
 
 export type PolicySignatureSumOrderByAggregateInput = {
   version?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  score?: Prisma.SortOrder
+  scoreOutOf?: Prisma.SortOrder
 }
 
 export type PolicySignatureCreateNestedManyWithoutEmployeeInput = {
@@ -638,6 +921,18 @@ export type PolicySignatureCreateWithoutEmployeeInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
   policy: Prisma.PolicyCreateNestedOneWithoutSignaturesInput
   policyVersion: Prisma.PolicyVersionCreateNestedOneWithoutSignaturesInput
 }
@@ -653,6 +948,18 @@ export type PolicySignatureUncheckedCreateWithoutEmployeeInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
 }
 
 export type PolicySignatureCreateOrConnectWithoutEmployeeInput = {
@@ -696,6 +1003,18 @@ export type PolicySignatureScalarWhereInput = {
   documentSha256?: Prisma.StringFilter<"PolicySignature"> | string
   ipAddress?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
   userAgent?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  mode?: Prisma.StringFilter<"PolicySignature"> | string
+  statement?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  round?: Prisma.IntFilter<"PolicySignature"> | number
+  score?: Prisma.IntNullableFilter<"PolicySignature"> | number | null
+  scoreOutOf?: Prisma.IntNullableFilter<"PolicySignature"> | number | null
+  onboardingCaseId?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  verifyBy?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"PolicySignature"> | Date | string | null
+  verifiedByUserId?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  returnedAt?: Prisma.DateTimeNullableFilter<"PolicySignature"> | Date | string | null
+  returnedByUserId?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
+  returnNote?: Prisma.StringNullableFilter<"PolicySignature"> | string | null
 }
 
 export type PolicySignatureCreateWithoutPolicyInput = {
@@ -707,6 +1026,18 @@ export type PolicySignatureCreateWithoutPolicyInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
   policyVersion: Prisma.PolicyVersionCreateNestedOneWithoutSignaturesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPolicySignaturesInput
 }
@@ -722,6 +1053,18 @@ export type PolicySignatureUncheckedCreateWithoutPolicyInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
 }
 
 export type PolicySignatureCreateOrConnectWithoutPolicyInput = {
@@ -759,6 +1102,18 @@ export type PolicySignatureCreateWithoutPolicyVersionInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
   policy: Prisma.PolicyCreateNestedOneWithoutSignaturesInput
   employee: Prisma.EmployeeCreateNestedOneWithoutPolicySignaturesInput
 }
@@ -774,6 +1129,18 @@ export type PolicySignatureUncheckedCreateWithoutPolicyVersionInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
 }
 
 export type PolicySignatureCreateOrConnectWithoutPolicyVersionInput = {
@@ -813,6 +1180,18 @@ export type PolicySignatureCreateManyEmployeeInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
 }
 
 export type PolicySignatureUpdateWithoutEmployeeInput = {
@@ -824,6 +1203,18 @@ export type PolicySignatureUpdateWithoutEmployeeInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   policy?: Prisma.PolicyUpdateOneRequiredWithoutSignaturesNestedInput
   policyVersion?: Prisma.PolicyVersionUpdateOneRequiredWithoutSignaturesNestedInput
 }
@@ -839,6 +1230,18 @@ export type PolicySignatureUncheckedUpdateWithoutEmployeeInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PolicySignatureUncheckedUpdateManyWithoutEmployeeInput = {
@@ -852,6 +1255,18 @@ export type PolicySignatureUncheckedUpdateManyWithoutEmployeeInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PolicySignatureCreateManyPolicyInput = {
@@ -865,6 +1280,18 @@ export type PolicySignatureCreateManyPolicyInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
 }
 
 export type PolicySignatureUpdateWithoutPolicyInput = {
@@ -876,6 +1303,18 @@ export type PolicySignatureUpdateWithoutPolicyInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   policyVersion?: Prisma.PolicyVersionUpdateOneRequiredWithoutSignaturesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPolicySignaturesNestedInput
 }
@@ -891,6 +1330,18 @@ export type PolicySignatureUncheckedUpdateWithoutPolicyInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PolicySignatureUncheckedUpdateManyWithoutPolicyInput = {
@@ -904,6 +1355,18 @@ export type PolicySignatureUncheckedUpdateManyWithoutPolicyInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PolicySignatureCreateManyPolicyVersionInput = {
@@ -917,6 +1380,18 @@ export type PolicySignatureCreateManyPolicyVersionInput = {
   documentSha256: string
   ipAddress?: string | null
   userAgent?: string | null
+  mode?: string
+  statement?: string | null
+  round?: number
+  score?: number | null
+  scoreOutOf?: number | null
+  onboardingCaseId?: string | null
+  verifyBy?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  returnedAt?: Date | string | null
+  returnedByUserId?: string | null
+  returnNote?: string | null
 }
 
 export type PolicySignatureUpdateWithoutPolicyVersionInput = {
@@ -928,6 +1403,18 @@ export type PolicySignatureUpdateWithoutPolicyVersionInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   policy?: Prisma.PolicyUpdateOneRequiredWithoutSignaturesNestedInput
   employee?: Prisma.EmployeeUpdateOneRequiredWithoutPolicySignaturesNestedInput
 }
@@ -943,6 +1430,18 @@ export type PolicySignatureUncheckedUpdateWithoutPolicyVersionInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PolicySignatureUncheckedUpdateManyWithoutPolicyVersionInput = {
@@ -956,6 +1455,18 @@ export type PolicySignatureUncheckedUpdateManyWithoutPolicyVersionInput = {
   documentSha256?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  score?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  scoreOutOf?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onboardingCaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifyBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  returnedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -972,6 +1483,18 @@ export type PolicySignatureSelect<ExtArgs extends runtime.Types.Extensions.Inter
   documentSha256?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mode?: boolean
+  statement?: boolean
+  round?: boolean
+  score?: boolean
+  scoreOutOf?: boolean
+  onboardingCaseId?: boolean
+  verifyBy?: boolean
+  verifiedAt?: boolean
+  verifiedByUserId?: boolean
+  returnedAt?: boolean
+  returnedByUserId?: boolean
+  returnNote?: boolean
   policy?: boolean | Prisma.PolicyDefaultArgs<ExtArgs>
   policyVersion?: boolean | Prisma.PolicyVersionDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -989,6 +1512,18 @@ export type PolicySignatureSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   documentSha256?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mode?: boolean
+  statement?: boolean
+  round?: boolean
+  score?: boolean
+  scoreOutOf?: boolean
+  onboardingCaseId?: boolean
+  verifyBy?: boolean
+  verifiedAt?: boolean
+  verifiedByUserId?: boolean
+  returnedAt?: boolean
+  returnedByUserId?: boolean
+  returnNote?: boolean
   policy?: boolean | Prisma.PolicyDefaultArgs<ExtArgs>
   policyVersion?: boolean | Prisma.PolicyVersionDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -1006,6 +1541,18 @@ export type PolicySignatureSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   documentSha256?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mode?: boolean
+  statement?: boolean
+  round?: boolean
+  score?: boolean
+  scoreOutOf?: boolean
+  onboardingCaseId?: boolean
+  verifyBy?: boolean
+  verifiedAt?: boolean
+  verifiedByUserId?: boolean
+  returnedAt?: boolean
+  returnedByUserId?: boolean
+  returnNote?: boolean
   policy?: boolean | Prisma.PolicyDefaultArgs<ExtArgs>
   policyVersion?: boolean | Prisma.PolicyVersionDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -1023,9 +1570,21 @@ export type PolicySignatureSelectScalar = {
   documentSha256?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  mode?: boolean
+  statement?: boolean
+  round?: boolean
+  score?: boolean
+  scoreOutOf?: boolean
+  onboardingCaseId?: boolean
+  verifyBy?: boolean
+  verifiedAt?: boolean
+  verifiedByUserId?: boolean
+  returnedAt?: boolean
+  returnedByUserId?: boolean
+  returnNote?: boolean
 }
 
-export type PolicySignatureOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "policyId" | "policyVersionId" | "version" | "employeeId" | "userId" | "signedName" | "signedAt" | "documentSha256" | "ipAddress" | "userAgent", ExtArgs["result"]["policySignature"]>
+export type PolicySignatureOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "policyId" | "policyVersionId" | "version" | "employeeId" | "userId" | "signedName" | "signedAt" | "documentSha256" | "ipAddress" | "userAgent" | "mode" | "statement" | "round" | "score" | "scoreOutOf" | "onboardingCaseId" | "verifyBy" | "verifiedAt" | "verifiedByUserId" | "returnedAt" | "returnedByUserId" | "returnNote", ExtArgs["result"]["policySignature"]>
 export type PolicySignatureInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   policy?: boolean | Prisma.PolicyDefaultArgs<ExtArgs>
   policyVersion?: boolean | Prisma.PolicyVersionDefaultArgs<ExtArgs>
@@ -1057,13 +1616,40 @@ export type $PolicySignaturePayload<ExtArgs extends runtime.Types.Extensions.Int
     employeeId: string
     userId: string | null
     /**
-     * The name the employee typed to sign.
+     * SIGN: the name the employee typed. Otherwise the name on their record then.
      */
     signedName: string
     signedAt: Date
     documentSha256: string
     ipAddress: string | null
     userAgent: string | null
+    mode: string
+    /**
+     * The exact words they agreed to. Null = recorded before this was kept.
+     */
+    statement: string | null
+    /**
+     * 2 and up: asked to do the same version again.
+     */
+    round: number
+    score: number | null
+    scoreOutOf: number | null
+    /**
+     * Onboarding that was open at the time.
+     */
+    onboardingCaseId: string | null
+    /**
+     * Set when someone has to check it: MANAGER or HR.
+     */
+    verifyBy: string | null
+    verifiedAt: Date | null
+    verifiedByUserId: string | null
+    /**
+     * Sent back by the checker: no longer counts.
+     */
+    returnedAt: Date | null
+    returnedByUserId: string | null
+    returnNote: string | null
   }, ExtArgs["result"]["policySignature"]>
   composites: {}
 }
@@ -1501,6 +2087,18 @@ export interface PolicySignatureFieldRefs {
   readonly documentSha256: Prisma.FieldRef<"PolicySignature", 'String'>
   readonly ipAddress: Prisma.FieldRef<"PolicySignature", 'String'>
   readonly userAgent: Prisma.FieldRef<"PolicySignature", 'String'>
+  readonly mode: Prisma.FieldRef<"PolicySignature", 'String'>
+  readonly statement: Prisma.FieldRef<"PolicySignature", 'String'>
+  readonly round: Prisma.FieldRef<"PolicySignature", 'Int'>
+  readonly score: Prisma.FieldRef<"PolicySignature", 'Int'>
+  readonly scoreOutOf: Prisma.FieldRef<"PolicySignature", 'Int'>
+  readonly onboardingCaseId: Prisma.FieldRef<"PolicySignature", 'String'>
+  readonly verifyBy: Prisma.FieldRef<"PolicySignature", 'String'>
+  readonly verifiedAt: Prisma.FieldRef<"PolicySignature", 'DateTime'>
+  readonly verifiedByUserId: Prisma.FieldRef<"PolicySignature", 'String'>
+  readonly returnedAt: Prisma.FieldRef<"PolicySignature", 'DateTime'>
+  readonly returnedByUserId: Prisma.FieldRef<"PolicySignature", 'String'>
+  readonly returnNote: Prisma.FieldRef<"PolicySignature", 'String'>
 }
     
 

@@ -15,6 +15,8 @@ import {
   updatePolicyDetails,
   type SignOffFormState,
 } from "@/src/modules/signoff/actions/manage-policies";
+import { PolicyRulesFields } from "@/src/modules/signoff/components/policy-rules-fields";
+import type { PolicyMode, QuizQuestion } from "@/src/modules/signoff/lib/policy-modes";
 import type { AudienceOptions } from "@/src/modules/signoff/data/get-sign-off";
 
 const idle: SignOffFormState = { status: "idle", message: "" };
@@ -24,17 +26,18 @@ const KINDS = [
   { value: "ALL", label: "All staff" },
   { value: "DEPARTMENT", label: "Departments" },
   { value: "LOCATION", label: "Locations" },
+  { value: "POSITION", label: "Positions" },
   { value: "ROLE", label: "Roles" },
 ] as const;
 
 function AudiencePicker({ options, kind, ids }: { options: AudienceOptions; kind: string; ids: string[] }) {
   const [current, setCurrent] = useState(kind);
   const list =
-    current === "DEPARTMENT" ? options.departments : current === "LOCATION" ? options.locations : current === "ROLE" ? options.roles : [];
+    current === "DEPARTMENT" ? options.departments : current === "LOCATION" ? options.locations : current === "ROLE" ? options.roles : current === "POSITION" ? options.positions : [];
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">Who must sign</legend>
-      <select name="audienceKind" className={SELECT} value={current} onChange={(e) => setCurrent(e.target.value)} aria-label="Who must sign">
+      <legend className="text-sm font-medium">Who it is for</legend>
+      <select name="audienceKind" className={SELECT} value={current} onChange={(e) => setCurrent(e.target.value)} aria-label="Who it is for">
         {KINDS.map((k) => (
           <option key={k.value} value={k.value}>
             {k.label}
@@ -68,6 +71,12 @@ export type PolicyDetailsValues = {
   audienceKind: string;
   audienceIds: string[];
   signBy: string | null;
+  required: boolean;
+  reference: string | null;
+  category: string | null;
+  departmentId: string | null;
+  contactUserId: string | null;
+  reviewOn: string | null;
 };
 
 /** New policy (with its PDF), or edit an existing policy's details. */
@@ -104,11 +113,11 @@ export function PolicyDetailsDrawer({
           </Button>
         )
       }
-      title={policy ? `Edit ${policy.title}` : "New policy to sign"}
+      title={policy ? `Edit ${policy.title}` : "New policy"}
       description={
         policy
-          ? "Changing who must sign asks anyone newly included. To change the document itself, publish a new version."
-          : "Upload the policy as a PDF. Everyone who must sign is told in the app straight away."
+          ? "Changing who it is for asks anyone newly included. To change the document or what people are asked to do, publish a new version."
+          : "Upload the policy as a PDF. Everyone it is for is told in the app straight away."
       }
       footer={
         <>
@@ -116,7 +125,7 @@ export function PolicyDetailsDrawer({
             Cancel
           </Button>
           <Button type="submit" form={formId} disabled={pending} data-testid="save-policy">
-            {pending ? "Saving…" : policy ? "Save" : "Publish for signing"}
+            {pending ? "Saving…" : policy ? "Save" : "Publish"}
           </Button>
         </>
       }
@@ -140,9 +149,10 @@ export function PolicyDetailsDrawer({
         </label>
         <AudiencePicker options={options} kind={policy?.audienceKind ?? "ALL"} ids={policy?.audienceIds ?? []} />
         <label className="block text-sm font-medium">
-          Sign by <span className="font-normal text-muted-foreground">(optional)</span>
+          Finish by <span className="font-normal text-muted-foreground">(optional)</span>
           <Input type="date" name="signBy" min={today} defaultValue={policy?.signBy ?? ""} className="mt-1.5" />
         </label>
+        {policy ? null : <PolicyRulesFields />}
         {policy ? null : (
           <label className="block text-sm font-medium">
             Policy document
@@ -150,13 +160,51 @@ export function PolicyDetailsDrawer({
             <span className="mt-1 block text-xs font-normal text-muted-foreground">PDF, up to 15 MB.</span>
           </label>
         )}
+        <details className="rounded-lg border border-border p-3" open={Boolean(policy)}>
+          <summary className="cursor-pointer text-sm font-medium">More details</summary>
+          <div className="mt-3 space-y-4">
+            <label className="block text-sm font-medium">
+              Must everyone do it?
+              <select name="required" className={SELECT} defaultValue={policy?.required === false ? "no" : "yes"}>
+                <option value="yes">Yes, it is required</option>
+                <option value="no">No, it is optional</option>
+              </select>
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">An optional policy is never overdue and holds nothing up.</span>
+            </label>
+            <label className="block text-sm font-medium">
+              Who answers questions
+              <select name="contactUserId" className={SELECT} defaultValue={policy?.contactUserId ?? ""}>
+                <option value="">HR</option>
+                {options.contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+            <label className="block text-sm font-medium">
+              Responsible department
+              <select name="departmentId" className={SELECT} defaultValue={policy?.departmentId ?? ""}>
+                <option value="">Not set</option>
+                {options.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block text-sm font-medium">Reference<Input name="reference" maxLength={60} defaultValue={policy?.reference ?? ""} className="mt-1.5" /></label>
+              <label className="block text-sm font-medium">Category<Input name="category" maxLength={80} defaultValue={policy?.category ?? ""} className="mt-1.5" /></label>
+            </div>
+            <label className="block text-sm font-medium">Review it on<Input type="date" name="reviewOn" defaultValue={policy?.reviewOn ?? ""} className="mt-1.5" /></label>
+          </div>
+        </details>
       </form>
     </Drawer>
   );
 }
 
 /** Publish a new file for a policy. */
-export function NewVersionDrawer({ policyId, nextVersion }: { policyId: string; nextVersion: number }) {
+export function NewVersionDrawer({ policyId, nextVersion, current, doneCount }: {
+  policyId: string;
+  nextVersion: number;
+  current: { mode: PolicyMode; quiz: QuizQuestion[]; passMark: number | null; verifyBy: string | null };
+  /** People who have done the version that is live now. */
+  doneCount: number;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [run, pending] = useToastFormAction(publishPolicyVersion, idle, () => {
@@ -197,19 +245,20 @@ export function NewVersionDrawer({ policyId, nextVersion }: { policyId: string; 
           What changed
           <Textarea name="changeNote" required minLength={3} rows={2} className="mt-1.5" placeholder="New section on working from home." />
         </label>
+        <PolicyRulesFields current={current} />
         <fieldset className="space-y-2 text-sm">
-          <legend className="font-medium">Signatures</legend>
+          <legend className="font-medium">{doneCount === 1 ? "1 person has already done this policy" : `${doneCount} people have already done this policy`}</legend>
           <label className="flex items-start gap-2">
             <input type="radio" name="asksAgain" value="yes" defaultChecked className="mt-0.5 size-4" />
             <span>
-              Everyone signs again
+              Everyone does it again
               <span className="block text-xs text-muted-foreground">For a change in what people agree to.</span>
             </span>
           </label>
           <label className="flex items-start gap-2">
             <input type="radio" name="asksAgain" value="no" className="mt-0.5 size-4" />
             <span>
-              Small correction, keep signatures
+              Small correction, keep what they did
               <span className="block text-xs text-muted-foreground">Typos or formatting. Nobody is asked again.</span>
             </span>
           </label>

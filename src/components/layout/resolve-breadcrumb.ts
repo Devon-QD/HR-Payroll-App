@@ -183,6 +183,7 @@ const PATH_LABELS: Record<string, string> = {
 
 /** Intermediate paths with no page of their own. */
 const HIDDEN_PATHS = new Set(["/administration/notifications", "/announcements/policies"]);
+const isHiddenPath = (href: string) => HIDDEN_PATHS.has(href) || /^\/announcements\/policies\/[^/]+\/record$/.test(href);
 
 /**
  * People-module section hubs — AppHeader crumbs stay off; PeoplePageHeader
@@ -461,7 +462,7 @@ export function resolveBreadcrumb(
     const href = `/${segments.slice(0, index + 1).join("/")}`;
     const isLast = index === segments.length - 1;
 
-    if ((HIDDEN_SEGMENTS.has(segment) || HIDDEN_PATHS.has(href)) && !isLast) {
+    if ((HIDDEN_SEGMENTS.has(segment) || isHiddenPath(href)) && !isLast) {
       index += 1;
       continue;
     }

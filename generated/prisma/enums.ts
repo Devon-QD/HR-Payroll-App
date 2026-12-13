@@ -1495,7 +1495,8 @@ export const AnnouncementAudienceKind = {
   ALL: 'ALL',
   DEPARTMENT: 'DEPARTMENT',
   LOCATION: 'LOCATION',
-  ROLE: 'ROLE'
+  ROLE: 'ROLE',
+  POSITION: 'POSITION'
 } as const
 
 export type AnnouncementAudienceKind = (typeof AnnouncementAudienceKind)[keyof typeof AnnouncementAudienceKind]
