@@ -2,21 +2,20 @@
 
 HR, payroll, and administration platform for Tobago Urban and Rural Housing Corporation (TURHC).
 
-Remote: https://github.com/youdevon/Q-nxus
+Remote: https://github.com/Devon-QD/HR-Payroll-App
 
 ## Clone and run
 
 ```bash
-git clone https://github.com/youdevon/Q-nxus.git
-cd Q-nxus
-git checkout main
+git clone https://github.com/Devon-QD/HR-Payroll-App.git
+cd HR-Payroll-App
 npm install
 cp .env.example .env
 # Edit .env — set DATABASE_URL and AUTH_SECRET (min 16 chars). Keep .env local; never commit it.
 npx prisma migrate deploy
 npx prisma generate
 npm run seed:access   # optional: access roles
-# Optional full demo seed: npx tsx prisma/seed.ts
+npx tsx prisma/seed.ts   # new, empty database only: creates the first sign-in
 npm run dev
 ```
 
