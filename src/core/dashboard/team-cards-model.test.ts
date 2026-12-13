@@ -128,7 +128,7 @@ describe("approvals waiting", () => {
       item("announcement"),
       item("appraisal", { own: "1" }),
     ]);
-    expect(result).toMatchObject({ waiting: 3, delegated: 1 });
+    expect(result).toMatchObject({ waiting: 3, delegated: 1, delegatedHref: "/leave" });
     expect(result.groups.map((g) => [g.label, g.href])).toEqual([
       ["2 leave requests", "/people/leave/approvals"],
       ["1 expense claim", "/expense"],

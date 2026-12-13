@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronRight, CircleCheck, ClipboardCheck, ShieldAlert, ShieldCheck, Users } from "lucide-react";
 
-import type { TeamCardsData, TeamPerson } from "@/src/core/dashboard/get-team-cards";
+import type { TeamCardsData } from "@/src/core/dashboard/get-team-cards";
 import type { AwayPerson } from "@/src/core/dashboard/team-cards-model";
 
 import "./team-cards.css";
@@ -80,9 +80,20 @@ function Row({
 export function ApprovalsAuthorityCard({ data }: { data: TeamCardsData }) {
   const { approvals, gaps, links, viewerEmployeeId } = data;
   const tiles = [
-    { label: "Awaiting action", value: approvals.waiting, tone: "default" },
-    { label: "Delegated to me", value: approvals.delegated, tone: "info" },
-    { label: "Cover needed", value: gaps.length, tone: gaps.length > 0 ? "warning" : "default" },
+    {
+      label: "Awaiting action",
+      value: approvals.waiting,
+      tone: "default",
+      // One kind waiting opens its own page; a mix opens the to-do list.
+      href: approvals.groups.length === 1 ? approvals.groups[0]!.href : "/notifications",
+    },
+    { label: "Delegated to me", value: approvals.delegated, tone: "info", href: approvals.delegatedHref },
+    {
+      label: "Cover needed",
+      value: gaps.length,
+      tone: gaps.length > 0 ? "warning" : "default",
+      href: links.cover ?? links.calendar,
+    },
   ];
   const rows = [
     ...gaps.map((gap) => {
@@ -122,7 +133,16 @@ export function ApprovalsAuthorityCard({ data }: { data: TeamCardsData }) {
         <dl className="nx-team-tiles">
           {tiles.map((tile) => (
             <div key={tile.label} className="nx-team-tile" data-tone={tile.tone}>
-              <dt>{tile.label}</dt>
+              <dt>
+                {/* The link covers the whole tile. Nothing to open at zero. */}
+                {tile.value > 0 && tile.href ? (
+                  <Link href={tile.href} className="nx-team-tile-link">
+                    {tile.label}
+                  </Link>
+                ) : (
+                  tile.label
+                )}
+              </dt>
               <dd>{tile.value}</dd>
             </div>
           ))}
@@ -143,41 +163,6 @@ export function ApprovalsAuthorityCard({ data }: { data: TeamCardsData }) {
     </section>
   );
 }
-
-function statusText(person: TeamPerson): string {
-  if (person.status === "leave") return `On leave until ${shortDate(person.date!)}`;
-  if (person.status === "other") return "Other absence";
-  if (person.status === "starts") return `Starts ${shortDate(person.date!)}`;
-  return "Available";
-}
-
-/** People under their manager, one step in for each level. */
-function PeopleList({ people }: { people: readonly TeamPerson[] }) {
-  return (
-    <ul>
-      {people.map((person) => (
-        <li key={person.employeeId}>
-          <div className="nx-team-person" data-testid="team-person" data-status={person.status}>
-            <span className="min-w-0 flex-1 truncate">
-              <span className="font-medium text-heading">{person.name}</span>
-              {person.positionTitle ? (
-                <span className="text-xs text-muted-foreground"> {person.positionTitle}</span>
-              ) : null}
-            </span>
-            <span className="nx-team-status">
-              <span data-part={person.status} aria-hidden />
-              {statusText(person)}
-            </span>
-          </div>
-          {person.children.length > 0 ? <PeopleList people={person.children} /> : null}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const countPeople = (people: readonly TeamPerson[]): number =>
-  people.reduce((sum, person) => sum + 1 + countPeople(person.children), 0);
 
 const RADIUS = 42;
 const AROUND = 2 * Math.PI * RADIUS;
@@ -245,13 +230,6 @@ export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
             </div>
           ))}
         </dl>
-        <div className="nx-team-people">
-          <h3 id="dashboard-team-people">Everyone below you ({countPeople(data.team)})</h3>
-          {/* Scrolls inside the card, so it takes focus for the arrow keys. */}
-          <div className="nx-team-scroll" role="region" aria-labelledby="dashboard-team-people" tabIndex={0}>
-            <PeopleList people={data.team} />
-          </div>
-        </div>
         <div className="nx-team-away">
           <h3>{team.peopleAre === "out" ? "Out today" : "Next away"}</h3>
           {team.people.length > 0 ? (

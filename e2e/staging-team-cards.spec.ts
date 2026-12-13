@@ -57,8 +57,22 @@ test("the cards follow who is below each person, at every level", async ({ brows
       await expect(team.locator(".nx-team-ring strong")).toHaveText(String(reports));
       const parts = await team.locator(".nx-team-legend dd strong").allInnerTexts();
       expect(parts.map(Number).reduce((sum, n) => sum + n, 0)).toBe(reports);
-      // Everyone counted is named once; people still to start are listed as well.
-      await expect(team.locator('[data-testid="team-person"]:not([data-status="starts"])')).toHaveCount(reports);
+      // The graph and totals only: no list of everyone.
+      await expect(team.getByText(/Everyone below you/)).toHaveCount(0);
+      // A tile opens its page when something is in it, and is plain text at zero.
+      for (const label of ["Awaiting action", "Delegated to me", "Cover needed"]) {
+        const tile = approvals.locator(".nx-team-tile").filter({ hasText: label });
+        const value = Number(await tile.locator("dd").innerText());
+        await expect(tile.getByRole("link"), `${label}: ${value}`).toHaveCount(value > 0 ? 1 : 0);
+        if (value === 0) continue;
+        const target = await tile.getByRole("link").getAttribute("href");
+        console.log(`  ${label} ${value} -> ${target?.replace(/[a-z0-9]{20,}/, "<id>")}`);
+        await tile.locator("dd").click(); // anywhere on the tile, not only the words
+        await page.waitForURL((url) => url.pathname === target!.split("?")[0], { timeout: 30_000 });
+        await expect(page.locator("h1").first()).toBeVisible();
+        await page.goto("/");
+        await page.waitForLoadState("networkidle");
+      }
       // The link must lead to the team, not back to My profile.
       const link = team.getByRole("link", { name: "My team" });
       if ((await link.count()) > 0) {
@@ -68,16 +82,6 @@ test("the cards follow who is below each person, at every level", async ({ brows
         await expect(team).toBeVisible();
         await page.waitForTimeout(1_000); // the page change fades
       }
-      // A list that scrolls must show part of the next row, not stop between two.
-      const clean = await team.locator(".nx-team-scroll").evaluate((box) => {
-        if (box.scrollHeight <= box.clientHeight + 1) return false;
-        const end = box.getBoundingClientRect().bottom;
-        return ![...box.querySelectorAll(".nx-team-person")].some((row) => {
-          const { top, bottom } = row.getBoundingClientRect();
-          return top < end - 6 && bottom > end + 6;
-        });
-      });
-      expect(clean, "the list looks finished but is not").toBe(false);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/team-cards-${index + 1}.png`, fullPage: true });
       for (const width of [1100, 820, 390]) {
         await page.setViewportSize({ width, height: 1000 });

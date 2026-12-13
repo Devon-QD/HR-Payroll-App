@@ -204,7 +204,13 @@ const APPROVAL_KINDS: Partial<Record<InboxItemType, [one: string, many: string]>
 
 export type ApprovalGroup = { type: InboxItemType; count: number; label: string; overdue: number; href: string };
 
-export type ApprovalsWaiting = { waiting: number; delegated: number; groups: ApprovalGroup[] };
+export type ApprovalsWaiting = {
+  waiting: number;
+  delegated: number;
+  /** Where the delegated ones are decided. */
+  delegatedHref: string;
+  groups: ApprovalGroup[];
+};
 
 export function approvalsWaiting(items: readonly InboxItem[]): ApprovalsWaiting {
   const approvals = items.filter(
@@ -224,9 +230,12 @@ export function approvalsWaiting(items: readonly InboxItem[]): ApprovalsWaiting 
       },
     ];
   });
+  const delegated = approvals.filter((item) => item.ref.delegated === "1");
   return {
     waiting: approvals.length,
-    delegated: approvals.filter((item) => item.ref.delegated === "1").length,
+    delegated: delegated.length,
+    // Only leave is decided on someone else's behalf.
+    delegatedHref: delegated.length === 1 ? delegated[0]!.href : "/people/leave/approvals",
     groups,
   };
 }

@@ -9,7 +9,6 @@ import {
   teamAvailability,
   type ApprovalsWaiting,
   type CoverageGap,
-  type ReportingNode,
   type TeamAvailability,
 } from "@/src/core/dashboard/team-cards-model";
 import { todayIsoDate } from "@/src/lib/today";
@@ -23,25 +22,12 @@ import { addIsoDays } from "@/src/modules/hr/lib/whos-out-live";
 /** How far ahead the cards look. */
 const LOOK_AHEAD_DAYS = 30;
 
-/** Someone below the viewer, with the people who report to them. */
-export type TeamPerson = {
-  employeeId: string;
-  name: string;
-  positionTitle: string | null;
-  status: "available" | "leave" | "other" | "starts";
-  /** Last day of leave, or first day at work. */
-  date: string | null;
-  children: TeamPerson[];
-};
-
 export type TeamCardsData = {
   viewerEmployeeId: string;
   today: string;
   approvals: ApprovalsWaiting;
   gaps: CoverageGap[];
   availability: TeamAvailability;
-  /** Everyone below the viewer, including people who have not started yet. */
-  team: TeamPerson[];
   links: { team: string | null; calendar: string | null; cover: string | null };
 };
 
@@ -68,7 +54,7 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
     rows
       .filter((row) => row.managerEmployeeId === employeeId && row.candidate.id !== employeeId)
       .map((row) => row.candidate.id);
-  const tree = peopleBelow(
+  const belowIds = flattenPeople(peopleBelow(
     viewerEmployeeId,
     rows.map((row) => ({
       id: row.candidate.id,
@@ -77,8 +63,7 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
       managerPositionId: row.managerPositionId,
     })),
     new Map(positions.map((position) => [position.id, position.reportsToPositionId])),
-  );
-  const belowIds = flattenPeople(tree);
+  ));
   if (belowIds.length === 0) return null;
 
   const today = todayIsoDate();
@@ -136,43 +121,10 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
     name: `${employee.preferredName?.trim() || employee.firstName} ${employee.lastName}`.trim(),
     markedOnLeave: employee.employmentStatus === "ON_LEAVE",
     started: iso(employee.hireDate) <= today,
-    firstDay: iso(employee.hireDate),
   }));
   const members = people.filter((person) => person.id !== viewerEmployeeId && person.started);
   if (members.length === 0) return null;
   const direct = new Set([viewerEmployeeId, ...reportsOf(viewerEmployeeId)]);
-  const personById = new Map(people.map((person) => [person.id, person]));
-  const titleOf = new Map(rows.map((row) => [row.candidate.id, row.positionTitle]));
-  const leaveToday = new Map<string, string>();
-  for (const row of leave) {
-    if (row.startDate > today) continue;
-    const ends = leaveToday.get(row.employeeId);
-    if (!ends || row.endDate > ends) leaveToday.set(row.employeeId, row.endDate);
-  }
-  const toPeople = (nodes: readonly ReportingNode[]): TeamPerson[] =>
-    nodes.flatMap((node) => {
-      const person = personById.get(node.id);
-      const children = toPeople(node.children);
-      if (!person) return children;
-      const leaveEnds = leaveToday.get(person.id) ?? null;
-      const status = !person.started
-        ? "starts"
-        : leaveEnds
-          ? "leave"
-          : person.markedOnLeave
-            ? "other"
-            : "available";
-      return [
-        {
-          employeeId: person.id,
-          name: person.name,
-          positionTitle: titleOf.get(person.id) ?? null,
-          status,
-          date: status === "starts" ? person.firstDay : status === "leave" ? leaveEnds : null,
-          children,
-        },
-      ];
-    });
   const userIdOf = new Map(users.flatMap((row) => (row.employeeId ? [[row.employeeId, row.id] as const] : [])));
   // One backup per person: the newest wins, as in the engine.
   const backups = new Map<string, string>();
@@ -209,7 +161,6 @@ export const getTeamCards = cache(async function getTeamCards(): Promise<TeamCar
       members,
       leave,
     }),
-    team: toPeople(tree),
     links: {
       // My team goes by position only, and turns away anyone it finds no one for.
       team:
