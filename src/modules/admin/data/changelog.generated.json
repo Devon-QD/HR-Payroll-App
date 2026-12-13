@@ -1,5 +1,40 @@
 [
   {
+    "version": "v0.117.0",
+    "title": "Team availability shows everyone below a manager",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Team availability on Home"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "The card now counts everyone below you, at every level, not only the people who report straight to you. A General Manager sees all staff.",
+                "children": []
+              },
+              {
+                "text": "A new list, **Everyone below you**, names each person under the person they report to, with their job title and whether they are available, on leave or otherwise absent today.",
+                "children": []
+              },
+              {
+                "text": "**Next away** looks at every level too.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
     "version": "v0.116.0",
     "title": "Home shows managers their approvals and who on their team is in",
     "sections": [
