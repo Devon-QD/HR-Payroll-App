@@ -188,6 +188,20 @@ docker exec hr-staging-postgres psql -q -U turhc_staging -d turhc_staging -v ON_
   update audit.audit_events set \"newValues\" = '{\"exportKind\":\"BANK\"}'
   where action = 'EXPORT' and \"entityType\" = 'PayRun' and \"newValues\" is null
     and (description like 'Exported bank payment CSV%' or description like 'Exported payroll disbursement Excel%')"
+# Manager cards: every staff login that can sign in with a password alone, and how
+# many people who have started report straight to them (their own line first).
+team_expected="$(docker exec hr-staging-postgres psql -U turhc_staging -d turhc_staging -At -c "
+  with seat as (
+    select e.id, e.\"hireDate\", coalesce(a.\"positionId\", e.\"positionId\") as pos, a.\"reportsToPositionId\" as own
+    from hr.employees e
+    left join lateral (select * from hr.employee_assignments x where x.\"employeeId\" = e.id and x.\"isCurrent\"
+      and x.\"positionId\" is not null order by x.\"isActing\" desc, x.\"startDate\" desc limit 1) a on true
+    where not e.\"isArchived\" and e.\"employmentStatus\" in ('ACTIVE', 'ON_LEAVE') and e.\"workforceCategory\" <> 'BOARD')
+  select string_agg(u.email || '=' || (select count(*) from seat s join hr.positions p on p.id = s.pos
+      where coalesce(s.own, p.\"reportsToPositionId\") = me.pos and s.id <> me.id
+        and s.\"hireDate\"::date <= (now() at time zone 'America/Port_of_Spain')::date), ',' order by u.email)
+  from seat me join core.users u on u.\"employeeId\" = me.id and u.\"isActive\"
+  where not exists (select 1 from core.user_mfa_factors f where f.\"userId\" = u.id and f.status = 'ACTIVE')")"
 OUT="$HOME/hr-baselines/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$OUT"
 chmod 700 "$HOME/hr-baselines"
@@ -199,7 +213,7 @@ playwright() {
     -e E2E_APPROVER_EMAIL="$approver" -e E2E_HR_EMAIL="$hr" -e E2E_REGISTRY_APPROVER_EMAIL="$registry_approver" -e E2E_DESK_HR_EMAIL="$desk_hr" -e E2E_CASES_HR_EMAIL="$cases_hr" \
     -e E2E_EMPLOYEE_NAME="$employee_name" -e E2E_APPROVER_NAME="$approver_name" \
     -e E2E_BOARD_EMAIL="$board_email" -e E2E_BOARD_IDS="$board_ids" -e E2E_BOARD_NAMES="$board_names" \
-    -e E2E_STAFF_ACTIVE="$staff_active" \
+    -e E2E_STAFF_ACTIVE="$staff_active" -e E2E_TEAM_EXPECTED="$team_expected" \
     -e E2E_NEXT_STAFF_NUMBER="${next_staff_number:-}" -e E2E_PAID_EMPLOYEE_ID="${paid_employee_id:-}" \
     -e E2E_ASSET_APPROVER_EMAIL="$asset_approver" -e E2E_PEOPLE_APPROVER_EMAIL="$people_approver" -e E2E_PAYROLL_APPROVER_EMAIL="$payroll_approver" -e E2E_EMPLOYEE_ID="$employee_id" \
     -e E2E_GM_EMAIL="$gm_email" -e E2E_APPRAISAL_OUTSIDER_EMAIL="$appraisal_outsider" -e E2E_EMPLOYEE_POSITION_ID="$employee_position_id" \
@@ -294,7 +308,7 @@ case "${E2E_SPECS:-staging-gratuity-early-exit}" in *staging-gratuity-early-exit
 esac
 # E2E_SPECS="e2e/a.spec.ts e2e/b.spec.ts" runs only those (default: all).
 # shellcheck disable=SC2086
-playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-payroll-register.spec.ts e2e/staging-report-downloads.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-updates.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-mfa-switch.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-payroll-calculator.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-home-focus.spec.ts e2e/staging-probation-decision.spec.ts e2e/staging-gratuity-early-exit.spec.ts e2e/staging-pay-run-left-out.spec.ts e2e/staging-customize-home.spec.ts e2e/staging-download-links.spec.ts e2e/staging-org-themes.spec.ts e2e/staging-whos-out-visibility.spec.ts e2e/staging-who-did-what.spec.ts e2e/staging-payslip-line-details.spec.ts e2e/staging-baseline.spec.ts}
+playwright ${E2E_SPECS:-e2e/staging-critical.spec.ts e2e/staging-write.spec.ts e2e/staging-workflow.spec.ts e2e/staging-payroll-register.spec.ts e2e/staging-report-downloads.spec.ts e2e/staging-communication.spec.ts e2e/staging-helpdesk.spec.ts e2e/staging-messages.spec.ts e2e/staging-board.spec.ts e2e/staging-record-tabs.spec.ts e2e/staging-changelog.spec.ts e2e/staging-updates.spec.ts e2e/staging-change-requests.spec.ts e2e/staging-drafts.spec.ts e2e/staging-comments.spec.ts e2e/staging-overview.spec.ts e2e/staging-assets-page.spec.ts e2e/staging-employment-config.spec.ts e2e/staging-team-emergency.spec.ts e2e/staging-organization.spec.ts e2e/staging-me-tabs.spec.ts e2e/staging-login.spec.ts e2e/staging-expenses.spec.ts e2e/staging-sign-off.spec.ts e2e/staging-cases.spec.ts e2e/staging-approvals.spec.ts e2e/staging-deletion.spec.ts e2e/staging-mfa-switch.spec.ts e2e/staging-statutory-filings.spec.ts e2e/staging-td4-partial-year.spec.ts e2e/staging-td4-certificates.spec.ts e2e/staging-accounting-export.spec.ts e2e/staging-motion.spec.ts e2e/staging-insights.spec.ts e2e/staging-backups.spec.ts e2e/staging-no-email-person.spec.ts e2e/staging-logo.spec.ts e2e/staging-person-delete.spec.ts e2e/staging-keep-values.spec.ts e2e/staging-appraisals.spec.ts e2e/staging-remove-records.spec.ts e2e/staging-contract-layout.spec.ts e2e/staging-registry.spec.ts e2e/staging-payroll-suspension.spec.ts e2e/staging-payroll-calculator.spec.ts e2e/staging-whos-out.spec.ts e2e/staging-home-focus.spec.ts e2e/staging-team-cards.spec.ts e2e/staging-probation-decision.spec.ts e2e/staging-gratuity-early-exit.spec.ts e2e/staging-pay-run-left-out.spec.ts e2e/staging-customize-home.spec.ts e2e/staging-download-links.spec.ts e2e/staging-org-themes.spec.ts e2e/staging-whos-out-visibility.spec.ts e2e/staging-who-did-what.spec.ts e2e/staging-payslip-line-details.spec.ts e2e/staging-baseline.spec.ts}
 
 # Board numbering and deleting a person (v0.51.0): the spec saved the ids of
 # the staff and Board member it added and then deleted. Check in the database

@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { prisma } from "@/lib/prisma";
 import { staffOnlyEmployeeWhere } from "@/src/modules/hr/lib/staff-only";
 
@@ -26,18 +28,19 @@ function pickSupervisorEmployeeId(holders: SupervisorHolder[]): string | null {
 }
 
 /**
- * Employees for whom `supervisorEmployeeId` is the resolved reporting officer.
- * Uses the same supervisor resolution rules as leave / correspondence access,
- * but resolves the org graph in bulk (no per-employee N+1).
+ * Every working employee with their reporting officer, one step up. Resolves
+ * the org graph in bulk (no per-employee N+1).
+ *
+ * `supervisorEmployeeId` follows the position's reporting line only, and
+ * decides who may open whose record, leave and letters. `managerEmployeeId`
+ * puts the person's own "reports to" first, as leave approval does; it is for
+ * counts, and must not be used to grant access.
  */
-export async function getDirectReportsForSupervisor(
-  supervisorEmployeeId: string,
-): Promise<DirectReportSummary[]> {
+export const getReportingRows = cache(async function getReportingRows() {
   const candidates = await prisma.employee.findMany({
     where: {
       isArchived: false,
       employmentStatus: { in: ["ACTIVE", "ON_LEAVE"] },
-      id: { not: supervisorEmployeeId },
       ...staffOnlyEmployeeWhere(),
     },
     select: {
@@ -61,6 +64,7 @@ export async function getDirectReportsForSupervisor(
         orderBy: [{ isActing: "desc" }, { startDate: "desc" }],
         take: 1,
         select: {
+          reportsToPositionId: true,
           position: {
             select: {
               id: true,
@@ -80,13 +84,14 @@ export async function getDirectReportsForSupervisor(
       candidate,
       positionTitle: position?.title ?? null,
       reportsToPositionId: position?.reportsToPositionId ?? null,
+      ownReportsToPositionId: candidate.assignments[0]?.reportsToPositionId ?? null,
     };
   });
 
   const supervisorPositionIds = [
     ...new Set(
       candidatePositions
-        .map((row) => row.reportsToPositionId)
+        .flatMap((row) => [row.reportsToPositionId, row.ownReportsToPositionId])
         .filter((id): id is string => Boolean(id)),
     ),
   ];
@@ -152,15 +157,24 @@ export async function getDirectReportsForSupervisor(
     );
   }
 
-  const reportRows = candidatePositions.filter((row) => {
-    if (!row.reportsToPositionId) {
-      return false;
-    }
-    return (
-      supervisorByPositionId.get(row.reportsToPositionId) ===
-      supervisorEmployeeId
-    );
-  });
+  const holderOf = (positionId: string | null) =>
+    positionId ? (supervisorByPositionId.get(positionId) ?? null) : null;
+  return candidatePositions.map((row) => ({
+    candidate: row.candidate,
+    positionTitle: row.positionTitle,
+    supervisorEmployeeId: holderOf(row.reportsToPositionId),
+    managerEmployeeId: holderOf(row.ownReportsToPositionId ?? row.reportsToPositionId),
+  }));
+});
+
+/** Employees for whom `supervisorEmployeeId` is the resolved reporting officer. */
+export async function getDirectReportsForSupervisor(
+  supervisorEmployeeId: string,
+): Promise<DirectReportSummary[]> {
+  const reportRows = (await getReportingRows()).filter(
+    (row) =>
+      row.supervisorEmployeeId === supervisorEmployeeId && row.candidate.id !== supervisorEmployeeId,
+  );
 
   if (reportRows.length === 0) {
     return [];

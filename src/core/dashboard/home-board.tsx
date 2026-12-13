@@ -62,7 +62,7 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, hiddenCar
   const showQueue = shows("needs-you-queue");
   const visible: HomeSlotId[] = (Object.keys(cards) as PlacedCard[]).filter((id) => cards[id] != null && shows(id));
   if (showFocus || showQueue) visible.unshift("needs-you");
-  const { lead, more } = arrangeHomeCards(visible);
+  const { lead, team, more } = arrangeHomeCards(visible);
   const quickActions = visible.includes("quick-actions") ? cards["quick-actions"] : null;
 
   const options: HomeCardOption[] = [
@@ -115,6 +115,11 @@ export function HomeBoard({ intro, backdrop, metrics, needsYou, cards, hiddenCar
         )}
       >
         {lead.length > 0 ? <div className="nx-home-lead">{lead.map(place)}</div> : null}
+        {team.length > 0 ? (
+          <div className="nx-home-team">
+            <div className="nx-home-team-grid">{team.map(place)}</div>
+          </div>
+        ) : null}
         {quickActions}
         {more.length > 0 ? (
           <div className="nx-home-more" data-count={more.length}>

@@ -1,5 +1,58 @@
 [
   {
+    "version": "v0.116.0",
+    "title": "Home shows managers their approvals and who on their team is in",
+    "sections": [
+      {
+        "heading": "What's in it",
+        "blocks": [
+          {
+            "type": "subheading",
+            "text": "Home, for anyone with people reporting straight to them"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "**Approvals & authority** shows how many approvals are waiting for you, how many were delegated to you, and where cover is needed in the next 30 days because someone will be away.",
+                "children": []
+              },
+              {
+                "text": "**Team availability** shows how many of your team are available, on leave or otherwise absent today, and who is away next.",
+                "children": []
+              },
+              {
+                "text": "Only people who report directly to you are counted, not the people below them. Someone who has not started yet is left out until their first day.",
+                "children": []
+              },
+              {
+                "text": "Like other Home cards, you can hide either one under Customise.",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "subheading",
+            "text": "Leave waiting for you"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": "A manager with a leave request to decide now sees it counted on Home, even without the general leave approval permission.",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deployedOn": "2026-12-13",
+    "live": false
+  },
+  {
     "version": "v0.115.0",
     "title": "New installs: the default sign-in always works, and backups restore with a progress window",
     "sections": [
@@ -46,7 +99,7 @@
       }
     ],
     "deployedOn": "2026-12-13",
-    "live": false
+    "live": true
   },
   {
     "version": "v0.114.1",
