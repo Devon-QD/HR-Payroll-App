@@ -5,6 +5,7 @@ import type {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { dbOrDefault } from "@/src/lib/db-or-default";
 import {
   FALLBACK_OFFBOARDING_TASKS,
   FALLBACK_ONBOARDING_TASKS,
@@ -149,7 +150,7 @@ export async function resolveTasksForOnboardingCase(input: {
   caseType: OnboardingCaseType;
   client?: Tx;
 }): Promise<LifecycleTemplateTaskSpec[]> {
-  const client = input.client ?? prisma;
+  const client = dbOrDefault(input.client);
   await ensureDefaultLifecycleTemplates(input.organizationId, client);
   const templates = await loadActiveTemplates(
     input.organizationId,
@@ -164,7 +165,7 @@ export async function resolveTasksForOffboardingCase(input: {
   reasonCode?: OffboardingCaseReason | null;
   client?: Tx;
 }): Promise<LifecycleTemplateTaskSpec[]> {
-  const client = input.client ?? prisma;
+  const client = dbOrDefault(input.client);
   await ensureDefaultLifecycleTemplates(input.organizationId, client);
   const templates = await loadActiveTemplates(
     input.organizationId,

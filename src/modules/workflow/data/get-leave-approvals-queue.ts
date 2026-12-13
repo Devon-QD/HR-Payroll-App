@@ -66,10 +66,15 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
   const settings = await getWorkflowEngineSettings(organizationId);
   const now = new Date();
 
+  // Approved leave appears again while a change to it is waiting.
+  const changed = await prisma.leaveChangeRequest.findMany({
+    where: { organizationId, status: "PENDING" },
+    select: { leaveRequestId: true },
+  });
   const requests = await prisma.leaveRequest.findMany({
     where: {
       organizationId,
-      status: { in: [...AWAITING] },
+      OR: [{ status: { in: [...AWAITING] } }, { id: { in: changed.map((c) => c.leaveRequestId) } }],
       employee: staffOnlyEmployeeWhere(),
     },
     orderBy: { submittedAt: "asc" },
@@ -214,7 +219,7 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
     select: { id: true, firstName: true, lastName: true },
   });
   for (const t of governed) {
-    const r = requests.find((x) => x.id === t.subjectId);
+    const r = requests.find((x) => x.id === t.leaveRequestId);
     if (!r) continue;
     const holder = governedNames.find((u) => u.id === t.assigneeUserId);
     const waitingHours = Math.max(0, (now.getTime() - t.since.getTime()) / 3_600_000);
@@ -232,7 +237,7 @@ export async function getLeaveApprovalsQueue(view: ApprovalsQueueView): Promise<
       requestStatus: r.status,
       sequence: t.sequence,
       action: t.action === "ACKNOWLEDGE" ? "ACKNOWLEDGE" : "APPROVE",
-      stepLabel: t.stageName,
+      stepLabel: t.changeLabel ? `${t.changeLabel}: ${t.stageName}` : t.stageName,
       withName: t.held
         ? "On hold: no eligible officer"
         : holder

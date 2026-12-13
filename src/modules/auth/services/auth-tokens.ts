@@ -6,6 +6,7 @@ import {
   UserAuthTokenPurpose,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { dbOrDefault } from "@/src/lib/db-or-default";
 import { appConfig } from "@/src/config/app.config";
 import { queueEmail } from "@/src/modules/notifications/services/email-queue";
 import { wrapSystemEmailHtml } from "@/src/modules/notifications/services/render-email-template";
@@ -41,7 +42,7 @@ export async function issueAuthToken(input: {
   createdByUserId?: string | null;
   db?: DbClient;
 }): Promise<{ rawToken: string; expiresAt: Date }> {
-  const db = input.db ?? prisma;
+  const db = dbOrDefault(input.db);
   const rawToken = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + TOKEN_TTL_MS[input.purpose]);
 

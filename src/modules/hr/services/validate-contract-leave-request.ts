@@ -191,6 +191,7 @@ export async function validateContractLeaveRequest({
   endDate,
   skipNotice = false,
   actorUserId = null,
+  givesBack = null,
 }: {
   employeeId: string;
   contractId: string;
@@ -201,6 +202,12 @@ export async function validateContractLeaveRequest({
   skipNotice?: boolean;
   /** Who is booking (audit of a later leave year opened for this request). */
   actorUserId?: string | null;
+  /** Changing dates: the days this request already took from the same balance. */
+  givesBack?: {
+    leaveBalanceId: string | null;
+    quantity: Prisma.Decimal;
+    vacationSliceQuantity: Prisma.Decimal | null;
+  } | null;
 }): Promise<ValidatedContractLeaveRequest> {
   const contract = await prisma.employmentContract.findFirst({
     where: {
@@ -318,6 +325,14 @@ export async function validateContractLeaveRequest({
     startDate,
   });
 
+  const sameBalance =
+    balance != null && givesBack?.leaveBalanceId === balance.id;
+  const available = balance
+    ? sameBalance
+      ? balance.availableBalance.plus(givesBack!.quantity)
+      : balance.availableBalance
+    : null;
+
   if (balance && endDate > balance.cycleEnd) {
     throw new Error(leaveYearCrossingMessage(balance.cycleEnd));
   }
@@ -332,10 +347,10 @@ export async function validateContractLeaveRequest({
     leaveType.requiresBalance &&
     balance &&
     !leaveType.allowsNegativeBalance &&
-    calculation.requestedQuantity.gt(balance.availableBalance)
+    calculation.requestedQuantity.gt(available!)
   ) {
     throw new Error(
-      `The requested leave exceeds the available balance of ${balance.availableBalance.toString()} days` +
+      `The requested leave exceeds the available balance of ${available!.toString()} days` +
         (isLaterYear(balance.cycleStart)
           ? ` for the year starting ${isoDay(balance.cycleStart)}. ` +
             "Leave carried over from the current year is added to it when the current year ends."
@@ -379,10 +394,11 @@ export async function validateContractLeaveRequest({
     });
 
     assertPersonalLeaveSliceFits({
-      personalRemaining: balance
-        ? balance.availableBalance.toString()
-        : "0",
-      vacationRemaining: vacationBalance.availableBalance.toString(),
+      personalRemaining: available ? available.toString() : "0",
+      vacationRemaining: (sameBalance && givesBack?.vacationSliceQuantity
+        ? vacationBalance.availableBalance.plus(givesBack.vacationSliceQuantity)
+        : vacationBalance.availableBalance
+      ).toString(),
       vacationSliceQuantity: slicePlan.vacationSliceQuantity,
     });
 

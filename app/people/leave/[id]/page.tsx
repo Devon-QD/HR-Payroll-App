@@ -16,6 +16,9 @@ import {
 import { getLeaveCoverOptions } from "@/src/modules/hr/data/leave-cover";
 import { BreadcrumbRecordName } from "@/src/components/layout/breadcrumb-label-overrides";
 import { getUserCapabilities } from "@/src/modules/auth/data/get-user-capabilities";
+import { ChangeDatesCard } from "@/src/modules/governance/components/leave-change-section";
+import { PastLeaveChanges, PendingLeaveChange } from "@/src/modules/governance/components/leave-change-view";
+import { getLeaveChanges } from "@/src/modules/governance/data/leave-changes";
 import { getGovernedRequest } from "@/src/modules/governance/data/my-tasks";
 import { governedLeaveContext } from "@/src/modules/governance/data/leave-context";
 import { getLeaveWorkflowTimeline } from "@/src/modules/workflow/data/get-leave-workflow-timeline";
@@ -84,6 +87,17 @@ export default async function LeaveRequestPage({
     canManageLeave: capabilities?.can("leave.manage") ?? false,
   });
 
+  const changes = capabilities
+    ? await getLeaveChanges(
+        { userId: capabilities.userId, organizationId: viewerOrganizationId, permissions: capabilities.permissions },
+        request.id,
+        { mayChange: request.isOwner || canManageLeave, canReassign: canManageLeave && !request.isOwner },
+      )
+    : null;
+  const changePeople = changes?.pending?.workflow?.canReassign
+    ? ((await governedLeaveContext(viewerOrganizationId, request.id, true))?.people ?? [])
+    : [];
+
   const overlapHints =
     showApproverContext && organizationId
       ? await getLeaveOverlapHints({
@@ -125,6 +139,7 @@ export default async function LeaveRequestPage({
   return (
     <>
       <BreadcrumbRecordName href={`/people/leave/${request.id}`} name={`${request.leaveTypeName} · ${request.employeeName}`} />
+      {changes?.pending ? <PendingLeaveChange leaveRequestId={request.id} change={changes.pending} people={changePeople} mayWithdraw={changes.mayWithdraw} /> : null}
       <LeaveRequestDetailView
         request={request}
         coverOptions={coverOptions}
@@ -138,6 +153,12 @@ export default async function LeaveRequestPage({
             : null
         }
       />
+      {changes && (changes.changeDates || changes.past.length > 0) ? (
+        <div className="mt-4 space-y-4">
+          {changes.changeDates ? <ChangeDatesCard key={`${changes.changeDates.from}${changes.changeDates.to}`} leaveRequestId={request.id} {...changes.changeDates} /> : null}
+          <PastLeaveChanges changes={changes.past} />
+        </div>
+      ) : null}
     </>
   );
 }

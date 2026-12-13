@@ -143,20 +143,22 @@ export async function syncLeaveCover(leaveRequestId: string, options: { actorUse
 }
 
 /** Refusals just before the last approval, where the organisation asks for them. */
-export async function leaveGate(tx: Tx, leaveRequestId: string): Promise<string | null> {
+/** `dates`: judge these instead, for a change that is not applied yet. */
+export async function leaveGate(tx: Tx, leaveRequestId: string, dates?: { from: Date; to: Date }): Promise<string | null> {
   const r = await tx.leaveRequest.findUniqueOrThrow({ where: { id: leaveRequestId }, include: { employee: { select: { departmentId: true, user: { select: { id: true } } } } } });
+  const { from, to } = dates ?? { from: r.startDate, to: r.endDate };
   const policy = await getGovernancePolicy(r.organizationId, tx);
   if (policy.enforceStaffing) {
-    const staffing = await staffingFor(tx, { departmentId: r.employee.departmentId, employeeId: r.employeeId, from: r.startDate, to: r.endDate });
+    const staffing = await staffingFor(tx, { departmentId: r.employee.departmentId, employeeId: r.employeeId, from, to });
     const warning = staffingWarnings(staffing, policy.maxSimultaneousAbsences)[0];
     if (warning) return warning;
   }
   if (policy.coverageBeforeFinalApproval && r.employee.user) {
     const org = await loadOrgSnapshot(r.organizationId, { db: tx });
-    const a = assessOfficer(org, await loadPublished(r.organizationId, tx), r.employee.user.id, r.startDate, r.endDate);
+    const a = assessOfficer(org, await loadPublished(r.organizationId, tx), r.employee.user.id, from, to);
     if (a.hasDuties && !a.arranged) {
       const row = await tx.authorityCoverageRequirement.findUnique({ where: { leaveRequestId }, select: { resolvedAt: true, startsOn: true, endsOn: true } });
-      const accepted = row?.resolvedAt && a.uncoveredDays === 0 && dayNumber(row.startsOn) === dayNumber(r.startDate) && dayNumber(row.endsOn) === dayNumber(r.endDate);
+      const accepted = row?.resolvedAt && a.uncoveredDays === 0 && dayNumber(row.startsOn) === dayNumber(from) && dayNumber(row.endsOn) === dayNumber(to);
       if (!accepted) return "Signing cover has to be arranged before this officer's leave can be approved.";
     }
   }

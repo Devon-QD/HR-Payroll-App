@@ -2068,6 +2068,7 @@ model LeaveRequest {
   approvalSteps    LeaveApprovalStep[]
   acknowledgements LeaveRequestAcknowledgement[]
   attachments      LeaveAttachment[]
+  changes          LeaveChangeRequest[]
 
   @@unique([organizationId, requestNumber])
   @@index([organizationId, status, createdAt])
@@ -2085,6 +2086,37 @@ model LeaveRequest {
   @@index([physicalDocumentReceivedByUserId])
   @@index([returnConfirmedByUserId])
   @@map("leave_requests")
+  @@schema("hr")
+}
+
+/// A change asked for after leave was approved or recorded: cancel it, move its
+/// dates, or confirm the return. Runs its own workflow (subject LeaveChange).
+/// The request itself changes only when that workflow ends in agreement.
+model LeaveChangeRequest {
+  id                String    @id @default(cuid())
+  organizationId    String
+  leaveRequestId    String
+  /// CANCEL | DATES | RETURN
+  kind              String
+  /// PENDING | APPLIED | REJECTED | RETURNED | CANCELLED
+  status            String    @default("PENDING")
+  reason            String?
+  newStartDate      DateTime?
+  newEndDate        DateTime?
+  newQuantity       Decimal?  @db.Decimal(9, 2)
+  /// Days and balances worked out when it was asked for, exactly as signed.
+  plan              Json?
+  /// Dates, days and status before the change.
+  before            Json
+  requestedByUserId String
+  createdAt         DateTime  @default(now())
+  closedAt          DateTime?
+
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+
+  @@index([leaveRequestId, status])
+  @@index([organizationId, status])
+  @@map("leave_change_requests")
   @@schema("hr")
 }
 

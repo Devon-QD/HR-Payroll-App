@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
+import { askForLeaveChange, changeWorkflow } from "@/src/modules/governance/services/leave-change";
 import { afterLeaveChange } from "@/src/modules/governance/services/leave-entry";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireCurrentUser } from "@/src/modules/auth/data/get-current-user";
@@ -46,6 +47,7 @@ export async function confirmReturnToDuty(
       status: true,
       returnToDutyRequired: true,
       returnConfirmedAt: true,
+      leaveType: { select: { category: true } },
     },
   });
 
@@ -83,6 +85,24 @@ export async function confirmReturnToDuty(
   }
 
   const metadata = await getAuditRequestMetadata(formData);
+
+  // Where the organisation set a workflow for returning, it decides.
+  const workflow = await changeWorkflow({
+    organizationId: request.organizationId,
+    employeeId: request.employeeId,
+    category: request.leaveType.category,
+    kind: "RETURN",
+  });
+  if (workflow) {
+    const asked = await askForLeaveChange(
+      { userId: user.id, organizationId: request.organizationId, audit: metadata },
+      { leaveRequestId: request.id, kind: "RETURN", workflow, reason: null },
+    );
+    revalidatePath(`/people/leave/${request.id}`);
+    revalidatePath("/people/leave");
+    return { status: asked.ok ? "success" : "error", message: asked.message };
+  }
+
   const confirmedAt = new Date();
 
   await prisma.$transaction(async (transaction) => {

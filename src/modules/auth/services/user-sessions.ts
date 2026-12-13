@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { dbOrDefault } from "@/src/lib/db-or-default";
 import {
   SESSION_MAX_AGE_SECONDS,
   sessionExpiryFromNow,
@@ -64,7 +65,7 @@ export async function revokeAllUserSessions(
   reason: SessionRevokeReason,
   options: { exceptSessionId?: string | null; db?: DbClient } = {},
 ): Promise<number> {
-  const db = options.db ?? prisma;
+  const db = dbOrDefault(options.db);
   const result = await db.userSession.updateMany({
     where: {
       userId,

@@ -6,6 +6,7 @@
  * prisma/seed-leave-types.ts, then
  *   GOVERNANCE_DEMO_PASSWORD=… npx tsx scripts/governance/demo.ts [--live]
  * --live also switches leave to the governance engine.
+ * --plain stops after the people, as an organisation that has not moved yet.
  */
 import "dotenv/config";
 
@@ -65,6 +66,10 @@ async function main() {
   }
   for (const [d, head] of [["EXEC", "gm"], ["FIN", "fin"], ["ACC", "sup"], ["ADM", "adm"], ["OPS", "ops"], ["STO", "st1"]] as const) await prisma.department.update({ where: { id: dept[d] }, data: { managerPositionId: seat[head] } });
 
+  if (process.argv.includes("--plain")) {
+    await prisma.domainSetting.create({ data: { organizationId, settingCode: WORKFLOW_ENGINE_SETTING_CODE, name: "Workflow engine", moduleKey: "hr", dataType: "JSON", value: { leaveMode: "AUTHORITATIVE" } } });
+    return console.log("Ready, on the earlier leave process.");
+  }
   const actor = { userId: user.adm!, organizationId };
   const ok = <T extends { ok: boolean; message: string }>(r: T) => { if (!r.ok) throw new Error(r.message); return r as Extract<T, { ok: true }>; };
   const make = async (name: string, description: string, graph: WorkflowGraph) => {

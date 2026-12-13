@@ -1,5 +1,6 @@
 /** Waiting work on the governance engine: whose it is, and why. */
 import { prisma } from "@/lib/prisma";
+import { CHANGE_LABEL, LEAVE_CHANGE, type ChangeKind } from "@/src/modules/governance/services/leave-change-subject";
 import { inDates, type WorkflowGraph } from "@/src/modules/governance/lib/model";
 
 export type GovernedTask = {
@@ -7,6 +8,10 @@ export type GovernedTask = {
   instanceId: string;
   subjectType: string;
   subjectId: string;
+  /** The leave request this belongs to, for leave and for changes to leave. */
+  leaveRequestId: string | null;
+  /** "Change of leave dates", when it is not the request itself. */
+  changeLabel: string | null;
   stageName: string;
   action: string;
   sequence: number;
@@ -39,10 +44,12 @@ export async function listGovernedTasks(viewer: Viewer, scope: "mine" | "all", s
   const covers = (await prisma.workflowDelegation.findMany({ where: { organizationId: viewer.organizationId, toUserId: viewer.userId, kind: "DELEGATION", revokedAt: null }, select: { fromUserId: true, startsOn: true, endsOn: true, requestTypes: true } })).filter((c) => inDates(now, c.startsOn, c.endsOn));
   const coveredIds = [...new Set(covers.map((c) => c.fromUserId))];
   const me = await prisma.user.findUnique({ where: { id: viewer.userId }, select: { employeeId: true } });
+  // A change to approved leave has its own workflow but is shown with its leave.
+  const changes = await prisma.leaveChangeRequest.findMany({ where: { organizationId: viewer.organizationId, status: "PENDING", ...(subjectIds ? { OR: [{ leaveRequestId: { in: subjectIds } }, { id: { in: subjectIds } }] } : {}) }, select: { id: true, kind: true, leaveRequestId: true } });
   const tasks = await prisma.workflowTask.findMany({
     where: {
       status: { in: ["PENDING", "HELD"] },
-      instance: { organizationId: viewer.organizationId, engineVersion: 2, status: { in: ["ACTIVE", "HELD"] }, ...(subjectIds ? { subjectId: { in: subjectIds } } : {}) },
+      instance: { organizationId: viewer.organizationId, engineVersion: 2, status: { in: ["ACTIVE", "HELD"] }, ...(subjectIds ? { subjectId: { in: [...subjectIds, ...changes.map((c) => c.id)] } } : {}) },
       ...(scope === "all" ? {} : { status: "PENDING" as const, OR: [{ assigneeUserId: { in: [viewer.userId, ...coveredIds] } }, { assigneeUserId: null, capabilityCode: { in: [...viewer.permissions] } }] }),
     },
     include: { instance: { select: { subjectType: true, subjectId: true, subjectEmployeeId: true } } },
@@ -53,7 +60,10 @@ export async function listGovernedTasks(viewer: Viewer, scope: "mine" | "all", s
     const mine = own || t.status !== "PENDING" ? null : t.assigneeUserId === viewer.userId ? "assigned" : t.assigneeUserId && coveredIds.includes(t.assigneeUserId) ? "cover" : !t.assigneeUserId && t.capabilityCode && viewer.permissions.includes(t.capabilityCode) ? "pool" : null;
     if (scope === "mine" && !mine) return [];
     const e = t.explanation as Explanation;
+    const change = t.instance.subjectType === LEAVE_CHANGE ? changes.find((c) => c.id === t.instance.subjectId) : undefined;
     return [{
+      leaveRequestId: t.instance.subjectType === "LeaveRequest" ? t.instance.subjectId : (change?.leaveRequestId ?? null),
+      changeLabel: change ? CHANGE_LABEL[change.kind as ChangeKind] : null,
       taskId: t.id, instanceId: t.instanceId, subjectType: t.instance.subjectType, subjectId: t.instance.subjectId, stageName: t.label ?? "Stage", action: t.action, sequence: t.sequence, held: t.status === "HELD",
       assigneeUserId: t.assigneeUserId, capabilityCode: t.capabilityCode, capacity: t.capacity ?? "PRIMARY", onBehalfOfName: e?.onBehalfOf?.name ?? null, authorityReference: t.authorityReference,
       mine, escalated: t.capacity === "SUPERIOR" || t.escalatedAt != null, byHand: t.capacity === "MANUAL", since: t.activatedAt ?? t.createdAt, dueAt: t.dueAt, why: e?.trace?.filter((s) => s.ok).at(-1)?.note ?? e?.note ?? null,
@@ -63,7 +73,7 @@ export async function listGovernedTasks(viewer: Viewer, scope: "mine" | "all", s
 
 /** Leave requests waiting on the viewer (or on anyone, for leave managers). */
 export async function governedLeaveIds(viewer: Viewer, scope: "mine" | "all"): Promise<string[]> {
-  return [...new Set((await listGovernedTasks(viewer, scope)).filter((t) => t.subjectType === "LeaveRequest").map((t) => t.subjectId))];
+  return [...new Set((await listGovernedTasks(viewer, scope)).flatMap((t) => t.leaveRequestId ?? []))];
 }
 
 const SEES_DOCUMENTS = new Set(["APPROVE", "RECOMMEND", "REVIEW", "VERIFY", "CERTIFY", "PROCESS"]);
@@ -74,9 +84,10 @@ const SEES_DOCUMENTS = new Set(["APPROVE", "RECOMMEND", "REVIEW", "VERIFY", "CER
  * Supporting documents stay closed to people who only acknowledge or advise.
  */
 export async function governedLeaveAccess(viewer: Viewer, leaveRequestId: string): Promise<{ request: boolean; documents: boolean }> {
+  const changes = await prisma.leaveChangeRequest.findMany({ where: { leaveRequestId, organizationId: viewer.organizationId }, select: { id: true } });
   const [open, decided] = await Promise.all([
     listGovernedTasks(viewer, "mine", [leaveRequestId]),
-    prisma.workflowDecision.findMany({ where: { actorUserId: viewer.userId, instance: { subjectType: "LeaveRequest", subjectId: leaveRequestId, organizationId: viewer.organizationId, engineVersion: 2 } }, select: { stageAction: true } }),
+    prisma.workflowDecision.findMany({ where: { actorUserId: viewer.userId, instance: { subjectType: { in: ["LeaveRequest", LEAVE_CHANGE] }, subjectId: { in: [leaveRequestId, ...changes.map((c) => c.id)] }, organizationId: viewer.organizationId, engineVersion: 2 } }, select: { stageAction: true } }),
   ]);
   const actions = [...open.map((t) => t.action), ...decided.map((d) => d.stageAction)];
   return { request: actions.length > 0, documents: actions.some((a) => SEES_DOCUMENTS.has(a)) };
@@ -86,9 +97,9 @@ export async function governedLeaveAccess(viewer: Viewer, leaveRequestId: string
 export async function governedLeaveEmployees(viewer: Viewer): Promise<string[]> {
   const [open, decided] = await Promise.all([
     listGovernedTasks(viewer, "mine"),
-    prisma.workflowDecision.findMany({ where: { actorUserId: viewer.userId, instance: { organizationId: viewer.organizationId, subjectType: "LeaveRequest" } }, select: { instance: { select: { subjectEmployeeId: true } } } }),
+    prisma.workflowDecision.findMany({ where: { actorUserId: viewer.userId, instance: { organizationId: viewer.organizationId, subjectType: { in: ["LeaveRequest", LEAVE_CHANGE] } } }, select: { instance: { select: { subjectEmployeeId: true } } } }),
   ]);
-  const requests = await prisma.leaveRequest.findMany({ where: { id: { in: open.filter((t) => t.subjectType === "LeaveRequest").map((t) => t.subjectId) } }, select: { employeeId: true } });
+  const requests = await prisma.leaveRequest.findMany({ where: { id: { in: open.flatMap((t) => t.leaveRequestId ?? []) } }, select: { employeeId: true } });
   return [...new Set([...requests.map((r) => r.employeeId), ...decided.flatMap((d) => d.instance.subjectEmployeeId ?? [])])];
 }
 

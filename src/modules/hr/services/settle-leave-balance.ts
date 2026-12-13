@@ -4,7 +4,7 @@
  * earlier leave actions.
  */
 import { LeaveBalanceTransactionType, Prisma } from "@/generated/prisma/client";
-import { applyLeaveApprove, applyLeaveRelease } from "@/src/modules/hr/lib/leave-balance-math";
+import { applyLeaveApprove, applyLeaveCancelTaken, applyLeaveRelease, applyLeaveTakeDirect } from "@/src/modules/hr/lib/leave-balance-math";
 import { applyVacationSliceBalanceMovement } from "@/src/modules/hr/services/apply-vacation-slice-movement";
 
 export type SettledLeave = {
@@ -20,12 +20,20 @@ export type SettledLeave = {
   vacationSliceQuantity: Prisma.Decimal | null;
 };
 
+const MOVE = {
+  approve: { math: applyLeaveApprove, type: LeaveBalanceTransactionType.LEAVE_TAKEN, text: "Leave taken for", slice: "Vacation slice taken for" },
+  release: { math: applyLeaveRelease, type: LeaveBalanceTransactionType.REQUEST_RELEASED, text: "Released reserved leave for", slice: "Released vacation slice for" },
+  cancelTaken: { math: applyLeaveCancelTaken, type: LeaveBalanceTransactionType.REVERSAL, text: "Reversed taken leave for", slice: "Reversed vacation slice for" },
+  takeDirect: { math: applyLeaveTakeDirect, type: LeaveBalanceTransactionType.LEAVE_TAKEN, text: "Leave taken for", slice: "Vacation slice taken for" },
+} as const;
+
 export async function settleLeaveBalance(
   tx: Prisma.TransactionClient,
   request: SettledLeave,
-  input: { movement: "approve" | "release"; actorUserId: string; now: Date; because: string },
+  input: { movement: keyof typeof MOVE; actorUserId: string; now: Date; because: string; vacationLeaveBalanceId?: string | null },
 ): Promise<void> {
-  const taken = input.movement === "approve";
+  const move = MOVE[input.movement];
+  const taken = input.movement === "approve" || input.movement === "takeDirect";
   const label = request.requestNumber ? ` ${request.requestNumber}` : "";
   const effectiveDate = taken ? request.startDate : input.now;
   if (request.leaveBalanceId) {
@@ -34,7 +42,7 @@ export async function settleLeaveBalance(
       select: { id: true, reserved: true, taken: true, availableBalance: true },
     });
     if (!balance) throw new Error("The leave balance for this request no longer exists.");
-    const next = (taken ? applyLeaveApprove : applyLeaveRelease)(
+    const next = move.math(
       { reserved: balance.reserved.toString(), taken: balance.taken.toString(), availableBalance: balance.availableBalance.toString() },
       request.requestedQuantity.toString(),
     );
@@ -54,14 +62,14 @@ export async function settleLeaveBalance(
         contractId: request.contractId,
         leaveTypeId: request.leaveTypeId,
         leaveBalanceId: balance.id,
-        transactionType: taken ? LeaveBalanceTransactionType.LEAVE_TAKEN : LeaveBalanceTransactionType.REQUEST_RELEASED,
+        transactionType: move.type,
         quantity: request.requestedQuantity,
         balanceBefore: balance.availableBalance,
         balanceAfter: new Prisma.Decimal(next.availableBalance),
         effectiveDate,
         referenceType: "LeaveRequest",
         referenceId: request.id,
-        description: `${taken ? "Leave taken for" : "Released reserved leave for"} ${input.because} request${label}.`,
+        description: `${move.text} ${input.because} request${label}.`,
         createdByUserId: input.actorUserId,
       },
     });
@@ -70,6 +78,7 @@ export async function settleLeaveBalance(
     transaction: tx,
     movement: input.movement,
     vacationSliceQuantity: request.vacationSliceQuantity,
+    vacationLeaveBalanceId: input.vacationLeaveBalanceId,
     employeeId: request.employeeId,
     contractId: request.contractId,
     organizationId: request.organizationId,
@@ -77,6 +86,6 @@ export async function settleLeaveBalance(
     requestNumber: request.requestNumber,
     actorUserId: input.actorUserId,
     effectiveDate,
-    description: `${taken ? "Vacation slice taken for" : "Released vacation slice for"} ${input.because} personal leave request${label}.`,
+    description: `${move.slice} ${input.because} personal leave request${label}.`,
   });
 }

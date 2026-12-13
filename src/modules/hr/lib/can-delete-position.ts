@@ -16,6 +16,8 @@ export type PositionDeletionInput = {
   employmentContractCount: number;
   leaveApprovalStepCount: number;
   appraisalCount?: number;
+  /** Relationships, signing authorities, groups, workflow stages and signatures. */
+  governanceLinkCount?: number;
   /** Assignments that override reports-to to this seat (safe to clear). */
   assignmentReportingOverrideCount?: number;
 };
@@ -165,6 +167,12 @@ export function canDeletePosition(
   if ((input.appraisalCount ?? 0) > 0) {
     blockers.push(
       `${pluralize(input.appraisalCount ?? 0, "appraisal")} linked via assignments/JDs`,
+    );
+  }
+
+  if ((input.governanceLinkCount ?? 0) > 0) {
+    blockers.push(
+      `${pluralize(input.governanceLinkCount ?? 0, "approval relationship, authority, workflow or signature", "approval relationships, authorities, workflows or signatures")} use this position`,
     );
   }
 

@@ -244,6 +244,13 @@ export type LeaveBalanceTransaction = Prisma.LeaveBalanceTransactionModel
  */
 export type LeaveRequest = Prisma.LeaveRequestModel
 /**
+ * Model LeaveChangeRequest
+ * A change asked for after leave was approved or recorded: cancel it, move its
+ * dates, or confirm the return. Runs its own workflow (subject LeaveChange).
+ * The request itself changes only when that workflow ends in agreement.
+ */
+export type LeaveChangeRequest = Prisma.LeaveChangeRequestModel
+/**
  * Model LeaveRequestDay
  * 
  */

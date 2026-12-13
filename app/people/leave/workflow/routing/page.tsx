@@ -88,8 +88,8 @@ export default async function LeaveRoutingPage() {
           <SectionHeading id="engine-heading" icon={GitBranch}>
             Workflow engine
           </SectionHeading>
-          <Badge variant={settings.leaveMode === "AUTHORITATIVE" ? "success" : "secondary"}>
-            {settings.leaveMode === "AUTHORITATIVE" ? "Engine routes leave" : "Shadow"}
+          <Badge variant={settings.leaveMode === "SHADOW" ? "secondary" : "success"}>
+            {settings.leaveMode === "GOVERNANCE" ? "Governance workflows" : settings.leaveMode === "AUTHORITATIVE" ? "Engine routes leave" : "Shadow"}
           </Badge>
         </div>
         <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">

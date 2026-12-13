@@ -4,6 +4,7 @@ import type {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { dbOrDefault } from "@/src/lib/db-or-default";
 import { lockAdvisoryXact } from "@/src/lib/db-concurrency";
 import {
   hasOffboardingAssetExceptionReason,
@@ -82,7 +83,7 @@ export async function openEmployeeOnboardingCase(input: {
   ownerUserId?: string | null;
   client?: Tx;
 }) {
-  const client = input.client ?? prisma;
+  const client = dbOrDefault(input.client);
 
   const existing = await client.employeeOnboardingCase.findFirst({
     where: {
@@ -333,7 +334,7 @@ export async function openEmployeeOffboardingCase(input: {
   ownerUserId?: string | null;
   client?: Tx;
 }) {
-  const client = input.client ?? prisma;
+  const client = dbOrDefault(input.client);
 
   const existing = await client.employeeOffboardingCase.findFirst({
     where: {

@@ -11,6 +11,7 @@ import {
   Prisma,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { askForLeaveChange, changeWorkflow, withdrawPendingChange } from "@/src/modules/governance/services/leave-change";
 import { afterLeaveChange, cancelLeaveWorkflow } from "@/src/modules/governance/services/leave-entry";
 import {
   requireCurrentEmployeeUser,
@@ -139,7 +140,7 @@ async function loadLeaveRequestForCancel(leaveRequestId: string) {
   const request = await prisma.leaveRequest.findUnique({
     where: { id: leaveRequestId },
     include: {
-      leaveType: { select: { name: true, code: true } },
+      leaveType: { select: { name: true, code: true, category: true } },
       employee: {
         select: {
           user: {
@@ -466,6 +467,7 @@ export async function withdrawLeaveRequest(
           clientHostName: metadata.clientHostName,
         },
       });
+      await withdrawPendingChange(transaction, request.id, user.id, comment);
       governed = await cancelLeaveWorkflow(transaction, request.id, user.id, comment);
     }, { maxWait: 10_000, timeout: 30_000 });
 
@@ -594,6 +596,23 @@ export async function cancelLeaveRequest(
   const now = new Date();
   const quantity = request.requestedQuantity.toString();
 
+  // Where the organisation set a workflow for cancelling, it decides.
+  const workflow = await changeWorkflow({
+    organizationId: request.organizationId,
+    employeeId: request.employeeId,
+    category: request.leaveType.category,
+    kind: "CANCEL",
+  });
+  if (workflow) {
+    const asked = await askForLeaveChange(
+      { userId: user.id, organizationId: request.organizationId, audit: metadata },
+      { leaveRequestId: request.id, kind: "CANCEL", workflow, reason: comment },
+    );
+    revalidatePath("/people/leave");
+    revalidatePath(`/people/leave/${request.id}`);
+    return { status: asked.ok ? "success" : "error", message: asked.message };
+  }
+
   try {
     let governed = false;
     await prisma.$transaction(async (transaction) => {
@@ -721,6 +740,7 @@ export async function cancelLeaveRequest(
           clientHostName: metadata.clientHostName,
         },
       });
+      await withdrawPendingChange(transaction, request.id, user.id, comment);
       governed = await cancelLeaveWorkflow(transaction, request.id, user.id, comment);
     }, { maxWait: 10_000, timeout: 30_000 });
 
@@ -1025,6 +1045,7 @@ export async function deleteLeaveRequest(
         });
       }
 
+      await withdrawPendingChange(transaction, request.id, actorUser.id, comment);
       await cancelLeaveWorkflow(transaction, request.id, actorUser.id, comment);
       await transaction.leaveRequest.delete({
         where: {

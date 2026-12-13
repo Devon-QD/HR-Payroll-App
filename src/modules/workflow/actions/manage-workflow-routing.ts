@@ -129,7 +129,9 @@ export async function saveWorkflowEngineSettings(
   return {
     status: "success",
     message:
-      next.leaveMode === "AUTHORITATIVE"
+      next.leaveMode === "GOVERNANCE"
+        ? "Saved. New leave requests keep using the governance workflows."
+        : next.leaveMode === "AUTHORITATIVE"
         ? "Saved. New leave requests are now routed by the workflow engine."
         : "Saved. Leave routing stays as it is; the engine runs in shadow.",
   };

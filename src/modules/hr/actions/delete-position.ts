@@ -5,6 +5,7 @@ import { positionInOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
+import { countPositionLinks } from "@/src/modules/governance/data/position-links";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
 import {
@@ -39,10 +40,11 @@ function textValue(formData: FormData, key: string): string {
 }
 
 async function loadPositionDeletionContext(positionId: string) {
+  const organizationId = await requireSessionOrganizationId();
   const position = await prisma.position.findUnique({
     where: {
       id: positionId,
-      ...positionInOrg(await requireSessionOrganizationId()),
+      ...positionInOrg(organizationId),
     },
     select: {
       id: true,
@@ -72,6 +74,7 @@ async function loadPositionDeletionContext(positionId: string) {
     currentAssignmentCount,
     assignmentReportingOverrideCount,
     appraisalCount,
+    governanceLinkCount,
   ] = await Promise.all([
     prisma.employeeAssignment.count({
       where: { positionId: position.id, isCurrent: true },
@@ -87,6 +90,7 @@ async function loadPositionDeletionContext(positionId: string) {
         ],
       },
     }),
+    countPositionLinks(organizationId, position.id),
   ]);
 
   const deletionCheck = canDeletePosition({
@@ -101,6 +105,7 @@ async function loadPositionDeletionContext(positionId: string) {
     leaveApprovalStepCount: position._count.leaveApprovalSteps,
     appraisalCount,
     assignmentReportingOverrideCount,
+    governanceLinkCount,
   });
 
   return {

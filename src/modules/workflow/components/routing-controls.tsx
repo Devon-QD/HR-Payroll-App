@@ -73,6 +73,12 @@ export function EngineSettingsForm({
           : null,
       )}
     >
+      {settings.leaveMode === "GOVERNANCE" ? (
+        <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
+          New leave requests use the workflows in Governance. Change that in Governance, Approval policy. The reminders
+          below are for requests that started before the switch.
+        </p>
+      ) : (
       <fieldset disabled={!canEdit || pending} className="space-y-3">
         <legend className="text-sm font-medium">Who routes new leave requests</legend>
         <label className="flex items-start gap-2 text-sm">
@@ -108,6 +114,7 @@ export function EngineSettingsForm({
           </span>
         </label>
       </fieldset>
+      )}
 
       <fieldset disabled={!canEdit || pending} className="grid gap-3 sm:grid-cols-2">
         <legend className="mb-2 text-sm font-medium">Reminders, then escalation (engine-routed requests)</legend>

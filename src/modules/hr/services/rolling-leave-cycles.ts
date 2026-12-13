@@ -5,6 +5,7 @@ import {
   type LeaveYearBasis as PrismaLeaveYearBasis,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { dbOrDefault } from "@/src/lib/db-or-default";
 import {
   completedServiceMonths,
   selectGrantRules,
@@ -557,7 +558,7 @@ export async function ensureRollingLeaveCyclesForContract(
     openedEarly?: LeaveYearOpenedEarlyAudit;
   },
 ): Promise<{ created: number }> {
-  const db = options?.db ?? prisma;
+  const db = dbOrDefault(options?.db);
   const loaded = await loadRollingCycleInput(db, contractId, options?.overrides);
   if (!loaded) {
     return { created: 0 };
@@ -584,7 +585,7 @@ export async function openLeaveYearForDate(
   leaveDate: Date,
   options?: { actorUserId?: string | null; db?: DbClient },
 ): Promise<{ created: number }> {
-  const db = options?.db ?? prisma;
+  const db = dbOrDefault(options?.db);
   const day = utcDay(leaveDate);
   const contract = await db.employmentContract.findUnique({
     where: { id: contractId },

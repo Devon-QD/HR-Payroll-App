@@ -1,5 +1,6 @@
 import type { Prisma, WorkflowTask } from "@/generated/prisma/client";
 import type { Facts } from "@/src/modules/governance/lib/model";
+import { leaveChangeSubject } from "@/src/modules/governance/services/leave-change-subject";
 import { leaveSubject } from "@/src/modules/governance/services/leave-subject";
 
 export type Tx = Prisma.TransactionClient;
@@ -42,7 +43,7 @@ export interface WorkflowSubject {
   project?(tx: Tx, id: string, tasks: WorkflowTask[]): Promise<void>;
 }
 
-const SUBJECTS: Record<string, WorkflowSubject> = { [leaveSubject.subjectType]: leaveSubject };
+const SUBJECTS: Record<string, WorkflowSubject> = { [leaveSubject.subjectType]: leaveSubject, [leaveChangeSubject.subjectType]: leaveChangeSubject };
 
 export function workflowSubject(subjectType: string): WorkflowSubject {
   const subject = SUBJECTS[subjectType];

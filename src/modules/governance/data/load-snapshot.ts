@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { dbOrDefault } from "@/src/lib/db-or-default";
 import { effectiveUserRoleWhere } from "@/src/modules/auth/lib/effective-user-role";
 import { DEFAULT_CONTEXTS } from "@/src/modules/governance/lib/contexts";
 import { dayFrom, dayNumber, type Authority, type Coverage, type OrgSnapshot, type Rule, type ScopeType } from "@/src/modules/governance/lib/model";
@@ -15,7 +16,7 @@ export async function loadOrgSnapshot(
   organizationId: string,
   options: { asOf?: Date; capabilityCodes?: string[]; db?: Db; /** Include ended rules and cover, for history views. */ history?: boolean } = {},
 ): Promise<OrgSnapshot> {
-  const db = options.db ?? prisma;
+  const db = dbOrDefault(options.db);
   const asOf = options.asOf ?? new Date();
   const today = dayFrom(dayNumber(asOf));
   const codes = [...new Set(["leave.manage", ...(options.capabilityCodes ?? [])])];

@@ -108,6 +108,34 @@ test("the same title with a shorter route is approved by one officer", async ({ 
   await expect(main(alicia)).toContainText(/approved/i);
 });
 
+test("new dates on approved leave wait for agreement, then apply", async ({ browser }) => {
+  const ben = await as(browser, "ben");
+  const id = await apply(ben, 14);
+  const alicia = await as(browser, "alicia");
+  await sign(alicia, id, /^approve/i);
+  const { from, to } = week(14);
+  const shorter = new Date(`${to}T00:00:00Z`);
+  shorter.setUTCDate(shorter.getUTCDate() - 1);
+  await ben.goto(`/people/leave/${id}`);
+  const form = ben.getByTestId("change-dates");
+  await form.getByLabel("Last day").fill(shorter.toISOString().slice(0, 10));
+  await form.getByLabel("Reason").fill("Back a day early");
+  await form.getByRole("button", { name: "Ask for these dates" }).click();
+  await expect(ben.getByTestId("pending-change")).toContainText("4 days");
+  await expect(form).toBeHidden();
+  await shot(ben, "change-pending");
+  // It reaches the same officer's list, named as a change.
+  await alicia.goto("/people/leave/approvals");
+  await expect(main(alicia)).toContainText("Change of leave dates");
+  await sign(alicia, id, /^approve/i);
+  await ben.goto(`/people/leave/${id}`);
+  await expect(main(ben)).toContainText("Earlier changes");
+  await expect(main(ben)).toContainText("Agreed");
+  await expect(ben.getByTestId("change-dates").getByLabel("Last day")).toHaveValue(shorter.toISOString().slice(0, 10));
+  await expect(ben.getByTestId("change-dates").getByLabel("First day")).toHaveValue(from);
+  await shot(ben, "change-done");
+});
+
 test("nobody else can open or sign the request", async ({ browser }) => {
   const kofi = await as(browser, "kofi");
   await kofi.goto(`/people/leave/${leaveId}`);
@@ -210,8 +238,8 @@ test("an officer's leave asks for signing cover, and nothing is granted until it
   await expect(alicia.getByRole("row").filter({ hasText: "TAC-" })).toHaveCount(1);
   await need.getByRole("button", { name: "Arrange cover" }).click();
   // The form starts with exactly what the officer signs.
-  await expect(alicia.getByTestId("cover-form").getByLabel("Recommend")).toBeChecked();
-  await expect(alicia.getByTestId("cover-form").getByLabel("Approve")).not.toBeChecked();
+  await expect(alicia.getByTestId("cover-form").getByLabel("Recommend", { exact: true })).toBeChecked();
+  await expect(alicia.getByTestId("cover-form").getByLabel("Approve", { exact: true })).not.toBeChecked();
   const signer = alicia.getByLabel("Signs for them");
   await signer.selectOption((await signer.locator("option").filter({ hasText: "Ben Charles" }).first().getAttribute("value"))!);
   await shot(alicia, "cover-form");

@@ -746,7 +746,12 @@ export async function updatePosition(
       };
     }
 
-    const duplicate = await prisma.position.findFirst({
+    // Positions made in Governance may share a title. Editing one of them
+    // must not be refused for a title that was already there.
+    const duplicate =
+      title.toLowerCase() === current.title.toLowerCase()
+        ? null
+        : await prisma.position.findFirst({
       where: {
         departmentId: current.departmentId,
         id: {
