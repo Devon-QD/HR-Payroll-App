@@ -53,7 +53,9 @@ function uniqueWeekday(): string {
   const now = new Date();
   const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 200));
   while (true) {
-    if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && n-- === 0) break;
+    // Fixed public holidays don't count as leave days, so the wizard stops on them.
+    const holiday = ["08-01", "08-31", "09-24", "12-25", "12-26"].includes(d.toISOString().slice(5, 10));
+    if (!holiday && d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && n-- === 0) break;
     d.setUTCDate(d.getUTCDate() + 1);
   }
   return d.toISOString().slice(0, 10);
