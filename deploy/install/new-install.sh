@@ -136,7 +136,6 @@ if [ -n "$RESTORE_KEYS_FILE" ]; then
   } >> "$ROOT/stack.env"
 else
   {
-    echo "INITIAL_ADMIN_PASSWORD=$(hex 12)"
     echo "ENABLE_BACKGROUND_JOBS=true"
   } >> "$ROOT/stack.env"
 fi
@@ -177,7 +176,7 @@ Next (details in deploy/install/README.md):
   3. Deploy. The first start takes a few minutes (build + virus definitions).
   4. Install ${ROOT}/tls/ca.crt on the organisation's PCs as a trusted root.
   5. Open ${URL} and sign in as "administrator" with the
-     INITIAL_ADMIN_PASSWORD value in ${ROOT}/stack.env.
+     password "Password123456". Do this before sharing the address.
      You'll be asked to set a new password and name the organisation.
 
 Back up ${ROOT} (it holds the encryption keys): without it, bank details
