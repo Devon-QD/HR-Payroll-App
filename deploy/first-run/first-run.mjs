@@ -1,6 +1,7 @@
 // First start of a brand-new install: when the database has no organisation
 // yet, set up the defaults (organisation to be named at first sign-in, the
-// "administrator" account, roles, leave types, allowance categories).
+// "administrator" account, roles, leave types, allowance categories, employment
+// models and statutory rates).
 //
 // Runs after migrations, under the same lock. Does nothing once the
 // organisation has been named (or on any install with more than one), so
@@ -55,5 +56,17 @@ for (const script of SCRIPTS) {
     process.exit(run.status ?? 1);
   }
 }
+
+// Migrations ran before the organisation existed, so the defaults they gave to
+// existing organisations are added now (migration organization_defaults).
+const defaults = new pg.Client({ connectionString: process.env.DATABASE_URL });
+await defaults.connect();
+try {
+  await defaults.query(`SELECT "core"."add_organization_defaults"("id") FROM "core"."organizations" WHERE status = 'DRAFT'`);
+} finally {
+  await defaults.end();
+}
+console.log("[first-run] Employment models and statutory rates added.");
+
 console.log("[first-run] New install ready. Sign in as \"administrator\" with the password shown above;");
 console.log("[first-run] you will be asked to change the password and name your organisation.");
