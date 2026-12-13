@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 
 import { EmployeeAssignmentType } from "@/generated/prisma/client";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { recheckAfterStructureChange } from "@/src/modules/governance/services/upkeep";
+import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import {
   AssignEmployeeError,
@@ -137,6 +139,7 @@ export async function createEmployeeAssignment(
       audit: metadata,
     });
 
+    if (result.created) await recheckAfterStructureChange(await getSessionOrganizationId());
     revalidateAssignmentPaths({
       employeeId: result.employeeId,
       departmentId: result.departmentId,

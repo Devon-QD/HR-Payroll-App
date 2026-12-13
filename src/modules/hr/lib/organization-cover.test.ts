@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import type { OrganizationChartPosition } from "@/src/modules/hr/data/get-organization-chart";
-import { buildPeopleTree } from "@/src/modules/hr/lib/organization-people-tree";
 import {
   approverFor,
   buildApprovalPath,
@@ -149,34 +148,5 @@ describe("peopleWithoutBackup", () => {
   it("lists people with an approver and no backup, leaving out the Board and the top", () => {
     const names = peopleWithoutBackup(chart(), directory({ backups: { "e-blake": "u-casey" } })).map((e) => e.holder.employeeName);
     expect(names).toEqual(["Avery Lee", "Casey Hale", "Drew Pine"]);
-  });
-});
-
-describe("buildPeopleTree", () => {
-  it("hangs each person under the person they report to; shared positions split", () => {
-    const roots = buildPeopleTree(chart());
-    const taylor = roots.find((n) => n.holder?.employeeName === "Taylor Reid")!;
-    const avery = taylor.children.find((n) => n.holder?.employeeName === "Avery Lee")!;
-    const casey = taylor.children.find((n) => n.holder?.employeeName === "Casey Hale")!;
-    expect(avery.children.map((n) => n.holder?.employeeName)).toEqual(["Blake Moss"]);
-    expect(casey.children.map((n) => n.holder?.employeeName)).toEqual(["Drew Pine"]);
-    expect(roots.some((n) => n.kind === "vacant")).toBe(false);
-  });
-
-  it("does not show a held position as vacant when its person's line equals the usual line", () => {
-    const positions = chart();
-    const gm = positions.get("gm")!;
-    positions.set("gm", { ...gm, reportsToPositionId: "board", holders: [{ ...gm.holders[0]!, reportsToPositionId: "board" }] });
-    const roots = buildPeopleTree(positions);
-    expect(roots.filter((n) => n.kind === "vacant")).toEqual([]);
-    expect(roots[0]!.holder?.employeeName).toBe("Taylor Reid");
-  });
-
-  it("shows a truly empty position as vacant under its manager", () => {
-    const positions = chart();
-    positions.set("spare", { ...positions.get("admin")!, id: "spare", title: "SPARE", reportsToPositionId: "ops", holders: [] });
-    const roots = buildPeopleTree(positions);
-    const avery = roots[0]!.children.find((n) => n.holder?.employeeName === "Avery Lee")!;
-    expect(avery.children.some((n) => n.kind === "vacant" && n.position.id === "spare")).toBe(true);
   });
 });

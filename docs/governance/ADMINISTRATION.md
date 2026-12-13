@@ -6,7 +6,7 @@ Everything is under **Governance**. It decides who signs for whom. It never chan
 
 | Permission | Allows |
 |---|---|
-| `governance.view` | Read the chart, relationships, authorities and workflows |
+| `governance.view` | Read relationships, approval paths on the chart, authorities and workflows |
 | `governance.manage` | Change relationships, request types and the approval policy; write workflow drafts |
 | `governance.authority.manage` | Give and end signing authorities, groups and temporary cover |
 | `governance.workflow.publish` | Publish workflows, choose who uses them, and switch leave to this process |
@@ -18,8 +18,16 @@ Officers without any of these can still open **Authority**. They see only their 
 
 ## The pages
 
-- **Organisation chart**: people or positions. Choosing a new officer opens a review of every approval route that would change. Nothing saves before that review, and a circle is refused. A large chart opens on the person most people sit under; **Fit** shows all of it.
-- **Structure**: departments, positions, job classifications, extra positions. Several positions may share a title; each needs its own code (AO-001, AO-002). A position that a rule, authority, group, workflow or signature uses cannot be deleted. Deactivate it instead.
+The structure has one page, **People → Organisation**, with three tabs:
+
+- **Chart**: people, positions or departments. With governance access it also shows each kind of relationship, who can sign now and earlier dates. Click a person for their details and approval path, or a position to open it. Choosing a new manager opens a review of every approval route that would change. Nothing saves before that review, and a circle is refused. A large chart opens on the person most people sit under; **Fit** shows all of it. Print and download are behind the arrow.
+- **Departments and positions**: add and edit both, and job classifications. Open a position to assign people and to set its manager, job description, classification, location and extra holders. Several positions may share a title; each needs its own code (AO-001, AO-002). A position that a rule, authority, group, workflow or signature uses cannot be deleted. Deactivate it instead.
+- **Needs attention**: missing managers, empty positions, reporting circles, clashing rules and people without a backup approver.
+
+Anyone with the staff directory can open it. They see who reports to whom, and nothing about signing, sign-ins or cover. Board members are not shown. A change here checks waiting requests again at once.
+
+The **Governance** pages:
+
 - **People and access**: position, account, roles and signing power side by side. They are separate things.
 - **Relationships**: who answers for each person, for each kind of request. "Inherited" comes from a broader rule. "Set an exception" is for one person. "Reset to inherited" ends the exception and keeps it in history.
 - **Authority**: temporary cover, signing authorities, groups.

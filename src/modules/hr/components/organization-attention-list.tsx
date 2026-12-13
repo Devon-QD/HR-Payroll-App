@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { createElement } from "react";
 import { CheckCircle2, FileWarning, Link2Off, ShieldCheck, UserMinus, UserX, type LucideIcon } from "lucide-react";
 
@@ -79,6 +80,7 @@ export function organizationAttentionCount(health: OrganizationHierarchyHealth):
  */
 export function OrganizationAttentionList({
   health,
+  problems,
   withoutCover,
   canManage,
   onOpenPosition,
@@ -86,6 +88,8 @@ export function OrganizationAttentionList({
   onOpenPath,
 }: {
   health: OrganizationHierarchyHealth;
+  /** Reporting circles, clashing rules, people without a position. */
+  problems: { text: string; href: string | null }[];
   withoutCover: PersonEntry[];
   canManage: boolean;
   onOpenPosition: (positionId: string) => void;
@@ -112,7 +116,7 @@ export function OrganizationAttentionList({
 
   const groups = GROUPS.map((group) => ({ group, rows: rowsFor(group.key) })).filter((entry) => entry.rows.length);
 
-  if (!groups.length) {
+  if (!groups.length && !problems.length) {
     return (
       <div className="nx-calm-card flex items-center gap-3 text-sm" data-testid="org-attention-empty">
         <CheckCircle2 className="size-5 text-success" aria-hidden />
@@ -123,6 +127,21 @@ export function OrganizationAttentionList({
 
   return (
     <div className="space-y-4" data-testid="org-attention">
+      {problems.length ? (
+        <section className="nx-calm-card" aria-labelledby="attention-structure">
+          <h2 id="attention-structure" className="text-[0.9375rem] font-semibold text-heading">
+            Requests may not be routed <span className="font-normal text-muted-foreground tabular-nums">· {problems.length}</span>
+          </h2>
+          <ul className="mt-3 divide-y divide-border rounded-lg border border-border">
+            {problems.map((problem) => (
+              <li key={problem.text} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+                <span className="min-w-0">{problem.text}</span>
+                {problem.href ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href={problem.href} />}>Open</Button> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {groups.map(({ group, rows }) => (
         <section key={group.key} className="nx-calm-card" aria-labelledby={`attention-${group.key}`}>
           <div className="mb-3 flex items-start gap-2.5">

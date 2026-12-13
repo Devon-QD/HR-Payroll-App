@@ -160,7 +160,7 @@ export function RelationshipMatrix({ workspace: w, rules, canEdit, employee }: {
             ) : null}
             {change.error ? <p role="alert" className="text-destructive">{change.error}</p> : null}
             {cell.code.startsWith("leave") ? <RoutePreview key={`${person.id}${cell.code}`} employeeId={person.id} requestType={cell.code === "leave" ? "leave.vacation" : cell.code} /> : null}
-            <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/governance/chart?view=context:${cell.code}&focus=${person.id}`} />}><Network />Show on the chart</Button>
+            <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/people/structure?view=context:${cell.code}&focus=${person.id}`} />}><Network />Show on the chart</Button>
           </div>
         ) : null}
       </Drawer>

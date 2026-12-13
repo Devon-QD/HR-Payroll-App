@@ -24,9 +24,11 @@ const TAG_TEXT = { away: "Away", acting: "Acting", vacant: "Vacant", head: "Head
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 type Proposal = { title: string; summary: string; change: ProposedChange; save: () => ReturnType<typeof changeReportingLine> };
 
-export function OrganisationChart({ workspace: w, canEditStructure, canEditRelationships, initialView, focus, historical }: { workspace: Workspace; canEditStructure: boolean; canEditRelationships: boolean; initialView: string; focus: string | null; historical: boolean }) {
+export type ChartLinks = { /** Opens the position panel. */ openPosition: (positionId: string) => void; /** Opens one person's approval path. */ openPath: (employeeId: string) => void; viewChanged: (view: string) => void };
+
+export function OrganisationChart({ workspace: w, canEditStructure, canEditRelationships, seesGovernance, initialView, focus, historical, openPosition, openPath, viewChanged }: { workspace: Workspace; canEditStructure: boolean; canEditRelationships: boolean; seesGovernance: boolean; initialView: string; focus: string | null; historical: boolean } & ChartLinks) {
   const router = useRouter();
-  const views = useMemo(() => chartViews(w.contexts), [w.contexts]);
+  const views = useMemo(() => chartViews(w.contexts, seesGovernance), [w.contexts, seesGovernance]);
   const [view, setView] = useState(views.some((v) => v.id === initialView) ? initialView : "people");
   const [horizontal, setHorizontal] = useState(false);
   const [compact, setCompact] = useState(false);
@@ -81,6 +83,14 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
     return () => { observer.disconnect(); el.removeEventListener("wheel", wheel); };
   }, [zoom]);
 
+  /** A position or an empty seat opens its own panel; a person, department or group opens the card. */
+  const pick = (n: Placed) => {
+    if (n.positionId && view !== "departments" && (view === "positions" || !n.employeeId)) { setSelected(null); openPosition(n.positionId); } else setSelected(n.id);
+  };
+
+  const pickRef = useRef(pick);
+  useEffect(() => { pickRef.current = pick; });
+
   // Start at a readable size when the picture changes, or bring the asked-for card into view.
   const shown = `${view}|${horizontal}|${compact}|${Math.round(box.w)}x${Math.round(box.h)}x${Math.round(box.top)}`;
   const last = useRef("");
@@ -89,7 +99,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
     const first = last.current === "";
     last.current = shown;
     const target = first && focus ? layout.nodes.find((n) => n.positionId === focus || n.employeeId === focus) : null;
-    const frame = requestAnimationFrame(() => { if (target) { centre(target); setSelected(target.id); } else setCamera(openingCamera(layout, box, { ...size, horizontal })); });
+    const frame = requestAnimationFrame(() => { if (target) { centre(target); pickRef.current(target); } else setCamera(openingCamera(layout, box, { ...size, horizontal })); });
     return () => cancelAnimationFrame(frame);
   }, [shown, focus, layout, box, size, horizontal, centre]);
 
@@ -152,7 +162,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
     const g = gesture.current;
     gesture.current = null;
     if (!g) return;
-    if (!g.moved) { if (g.id) setSelected(g.id); return; }
+    if (!g.moved) { const n = byId.get(g.id); if (n) pick(n); return; }
     if (g.kind === "node" && drag?.over) propose(byId.get(g.id)!, byId.get(drag.over)!);
     setDrag(null);
   };
@@ -168,16 +178,17 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
     if (e.key === "0") fit();
   };
   const choose = (next: string) => {
-    setView(next); setCollapsed(new Set()); setSelected(null);
+    setView(next); viewChanged(next); setCollapsed(new Set()); setSelected(null);
     const params = new URLSearchParams(window.location.search);
     params.set("view", next); params.delete("focus");
     window.history.replaceState(null, "", `?${params}`);
   };
   const allParents = layout.nodes.filter((n) => n.children > 0 && n.parentId);
 
-  const exportChart = async (kind: "svg" | "png") => {
+  /** The whole chart as one picture, whatever part is on screen. */
+  const picture = () => {
     const source = svg.current;
-    if (!source) return;
+    if (!source) return null;
     const copy = source.cloneNode(true) as SVGSVGElement;
     // Colours come from the theme, so write the ones in use into the file.
     const from = source.querySelectorAll<SVGElement>("*"), to = copy.querySelectorAll<SVGElement>("*");
@@ -187,7 +198,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
       const at = id ? byId.get(id) : undefined;
       if (at) to[i]!.setAttribute("transform", `translate(${at.x} ${at.y})`);
       to[i]!.removeAttribute("class");
-      to[i]!.setAttribute("style", `fill:${s.fill};stroke:${s.stroke};stroke-width:${s.strokeWidth};stroke-dasharray:${s.strokeDasharray};font:${s.font};text-anchor:${s.textAnchor};opacity:${s.opacity}`);
+      to[i]!.setAttribute("style", `fill:${s.fill};stroke:${s.stroke};stroke-width:${s.strokeWidth};stroke-dasharray:${s.strokeDasharray};font-family:${s.fontFamily};font-size:${s.fontSize};font-weight:${s.fontWeight};letter-spacing:${s.letterSpacing};text-anchor:${s.textAnchor};opacity:${s.opacity}`);
     });
     const pad = 32, width = layout.width + pad * 2, height = layout.height + pad * 2;
     const root = copy.querySelector("[data-chart-root]")!;
@@ -196,6 +207,26 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
     copy.removeAttribute("class");
     copy.setAttribute("viewBox", `0 0 ${width} ${height}`); copy.setAttribute("width", `${width}`); copy.setAttribute("height", `${height}`);
     copy.querySelectorAll("[data-screen-only]").forEach((n) => n.remove());
+    return { copy, width, height };
+  };
+  const printChart = () => {
+    const made = picture();
+    if (!made) return;
+    const sheet = document.createElement("div"), page = document.createElement("style");
+    sheet.className = "org-chart-print";
+    sheet.style.backgroundColor = getComputedStyle(wrap.current!).backgroundColor;
+    made.copy.removeAttribute("width"); made.copy.removeAttribute("height");
+    sheet.append(made.copy);
+    page.textContent = "@page { size: legal landscape; margin: 0.4in; }";
+    document.head.append(page); document.body.append(sheet);
+    document.body.classList.add("printing-org-chart");
+    window.addEventListener("afterprint", () => { document.body.classList.remove("printing-org-chart"); sheet.remove(); page.remove(); }, { once: true });
+    window.print();
+  };
+  const exportChart = async (kind: "svg" | "png") => {
+    const made = picture();
+    if (!made) return;
+    const { copy, width, height } = made;
     const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: "image/svg+xml" }));
     const save = (href: string) => { const a = document.createElement("a"); a.href = href; a.download = `organisation-chart-${w.asOf}.${kind}`; a.click(); };
     if (kind === "svg") { save(url); setTimeout(() => URL.revokeObjectURL(url), 2000); return; }
@@ -228,16 +259,16 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
         </select>
         <div className="relative">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input aria-label="Find on the chart" placeholder="Find a person or position" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && hits?.size) { const n = byId.get([...hits][0]!); if (n) { centre(n); setSelected(n.id); } } }} className="w-56 pl-8" />
+          <Input aria-label="Find on the chart" placeholder="Find a person or position" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && hits?.size) { const n = byId.get([...hits][0]!); if (n) { centre(n); pick(n); } } }} className="w-56 pl-8" />
         </div>
-        <label className="flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1 text-xs text-muted-foreground max-md:hidden">As on
+        {seesGovernance ? <label className="flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1 text-xs text-muted-foreground max-md:hidden">As on
           <input type="date" aria-label="Show the chart as on this date" value={w.asOf} max={todayIsoDate()} onChange={(e) => { const p = new URLSearchParams(window.location.search); if (e.target.value && e.target.value !== todayIsoDate()) p.set("asOf", e.target.value); else p.delete("asOf"); router.replace(`?${p}`, { scroll: false }); }} />
-        </label>
+        </label> : null}
         <div className="ml-auto flex items-center gap-1.5 max-md:ml-0">
           <Button type="button" size="sm" variant="outline" onClick={() => setHorizontal((v) => !v)}>{horizontal ? "Top down" : "Left to right"}</Button>
           <Button type="button" size="sm" variant="outline" onClick={() => setCompact((v) => !v)}>{compact ? "Detailed" : "Compact"}</Button>
           <Button type="button" size="icon-sm" variant="outline" aria-label={collapsed.size ? "Expand all" : "Collapse all"} onClick={() => setCollapsed(collapsed.size ? new Set() : new Set(allParents.map((n) => n.id)))}>{collapsed.size ? <ChevronsUpDown /> : <ChevronsDownUp />}</Button>
-          <OverflowMenu label="Download" trigger={<Download className="size-4" />} items={[{ key: "png", label: "Download picture (PNG)", onSelect: () => void exportChart("png") }, { key: "svg", label: "Download drawing (SVG)", onSelect: () => void exportChart("svg") }]} />
+          <OverflowMenu label="Print or download" trigger={<Download className="size-4" />} items={[{ key: "print", label: "Print", onSelect: printChart }, { key: "png", label: "Download picture (PNG)", onSelect: () => void exportChart("png") }, { key: "svg", label: "Download drawing (SVG)", onSelect: () => void exportChart("svg") }]} />
         </div>
       </div>
       {historical ? <p className="absolute left-3 top-16 z-10 rounded-lg border border-info/40 bg-info-bg px-3 py-1.5 text-xs">Relationships, authority, cover and absences as on this date. Positions and reporting lines are today&apos;s.</p> : null}
@@ -270,7 +301,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
                 tabIndex={0} role="button" data-node={n.id}
                 aria-label={`${n.title}, ${n.subtitle}${tags.length ? `, ${tags.map((t) => TAG_TEXT[t]).join(", ")}` : ""}`}
                 onPointerDown={(e) => down(e, n.id)}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(n.id); } }}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(n); } }}
                 onContextMenu={(e) => { e.preventDefault(); const r = wrap.current!.getBoundingClientRect(); setMenu({ id: n.id, x: Math.min(e.clientX - r.left, r.width - 230), y: Math.min(e.clientY - r.top, r.height - 190) }); }}
               >
                 <rect width={size.nodeWidth} height={size.nodeHeight} rx={10} className={cn(tone, (selected === n.id || drag?.over === n.id) && "stroke-primary", "gov-card")} strokeWidth={selected === n.id || drag?.over === n.id ? 2.5 : 1} />
@@ -308,8 +339,8 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
       {menu && byId.get(menu.id) ? (
         <div role="menu" style={{ left: menu.x, top: menu.y }} className="nx-acrylic absolute z-20 w-56 rounded-xl border border-border p-1 text-sm shadow-overlay" onPointerDown={(e) => e.stopPropagation()}>
           {([
-            ["Details", () => setSelected(menu.id)],
-            ...(byId.get(menu.id)!.employeeId ? [["Approval route for vacation", () => showRoute(byId.get(menu.id)!.employeeId!, "leave.vacation")] as const, ["Relationships", () => router.push(`/governance/relationships?employee=${byId.get(menu.id)!.employeeId}`)] as const] : []),
+            ["Details", () => pick(byId.get(menu.id)!)],
+            ...(seesGovernance && byId.get(menu.id)!.employeeId ? [["Approval route for vacation", () => showRoute(byId.get(menu.id)!.employeeId!, "leave.vacation")] as const, ["Relationships", () => router.push(`/governance/relationships?employee=${byId.get(menu.id)!.employeeId}`)] as const] : []),
             ...(byId.get(menu.id)!.children ? [[byId.get(menu.id)!.collapsed ? "Expand" : "Collapse", () => toggle(menu.id)] as const] : []),
             ["Centre here", () => centre(byId.get(menu.id)!)],
           ] as (readonly [string, () => void])[]).map(([text, act]) => <button key={text} type="button" role="menuitem" className="block w-full rounded-md px-2.5 py-1.5 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none" onClick={() => { setMenu(null); act(); }}>{text}</button>)}
@@ -317,7 +348,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
       ) : null}
 
       <Drawer open={picked != null && !proposal} onOpenChange={(o) => { if (!o) setSelected(null); }} title={picked?.title} description={picked?.subtitle}>
-        {picked ? <CardDetail key={picked.id} w={w} node={picked} canMove={canDrag} candidates={layout.nodes.filter((n) => n.positionId && n.id !== picked.id)} onMove={(b) => propose(picked, b)} onRoute={showRoute} allowTop={!contextCode || contextCode === "administrative"} /> : null}
+        {picked ? <CardDetail key={picked.id} w={w} node={picked} canMove={canDrag} candidates={layout.nodes.filter((n) => n.positionId && n.id !== picked.id)} onMove={(b) => propose(picked, b)} onRoute={showRoute} allowTop={!contextCode || contextCode === "administrative"} seesGovernance={seesGovernance} openPosition={(id) => { setSelected(null); openPosition(id); }} openPath={(id) => { setSelected(null); openPath(id); }} /> : null}
       </Drawer>
       <Drawer open={route != null} onOpenChange={(o) => { if (!o) setRoute(null); }} title={`Approval route: ${w.people.find((p) => p.id === route?.employeeId)?.name ?? ""}`} description={w.contexts.find((c) => c.code === route?.type)?.name}>
         {route?.result ? <RouteSteps route={route.result} /> : <p className="text-sm text-muted-foreground">Working out the route…</p>}
@@ -327,7 +358,7 @@ export function OrganisationChart({ workspace: w, canEditStructure, canEditRelat
   );
 }
 
-function CardDetail({ w, node, canMove, candidates, onMove, onRoute, allowTop }: { w: Workspace; node: Placed; canMove: boolean; candidates: Placed[]; onMove: (boss: Placed | null) => void; onRoute: (employeeId: string, type: string) => void; allowTop: boolean }) {
+function CardDetail({ w, node, canMove, candidates, onMove, onRoute, allowTop, seesGovernance, openPosition, openPath }: { w: Workspace; node: Placed; canMove: boolean; candidates: Placed[]; onMove: (boss: Placed | null) => void; onRoute: (employeeId: string, type: string) => void; allowTop: boolean; seesGovernance: boolean } & Omit<ChartLinks, "viewChanged">) {
   const [to, setTo] = useState("");
   const person = w.people.find((p) => p.id === node.employeeId);
   const seat = w.positions.find((p) => p.id === node.positionId);
@@ -342,7 +373,7 @@ function CardDetail({ w, node, canMove, candidates, onMove, onRoute, allowTop }:
         {fact("Department", w.departments.find((d) => d.id === node.departmentId)?.name)}
         {fact("Classification", w.classifications.find((c) => c.id === seat?.classificationId)?.name)}
         {fact("Employee number", person?.number)}
-        {fact("Sign-in", person ? (person.canSignIn ? "Active account" : "No account, so cannot sign") : null)}
+        {fact("Sign-in", person && seesGovernance ? (person.canSignIn ? "Active account" : "No account, so cannot sign") : null)}
         {fact("Today", person?.away ? <Badge variant="warning">Away</Badge> : null)}
         {fact("Also holds", person?.secondaryPositionIds.map((id) => w.positions.find((p) => p.id === id)?.title).filter(Boolean).join(", "))}
       </dl>
@@ -354,7 +385,7 @@ function CardDetail({ w, node, canMove, candidates, onMove, onRoute, allowTop }:
           </ul>
         </section>
       ) : null}
-      {person && !person.isBoard ? <section className="space-y-2"><h3 className="font-semibold text-heading">Approval routes</h3><div className="flex flex-wrap gap-2">{leave.map((c) => <Button key={c.code} type="button" size="sm" variant="outline" onClick={() => onRoute(person.id, c.code)}>{c.name}</Button>)}</div></section> : null}
+      {person && seesGovernance && !person.isBoard ? <section className="space-y-2"><h3 className="font-semibold text-heading">Approval routes</h3><div className="flex flex-wrap gap-2">{leave.map((c) => <Button key={c.code} type="button" size="sm" variant="outline" onClick={() => onRoute(person.id, c.code)}>{c.name}</Button>)}</div></section> : null}
       {canMove && node.positionId ? (
         <section className="space-y-2">
           <h3 className="font-semibold text-heading">Change who they answer to</h3>
@@ -367,8 +398,10 @@ function CardDetail({ w, node, canMove, candidates, onMove, onRoute, allowTop }:
       ) : null}
       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
         {person ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/people/employees/${person.id}`} />}>Open employee</Button> : null}
-        {person && !person.isBoard ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/governance/relationships?employee=${person.id}`} />}>Relationships</Button> : null}
-        {seat ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/people/structure/positions/${seat.id}`} />}>Open position</Button> : null}
+        {person && seesGovernance && !person.isBoard ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/governance/relationships?employee=${person.id}`} />}>Relationships</Button> : null}
+        {person && seat ? <Button type="button" size="sm" variant="outline" onClick={() => openPath(person.id)}>Approval path</Button> : null}
+        {seat ? <Button type="button" size="sm" variant="outline" onClick={() => openPosition(seat.id)}>Position details</Button> : null}
+        {!person && node.id.startsWith("d:") ? <Button nativeButton={false} size="sm" variant="outline" render={<Link href={`/people/structure/departments/${node.departmentId}`} />}>Open department</Button> : null}
       </div>
     </div>
   );

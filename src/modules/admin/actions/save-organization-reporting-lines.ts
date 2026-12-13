@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { recheckAfterStructureChange } from "@/src/modules/governance/services/upkeep";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -316,6 +317,7 @@ export async function saveOrganizationReportingLines(
 
   revalidatePath("/administration/organization");
   revalidatePath("/administration/organization/reporting");
+  await recheckAfterStructureChange(organizationId);
   revalidatePath("/people/structure");
   revalidatePath("/people/structure/chart");
 

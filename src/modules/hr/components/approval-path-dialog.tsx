@@ -74,6 +74,7 @@ export function ApprovalPathDialog({
   positions,
   directory,
   canManage,
+  governed,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -82,6 +83,8 @@ export function ApprovalPathDialog({
   positions: Positions;
   directory: CoverDirectory;
   canManage: boolean;
+  /** Leave runs on the published workflows: later steps depend on them. */
+  governed: boolean;
 }) {
   const router = useRouter();
   const name = holderName(holder);
@@ -244,8 +247,8 @@ export function ApprovalPathDialog({
             <ShieldCheck className="size-3.5" />
           </StepDot>
           <div>
-            <p className="text-sm font-medium text-heading">HR verifies</p>
-            <p className="text-xs text-muted-foreground">Always the last step</p>
+            <p className="text-sm font-medium text-heading">{governed ? "Then the rest of the workflow" : "HR verifies"}</p>
+            <p className="text-xs text-muted-foreground">{governed ? "The steps come from this person's published workflow" : "Always the last step"}</p>
           </div>
         </div>
 
@@ -263,7 +266,7 @@ export function ApprovalPathDialog({
           </label>
         ) : null}
 
-        <div className="mt-4 border-t border-border pt-3">
+        {governed ? null : <div className="mt-4 border-t border-border pt-3">
           <p className="mb-1.5 text-xs font-medium text-muted-foreground">In order</p>
           <ol className="flex flex-wrap items-center gap-1.5 text-xs" data-testid="approval-path-route">
             {path.map((step, index) => (
@@ -279,7 +282,7 @@ export function ApprovalPathDialog({
               </li>
             ))}
           </ol>
-        </div>
+        </div>}
       </form>
     </Modal>
   );

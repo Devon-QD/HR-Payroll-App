@@ -430,7 +430,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
             label: "Organisation",
             href: "/people/structure",
             icon: Network,
-            anyOf: ["people.directory.view", "people.manage"],
+            anyOf: ["people.directory.view", "people.manage", ...GOVERNANCE_VIEW],
           },
           {
             id: "people-contracts",
@@ -461,8 +461,6 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         id: "people-governance",
         label: "Governance",
         items: [
-          { id: "governance-chart", label: "Organisation chart", href: "/governance/chart", icon: Network, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
-          { id: "governance-structure", label: "Structure", href: "/governance/structure", icon: Building2, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
           { id: "governance-people", label: "People and access", href: "/governance/people", icon: Users, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
           { id: "governance-relationships", label: "Relationships", href: "/governance/relationships", icon: Waypoints, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
           { id: "governance-authority", label: "Authority", href: "/governance/authority", icon: ShieldCheck, anyOf: GOVERNANCE_VIEW, hideForBoard: true },

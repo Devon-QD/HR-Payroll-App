@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { recheckAfterStructureChange } from "@/src/modules/governance/services/upkeep";
 import { prisma } from "@/lib/prisma";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -161,6 +162,7 @@ export async function saveApprovalPath(
     });
   }
 
+  await recheckAfterStructureChange(organizationId);
   revalidatePath("/people/structure");
   revalidatePath(`/people/employees/${assignment.employeeId}`);
   revalidatePath("/people/leave/workflow/routing");

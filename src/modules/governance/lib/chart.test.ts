@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { fitCamera, layoutChart, openingCamera, type ChartNode } from "./chart";
+import type { MatrixCell, Workspace, WorkspacePerson, WorkspacePosition } from "@/src/modules/governance/data/workspace";
+import { buildChart, chartViews, fitCamera, layoutChart, openingCamera, type ChartNode } from "./chart";
+import { forOrganisationPage } from "./organisation-page";
 
 const node = (id: string, parentId: string | null): ChartNode => ({ id, parentId, title: id, subtitle: "", tags: [], employeeId: null, positionId: null, departmentId: null });
 const options = { collapsed: new Set<string>(), horizontal: false, nodeWidth: 100, nodeHeight: 40, gapX: 10, gapY: 30 };
@@ -54,5 +56,47 @@ describe("openingCamera", () => {
     const under = openingCamera(l, { ...box, top: 160 }, o);
     expect(gm.y * under.k + under.y).toBeGreaterThanOrEqual(160);
     expect((gm.y + 68) * under.k + under.y).toBeLessThanOrEqual(box.h);
+  });
+});
+
+/** Chair (Board) over the General Manager, over two leads who share a title, with a person under each and one empty seat. */
+function organisation(): Workspace {
+  const person = (id: string, positionId: string, more: Partial<WorkspacePerson> = {}): WorkspacePerson => ({ id, name: id, number: id, userId: `u-${id}`, canSignIn: true, positionId, departmentId: "d", isActing: false, isBoard: false, status: "ACTIVE", away: false, secondaryPositionIds: [], ownLine: false, ...more });
+  const seat = (id: string, reportsToPositionId: string | null, holderIds: string[], isGovernance = false): WorkspacePosition => ({ id, title: id, code: null, departmentId: "d", reportsToPositionId, isActive: true, isGovernance, classificationId: null, managementLevel: null, locationId: null, holderIds, isHead: false, updatedAt: "" });
+  const cell = (positionId: string | null): MatrixCell => ({ status: positionId ? "FOUND" : "NONE", positionId, userId: null, label: "", source: null, inherited: true, mandatory: false, ruleId: null, why: "", from: null, to: null });
+  const line = { gm: "chair", ava: "gm", cal: "gm", ben: "lead-a", dee: "lead-b", eve: "spare" } as Record<string, string>;
+  return {
+    asOf: "2026-12-13",
+    people: [person("chairperson", "chair", { isBoard: true }), person("gm", "gm"), person("ava", "lead-a"), person("cal", "lead-b"), person("ben", "one"), person("dee", "two", { canSignIn: false }), person("eve", "three")],
+    positions: [seat("chair", null, ["chairperson"], true), seat("gm", "chair", ["gm"]), seat("lead-a", "gm", ["ava"]), seat("lead-b", "gm", ["cal"]), seat("one", "lead-a", ["ben"]), seat("two", "lead-b", ["dee"]), seat("spare", "lead-a", []), seat("three", "spare", ["eve"])],
+    departments: [{ id: "d", name: "d", parentId: null, managerPositionId: "gm", minimumOnDuty: null }], locations: [], classifications: [],
+    contexts: [{ code: "administrative", name: "Administrative", parentCode: null }, { code: "leave", name: "All leave", parentCode: null }],
+    matrix: Object.fromEntries(Object.entries(line).map(([id, to]) => [id, { administrative: cell(to), leave: cell(to) }])),
+    coverages: [{ id: "c", kind: "DELEGATION", reference: null, fromUserId: "u-gm", toUserId: "u-ava", from: "2026-12-01", to: null, live: true }],
+    groups: [{ id: "g", name: "g", isActive: true, members: [] }], users: [{ id: "u-gm", name: "gm", employeeId: "gm" }],
+    problems: [{ kind: "RULES", text: "Two rules", href: null }, { kind: "CIRCLE", text: "A circle", href: null }],
+  };
+}
+
+describe("the Organisation page", () => {
+  it("puts each person under who they report to, leaves the Board out and shows only empty seats as vacant", () => {
+    const { nodes } = buildChart(forOrganisationPage(organisation(), true), "people");
+    const under = Object.fromEntries(nodes.map((n) => [n.id, n.parentId]));
+    expect(under).toEqual({ "e:gm": null, "e:ava": "e:gm", "e:cal": "e:gm", "e:ben": "e:ava", "e:dee": "e:cal", "e:eve": "p:spare", "p:spare": "e:ava" });
+    expect(nodes.filter((n) => n.tags.includes("vacant")).map((n) => n.id)).toEqual(["p:spare"]);
+  });
+  it("never names a Board member, and does not call their seat vacant", () => {
+    const chair = buildChart(forOrganisationPage(organisation(), true), "positions").nodes.find((n) => n.id === "p:chair")!;
+    expect(chair).toMatchObject({ subtitle: "Board seat", tags: ["board"] });
+  });
+  it("gives a directory viewer the structure and nothing about signing", () => {
+    const w = forOrganisationPage(organisation(), false);
+    expect(w).toMatchObject({ coverages: [], groups: [], users: [], contexts: [{ code: "administrative" }], problems: [{ kind: "CIRCLE" }] });
+    expect(w.people.every((p) => p.userId === null && p.canSignIn)).toBe(true);
+    expect(Object.values(w.matrix).every((cells) => Object.keys(cells).join() === "administrative")).toBe(true);
+    expect(chartViews(w.contexts, false).map((v) => v.id)).toEqual(["people", "positions", "departments"]);
+    // The same people in the same places as someone with full access sees.
+    const places = (x: Workspace) => buildChart(x, "people").nodes.map((n) => [n.id, n.parentId]);
+    expect(places(w)).toEqual(places(forOrganisationPage(organisation(), true)));
   });
 });

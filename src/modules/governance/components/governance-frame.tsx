@@ -6,8 +6,6 @@ import { PageShell } from "@/src/components/layout/page-shell";
 import { WorkspaceEntityTabs } from "@/src/components/layout/workspace-entity-tabs";
 
 const TABS = [
-  { id: "chart", label: "Organisation chart" },
-  { id: "structure", label: "Structure" },
   { id: "people", label: "People and access" },
   { id: "relationships", label: "Relationships" },
   { id: "authority", label: "Authority" },

@@ -6,11 +6,14 @@ export type ChartLink = { from: string; to: string; label: string; dashed: boole
 export type ChartModel = { nodes: ChartNode[]; extra: ChartLink[] };
 export type ChartView = { id: string; label: string; group: "Structure" | "Relationships" | "Approval paths" | "Authority" };
 
-export function chartViews(contexts: Workspace["contexts"]): ChartView[] {
-  return [
+export function chartViews(contexts: Workspace["contexts"], governance = true): ChartView[] {
+  const structure: ChartView[] = [
     { id: "people", label: "People", group: "Structure" },
     { id: "positions", label: "Positions", group: "Structure" },
     { id: "departments", label: "Departments", group: "Structure" },
+  ];
+  return !governance ? structure : [
+    ...structure,
     ...contexts.filter((c) => c.code !== "conflict_of_interest").map((c): ChartView => ({ id: `context:${c.code}`, label: c.name, group: c.parentCode ? "Approval paths" : "Relationships" })),
     { id: "live", label: "Who can sign now", group: "Authority" },
     { id: "cover", label: "Temporary authority", group: "Authority" },
@@ -35,7 +38,8 @@ export function buildChart(w: Workspace, view: string): ChartModel {
     const s = seat.get(positionId ?? "");
     if (!s) return null;
     const holder = s.holderIds.find((h) => person.get(h)?.positionId === s.id) ?? s.holderIds.find((h) => person.has(h));
-    return holder ? `e:${holder}` : `p:${s.id}`;
+    // The Board takes no part in the staff chart: whoever answers to it is at the top.
+    return holder ? `e:${holder}` : s.isGovernance ? null : `p:${s.id}`;
   };
 
   if (view === "departments") {
@@ -44,7 +48,7 @@ export function buildChart(w: Workspace, view: string): ChartModel {
   if (view === "positions") {
     return { extra: [], nodes: w.positions.filter((p) => p.isActive).map((p) => {
       const names = p.holderIds.flatMap((h) => person.get(h)?.name ?? []);
-      return { id: `p:${p.id}`, parentId: p.reportsToPositionId && seat.get(p.reportsToPositionId)?.isActive ? `p:${p.reportsToPositionId}` : null, title: code(p), subtitle: names.join(", ") || "Vacant", tags: [...(names.length ? [] : ["vacant" as const]), ...(p.isHead ? ["head" as const] : []), ...(p.isGovernance ? ["board" as const] : [])], employeeId: p.holderIds[0] ?? null, positionId: p.id, departmentId: p.departmentId };
+      return { id: `p:${p.id}`, parentId: p.reportsToPositionId && seat.get(p.reportsToPositionId)?.isActive ? `p:${p.reportsToPositionId}` : null, title: code(p), subtitle: names.join(", ") || (p.isGovernance ? "Board seat" : "Vacant"), tags: [...(names.length || p.isGovernance ? [] : ["vacant" as const]), ...(p.isHead ? ["head" as const] : []), ...(p.isGovernance ? ["board" as const] : [])], employeeId: p.holderIds[0] ?? null, positionId: p.id, departmentId: p.departmentId };
     }) };
   }
   if (view === "groups") {
@@ -55,7 +59,7 @@ export function buildChart(w: Workspace, view: string): ChartModel {
         const id = m.userId ? employeeOf.get(m.userId) : cardFor(m.positionId)?.replace(/^e:/, "");
         const n = id && person.has(id) ? personNode(id, `g:${g.id}`) : null;
         const s = seat.get(m.positionId ?? "");
-        nodes.push({ ...(n ?? { title: s ? code(s) : (w.users.find((u) => u.id === m.userId)?.name ?? "Member"), subtitle: s ? "Vacant" : "", tags: s ? ["vacant" as const] : [], employeeId: null, positionId: m.positionId, departmentId: null }), id: `g:${g.id}:${i}`, parentId: `g:${g.id}` });
+        nodes.push({ ...(n ?? { title: s ? code(s) : (w.users.find((u) => u.id === m.userId)?.name ?? "Member"), subtitle: s ? (s.isGovernance ? "Board seat" : "Vacant") : "", tags: s && !s.isGovernance ? ["vacant" as const] : [], employeeId: null, positionId: m.positionId, departmentId: null }), id: `g:${g.id}:${i}`, parentId: `g:${g.id}` });
       });
     }
     return { nodes, extra: [] };

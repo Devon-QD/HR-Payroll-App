@@ -1,18 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, FileText, Pencil, Route, UserPlus, Users } from "lucide-react";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-  updatePositionReporting,
-  type PositionReportingFormState,
-} from "@/src/modules/hr/actions/update-position-reporting";
 import { DeletePositionButton } from "@/src/modules/hr/components/delete-position-button";
 import { JobDescriptionFileLink, JobDescriptionUploadForm } from "@/src/modules/hr/components/job-description-files-panel";
 import type { JobDescriptionFileView } from "@/src/modules/hr/data/get-position-job-description-files";
@@ -67,48 +61,26 @@ function Section({
   );
 }
 
-/** The position's usual line (everyone in it follows this unless set per person). */
-function PositionLineForm({ position, positions }: { position: OrganizationChartPosition; positions: Positions }) {
-  const router = useRouter();
-  const [state, run, pending] = useActionState<PositionReportingFormState, FormData>(updatePositionReporting, {
-    status: "idle",
-    message: "",
-  });
-  useEffect(() => {
-    if (state.status === "success") {
-      toast.success(state.message);
-      router.refresh();
-    } else if (state.status === "error" || state.status === "conflict") {
-      toast.error(state.message);
-    }
-  }, [state, router]);
-  const [value, setValue] = useState(position.reportsToPositionId ?? "");
-  const options = getEligibleReportingManagers(position.id, positions);
-  const changed = value !== (position.reportsToPositionId ?? "");
+/** The position's usual line (everyone in it follows this unless set per person). The effect is shown before it is saved. */
+function PositionLineForm({ position, positions, onReview }: { position: OrganizationChartPosition; positions: Positions; onReview: (managerId: string | null) => void }) {
+  const saved = position.reportsToPositionId ?? "";
+  const [value, setValue] = useState(saved);
   return (
-    <form action={run} className="flex flex-col gap-2 sm:flex-row" key={`${position.id}-${position.updatedAt}`}>
-      <input type="hidden" name="positionId" value={position.id} />
-      <input type="hidden" name="updatedAt" value={position.updatedAt} />
-      <select
-        name="reportsToPositionId"
-        aria-label={`${position.title} reports to`}
-        className={SELECT}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-      >
+    <div className="flex flex-col gap-2 sm:flex-row">
+      <select aria-label={`${position.title} reports to`} className={SELECT} value={value} onChange={(event) => setValue(event.target.value)}>
         <option value="">Nobody (top of the organisation)</option>
-        {options.map((option) => (
+        {getEligibleReportingManagers(position.id, positions).map((option) => (
           <option key={option.id} value={option.id}>
             {seatLabel(option)}
           </option>
         ))}
       </select>
-      {changed ? (
-        <Button type="submit" size="sm" disabled={pending} className="shrink-0">
-          {pending ? "Saving…" : "Save"}
+      {value !== saved ? (
+        <Button type="button" size="sm" className="shrink-0" onClick={() => onReview(value || null)}>
+          Review
         </Button>
       ) : null}
-    </form>
+    </div>
   );
 }
 
@@ -117,12 +89,14 @@ function HolderRow({
   holder,
   positions,
   directory,
+  governed,
   onOpenPath,
 }: {
   position: OrganizationChartPosition;
   holder: ChartHolder;
   positions: Positions;
   directory: CoverDirectory;
+  governed: boolean;
   onOpenPath: () => void;
 }) {
   const different = Boolean(holder.reportsToPositionId && holder.reportsToPositionId !== position.reportsToPositionId);
@@ -142,7 +116,7 @@ function HolderRow({
           Approval path
         </Button>
       </div>
-      <ol className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Leave goes to">
+      {governed ? null : <ol className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground" aria-label="Leave goes to">
         {path.map((step, index) => (
           <li key={`${step.kind}-${index}`} className="flex items-center gap-1">
             {index > 0 ? <span aria-hidden>→</span> : null}
@@ -152,7 +126,7 @@ function HolderRow({
             </span>
           </li>
         ))}
-      </ol>
+      </ol>}
     </li>
   );
 }
@@ -165,6 +139,11 @@ export type OrganizationPositionDetailsProps = {
   leaveRoutingPreview: LeaveRoutingPreview | null;
   /** Current uploaded job description for this position, if any. */
   jobDescription?: JobDescriptionFileView | null;
+  /** Leave runs on the published workflows, so the older steps are not shown. */
+  governed: boolean;
+  /** Classification, location and extra holders. */
+  extras?: ReactNode;
+  onReviewLine: (managerId: string | null) => void;
   onAssign: () => void;
   onEditPosition: () => void;
   onDeleted: () => void;
@@ -183,6 +162,9 @@ export function OrganizationPositionDetails({
   canManage,
   leaveRoutingPreview,
   jobDescription = null,
+  governed,
+  extras,
+  onReviewLine,
   onAssign,
   onEditPosition,
   onDeleted,
@@ -261,7 +243,7 @@ export function OrganizationPositionDetails({
             }
           >
             {canManage ? (
-              <PositionLineForm key={position.id} position={position} positions={positions} />
+              <PositionLineForm key={`${position.id}-${position.reportsToPositionId ?? ""}`} position={position} positions={positions} onReview={onReviewLine} />
             ) : (
               <p className="text-sm">{usual ? seatLabel(usual) : "Nobody (top of the organisation)"}</p>
             )}
@@ -282,6 +264,7 @@ export function OrganizationPositionDetails({
                     holder={holder}
                     positions={positions}
                     directory={directory}
+                    governed={governed}
                     onOpenPath={() => onOpenPath(holder.assignmentId)}
                   />
                 ))}
@@ -313,7 +296,9 @@ export function OrganizationPositionDetails({
             </Section>
           ) : null}
 
-          {leaveRoutingPreview && leaveRoutingPreview.subjectKey === `position:${position.id}` ? (
+          {extras}
+
+          {!governed && leaveRoutingPreview && leaveRoutingPreview.subjectKey === `position:${position.id}` ? (
             <details className="border-t border-border pt-4">
               <summary className="cursor-pointer text-sm font-semibold text-heading">Leave approval steps</summary>
               <LeaveRoutingPreviewPanel preview={leaveRoutingPreview} title="Steps for this position" className="mt-3" />

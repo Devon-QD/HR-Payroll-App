@@ -38,3 +38,18 @@ export async function runGovernanceUpkeep(now = new Date()) {
 export async function isGovernanceLive(organizationId: string): Promise<boolean> {
   return (await getWorkflowEngineSettings(organizationId)).leaveMode === "GOVERNANCE";
 }
+
+/**
+ * People, positions or reporting lines changed outside the governance actions.
+ * Waiting requests are checked at once. The change itself is already saved, so
+ * a problem here is logged and left for the scheduled check.
+ */
+export async function recheckAfterStructureChange(organizationId: string | null | undefined): Promise<void> {
+  if (!organizationId) return;
+  try {
+    await recheckOpenWorkflows({ organizationId, reason: "The organisation structure changed." });
+    await refreshLeaveCover();
+  } catch (error) {
+    console.error("[governance] check after a structure change failed:", error);
+  }
+}

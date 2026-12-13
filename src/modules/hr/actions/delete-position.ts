@@ -4,6 +4,7 @@ import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organizatio
 import { positionInOrg } from "@/src/modules/auth/lib/tenant-scope";
 import { revalidatePath } from "next/cache";
 
+import { recheckAfterStructureChange } from "@/src/modules/governance/services/upkeep";
 import { prisma } from "@/lib/prisma";
 import { countPositionLinks } from "@/src/modules/governance/data/position-links";
 import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
@@ -305,6 +306,7 @@ export async function deletePosition(
       });
     });
 
+    await recheckAfterStructureChange(await requireSessionOrganizationId());
     revalidatePath("/people/structure");
     revalidatePath("/people/structure/chart");
     revalidatePath(`/people/structure/positions/${positionId}`);

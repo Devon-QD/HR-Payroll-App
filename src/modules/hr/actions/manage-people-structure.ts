@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { recheckAfterStructureChange } from "@/src/modules/governance/services/upkeep";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
 import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
@@ -474,6 +475,7 @@ export async function updateDepartment(
       };
     }
 
+    await recheckAfterStructureChange(await getSessionOrganizationId());
     revalidatePath("/people/structure");
     revalidatePath("/people/structure/chart");
     revalidatePath(`/people/structure/departments/${id}`);
@@ -862,6 +864,7 @@ export async function updatePosition(
       }
     }
 
+    await recheckAfterStructureChange(await getSessionOrganizationId());
     revalidatePath("/people/structure");
     revalidatePath("/people/structure/chart");
     revalidatePath(`/people/structure/positions/${id}`);

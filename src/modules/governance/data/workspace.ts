@@ -38,7 +38,7 @@ export type Workspace = {
   coverages: { id: string; kind: string; reference: string | null; fromUserId: string; toUserId: string; from: string; to: string | null; live: boolean }[];
   groups: { id: string; name: string; isActive: boolean; members: { positionId: string | null; userId: string | null }[] }[];
   users: { id: string; name: string; employeeId: string | null }[];
-  problems: { text: string; href: string | null }[];
+  problems: { kind: "CIRCLE" | "NOT_IN_USE" | "NO_LINE" | "RULES" | "NO_POSITION"; text: string; href: string | null }[];
 };
 
 const label = (org: OrgSnapshot, positionId: string | null, userId: string | null) => {
@@ -64,14 +64,14 @@ export function findProblems(org: OrgSnapshot, at: Date): Workspace["problems"] 
     const seen: string[] = [];
     let current: string | null = p.id;
     while (current && !seen.includes(current)) { seen.push(current); current = org.positions.get(current)?.reportsToPositionId ?? null; }
-    if (current && !reported.has(current)) { for (const id of seen) reported.add(id); out.push({ text: `${p.title} is in a reporting circle.`, href: `/governance/chart?focus=${p.id}` }); }
+    if (current && !reported.has(current)) { for (const id of seen) reported.add(id); out.push({ kind: "CIRCLE", text: `${p.title} is in a reporting circle.`, href: `/people/structure?view=positions&focus=${p.id}` }); }
     const boss = p.reportsToPositionId ? org.positions.get(p.reportsToPositionId) : null;
-    if (p.isActive && boss && !boss.isActive) out.push({ text: `${p.title} reports to ${boss.title}, which is not in use.`, href: `/governance/chart?focus=${p.id}` });
+    if (p.isActive && boss && !boss.isActive) out.push({ kind: "NOT_IN_USE", text: `${p.title} reports to ${boss.title}, which is not in use.`, href: `/people/structure?focus=${p.id}` });
   }
   const tops = [...org.positions.values()].filter((p) => p.isActive && !p.isGovernance && !p.reportsToPositionId && p.holderIds.length);
-  if (tops.length > 1) for (const p of tops.filter((t) => ![...org.positions.values()].some((x) => x.reportsToPositionId === t.id))) out.push({ text: `${p.title} has no reporting line.`, href: `/governance/chart?focus=${p.id}` });
-  for (const rules of findRuleConflicts(org.rules.filter((r) => r.contextCode !== "conflict_of_interest"), at)) out.push({ text: `Two rules of the same strength for ${describeScope(org, rules[0]!.scopeType, rules[0]!.scopeId)} (${org.contexts.get(rules[0]!.contextCode)?.name ?? rules[0]!.contextCode}).`, href: "/governance/relationships" });
-  for (const e of org.employees.values()) if (!e.isBoard && e.status === "ACTIVE" && !e.positionId) out.push({ text: `${e.name} has no position.`, href: `/people/employees/${e.id}` });
+  if (tops.length > 1) for (const p of tops.filter((t) => ![...org.positions.values()].some((x) => x.reportsToPositionId === t.id))) out.push({ kind: "NO_LINE", text: `${p.title} has no reporting line.`, href: `/people/structure?focus=${p.id}` });
+  for (const rules of findRuleConflicts(org.rules.filter((r) => r.contextCode !== "conflict_of_interest"), at)) out.push({ kind: "RULES", text: `Two rules of the same strength for ${describeScope(org, rules[0]!.scopeType, rules[0]!.scopeId)} (${org.contexts.get(rules[0]!.contextCode)?.name ?? rules[0]!.contextCode}).`, href: "/governance/relationships" });
+  for (const e of org.employees.values()) if (!e.isBoard && e.status === "ACTIVE" && !e.positionId) out.push({ kind: "NO_POSITION", text: `${e.name} has no position.`, href: `/people/employees/${e.id}` });
   return out;
 }
 

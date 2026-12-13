@@ -36,23 +36,17 @@ test("tabs, tiles and the position panel", async ({ page }) => {
   await expect(tab(page, "chart")).toHaveAttribute("aria-selected", "true", { timeout: SETTLE_MS });
   await shot(page, "org-chart");
 
+  await tab(page, "structure").click();
+  await expect(page).toHaveURL(/tab=structure/);
   // A tile opens the matching tab.
   await page.getByRole("button", { name: /^No manager set:/ }).click();
   await expect(tab(page, "attention")).toHaveAttribute("aria-selected", "true");
   await expect(page).toHaveURL(/tab=attention/);
   await shot(page, "org-attention");
 
+  // A staff position, not a Board seat, opens its panel.
   await tab(page, "structure").click();
-  await expect(page).toHaveURL(/tab=structure/);
-  // The Board's seats have no reporting line; pick a staff department.
-  const department = page
-    .locator('[role="tabpanel"] button')
-    .filter({ hasText: /(?:^|\D)[1-9]\d* positions? ·/ })
-    .filter({ hasNotText: /board/i })
-    .first();
-  await department.click();
-  await expect(page.getByTestId("org-department")).toBeVisible();
-  await page.getByTestId("org-department").locator("ul button").first().click();
+  await page.locator('[role="tabpanel"] li button').filter({ hasText: /Reports to/ }).first().click();
   const panel = page.getByTestId("org-position-details");
   await expect(panel).toBeVisible({ timeout: SETTLE_MS });
   await expect(panel.getByRole("heading", { name: "Reports to" })).toBeVisible();
@@ -62,24 +56,22 @@ test("tabs, tiles and the position panel", async ({ page }) => {
   // Search on the chart opens the panel for the match.
   await page.keyboard.press("Escape");
   await tab(page, "chart").click();
-  await page.getByTestId("org-view-positions").filter({ visible: true }).first().click();
-  const search = page.getByLabel("Find a position or person").filter({ visible: true }).first();
+  await page.getByLabel("Chart view").filter({ visible: true }).first().selectOption("positions");
+  const search = page.getByLabel("Find on the chart").filter({ visible: true }).first();
   await search.fill("manager");
   await search.press("Enter");
   await expect(page.getByTestId("org-position-details")).toBeVisible({ timeout: SETTLE_MS });
 });
 
-test("People chart: one box per person, no false vacancies", async ({ page }) => {
+test("People chart: one card per person, no false vacancies", async ({ page }) => {
   await signIn(page);
   await page.goto("/people/structure");
-  const chart = page.getByTestId("people-chart").filter({ visible: true }).first();
+  const chart = page.getByTestId("organisation-chart").filter({ visible: true }).first();
   await expect(chart).toBeVisible({ timeout: SETTLE_MS });
-  expect(await chart.getByTestId("people-chart-person").count()).toBeGreaterThan(3);
+  await expect(async () => { expect(await chart.locator('[data-node^="e:"]').count()).toBeGreaterThan(3); }).toPass({ timeout: SETTLE_MS });
   // A held position (e.g. General Manager) never shows as vacant.
-  const vacantTitles = await chart.getByTestId("people-chart-vacant").evaluateAll((nodes) =>
-    nodes.map((node) => node.getAttribute("title") ?? ""),
-  );
-  expect(vacantTitles.filter((title) => /General Manager/.test(title))).toEqual([]);
+  const vacant = await chart.locator('[data-node^="p:"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label") ?? ""));
+  expect(vacant.filter((title) => /General Manager/.test(title))).toEqual([]);
   // EdgeConnect product brand: the only brand in the global header (no
   // organisation logo or name; staging has its own badge), and the product
   // signature (year and version) in the account menu.
@@ -126,9 +118,10 @@ test("set and remove a person's backup approver", async ({ page }) => {
   // Remove it again: the person is first in the Backup approvers table.
   const employee = (await page.getByRole("table", { name: "Backup approvers" }).locator("tbody tr").first().locator("td").first().innerText()).trim();
   await page.goto("/people/structure");
-  const search = page.getByLabel("Find a person or position").filter({ visible: true }).first();
+  const search = page.getByLabel("Find on the chart").filter({ visible: true }).first();
   await search.fill(employee.split(" ")[0]!);
   await search.press("Enter");
+  await page.getByRole("button", { name: "Approval path", exact: true }).click();
   const again = page.getByTestId("approval-path");
   await expect(again).toBeVisible({ timeout: SETTLE_MS });
   await again.getByRole("combobox", { name: /is away, goes to/ }).selectOption({ value: "" });

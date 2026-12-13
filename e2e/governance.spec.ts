@@ -191,15 +191,15 @@ test("HR reports an absence for someone without an account, and others cannot se
 
 test("the chart opens at a size that can be read", async ({ browser }) => {
   const page = await as(browser, "alicia");
-  await page.goto("/governance/chart");
+  await page.goto("/people/structure");
   for (const view of ["people", "context:leave.sick"]) {
-    await page.goto(`/governance/chart?view=${view}`);
+    await page.goto(`/people/structure?view=${view}`);
     await expect(async () => { expect(Number((await main(page).innerText()).match(/(\d+)%/)?.[1])).toBeGreaterThanOrEqual(80); }).toPass({ timeout: 15_000 });
   }
   // The person at the top is in sight, below the toolbar, on a computer and on a phone.
   for (const [name, width] of [["chart-open", 1440], ["chart-open-phone", 390]] as const) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/governance/chart");
+    await page.goto("/people/structure");
     const chart = page.getByTestId("organisation-chart");
     await expect(async () => {
       const card = (await chart.locator("svg").getByText("Gita Moore").first().boundingBox())!;
@@ -217,7 +217,12 @@ test("nobody else can open or sign the request", async ({ browser }) => {
   const kofi = await as(browser, "kofi");
   await kofi.goto(`/people/leave/${leaveId}`);
   await expect(main(kofi)).toContainText("Page not found");
-  for (const path of ["chart", "structure", "people", "relationships", "studio", "settings"]) {
+  // The structure page needs the staff directory. Old links follow the same rule.
+  for (const path of ["/people/structure", "/governance/chart", "/governance/structure"]) {
+    await kofi.goto(path);
+    await expect(kofi).toHaveURL(/\/me$/);
+  }
+  for (const path of ["people", "relationships", "studio", "settings"]) {
     await kofi.goto(`/governance/${path}`);
     await expect(main(kofi)).toContainText("Page not found");
   }
@@ -300,12 +305,15 @@ test("a workflow can be renamed and deleted, but not while people need it", asyn
 
 test("a chart move is reviewed first, and a circle is refused", async ({ browser }) => {
   const page = await as(browser, "alicia");
-  await page.goto("/governance/chart?view=positions");
+  await page.goto("/people/structure?view=positions");
   const card = (name: RegExp) => page.getByRole("button", { name }).first();
+  const moveUnder = async (title: string, manager: string) => {
+    const line = page.getByLabel(`${title} reports to`, { exact: true });
+    await line.selectOption((await line.locator("option").filter({ hasText: manager }).first().getAttribute("value"))!);
+    await page.getByRole("button", { name: "Review", exact: true }).click();
+  };
   await card(/^Clerk.*CL-001/).click();
-  const boss = await page.getByLabel("New officer").locator("option").filter({ hasText: "Administration Manager" }).first().getAttribute("value");
-  await page.getByLabel("New officer").selectOption(boss!);
-  await page.getByRole("button", { name: "Review", exact: true }).click();
+  await moveUnder("Clerk", "Administration Manager");
   const review = page.getByTestId("impact-review");
   await expect(review).toContainText("Carla Baptiste");
   await shot(page, "chart-review");
@@ -315,14 +323,96 @@ test("a chart move is reviewed first, and a circle is refused", async ({ browser
   await page.goto("/governance/relationships");
   await expect(page.getByRole("row").filter({ hasText: "Carla Baptiste" })).toContainText("Alicia Thompson");
 
-  await page.goto("/governance/chart?view=positions");
-  await card(/^Finance Manager/).click();
+  // The position panel does not offer anyone below. The person's card does, and the review refuses it.
+  await page.goto("/people/structure");
+  await card(/^Femi Noel/).click();
   const under = await page.getByLabel("New officer").locator("option").filter({ hasText: "Accounts Supervisor" }).first().getAttribute("value");
   await page.getByLabel("New officer").selectOption(under!);
   await page.getByRole("button", { name: "Review", exact: true }).click();
   await expect(review.getByRole("alert")).toBeVisible();
   await expect(page.getByRole("button", { name: "Save change" })).toBeDisabled();
   await shot(page, "chart-circle");
+});
+
+test("one Organisation page: chart, positions, what needs attention, and printing", async ({ browser }) => {
+  const page = await as(browser, "alicia");
+  // Old addresses lead here and keep what they asked for.
+  await page.goto("/governance/structure");
+  await expect(page).toHaveURL(/\/people\/structure\?tab=structure$/);
+  await page.goto("/governance/chart?view=positions");
+  await expect(page).toHaveURL(/\/people\/structure\?view=positions$/);
+  await expect(page.getByLabel("Chart view")).toHaveValue("positions");
+  await expect(page.getByRole("button", { name: /^Clerk.*CL-001/ }).first()).toBeVisible();
+  await shot(page, "organisation-chart");
+
+  // A new position, then its panel, where everything about it is.
+  await page.getByTestId("org-tab-structure").click();
+  await expect(main(page)).toContainText("Maya James");
+  await page.getByRole("button", { name: "Actions for Stores" }).click();
+  await page.getByRole("menuitem", { name: "New position" }).click();
+  const form = page.getByRole("dialog");
+  await form.locator('input[name="role"]').fill("Stores Assistant");
+  await form.locator('input[name="code"]').fill("SA-001");
+  await form.getByRole("button", { name: "Create position" }).click();
+  const panel = page.getByTestId("org-position-details");
+  await expect(panel).toContainText("SA-001");
+  await expect(panel.getByRole("button", { name: "Assign employee" })).toBeVisible();
+  await panel.getByLabel("Classification").selectOption({ label: "Officer" });
+  await expect(page.getByText(/saved|updated/i).first()).toBeVisible();
+  await panel.getByLabel("Stores Assistant reports to").selectOption((await panel.locator("option").filter({ hasText: "Stores Supervisor" }).first().getAttribute("value"))!);
+  await panel.getByRole("button", { name: "Review", exact: true }).click();
+  await page.getByRole("button", { name: "Save change" }).click();
+  await expect(panel).toBeVisible();
+  await shot(page, "organisation-position");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  const row = main(page).getByRole("button", { name: /Stores Assistant/ });
+  await expect(row).toContainText("Reports to Stores Supervisor");
+  await expect(row).toContainText("Officer");
+  await shot(page, "organisation-structure");
+
+  await page.getByTestId("org-tab-attention").click();
+  await expect(main(page)).toContainText("Vacant positions");
+  await expect(main(page)).toContainText("Stores Assistant");
+  await shot(page, "organisation-attention");
+
+  // The chart has it too. A person's card leads to their approval path.
+  await page.goto("/people/structure");
+  await page.getByRole("button", { name: /^Maya James/ }).click();
+  await page.getByRole("button", { name: "Approval path", exact: true }).click();
+  await expect(page.getByTestId("approval-path")).toContainText("Maya applies for leave");
+  await page.getByRole("button", { name: "Cancel" }).click();
+
+  // Printing shows the whole chart by itself, then tidies up.
+  await page.evaluate(() => { window.print = () => { document.body.dataset.printed = String(document.querySelectorAll(".org-chart-print [data-node]").length); }; });
+  await page.getByRole("button", { name: "Print or download" }).click();
+  await page.getByRole("menuitem", { name: "Print" }).click();
+  expect(Number(await page.evaluate(() => document.body.dataset.printed))).toBeGreaterThanOrEqual(12);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".org-chart-print")).toBeVisible();
+  await expect(page.getByTestId("organisation-chart")).toBeHidden();
+  // Names keep their weight and size, so they fit the cards.
+  expect(await page.locator(".org-chart-print text").first().evaluate((t) => [getComputedStyle(t).fontWeight, getComputedStyle(t).fontSize])).toEqual(["600", "13px"]);
+  await shot(page, "organisation-print");
+  await page.emulateMedia({ media: "screen" });
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await expect(page.locator(".org-chart-print")).toHaveCount(0);
+});
+
+test("the staff directory alone shows the structure and nothing about signing", async ({ browser }) => {
+  const page = await as(browser, "omar");
+  const answer = await page.goto("/people/structure");
+  await expect(page.getByLabel("Chart view").locator("option")).toHaveText(["People", "Positions", "Departments"]);
+  await expect(page.getByLabel("Show the chart as on this date")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "New department" })).toHaveCount(0);
+  // Not in the page's data either.
+  const sent = await answer!.text();
+  for (const word of ["leave.vacation", "TAC-"]) expect(sent).not.toContain(word);
+  await page.getByRole("button", { name: /^Maya James/ }).click();
+  const card = page.getByRole("dialog");
+  await expect(card).toContainText("Accounts Officer");
+  for (const word of ["Sign-in", "Approval routes", "Relationships", "New officer"]) await expect(card).not.toContainText(word);
+  await shot(page, "organisation-directory");
 });
 
 test("a matrix exception is saved, shown and reset", async ({ browser }) => {
@@ -379,11 +469,11 @@ test("an officer's leave asks for signing cover, and nothing is granted until it
 test("the pages fit a phone", async ({ browser }) => {
   const page = await as(browser, "alicia");
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["chart", "structure", "people", "relationships", "authority", "settings", "studio"]) {
-    await page.goto(`/governance/${path}`);
+  for (const path of ["/people/structure", "/people/structure?tab=structure", "/people/structure?tab=attention", "/governance/people", "/governance/relationships", "/governance/authority", "/governance/settings", "/governance/studio"]) {
+    await page.goto(path);
     await expect(main(page).locator("h1").first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
-    await shot(page, `phone-${path}`);
+    await shot(page, `phone${path.replace(/\W+/g, "-")}`);
   }
   await page.locator('a[href^="/governance/studio/c"]').first().click();
   await expect(page.getByTestId("workflow-studio")).toBeVisible();
