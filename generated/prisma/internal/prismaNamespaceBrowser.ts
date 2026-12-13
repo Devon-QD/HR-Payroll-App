@@ -253,7 +253,17 @@ export const ModelName = {
   RegistryAction: 'RegistryAction',
   RegistryLink: 'RegistryLink',
   RegistryRecordActivity: 'RegistryRecordActivity',
-  RegistryRecordAttachment: 'RegistryRecordAttachment'
+  RegistryRecordAttachment: 'RegistryRecordAttachment',
+  JobClassification: 'JobClassification',
+  RelationshipType: 'RelationshipType',
+  GovernanceRule: 'GovernanceRule',
+  SigningAuthority: 'SigningAuthority',
+  AuthorityGroup: 'AuthorityGroup',
+  AuthorityGroupMember: 'AuthorityGroupMember',
+  AuthorityCoverageRequirement: 'AuthorityCoverageRequirement',
+  WorkflowTemplate: 'WorkflowTemplate',
+  WorkflowDecision: 'WorkflowDecision',
+  GovernanceOutbox: 'GovernanceOutbox'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -730,6 +740,8 @@ export const PositionScalarFieldEnum = {
   systemRoleCode: 'systemRoleCode',
   defaultLeaveWorkflowProfileId: 'defaultLeaveWorkflowProfileId',
   chartGroup: 'chartGroup',
+  jobClassificationId: 'jobClassificationId',
+  locationId: 'locationId',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -850,6 +862,7 @@ export const EmployeeAssignmentScalarFieldEnum = {
   endDate: 'endDate',
   isCurrent: 'isCurrent',
   isActing: 'isActing',
+  isSecondary: 'isSecondary',
   referenceNumber: 'referenceNumber',
   reason: 'reason',
   notes: 'notes',
@@ -3012,6 +3025,8 @@ export const WorkflowDefinitionScalarFieldEnum = {
   category: 'category',
   kind: 'kind',
   contentHash: 'contentHash',
+  graph: 'graph',
+  templateVersion: 'templateVersion',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt'
 } as const
@@ -3049,6 +3064,10 @@ export const WorkflowInstanceScalarFieldEnum = {
   agreesWithLegacy: 'agreesWithLegacy',
   comparison: 'comparison',
   resubmissionOfSubjectId: 'resubmissionOfSubjectId',
+  engineVersion: 'engineVersion',
+  contextSnapshot: 'contextSnapshot',
+  outcome: 'outcome',
+  revision: 'revision',
   startedByUserId: 'startedByUserId',
   startedAt: 'startedAt',
   completedAt: 'completedAt',
@@ -3083,6 +3102,11 @@ export const WorkflowTaskScalarFieldEnum = {
   decisionComment: 'decisionComment',
   isOverride: 'isOverride',
   overrideReason: 'overrideReason',
+  stageKey: 'stageKey',
+  round: 'round',
+  capacity: 'capacity',
+  explanation: 'explanation',
+  authorityReference: 'authorityReference',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3114,6 +3138,20 @@ export const WorkflowDelegationScalarFieldEnum = {
   startsOn: 'startsOn',
   endsOn: 'endsOn',
   reason: 'reason',
+  reference: 'reference',
+  actions: 'actions',
+  requestTypes: 'requestTypes',
+  scopeType: 'scopeType',
+  scopeId: 'scopeId',
+  maxDays: 'maxDays',
+  maxAmount: 'maxAmount',
+  sourceAuthorityId: 'sourceAuthorityId',
+  authorisedByUserId: 'authorisedByUserId',
+  allowSubdelegation: 'allowSubdelegation',
+  parentDelegationId: 'parentDelegationId',
+  documentReference: 'documentReference',
+  leaveRequestId: 'leaveRequestId',
+  revokeReason: 'revokeReason',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   revokedAt: 'revokedAt',
@@ -4550,6 +4588,202 @@ export const RegistryRecordAttachmentScalarFieldEnum = {
 } as const
 
 export type RegistryRecordAttachmentScalarFieldEnum = (typeof RegistryRecordAttachmentScalarFieldEnum)[keyof typeof RegistryRecordAttachmentScalarFieldEnum]
+
+
+export const JobClassificationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  grade: 'grade',
+  managementLevel: 'managementLevel',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JobClassificationScalarFieldEnum = (typeof JobClassificationScalarFieldEnum)[keyof typeof JobClassificationScalarFieldEnum]
+
+
+export const RelationshipTypeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  parentCode: 'parentCode',
+  isSystem: 'isSystem',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RelationshipTypeScalarFieldEnum = (typeof RelationshipTypeScalarFieldEnum)[keyof typeof RelationshipTypeScalarFieldEnum]
+
+
+export const GovernanceRuleScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  kind: 'kind',
+  contextCode: 'contextCode',
+  scopeType: 'scopeType',
+  scopeId: 'scopeId',
+  targetPositionId: 'targetPositionId',
+  targetUserId: 'targetUserId',
+  templateId: 'templateId',
+  isMandatory: 'isMandatory',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  reason: 'reason',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  endedAt: 'endedAt',
+  endedByUserId: 'endedByUserId'
+} as const
+
+export type GovernanceRuleScalarFieldEnum = (typeof GovernanceRuleScalarFieldEnum)[keyof typeof GovernanceRuleScalarFieldEnum]
+
+
+export const SigningAuthorityScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  reference: 'reference',
+  name: 'name',
+  holderType: 'holderType',
+  holderId: 'holderId',
+  actions: 'actions',
+  requestTypes: 'requestTypes',
+  scopeType: 'scopeType',
+  scopeId: 'scopeId',
+  maxDays: 'maxDays',
+  maxAmount: 'maxAmount',
+  canDelegate: 'canDelegate',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  reason: 'reason',
+  grantedByUserId: 'grantedByUserId',
+  createdAt: 'createdAt',
+  revokedAt: 'revokedAt',
+  revokedByUserId: 'revokedByUserId',
+  revokeReason: 'revokeReason'
+} as const
+
+export type SigningAuthorityScalarFieldEnum = (typeof SigningAuthorityScalarFieldEnum)[keyof typeof SigningAuthorityScalarFieldEnum]
+
+
+export const AuthorityGroupScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AuthorityGroupScalarFieldEnum = (typeof AuthorityGroupScalarFieldEnum)[keyof typeof AuthorityGroupScalarFieldEnum]
+
+
+export const AuthorityGroupMemberScalarFieldEnum = {
+  id: 'id',
+  groupId: 'groupId',
+  positionId: 'positionId',
+  userId: 'userId',
+  isChair: 'isChair',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  endedAt: 'endedAt'
+} as const
+
+export type AuthorityGroupMemberScalarFieldEnum = (typeof AuthorityGroupMemberScalarFieldEnum)[keyof typeof AuthorityGroupMemberScalarFieldEnum]
+
+
+export const AuthorityCoverageRequirementScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  officerUserId: 'officerUserId',
+  officerEmployeeId: 'officerEmployeeId',
+  leaveRequestId: 'leaveRequestId',
+  startsOn: 'startsOn',
+  endsOn: 'endsOn',
+  status: 'status',
+  assessment: 'assessment',
+  recommendedUserId: 'recommendedUserId',
+  requestedUserIds: 'requestedUserIds',
+  resolvedByUserId: 'resolvedByUserId',
+  resolvedAt: 'resolvedAt',
+  resolutionNote: 'resolutionNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AuthorityCoverageRequirementScalarFieldEnum = (typeof AuthorityCoverageRequirementScalarFieldEnum)[keyof typeof AuthorityCoverageRequirementScalarFieldEnum]
+
+
+export const WorkflowTemplateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  description: 'description',
+  family: 'family',
+  definitionId: 'definitionId',
+  isActive: 'isActive',
+  createdByUserId: 'createdByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowTemplateScalarFieldEnum = (typeof WorkflowTemplateScalarFieldEnum)[keyof typeof WorkflowTemplateScalarFieldEnum]
+
+
+export const WorkflowDecisionScalarFieldEnum = {
+  id: 'id',
+  instanceId: 'instanceId',
+  taskId: 'taskId',
+  stageKey: 'stageKey',
+  stageName: 'stageName',
+  stageAction: 'stageAction',
+  decision: 'decision',
+  comment: 'comment',
+  actorUserId: 'actorUserId',
+  actorName: 'actorName',
+  actorPositionId: 'actorPositionId',
+  actorPositionTitle: 'actorPositionTitle',
+  capacity: 'capacity',
+  onBehalfOfUserId: 'onBehalfOfUserId',
+  onBehalfOfName: 'onBehalfOfName',
+  onBehalfOfPosition: 'onBehalfOfPosition',
+  authorityReference: 'authorityReference',
+  authorityScope: 'authorityScope',
+  substitutionReason: 'substitutionReason',
+  workflowName: 'workflowName',
+  workflowVersion: 'workflowVersion',
+  statement: 'statement',
+  decidedAt: 'decidedAt'
+} as const
+
+export type WorkflowDecisionScalarFieldEnum = (typeof WorkflowDecisionScalarFieldEnum)[keyof typeof WorkflowDecisionScalarFieldEnum]
+
+
+export const GovernanceOutboxScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  eventKey: 'eventKey',
+  topic: 'topic',
+  payload: 'payload',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  deliveredAt: 'deliveredAt',
+  failedAt: 'failedAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt'
+} as const
+
+export type GovernanceOutboxScalarFieldEnum = (typeof GovernanceOutboxScalarFieldEnum)[keyof typeof GovernanceOutboxScalarFieldEnum]
 
 
 export const SortOrder = {

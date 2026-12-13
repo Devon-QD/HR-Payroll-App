@@ -20,8 +20,20 @@ export type WorkflowInstanceModel = runtime.Types.Result.DefaultSelection<Prisma
 
 export type AggregateWorkflowInstance = {
   _count: WorkflowInstanceCountAggregateOutputType | null
+  _avg: WorkflowInstanceAvgAggregateOutputType | null
+  _sum: WorkflowInstanceSumAggregateOutputType | null
   _min: WorkflowInstanceMinAggregateOutputType | null
   _max: WorkflowInstanceMaxAggregateOutputType | null
+}
+
+export type WorkflowInstanceAvgAggregateOutputType = {
+  engineVersion: number | null
+  revision: number | null
+}
+
+export type WorkflowInstanceSumAggregateOutputType = {
+  engineVersion: number | null
+  revision: number | null
 }
 
 export type WorkflowInstanceMinAggregateOutputType = {
@@ -36,6 +48,9 @@ export type WorkflowInstanceMinAggregateOutputType = {
   status: $Enums.WorkflowInstanceStatus | null
   agreesWithLegacy: boolean | null
   resubmissionOfSubjectId: string | null
+  engineVersion: number | null
+  outcome: string | null
+  revision: number | null
   startedByUserId: string | null
   startedAt: Date | null
   completedAt: Date | null
@@ -54,6 +69,9 @@ export type WorkflowInstanceMaxAggregateOutputType = {
   status: $Enums.WorkflowInstanceStatus | null
   agreesWithLegacy: boolean | null
   resubmissionOfSubjectId: string | null
+  engineVersion: number | null
+  outcome: string | null
+  revision: number | null
   startedByUserId: string | null
   startedAt: Date | null
   completedAt: Date | null
@@ -74,6 +92,10 @@ export type WorkflowInstanceCountAggregateOutputType = {
   agreesWithLegacy: number
   comparison: number
   resubmissionOfSubjectId: number
+  engineVersion: number
+  contextSnapshot: number
+  outcome: number
+  revision: number
   startedByUserId: number
   startedAt: number
   completedAt: number
@@ -81,6 +103,16 @@ export type WorkflowInstanceCountAggregateOutputType = {
   _all: number
 }
 
+
+export type WorkflowInstanceAvgAggregateInputType = {
+  engineVersion?: true
+  revision?: true
+}
+
+export type WorkflowInstanceSumAggregateInputType = {
+  engineVersion?: true
+  revision?: true
+}
 
 export type WorkflowInstanceMinAggregateInputType = {
   id?: true
@@ -94,6 +126,9 @@ export type WorkflowInstanceMinAggregateInputType = {
   status?: true
   agreesWithLegacy?: true
   resubmissionOfSubjectId?: true
+  engineVersion?: true
+  outcome?: true
+  revision?: true
   startedByUserId?: true
   startedAt?: true
   completedAt?: true
@@ -112,6 +147,9 @@ export type WorkflowInstanceMaxAggregateInputType = {
   status?: true
   agreesWithLegacy?: true
   resubmissionOfSubjectId?: true
+  engineVersion?: true
+  outcome?: true
+  revision?: true
   startedByUserId?: true
   startedAt?: true
   completedAt?: true
@@ -132,6 +170,10 @@ export type WorkflowInstanceCountAggregateInputType = {
   agreesWithLegacy?: true
   comparison?: true
   resubmissionOfSubjectId?: true
+  engineVersion?: true
+  contextSnapshot?: true
+  outcome?: true
+  revision?: true
   startedByUserId?: true
   startedAt?: true
   completedAt?: true
@@ -177,6 +219,18 @@ export type WorkflowInstanceAggregateArgs<ExtArgs extends runtime.Types.Extensio
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: WorkflowInstanceAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: WorkflowInstanceSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: WorkflowInstanceMinAggregateInputType
@@ -207,6 +261,8 @@ export type WorkflowInstanceGroupByArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   _count?: WorkflowInstanceCountAggregateInputType | true
+  _avg?: WorkflowInstanceAvgAggregateInputType
+  _sum?: WorkflowInstanceSumAggregateInputType
   _min?: WorkflowInstanceMinAggregateInputType
   _max?: WorkflowInstanceMaxAggregateInputType
 }
@@ -225,11 +281,17 @@ export type WorkflowInstanceGroupByOutputType = {
   agreesWithLegacy: boolean | null
   comparison: runtime.JsonValue | null
   resubmissionOfSubjectId: string | null
+  engineVersion: number
+  contextSnapshot: runtime.JsonValue | null
+  outcome: string | null
+  revision: number
   startedByUserId: string | null
   startedAt: Date
   completedAt: Date | null
   updatedAt: Date
   _count: WorkflowInstanceCountAggregateOutputType | null
+  _avg: WorkflowInstanceAvgAggregateOutputType | null
+  _sum: WorkflowInstanceSumAggregateOutputType | null
   _min: WorkflowInstanceMinAggregateOutputType | null
   _max: WorkflowInstanceMaxAggregateOutputType | null
 }
@@ -266,6 +328,10 @@ export type WorkflowInstanceWhereInput = {
   agreesWithLegacy?: Prisma.BoolNullableFilter<"WorkflowInstance"> | boolean | null
   comparison?: Prisma.JsonNullableFilter<"WorkflowInstance">
   resubmissionOfSubjectId?: Prisma.StringNullableFilter<"WorkflowInstance"> | string | null
+  engineVersion?: Prisma.IntFilter<"WorkflowInstance"> | number
+  contextSnapshot?: Prisma.JsonNullableFilter<"WorkflowInstance">
+  outcome?: Prisma.StringNullableFilter<"WorkflowInstance"> | string | null
+  revision?: Prisma.IntFilter<"WorkflowInstance"> | number
   startedByUserId?: Prisma.StringNullableFilter<"WorkflowInstance"> | string | null
   startedAt?: Prisma.DateTimeFilter<"WorkflowInstance"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"WorkflowInstance"> | Date | string | null
@@ -274,6 +340,7 @@ export type WorkflowInstanceWhereInput = {
   definition?: Prisma.XOR<Prisma.WorkflowDefinitionScalarRelationFilter, Prisma.WorkflowDefinitionWhereInput>
   tasks?: Prisma.WorkflowTaskListRelationFilter
   events?: Prisma.WorkflowEventListRelationFilter
+  decisions?: Prisma.WorkflowDecisionListRelationFilter
 }
 
 export type WorkflowInstanceOrderByWithRelationInput = {
@@ -290,6 +357,10 @@ export type WorkflowInstanceOrderByWithRelationInput = {
   agreesWithLegacy?: Prisma.SortOrderInput | Prisma.SortOrder
   comparison?: Prisma.SortOrderInput | Prisma.SortOrder
   resubmissionOfSubjectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  engineVersion?: Prisma.SortOrder
+  contextSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  outcome?: Prisma.SortOrderInput | Prisma.SortOrder
+  revision?: Prisma.SortOrder
   startedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -298,6 +369,7 @@ export type WorkflowInstanceOrderByWithRelationInput = {
   definition?: Prisma.WorkflowDefinitionOrderByWithRelationInput
   tasks?: Prisma.WorkflowTaskOrderByRelationAggregateInput
   events?: Prisma.WorkflowEventOrderByRelationAggregateInput
+  decisions?: Prisma.WorkflowDecisionOrderByRelationAggregateInput
 }
 
 export type WorkflowInstanceWhereUniqueInput = Prisma.AtLeast<{
@@ -318,6 +390,10 @@ export type WorkflowInstanceWhereUniqueInput = Prisma.AtLeast<{
   agreesWithLegacy?: Prisma.BoolNullableFilter<"WorkflowInstance"> | boolean | null
   comparison?: Prisma.JsonNullableFilter<"WorkflowInstance">
   resubmissionOfSubjectId?: Prisma.StringNullableFilter<"WorkflowInstance"> | string | null
+  engineVersion?: Prisma.IntFilter<"WorkflowInstance"> | number
+  contextSnapshot?: Prisma.JsonNullableFilter<"WorkflowInstance">
+  outcome?: Prisma.StringNullableFilter<"WorkflowInstance"> | string | null
+  revision?: Prisma.IntFilter<"WorkflowInstance"> | number
   startedByUserId?: Prisma.StringNullableFilter<"WorkflowInstance"> | string | null
   startedAt?: Prisma.DateTimeFilter<"WorkflowInstance"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"WorkflowInstance"> | Date | string | null
@@ -326,6 +402,7 @@ export type WorkflowInstanceWhereUniqueInput = Prisma.AtLeast<{
   definition?: Prisma.XOR<Prisma.WorkflowDefinitionScalarRelationFilter, Prisma.WorkflowDefinitionWhereInput>
   tasks?: Prisma.WorkflowTaskListRelationFilter
   events?: Prisma.WorkflowEventListRelationFilter
+  decisions?: Prisma.WorkflowDecisionListRelationFilter
 }, "id" | "subjectType_subjectId_mode">
 
 export type WorkflowInstanceOrderByWithAggregationInput = {
@@ -342,13 +419,19 @@ export type WorkflowInstanceOrderByWithAggregationInput = {
   agreesWithLegacy?: Prisma.SortOrderInput | Prisma.SortOrder
   comparison?: Prisma.SortOrderInput | Prisma.SortOrder
   resubmissionOfSubjectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  engineVersion?: Prisma.SortOrder
+  contextSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  outcome?: Prisma.SortOrderInput | Prisma.SortOrder
+  revision?: Prisma.SortOrder
   startedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.WorkflowInstanceCountOrderByAggregateInput
+  _avg?: Prisma.WorkflowInstanceAvgOrderByAggregateInput
   _max?: Prisma.WorkflowInstanceMaxOrderByAggregateInput
   _min?: Prisma.WorkflowInstanceMinOrderByAggregateInput
+  _sum?: Prisma.WorkflowInstanceSumOrderByAggregateInput
 }
 
 export type WorkflowInstanceScalarWhereWithAggregatesInput = {
@@ -368,6 +451,10 @@ export type WorkflowInstanceScalarWhereWithAggregatesInput = {
   agreesWithLegacy?: Prisma.BoolNullableWithAggregatesFilter<"WorkflowInstance"> | boolean | null
   comparison?: Prisma.JsonNullableWithAggregatesFilter<"WorkflowInstance">
   resubmissionOfSubjectId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowInstance"> | string | null
+  engineVersion?: Prisma.IntWithAggregatesFilter<"WorkflowInstance"> | number
+  contextSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"WorkflowInstance">
+  outcome?: Prisma.StringNullableWithAggregatesFilter<"WorkflowInstance"> | string | null
+  revision?: Prisma.IntWithAggregatesFilter<"WorkflowInstance"> | number
   startedByUserId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowInstance"> | string | null
   startedAt?: Prisma.DateTimeWithAggregatesFilter<"WorkflowInstance"> | Date | string
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WorkflowInstance"> | Date | string | null
@@ -386,6 +473,10 @@ export type WorkflowInstanceCreateInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
@@ -394,6 +485,7 @@ export type WorkflowInstanceCreateInput = {
   definition: Prisma.WorkflowDefinitionCreateNestedOneWithoutInstancesInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutInstanceInput
   events?: Prisma.WorkflowEventCreateNestedManyWithoutInstanceInput
+  decisions?: Prisma.WorkflowDecisionCreateNestedManyWithoutInstanceInput
 }
 
 export type WorkflowInstanceUncheckedCreateInput = {
@@ -410,12 +502,17 @@ export type WorkflowInstanceUncheckedCreateInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
   updatedAt?: Date | string
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutInstanceInput
   events?: Prisma.WorkflowEventUncheckedCreateNestedManyWithoutInstanceInput
+  decisions?: Prisma.WorkflowDecisionUncheckedCreateNestedManyWithoutInstanceInput
 }
 
 export type WorkflowInstanceUpdateInput = {
@@ -430,6 +527,10 @@ export type WorkflowInstanceUpdateInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -438,6 +539,7 @@ export type WorkflowInstanceUpdateInput = {
   definition?: Prisma.WorkflowDefinitionUpdateOneRequiredWithoutInstancesNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutInstanceNestedInput
   events?: Prisma.WorkflowEventUpdateManyWithoutInstanceNestedInput
+  decisions?: Prisma.WorkflowDecisionUpdateManyWithoutInstanceNestedInput
 }
 
 export type WorkflowInstanceUncheckedUpdateInput = {
@@ -454,12 +556,17 @@ export type WorkflowInstanceUncheckedUpdateInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutInstanceNestedInput
   events?: Prisma.WorkflowEventUncheckedUpdateManyWithoutInstanceNestedInput
+  decisions?: Prisma.WorkflowDecisionUncheckedUpdateManyWithoutInstanceNestedInput
 }
 
 export type WorkflowInstanceCreateManyInput = {
@@ -476,6 +583,10 @@ export type WorkflowInstanceCreateManyInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
@@ -494,6 +605,10 @@ export type WorkflowInstanceUpdateManyMutationInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -514,6 +629,10 @@ export type WorkflowInstanceUncheckedUpdateManyInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -550,10 +669,19 @@ export type WorkflowInstanceCountOrderByAggregateInput = {
   agreesWithLegacy?: Prisma.SortOrder
   comparison?: Prisma.SortOrder
   resubmissionOfSubjectId?: Prisma.SortOrder
+  engineVersion?: Prisma.SortOrder
+  contextSnapshot?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  revision?: Prisma.SortOrder
   startedByUserId?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type WorkflowInstanceAvgOrderByAggregateInput = {
+  engineVersion?: Prisma.SortOrder
+  revision?: Prisma.SortOrder
 }
 
 export type WorkflowInstanceMaxOrderByAggregateInput = {
@@ -568,6 +696,9 @@ export type WorkflowInstanceMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   agreesWithLegacy?: Prisma.SortOrder
   resubmissionOfSubjectId?: Prisma.SortOrder
+  engineVersion?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  revision?: Prisma.SortOrder
   startedByUserId?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
@@ -586,10 +717,18 @@ export type WorkflowInstanceMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   agreesWithLegacy?: Prisma.SortOrder
   resubmissionOfSubjectId?: Prisma.SortOrder
+  engineVersion?: Prisma.SortOrder
+  outcome?: Prisma.SortOrder
+  revision?: Prisma.SortOrder
   startedByUserId?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type WorkflowInstanceSumOrderByAggregateInput = {
+  engineVersion?: Prisma.SortOrder
+  revision?: Prisma.SortOrder
 }
 
 export type WorkflowInstanceScalarRelationFilter = {
@@ -717,6 +856,20 @@ export type WorkflowInstanceUpdateOneRequiredWithoutEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowInstanceUpdateToOneWithWhereWithoutEventsInput, Prisma.WorkflowInstanceUpdateWithoutEventsInput>, Prisma.WorkflowInstanceUncheckedUpdateWithoutEventsInput>
 }
 
+export type WorkflowInstanceCreateNestedOneWithoutDecisionsInput = {
+  create?: Prisma.XOR<Prisma.WorkflowInstanceCreateWithoutDecisionsInput, Prisma.WorkflowInstanceUncheckedCreateWithoutDecisionsInput>
+  connectOrCreate?: Prisma.WorkflowInstanceCreateOrConnectWithoutDecisionsInput
+  connect?: Prisma.WorkflowInstanceWhereUniqueInput
+}
+
+export type WorkflowInstanceUpdateOneRequiredWithoutDecisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkflowInstanceCreateWithoutDecisionsInput, Prisma.WorkflowInstanceUncheckedCreateWithoutDecisionsInput>
+  connectOrCreate?: Prisma.WorkflowInstanceCreateOrConnectWithoutDecisionsInput
+  upsert?: Prisma.WorkflowInstanceUpsertWithoutDecisionsInput
+  connect?: Prisma.WorkflowInstanceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowInstanceUpdateToOneWithWhereWithoutDecisionsInput, Prisma.WorkflowInstanceUpdateWithoutDecisionsInput>, Prisma.WorkflowInstanceUncheckedUpdateWithoutDecisionsInput>
+}
+
 export type WorkflowInstanceCreateWithoutOrganizationInput = {
   id?: string
   workflowKey: string
@@ -729,6 +882,10 @@ export type WorkflowInstanceCreateWithoutOrganizationInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
@@ -736,6 +893,7 @@ export type WorkflowInstanceCreateWithoutOrganizationInput = {
   definition: Prisma.WorkflowDefinitionCreateNestedOneWithoutInstancesInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutInstanceInput
   events?: Prisma.WorkflowEventCreateNestedManyWithoutInstanceInput
+  decisions?: Prisma.WorkflowDecisionCreateNestedManyWithoutInstanceInput
 }
 
 export type WorkflowInstanceUncheckedCreateWithoutOrganizationInput = {
@@ -751,12 +909,17 @@ export type WorkflowInstanceUncheckedCreateWithoutOrganizationInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
   updatedAt?: Date | string
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutInstanceInput
   events?: Prisma.WorkflowEventUncheckedCreateNestedManyWithoutInstanceInput
+  decisions?: Prisma.WorkflowDecisionUncheckedCreateNestedManyWithoutInstanceInput
 }
 
 export type WorkflowInstanceCreateOrConnectWithoutOrganizationInput = {
@@ -802,6 +965,10 @@ export type WorkflowInstanceScalarWhereInput = {
   agreesWithLegacy?: Prisma.BoolNullableFilter<"WorkflowInstance"> | boolean | null
   comparison?: Prisma.JsonNullableFilter<"WorkflowInstance">
   resubmissionOfSubjectId?: Prisma.StringNullableFilter<"WorkflowInstance"> | string | null
+  engineVersion?: Prisma.IntFilter<"WorkflowInstance"> | number
+  contextSnapshot?: Prisma.JsonNullableFilter<"WorkflowInstance">
+  outcome?: Prisma.StringNullableFilter<"WorkflowInstance"> | string | null
+  revision?: Prisma.IntFilter<"WorkflowInstance"> | number
   startedByUserId?: Prisma.StringNullableFilter<"WorkflowInstance"> | string | null
   startedAt?: Prisma.DateTimeFilter<"WorkflowInstance"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"WorkflowInstance"> | Date | string | null
@@ -820,6 +987,10 @@ export type WorkflowInstanceCreateWithoutDefinitionInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
@@ -827,6 +998,7 @@ export type WorkflowInstanceCreateWithoutDefinitionInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutWorkflowInstancesInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutInstanceInput
   events?: Prisma.WorkflowEventCreateNestedManyWithoutInstanceInput
+  decisions?: Prisma.WorkflowDecisionCreateNestedManyWithoutInstanceInput
 }
 
 export type WorkflowInstanceUncheckedCreateWithoutDefinitionInput = {
@@ -842,12 +1014,17 @@ export type WorkflowInstanceUncheckedCreateWithoutDefinitionInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
   updatedAt?: Date | string
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutInstanceInput
   events?: Prisma.WorkflowEventUncheckedCreateNestedManyWithoutInstanceInput
+  decisions?: Prisma.WorkflowDecisionUncheckedCreateNestedManyWithoutInstanceInput
 }
 
 export type WorkflowInstanceCreateOrConnectWithoutDefinitionInput = {
@@ -888,6 +1065,10 @@ export type WorkflowInstanceCreateWithoutTasksInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
@@ -895,6 +1076,7 @@ export type WorkflowInstanceCreateWithoutTasksInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutWorkflowInstancesInput
   definition: Prisma.WorkflowDefinitionCreateNestedOneWithoutInstancesInput
   events?: Prisma.WorkflowEventCreateNestedManyWithoutInstanceInput
+  decisions?: Prisma.WorkflowDecisionCreateNestedManyWithoutInstanceInput
 }
 
 export type WorkflowInstanceUncheckedCreateWithoutTasksInput = {
@@ -911,11 +1093,16 @@ export type WorkflowInstanceUncheckedCreateWithoutTasksInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
   updatedAt?: Date | string
   events?: Prisma.WorkflowEventUncheckedCreateNestedManyWithoutInstanceInput
+  decisions?: Prisma.WorkflowDecisionUncheckedCreateNestedManyWithoutInstanceInput
 }
 
 export type WorkflowInstanceCreateOrConnectWithoutTasksInput = {
@@ -946,6 +1133,10 @@ export type WorkflowInstanceUpdateWithoutTasksInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -953,6 +1144,7 @@ export type WorkflowInstanceUpdateWithoutTasksInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWorkflowInstancesNestedInput
   definition?: Prisma.WorkflowDefinitionUpdateOneRequiredWithoutInstancesNestedInput
   events?: Prisma.WorkflowEventUpdateManyWithoutInstanceNestedInput
+  decisions?: Prisma.WorkflowDecisionUpdateManyWithoutInstanceNestedInput
 }
 
 export type WorkflowInstanceUncheckedUpdateWithoutTasksInput = {
@@ -969,11 +1161,16 @@ export type WorkflowInstanceUncheckedUpdateWithoutTasksInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   events?: Prisma.WorkflowEventUncheckedUpdateManyWithoutInstanceNestedInput
+  decisions?: Prisma.WorkflowDecisionUncheckedUpdateManyWithoutInstanceNestedInput
 }
 
 export type WorkflowInstanceCreateWithoutEventsInput = {
@@ -988,6 +1185,10 @@ export type WorkflowInstanceCreateWithoutEventsInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
@@ -995,6 +1196,7 @@ export type WorkflowInstanceCreateWithoutEventsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutWorkflowInstancesInput
   definition: Prisma.WorkflowDefinitionCreateNestedOneWithoutInstancesInput
   tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutInstanceInput
+  decisions?: Prisma.WorkflowDecisionCreateNestedManyWithoutInstanceInput
 }
 
 export type WorkflowInstanceUncheckedCreateWithoutEventsInput = {
@@ -1011,11 +1213,16 @@ export type WorkflowInstanceUncheckedCreateWithoutEventsInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
   updatedAt?: Date | string
   tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutInstanceInput
+  decisions?: Prisma.WorkflowDecisionUncheckedCreateNestedManyWithoutInstanceInput
 }
 
 export type WorkflowInstanceCreateOrConnectWithoutEventsInput = {
@@ -1046,6 +1253,10 @@ export type WorkflowInstanceUpdateWithoutEventsInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1053,6 +1264,7 @@ export type WorkflowInstanceUpdateWithoutEventsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWorkflowInstancesNestedInput
   definition?: Prisma.WorkflowDefinitionUpdateOneRequiredWithoutInstancesNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutInstanceNestedInput
+  decisions?: Prisma.WorkflowDecisionUpdateManyWithoutInstanceNestedInput
 }
 
 export type WorkflowInstanceUncheckedUpdateWithoutEventsInput = {
@@ -1069,11 +1281,136 @@ export type WorkflowInstanceUncheckedUpdateWithoutEventsInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutInstanceNestedInput
+  decisions?: Prisma.WorkflowDecisionUncheckedUpdateManyWithoutInstanceNestedInput
+}
+
+export type WorkflowInstanceCreateWithoutDecisionsInput = {
+  id?: string
+  workflowKey: string
+  subjectType: string
+  subjectId: string
+  subjectEmployeeId?: string | null
+  mode: $Enums.WorkflowInstanceMode
+  status?: $Enums.WorkflowInstanceStatus
+  routeSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  agreesWithLegacy?: boolean | null
+  comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
+  startedByUserId?: string | null
+  startedAt?: Date | string
+  completedAt?: Date | string | null
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutWorkflowInstancesInput
+  definition: Prisma.WorkflowDefinitionCreateNestedOneWithoutInstancesInput
+  tasks?: Prisma.WorkflowTaskCreateNestedManyWithoutInstanceInput
+  events?: Prisma.WorkflowEventCreateNestedManyWithoutInstanceInput
+}
+
+export type WorkflowInstanceUncheckedCreateWithoutDecisionsInput = {
+  id?: string
+  organizationId: string
+  definitionId: string
+  workflowKey: string
+  subjectType: string
+  subjectId: string
+  subjectEmployeeId?: string | null
+  mode: $Enums.WorkflowInstanceMode
+  status?: $Enums.WorkflowInstanceStatus
+  routeSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  agreesWithLegacy?: boolean | null
+  comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
+  startedByUserId?: string | null
+  startedAt?: Date | string
+  completedAt?: Date | string | null
+  updatedAt?: Date | string
+  tasks?: Prisma.WorkflowTaskUncheckedCreateNestedManyWithoutInstanceInput
+  events?: Prisma.WorkflowEventUncheckedCreateNestedManyWithoutInstanceInput
+}
+
+export type WorkflowInstanceCreateOrConnectWithoutDecisionsInput = {
+  where: Prisma.WorkflowInstanceWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkflowInstanceCreateWithoutDecisionsInput, Prisma.WorkflowInstanceUncheckedCreateWithoutDecisionsInput>
+}
+
+export type WorkflowInstanceUpsertWithoutDecisionsInput = {
+  update: Prisma.XOR<Prisma.WorkflowInstanceUpdateWithoutDecisionsInput, Prisma.WorkflowInstanceUncheckedUpdateWithoutDecisionsInput>
+  create: Prisma.XOR<Prisma.WorkflowInstanceCreateWithoutDecisionsInput, Prisma.WorkflowInstanceUncheckedCreateWithoutDecisionsInput>
+  where?: Prisma.WorkflowInstanceWhereInput
+}
+
+export type WorkflowInstanceUpdateToOneWithWhereWithoutDecisionsInput = {
+  where?: Prisma.WorkflowInstanceWhereInput
+  data: Prisma.XOR<Prisma.WorkflowInstanceUpdateWithoutDecisionsInput, Prisma.WorkflowInstanceUncheckedUpdateWithoutDecisionsInput>
+}
+
+export type WorkflowInstanceUpdateWithoutDecisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowKey?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectType?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.EnumWorkflowInstanceModeFieldUpdateOperationsInput | $Enums.WorkflowInstanceMode
+  status?: Prisma.EnumWorkflowInstanceStatusFieldUpdateOperationsInput | $Enums.WorkflowInstanceStatus
+  routeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutWorkflowInstancesNestedInput
+  definition?: Prisma.WorkflowDefinitionUpdateOneRequiredWithoutInstancesNestedInput
+  tasks?: Prisma.WorkflowTaskUpdateManyWithoutInstanceNestedInput
+  events?: Prisma.WorkflowEventUpdateManyWithoutInstanceNestedInput
+}
+
+export type WorkflowInstanceUncheckedUpdateWithoutDecisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  definitionId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowKey?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectType?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mode?: Prisma.EnumWorkflowInstanceModeFieldUpdateOperationsInput | $Enums.WorkflowInstanceMode
+  status?: Prisma.EnumWorkflowInstanceStatusFieldUpdateOperationsInput | $Enums.WorkflowInstanceStatus
+  routeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutInstanceNestedInput
+  events?: Prisma.WorkflowEventUncheckedUpdateManyWithoutInstanceNestedInput
 }
 
 export type WorkflowInstanceCreateManyOrganizationInput = {
@@ -1089,6 +1426,10 @@ export type WorkflowInstanceCreateManyOrganizationInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
@@ -1107,6 +1448,10 @@ export type WorkflowInstanceUpdateWithoutOrganizationInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1114,6 +1459,7 @@ export type WorkflowInstanceUpdateWithoutOrganizationInput = {
   definition?: Prisma.WorkflowDefinitionUpdateOneRequiredWithoutInstancesNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutInstanceNestedInput
   events?: Prisma.WorkflowEventUpdateManyWithoutInstanceNestedInput
+  decisions?: Prisma.WorkflowDecisionUpdateManyWithoutInstanceNestedInput
 }
 
 export type WorkflowInstanceUncheckedUpdateWithoutOrganizationInput = {
@@ -1129,12 +1475,17 @@ export type WorkflowInstanceUncheckedUpdateWithoutOrganizationInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutInstanceNestedInput
   events?: Prisma.WorkflowEventUncheckedUpdateManyWithoutInstanceNestedInput
+  decisions?: Prisma.WorkflowDecisionUncheckedUpdateManyWithoutInstanceNestedInput
 }
 
 export type WorkflowInstanceUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1150,6 +1501,10 @@ export type WorkflowInstanceUncheckedUpdateManyWithoutOrganizationInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1169,6 +1524,10 @@ export type WorkflowInstanceCreateManyDefinitionInput = {
   agreesWithLegacy?: boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: string | null
+  engineVersion?: number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: string | null
+  revision?: number
   startedByUserId?: string | null
   startedAt?: Date | string
   completedAt?: Date | string | null
@@ -1187,6 +1546,10 @@ export type WorkflowInstanceUpdateWithoutDefinitionInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1194,6 +1557,7 @@ export type WorkflowInstanceUpdateWithoutDefinitionInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWorkflowInstancesNestedInput
   tasks?: Prisma.WorkflowTaskUpdateManyWithoutInstanceNestedInput
   events?: Prisma.WorkflowEventUpdateManyWithoutInstanceNestedInput
+  decisions?: Prisma.WorkflowDecisionUpdateManyWithoutInstanceNestedInput
 }
 
 export type WorkflowInstanceUncheckedUpdateWithoutDefinitionInput = {
@@ -1209,12 +1573,17 @@ export type WorkflowInstanceUncheckedUpdateWithoutDefinitionInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.WorkflowTaskUncheckedUpdateManyWithoutInstanceNestedInput
   events?: Prisma.WorkflowEventUncheckedUpdateManyWithoutInstanceNestedInput
+  decisions?: Prisma.WorkflowDecisionUncheckedUpdateManyWithoutInstanceNestedInput
 }
 
 export type WorkflowInstanceUncheckedUpdateManyWithoutDefinitionInput = {
@@ -1230,6 +1599,10 @@ export type WorkflowInstanceUncheckedUpdateManyWithoutDefinitionInput = {
   agreesWithLegacy?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   comparison?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   resubmissionOfSubjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  engineVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  contextSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  outcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   startedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1244,11 +1617,13 @@ export type WorkflowInstanceUncheckedUpdateManyWithoutDefinitionInput = {
 export type WorkflowInstanceCountOutputType = {
   tasks: number
   events: number
+  decisions: number
 }
 
 export type WorkflowInstanceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tasks?: boolean | WorkflowInstanceCountOutputTypeCountTasksArgs
   events?: boolean | WorkflowInstanceCountOutputTypeCountEventsArgs
+  decisions?: boolean | WorkflowInstanceCountOutputTypeCountDecisionsArgs
 }
 
 /**
@@ -1275,6 +1650,13 @@ export type WorkflowInstanceCountOutputTypeCountEventsArgs<ExtArgs extends runti
   where?: Prisma.WorkflowEventWhereInput
 }
 
+/**
+ * WorkflowInstanceCountOutputType without action
+ */
+export type WorkflowInstanceCountOutputTypeCountDecisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkflowDecisionWhereInput
+}
+
 
 export type WorkflowInstanceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1290,6 +1672,10 @@ export type WorkflowInstanceSelect<ExtArgs extends runtime.Types.Extensions.Inte
   agreesWithLegacy?: boolean
   comparison?: boolean
   resubmissionOfSubjectId?: boolean
+  engineVersion?: boolean
+  contextSnapshot?: boolean
+  outcome?: boolean
+  revision?: boolean
   startedByUserId?: boolean
   startedAt?: boolean
   completedAt?: boolean
@@ -1298,6 +1684,7 @@ export type WorkflowInstanceSelect<ExtArgs extends runtime.Types.Extensions.Inte
   definition?: boolean | Prisma.WorkflowDefinitionDefaultArgs<ExtArgs>
   tasks?: boolean | Prisma.WorkflowInstance$tasksArgs<ExtArgs>
   events?: boolean | Prisma.WorkflowInstance$eventsArgs<ExtArgs>
+  decisions?: boolean | Prisma.WorkflowInstance$decisionsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowInstanceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workflowInstance"]>
 
@@ -1315,6 +1702,10 @@ export type WorkflowInstanceSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   agreesWithLegacy?: boolean
   comparison?: boolean
   resubmissionOfSubjectId?: boolean
+  engineVersion?: boolean
+  contextSnapshot?: boolean
+  outcome?: boolean
+  revision?: boolean
   startedByUserId?: boolean
   startedAt?: boolean
   completedAt?: boolean
@@ -1337,6 +1728,10 @@ export type WorkflowInstanceSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   agreesWithLegacy?: boolean
   comparison?: boolean
   resubmissionOfSubjectId?: boolean
+  engineVersion?: boolean
+  contextSnapshot?: boolean
+  outcome?: boolean
+  revision?: boolean
   startedByUserId?: boolean
   startedAt?: boolean
   completedAt?: boolean
@@ -1359,18 +1754,23 @@ export type WorkflowInstanceSelectScalar = {
   agreesWithLegacy?: boolean
   comparison?: boolean
   resubmissionOfSubjectId?: boolean
+  engineVersion?: boolean
+  contextSnapshot?: boolean
+  outcome?: boolean
+  revision?: boolean
   startedByUserId?: boolean
   startedAt?: boolean
   completedAt?: boolean
   updatedAt?: boolean
 }
 
-export type WorkflowInstanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "definitionId" | "workflowKey" | "subjectType" | "subjectId" | "subjectEmployeeId" | "mode" | "status" | "routeSnapshot" | "agreesWithLegacy" | "comparison" | "resubmissionOfSubjectId" | "startedByUserId" | "startedAt" | "completedAt" | "updatedAt", ExtArgs["result"]["workflowInstance"]>
+export type WorkflowInstanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "definitionId" | "workflowKey" | "subjectType" | "subjectId" | "subjectEmployeeId" | "mode" | "status" | "routeSnapshot" | "agreesWithLegacy" | "comparison" | "resubmissionOfSubjectId" | "engineVersion" | "contextSnapshot" | "outcome" | "revision" | "startedByUserId" | "startedAt" | "completedAt" | "updatedAt", ExtArgs["result"]["workflowInstance"]>
 export type WorkflowInstanceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   definition?: boolean | Prisma.WorkflowDefinitionDefaultArgs<ExtArgs>
   tasks?: boolean | Prisma.WorkflowInstance$tasksArgs<ExtArgs>
   events?: boolean | Prisma.WorkflowInstance$eventsArgs<ExtArgs>
+  decisions?: boolean | Prisma.WorkflowInstance$decisionsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowInstanceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WorkflowInstanceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1389,6 +1789,7 @@ export type $WorkflowInstancePayload<ExtArgs extends runtime.Types.Extensions.In
     definition: Prisma.$WorkflowDefinitionPayload<ExtArgs>
     tasks: Prisma.$WorkflowTaskPayload<ExtArgs>[]
     events: Prisma.$WorkflowEventPayload<ExtArgs>[]
+    decisions: Prisma.$WorkflowDecisionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1416,6 +1817,22 @@ export type $WorkflowInstancePayload<ExtArgs extends runtime.Types.Extensions.In
      * Earlier subject this one corrects (return for correction → resubmit).
      */
     resubmissionOfSubjectId: string | null
+    /**
+     * The one engine that may act on this request: 1 = linear, 2 = governance.
+     */
+    engineVersion: number
+    /**
+     * Engine version 2: facts and policy the route was chosen with.
+     */
+    contextSnapshot: runtime.JsonValue | null
+    /**
+     * Engine version 2: APPROVED | ACKNOWLEDGED | REJECTED | RETURNED | CANCELLED | NOTIFIED
+     */
+    outcome: string | null
+    /**
+     * Optimistic lock: every move of the workflow raises it by one.
+     */
+    revision: number
     startedByUserId: string | null
     startedAt: Date
     completedAt: Date | null
@@ -1818,6 +2235,7 @@ export interface Prisma__WorkflowInstanceClient<T, Null = never, ExtArgs extends
   definition<T extends Prisma.WorkflowDefinitionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowDefinitionDefaultArgs<ExtArgs>>): Prisma.Prisma__WorkflowDefinitionClient<runtime.Types.Result.GetResult<Prisma.$WorkflowDefinitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   tasks<T extends Prisma.WorkflowInstance$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowInstance$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   events<T extends Prisma.WorkflowInstance$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowInstance$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  decisions<T extends Prisma.WorkflowInstance$decisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowInstance$decisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowDecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1860,6 +2278,10 @@ export interface WorkflowInstanceFieldRefs {
   readonly agreesWithLegacy: Prisma.FieldRef<"WorkflowInstance", 'Boolean'>
   readonly comparison: Prisma.FieldRef<"WorkflowInstance", 'Json'>
   readonly resubmissionOfSubjectId: Prisma.FieldRef<"WorkflowInstance", 'String'>
+  readonly engineVersion: Prisma.FieldRef<"WorkflowInstance", 'Int'>
+  readonly contextSnapshot: Prisma.FieldRef<"WorkflowInstance", 'Json'>
+  readonly outcome: Prisma.FieldRef<"WorkflowInstance", 'String'>
+  readonly revision: Prisma.FieldRef<"WorkflowInstance", 'Int'>
   readonly startedByUserId: Prisma.FieldRef<"WorkflowInstance", 'String'>
   readonly startedAt: Prisma.FieldRef<"WorkflowInstance", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"WorkflowInstance", 'DateTime'>
@@ -2310,6 +2732,30 @@ export type WorkflowInstance$eventsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.WorkflowEventScalarFieldEnum | Prisma.WorkflowEventScalarFieldEnum[]
+}
+
+/**
+ * WorkflowInstance.decisions
+ */
+export type WorkflowInstance$decisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowDecision
+   */
+  select?: Prisma.WorkflowDecisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowDecision
+   */
+  omit?: Prisma.WorkflowDecisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowDecisionInclude<ExtArgs> | null
+  where?: Prisma.WorkflowDecisionWhereInput
+  orderBy?: Prisma.WorkflowDecisionOrderByWithRelationInput | Prisma.WorkflowDecisionOrderByWithRelationInput[]
+  cursor?: Prisma.WorkflowDecisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkflowDecisionScalarFieldEnum | Prisma.WorkflowDecisionScalarFieldEnum[]
 }
 
 /**

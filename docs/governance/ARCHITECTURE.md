@@ -8,7 +8,7 @@ Base: v0.114.1 (`419eb809`). Branch: `claude/governance-engine`. Not released.
 |---|---|---|
 | Organisation | `Organization`, `BusinessUnit`, `Location` (tree), `Department` (tree, `kind`, `managerPositionId`, `minimumOnDuty`) | **Retain.** Divisions and teams are `Department.kind`; no new tables |
 | Positions | `Position` with `reportsToPositionId`, optional `code`; **unique on (department, title)** | **Extend.** The unique rule blocks AO-001 / AO-002. Replaced by a unique code per department, with an organisation-wide check in the service |
-| Assignments | `EmployeeAssignment`, one `isCurrent` row per person (partial unique index), effective dates, acting flag, own `reportsToPositionId` | **Extend.** ~All readers assume one current seat, so extra seats are `isSecondary` rows, never `isCurrent` |
+| Assignments | `EmployeeAssignment`, one `isCurrent` row per person (partial unique index), effective dates, acting flag, own `reportsToPositionId` | **Extend.** Readers assume one current seat, so extra seats are `isSecondary` rows, never `isCurrent` |
 | Identity | `User` (optional `employeeId`), `Role`, `UserRole` (dated), `Permission` | **Retain.** Users without employees and employees without users already work |
 | Reporting | Seat line, per-assignment line, `WorkflowApproverOverride`, `WorkflowBackupApprover` | **Retain as inputs.** They become the built-in administrative relationship |
 | Policies | `ApprovalPolicyVersion` (draft / scheduled / active / superseded) per process; JSON settings per module | **Reuse** as the version store for workflow templates |
@@ -40,17 +40,12 @@ All live in `src/modules/governance/`. `lib/` is pure (no Prisma), so the simula
 
 ### Rule precedence
 
-From strongest to weakest:
+Strongest first:
 
-1. **Employee assignment**
-2. **Position**
-3. **Job classification**
-4. **Department** (nearest first, then its parents)
-5. **Location**
-6. **Organisation**
+1. **Mandatory rules.** Between two mandatory rules the *broadest* scope wins, so a local exception cannot undo an organisation policy.
+2. **The closest request type**: `leave.vacation`, then `leave`, then `administrative`. Changing someone's everyday manager therefore never disturbs a specific sick-leave rule.
+3. **The closest scope**: person, position, job classification, department (nearest first, then its parents), location, organisation.
 
-- A rule marked **mandatory** beats every non-mandatory rule. Between mandatory rules the *broadest* scope wins, so a local exception cannot undo an organisation policy.
-- At the same scope, a rule for the exact request type beats one for its parent type (`leave.vacation` → `leave` → `administrative`).
 - Two live rules at the same scope and type are a **conflict**. Nothing is picked: the simulator and matrix show it and a submission is refused with the reason.
 - With no rule, the administrative line is used: assignment line, then position line.
 - "Reset to inherited" ends the individual rule; it never deletes it.
@@ -65,7 +60,7 @@ Stage actions: approve, recommend, review, acknowledge, verify, certify, consult
 
 An officer must pass all three, at routing **and again at the moment of the decision**:
 
-- **Availability** — not on approved leave, suspended or separated
+- **Availability** — not on approved leave, suspended or separated. An officer on leave cannot act, even if signed in
 - **System access** — active account in the same organisation
 - **Authority** — a signing authority covering action, request type, scope and limits; or the configured route itself when the organisation has not switched on "explicit authority required"
 

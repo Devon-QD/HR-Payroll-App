@@ -29,11 +29,13 @@ export type AggregateWorkflowTask = {
 export type WorkflowTaskAvgAggregateOutputType = {
   sequence: number | null
   reminderCount: number | null
+  round: number | null
 }
 
 export type WorkflowTaskSumAggregateOutputType = {
   sequence: number | null
   reminderCount: number | null
+  round: number | null
 }
 
 export type WorkflowTaskMinAggregateOutputType = {
@@ -61,6 +63,10 @@ export type WorkflowTaskMinAggregateOutputType = {
   decisionComment: string | null
   isOverride: boolean | null
   overrideReason: string | null
+  stageKey: string | null
+  round: number | null
+  capacity: string | null
+  authorityReference: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -90,6 +96,10 @@ export type WorkflowTaskMaxAggregateOutputType = {
   decisionComment: string | null
   isOverride: boolean | null
   overrideReason: string | null
+  stageKey: string | null
+  round: number | null
+  capacity: string | null
+  authorityReference: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -119,6 +129,11 @@ export type WorkflowTaskCountAggregateOutputType = {
   decisionComment: number
   isOverride: number
   overrideReason: number
+  stageKey: number
+  round: number
+  capacity: number
+  explanation: number
+  authorityReference: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -128,11 +143,13 @@ export type WorkflowTaskCountAggregateOutputType = {
 export type WorkflowTaskAvgAggregateInputType = {
   sequence?: true
   reminderCount?: true
+  round?: true
 }
 
 export type WorkflowTaskSumAggregateInputType = {
   sequence?: true
   reminderCount?: true
+  round?: true
 }
 
 export type WorkflowTaskMinAggregateInputType = {
@@ -160,6 +177,10 @@ export type WorkflowTaskMinAggregateInputType = {
   decisionComment?: true
   isOverride?: true
   overrideReason?: true
+  stageKey?: true
+  round?: true
+  capacity?: true
+  authorityReference?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -189,6 +210,10 @@ export type WorkflowTaskMaxAggregateInputType = {
   decisionComment?: true
   isOverride?: true
   overrideReason?: true
+  stageKey?: true
+  round?: true
+  capacity?: true
+  authorityReference?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -218,6 +243,11 @@ export type WorkflowTaskCountAggregateInputType = {
   decisionComment?: true
   isOverride?: true
   overrideReason?: true
+  stageKey?: true
+  round?: true
+  capacity?: true
+  explanation?: true
+  authorityReference?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -334,6 +364,11 @@ export type WorkflowTaskGroupByOutputType = {
   decisionComment: string | null
   isOverride: boolean
   overrideReason: string | null
+  stageKey: string | null
+  round: number
+  capacity: string | null
+  explanation: runtime.JsonValue | null
+  authorityReference: string | null
   createdAt: Date
   updatedAt: Date
   _count: WorkflowTaskCountAggregateOutputType | null
@@ -386,10 +421,16 @@ export type WorkflowTaskWhereInput = {
   decisionComment?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
   isOverride?: Prisma.BoolFilter<"WorkflowTask"> | boolean
   overrideReason?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
+  stageKey?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
+  round?: Prisma.IntFilter<"WorkflowTask"> | number
+  capacity?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
+  explanation?: Prisma.JsonNullableFilter<"WorkflowTask">
+  authorityReference?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WorkflowTask"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WorkflowTask"> | Date | string
   instance?: Prisma.XOR<Prisma.WorkflowInstanceScalarRelationFilter, Prisma.WorkflowInstanceWhereInput>
   events?: Prisma.WorkflowEventListRelationFilter
+  decisions?: Prisma.WorkflowDecisionListRelationFilter
 }
 
 export type WorkflowTaskOrderByWithRelationInput = {
@@ -417,10 +458,16 @@ export type WorkflowTaskOrderByWithRelationInput = {
   decisionComment?: Prisma.SortOrderInput | Prisma.SortOrder
   isOverride?: Prisma.SortOrder
   overrideReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  stageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  round?: Prisma.SortOrder
+  capacity?: Prisma.SortOrderInput | Prisma.SortOrder
+  explanation?: Prisma.SortOrderInput | Prisma.SortOrder
+  authorityReference?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   instance?: Prisma.WorkflowInstanceOrderByWithRelationInput
   events?: Prisma.WorkflowEventOrderByRelationAggregateInput
+  decisions?: Prisma.WorkflowDecisionOrderByRelationAggregateInput
 }
 
 export type WorkflowTaskWhereUniqueInput = Prisma.AtLeast<{
@@ -452,10 +499,16 @@ export type WorkflowTaskWhereUniqueInput = Prisma.AtLeast<{
   decisionComment?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
   isOverride?: Prisma.BoolFilter<"WorkflowTask"> | boolean
   overrideReason?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
+  stageKey?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
+  round?: Prisma.IntFilter<"WorkflowTask"> | number
+  capacity?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
+  explanation?: Prisma.JsonNullableFilter<"WorkflowTask">
+  authorityReference?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WorkflowTask"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WorkflowTask"> | Date | string
   instance?: Prisma.XOR<Prisma.WorkflowInstanceScalarRelationFilter, Prisma.WorkflowInstanceWhereInput>
   events?: Prisma.WorkflowEventListRelationFilter
+  decisions?: Prisma.WorkflowDecisionListRelationFilter
 }, "id" | "instanceId_sequence">
 
 export type WorkflowTaskOrderByWithAggregationInput = {
@@ -483,6 +536,11 @@ export type WorkflowTaskOrderByWithAggregationInput = {
   decisionComment?: Prisma.SortOrderInput | Prisma.SortOrder
   isOverride?: Prisma.SortOrder
   overrideReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  stageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  round?: Prisma.SortOrder
+  capacity?: Prisma.SortOrderInput | Prisma.SortOrder
+  explanation?: Prisma.SortOrderInput | Prisma.SortOrder
+  authorityReference?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.WorkflowTaskCountOrderByAggregateInput
@@ -520,6 +578,11 @@ export type WorkflowTaskScalarWhereWithAggregatesInput = {
   decisionComment?: Prisma.StringNullableWithAggregatesFilter<"WorkflowTask"> | string | null
   isOverride?: Prisma.BoolWithAggregatesFilter<"WorkflowTask"> | boolean
   overrideReason?: Prisma.StringNullableWithAggregatesFilter<"WorkflowTask"> | string | null
+  stageKey?: Prisma.StringNullableWithAggregatesFilter<"WorkflowTask"> | string | null
+  round?: Prisma.IntWithAggregatesFilter<"WorkflowTask"> | number
+  capacity?: Prisma.StringNullableWithAggregatesFilter<"WorkflowTask"> | string | null
+  explanation?: Prisma.JsonNullableWithAggregatesFilter<"WorkflowTask">
+  authorityReference?: Prisma.StringNullableWithAggregatesFilter<"WorkflowTask"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WorkflowTask"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"WorkflowTask"> | Date | string
 }
@@ -548,10 +611,16 @@ export type WorkflowTaskCreateInput = {
   decisionComment?: string | null
   isOverride?: boolean
   overrideReason?: string | null
+  stageKey?: string | null
+  round?: number
+  capacity?: string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   instance: Prisma.WorkflowInstanceCreateNestedOneWithoutTasksInput
   events?: Prisma.WorkflowEventCreateNestedManyWithoutTaskInput
+  decisions?: Prisma.WorkflowDecisionCreateNestedManyWithoutTaskInput
 }
 
 export type WorkflowTaskUncheckedCreateInput = {
@@ -579,9 +648,15 @@ export type WorkflowTaskUncheckedCreateInput = {
   decisionComment?: string | null
   isOverride?: boolean
   overrideReason?: string | null
+  stageKey?: string | null
+  round?: number
+  capacity?: string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   events?: Prisma.WorkflowEventUncheckedCreateNestedManyWithoutTaskInput
+  decisions?: Prisma.WorkflowDecisionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type WorkflowTaskUpdateInput = {
@@ -608,10 +683,16 @@ export type WorkflowTaskUpdateInput = {
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
   overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instance?: Prisma.WorkflowInstanceUpdateOneRequiredWithoutTasksNestedInput
   events?: Prisma.WorkflowEventUpdateManyWithoutTaskNestedInput
+  decisions?: Prisma.WorkflowDecisionUpdateManyWithoutTaskNestedInput
 }
 
 export type WorkflowTaskUncheckedUpdateInput = {
@@ -639,9 +720,15 @@ export type WorkflowTaskUncheckedUpdateInput = {
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
   overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   events?: Prisma.WorkflowEventUncheckedUpdateManyWithoutTaskNestedInput
+  decisions?: Prisma.WorkflowDecisionUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type WorkflowTaskCreateManyInput = {
@@ -669,6 +756,11 @@ export type WorkflowTaskCreateManyInput = {
   decisionComment?: string | null
   isOverride?: boolean
   overrideReason?: string | null
+  stageKey?: string | null
+  round?: number
+  capacity?: string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -697,6 +789,11 @@ export type WorkflowTaskUpdateManyMutationInput = {
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
   overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -726,6 +823,11 @@ export type WorkflowTaskUncheckedUpdateManyInput = {
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
   overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -770,6 +872,11 @@ export type WorkflowTaskCountOrderByAggregateInput = {
   decisionComment?: Prisma.SortOrder
   isOverride?: Prisma.SortOrder
   overrideReason?: Prisma.SortOrder
+  stageKey?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  capacity?: Prisma.SortOrder
+  explanation?: Prisma.SortOrder
+  authorityReference?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -777,6 +884,7 @@ export type WorkflowTaskCountOrderByAggregateInput = {
 export type WorkflowTaskAvgOrderByAggregateInput = {
   sequence?: Prisma.SortOrder
   reminderCount?: Prisma.SortOrder
+  round?: Prisma.SortOrder
 }
 
 export type WorkflowTaskMaxOrderByAggregateInput = {
@@ -804,6 +912,10 @@ export type WorkflowTaskMaxOrderByAggregateInput = {
   decisionComment?: Prisma.SortOrder
   isOverride?: Prisma.SortOrder
   overrideReason?: Prisma.SortOrder
+  stageKey?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  capacity?: Prisma.SortOrder
+  authorityReference?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -833,6 +945,10 @@ export type WorkflowTaskMinOrderByAggregateInput = {
   decisionComment?: Prisma.SortOrder
   isOverride?: Prisma.SortOrder
   overrideReason?: Prisma.SortOrder
+  stageKey?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  capacity?: Prisma.SortOrder
+  authorityReference?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -840,11 +956,17 @@ export type WorkflowTaskMinOrderByAggregateInput = {
 export type WorkflowTaskSumOrderByAggregateInput = {
   sequence?: Prisma.SortOrder
   reminderCount?: Prisma.SortOrder
+  round?: Prisma.SortOrder
 }
 
 export type WorkflowTaskNullableScalarRelationFilter = {
   is?: Prisma.WorkflowTaskWhereInput | null
   isNot?: Prisma.WorkflowTaskWhereInput | null
+}
+
+export type WorkflowTaskScalarRelationFilter = {
+  is?: Prisma.WorkflowTaskWhereInput
+  isNot?: Prisma.WorkflowTaskWhereInput
 }
 
 export type WorkflowTaskCreateNestedManyWithoutInstanceInput = {
@@ -913,6 +1035,20 @@ export type WorkflowTaskUpdateOneWithoutEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowTaskUpdateToOneWithWhereWithoutEventsInput, Prisma.WorkflowTaskUpdateWithoutEventsInput>, Prisma.WorkflowTaskUncheckedUpdateWithoutEventsInput>
 }
 
+export type WorkflowTaskCreateNestedOneWithoutDecisionsInput = {
+  create?: Prisma.XOR<Prisma.WorkflowTaskCreateWithoutDecisionsInput, Prisma.WorkflowTaskUncheckedCreateWithoutDecisionsInput>
+  connectOrCreate?: Prisma.WorkflowTaskCreateOrConnectWithoutDecisionsInput
+  connect?: Prisma.WorkflowTaskWhereUniqueInput
+}
+
+export type WorkflowTaskUpdateOneRequiredWithoutDecisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkflowTaskCreateWithoutDecisionsInput, Prisma.WorkflowTaskUncheckedCreateWithoutDecisionsInput>
+  connectOrCreate?: Prisma.WorkflowTaskCreateOrConnectWithoutDecisionsInput
+  upsert?: Prisma.WorkflowTaskUpsertWithoutDecisionsInput
+  connect?: Prisma.WorkflowTaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkflowTaskUpdateToOneWithWhereWithoutDecisionsInput, Prisma.WorkflowTaskUpdateWithoutDecisionsInput>, Prisma.WorkflowTaskUncheckedUpdateWithoutDecisionsInput>
+}
+
 export type WorkflowTaskCreateWithoutInstanceInput = {
   id?: string
   sequence: number
@@ -937,9 +1073,15 @@ export type WorkflowTaskCreateWithoutInstanceInput = {
   decisionComment?: string | null
   isOverride?: boolean
   overrideReason?: string | null
+  stageKey?: string | null
+  round?: number
+  capacity?: string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   events?: Prisma.WorkflowEventCreateNestedManyWithoutTaskInput
+  decisions?: Prisma.WorkflowDecisionCreateNestedManyWithoutTaskInput
 }
 
 export type WorkflowTaskUncheckedCreateWithoutInstanceInput = {
@@ -966,9 +1108,15 @@ export type WorkflowTaskUncheckedCreateWithoutInstanceInput = {
   decisionComment?: string | null
   isOverride?: boolean
   overrideReason?: string | null
+  stageKey?: string | null
+  round?: number
+  capacity?: string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   events?: Prisma.WorkflowEventUncheckedCreateNestedManyWithoutTaskInput
+  decisions?: Prisma.WorkflowDecisionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type WorkflowTaskCreateOrConnectWithoutInstanceInput = {
@@ -1025,6 +1173,11 @@ export type WorkflowTaskScalarWhereInput = {
   decisionComment?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
   isOverride?: Prisma.BoolFilter<"WorkflowTask"> | boolean
   overrideReason?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
+  stageKey?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
+  round?: Prisma.IntFilter<"WorkflowTask"> | number
+  capacity?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
+  explanation?: Prisma.JsonNullableFilter<"WorkflowTask">
+  authorityReference?: Prisma.StringNullableFilter<"WorkflowTask"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WorkflowTask"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WorkflowTask"> | Date | string
 }
@@ -1053,9 +1206,15 @@ export type WorkflowTaskCreateWithoutEventsInput = {
   decisionComment?: string | null
   isOverride?: boolean
   overrideReason?: string | null
+  stageKey?: string | null
+  round?: number
+  capacity?: string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   instance: Prisma.WorkflowInstanceCreateNestedOneWithoutTasksInput
+  decisions?: Prisma.WorkflowDecisionCreateNestedManyWithoutTaskInput
 }
 
 export type WorkflowTaskUncheckedCreateWithoutEventsInput = {
@@ -1083,8 +1242,14 @@ export type WorkflowTaskUncheckedCreateWithoutEventsInput = {
   decisionComment?: string | null
   isOverride?: boolean
   overrideReason?: string | null
+  stageKey?: string | null
+  round?: number
+  capacity?: string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  decisions?: Prisma.WorkflowDecisionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type WorkflowTaskCreateOrConnectWithoutEventsInput = {
@@ -1127,9 +1292,15 @@ export type WorkflowTaskUpdateWithoutEventsInput = {
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
   overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instance?: Prisma.WorkflowInstanceUpdateOneRequiredWithoutTasksNestedInput
+  decisions?: Prisma.WorkflowDecisionUpdateManyWithoutTaskNestedInput
 }
 
 export type WorkflowTaskUncheckedUpdateWithoutEventsInput = {
@@ -1157,8 +1328,170 @@ export type WorkflowTaskUncheckedUpdateWithoutEventsInput = {
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
   overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  decisions?: Prisma.WorkflowDecisionUncheckedUpdateManyWithoutTaskNestedInput
+}
+
+export type WorkflowTaskCreateWithoutDecisionsInput = {
+  id?: string
+  sequence: number
+  action: $Enums.WorkflowStepAction
+  assigneeRule: $Enums.WorkflowAssigneeRule
+  routeSource?: $Enums.WorkflowRouteSource | null
+  label?: string | null
+  assigneeUserId?: string | null
+  assigneeEmployeeId?: string | null
+  assigneePositionId?: string | null
+  capabilityCode?: string | null
+  originalAssigneeUserId?: string | null
+  delegationId?: string | null
+  status?: $Enums.WorkflowTaskStatus
+  activatedAt?: Date | string | null
+  dueAt?: Date | string | null
+  remindedAt?: Date | string | null
+  reminderCount?: number
+  escalatedAt?: Date | string | null
+  decidedAt?: Date | string | null
+  decidedByUserId?: string | null
+  decisionComment?: string | null
+  isOverride?: boolean
+  overrideReason?: string | null
+  stageKey?: string | null
+  round?: number
+  capacity?: string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instance: Prisma.WorkflowInstanceCreateNestedOneWithoutTasksInput
+  events?: Prisma.WorkflowEventCreateNestedManyWithoutTaskInput
+}
+
+export type WorkflowTaskUncheckedCreateWithoutDecisionsInput = {
+  id?: string
+  instanceId: string
+  sequence: number
+  action: $Enums.WorkflowStepAction
+  assigneeRule: $Enums.WorkflowAssigneeRule
+  routeSource?: $Enums.WorkflowRouteSource | null
+  label?: string | null
+  assigneeUserId?: string | null
+  assigneeEmployeeId?: string | null
+  assigneePositionId?: string | null
+  capabilityCode?: string | null
+  originalAssigneeUserId?: string | null
+  delegationId?: string | null
+  status?: $Enums.WorkflowTaskStatus
+  activatedAt?: Date | string | null
+  dueAt?: Date | string | null
+  remindedAt?: Date | string | null
+  reminderCount?: number
+  escalatedAt?: Date | string | null
+  decidedAt?: Date | string | null
+  decidedByUserId?: string | null
+  decisionComment?: string | null
+  isOverride?: boolean
+  overrideReason?: string | null
+  stageKey?: string | null
+  round?: number
+  capacity?: string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  events?: Prisma.WorkflowEventUncheckedCreateNestedManyWithoutTaskInput
+}
+
+export type WorkflowTaskCreateOrConnectWithoutDecisionsInput = {
+  where: Prisma.WorkflowTaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkflowTaskCreateWithoutDecisionsInput, Prisma.WorkflowTaskUncheckedCreateWithoutDecisionsInput>
+}
+
+export type WorkflowTaskUpsertWithoutDecisionsInput = {
+  update: Prisma.XOR<Prisma.WorkflowTaskUpdateWithoutDecisionsInput, Prisma.WorkflowTaskUncheckedUpdateWithoutDecisionsInput>
+  create: Prisma.XOR<Prisma.WorkflowTaskCreateWithoutDecisionsInput, Prisma.WorkflowTaskUncheckedCreateWithoutDecisionsInput>
+  where?: Prisma.WorkflowTaskWhereInput
+}
+
+export type WorkflowTaskUpdateToOneWithWhereWithoutDecisionsInput = {
+  where?: Prisma.WorkflowTaskWhereInput
+  data: Prisma.XOR<Prisma.WorkflowTaskUpdateWithoutDecisionsInput, Prisma.WorkflowTaskUncheckedUpdateWithoutDecisionsInput>
+}
+
+export type WorkflowTaskUpdateWithoutDecisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sequence?: Prisma.IntFieldUpdateOperationsInput | number
+  action?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
+  assigneeRule?: Prisma.EnumWorkflowAssigneeRuleFieldUpdateOperationsInput | $Enums.WorkflowAssigneeRule
+  routeSource?: Prisma.NullableEnumWorkflowRouteSourceFieldUpdateOperationsInput | $Enums.WorkflowRouteSource | null
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneePositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  capabilityCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAssigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  delegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumWorkflowTaskStatusFieldUpdateOperationsInput | $Enums.WorkflowTaskStatus
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderCount?: Prisma.IntFieldUpdateOperationsInput | number
+  escalatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instance?: Prisma.WorkflowInstanceUpdateOneRequiredWithoutTasksNestedInput
+  events?: Prisma.WorkflowEventUpdateManyWithoutTaskNestedInput
+}
+
+export type WorkflowTaskUncheckedUpdateWithoutDecisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  instanceId?: Prisma.StringFieldUpdateOperationsInput | string
+  sequence?: Prisma.IntFieldUpdateOperationsInput | number
+  action?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
+  assigneeRule?: Prisma.EnumWorkflowAssigneeRuleFieldUpdateOperationsInput | $Enums.WorkflowAssigneeRule
+  routeSource?: Prisma.NullableEnumWorkflowRouteSourceFieldUpdateOperationsInput | $Enums.WorkflowRouteSource | null
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneeEmployeeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assigneePositionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  capabilityCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAssigneeUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  delegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumWorkflowTaskStatusFieldUpdateOperationsInput | $Enums.WorkflowTaskStatus
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderCount?: Prisma.IntFieldUpdateOperationsInput | number
+  escalatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decidedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  decidedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  events?: Prisma.WorkflowEventUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type WorkflowTaskCreateManyInstanceInput = {
@@ -1185,6 +1518,11 @@ export type WorkflowTaskCreateManyInstanceInput = {
   decisionComment?: string | null
   isOverride?: boolean
   overrideReason?: string | null
+  stageKey?: string | null
+  round?: number
+  capacity?: string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1213,9 +1551,15 @@ export type WorkflowTaskUpdateWithoutInstanceInput = {
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
   overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   events?: Prisma.WorkflowEventUpdateManyWithoutTaskNestedInput
+  decisions?: Prisma.WorkflowDecisionUpdateManyWithoutTaskNestedInput
 }
 
 export type WorkflowTaskUncheckedUpdateWithoutInstanceInput = {
@@ -1242,9 +1586,15 @@ export type WorkflowTaskUncheckedUpdateWithoutInstanceInput = {
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
   overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   events?: Prisma.WorkflowEventUncheckedUpdateManyWithoutTaskNestedInput
+  decisions?: Prisma.WorkflowDecisionUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type WorkflowTaskUncheckedUpdateManyWithoutInstanceInput = {
@@ -1271,6 +1621,11 @@ export type WorkflowTaskUncheckedUpdateManyWithoutInstanceInput = {
   decisionComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isOverride?: Prisma.BoolFieldUpdateOperationsInput | boolean
   overrideReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  explanation?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  authorityReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1282,10 +1637,12 @@ export type WorkflowTaskUncheckedUpdateManyWithoutInstanceInput = {
 
 export type WorkflowTaskCountOutputType = {
   events: number
+  decisions: number
 }
 
 export type WorkflowTaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   events?: boolean | WorkflowTaskCountOutputTypeCountEventsArgs
+  decisions?: boolean | WorkflowTaskCountOutputTypeCountDecisionsArgs
 }
 
 /**
@@ -1303,6 +1660,13 @@ export type WorkflowTaskCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
  */
 export type WorkflowTaskCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WorkflowEventWhereInput
+}
+
+/**
+ * WorkflowTaskCountOutputType without action
+ */
+export type WorkflowTaskCountOutputTypeCountDecisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkflowDecisionWhereInput
 }
 
 
@@ -1331,10 +1695,16 @@ export type WorkflowTaskSelect<ExtArgs extends runtime.Types.Extensions.Internal
   decisionComment?: boolean
   isOverride?: boolean
   overrideReason?: boolean
+  stageKey?: boolean
+  round?: boolean
+  capacity?: boolean
+  explanation?: boolean
+  authorityReference?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   instance?: boolean | Prisma.WorkflowInstanceDefaultArgs<ExtArgs>
   events?: boolean | Prisma.WorkflowTask$eventsArgs<ExtArgs>
+  decisions?: boolean | Prisma.WorkflowTask$decisionsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowTaskCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workflowTask"]>
 
@@ -1363,6 +1733,11 @@ export type WorkflowTaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   decisionComment?: boolean
   isOverride?: boolean
   overrideReason?: boolean
+  stageKey?: boolean
+  round?: boolean
+  capacity?: boolean
+  explanation?: boolean
+  authorityReference?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   instance?: boolean | Prisma.WorkflowInstanceDefaultArgs<ExtArgs>
@@ -1393,6 +1768,11 @@ export type WorkflowTaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   decisionComment?: boolean
   isOverride?: boolean
   overrideReason?: boolean
+  stageKey?: boolean
+  round?: boolean
+  capacity?: boolean
+  explanation?: boolean
+  authorityReference?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   instance?: boolean | Prisma.WorkflowInstanceDefaultArgs<ExtArgs>
@@ -1423,14 +1803,20 @@ export type WorkflowTaskSelectScalar = {
   decisionComment?: boolean
   isOverride?: boolean
   overrideReason?: boolean
+  stageKey?: boolean
+  round?: boolean
+  capacity?: boolean
+  explanation?: boolean
+  authorityReference?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WorkflowTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "instanceId" | "sequence" | "action" | "assigneeRule" | "routeSource" | "label" | "assigneeUserId" | "assigneeEmployeeId" | "assigneePositionId" | "capabilityCode" | "originalAssigneeUserId" | "delegationId" | "status" | "activatedAt" | "dueAt" | "remindedAt" | "reminderCount" | "escalatedAt" | "decidedAt" | "decidedByUserId" | "decisionComment" | "isOverride" | "overrideReason" | "createdAt" | "updatedAt", ExtArgs["result"]["workflowTask"]>
+export type WorkflowTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "instanceId" | "sequence" | "action" | "assigneeRule" | "routeSource" | "label" | "assigneeUserId" | "assigneeEmployeeId" | "assigneePositionId" | "capabilityCode" | "originalAssigneeUserId" | "delegationId" | "status" | "activatedAt" | "dueAt" | "remindedAt" | "reminderCount" | "escalatedAt" | "decidedAt" | "decidedByUserId" | "decisionComment" | "isOverride" | "overrideReason" | "stageKey" | "round" | "capacity" | "explanation" | "authorityReference" | "createdAt" | "updatedAt", ExtArgs["result"]["workflowTask"]>
 export type WorkflowTaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   instance?: boolean | Prisma.WorkflowInstanceDefaultArgs<ExtArgs>
   events?: boolean | Prisma.WorkflowTask$eventsArgs<ExtArgs>
+  decisions?: boolean | Prisma.WorkflowTask$decisionsArgs<ExtArgs>
   _count?: boolean | Prisma.WorkflowTaskCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WorkflowTaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1445,6 +1831,7 @@ export type $WorkflowTaskPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     instance: Prisma.$WorkflowInstancePayload<ExtArgs>
     events: Prisma.$WorkflowEventPayload<ExtArgs>[]
+    decisions: Prisma.$WorkflowDecisionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1477,6 +1864,23 @@ export type $WorkflowTaskPayload<ExtArgs extends runtime.Types.Extensions.Intern
     decisionComment: string | null
     isOverride: boolean
     overrideReason: string | null
+    /**
+     * Engine version 2: the graph stage, and which round of it.
+     */
+    stageKey: string | null
+    round: number
+    /**
+     * PRIMARY | TEMPORARY | ALTERNATE | EQUIVALENT | SUPERIOR | GROUP | MANUAL
+     */
+    capacity: string | null
+    /**
+     * Why this officer was chosen, and who was passed over.
+     */
+    explanation: runtime.JsonValue | null
+    /**
+     * Signing authority or coverage reference, e.g. TAC-2026-0042.
+     */
+    authorityReference: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["workflowTask"]>
@@ -1875,6 +2279,7 @@ export interface Prisma__WorkflowTaskClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   instance<T extends Prisma.WorkflowInstanceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowInstanceDefaultArgs<ExtArgs>>): Prisma.Prisma__WorkflowInstanceClient<runtime.Types.Result.GetResult<Prisma.$WorkflowInstancePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   events<T extends Prisma.WorkflowTask$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowTask$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  decisions<T extends Prisma.WorkflowTask$decisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowTask$decisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowDecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1928,6 +2333,11 @@ export interface WorkflowTaskFieldRefs {
   readonly decisionComment: Prisma.FieldRef<"WorkflowTask", 'String'>
   readonly isOverride: Prisma.FieldRef<"WorkflowTask", 'Boolean'>
   readonly overrideReason: Prisma.FieldRef<"WorkflowTask", 'String'>
+  readonly stageKey: Prisma.FieldRef<"WorkflowTask", 'String'>
+  readonly round: Prisma.FieldRef<"WorkflowTask", 'Int'>
+  readonly capacity: Prisma.FieldRef<"WorkflowTask", 'String'>
+  readonly explanation: Prisma.FieldRef<"WorkflowTask", 'Json'>
+  readonly authorityReference: Prisma.FieldRef<"WorkflowTask", 'String'>
   readonly createdAt: Prisma.FieldRef<"WorkflowTask", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"WorkflowTask", 'DateTime'>
 }
@@ -2352,6 +2762,30 @@ export type WorkflowTask$eventsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.WorkflowEventScalarFieldEnum | Prisma.WorkflowEventScalarFieldEnum[]
+}
+
+/**
+ * WorkflowTask.decisions
+ */
+export type WorkflowTask$decisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowDecision
+   */
+  select?: Prisma.WorkflowDecisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowDecision
+   */
+  omit?: Prisma.WorkflowDecisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowDecisionInclude<ExtArgs> | null
+  where?: Prisma.WorkflowDecisionWhereInput
+  orderBy?: Prisma.WorkflowDecisionOrderByWithRelationInput | Prisma.WorkflowDecisionOrderByWithRelationInput[]
+  cursor?: Prisma.WorkflowDecisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkflowDecisionScalarFieldEnum | Prisma.WorkflowDecisionScalarFieldEnum[]
 }
 
 /**

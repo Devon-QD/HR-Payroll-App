@@ -1199,3 +1199,59 @@ export type RegistryRecordActivity = Prisma.RegistryRecordActivityModel
  * 
  */
 export type RegistryRecordAttachment = Prisma.RegistryRecordAttachmentModel
+/**
+ * Model JobClassification
+ * A job classification shared by several established positions.
+ */
+export type JobClassification = Prisma.JobClassificationModel
+/**
+ * Model RelationshipType
+ * A context people report or are approved in: administrative, technical,
+ * leave.sick … New ones need no schema change.
+ */
+export type RelationshipType = Prisma.RelationshipTypeModel
+/**
+ * Model GovernanceRule
+ * One default or exception. RELATIONSHIP rules name an officer for a
+ * context; WORKFLOW rules name the template a request type uses. Both follow
+ * the same precedence. Rules are ended, never edited or deleted.
+ */
+export type GovernanceRule = Prisma.GovernanceRuleModel
+/**
+ * Model SigningAuthority
+ * What a position, person or group may sign. Being a manager gives none of it.
+ */
+export type SigningAuthority = Prisma.SigningAuthorityModel
+/**
+ * Model AuthorityGroup
+ * An approval group or committee.
+ */
+export type AuthorityGroup = Prisma.AuthorityGroupModel
+/**
+ * Model AuthorityGroupMember
+ * 
+ */
+export type AuthorityGroupMember = Prisma.AuthorityGroupMemberModel
+/**
+ * Model AuthorityCoverageRequirement
+ * An officer's absence that leaves signing work uncovered.
+ */
+export type AuthorityCoverageRequirement = Prisma.AuthorityCoverageRequirementModel
+/**
+ * Model WorkflowTemplate
+ * A reusable workflow. Its versions are approval_policy_versions rows with
+ * the process key "template:<id>".
+ */
+export type WorkflowTemplate = Prisma.WorkflowTemplateModel
+/**
+ * Model WorkflowDecision
+ * The signature record. One row per human decision, complete in itself so it
+ * still reads correctly after people, positions and templates change.
+ * A database trigger refuses updates.
+ */
+export type WorkflowDecision = Prisma.WorkflowDecisionModel
+/**
+ * Model GovernanceOutbox
+ * Written in the same transaction as the outcome, delivered afterwards.
+ */
+export type GovernanceOutbox = Prisma.GovernanceOutboxModel

@@ -20,8 +20,20 @@ export type WorkflowDelegationModel = runtime.Types.Result.DefaultSelection<Pris
 
 export type AggregateWorkflowDelegation = {
   _count: WorkflowDelegationCountAggregateOutputType | null
+  _avg: WorkflowDelegationAvgAggregateOutputType | null
+  _sum: WorkflowDelegationSumAggregateOutputType | null
   _min: WorkflowDelegationMinAggregateOutputType | null
   _max: WorkflowDelegationMaxAggregateOutputType | null
+}
+
+export type WorkflowDelegationAvgAggregateOutputType = {
+  maxDays: runtime.Decimal | null
+  maxAmount: runtime.Decimal | null
+}
+
+export type WorkflowDelegationSumAggregateOutputType = {
+  maxDays: runtime.Decimal | null
+  maxAmount: runtime.Decimal | null
 }
 
 export type WorkflowDelegationMinAggregateOutputType = {
@@ -34,6 +46,18 @@ export type WorkflowDelegationMinAggregateOutputType = {
   startsOn: Date | null
   endsOn: Date | null
   reason: string | null
+  reference: string | null
+  scopeType: string | null
+  scopeId: string | null
+  maxDays: runtime.Decimal | null
+  maxAmount: runtime.Decimal | null
+  sourceAuthorityId: string | null
+  authorisedByUserId: string | null
+  allowSubdelegation: boolean | null
+  parentDelegationId: string | null
+  documentReference: string | null
+  leaveRequestId: string | null
+  revokeReason: string | null
   createdByUserId: string | null
   createdAt: Date | null
   revokedAt: Date | null
@@ -50,6 +74,18 @@ export type WorkflowDelegationMaxAggregateOutputType = {
   startsOn: Date | null
   endsOn: Date | null
   reason: string | null
+  reference: string | null
+  scopeType: string | null
+  scopeId: string | null
+  maxDays: runtime.Decimal | null
+  maxAmount: runtime.Decimal | null
+  sourceAuthorityId: string | null
+  authorisedByUserId: string | null
+  allowSubdelegation: boolean | null
+  parentDelegationId: string | null
+  documentReference: string | null
+  leaveRequestId: string | null
+  revokeReason: string | null
   createdByUserId: string | null
   createdAt: Date | null
   revokedAt: Date | null
@@ -66,6 +102,20 @@ export type WorkflowDelegationCountAggregateOutputType = {
   startsOn: number
   endsOn: number
   reason: number
+  reference: number
+  actions: number
+  requestTypes: number
+  scopeType: number
+  scopeId: number
+  maxDays: number
+  maxAmount: number
+  sourceAuthorityId: number
+  authorisedByUserId: number
+  allowSubdelegation: number
+  parentDelegationId: number
+  documentReference: number
+  leaveRequestId: number
+  revokeReason: number
   createdByUserId: number
   createdAt: number
   revokedAt: number
@@ -73,6 +123,16 @@ export type WorkflowDelegationCountAggregateOutputType = {
   _all: number
 }
 
+
+export type WorkflowDelegationAvgAggregateInputType = {
+  maxDays?: true
+  maxAmount?: true
+}
+
+export type WorkflowDelegationSumAggregateInputType = {
+  maxDays?: true
+  maxAmount?: true
+}
 
 export type WorkflowDelegationMinAggregateInputType = {
   id?: true
@@ -84,6 +144,18 @@ export type WorkflowDelegationMinAggregateInputType = {
   startsOn?: true
   endsOn?: true
   reason?: true
+  reference?: true
+  scopeType?: true
+  scopeId?: true
+  maxDays?: true
+  maxAmount?: true
+  sourceAuthorityId?: true
+  authorisedByUserId?: true
+  allowSubdelegation?: true
+  parentDelegationId?: true
+  documentReference?: true
+  leaveRequestId?: true
+  revokeReason?: true
   createdByUserId?: true
   createdAt?: true
   revokedAt?: true
@@ -100,6 +172,18 @@ export type WorkflowDelegationMaxAggregateInputType = {
   startsOn?: true
   endsOn?: true
   reason?: true
+  reference?: true
+  scopeType?: true
+  scopeId?: true
+  maxDays?: true
+  maxAmount?: true
+  sourceAuthorityId?: true
+  authorisedByUserId?: true
+  allowSubdelegation?: true
+  parentDelegationId?: true
+  documentReference?: true
+  leaveRequestId?: true
+  revokeReason?: true
   createdByUserId?: true
   createdAt?: true
   revokedAt?: true
@@ -116,6 +200,20 @@ export type WorkflowDelegationCountAggregateInputType = {
   startsOn?: true
   endsOn?: true
   reason?: true
+  reference?: true
+  actions?: true
+  requestTypes?: true
+  scopeType?: true
+  scopeId?: true
+  maxDays?: true
+  maxAmount?: true
+  sourceAuthorityId?: true
+  authorisedByUserId?: true
+  allowSubdelegation?: true
+  parentDelegationId?: true
+  documentReference?: true
+  leaveRequestId?: true
+  revokeReason?: true
   createdByUserId?: true
   createdAt?: true
   revokedAt?: true
@@ -161,6 +259,18 @@ export type WorkflowDelegationAggregateArgs<ExtArgs extends runtime.Types.Extens
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: WorkflowDelegationAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: WorkflowDelegationSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: WorkflowDelegationMinAggregateInputType
@@ -191,6 +301,8 @@ export type WorkflowDelegationGroupByArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   _count?: WorkflowDelegationCountAggregateInputType | true
+  _avg?: WorkflowDelegationAvgAggregateInputType
+  _sum?: WorkflowDelegationSumAggregateInputType
   _min?: WorkflowDelegationMinAggregateInputType
   _max?: WorkflowDelegationMaxAggregateInputType
 }
@@ -205,11 +317,27 @@ export type WorkflowDelegationGroupByOutputType = {
   startsOn: Date
   endsOn: Date | null
   reason: string | null
+  reference: string | null
+  actions: string[]
+  requestTypes: string[]
+  scopeType: string | null
+  scopeId: string | null
+  maxDays: runtime.Decimal | null
+  maxAmount: runtime.Decimal | null
+  sourceAuthorityId: string | null
+  authorisedByUserId: string | null
+  allowSubdelegation: boolean
+  parentDelegationId: string | null
+  documentReference: string | null
+  leaveRequestId: string | null
+  revokeReason: string | null
   createdByUserId: string
   createdAt: Date
   revokedAt: Date | null
   revokedByUserId: string | null
   _count: WorkflowDelegationCountAggregateOutputType | null
+  _avg: WorkflowDelegationAvgAggregateOutputType | null
+  _sum: WorkflowDelegationSumAggregateOutputType | null
   _min: WorkflowDelegationMinAggregateOutputType | null
   _max: WorkflowDelegationMaxAggregateOutputType | null
 }
@@ -242,11 +370,26 @@ export type WorkflowDelegationWhereInput = {
   startsOn?: Prisma.DateTimeFilter<"WorkflowDelegation"> | Date | string
   endsOn?: Prisma.DateTimeNullableFilter<"WorkflowDelegation"> | Date | string | null
   reason?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  reference?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  actions?: Prisma.StringNullableListFilter<"WorkflowDelegation">
+  requestTypes?: Prisma.StringNullableListFilter<"WorkflowDelegation">
+  scopeType?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  scopeId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  maxDays?: Prisma.DecimalNullableFilter<"WorkflowDelegation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.DecimalNullableFilter<"WorkflowDelegation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  authorisedByUserId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  allowSubdelegation?: Prisma.BoolFilter<"WorkflowDelegation"> | boolean
+  parentDelegationId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  documentReference?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  leaveRequestId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  revokeReason?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
   createdByUserId?: Prisma.StringFilter<"WorkflowDelegation"> | string
   createdAt?: Prisma.DateTimeFilter<"WorkflowDelegation"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"WorkflowDelegation"> | Date | string | null
   revokedByUserId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  sourceAuthority?: Prisma.XOR<Prisma.SigningAuthorityNullableScalarRelationFilter, Prisma.SigningAuthorityWhereInput> | null
 }
 
 export type WorkflowDelegationOrderByWithRelationInput = {
@@ -259,15 +402,31 @@ export type WorkflowDelegationOrderByWithRelationInput = {
   startsOn?: Prisma.SortOrder
   endsOn?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
+  reference?: Prisma.SortOrderInput | Prisma.SortOrder
+  actions?: Prisma.SortOrder
+  requestTypes?: Prisma.SortOrder
+  scopeType?: Prisma.SortOrderInput | Prisma.SortOrder
+  scopeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourceAuthorityId?: Prisma.SortOrderInput | Prisma.SortOrder
+  authorisedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowSubdelegation?: Prisma.SortOrder
+  parentDelegationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  leaveRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  revokeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   revokedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  sourceAuthority?: Prisma.SigningAuthorityOrderByWithRelationInput
 }
 
 export type WorkflowDelegationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  organizationId_reference?: Prisma.WorkflowDelegationOrganizationIdReferenceCompoundUniqueInput
   AND?: Prisma.WorkflowDelegationWhereInput | Prisma.WorkflowDelegationWhereInput[]
   OR?: Prisma.WorkflowDelegationWhereInput[]
   NOT?: Prisma.WorkflowDelegationWhereInput | Prisma.WorkflowDelegationWhereInput[]
@@ -279,12 +438,27 @@ export type WorkflowDelegationWhereUniqueInput = Prisma.AtLeast<{
   startsOn?: Prisma.DateTimeFilter<"WorkflowDelegation"> | Date | string
   endsOn?: Prisma.DateTimeNullableFilter<"WorkflowDelegation"> | Date | string | null
   reason?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  reference?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  actions?: Prisma.StringNullableListFilter<"WorkflowDelegation">
+  requestTypes?: Prisma.StringNullableListFilter<"WorkflowDelegation">
+  scopeType?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  scopeId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  maxDays?: Prisma.DecimalNullableFilter<"WorkflowDelegation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.DecimalNullableFilter<"WorkflowDelegation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  authorisedByUserId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  allowSubdelegation?: Prisma.BoolFilter<"WorkflowDelegation"> | boolean
+  parentDelegationId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  documentReference?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  leaveRequestId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  revokeReason?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
   createdByUserId?: Prisma.StringFilter<"WorkflowDelegation"> | string
   createdAt?: Prisma.DateTimeFilter<"WorkflowDelegation"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"WorkflowDelegation"> | Date | string | null
   revokedByUserId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
-}, "id">
+  sourceAuthority?: Prisma.XOR<Prisma.SigningAuthorityNullableScalarRelationFilter, Prisma.SigningAuthorityWhereInput> | null
+}, "id" | "organizationId_reference">
 
 export type WorkflowDelegationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -296,13 +470,29 @@ export type WorkflowDelegationOrderByWithAggregationInput = {
   startsOn?: Prisma.SortOrder
   endsOn?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
+  reference?: Prisma.SortOrderInput | Prisma.SortOrder
+  actions?: Prisma.SortOrder
+  requestTypes?: Prisma.SortOrder
+  scopeType?: Prisma.SortOrderInput | Prisma.SortOrder
+  scopeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxDays?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourceAuthorityId?: Prisma.SortOrderInput | Prisma.SortOrder
+  authorisedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowSubdelegation?: Prisma.SortOrder
+  parentDelegationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentReference?: Prisma.SortOrderInput | Prisma.SortOrder
+  leaveRequestId?: Prisma.SortOrderInput | Prisma.SortOrder
+  revokeReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   revokedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.WorkflowDelegationCountOrderByAggregateInput
+  _avg?: Prisma.WorkflowDelegationAvgOrderByAggregateInput
   _max?: Prisma.WorkflowDelegationMaxOrderByAggregateInput
   _min?: Prisma.WorkflowDelegationMinOrderByAggregateInput
+  _sum?: Prisma.WorkflowDelegationSumOrderByAggregateInput
 }
 
 export type WorkflowDelegationScalarWhereWithAggregatesInput = {
@@ -318,6 +508,20 @@ export type WorkflowDelegationScalarWhereWithAggregatesInput = {
   startsOn?: Prisma.DateTimeWithAggregatesFilter<"WorkflowDelegation"> | Date | string
   endsOn?: Prisma.DateTimeNullableWithAggregatesFilter<"WorkflowDelegation"> | Date | string | null
   reason?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDelegation"> | string | null
+  reference?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDelegation"> | string | null
+  actions?: Prisma.StringNullableListFilter<"WorkflowDelegation">
+  requestTypes?: Prisma.StringNullableListFilter<"WorkflowDelegation">
+  scopeType?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDelegation"> | string | null
+  scopeId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDelegation"> | string | null
+  maxDays?: Prisma.DecimalNullableWithAggregatesFilter<"WorkflowDelegation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.DecimalNullableWithAggregatesFilter<"WorkflowDelegation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDelegation"> | string | null
+  authorisedByUserId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDelegation"> | string | null
+  allowSubdelegation?: Prisma.BoolWithAggregatesFilter<"WorkflowDelegation"> | boolean
+  parentDelegationId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDelegation"> | string | null
+  documentReference?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDelegation"> | string | null
+  leaveRequestId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDelegation"> | string | null
+  revokeReason?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDelegation"> | string | null
   createdByUserId?: Prisma.StringWithAggregatesFilter<"WorkflowDelegation"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WorkflowDelegation"> | Date | string
   revokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WorkflowDelegation"> | Date | string | null
@@ -333,11 +537,25 @@ export type WorkflowDelegationCreateInput = {
   startsOn: Date | string
   endsOn?: Date | string | null
   reason?: string | null
+  reference?: string | null
+  actions?: Prisma.WorkflowDelegationCreateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationCreaterequestTypesInput | string[]
+  scopeType?: string | null
+  scopeId?: string | null
+  maxDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: string | null
+  allowSubdelegation?: boolean
+  parentDelegationId?: string | null
+  documentReference?: string | null
+  leaveRequestId?: string | null
+  revokeReason?: string | null
   createdByUserId: string
   createdAt?: Date | string
   revokedAt?: Date | string | null
   revokedByUserId?: string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutWorkflowDelegationsInput
+  sourceAuthority?: Prisma.SigningAuthorityCreateNestedOneWithoutDelegationsInput
 }
 
 export type WorkflowDelegationUncheckedCreateInput = {
@@ -350,6 +568,20 @@ export type WorkflowDelegationUncheckedCreateInput = {
   startsOn: Date | string
   endsOn?: Date | string | null
   reason?: string | null
+  reference?: string | null
+  actions?: Prisma.WorkflowDelegationCreateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationCreaterequestTypesInput | string[]
+  scopeType?: string | null
+  scopeId?: string | null
+  maxDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: string | null
+  authorisedByUserId?: string | null
+  allowSubdelegation?: boolean
+  parentDelegationId?: string | null
+  documentReference?: string | null
+  leaveRequestId?: string | null
+  revokeReason?: string | null
   createdByUserId: string
   createdAt?: Date | string
   revokedAt?: Date | string | null
@@ -365,11 +597,25 @@ export type WorkflowDelegationUpdateInput = {
   startsOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.WorkflowDelegationUpdateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationUpdaterequestTypesInput | string[]
+  scopeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maxDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowSubdelegation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentDelegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWorkflowDelegationsNestedInput
+  sourceAuthority?: Prisma.SigningAuthorityUpdateOneWithoutDelegationsNestedInput
 }
 
 export type WorkflowDelegationUncheckedUpdateInput = {
@@ -382,6 +628,20 @@ export type WorkflowDelegationUncheckedUpdateInput = {
   startsOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.WorkflowDelegationUpdateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationUpdaterequestTypesInput | string[]
+  scopeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maxDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowSubdelegation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentDelegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -398,6 +658,20 @@ export type WorkflowDelegationCreateManyInput = {
   startsOn: Date | string
   endsOn?: Date | string | null
   reason?: string | null
+  reference?: string | null
+  actions?: Prisma.WorkflowDelegationCreateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationCreaterequestTypesInput | string[]
+  scopeType?: string | null
+  scopeId?: string | null
+  maxDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: string | null
+  authorisedByUserId?: string | null
+  allowSubdelegation?: boolean
+  parentDelegationId?: string | null
+  documentReference?: string | null
+  leaveRequestId?: string | null
+  revokeReason?: string | null
   createdByUserId: string
   createdAt?: Date | string
   revokedAt?: Date | string | null
@@ -413,6 +687,19 @@ export type WorkflowDelegationUpdateManyMutationInput = {
   startsOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.WorkflowDelegationUpdateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationUpdaterequestTypesInput | string[]
+  scopeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maxDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowSubdelegation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentDelegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -429,6 +716,20 @@ export type WorkflowDelegationUncheckedUpdateManyInput = {
   startsOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.WorkflowDelegationUpdateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationUpdaterequestTypesInput | string[]
+  scopeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maxDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowSubdelegation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentDelegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -445,6 +746,11 @@ export type WorkflowDelegationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type WorkflowDelegationOrganizationIdReferenceCompoundUniqueInput = {
+  organizationId: string
+  reference: string
+}
+
 export type WorkflowDelegationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
@@ -455,10 +761,29 @@ export type WorkflowDelegationCountOrderByAggregateInput = {
   startsOn?: Prisma.SortOrder
   endsOn?: Prisma.SortOrder
   reason?: Prisma.SortOrder
+  reference?: Prisma.SortOrder
+  actions?: Prisma.SortOrder
+  requestTypes?: Prisma.SortOrder
+  scopeType?: Prisma.SortOrder
+  scopeId?: Prisma.SortOrder
+  maxDays?: Prisma.SortOrder
+  maxAmount?: Prisma.SortOrder
+  sourceAuthorityId?: Prisma.SortOrder
+  authorisedByUserId?: Prisma.SortOrder
+  allowSubdelegation?: Prisma.SortOrder
+  parentDelegationId?: Prisma.SortOrder
+  documentReference?: Prisma.SortOrder
+  leaveRequestId?: Prisma.SortOrder
+  revokeReason?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   revokedByUserId?: Prisma.SortOrder
+}
+
+export type WorkflowDelegationAvgOrderByAggregateInput = {
+  maxDays?: Prisma.SortOrder
+  maxAmount?: Prisma.SortOrder
 }
 
 export type WorkflowDelegationMaxOrderByAggregateInput = {
@@ -471,6 +796,18 @@ export type WorkflowDelegationMaxOrderByAggregateInput = {
   startsOn?: Prisma.SortOrder
   endsOn?: Prisma.SortOrder
   reason?: Prisma.SortOrder
+  reference?: Prisma.SortOrder
+  scopeType?: Prisma.SortOrder
+  scopeId?: Prisma.SortOrder
+  maxDays?: Prisma.SortOrder
+  maxAmount?: Prisma.SortOrder
+  sourceAuthorityId?: Prisma.SortOrder
+  authorisedByUserId?: Prisma.SortOrder
+  allowSubdelegation?: Prisma.SortOrder
+  parentDelegationId?: Prisma.SortOrder
+  documentReference?: Prisma.SortOrder
+  leaveRequestId?: Prisma.SortOrder
+  revokeReason?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
@@ -487,10 +824,27 @@ export type WorkflowDelegationMinOrderByAggregateInput = {
   startsOn?: Prisma.SortOrder
   endsOn?: Prisma.SortOrder
   reason?: Prisma.SortOrder
+  reference?: Prisma.SortOrder
+  scopeType?: Prisma.SortOrder
+  scopeId?: Prisma.SortOrder
+  maxDays?: Prisma.SortOrder
+  maxAmount?: Prisma.SortOrder
+  sourceAuthorityId?: Prisma.SortOrder
+  authorisedByUserId?: Prisma.SortOrder
+  allowSubdelegation?: Prisma.SortOrder
+  parentDelegationId?: Prisma.SortOrder
+  documentReference?: Prisma.SortOrder
+  leaveRequestId?: Prisma.SortOrder
+  revokeReason?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   revokedByUserId?: Prisma.SortOrder
+}
+
+export type WorkflowDelegationSumOrderByAggregateInput = {
+  maxDays?: Prisma.SortOrder
+  maxAmount?: Prisma.SortOrder
 }
 
 export type WorkflowDelegationCreateNestedManyWithoutOrganizationInput = {
@@ -535,8 +889,68 @@ export type WorkflowDelegationUncheckedUpdateManyWithoutOrganizationNestedInput 
   deleteMany?: Prisma.WorkflowDelegationScalarWhereInput | Prisma.WorkflowDelegationScalarWhereInput[]
 }
 
+export type WorkflowDelegationCreateactionsInput = {
+  set: string[]
+}
+
+export type WorkflowDelegationCreaterequestTypesInput = {
+  set: string[]
+}
+
 export type EnumWorkflowDelegationKindFieldUpdateOperationsInput = {
   set?: $Enums.WorkflowDelegationKind
+}
+
+export type WorkflowDelegationUpdateactionsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type WorkflowDelegationUpdaterequestTypesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type WorkflowDelegationCreateNestedManyWithoutSourceAuthorityInput = {
+  create?: Prisma.XOR<Prisma.WorkflowDelegationCreateWithoutSourceAuthorityInput, Prisma.WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput> | Prisma.WorkflowDelegationCreateWithoutSourceAuthorityInput[] | Prisma.WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput[]
+  connectOrCreate?: Prisma.WorkflowDelegationCreateOrConnectWithoutSourceAuthorityInput | Prisma.WorkflowDelegationCreateOrConnectWithoutSourceAuthorityInput[]
+  createMany?: Prisma.WorkflowDelegationCreateManySourceAuthorityInputEnvelope
+  connect?: Prisma.WorkflowDelegationWhereUniqueInput | Prisma.WorkflowDelegationWhereUniqueInput[]
+}
+
+export type WorkflowDelegationUncheckedCreateNestedManyWithoutSourceAuthorityInput = {
+  create?: Prisma.XOR<Prisma.WorkflowDelegationCreateWithoutSourceAuthorityInput, Prisma.WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput> | Prisma.WorkflowDelegationCreateWithoutSourceAuthorityInput[] | Prisma.WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput[]
+  connectOrCreate?: Prisma.WorkflowDelegationCreateOrConnectWithoutSourceAuthorityInput | Prisma.WorkflowDelegationCreateOrConnectWithoutSourceAuthorityInput[]
+  createMany?: Prisma.WorkflowDelegationCreateManySourceAuthorityInputEnvelope
+  connect?: Prisma.WorkflowDelegationWhereUniqueInput | Prisma.WorkflowDelegationWhereUniqueInput[]
+}
+
+export type WorkflowDelegationUpdateManyWithoutSourceAuthorityNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkflowDelegationCreateWithoutSourceAuthorityInput, Prisma.WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput> | Prisma.WorkflowDelegationCreateWithoutSourceAuthorityInput[] | Prisma.WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput[]
+  connectOrCreate?: Prisma.WorkflowDelegationCreateOrConnectWithoutSourceAuthorityInput | Prisma.WorkflowDelegationCreateOrConnectWithoutSourceAuthorityInput[]
+  upsert?: Prisma.WorkflowDelegationUpsertWithWhereUniqueWithoutSourceAuthorityInput | Prisma.WorkflowDelegationUpsertWithWhereUniqueWithoutSourceAuthorityInput[]
+  createMany?: Prisma.WorkflowDelegationCreateManySourceAuthorityInputEnvelope
+  set?: Prisma.WorkflowDelegationWhereUniqueInput | Prisma.WorkflowDelegationWhereUniqueInput[]
+  disconnect?: Prisma.WorkflowDelegationWhereUniqueInput | Prisma.WorkflowDelegationWhereUniqueInput[]
+  delete?: Prisma.WorkflowDelegationWhereUniqueInput | Prisma.WorkflowDelegationWhereUniqueInput[]
+  connect?: Prisma.WorkflowDelegationWhereUniqueInput | Prisma.WorkflowDelegationWhereUniqueInput[]
+  update?: Prisma.WorkflowDelegationUpdateWithWhereUniqueWithoutSourceAuthorityInput | Prisma.WorkflowDelegationUpdateWithWhereUniqueWithoutSourceAuthorityInput[]
+  updateMany?: Prisma.WorkflowDelegationUpdateManyWithWhereWithoutSourceAuthorityInput | Prisma.WorkflowDelegationUpdateManyWithWhereWithoutSourceAuthorityInput[]
+  deleteMany?: Prisma.WorkflowDelegationScalarWhereInput | Prisma.WorkflowDelegationScalarWhereInput[]
+}
+
+export type WorkflowDelegationUncheckedUpdateManyWithoutSourceAuthorityNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkflowDelegationCreateWithoutSourceAuthorityInput, Prisma.WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput> | Prisma.WorkflowDelegationCreateWithoutSourceAuthorityInput[] | Prisma.WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput[]
+  connectOrCreate?: Prisma.WorkflowDelegationCreateOrConnectWithoutSourceAuthorityInput | Prisma.WorkflowDelegationCreateOrConnectWithoutSourceAuthorityInput[]
+  upsert?: Prisma.WorkflowDelegationUpsertWithWhereUniqueWithoutSourceAuthorityInput | Prisma.WorkflowDelegationUpsertWithWhereUniqueWithoutSourceAuthorityInput[]
+  createMany?: Prisma.WorkflowDelegationCreateManySourceAuthorityInputEnvelope
+  set?: Prisma.WorkflowDelegationWhereUniqueInput | Prisma.WorkflowDelegationWhereUniqueInput[]
+  disconnect?: Prisma.WorkflowDelegationWhereUniqueInput | Prisma.WorkflowDelegationWhereUniqueInput[]
+  delete?: Prisma.WorkflowDelegationWhereUniqueInput | Prisma.WorkflowDelegationWhereUniqueInput[]
+  connect?: Prisma.WorkflowDelegationWhereUniqueInput | Prisma.WorkflowDelegationWhereUniqueInput[]
+  update?: Prisma.WorkflowDelegationUpdateWithWhereUniqueWithoutSourceAuthorityInput | Prisma.WorkflowDelegationUpdateWithWhereUniqueWithoutSourceAuthorityInput[]
+  updateMany?: Prisma.WorkflowDelegationUpdateManyWithWhereWithoutSourceAuthorityInput | Prisma.WorkflowDelegationUpdateManyWithWhereWithoutSourceAuthorityInput[]
+  deleteMany?: Prisma.WorkflowDelegationScalarWhereInput | Prisma.WorkflowDelegationScalarWhereInput[]
 }
 
 export type WorkflowDelegationCreateWithoutOrganizationInput = {
@@ -548,10 +962,24 @@ export type WorkflowDelegationCreateWithoutOrganizationInput = {
   startsOn: Date | string
   endsOn?: Date | string | null
   reason?: string | null
+  reference?: string | null
+  actions?: Prisma.WorkflowDelegationCreateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationCreaterequestTypesInput | string[]
+  scopeType?: string | null
+  scopeId?: string | null
+  maxDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: string | null
+  allowSubdelegation?: boolean
+  parentDelegationId?: string | null
+  documentReference?: string | null
+  leaveRequestId?: string | null
+  revokeReason?: string | null
   createdByUserId: string
   createdAt?: Date | string
   revokedAt?: Date | string | null
   revokedByUserId?: string | null
+  sourceAuthority?: Prisma.SigningAuthorityCreateNestedOneWithoutDelegationsInput
 }
 
 export type WorkflowDelegationUncheckedCreateWithoutOrganizationInput = {
@@ -563,6 +991,20 @@ export type WorkflowDelegationUncheckedCreateWithoutOrganizationInput = {
   startsOn: Date | string
   endsOn?: Date | string | null
   reason?: string | null
+  reference?: string | null
+  actions?: Prisma.WorkflowDelegationCreateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationCreaterequestTypesInput | string[]
+  scopeType?: string | null
+  scopeId?: string | null
+  maxDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: string | null
+  authorisedByUserId?: string | null
+  allowSubdelegation?: boolean
+  parentDelegationId?: string | null
+  documentReference?: string | null
+  leaveRequestId?: string | null
+  revokeReason?: string | null
   createdByUserId: string
   createdAt?: Date | string
   revokedAt?: Date | string | null
@@ -608,10 +1050,108 @@ export type WorkflowDelegationScalarWhereInput = {
   startsOn?: Prisma.DateTimeFilter<"WorkflowDelegation"> | Date | string
   endsOn?: Prisma.DateTimeNullableFilter<"WorkflowDelegation"> | Date | string | null
   reason?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  reference?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  actions?: Prisma.StringNullableListFilter<"WorkflowDelegation">
+  requestTypes?: Prisma.StringNullableListFilter<"WorkflowDelegation">
+  scopeType?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  scopeId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  maxDays?: Prisma.DecimalNullableFilter<"WorkflowDelegation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.DecimalNullableFilter<"WorkflowDelegation"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  authorisedByUserId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  allowSubdelegation?: Prisma.BoolFilter<"WorkflowDelegation"> | boolean
+  parentDelegationId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  documentReference?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  leaveRequestId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+  revokeReason?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
   createdByUserId?: Prisma.StringFilter<"WorkflowDelegation"> | string
   createdAt?: Prisma.DateTimeFilter<"WorkflowDelegation"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"WorkflowDelegation"> | Date | string | null
   revokedByUserId?: Prisma.StringNullableFilter<"WorkflowDelegation"> | string | null
+}
+
+export type WorkflowDelegationCreateWithoutSourceAuthorityInput = {
+  id?: string
+  kind: $Enums.WorkflowDelegationKind
+  fromUserId: string
+  toUserId: string
+  workflowKey?: string | null
+  startsOn: Date | string
+  endsOn?: Date | string | null
+  reason?: string | null
+  reference?: string | null
+  actions?: Prisma.WorkflowDelegationCreateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationCreaterequestTypesInput | string[]
+  scopeType?: string | null
+  scopeId?: string | null
+  maxDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: string | null
+  allowSubdelegation?: boolean
+  parentDelegationId?: string | null
+  documentReference?: string | null
+  leaveRequestId?: string | null
+  revokeReason?: string | null
+  createdByUserId: string
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  revokedByUserId?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutWorkflowDelegationsInput
+}
+
+export type WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput = {
+  id?: string
+  organizationId: string
+  kind: $Enums.WorkflowDelegationKind
+  fromUserId: string
+  toUserId: string
+  workflowKey?: string | null
+  startsOn: Date | string
+  endsOn?: Date | string | null
+  reason?: string | null
+  reference?: string | null
+  actions?: Prisma.WorkflowDelegationCreateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationCreaterequestTypesInput | string[]
+  scopeType?: string | null
+  scopeId?: string | null
+  maxDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: string | null
+  allowSubdelegation?: boolean
+  parentDelegationId?: string | null
+  documentReference?: string | null
+  leaveRequestId?: string | null
+  revokeReason?: string | null
+  createdByUserId: string
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  revokedByUserId?: string | null
+}
+
+export type WorkflowDelegationCreateOrConnectWithoutSourceAuthorityInput = {
+  where: Prisma.WorkflowDelegationWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkflowDelegationCreateWithoutSourceAuthorityInput, Prisma.WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput>
+}
+
+export type WorkflowDelegationCreateManySourceAuthorityInputEnvelope = {
+  data: Prisma.WorkflowDelegationCreateManySourceAuthorityInput | Prisma.WorkflowDelegationCreateManySourceAuthorityInput[]
+  skipDuplicates?: boolean
+}
+
+export type WorkflowDelegationUpsertWithWhereUniqueWithoutSourceAuthorityInput = {
+  where: Prisma.WorkflowDelegationWhereUniqueInput
+  update: Prisma.XOR<Prisma.WorkflowDelegationUpdateWithoutSourceAuthorityInput, Prisma.WorkflowDelegationUncheckedUpdateWithoutSourceAuthorityInput>
+  create: Prisma.XOR<Prisma.WorkflowDelegationCreateWithoutSourceAuthorityInput, Prisma.WorkflowDelegationUncheckedCreateWithoutSourceAuthorityInput>
+}
+
+export type WorkflowDelegationUpdateWithWhereUniqueWithoutSourceAuthorityInput = {
+  where: Prisma.WorkflowDelegationWhereUniqueInput
+  data: Prisma.XOR<Prisma.WorkflowDelegationUpdateWithoutSourceAuthorityInput, Prisma.WorkflowDelegationUncheckedUpdateWithoutSourceAuthorityInput>
+}
+
+export type WorkflowDelegationUpdateManyWithWhereWithoutSourceAuthorityInput = {
+  where: Prisma.WorkflowDelegationScalarWhereInput
+  data: Prisma.XOR<Prisma.WorkflowDelegationUpdateManyMutationInput, Prisma.WorkflowDelegationUncheckedUpdateManyWithoutSourceAuthorityInput>
 }
 
 export type WorkflowDelegationCreateManyOrganizationInput = {
@@ -623,6 +1163,20 @@ export type WorkflowDelegationCreateManyOrganizationInput = {
   startsOn: Date | string
   endsOn?: Date | string | null
   reason?: string | null
+  reference?: string | null
+  actions?: Prisma.WorkflowDelegationCreateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationCreaterequestTypesInput | string[]
+  scopeType?: string | null
+  scopeId?: string | null
+  maxDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: string | null
+  authorisedByUserId?: string | null
+  allowSubdelegation?: boolean
+  parentDelegationId?: string | null
+  documentReference?: string | null
+  leaveRequestId?: string | null
+  revokeReason?: string | null
   createdByUserId: string
   createdAt?: Date | string
   revokedAt?: Date | string | null
@@ -638,10 +1192,24 @@ export type WorkflowDelegationUpdateWithoutOrganizationInput = {
   startsOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.WorkflowDelegationUpdateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationUpdaterequestTypesInput | string[]
+  scopeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maxDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowSubdelegation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentDelegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   revokedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceAuthority?: Prisma.SigningAuthorityUpdateOneWithoutDelegationsNestedInput
 }
 
 export type WorkflowDelegationUncheckedUpdateWithoutOrganizationInput = {
@@ -653,6 +1221,20 @@ export type WorkflowDelegationUncheckedUpdateWithoutOrganizationInput = {
   startsOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.WorkflowDelegationUpdateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationUpdaterequestTypesInput | string[]
+  scopeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maxDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowSubdelegation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentDelegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -668,6 +1250,136 @@ export type WorkflowDelegationUncheckedUpdateManyWithoutOrganizationInput = {
   startsOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.WorkflowDelegationUpdateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationUpdaterequestTypesInput | string[]
+  scopeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maxDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sourceAuthorityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowSubdelegation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentDelegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type WorkflowDelegationCreateManySourceAuthorityInput = {
+  id?: string
+  organizationId: string
+  kind: $Enums.WorkflowDelegationKind
+  fromUserId: string
+  toUserId: string
+  workflowKey?: string | null
+  startsOn: Date | string
+  endsOn?: Date | string | null
+  reason?: string | null
+  reference?: string | null
+  actions?: Prisma.WorkflowDelegationCreateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationCreaterequestTypesInput | string[]
+  scopeType?: string | null
+  scopeId?: string | null
+  maxDays?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: string | null
+  allowSubdelegation?: boolean
+  parentDelegationId?: string | null
+  documentReference?: string | null
+  leaveRequestId?: string | null
+  revokeReason?: string | null
+  createdByUserId: string
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  revokedByUserId?: string | null
+}
+
+export type WorkflowDelegationUpdateWithoutSourceAuthorityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumWorkflowDelegationKindFieldUpdateOperationsInput | $Enums.WorkflowDelegationKind
+  fromUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  toUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.WorkflowDelegationUpdateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationUpdaterequestTypesInput | string[]
+  scopeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maxDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowSubdelegation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentDelegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutWorkflowDelegationsNestedInput
+}
+
+export type WorkflowDelegationUncheckedUpdateWithoutSourceAuthorityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumWorkflowDelegationKindFieldUpdateOperationsInput | $Enums.WorkflowDelegationKind
+  fromUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  toUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.WorkflowDelegationUpdateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationUpdaterequestTypesInput | string[]
+  scopeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maxDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowSubdelegation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentDelegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type WorkflowDelegationUncheckedUpdateManyWithoutSourceAuthorityInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumWorkflowDelegationKindFieldUpdateOperationsInput | $Enums.WorkflowDelegationKind
+  fromUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  toUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsOn?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actions?: Prisma.WorkflowDelegationUpdateactionsInput | string[]
+  requestTypes?: Prisma.WorkflowDelegationUpdaterequestTypesInput | string[]
+  scopeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scopeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maxDays?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  authorisedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowSubdelegation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentDelegationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaveRequestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revokeReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -686,11 +1398,26 @@ export type WorkflowDelegationSelect<ExtArgs extends runtime.Types.Extensions.In
   startsOn?: boolean
   endsOn?: boolean
   reason?: boolean
+  reference?: boolean
+  actions?: boolean
+  requestTypes?: boolean
+  scopeType?: boolean
+  scopeId?: boolean
+  maxDays?: boolean
+  maxAmount?: boolean
+  sourceAuthorityId?: boolean
+  authorisedByUserId?: boolean
+  allowSubdelegation?: boolean
+  parentDelegationId?: boolean
+  documentReference?: boolean
+  leaveRequestId?: boolean
+  revokeReason?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   revokedAt?: boolean
   revokedByUserId?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  sourceAuthority?: boolean | Prisma.WorkflowDelegation$sourceAuthorityArgs<ExtArgs>
 }, ExtArgs["result"]["workflowDelegation"]>
 
 export type WorkflowDelegationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -703,11 +1430,26 @@ export type WorkflowDelegationSelectCreateManyAndReturn<ExtArgs extends runtime.
   startsOn?: boolean
   endsOn?: boolean
   reason?: boolean
+  reference?: boolean
+  actions?: boolean
+  requestTypes?: boolean
+  scopeType?: boolean
+  scopeId?: boolean
+  maxDays?: boolean
+  maxAmount?: boolean
+  sourceAuthorityId?: boolean
+  authorisedByUserId?: boolean
+  allowSubdelegation?: boolean
+  parentDelegationId?: boolean
+  documentReference?: boolean
+  leaveRequestId?: boolean
+  revokeReason?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   revokedAt?: boolean
   revokedByUserId?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  sourceAuthority?: boolean | Prisma.WorkflowDelegation$sourceAuthorityArgs<ExtArgs>
 }, ExtArgs["result"]["workflowDelegation"]>
 
 export type WorkflowDelegationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -720,11 +1462,26 @@ export type WorkflowDelegationSelectUpdateManyAndReturn<ExtArgs extends runtime.
   startsOn?: boolean
   endsOn?: boolean
   reason?: boolean
+  reference?: boolean
+  actions?: boolean
+  requestTypes?: boolean
+  scopeType?: boolean
+  scopeId?: boolean
+  maxDays?: boolean
+  maxAmount?: boolean
+  sourceAuthorityId?: boolean
+  authorisedByUserId?: boolean
+  allowSubdelegation?: boolean
+  parentDelegationId?: boolean
+  documentReference?: boolean
+  leaveRequestId?: boolean
+  revokeReason?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   revokedAt?: boolean
   revokedByUserId?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  sourceAuthority?: boolean | Prisma.WorkflowDelegation$sourceAuthorityArgs<ExtArgs>
 }, ExtArgs["result"]["workflowDelegation"]>
 
 export type WorkflowDelegationSelectScalar = {
@@ -737,27 +1494,45 @@ export type WorkflowDelegationSelectScalar = {
   startsOn?: boolean
   endsOn?: boolean
   reason?: boolean
+  reference?: boolean
+  actions?: boolean
+  requestTypes?: boolean
+  scopeType?: boolean
+  scopeId?: boolean
+  maxDays?: boolean
+  maxAmount?: boolean
+  sourceAuthorityId?: boolean
+  authorisedByUserId?: boolean
+  allowSubdelegation?: boolean
+  parentDelegationId?: boolean
+  documentReference?: boolean
+  leaveRequestId?: boolean
+  revokeReason?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   revokedAt?: boolean
   revokedByUserId?: boolean
 }
 
-export type WorkflowDelegationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "fromUserId" | "toUserId" | "workflowKey" | "startsOn" | "endsOn" | "reason" | "createdByUserId" | "createdAt" | "revokedAt" | "revokedByUserId", ExtArgs["result"]["workflowDelegation"]>
+export type WorkflowDelegationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "kind" | "fromUserId" | "toUserId" | "workflowKey" | "startsOn" | "endsOn" | "reason" | "reference" | "actions" | "requestTypes" | "scopeType" | "scopeId" | "maxDays" | "maxAmount" | "sourceAuthorityId" | "authorisedByUserId" | "allowSubdelegation" | "parentDelegationId" | "documentReference" | "leaveRequestId" | "revokeReason" | "createdByUserId" | "createdAt" | "revokedAt" | "revokedByUserId", ExtArgs["result"]["workflowDelegation"]>
 export type WorkflowDelegationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  sourceAuthority?: boolean | Prisma.WorkflowDelegation$sourceAuthorityArgs<ExtArgs>
 }
 export type WorkflowDelegationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  sourceAuthority?: boolean | Prisma.WorkflowDelegation$sourceAuthorityArgs<ExtArgs>
 }
 export type WorkflowDelegationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  sourceAuthority?: boolean | Prisma.WorkflowDelegation$sourceAuthorityArgs<ExtArgs>
 }
 
 export type $WorkflowDelegationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WorkflowDelegation"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    sourceAuthority: Prisma.$SigningAuthorityPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -775,6 +1550,39 @@ export type $WorkflowDelegationPayload<ExtArgs extends runtime.Types.Extensions.
      */
     endsOn: Date | null
     reason: string | null
+    /**
+     * Temporary signing authority (null on simple hand-overs made before v2).
+     * Shown on signatures, e.g. TAC-2026-0042.
+     */
+    reference: string | null
+    /**
+     * Stage actions covered. Empty = every action.
+     */
+    actions: string[]
+    /**
+     * Request types covered, e.g. leave.vacation. Empty = per workflowKey.
+     */
+    requestTypes: string[]
+    /**
+     * ORGANIZATION | LOCATION | DEPARTMENT | EMPLOYEE. Null = everyone.
+     */
+    scopeType: string | null
+    scopeId: string | null
+    maxDays: runtime.Decimal | null
+    maxAmount: runtime.Decimal | null
+    sourceAuthorityId: string | null
+    /**
+     * The officer who authorised it (not the one who typed it in).
+     */
+    authorisedByUserId: string | null
+    allowSubdelegation: boolean
+    /**
+     * The delegation this one passes on, when that was allowed.
+     */
+    parentDelegationId: string | null
+    documentReference: string | null
+    leaveRequestId: string | null
+    revokeReason: string | null
     createdByUserId: string
     createdAt: Date
     revokedAt: Date | null
@@ -1174,6 +1982,7 @@ readonly fields: WorkflowDelegationFieldRefs;
 export interface Prisma__WorkflowDelegationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  sourceAuthority<T extends Prisma.WorkflowDelegation$sourceAuthorityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkflowDelegation$sourceAuthorityArgs<ExtArgs>>): Prisma.Prisma__SigningAuthorityClient<runtime.Types.Result.GetResult<Prisma.$SigningAuthorityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1212,6 +2021,20 @@ export interface WorkflowDelegationFieldRefs {
   readonly startsOn: Prisma.FieldRef<"WorkflowDelegation", 'DateTime'>
   readonly endsOn: Prisma.FieldRef<"WorkflowDelegation", 'DateTime'>
   readonly reason: Prisma.FieldRef<"WorkflowDelegation", 'String'>
+  readonly reference: Prisma.FieldRef<"WorkflowDelegation", 'String'>
+  readonly actions: Prisma.FieldRef<"WorkflowDelegation", 'String[]'>
+  readonly requestTypes: Prisma.FieldRef<"WorkflowDelegation", 'String[]'>
+  readonly scopeType: Prisma.FieldRef<"WorkflowDelegation", 'String'>
+  readonly scopeId: Prisma.FieldRef<"WorkflowDelegation", 'String'>
+  readonly maxDays: Prisma.FieldRef<"WorkflowDelegation", 'Decimal'>
+  readonly maxAmount: Prisma.FieldRef<"WorkflowDelegation", 'Decimal'>
+  readonly sourceAuthorityId: Prisma.FieldRef<"WorkflowDelegation", 'String'>
+  readonly authorisedByUserId: Prisma.FieldRef<"WorkflowDelegation", 'String'>
+  readonly allowSubdelegation: Prisma.FieldRef<"WorkflowDelegation", 'Boolean'>
+  readonly parentDelegationId: Prisma.FieldRef<"WorkflowDelegation", 'String'>
+  readonly documentReference: Prisma.FieldRef<"WorkflowDelegation", 'String'>
+  readonly leaveRequestId: Prisma.FieldRef<"WorkflowDelegation", 'String'>
+  readonly revokeReason: Prisma.FieldRef<"WorkflowDelegation", 'String'>
   readonly createdByUserId: Prisma.FieldRef<"WorkflowDelegation", 'String'>
   readonly createdAt: Prisma.FieldRef<"WorkflowDelegation", 'DateTime'>
   readonly revokedAt: Prisma.FieldRef<"WorkflowDelegation", 'DateTime'>
@@ -1614,6 +2437,25 @@ export type WorkflowDelegationDeleteManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many WorkflowDelegations to delete.
    */
   limit?: number
+}
+
+/**
+ * WorkflowDelegation.sourceAuthority
+ */
+export type WorkflowDelegation$sourceAuthorityArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SigningAuthority
+   */
+  select?: Prisma.SigningAuthoritySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SigningAuthority
+   */
+  omit?: Prisma.SigningAuthorityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SigningAuthorityInclude<ExtArgs> | null
+  where?: Prisma.SigningAuthorityWhereInput
 }
 
 /**

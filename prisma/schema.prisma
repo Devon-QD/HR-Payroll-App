@@ -734,6 +734,14 @@ model Organization {
   policies                  Policy[]
   employeeCases             EmployeeCase[]
   approvalPolicyVersions    ApprovalPolicyVersion[]
+  jobClassifications        JobClassification[]
+  relationshipTypes         RelationshipType[]
+  governanceRules           GovernanceRule[]
+  signingAuthorities        SigningAuthority[]
+  authorityGroups           AuthorityGroup[]
+  coverageRequirements      AuthorityCoverageRequirement[]
+  workflowTemplates         WorkflowTemplate[]
+  governanceOutbox          GovernanceOutbox[]
   announcements         Announcement[]
 
   leaveRequests LeaveRequest[]
@@ -1239,6 +1247,7 @@ model Location {
   aliases           LocationAlias[]
   redirectsFrom     LocationRedirect[] @relation("LocationRedirectFrom")
   redirectsTo       LocationRedirect[] @relation("LocationRedirectTo")
+  positions         Position[]         @relation("PositionLocation")
   registryRecords   RegistryRecord[]   @relation("RegistryRecordLocation")
 
   @@unique([organizationId, code])
@@ -1556,6 +1565,9 @@ model Position {
   defaultLeaveWorkflowProfileId String?
   /// When GOVERNANCE, chart collapses into a Board unit and leave routing skips the seat.
   chartGroup                 PositionChartGroup?
+  /// Shared job classification (grade / management level) used by governance rules.
+  jobClassificationId        String?
+  locationId                 String?
   isActive                   Boolean  @default(true)
   createdAt                  DateTime @default(now())
   updatedAt                  DateTime @updatedAt
@@ -1567,6 +1579,8 @@ model Position {
   headOfDepartmentPosition Position?                @relation("PositionDepartmentHead", fields: [headOfDepartmentPositionId], references: [id], onDelete: SetNull)
   headedPositions          Position[]               @relation("PositionDepartmentHead")
   managedDepartments       Department[]             @relation("DepartmentManagerPosition")
+  jobClassification        JobClassification?       @relation(fields: [jobClassificationId], references: [id], onDelete: SetNull)
+  location                 Location?                @relation("PositionLocation", fields: [locationId], references: [id], onDelete: SetNull)
   employees                Employee[]
   assignments              EmployeeAssignment[]
   /// Current assignments that override their seat’s default reports-to to this position.
@@ -1583,7 +1597,11 @@ model Position {
   contractApprovalSteps EmploymentContractApprovalStep[]
   employmentRecords     EmploymentRecord[] @relation("EmploymentRecordPosition")
 
-  @@unique([departmentId, title])
+  /// Two established positions may share a title; the code tells them apart.
+  @@unique([departmentId, code])
+  @@index([departmentId, title])
+  @@index([jobClassificationId])
+  @@index([locationId])
   @@index([reportsToPositionId])
   @@index([subDepartmentId])
   @@index([headOfDepartmentPositionId])
@@ -1814,6 +1832,9 @@ model EmployeeAssignment {
   /// `employee_assignments_one_current` (see migration; not expressible as @@unique).
   isCurrent        Boolean                @default(true)
   isActing         Boolean                @default(false)
+  /// An extra seat held beside the current one. Never `isCurrent`; live while
+  /// today is between startDate and endDate.
+  isSecondary      Boolean                @default(false)
   referenceNumber  String?
   reason           String?
   notes            String?
@@ -1833,6 +1854,7 @@ model EmployeeAssignment {
   @@index([reportsToPositionId])
   @@index([employeeId, isCurrent])
   @@index([isCurrent, positionId])
+  @@index([isSecondary, employeeId])
   @@index([startDate])
   @@map("employee_assignments")
   @@schema("hr")
@@ -5873,6 +5895,14 @@ model AssetVerificationLine {
 enum WorkflowStepAction {
   APPROVE
   ACKNOWLEDGE
+  /// Engine version 2 (governance).
+  RECOMMEND
+  REVIEW
+  VERIFY
+  CERTIFY
+  CONSULT
+  PROCESS
+  NOTIFY
 
   @@schema("core")
 }
@@ -5885,6 +5915,8 @@ enum WorkflowAssigneeRule {
   HIGHER_REPORTING_LINE
   NAMED_POSITION
   CAPABILITY_POOL
+  /// Engine version 2 (governance).
+  STAGE_SELECTOR
 
   @@schema("core")
 }
@@ -5897,6 +5929,8 @@ enum WorkflowRouteSource {
   HR_FALLBACK
   NAMED_POSITION
   CAPABILITY_POOL
+  /// Engine version 2 (governance).
+  STAGE_SELECTOR
 
   @@schema("core")
 }
@@ -5916,6 +5950,8 @@ enum WorkflowInstanceStatus {
   REJECTED
   RETURNED
   CANCELLED
+  /// Engine version 2 (governance).
+  HELD
 
   @@schema("core")
 }
@@ -5930,6 +5966,9 @@ enum WorkflowTaskStatus {
   RETURNED
   SKIPPED
   CANCELLED
+  /// Engine version 2 (governance).
+  COMPLETED
+  HELD
 
   @@schema("core")
 }
@@ -5961,6 +6000,10 @@ model WorkflowDefinition {
   /// ACKNOWLEDGE → received).
   kind            WorkflowStepAction
   contentHash     String
+  /// Engine version 2: the published stage graph (stages and transitions).
+  graph           Json?
+  /// Engine version 2: the template version this was published from.
+  templateVersion Int?
   createdByUserId String?
   createdAt       DateTime           @default(now())
 
@@ -6012,6 +6055,14 @@ model WorkflowInstance {
   comparison        Json?
   /// Earlier subject this one corrects (return for correction → resubmit).
   resubmissionOfSubjectId String?
+  /// The one engine that may act on this request: 1 = linear, 2 = governance.
+  engineVersion     Int                    @default(1)
+  /// Engine version 2: facts and policy the route was chosen with.
+  contextSnapshot   Json?
+  /// Engine version 2: APPROVED | ACKNOWLEDGED | REJECTED | RETURNED | CANCELLED | NOTIFIED
+  outcome           String?
+  /// Optimistic lock: every move of the workflow raises it by one.
+  revision          Int                    @default(0)
   startedByUserId   String?
   startedAt         DateTime               @default(now())
   completedAt       DateTime?
@@ -6021,9 +6072,11 @@ model WorkflowInstance {
   definition   WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)
   tasks        WorkflowTask[]
   events       WorkflowEvent[]
+  decisions    WorkflowDecision[]
 
   @@unique([subjectType, subjectId, mode])
   @@index([organizationId, workflowKey, status])
+  @@index([engineVersion, status])
   @@index([subjectEmployeeId])
   @@index([resubmissionOfSubjectId])
   @@map("workflow_instances")
@@ -6057,15 +6110,26 @@ model WorkflowTask {
   decisionComment        String?
   isOverride             Boolean              @default(false)
   overrideReason         String?
+  /// Engine version 2: the graph stage, and which round of it.
+  stageKey               String?
+  round                  Int                  @default(1)
+  /// PRIMARY | TEMPORARY | ALTERNATE | EQUIVALENT | SUPERIOR | GROUP | MANUAL
+  capacity               String?
+  /// Why this officer was chosen, and who was passed over.
+  explanation            Json?
+  /// Signing authority or coverage reference, e.g. TAC-2026-0042.
+  authorityReference     String?
   createdAt              DateTime             @default(now())
   updatedAt              DateTime             @updatedAt
 
   instance WorkflowInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
   events   WorkflowEvent[]
+  decisions WorkflowDecision[]
 
   @@unique([instanceId, sequence])
   @@index([assigneeUserId, status])
   @@index([status, dueAt])
+  @@index([instanceId, stageKey])
   @@map("workflow_tasks")
   @@schema("core")
 }
@@ -6107,15 +6171,39 @@ model WorkflowDelegation {
   /// Null = open-ended (alternates).
   endsOn          DateTime?
   reason          String?
+  /// Temporary signing authority (null on simple hand-overs made before v2).
+  /// Shown on signatures, e.g. TAC-2026-0042.
+  reference          String?
+  /// Stage actions covered. Empty = every action.
+  actions            String[]               @default([])
+  /// Request types covered, e.g. leave.vacation. Empty = per workflowKey.
+  requestTypes       String[]               @default([])
+  /// ORGANIZATION | LOCATION | DEPARTMENT | EMPLOYEE. Null = everyone.
+  scopeType          String?
+  scopeId            String?
+  maxDays            Decimal?               @db.Decimal(9, 2)
+  maxAmount          Decimal?               @db.Decimal(14, 2)
+  sourceAuthorityId  String?
+  /// The officer who authorised it (not the one who typed it in).
+  authorisedByUserId String?
+  allowSubdelegation Boolean                @default(false)
+  /// The delegation this one passes on, when that was allowed.
+  parentDelegationId String?
+  documentReference  String?
+  leaveRequestId     String?
+  revokeReason       String?
   createdByUserId String
   createdAt       DateTime               @default(now())
   revokedAt       DateTime?
   revokedByUserId String?
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sourceAuthority SigningAuthority? @relation(fields: [sourceAuthorityId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, fromUserId, kind])
+  @@unique([organizationId, reference])
   @@index([toUserId])
+  @@index([leaveRequestId])
   @@map("workflow_delegations")
   @@schema("core")
 }
@@ -8569,5 +8657,290 @@ model RegistryRecordAttachment {
   @@index([recordId, createdAt])
   @@index([organizationId])
   @@map("registry_record_attachments")
+  @@schema("core")
+}
+
+// ---------------------------------------------------------------------------
+// Organisation, authority and workflow governance (engine version 2)
+// See docs/governance/ARCHITECTURE.md. User ids are plain strings, as in the
+// rest of the workflow tables, so records outlive the accounts they name.
+// ---------------------------------------------------------------------------
+
+/// A job classification shared by several established positions.
+model JobClassification {
+  id              String   @id @default(cuid())
+  organizationId  String
+  code            String
+  name            String
+  grade           String?
+  /// 1 = top management; higher numbers are further down. Used to find equivalents.
+  managementLevel Int?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  positions    Position[]
+
+  @@unique([organizationId, code])
+  @@map("job_classifications")
+  @@schema("hr")
+}
+
+/// A context people report or are approved in: administrative, technical,
+/// leave.sick … New ones need no schema change.
+model RelationshipType {
+  id             String   @id @default(cuid())
+  organizationId String
+  code           String
+  name           String
+  description    String?
+  /// Used when no rule of this type applies, e.g. leave.sick -> leave.
+  parentCode     String?
+  isSystem       Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, code])
+  @@map("relationship_types")
+  @@schema("core")
+}
+
+/// One default or exception. RELATIONSHIP rules name an officer for a
+/// context; WORKFLOW rules name the template a request type uses. Both follow
+/// the same precedence. Rules are ended, never edited or deleted.
+model GovernanceRule {
+  id               String    @id @default(cuid())
+  organizationId   String
+  /// RELATIONSHIP | WORKFLOW
+  kind             String
+  /// Relationship type code, or request type code for WORKFLOW.
+  contextCode      String
+  /// ORGANIZATION | LOCATION | DEPARTMENT | CLASSIFICATION | POSITION | EMPLOYEE
+  scopeType        String
+  /// Null for ORGANIZATION.
+  scopeId          String?
+  /// RELATIONSHIP: exactly one of these two.
+  targetPositionId String?
+  targetUserId     String?
+  /// WORKFLOW
+  templateId       String?
+  isMandatory      Boolean   @default(false)
+  effectiveFrom    DateTime  @db.Date
+  effectiveTo      DateTime? @db.Date
+  reason           String?
+  createdByUserId  String?
+  createdAt        DateTime  @default(now())
+  endedAt          DateTime?
+  endedByUserId    String?
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  template     WorkflowTemplate? @relation(fields: [templateId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, kind, contextCode, endedAt])
+  @@index([organizationId, scopeType, scopeId])
+  @@index([targetPositionId])
+  @@index([targetUserId])
+  @@map("governance_rules")
+  @@schema("core")
+}
+
+/// What a position, person or group may sign. Being a manager gives none of it.
+model SigningAuthority {
+  id              String    @id @default(cuid())
+  organizationId  String
+  /// e.g. SA-2026-0007
+  reference       String
+  name            String
+  /// POSITION | USER | GROUP
+  holderType      String
+  holderId        String
+  actions         String[]
+  /// Request type codes; a code also covers the types under it. "*" = all.
+  requestTypes    String[]
+  /// ORGANIZATION | LOCATION | DEPARTMENT | EMPLOYEE
+  scopeType       String    @default("ORGANIZATION")
+  scopeId         String?
+  maxDays         Decimal?  @db.Decimal(9, 2)
+  maxAmount       Decimal?  @db.Decimal(14, 2)
+  canDelegate     Boolean   @default(false)
+  effectiveFrom   DateTime  @db.Date
+  effectiveTo     DateTime? @db.Date
+  reason          String?
+  grantedByUserId String
+  createdAt       DateTime  @default(now())
+  revokedAt       DateTime?
+  revokedByUserId String?
+  revokeReason    String?
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  delegations  WorkflowDelegation[]
+
+  @@unique([organizationId, reference])
+  @@index([organizationId, revokedAt])
+  @@index([holderType, holderId])
+  @@map("signing_authorities")
+  @@schema("core")
+}
+
+/// An approval group or committee.
+model AuthorityGroup {
+  id             String   @id @default(cuid())
+  organizationId String
+  code           String
+  name           String
+  description    String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      AuthorityGroupMember[]
+
+  @@unique([organizationId, code])
+  @@map("authority_groups")
+  @@schema("core")
+}
+
+model AuthorityGroupMember {
+  id              String    @id @default(cuid())
+  groupId         String
+  /// Exactly one: the seat (whoever holds it) or the person.
+  positionId      String?
+  userId          String?
+  isChair         Boolean   @default(false)
+  effectiveFrom   DateTime  @db.Date
+  effectiveTo     DateTime? @db.Date
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+  endedAt         DateTime?
+
+  group AuthorityGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, endedAt])
+  @@map("authority_group_members")
+  @@schema("core")
+}
+
+/// An officer's absence that leaves signing work uncovered.
+model AuthorityCoverageRequirement {
+  id                String    @id @default(cuid())
+  organizationId    String
+  officerUserId     String
+  officerEmployeeId String?
+  leaveRequestId    String?
+  startsOn          DateTime  @db.Date
+  endsOn            DateTime  @db.Date
+  /// OPEN | COVERED | FALLBACK | CANCELLED
+  status            String    @default("OPEN")
+  /// Authorities held, people affected, waiting tasks, uncovered dates.
+  assessment        Json
+  recommendedUserId String?
+  /// Who was asked to arrange cover.
+  requestedUserIds  String[]  @default([])
+  resolvedByUserId  String?
+  resolvedAt        DateTime?
+  resolutionNote    String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([leaveRequestId])
+  @@index([organizationId, status, startsOn])
+  @@index([officerUserId])
+  @@map("authority_coverage_requirements")
+  @@schema("core")
+}
+
+/// A reusable workflow. Its versions are approval_policy_versions rows with
+/// the process key "template:<id>".
+model WorkflowTemplate {
+  id              String   @id @default(cuid())
+  organizationId  String
+  name            String
+  description     String?
+  /// Request family it is written for, e.g. leave.
+  family          String
+  /// The live published version. Null = never published.
+  definitionId    String?
+  isActive        Boolean  @default(true)
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rules        GovernanceRule[]
+
+  @@unique([organizationId, name])
+  @@map("workflow_templates")
+  @@schema("core")
+}
+
+/// The signature record. One row per human decision, complete in itself so it
+/// still reads correctly after people, positions and templates change.
+/// A database trigger refuses updates.
+model WorkflowDecision {
+  id                  String   @id @default(cuid())
+  instanceId          String
+  taskId              String
+  stageKey            String
+  stageName           String
+  stageAction         String
+  /// The stage action, or REJECT / RETURN.
+  decision            String
+  comment             String?
+  actorUserId         String
+  actorName           String
+  actorPositionId     String?
+  actorPositionTitle  String?
+  capacity            String
+  /// Whose authority was exercised, when not the actor's own.
+  onBehalfOfUserId    String?
+  onBehalfOfName      String?
+  onBehalfOfPosition  String?
+  authorityReference  String?
+  authorityScope      String?
+  substitutionReason  String?
+  workflowName        String
+  workflowVersion     Int?
+  /// "Approved by … on behalf of …" exactly as it is printed.
+  statement           String
+  decidedAt           DateTime @default(now())
+
+  instance WorkflowInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  task     WorkflowTask     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId])
+  @@index([instanceId, decidedAt])
+  @@index([actorUserId, decidedAt])
+  @@map("workflow_decisions")
+  @@schema("core")
+}
+
+/// Written in the same transaction as the outcome, delivered afterwards.
+model GovernanceOutbox {
+  id             String    @id @default(cuid())
+  organizationId String
+  /// Unique per event, so a retry can never send twice.
+  eventKey       String    @unique
+  topic          String
+  payload        Json
+  attempts       Int       @default(0)
+  nextAttemptAt  DateTime  @default(now())
+  deliveredAt    DateTime?
+  /// Gave up after the last attempt; shown to administrators.
+  failedAt       DateTime?
+  lastError      String?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([deliveredAt, failedAt, nextAttemptAt])
+  @@map("governance_outbox")
   @@schema("core")
 }

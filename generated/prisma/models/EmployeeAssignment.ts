@@ -36,6 +36,7 @@ export type EmployeeAssignmentMinAggregateOutputType = {
   endDate: Date | null
   isCurrent: boolean | null
   isActing: boolean | null
+  isSecondary: boolean | null
   referenceNumber: string | null
   reason: string | null
   notes: string | null
@@ -55,6 +56,7 @@ export type EmployeeAssignmentMaxAggregateOutputType = {
   endDate: Date | null
   isCurrent: boolean | null
   isActing: boolean | null
+  isSecondary: boolean | null
   referenceNumber: string | null
   reason: string | null
   notes: string | null
@@ -74,6 +76,7 @@ export type EmployeeAssignmentCountAggregateOutputType = {
   endDate: number
   isCurrent: number
   isActing: number
+  isSecondary: number
   referenceNumber: number
   reason: number
   notes: number
@@ -95,6 +98,7 @@ export type EmployeeAssignmentMinAggregateInputType = {
   endDate?: true
   isCurrent?: true
   isActing?: true
+  isSecondary?: true
   referenceNumber?: true
   reason?: true
   notes?: true
@@ -114,6 +118,7 @@ export type EmployeeAssignmentMaxAggregateInputType = {
   endDate?: true
   isCurrent?: true
   isActing?: true
+  isSecondary?: true
   referenceNumber?: true
   reason?: true
   notes?: true
@@ -133,6 +138,7 @@ export type EmployeeAssignmentCountAggregateInputType = {
   endDate?: true
   isCurrent?: true
   isActing?: true
+  isSecondary?: true
   referenceNumber?: true
   reason?: true
   notes?: true
@@ -225,6 +231,7 @@ export type EmployeeAssignmentGroupByOutputType = {
   endDate: Date | null
   isCurrent: boolean
   isActing: boolean
+  isSecondary: boolean
   referenceNumber: string | null
   reason: string | null
   notes: string | null
@@ -265,6 +272,7 @@ export type EmployeeAssignmentWhereInput = {
   endDate?: Prisma.DateTimeNullableFilter<"EmployeeAssignment"> | Date | string | null
   isCurrent?: Prisma.BoolFilter<"EmployeeAssignment"> | boolean
   isActing?: Prisma.BoolFilter<"EmployeeAssignment"> | boolean
+  isSecondary?: Prisma.BoolFilter<"EmployeeAssignment"> | boolean
   referenceNumber?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   reason?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   notes?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
@@ -290,6 +298,7 @@ export type EmployeeAssignmentOrderByWithRelationInput = {
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   isCurrent?: Prisma.SortOrder
   isActing?: Prisma.SortOrder
+  isSecondary?: Prisma.SortOrder
   referenceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -318,6 +327,7 @@ export type EmployeeAssignmentWhereUniqueInput = Prisma.AtLeast<{
   endDate?: Prisma.DateTimeNullableFilter<"EmployeeAssignment"> | Date | string | null
   isCurrent?: Prisma.BoolFilter<"EmployeeAssignment"> | boolean
   isActing?: Prisma.BoolFilter<"EmployeeAssignment"> | boolean
+  isSecondary?: Prisma.BoolFilter<"EmployeeAssignment"> | boolean
   referenceNumber?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   reason?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   notes?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
@@ -343,6 +353,7 @@ export type EmployeeAssignmentOrderByWithAggregationInput = {
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   isCurrent?: Prisma.SortOrder
   isActing?: Prisma.SortOrder
+  isSecondary?: Prisma.SortOrder
   referenceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -368,6 +379,7 @@ export type EmployeeAssignmentScalarWhereWithAggregatesInput = {
   endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"EmployeeAssignment"> | Date | string | null
   isCurrent?: Prisma.BoolWithAggregatesFilter<"EmployeeAssignment"> | boolean
   isActing?: Prisma.BoolWithAggregatesFilter<"EmployeeAssignment"> | boolean
+  isSecondary?: Prisma.BoolWithAggregatesFilter<"EmployeeAssignment"> | boolean
   referenceNumber?: Prisma.StringNullableWithAggregatesFilter<"EmployeeAssignment"> | string | null
   reason?: Prisma.StringNullableWithAggregatesFilter<"EmployeeAssignment"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"EmployeeAssignment"> | string | null
@@ -382,6 +394,7 @@ export type EmployeeAssignmentCreateInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -407,6 +420,7 @@ export type EmployeeAssignmentUncheckedCreateInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -422,6 +436,7 @@ export type EmployeeAssignmentUpdateInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -447,6 +462,7 @@ export type EmployeeAssignmentUncheckedUpdateInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -467,6 +483,7 @@ export type EmployeeAssignmentCreateManyInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -481,6 +498,7 @@ export type EmployeeAssignmentUpdateManyMutationInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -500,6 +518,7 @@ export type EmployeeAssignmentUncheckedUpdateManyInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -529,6 +548,7 @@ export type EmployeeAssignmentCountOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   isCurrent?: Prisma.SortOrder
   isActing?: Prisma.SortOrder
+  isSecondary?: Prisma.SortOrder
   referenceNumber?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -548,6 +568,7 @@ export type EmployeeAssignmentMaxOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   isCurrent?: Prisma.SortOrder
   isActing?: Prisma.SortOrder
+  isSecondary?: Prisma.SortOrder
   referenceNumber?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -567,6 +588,7 @@ export type EmployeeAssignmentMinOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   isCurrent?: Prisma.SortOrder
   isActing?: Prisma.SortOrder
+  isSecondary?: Prisma.SortOrder
   referenceNumber?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -816,6 +838,7 @@ export type EmployeeAssignmentCreateWithoutDepartmentInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -839,6 +862,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutDepartmentInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -888,6 +912,7 @@ export type EmployeeAssignmentScalarWhereInput = {
   endDate?: Prisma.DateTimeNullableFilter<"EmployeeAssignment"> | Date | string | null
   isCurrent?: Prisma.BoolFilter<"EmployeeAssignment"> | boolean
   isActing?: Prisma.BoolFilter<"EmployeeAssignment"> | boolean
+  isSecondary?: Prisma.BoolFilter<"EmployeeAssignment"> | boolean
   referenceNumber?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   reason?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
   notes?: Prisma.StringNullableFilter<"EmployeeAssignment"> | string | null
@@ -902,6 +927,7 @@ export type EmployeeAssignmentCreateWithoutPositionInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -925,6 +951,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutPositionInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -950,6 +977,7 @@ export type EmployeeAssignmentCreateWithoutReportsToPositionInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -973,6 +1001,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutReportsToPositionInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1030,6 +1059,7 @@ export type EmployeeAssignmentCreateWithoutEmployeeInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1053,6 +1083,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutEmployeeInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1094,6 +1125,7 @@ export type EmployeeAssignmentCreateWithoutJobDescriptionInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1117,6 +1149,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutJobDescriptionInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1158,6 +1191,7 @@ export type EmployeeAssignmentCreateWithoutAppraisalsInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1182,6 +1216,7 @@ export type EmployeeAssignmentUncheckedCreateWithoutAppraisalsInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1212,6 +1247,7 @@ export type EmployeeAssignmentUpdateWithoutAppraisalsInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1236,6 +1272,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutAppraisalsInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1254,6 +1291,7 @@ export type EmployeeAssignmentCreateManyDepartmentInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1268,6 +1306,7 @@ export type EmployeeAssignmentUpdateWithoutDepartmentInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1291,6 +1330,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutDepartmentInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1310,6 +1350,7 @@ export type EmployeeAssignmentUncheckedUpdateManyWithoutDepartmentInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1328,6 +1369,7 @@ export type EmployeeAssignmentCreateManyPositionInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1346,6 +1388,7 @@ export type EmployeeAssignmentCreateManyReportsToPositionInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1360,6 +1403,7 @@ export type EmployeeAssignmentUpdateWithoutPositionInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1383,6 +1427,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutPositionInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1402,6 +1447,7 @@ export type EmployeeAssignmentUncheckedUpdateManyWithoutPositionInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1416,6 +1462,7 @@ export type EmployeeAssignmentUpdateWithoutReportsToPositionInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1439,6 +1486,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutReportsToPositionInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1458,6 +1506,7 @@ export type EmployeeAssignmentUncheckedUpdateManyWithoutReportsToPositionInput =
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1476,6 +1525,7 @@ export type EmployeeAssignmentCreateManyEmployeeInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1490,6 +1540,7 @@ export type EmployeeAssignmentUpdateWithoutEmployeeInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1513,6 +1564,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutEmployeeInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1532,6 +1584,7 @@ export type EmployeeAssignmentUncheckedUpdateManyWithoutEmployeeInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1550,6 +1603,7 @@ export type EmployeeAssignmentCreateManyJobDescriptionInput = {
   endDate?: Date | string | null
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: string | null
   reason?: string | null
   notes?: string | null
@@ -1564,6 +1618,7 @@ export type EmployeeAssignmentUpdateWithoutJobDescriptionInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1587,6 +1642,7 @@ export type EmployeeAssignmentUncheckedUpdateWithoutJobDescriptionInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1606,6 +1662,7 @@ export type EmployeeAssignmentUncheckedUpdateManyWithoutJobDescriptionInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isCurrent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSecondary?: Prisma.BoolFieldUpdateOperationsInput | boolean
   referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1656,6 +1713,7 @@ export type EmployeeAssignmentSelect<ExtArgs extends runtime.Types.Extensions.In
   endDate?: boolean
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: boolean
   reason?: boolean
   notes?: boolean
@@ -1682,6 +1740,7 @@ export type EmployeeAssignmentSelectCreateManyAndReturn<ExtArgs extends runtime.
   endDate?: boolean
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: boolean
   reason?: boolean
   notes?: boolean
@@ -1706,6 +1765,7 @@ export type EmployeeAssignmentSelectUpdateManyAndReturn<ExtArgs extends runtime.
   endDate?: boolean
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: boolean
   reason?: boolean
   notes?: boolean
@@ -1730,6 +1790,7 @@ export type EmployeeAssignmentSelectScalar = {
   endDate?: boolean
   isCurrent?: boolean
   isActing?: boolean
+  isSecondary?: boolean
   referenceNumber?: boolean
   reason?: boolean
   notes?: boolean
@@ -1737,7 +1798,7 @@ export type EmployeeAssignmentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EmployeeAssignmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "departmentId" | "positionId" | "jobDescriptionId" | "reportsToPositionId" | "assignmentType" | "startDate" | "endDate" | "isCurrent" | "isActing" | "referenceNumber" | "reason" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeAssignment"]>
+export type EmployeeAssignmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "departmentId" | "positionId" | "jobDescriptionId" | "reportsToPositionId" | "assignmentType" | "startDate" | "endDate" | "isCurrent" | "isActing" | "isSecondary" | "referenceNumber" | "reason" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["employeeAssignment"]>
 export type EmployeeAssignmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
@@ -1792,6 +1853,11 @@ export type $EmployeeAssignmentPayload<ExtArgs extends runtime.Types.Extensions.
      */
     isCurrent: boolean
     isActing: boolean
+    /**
+     * An extra seat held beside the current one. Never `isCurrent`; live while
+     * today is between startDate and endDate.
+     */
+    isSecondary: boolean
     referenceNumber: string | null
     reason: string | null
     notes: string | null
@@ -2237,6 +2303,7 @@ export interface EmployeeAssignmentFieldRefs {
   readonly endDate: Prisma.FieldRef<"EmployeeAssignment", 'DateTime'>
   readonly isCurrent: Prisma.FieldRef<"EmployeeAssignment", 'Boolean'>
   readonly isActing: Prisma.FieldRef<"EmployeeAssignment", 'Boolean'>
+  readonly isSecondary: Prisma.FieldRef<"EmployeeAssignment", 'Boolean'>
   readonly referenceNumber: Prisma.FieldRef<"EmployeeAssignment", 'String'>
   readonly reason: Prisma.FieldRef<"EmployeeAssignment", 'String'>
   readonly notes: Prisma.FieldRef<"EmployeeAssignment", 'String'>

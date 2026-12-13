@@ -21,8 +21,18 @@ export type WorkflowDefinitionModel = runtime.Types.Result.DefaultSelection<Pris
 
 export type AggregateWorkflowDefinition = {
   _count: WorkflowDefinitionCountAggregateOutputType | null
+  _avg: WorkflowDefinitionAvgAggregateOutputType | null
+  _sum: WorkflowDefinitionSumAggregateOutputType | null
   _min: WorkflowDefinitionMinAggregateOutputType | null
   _max: WorkflowDefinitionMaxAggregateOutputType | null
+}
+
+export type WorkflowDefinitionAvgAggregateOutputType = {
+  templateVersion: number | null
+}
+
+export type WorkflowDefinitionSumAggregateOutputType = {
+  templateVersion: number | null
 }
 
 export type WorkflowDefinitionMinAggregateOutputType = {
@@ -35,6 +45,7 @@ export type WorkflowDefinitionMinAggregateOutputType = {
   category: string | null
   kind: $Enums.WorkflowStepAction | null
   contentHash: string | null
+  templateVersion: number | null
   createdByUserId: string | null
   createdAt: Date | null
 }
@@ -49,6 +60,7 @@ export type WorkflowDefinitionMaxAggregateOutputType = {
   category: string | null
   kind: $Enums.WorkflowStepAction | null
   contentHash: string | null
+  templateVersion: number | null
   createdByUserId: string | null
   createdAt: Date | null
 }
@@ -63,11 +75,21 @@ export type WorkflowDefinitionCountAggregateOutputType = {
   category: number
   kind: number
   contentHash: number
+  graph: number
+  templateVersion: number
   createdByUserId: number
   createdAt: number
   _all: number
 }
 
+
+export type WorkflowDefinitionAvgAggregateInputType = {
+  templateVersion?: true
+}
+
+export type WorkflowDefinitionSumAggregateInputType = {
+  templateVersion?: true
+}
 
 export type WorkflowDefinitionMinAggregateInputType = {
   id?: true
@@ -79,6 +101,7 @@ export type WorkflowDefinitionMinAggregateInputType = {
   category?: true
   kind?: true
   contentHash?: true
+  templateVersion?: true
   createdByUserId?: true
   createdAt?: true
 }
@@ -93,6 +116,7 @@ export type WorkflowDefinitionMaxAggregateInputType = {
   category?: true
   kind?: true
   contentHash?: true
+  templateVersion?: true
   createdByUserId?: true
   createdAt?: true
 }
@@ -107,6 +131,8 @@ export type WorkflowDefinitionCountAggregateInputType = {
   category?: true
   kind?: true
   contentHash?: true
+  graph?: true
+  templateVersion?: true
   createdByUserId?: true
   createdAt?: true
   _all?: true
@@ -150,6 +176,18 @@ export type WorkflowDefinitionAggregateArgs<ExtArgs extends runtime.Types.Extens
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: WorkflowDefinitionAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: WorkflowDefinitionSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: WorkflowDefinitionMinAggregateInputType
@@ -180,6 +218,8 @@ export type WorkflowDefinitionGroupByArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   _count?: WorkflowDefinitionCountAggregateInputType | true
+  _avg?: WorkflowDefinitionAvgAggregateInputType
+  _sum?: WorkflowDefinitionSumAggregateInputType
   _min?: WorkflowDefinitionMinAggregateInputType
   _max?: WorkflowDefinitionMaxAggregateInputType
 }
@@ -194,9 +234,13 @@ export type WorkflowDefinitionGroupByOutputType = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph: runtime.JsonValue | null
+  templateVersion: number | null
   createdByUserId: string | null
   createdAt: Date
   _count: WorkflowDefinitionCountAggregateOutputType | null
+  _avg: WorkflowDefinitionAvgAggregateOutputType | null
+  _sum: WorkflowDefinitionSumAggregateOutputType | null
   _min: WorkflowDefinitionMinAggregateOutputType | null
   _max: WorkflowDefinitionMaxAggregateOutputType | null
 }
@@ -229,6 +273,8 @@ export type WorkflowDefinitionWhereInput = {
   category?: Prisma.StringFilter<"WorkflowDefinition"> | string
   kind?: Prisma.EnumWorkflowStepActionFilter<"WorkflowDefinition"> | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFilter<"WorkflowDefinition"> | string
+  graph?: Prisma.JsonNullableFilter<"WorkflowDefinition">
+  templateVersion?: Prisma.IntNullableFilter<"WorkflowDefinition"> | number | null
   createdByUserId?: Prisma.StringNullableFilter<"WorkflowDefinition"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WorkflowDefinition"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -246,6 +292,8 @@ export type WorkflowDefinitionOrderByWithRelationInput = {
   category?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   contentHash?: Prisma.SortOrder
+  graph?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -267,6 +315,8 @@ export type WorkflowDefinitionWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.StringFilter<"WorkflowDefinition"> | string
   kind?: Prisma.EnumWorkflowStepActionFilter<"WorkflowDefinition"> | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFilter<"WorkflowDefinition"> | string
+  graph?: Prisma.JsonNullableFilter<"WorkflowDefinition">
+  templateVersion?: Prisma.IntNullableFilter<"WorkflowDefinition"> | number | null
   createdByUserId?: Prisma.StringNullableFilter<"WorkflowDefinition"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WorkflowDefinition"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -284,11 +334,15 @@ export type WorkflowDefinitionOrderByWithAggregationInput = {
   category?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   contentHash?: Prisma.SortOrder
+  graph?: Prisma.SortOrderInput | Prisma.SortOrder
+  templateVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.WorkflowDefinitionCountOrderByAggregateInput
+  _avg?: Prisma.WorkflowDefinitionAvgOrderByAggregateInput
   _max?: Prisma.WorkflowDefinitionMaxOrderByAggregateInput
   _min?: Prisma.WorkflowDefinitionMinOrderByAggregateInput
+  _sum?: Prisma.WorkflowDefinitionSumOrderByAggregateInput
 }
 
 export type WorkflowDefinitionScalarWhereWithAggregatesInput = {
@@ -304,6 +358,8 @@ export type WorkflowDefinitionScalarWhereWithAggregatesInput = {
   category?: Prisma.StringWithAggregatesFilter<"WorkflowDefinition"> | string
   kind?: Prisma.EnumWorkflowStepActionWithAggregatesFilter<"WorkflowDefinition"> | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringWithAggregatesFilter<"WorkflowDefinition"> | string
+  graph?: Prisma.JsonNullableWithAggregatesFilter<"WorkflowDefinition">
+  templateVersion?: Prisma.IntNullableWithAggregatesFilter<"WorkflowDefinition"> | number | null
   createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"WorkflowDefinition"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WorkflowDefinition"> | Date | string
 }
@@ -317,6 +373,8 @@ export type WorkflowDefinitionCreateInput = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutWorkflowDefinitionsInput
@@ -334,6 +392,8 @@ export type WorkflowDefinitionUncheckedCreateInput = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   steps?: Prisma.WorkflowDefinitionStepUncheckedCreateNestedManyWithoutDefinitionInput
@@ -349,6 +409,8 @@ export type WorkflowDefinitionUpdateInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWorkflowDefinitionsNestedInput
@@ -366,6 +428,8 @@ export type WorkflowDefinitionUncheckedUpdateInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   steps?: Prisma.WorkflowDefinitionStepUncheckedUpdateManyWithoutDefinitionNestedInput
@@ -382,6 +446,8 @@ export type WorkflowDefinitionCreateManyInput = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
 }
@@ -395,6 +461,8 @@ export type WorkflowDefinitionUpdateManyMutationInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -409,6 +477,8 @@ export type WorkflowDefinitionUncheckedUpdateManyInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -442,8 +512,14 @@ export type WorkflowDefinitionCountOrderByAggregateInput = {
   category?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   contentHash?: Prisma.SortOrder
+  graph?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type WorkflowDefinitionAvgOrderByAggregateInput = {
+  templateVersion?: Prisma.SortOrder
 }
 
 export type WorkflowDefinitionMaxOrderByAggregateInput = {
@@ -456,6 +532,7 @@ export type WorkflowDefinitionMaxOrderByAggregateInput = {
   category?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   contentHash?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -470,8 +547,13 @@ export type WorkflowDefinitionMinOrderByAggregateInput = {
   category?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   contentHash?: Prisma.SortOrder
+  templateVersion?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type WorkflowDefinitionSumOrderByAggregateInput = {
+  templateVersion?: Prisma.SortOrder
 }
 
 export type WorkflowDefinitionScalarRelationFilter = {
@@ -562,6 +644,8 @@ export type WorkflowDefinitionCreateWithoutOrganizationInput = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   steps?: Prisma.WorkflowDefinitionStepCreateNestedManyWithoutDefinitionInput
@@ -577,6 +661,8 @@ export type WorkflowDefinitionUncheckedCreateWithoutOrganizationInput = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   steps?: Prisma.WorkflowDefinitionStepUncheckedCreateNestedManyWithoutDefinitionInput
@@ -622,6 +708,8 @@ export type WorkflowDefinitionScalarWhereInput = {
   category?: Prisma.StringFilter<"WorkflowDefinition"> | string
   kind?: Prisma.EnumWorkflowStepActionFilter<"WorkflowDefinition"> | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFilter<"WorkflowDefinition"> | string
+  graph?: Prisma.JsonNullableFilter<"WorkflowDefinition">
+  templateVersion?: Prisma.IntNullableFilter<"WorkflowDefinition"> | number | null
   createdByUserId?: Prisma.StringNullableFilter<"WorkflowDefinition"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WorkflowDefinition"> | Date | string
 }
@@ -635,6 +723,8 @@ export type WorkflowDefinitionCreateWithoutStepsInput = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutWorkflowDefinitionsInput
@@ -651,6 +741,8 @@ export type WorkflowDefinitionUncheckedCreateWithoutStepsInput = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   instances?: Prisma.WorkflowInstanceUncheckedCreateNestedManyWithoutDefinitionInput
@@ -681,6 +773,8 @@ export type WorkflowDefinitionUpdateWithoutStepsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWorkflowDefinitionsNestedInput
@@ -697,6 +791,8 @@ export type WorkflowDefinitionUncheckedUpdateWithoutStepsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instances?: Prisma.WorkflowInstanceUncheckedUpdateManyWithoutDefinitionNestedInput
@@ -711,6 +807,8 @@ export type WorkflowDefinitionCreateWithoutInstancesInput = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutWorkflowDefinitionsInput
@@ -727,6 +825,8 @@ export type WorkflowDefinitionUncheckedCreateWithoutInstancesInput = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
   steps?: Prisma.WorkflowDefinitionStepUncheckedCreateNestedManyWithoutDefinitionInput
@@ -757,6 +857,8 @@ export type WorkflowDefinitionUpdateWithoutInstancesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutWorkflowDefinitionsNestedInput
@@ -773,6 +875,8 @@ export type WorkflowDefinitionUncheckedUpdateWithoutInstancesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   steps?: Prisma.WorkflowDefinitionStepUncheckedUpdateManyWithoutDefinitionNestedInput
@@ -787,6 +891,8 @@ export type WorkflowDefinitionCreateManyOrganizationInput = {
   category: string
   kind: $Enums.WorkflowStepAction
   contentHash: string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: number | null
   createdByUserId?: string | null
   createdAt?: Date | string
 }
@@ -800,6 +906,8 @@ export type WorkflowDefinitionUpdateWithoutOrganizationInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   steps?: Prisma.WorkflowDefinitionStepUpdateManyWithoutDefinitionNestedInput
@@ -815,6 +923,8 @@ export type WorkflowDefinitionUncheckedUpdateWithoutOrganizationInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   steps?: Prisma.WorkflowDefinitionStepUncheckedUpdateManyWithoutDefinitionNestedInput
@@ -830,6 +940,8 @@ export type WorkflowDefinitionUncheckedUpdateManyWithoutOrganizationInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumWorkflowStepActionFieldUpdateOperationsInput | $Enums.WorkflowStepAction
   contentHash?: Prisma.StringFieldUpdateOperationsInput | string
+  graph?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  templateVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -884,6 +996,8 @@ export type WorkflowDefinitionSelect<ExtArgs extends runtime.Types.Extensions.In
   category?: boolean
   kind?: boolean
   contentHash?: boolean
+  graph?: boolean
+  templateVersion?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -902,6 +1016,8 @@ export type WorkflowDefinitionSelectCreateManyAndReturn<ExtArgs extends runtime.
   category?: boolean
   kind?: boolean
   contentHash?: boolean
+  graph?: boolean
+  templateVersion?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -917,6 +1033,8 @@ export type WorkflowDefinitionSelectUpdateManyAndReturn<ExtArgs extends runtime.
   category?: boolean
   kind?: boolean
   contentHash?: boolean
+  graph?: boolean
+  templateVersion?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -932,11 +1050,13 @@ export type WorkflowDefinitionSelectScalar = {
   category?: boolean
   kind?: boolean
   contentHash?: boolean
+  graph?: boolean
+  templateVersion?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
 }
 
-export type WorkflowDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "workflowKey" | "name" | "sourceType" | "sourceKey" | "category" | "kind" | "contentHash" | "createdByUserId" | "createdAt", ExtArgs["result"]["workflowDefinition"]>
+export type WorkflowDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "workflowKey" | "name" | "sourceType" | "sourceKey" | "category" | "kind" | "contentHash" | "graph" | "templateVersion" | "createdByUserId" | "createdAt", ExtArgs["result"]["workflowDefinition"]>
 export type WorkflowDefinitionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   steps?: boolean | Prisma.WorkflowDefinition$stepsArgs<ExtArgs>
@@ -983,6 +1103,14 @@ export type $WorkflowDefinitionPayload<ExtArgs extends runtime.Types.Extensions.
      */
     kind: $Enums.WorkflowStepAction
     contentHash: string
+    /**
+     * Engine version 2: the published stage graph (stages and transitions).
+     */
+    graph: runtime.JsonValue | null
+    /**
+     * Engine version 2: the template version this was published from.
+     */
+    templateVersion: number | null
     createdByUserId: string | null
     createdAt: Date
   }, ExtArgs["result"]["workflowDefinition"]>
@@ -1420,6 +1548,8 @@ export interface WorkflowDefinitionFieldRefs {
   readonly category: Prisma.FieldRef<"WorkflowDefinition", 'String'>
   readonly kind: Prisma.FieldRef<"WorkflowDefinition", 'WorkflowStepAction'>
   readonly contentHash: Prisma.FieldRef<"WorkflowDefinition", 'String'>
+  readonly graph: Prisma.FieldRef<"WorkflowDefinition", 'Json'>
+  readonly templateVersion: Prisma.FieldRef<"WorkflowDefinition", 'Int'>
   readonly createdByUserId: Prisma.FieldRef<"WorkflowDefinition", 'String'>
   readonly createdAt: Prisma.FieldRef<"WorkflowDefinition", 'DateTime'>
 }

@@ -705,7 +705,9 @@ export type $BackupRunPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     /**
-     * BACKUP, TEST (check the USB drive and share) or RESTORE (from an upload).
+     * BACKUP, TEST (check the USB drive and share), RESTORE (from an upload),
+     * UPDATE (install a released version) or UPDATE_HELPER (one marker row: the
+     * server can install updates; "updatedAt" is when it last said so).
      */
     kind: string
     /**
@@ -729,7 +731,8 @@ export type $BackupRunPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     networkState: string | null
     detail: string | null
     /**
-     * RESTORE only: the uploaded bundle's file name in the restore volume.
+     * RESTORE: the uploaded bundle's file name in the restore volume.
+     * UPDATE: the version asked for, e.g. v1.2.3.
      */
     uploadName: string | null
     /**

@@ -1386,7 +1386,14 @@ export type AssetVerificationReconcileAction = (typeof AssetVerificationReconcil
 
 export const WorkflowStepAction = {
   APPROVE: 'APPROVE',
-  ACKNOWLEDGE: 'ACKNOWLEDGE'
+  ACKNOWLEDGE: 'ACKNOWLEDGE',
+  RECOMMEND: 'RECOMMEND',
+  REVIEW: 'REVIEW',
+  VERIFY: 'VERIFY',
+  CERTIFY: 'CERTIFY',
+  CONSULT: 'CONSULT',
+  PROCESS: 'PROCESS',
+  NOTIFY: 'NOTIFY'
 } as const
 
 export type WorkflowStepAction = (typeof WorkflowStepAction)[keyof typeof WorkflowStepAction]
@@ -1396,7 +1403,8 @@ export const WorkflowAssigneeRule = {
   REPORTING_LINE: 'REPORTING_LINE',
   HIGHER_REPORTING_LINE: 'HIGHER_REPORTING_LINE',
   NAMED_POSITION: 'NAMED_POSITION',
-  CAPABILITY_POOL: 'CAPABILITY_POOL'
+  CAPABILITY_POOL: 'CAPABILITY_POOL',
+  STAGE_SELECTOR: 'STAGE_SELECTOR'
 } as const
 
 export type WorkflowAssigneeRule = (typeof WorkflowAssigneeRule)[keyof typeof WorkflowAssigneeRule]
@@ -1408,7 +1416,8 @@ export const WorkflowRouteSource = {
   DEPARTMENT_HEAD: 'DEPARTMENT_HEAD',
   HR_FALLBACK: 'HR_FALLBACK',
   NAMED_POSITION: 'NAMED_POSITION',
-  CAPABILITY_POOL: 'CAPABILITY_POOL'
+  CAPABILITY_POOL: 'CAPABILITY_POOL',
+  STAGE_SELECTOR: 'STAGE_SELECTOR'
 } as const
 
 export type WorkflowRouteSource = (typeof WorkflowRouteSource)[keyof typeof WorkflowRouteSource]
@@ -1427,7 +1436,8 @@ export const WorkflowInstanceStatus = {
   COMPLETED: 'COMPLETED',
   REJECTED: 'REJECTED',
   RETURNED: 'RETURNED',
-  CANCELLED: 'CANCELLED'
+  CANCELLED: 'CANCELLED',
+  HELD: 'HELD'
 } as const
 
 export type WorkflowInstanceStatus = (typeof WorkflowInstanceStatus)[keyof typeof WorkflowInstanceStatus]
@@ -1441,7 +1451,9 @@ export const WorkflowTaskStatus = {
   REJECTED: 'REJECTED',
   RETURNED: 'RETURNED',
   SKIPPED: 'SKIPPED',
-  CANCELLED: 'CANCELLED'
+  CANCELLED: 'CANCELLED',
+  COMPLETED: 'COMPLETED',
+  HELD: 'HELD'
 } as const
 
 export type WorkflowTaskStatus = (typeof WorkflowTaskStatus)[keyof typeof WorkflowTaskStatus]

@@ -1,0 +1,303 @@
+/**
+ * Governance engine — shared types. Pure: no Prisma or Node imports, so the
+ * simulator, matrix, chart and live decisions all use the same code.
+ * Rules and precedence are described in docs/governance/ARCHITECTURE.md.
+ */
+
+// ---------------------------------------------------------------- workflow
+
+export const HUMAN_ACTIONS = ["APPROVE", "RECOMMEND", "REVIEW", "ACKNOWLEDGE", "VERIFY", "CERTIFY", "CONSULT", "PROCESS"] as const;
+export type HumanAction = (typeof HUMAN_ACTIONS)[number];
+export const STAGE_ACTIONS = [...HUMAN_ACTIONS, "NOTIFY"] as const;
+export type StageAction = (typeof STAGE_ACTIONS)[number];
+
+export const ACTION_LABEL: Record<StageAction, string> = {
+  APPROVE: "Approve",
+  RECOMMEND: "Recommend",
+  REVIEW: "Review",
+  ACKNOWLEDGE: "Acknowledge",
+  VERIFY: "Verify",
+  CERTIFY: "Certify",
+  CONSULT: "Give advice",
+  PROCESS: "Process",
+  NOTIFY: "Notify",
+};
+
+export const ACTION_PAST: Record<StageAction | "REJECT" | "RETURN", string> = {
+  APPROVE: "Approved",
+  RECOMMEND: "Recommended",
+  REVIEW: "Reviewed",
+  ACKNOWLEDGE: "Acknowledged",
+  VERIFY: "Verified",
+  CERTIFY: "Certified",
+  CONSULT: "Advice given",
+  PROCESS: "Processed",
+  NOTIFY: "Notified",
+  REJECT: "Rejected",
+  RETURN: "Returned for correction",
+};
+
+export function isHumanAction(action: StageAction): action is HumanAction {
+  return action !== "NOTIFY";
+}
+
+/** Only these may end a request with a refusal. The others can return it. */
+export const REJECTING_ACTIONS: ReadonlySet<StageAction> = new Set(["APPROVE", "CERTIFY"]);
+
+export type Fact = string | number | boolean | null;
+export type Facts = Record<string, Fact>;
+
+export const CONDITION_OPERATORS = ["eq", "ne", "gt", "gte", "lt", "lte", "in"] as const;
+export type ConditionOperator = (typeof CONDITION_OPERATORS)[number];
+export type ConditionTest = { field: string; op: ConditionOperator; value: Fact | Fact[] };
+export type Condition = { match: "ALL" | "ANY"; tests: ConditionTest[] };
+
+export type StageSelector =
+  /** The officer for a relationship. contextCode null = the request's own type. Level 2 = that officer's own officer. */
+  | { kind: "RELATIONSHIP"; contextCode: string | null; level: number }
+  | { kind: "DEPARTMENT_HEAD" }
+  | { kind: "POSITION"; positionId: string }
+  | { kind: "EMPLOYEE"; employeeId: string }
+  | { kind: "USER"; userId: string }
+  | { kind: "GROUP"; groupId: string }
+  /** Anyone holding a permission: one shared task. */
+  | { kind: "CAPABILITY"; capabilityCode: string }
+  /** Up the relationship until someone holds a signing authority for this. */
+  | { kind: "AUTHORITY"; contextCode: string | null }
+  /** The first usable seat in this order. */
+  | { kind: "CHAIN"; positionIds: string[] };
+export type SelectorKind = StageSelector["kind"];
+
+export const FALLBACK_STEPS = ["PRIMARY", "TEMPORARY", "ALTERNATE", "EQUIVALENT", "SUPERIOR"] as const;
+export type FallbackStep = (typeof FALLBACK_STEPS)[number];
+
+export type Stage = {
+  key: string;
+  name: string;
+  action: StageAction;
+  /** Ignored for NOTIFY stages. */
+  selector: StageSelector;
+  /** How many of several officers must act. */
+  decision: { mode: "ANY" | "ALL" | "MINIMUM"; count?: number };
+  /** False: passed over when nobody can act. True: the request is held. */
+  mandatory: boolean;
+  /** Needs a person who has no other part in this request. */
+  independent: boolean;
+  condition: Condition | null;
+  /** Null = the organisation's order. */
+  fallback: FallbackStep[] | null;
+  reminderAfterHours: number | null;
+  escalateAfterHours: number | null;
+  /** Also tell the employee when this stage is done. */
+  notifyEmployee: boolean;
+};
+
+export const START = "start";
+export const END = "end";
+
+export type Transition = { from: string; to: string; condition: Condition | null; /** Taken when no conditional transition from the same stage is. */ otherwise: boolean };
+export type WorkflowGraph = { version: 1; stages: Stage[]; transitions: Transition[] };
+
+export type StageStatus = "WAITING" | "ACTIVE" | "DONE" | "SKIPPED" | "DEAD";
+export type EdgeStatus = "OPEN" | "TAKEN" | "DEAD";
+export type GraphState = { stages: Record<string, StageStatus>; edges: Record<string, EdgeStatus>; ended: boolean };
+
+// ---------------------------------------------------------------- rules
+
+export const SCOPE_TYPES = ["EMPLOYEE", "POSITION", "CLASSIFICATION", "DEPARTMENT", "LOCATION", "ORGANIZATION"] as const;
+export type ScopeType = (typeof SCOPE_TYPES)[number];
+
+export const SCOPE_LABEL: Record<ScopeType, string> = {
+  EMPLOYEE: "This person",
+  POSITION: "Position",
+  CLASSIFICATION: "Job classification",
+  DEPARTMENT: "Department",
+  LOCATION: "Location",
+  ORGANIZATION: "Whole organisation",
+};
+
+export const ADMINISTRATIVE = "administrative";
+/** Officers named here may never act on the employee's requests. */
+export const CONFLICT_OF_INTEREST = "conflict_of_interest";
+
+export type ContextType = { code: string; name: string; parentCode: string | null };
+
+export type Rule = {
+  id: string;
+  kind: "RELATIONSHIP" | "WORKFLOW";
+  contextCode: string;
+  scopeType: ScopeType;
+  scopeId: string | null;
+  targetPositionId: string | null;
+  targetUserId: string | null;
+  templateId: string | null;
+  isMandatory: boolean;
+  effectiveFrom: Date;
+  effectiveTo: Date | null;
+  endedAt: Date | null;
+  reason?: string | null;
+};
+
+// ---------------------------------------------------------------- organisation snapshot
+
+export type SnapshotPosition = {
+  id: string;
+  title: string;
+  code: string | null;
+  departmentId: string;
+  reportsToPositionId: string | null;
+  headPositionId: string | null;
+  classificationId: string | null;
+  managementLevel: number | null;
+  locationId: string | null;
+  isGovernance: boolean;
+  isActive: boolean;
+  /** Employees in the seat: acting first, then newest. */
+  holderIds: string[];
+};
+
+export type SnapshotEmployee = {
+  id: string;
+  name: string;
+  number: string;
+  status: string;
+  isBoard: boolean;
+  userId: string | null;
+  positionId: string | null;
+  departmentId: string | null;
+  /** This person's own line, when it differs from the seat's. */
+  reportsToPositionId: string | null;
+  isActing: boolean;
+  secondaryPositionIds: string[];
+  employmentType: string | null;
+};
+
+export type SnapshotUser = { id: string; name: string; email: string | null; isActive: boolean; employeeId: string | null };
+export type SnapshotNode = { id: string; name: string; parentId: string | null; managerPositionId?: string | null };
+export type Absence = { employeeId: string; from: Date; to: Date; requestId: string | null };
+
+export type Authority = {
+  id: string;
+  reference: string;
+  name: string;
+  holderType: "POSITION" | "USER" | "GROUP";
+  holderId: string;
+  actions: string[];
+  requestTypes: string[];
+  scopeType: string;
+  scopeId: string | null;
+  maxDays: number | null;
+  maxAmount: number | null;
+  canDelegate: boolean;
+  effectiveFrom: Date;
+  effectiveTo: Date | null;
+  revokedAt: Date | null;
+};
+
+/** A temporary signing authority (DELEGATION) or standing alternate (ALTERNATE). */
+export type Coverage = {
+  id: string;
+  kind: "DELEGATION" | "ALTERNATE";
+  reference: string | null;
+  fromUserId: string;
+  toUserId: string;
+  workflowKey: string | null;
+  actions: string[];
+  requestTypes: string[];
+  scopeType: string | null;
+  scopeId: string | null;
+  maxDays: number | null;
+  maxAmount: number | null;
+  sourceAuthorityId: string | null;
+  allowSubdelegation: boolean;
+  parentDelegationId: string | null;
+  startsOn: Date;
+  endsOn: Date | null;
+  revokedAt: Date | null;
+  reason: string | null;
+};
+
+export type Group = { id: string; name: string; isActive: boolean; members: { positionId: string | null; userId: string | null; from: Date; to: Date | null; endedAt: Date | null }[] };
+
+export const DUPLICATE_POLICIES = ["CONSOLIDATE", "SEPARATE", "DIFFERENT_OFFICER", "HOLD"] as const;
+export type DuplicatePolicy = (typeof DUPLICATE_POLICIES)[number];
+export const PENDING_POLICIES = ["RETAIN", "RECALCULATE", "MANUAL"] as const;
+export type PendingPolicy = (typeof PENDING_POLICIES)[number];
+
+export type GovernancePolicy = {
+  /** On: being on the route is not enough, the officer needs a signing authority. */
+  requireExplicitAuthority: boolean;
+  /** Off: a superior reached by escalation needs a signing authority too. */
+  superiorsHoldAuthority: boolean;
+  fallback: FallbackStep[];
+  duplicateOfficer: DuplicatePolicy;
+  pendingOnChange: PendingPolicy;
+  /** Give a moved request back when the first officer returns. */
+  returnToPrimary: boolean;
+  /** An officer's vacation cannot get its last approval while signing work is uncovered. */
+  coverageBeforeFinalApproval: boolean;
+  /** Most people away at once in a department. Null = no limit. */
+  maxSimultaneousAbsences: number | null;
+  /** Refuse (rather than warn) when staffing limits are broken. */
+  enforceStaffing: boolean;
+};
+
+export const DEFAULT_POLICY: GovernancePolicy = {
+  requireExplicitAuthority: false,
+  superiorsHoldAuthority: true,
+  fallback: [...FALLBACK_STEPS],
+  duplicateOfficer: "CONSOLIDATE",
+  pendingOnChange: "RECALCULATE",
+  returnToPrimary: true,
+  coverageBeforeFinalApproval: false,
+  maxSimultaneousAbsences: null,
+  enforceStaffing: false,
+};
+
+export type OrgSnapshot = {
+  organizationId: string;
+  positions: Map<string, SnapshotPosition>;
+  employees: Map<string, SnapshotEmployee>;
+  users: Map<string, SnapshotUser>;
+  departments: Map<string, SnapshotNode>;
+  locations: Map<string, SnapshotNode>;
+  contexts: Map<string, ContextType>;
+  rules: Rule[];
+  authorities: Authority[];
+  coverages: Coverage[];
+  groups: Map<string, Group>;
+  /** Existing per-person settings, read in place. */
+  personOverrides: { employeeId: string; userId: string; workflowKey: string | null; from: Date; to: Date | null }[];
+  backups: Map<string, string>;
+  absences: Absence[];
+  capabilityHolders: Map<string, string[]>;
+  policy: GovernancePolicy;
+};
+
+/** One request being routed. */
+export type RequestContext = {
+  requestType: string;
+  subjectEmployeeId: string;
+  /** Set when the request concerns an extra seat. */
+  positionId?: string | null;
+  initiatorUserId?: string | null;
+  days: number | null;
+  amount: number | null;
+  facts: Facts;
+  /** The day availability and authority are judged on. */
+  asOf: Date;
+};
+
+// ---------------------------------------------------------------- dates
+
+export function dayNumber(date: Date): number {
+  return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86_400_000);
+}
+export function dayFrom(n: number): Date {
+  return new Date(n * 86_400_000);
+}
+/** Whole days, both ends included. */
+export function inDates(at: Date, from: Date, to: Date | null): boolean {
+  const day = dayNumber(at);
+  return day >= dayNumber(from) && (to == null || day <= dayNumber(to));
+}
