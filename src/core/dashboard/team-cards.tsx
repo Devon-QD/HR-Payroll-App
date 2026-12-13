@@ -158,10 +158,10 @@ function PeopleList({ people }: { people: readonly TeamPerson[] }) {
       {people.map((person) => (
         <li key={person.employeeId}>
           <div className="nx-team-person" data-testid="team-person" data-status={person.status}>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium text-heading">{person.name}</span>
+            <span className="min-w-0 flex-1 truncate">
+              <span className="font-medium text-heading">{person.name}</span>
               {person.positionTitle ? (
-                <span className="block truncate text-xs text-muted-foreground">{person.positionTitle}</span>
+                <span className="text-xs text-muted-foreground"> {person.positionTitle}</span>
               ) : null}
             </span>
             <span className="nx-team-status">
@@ -175,6 +175,9 @@ function PeopleList({ people }: { people: readonly TeamPerson[] }) {
     </ul>
   );
 }
+
+const countPeople = (people: readonly TeamPerson[]): number =>
+  people.reduce((sum, person) => sum + 1 + countPeople(person.children), 0);
 
 const RADIUS = 42;
 const AROUND = 2 * Math.PI * RADIUS;
@@ -243,7 +246,7 @@ export function TeamAvailabilityCard({ data }: { data: TeamCardsData }) {
           ))}
         </dl>
         <div className="nx-team-people">
-          <h3 id="dashboard-team-people">Everyone below you</h3>
+          <h3 id="dashboard-team-people">Everyone below you ({countPeople(data.team)})</h3>
           {/* Scrolls inside the card, so it takes focus for the arrow keys. */}
           <div className="nx-team-scroll" role="region" aria-labelledby="dashboard-team-people" tabIndex={0}>
             <PeopleList people={data.team} />

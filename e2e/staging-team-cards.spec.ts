@@ -66,7 +66,18 @@ test("the cards follow who is below each person, at every level", async ({ brows
         await page.waitForURL((url) => url.pathname === "/me/team", { timeout: 30_000 });
         await page.goBack();
         await expect(team).toBeVisible();
+        await page.waitForTimeout(1_000); // the page change fades
       }
+      // A list that scrolls must show part of the next row, not stop between two.
+      const clean = await team.locator(".nx-team-scroll").evaluate((box) => {
+        if (box.scrollHeight <= box.clientHeight + 1) return false;
+        const end = box.getBoundingClientRect().bottom;
+        return ![...box.querySelectorAll(".nx-team-person")].some((row) => {
+          const { top, bottom } = row.getBoundingClientRect();
+          return top < end - 6 && bottom > end + 6;
+        });
+      });
+      expect(clean, "the list looks finished but is not").toBe(false);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/team-cards-${index + 1}.png`, fullPage: true });
       for (const width of [1100, 820, 390]) {
         await page.setViewportSize({ width, height: 1000 });
