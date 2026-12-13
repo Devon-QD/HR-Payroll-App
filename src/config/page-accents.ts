@@ -199,6 +199,7 @@ const PAGE_ACCENT_ROUTES: Array<{
   { prefix: "/people/team-documents", id: "documents" },
   { prefix: "/people/lifecycle", id: "lifecycle" },
   { prefix: "/people/structure", id: "organization" },
+  { prefix: "/governance", id: "organization" },
   { prefix: "/people", id: "people" },
   { prefix: "/", id: "dashboard", exact: true },
 ] satisfies Array<{ prefix: string; id: PageAccentId; exact?: boolean }>).sort(

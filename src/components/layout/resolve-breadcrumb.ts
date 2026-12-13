@@ -63,6 +63,8 @@ const STATIC_SEGMENT_LABELS: Record<string, string> = {
   roles: "Roles",
   settings: "Settings",
   structure: "Organization",
+  governance: "Governance",
+  studio: "Workflow Studio",
   "team-documents": "Team documents",
   training: "Training",
   types: "Types",

@@ -2486,3 +2486,19 @@ html:has([data-print-document]) [data-slot="button"].bg-card:hover {
   outline-offset: -3px;
 }
 }
+
+/* Organisation chart: cards glide to their new place when a view changes.
+   The motion token is 0 when reduced motion is asked for. */
+@layer components {
+.gov-node {
+  transform: translate(var(--nx), var(--ny));
+  transition: transform var(--motion-modal-in) var(--motion-ease), opacity var(--motion-hover) linear;
+}
+.gov-node:focus-visible .gov-card {
+  stroke: var(--focus-ring);
+  stroke-width: 3;
+}
+.gov-link {
+  transition: d var(--motion-modal-in) var(--motion-ease);
+}
+}

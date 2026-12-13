@@ -44,6 +44,8 @@ import {
   UserPlus,
   Users,
   Wallet,
+  Waypoints,
+  Workflow,
 } from "lucide-react";
 
 import {
@@ -69,6 +71,9 @@ import type { NavBadge } from "@/src/config/navigation.config";
  * never the access control). A new module (Procurement, Fleet, an
  * EdgeProjects link…) is one more entry in APP_MODULES.
  */
+
+/** Any of these opens the governance pages (same as their guard). */
+const GOVERNANCE_VIEW = ["governance.view", "governance.manage", "governance.authority.manage", "governance.workflow.publish"];
 
 export type AppModuleId =
   | "home"
@@ -401,6 +406,7 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
         "/appraisals",
         "/documents",
         "/change-requests",
+        "/governance",
       ],
     },
     placement: "main",
@@ -449,6 +455,18 @@ export const APP_MODULES: readonly AppModuleDefinition[] = [
             anyOf: ["cases.manage"],
             hideForBoard: true,
           },
+        ],
+      },
+      {
+        id: "people-governance",
+        label: "Governance",
+        items: [
+          { id: "governance-chart", label: "Organisation chart", href: "/governance/chart", icon: Network, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
+          { id: "governance-structure", label: "Structure", href: "/governance/structure", icon: Building2, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
+          { id: "governance-people", label: "People and access", href: "/governance/people", icon: Users, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
+          { id: "governance-relationships", label: "Relationships", href: "/governance/relationships", icon: Waypoints, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
+          { id: "governance-authority", label: "Authority", href: "/governance/authority", icon: ShieldCheck, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
+          { id: "governance-studio", label: "Workflow Studio", href: "/governance/studio", icon: Workflow, anyOf: GOVERNANCE_VIEW, hideForBoard: true },
         ],
       },
       {

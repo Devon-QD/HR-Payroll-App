@@ -1,0 +1,308 @@
+"use server";
+
+/**
+ * Every change the governance pages can make. The chart and the tables call
+ * the same actions, and each checks the permission again before its service.
+ */
+import { revalidatePath } from "next/cache";
+
+import { prisma } from "@/lib/prisma";
+import { getAuditRequestMetadata } from "@/src/lib/audit-request-metadata";
+import { requireActor } from "@/src/modules/auth/data/get-user-capabilities";
+import { assertSession } from "@/src/modules/auth/lib/assert-session";
+import { requireSessionOrganizationId } from "@/src/modules/auth/lib/organization-scope";
+import { updatePositionReporting } from "@/src/modules/hr/actions/update-position-reporting";
+import { getGovernanceViewer } from "@/src/modules/governance/data/access";
+import { loadOrgSnapshot } from "@/src/modules/governance/data/load-snapshot";
+import { DUPLICATE_POLICIES, FALLBACK_STEPS, PENDING_POLICIES, SCOPE_TYPES, type GovernancePolicy, type ScopeType, type WorkflowGraph } from "@/src/modules/governance/lib/model";
+import * as setup from "@/src/modules/governance/services/authority-setup";
+import { recheckOpenWorkflows } from "@/src/modules/governance/services/engine";
+import { previewImpact, simulateRequest, type Impact, type ProposedChange, type RouteView } from "@/src/modules/governance/services/impact";
+import { refreshLeaveCover } from "@/src/modules/governance/services/leave-checks";
+import { getGovernancePolicy, parseGovernancePolicy, saveGovernancePolicy } from "@/src/modules/governance/services/policy";
+import { audit, changing, refuse, type Actor, type Result } from "@/src/modules/governance/services/shared";
+import * as structure from "@/src/modules/governance/services/structure-setup";
+import * as templates from "@/src/modules/governance/services/templates";
+
+const text = (v: unknown, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 500) : []);
+const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T00:00:00.000Z`) : null);
+const amount = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number(v));
+
+async function actorFor(...permissions: string[]): Promise<{ ok: true; actor: Actor } | { ok: false; message: string }> {
+  const gate = await requireActor(...permissions);
+  if (!gate.ok) return refuse(gate.message);
+  return { ok: true, actor: { userId: gate.actor.userId, organizationId: await requireSessionOrganizationId(), audit: await getAuditRequestMetadata() } };
+}
+
+/** The structure changed: waiting requests and signing cover are checked again. */
+async function settle(organizationId: string, reason: string) {
+  await recheckOpenWorkflows({ organizationId, reason });
+  await refreshLeaveCover();
+  revalidatePath("/governance", "layout");
+  revalidatePath("/people/structure");
+  revalidatePath("/people/leave/approvals");
+}
+
+// ---------------------------------------------------------------- relationships and chart
+
+export type RuleChange = { contextCode: string; scopeType: ScopeType; scopeIds: (string | null)[]; targetPositionId: string | null; targetUserId: string | null; mandatory: boolean; from: string; to: string | null; reason: string };
+
+export async function saveRelationships(input: RuleChange): Promise<Result> {
+  const gate = await actorFor("governance.manage");
+  if (!gate.ok) return gate;
+  const from = day(input.from);
+  if (!from || !SCOPE_TYPES.includes(input.scopeType) || !Array.isArray(input.scopeIds)) return refuse("Check the dates and who it applies to.");
+  const to = input.to ? day(input.to) : null;
+  if (input.to && !to) return refuse("Check the last day.");
+  const result = await setup.setRules(gate.actor, input.scopeIds.slice(0, 501).map((scopeId) => ({ kind: "RELATIONSHIP" as const, contextCode: text(input.contextCode), scopeType: input.scopeType, scopeId, targetPositionId: input.targetPositionId || null, targetUserId: input.targetUserId || null, isMandatory: input.mandatory === true, effectiveFrom: from, effectiveTo: to, reason: text(input.reason) })));
+  if (result.ok) await settle(gate.actor.organizationId, "A reporting or approval relationship changed.");
+  return result;
+}
+
+/** Give people the same exceptions another person has. */
+export async function copyRelationships(input: { fromEmployeeId: string; toEmployeeIds: string[]; from: string }): Promise<Result> {
+  const gate = await actorFor("governance.manage");
+  if (!gate.ok) return gate;
+  const from = day(input.from);
+  if (!from) return refuse("Check the date.");
+  const org = await loadOrgSnapshot(gate.actor.organizationId);
+  const rules = org.rules.filter((r) => r.kind === "RELATIONSHIP" && r.scopeType === "EMPLOYEE" && r.scopeId === input.fromEmployeeId && (!r.effectiveTo || r.effectiveTo >= from));
+  if (!rules.length) return refuse("That person has no exceptions of their own to copy.");
+  const targets = list(input.toEmployeeIds).filter((id) => id !== input.fromEmployeeId);
+  const result = await setup.setRules(gate.actor, targets.flatMap((scopeId) => rules.map((r) => ({ kind: "RELATIONSHIP" as const, contextCode: r.contextCode, scopeType: "EMPLOYEE" as const, scopeId, targetPositionId: r.targetPositionId, targetUserId: r.targetUserId, isMandatory: r.isMandatory, effectiveFrom: from, effectiveTo: r.effectiveTo, reason: "Copied from another employee." }))));
+  if (result.ok) await settle(gate.actor.organizationId, "A reporting or approval relationship changed.");
+  return result;
+}
+
+export async function resetRelationships(ruleIds: string[]): Promise<Result> {
+  const gate = await actorFor("governance.manage");
+  if (!gate.ok) return gate;
+  const rules = await prisma.governanceRule.findMany({ where: { id: { in: list(ruleIds) }, kind: "RELATIONSHIP", organizationId: gate.actor.organizationId }, select: { id: true } });
+  const result = await setup.endRules(gate.actor, rules.map((r) => r.id));
+  if (result.ok) await settle(gate.actor.organizationId, "A reporting or approval relationship changed.");
+  return result;
+}
+
+export async function addRelationshipType(input: { name: string; parentCode: string | null; description: string }): Promise<Result> {
+  const gate = await actorFor("governance.manage");
+  if (!gate.ok) return gate;
+  const result = await setup.addContextType(gate.actor, { name: text(input.name, 80), parentCode: input.parentCode || null, description: text(input.description) });
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+/** Read only: what would change. Shown before any chart or matrix edit is saved. */
+export async function reviewImpact(change: ProposedChange): Promise<Impact> {
+  const gate = await actorFor("governance.manage", "people.manage");
+  if (!gate.ok) return { error: gate.message, changes: [], people: 0, waiting: 0 };
+  return previewImpact(gate.actor.organizationId, change);
+}
+
+/** The chart's reporting edit. Saved by the existing position action. */
+export async function changeReportingLine(input: { positionId: string; reportsToPositionId: string | null; updatedAt: string }): Promise<Result> {
+  const gate = await actorFor("people.manage");
+  if (!gate.ok) return gate;
+  const seat = await prisma.position.findFirst({ where: { id: text(input.positionId), department: { organizationId: gate.actor.organizationId } }, select: { id: true } });
+  if (!seat) return refuse("That position was not found.");
+  const impact = await previewImpact(gate.actor.organizationId, { kind: "REPORTING", positionId: seat.id, reportsToPositionId: input.reportsToPositionId || null });
+  if (impact.error) return refuse(impact.error);
+  const form = new FormData();
+  form.set("positionId", seat.id);
+  form.set("updatedAt", text(input.updatedAt));
+  form.set("reportsToPositionId", input.reportsToPositionId ?? "");
+  const saved = await updatePositionReporting({ status: "idle", message: "" }, form);
+  if (saved.status !== "success") return refuse(saved.message);
+  await settle(gate.actor.organizationId, "The reporting line changed.");
+  return { ok: true, message: "Reporting line changed." };
+}
+
+export async function previewRoute(input: { employeeId: string; requestType: string; days?: number | null; amount?: number | null; asOf?: string | null; facts?: Record<string, string | number | boolean | null>; graph?: WorkflowGraph | null }): Promise<RouteView> {
+  const fail = (message: string): RouteView => ({ workflow: null, version: null, outcome: null, held: false, stages: [], message });
+  const viewer = await getGovernanceViewer();
+  if (!viewer.canView) return fail("You do not have permission to see approval routes.");
+  const graph = input.graph ? templates.parseGraph(input.graph) : null;
+  if (input.graph && !graph) return fail("That workflow could not be read.");
+  if (graph) {
+    const problem = templates.checkGraph(graph, await loadOrgSnapshot(viewer.organizationId)).find((i) => i.level === "error");
+    if (problem) return fail(problem.message);
+  }
+  const days = amount(input.days), money = amount(input.amount);
+  return simulateRequest(viewer.organizationId, { employeeId: text(input.employeeId), requestType: text(input.requestType), days: days != null && Number.isFinite(days) ? days : null, amount: money != null && Number.isFinite(money) ? money : null, asOf: day(input.asOf), facts: input.facts, graph });
+}
+
+// ---------------------------------------------------------------- signing authority
+
+export async function saveAuthority(input: { name: string; holderType: "POSITION" | "USER" | "GROUP"; holderId: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string | null; maxDays: number | null; maxAmount: number | null; canDelegate: boolean; from: string; to: string | null; reason: string }): Promise<Result> {
+  const gate = await actorFor("governance.authority.manage");
+  if (!gate.ok) return gate;
+  const from = day(input.from);
+  if (!from || !["POSITION", "USER", "GROUP"].includes(input.holderType)) return refuse("Check the dates and the holder.");
+  const result = await setup.grantAuthority(gate.actor, { name: text(input.name, 120), holderType: input.holderType, holderId: text(input.holderId), actions: list(input.actions), requestTypes: list(input.requestTypes), scopeType: text(input.scopeType), scopeId: input.scopeId || null, maxDays: amount(input.maxDays), maxAmount: amount(input.maxAmount), canDelegate: input.canDelegate === true, effectiveFrom: from, effectiveTo: input.to ? day(input.to) : null, reason: text(input.reason) });
+  if (result.ok) await settle(gate.actor.organizationId, "Signing authority changed.");
+  return result;
+}
+
+export async function endAuthority(input: { id: string; reason: string }): Promise<Result> {
+  const gate = await actorFor("governance.authority.manage");
+  if (!gate.ok) return gate;
+  const result = await setup.revokeAuthority(gate.actor, text(input.id), text(input.reason));
+  if (result.ok) await settle(gate.actor.organizationId, "Signing authority changed.");
+  return result;
+}
+
+export async function saveAuthorityGroup(input: { id: string | null; name: string; description: string; members: { positionId: string | null; userId: string | null; isChair: boolean }[] }): Promise<Result> {
+  const gate = await actorFor("governance.authority.manage");
+  if (!gate.ok) return gate;
+  const result = await setup.saveGroup(gate.actor, { id: input.id, name: text(input.name, 120), description: text(input.description), members: (Array.isArray(input.members) ? input.members : []).slice(0, 100) });
+  if (result.ok) await settle(gate.actor.organizationId, "An approval group changed.");
+  return result;
+}
+
+/** Superiors may arrange cover too, so the service decides, not a permission. */
+async function coverActor() {
+  await assertSession();
+  const viewer = await getGovernanceViewer();
+  return { viewer, actor: { userId: viewer.userId, organizationId: viewer.organizationId, audit: await getAuditRequestMetadata() } satisfies Actor };
+}
+
+export async function arrangeCover(input: { fromUserId: string; toUserId: string; actions: string[]; requestTypes: string[]; scopeType: string; scopeId: string | null; maxDays: number | null; maxAmount: number | null; from: string; to: string; reason: string; sourceAuthorityId: string | null; parentDelegationId?: string | null; allowSubdelegation: boolean; documentReference: string; leaveRequestId: string | null }): Promise<Result> {
+  const { viewer, actor } = await coverActor();
+  const from = day(input.from), to = day(input.to);
+  if (!from || !to) return refuse("Give the first and last day.");
+  // A link to a leave request counts only when it is this officer's leave.
+  const leave = input.leaveRequestId ? await prisma.leaveRequest.findFirst({ where: { id: input.leaveRequestId, organizationId: actor.organizationId, employee: { user: { id: text(input.fromUserId) } } }, select: { id: true } }) : null;
+  const result = await setup.grantCover(actor, { fromUserId: text(input.fromUserId), toUserId: text(input.toUserId), actions: list(input.actions), requestTypes: list(input.requestTypes), scopeType: text(input.scopeType) || null, scopeId: input.scopeId || null, maxDays: amount(input.maxDays), maxAmount: amount(input.maxAmount), startsOn: from, endsOn: to, reason: text(input.reason), sourceAuthorityId: input.sourceAuthorityId || null, parentDelegationId: input.parentDelegationId || null, allowSubdelegation: input.allowSubdelegation === true, documentReference: text(input.documentReference, 120), leaveRequestId: leave?.id ?? null }, viewer.canManageAuthority);
+  if (result.ok) await settle(actor.organizationId, "Temporary signing authority was arranged.");
+  return result;
+}
+
+export async function stopCover(input: { id: string; reason: string; lastDay: string | null }): Promise<Result> {
+  const { viewer, actor } = await coverActor();
+  const result = await setup.endCover(actor, { id: text(input.id), reason: text(input.reason), lastDay: input.lastDay ? day(input.lastDay) : null }, viewer.canManageAuthority);
+  if (result.ok) await settle(actor.organizationId, "Temporary signing authority ended.");
+  return result;
+}
+
+/** Accept that an officer's requests go up the line while they are away. */
+export async function acceptFallback(input: { id: string; note: string }): Promise<Result> {
+  const { viewer, actor } = await coverActor();
+  if (text(input.note).length < 3) return refuse("Give a reason.");
+  const result = await changing(actor.organizationId, async (tx) => {
+    const row = await tx.authorityCoverageRequirement.findFirst({ where: { id: text(input.id), organizationId: actor.organizationId, resolvedAt: null } });
+    if (!row) return refuse("That request for cover is already settled.");
+    const barred = row.officerUserId === viewer.userId ? "Someone else has to decide this." : setup.mayAuthoriseCover(await loadOrgSnapshot(actor.organizationId, { db: tx }), viewer.userId, viewer.canManageAuthority, row.officerUserId, null);
+    if (barred) return refuse(barred);
+    if (row.status === "OPEN") return refuse("Some requests would have nobody to sign them, so cover has to be arranged.");
+    await tx.authorityCoverageRequirement.update({ where: { id: row.id }, data: { resolvedAt: new Date(), resolvedByUserId: viewer.userId, resolutionNote: text(input.note) } });
+    await audit(tx, actor, { action: "ACCEPT_FALLBACK", entityType: "AuthorityCoverageRequirement", entityId: row.id, description: "Accepted that requests go up the line while an officer is away.", after: { note: text(input.note) } });
+    return { ok: true as const, message: "Recorded. Requests will go to the next officer up." };
+  });
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+export async function saveGovernanceSettings(input: GovernancePolicy): Promise<Result> {
+  const gate = await actorFor("governance.manage");
+  if (!gate.ok) return gate;
+  if (!DUPLICATE_POLICIES.includes(input.duplicateOfficer) || !PENDING_POLICIES.includes(input.pendingOnChange) || !Array.isArray(input.fallback) || input.fallback.some((f) => !FALLBACK_STEPS.includes(f))) return refuse("Check the choices.");
+  const { actor } = gate;
+  const result = await changing(actor.organizationId, async (tx) => {
+    const before = await getGovernancePolicy(actor.organizationId, tx);
+    const after = parseGovernancePolicy(input);
+    await saveGovernancePolicy(tx, actor.organizationId, after);
+    await audit(tx, actor, { action: "UPDATE", entityType: "GovernancePolicy", entityId: actor.organizationId, description: "Changed the authority and approval policy.", before, after });
+    return { ok: true as const, message: "Saved." };
+  });
+  await settle(actor.organizationId, "The approval policy changed.");
+  return result;
+}
+
+// ---------------------------------------------------------------- structure
+
+async function structureChange(run: (actor: Actor) => Promise<Result>): Promise<Result> {
+  const gate = await actorFor("people.manage");
+  if (!gate.ok) return gate;
+  const result = await run(gate.actor);
+  if (result.ok) await settle(gate.actor.organizationId, "The organisation structure changed.");
+  return result;
+}
+export async function saveJobClassification(input: { id: string | null; code: string; name: string; grade: string; managementLevel: number | null }): Promise<Result> {
+  return structureChange((actor) => structure.saveClassification(actor, { id: input.id, code: text(input.code, 30), name: text(input.name, 120), grade: text(input.grade, 60), managementLevel: amount(input.managementLevel) }));
+}
+export async function setPositionDetails(input: { positionIds: string[]; classificationId?: string | null; locationId?: string | null }): Promise<Result> {
+  return structureChange((actor) => structure.classifyPositions(actor, { positionIds: list(input.positionIds), classificationId: input.classificationId, locationId: input.locationId }));
+}
+export async function addExtraPosition(input: { employeeId: string; positionId: string; from: string; to: string | null }): Promise<Result> {
+  const from = day(input.from);
+  if (!from) return refuse("Give the first day.");
+  return structureChange((actor) => structure.addSecondarySeat(actor, { employeeId: text(input.employeeId), positionId: text(input.positionId), startsOn: from, endsOn: input.to ? day(input.to) : null }));
+}
+export async function endExtraPosition(input: { employeeId: string; positionId: string }): Promise<Result> {
+  return structureChange((actor) => structure.endSecondarySeat(actor, { employeeId: text(input.employeeId), positionId: text(input.positionId) }));
+}
+
+// ---------------------------------------------------------------- Workflow Studio
+
+export async function createWorkflow(input: { name: string; description: string; family: string; graph: WorkflowGraph }): Promise<Result<{ templateId?: string }>> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const graph = templates.parseGraph(input.graph);
+  if (!graph) return refuse("That workflow could not be read.");
+  const result = await templates.createTemplate(gate.actor, { name: text(input.name, 120), description: text(input.description), family: text(input.family, 40) || "leave", graph });
+  if (result.ok) revalidatePath("/governance/studio");
+  return result;
+}
+
+export async function saveWorkflowDraft(input: { templateId: string; graph: WorkflowGraph; changeNote: string; expectedUpdatedAt: string | null }): Promise<Result<{ updatedAt?: string }>> {
+  const gate = await actorFor("governance.manage", "governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const graph = templates.parseGraph(input.graph);
+  if (!graph) return refuse("That workflow could not be read.");
+  const result = await templates.saveDraft(gate.actor, { templateId: text(input.templateId), graph, changeNote: text(input.changeNote), expectedUpdatedAt: input.expectedUpdatedAt });
+  if (result.ok) revalidatePath(`/governance/studio/${text(input.templateId)}`);
+  return result;
+}
+
+export async function checkWorkflow(graph: WorkflowGraph): Promise<{ level: "error" | "warning"; stageKey: string | null; message: string }[]> {
+  const viewer = await getGovernanceViewer();
+  const parsed = templates.parseGraph(graph);
+  if (!viewer.canView || !parsed) return [{ level: "error", stageKey: null, message: "That workflow could not be checked." }];
+  return templates.checkGraph(parsed, await loadOrgSnapshot(viewer.organizationId));
+}
+
+export async function publishWorkflow(input: { templateId: string; from: string | null }): Promise<Result> {
+  const gate = await actorFor("governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const result = await templates.publishDraft(gate.actor, { templateId: text(input.templateId), org: await loadOrgSnapshot(gate.actor.organizationId), effectiveFrom: input.from ? day(input.from) : null });
+  if (result.ok) await settle(gate.actor.organizationId, "A workflow was published.");
+  return result;
+}
+
+export async function discardWorkflowVersion(versionId: string): Promise<Result> {
+  const gate = await actorFor("governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const result = await templates.discardVersion(gate.actor, text(versionId));
+  if (result.ok) revalidatePath("/governance/studio", "layout");
+  return result;
+}
+
+/** Which workflow a kind of request uses, for whom. */
+export async function assignWorkflow(input: { templateId: string; contextCode: string; scopeType: ScopeType; scopeId: string | null; mandatory: boolean; from: string; to: string | null; reason: string }): Promise<Result> {
+  const gate = await actorFor("governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const from = day(input.from);
+  if (!from || !SCOPE_TYPES.includes(input.scopeType)) return refuse("Check the date and who it applies to.");
+  const result = await setup.setRules(gate.actor, [{ kind: "WORKFLOW", contextCode: text(input.contextCode), scopeType: input.scopeType, scopeId: input.scopeId || null, templateId: text(input.templateId), isMandatory: input.mandatory === true, effectiveFrom: from, effectiveTo: input.to ? day(input.to) : null, reason: text(input.reason) }]);
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
+
+export async function endWorkflowRule(ruleId: string): Promise<Result> {
+  const gate = await actorFor("governance.workflow.publish");
+  if (!gate.ok) return gate;
+  const rule = await prisma.governanceRule.findFirst({ where: { id: text(ruleId), kind: "WORKFLOW", organizationId: gate.actor.organizationId }, select: { id: true } });
+  const result = rule ? await setup.endRules(gate.actor, [rule.id]) : refuse("That rule was not found.");
+  if (result.ok) revalidatePath("/governance", "layout");
+  return result;
+}
