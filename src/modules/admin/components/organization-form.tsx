@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import {
   Building2Icon,
   CheckCircle2Icon,
   CircleAlertIcon,
   Globe2Icon,
-  Network,
   SaveIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingsSectionChrome } from "@/src/components/settings/settings-section-chrome";
 import { FormPageActions } from "@/src/components/layout/page-actions";
-import { OverflowMenu } from "@/src/components/overflow-menu";
 import { FieldError, FieldHint, FieldLabel } from "@/src/components/ui/field";
 import {
   updateOrganization,
@@ -30,7 +27,6 @@ import type { OrganizationProfile } from "@/src/modules/admin/data/get-organizat
 type OrganizationFormProps = {
   organization: OrganizationProfile;
   updatedAtLabel: string;
-  canManageReporting?: boolean;
 };
 
 const initialState: OrganizationFormState = {
@@ -42,7 +38,6 @@ const initialState: OrganizationFormState = {
 export function OrganizationForm({
   organization,
   updatedAtLabel,
-  canManageReporting = false,
 }: OrganizationFormProps) {
   const [state, formAction, isPending] = useKeepValuesFormAction(
     updateOrganization,
@@ -66,28 +61,14 @@ export function OrganizationForm({
   return (
     <SettingsSectionChrome
         title="Edit organization"
-        description="Manage organization identity, contact information, regional defaults, operational status and reporting lines."
+        description="Manage organization identity, contact information, regional defaults and operational status."
         actions={
-          <>
-            <FormPageActions cancelHref="/administration/organization">
-              <Button type="submit" form="organization-profile-form" disabled={isPending}>
-                <SaveIcon />
-                {isPending ? "Saving…" : "Save changes"}
-              </Button>
-            </FormPageActions>
-            {canManageReporting ? (
-              <OverflowMenu
-                label="Organization form actions"
-                items={[
-                  {
-                    key: "reporting-lines",
-                    label: "Reporting lines",
-                    href: "/administration/organization/reporting",
-                  },
-                ]}
-              />
-            ) : null}
-          </>
+          <FormPageActions cancelHref="/administration/organization">
+            <Button type="submit" form="organization-profile-form" disabled={isPending}>
+              <SaveIcon />
+              {isPending ? "Saving…" : "Save changes"}
+            </Button>
+          </FormPageActions>
         }
       >
       
@@ -434,45 +415,6 @@ export function OrganizationForm({
           </Button>
         </footer>
       </form>
-
-      <section
-        aria-labelledby="reporting-lines-callout-heading"
-        className="rounded-xl border border-border p-4"
-      >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <Network className="size-4 text-muted-foreground" />
-              <h2
-                id="reporting-lines-callout-heading"
-                className="text-[0.9375rem] font-semibold text-heading"
-              >
-                Reporting lines
-              </h2>
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Configure which position each role reports to. This is separate
-              from organization name and code, and uses the same position
-              hierarchy as Employees → Organization.
-            </p>
-          </div>
-
-          {canManageReporting ? (
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={<Link href="/administration/organization/reporting" />}
-            >
-              <Network />
-              Edit reporting lines
-            </Button>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Requires people.manage to edit.
-            </p>
-          )}
-        </div>
-      </section>
     </SettingsSectionChrome>
   );
 }
