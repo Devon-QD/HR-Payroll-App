@@ -38,19 +38,34 @@ function uniqueWeekday(): string {
   return d.toISOString().slice(0, 10);
 }
 
+function nextWeekday(day: string): string {
+  const d = new Date(`${day}T00:00:00.000Z`);
+  do d.setUTCDate(d.getUTCDate() + 1);
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+  return d.toISOString().slice(0, 10);
+}
+
 test("employee submits a one-day personal leave request through the wizard", async ({ page }) => {
-  const day = uniqueWeekday();
+  let day = uniqueWeekday();
   await signIn(page, EMPLOYEE);
   await page.goto("/me/leave/new");
   const form = page.locator("form").first();
 
   await form.getByRole("button", { name: /Personal Leave/ }).click();
   await form.getByRole("button", { name: "Continue" }).click();
-  await form.getByLabel("Start date").fill(day);
-  await form.getByLabel("End date").fill(day);
-  await form.getByRole("button", { name: "Continue" }).click();
-  await expect(form.getByText("Chargeable days")).toBeVisible();
-  await form.getByRole("button", { name: "Continue" }).click();
+  // A public holiday has nothing to charge, so the app does not go on: take
+  // the next weekday. Four in a row (Easter) is the longest run to expect.
+  const next = form.getByRole("button", { name: "Continue" });
+  for (let tries = 0; ; tries += 1) {
+    await form.getByLabel("Start date").fill(day);
+    await form.getByLabel("End date").fill(day);
+    await next.click();
+    await expect(form.getByText("Chargeable days")).toBeVisible();
+    if (tries === 4 || (await expect(next).toBeEnabled({ timeout: 5_000 }).then(() => true, () => false))) break;
+    await form.getByRole("button", { name: "Back" }).click();
+    day = nextWeekday(day);
+  }
+  await next.click();
   await form.getByLabel("Comment for approver").fill("E2E staging check");
   await form.getByRole("button", { name: "Continue" }).click();
   await expect(form.getByRole("heading", { name: /authorization route/i })).toBeVisible();
